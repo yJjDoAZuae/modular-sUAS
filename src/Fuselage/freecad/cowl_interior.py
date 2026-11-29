@@ -766,11 +766,14 @@ def smoothed(wire, n, tol_m=REFIT_TOL_M):
 
     **This is what makes the erosion possible at all, and it is not a nudge.** Sectioning the
     conditioned blank returns the section as one edge per surface patch: each edge is a
-    `BSplineCurve` approximating that patch's plane intersection. **The figures that follow are
-    the tail's full section and do not carry to the nose.** Measured 2026-11-27: a full tail
+    `BSplineCurve` approximating that patch's plane intersection. How many edges, and how short,
+    is set by how each imported shape is divided into patches -- a property of that shape and
+    its export, not of the part kind, and it will change as shapes do. **The figures that follow
+    are today's tail and do not carry to any other shape.** Measured 2026-11-27: a full tail
     section has 64 such edges, the shortest 0.046 mm at z = -10; a tail cell's arc (what
-    `eroded_arc` offsets) has 32. A full nose section has 32, the shortest 0.40 mm at `U` = 3,
-    and a nose cell's arc only 4, none under 0.42 mm on any measured `U`. On the tail, the smaller
+    `eroded_arc` offsets) has 32. Today's nose, for contrast: 32 around a full section, the
+    shortest 0.40 mm at `U` = 3, and 4 in a cell's arc. (OQ-DES-CW37 weighs offsetting the raw
+    arc first, with its result checked, on every shape.) On the tail, the smaller
     forward sections bring the shortest under 0.05 mm, and OCC's 2-D offset refuses that input:
     measured 2026-09-02 on the tail over 81 stations, 19 returned
     `makeOffset2D: result of offsetting is null!`, every one of them forward of z = -42.5 where
