@@ -1309,7 +1309,7 @@ This affects nobody in the project's own toolchain: the sweep and `build_part.py
 | OQ-DES-CW31 | The fit's axial seed is a fixed count, and it is why a large nose cowl fails its wall tolerance. | Blocking IP-WTM-46 |
 | OQ-DES-CW33 | Every measure the gate has is in-plane, and the wall is inclined to the layer plane. | Blocking IP-WTM-48, IP-WTM-52 |
 | OQ-DES-CW35 | Should the interior-surface construction carry a test-only seam at all? | Blocking IP-FC-156 |
-| OQ-DES-CW37 | Which retry ladder should the interior refit use when the kernel refuses its offset? | Blocking IP-FC-173 |
+| OQ-DES-CW37 | Which retry ladder should the interior refit use when the kernel refuses its offset? | Blocking IP-FC-173, IP-FC-174 |
 | OQ-DES-CW38 | A tail wall's volume moves while every operand the instrument can see is identical. | Not blocking |
 | OQ-DES-CW43 | Should the interior refit stop using its samples as its control points, so the observation count and the fit's freedom are set separately? | Not blocking |
 
@@ -5245,6 +5245,10 @@ rule now decides at each station on a check of the offset it gets back. The same
 check was added as a prerequisite of every alternative, after `eroded_arc` was found not to check
 what it accepts.*
 
+*Re-posed 2026-11-29: alternative 7 added, after offsetting parts of refused curves traced the
+refusals to one end of the arc and a smooth extension past the cell planes cleared nearly all of
+them; the recommendation changed to try it before any change of count.*
+
 **Alternatives**
 
 1. **Keep the ladder as it is: `n₀`, then `2n₀`, then `4n₀`.**
@@ -5327,6 +5331,41 @@ what it accepts.*
    `U` = 3 stations exhausted where today's ladder left 4.
    *Prerequisites.* The offset check.
 
+7. **Before changing the count, retry with the curve extended smoothly past each cell plane.** When
+   the offset at `n₀` is refused or fails the offset check, build the refit again from the same
+   `n₀` samples continued past each cell plane by their own mirror images, a few millimeters'
+   worth, as one cubic B-spline. Offset that curve, cut the offset back at the cell planes, and
+   apply the offset check. Only if that fails too does the ladder change the count, by whichever of
+   the other alternatives is chosen. A cell plane is a mirror plane of the shape by construction,
+   so the mirrored samples are the shape's true continuation; the rule uses no property of a
+   particular part, only the cell planes that `cell_boundary_planes` already measures.
+   *Benefits.* It removes what the refusals were traced to rather than drawing again around it.
+   Refusals come from the end of the arc on the 45° cell plane: trimming as little as 0.0001 mm
+   off that end clears most of them. The refit ends there tilted off square to the plane, because a
+   clamped cubic ends along its first chord, and the section bends there. The extended curve
+   has no end at the plane at all. Measured on 29 refits refused today on the nose at `U` = 1, 3
+   and 4, a 5 mm extension made 28 usable, including every rung at the three exhausted `U` = 3
+   stations tried; the one left, at `U` = 3, z = -19.9995 mm, passes at `2n₀` today. Every usable
+   result was within 0.0018 mm of `t` both ways. It keeps the count, so a retried station moves by
+   the change of construction at its ends, not by a change of sampling. The offset's ends land on
+   the cell planes exactly, by the cut.
+   *Drawbacks.* **Why some lengths work and others do not is not understood.** At 0.5, 2 and 5 mm
+   it cleared 16, 21 and 28 of the 29, and the curves cleared at a shorter length were not always
+   cleared at a longer one. Applied to 25 refits that pass today, 0.5 mm broke 5 and 2 mm broke 1.
+   Without that understanding, a chosen length is a measured rate, like a ladder rung, and a new
+   shape could need another. The extended curve near the planes differs from today's refit, so a
+   retried station's contour changes there by an amount not yet measured against the one
+   `2n₀` gives today. The cut adds one boolean of an edge against a face per attempt, and the
+   extension adds poles in proportion to its length; neither cost has been timed. It was measured
+   only on the nose's refit; the raw arc and the tail were not run with it, and a version joined
+   to the curve as a separate mirrored edge, which kinks wherever the end is tilted, helped less.
+   *Prerequisites.* The offset check. An explanation of how the result depends on the extension's
+   length, good enough to choose a length from the curve rather than from a scan. Then a scan of
+   every station of each shape in use, a measurement of the contour change at the stations that
+   take the retry, its time on the longest arc, and one build and one wall check of each shape. It
+   combines with alternatives 3, 5 and 6, which would set the ladder behind it, and with
+   alternative 4, whose raw arc could be extended the same way.
+
 The alternatives side by side, as measured:
 
 | Alternative | Stations left exhausted (nose `U` = 1 / nose `U` = 3 / tail `U` = 1) | Recorded figures that move | Cost of a retry |
@@ -5337,10 +5376,18 @@ The alternatives side by side, as measured:
 | 4. Raw arc first, checked | 0 / 0 / 0; also 0 of 348 at nose `U` = 4 | Every figure where the raw arc is used, by up to the rebuild's error (≤ 0.0041 mm); mixed constructions on the tail | First attempt cheaper where the raw arc passes; fallback as today |
 | 5. Fourth rung at 8× | 0 / 0 / 0 | None | Up to about 11 000 points |
 | 6. Neighboring counts | 0 / 2 / 0 | Nose stations that already retry | As today |
+| 7. Smooth extension before more points | Not run as a scan; at 5 mm, 0 of the 3 exhausted nose `U` = 3 stations tried, and 1 of 29 refused refits on the nose | Stations that already retry, by an amount not measured | One offset of a slightly longer curve, plus a cut |
 
 **Recommendation**
 
-Alternative 3. It is the only measured option that stops every observed failure without going
+Alternative 7, with alternative 3's ladder behind it, once the extension's length is understood.
+A refusal should first be resolved by removing the end it was traced to, keeping the count, and
+only then by changing the count; that is also the direction the project owner set on 2026-11-29.
+Alternative 7 is not ready to implement on its own: until it is known why one length clears a
+curve that another does not, the length is a tuned rung, and the prerequisite study comes first.
+If that study cannot explain the length, alternative 3 alone remains the recommendation.
+
+Alternative 3 is the ladder behind it. It is the only measured option that stops every observed failure without going
 further toward the high counts that measured least reliable, and it changes only what is already
 failing: no station that succeeds on its first attempt changes, so no tail figure moves, and the
 nose stations that do move were already retrying and move by at most 0.0002 mm. Alternative 5 also
@@ -5359,8 +5406,9 @@ a change of construction before it can be weighed. When it is weighed, it belong
 at the next re-measurement of the wall corpus, because both move every affected figure. It would
 not replace alternative 3, since its fallback still needs a ladder.
 
-This is a choice made on measured rates, not on an understanding of the kernel: why
-`makeOffset2D` refuses is still unknown.
+Alternatives 1 to 6 are chosen on measured rates, not on an understanding of the kernel. Why
+`makeOffset2D` refuses is still unknown, though the 2026-11-29 measurements place it at one end of
+the arc.
 
 **Evidence**
 
@@ -5446,11 +5494,232 @@ and in one piece, except two at `U` = 1 that came back in two pieces. About half
 offsets (141 at `U` = 3, 137 at `U` = 4) contain one degenerate edge, a circular join about 1e-8 mm
 long that the kernel cannot discretize on its own. The wire is still valid, and discretizing the
 whole wire, as `eroded_arc` does, succeeded at all five such stations tried, including the four
-exhausted ones. On the tail, the pieces miss up to 1.15 mm of the arc, and one offset lay on the
-wrong side of it. One refit offset at `U` = 4 took 102 s, against under 2 s for every other.
+exhausted ones. On the tail, the pieces miss up to 1.15 mm of the arc. (One tail offset was first
+recorded here as lying on the wrong side of the arc; corrected 2026-11-29: the test compared mean
+radii, and a point-by-point check found every one of its points inward of the arc.) One refit offset at `U` = 4 took 102 s, against under 2 s for every other.
 
 The same measurement corrects the reading of OQ-DES-CW43's bias. A refit that lies inside the true
 surface puts the interior deeper, so it makes the modeled wall thicker, not thinner.
+
+*2026-11-29.* Where along the curve a refusal comes from, found by offsetting parts of it. Every
+measurement used the call `eroded_arc` makes and judged the result by the offset check, with a
+tolerance of 0.005 mm. The curves were today's nose cell arcs, raw and refit at `n₀`, `2n₀` and
+`4n₀`, at stations the 2026-11-27 scan found refused. A part of a B-spline was cut out as a
+B-spline segment of the same curve, not as a trimmed reference to it.
+
+*At one station, short pieces never fail.* At `U` = 3, z = -83.9998 mm, the refit at all three
+rungs was refused, yet every 2 mm window along the 131 mm arc passed. Bisecting found no failing
+half shorter than 32.8 mm, because the halves of the failing pieces passed. Windows that start at
+the end on the 45° cell plane (x = y) fail or pass by where they stop: at `n₀`, 5.25 to 9.75 mm
+long fails, 10 to 22.5 mm passes, and from 22.75 mm on it fails again. The failure did not depend on
+the wall: every `t` from 0.3 to 1.2 mm was refused.
+
+*Trimming the 45° end clears it.* At 34 refused offsets on the nose at `U` = 1, 3 and 4 (7 raw,
+27 refit), the curve was trimmed by 0.0001 to 8 mm at each end in turn. Every one of these arcs
+starts on the 45° plane and ends on the x = 0 plane.
+
+| Trim off the 45° end that first clears the offset | Cases |
+| --- | --- |
+| 0.0001 mm, the smallest tried | 10 |
+| Over 0.0001 mm, up to 0.01 mm | 6 |
+| Over 0.01 mm, up to 0.25 mm | 12 |
+| Over 0.25 mm, up to 1 mm | 5 |
+| None up to 8 mm | 1 |
+
+Trimming the x = 0 end cleared 10 of the 34, never one that the 45° end did not also clear. The
+half of the curve holding the 45° end was refused in 27 cases, and the other half in none; in the
+other 7, both halves passed. At the refits, the trim that clears is at most about one knot span
+(0.03 to 0.25 mm, by rung). The curve's smallest radius on the offset side was 14 mm at the station
+above, against a 0.6 mm wall. A trim of 0.0001 mm leaves the geometry practically unchanged, so
+whatever makes that end fail, the kernel is sensitive to it at the scale of rounding. The one
+exception is the raw arc at `U` = 4, z = -40.9994 mm, which no trim of either end cleared. A 35th
+case, a refit at `U` = 4, z = -171.4994 mm at `4n₀`, first read as an offset on the wrong side of
+the arc; a point-by-point check found all 645 of its points inward, so it was usable and is not
+counted. The first side test compared mean positions, which an offset that loses most of its
+length at one end can shift outward. Data:
+[cw37_offset_end_trim.csv](../data/cw37_offset_end_trim.csv).
+
+*Extending past the plane and cutting after.* At `U` = 3, each curve was lengthened by 0.5, 2 or
+5 mm beyond both cell planes, offset, and the offset cut back at the planes. Two extensions were
+tried, each joined to the curve as a separate edge: the curve's own mirror image across each plane;
+and a straight line along the end tangent.
+
+| `U` = 3 | Mirror, 0.5 / 2 / 5 mm | Tangent line, 0.5 / 2 / 5 mm |
+| --- | --- | --- |
+| 15 refused today: usable after | 9 / 9 / 12 | 2 / 2 / 1 |
+| 15 refused today: usable at some length | 14 | 2 |
+| 17 usable today: refused after | 0 / 1 / 0 | 0 / 0 / 0 |
+
+Every usable result was within 0.0018 mm of `t` both ways, no worse than the unextended offsets.
+The mirror helped most of the time, but not at every length, and once it broke a curve that passes
+today; the tangent line almost never helped. Neither joint is smooth, as the next paragraph
+measures. The same builder failed at `U` = 1, on curves that pass today as well, so that run
+measured the builder and is not reported. Data:
+[cw37_offset_extension_u3.csv](../data/cw37_offset_extension_u3.csv).
+
+*The refit's end is tilted, and mostly at the 45° end.* The refit's poles are the samples, and a
+clamped cubic leaves its end along the first chord rather than the arc's tangent. Measured at 54
+refits on the nose at `U` = 1, 3 and 4, the end tangent is off square to the 45° plane by
+0.00024 to 0.0052 rad, halving with each rung as the pole spacing halves. At the x = 0 end it is
+off by at most 0.00096 rad; the median ratio between the two ends is 14 at `U` = 1, 20 at `U` = 3
+and 41 at `U` = 4. A chord's tilt grows with the curvature it spans, so the section bends more where
+it meets the 45° plane than at the x = 0 plane. Reflecting a curve that meets a plane square
+continues it with matching tangent and curvature, but one tilted by an angle θ reflects with a kink
+of 2θ: measured, 0.0017 to 0.0084 rad at the mirror joints at `U` = 3 and 4, with equal curvature
+on both sides. The tangent line joins with no kink, but drops the curvature from that of the curve
+(0.0026 to 0.030 per mm) to zero.
+
+*A smooth extension clears nearly all of it.* The samples were continued past each plane by their
+own mirror images, and one cubic B-spline was built over the extended set as the refit is, so the
+curve runs through the plane with no joint and no end there. It was offset, cut back at the planes,
+and judged as before, at the refits of the stations above and of several that pass today.
+
+| Smooth extension | 0.5 mm | 2 mm | 5 mm |
+| --- | --- | --- | --- |
+| 29 refits refused today: usable after | 16 | 21 | 28 |
+| 25 refits usable today: refused after | 5 | 1 | 0 |
+
+At 5 mm, the one refit still refused was at `U` = 3, z = -19.9995 mm at `n₀`, whose `2n₀` passes
+today. Every usable result was within 0.0018 mm of `t` both ways. Data:
+[cw37_offset_smooth_extension.csv](../data/cw37_offset_smooth_extension.csv).
+
+*Rotation changes nothing.* All 92 constructions at the stations above, refused or not, were also
+offset after rotating them about z by 1°, 10°, 22.5°, ±45° and 90°. 91 gave the same result at every
+angle; the raw arc at `U` = 4, z = -86.9994 mm passed at 1° only. Which way the end tangent points
+in the coordinate frame is therefore not the cause; what fails is decided by the curve's own shape.
+
+Not established: what at the 45° end the kernel fails on. The end's tilt and the section's bend
+there both separate it from the x = 0 end, and the smooth extension removes both, so these
+measurements do not tell them apart. The raw arc, which has no clamped end, also fails there,
+although it meets each plane square to within 1.5e-11 rad on the nose (measured below), so at the
+raw arc the end tilt is not the cause.
+
+*How the smooth extension depends on its length (partial).* The extension is a whole number `m` of
+mirrored samples, so its length is `m` times the sample spacing `h`: about 0.11 mm at `U` = 1, set
+by the 400-point floor, and 0.25 mm at `U` = 3 and 4 at `n₀`. The lengths 0.5, 2 and 5 mm above were
+therefore 2, 8 and 20 samples at `U` = 3. A scan steps `m` from 1 upward at refused stations, and at
+each `m` extends both ends, the 45° end only, and the x = 0 end only. Where extending both ends
+still fails, it trims the new outer ends by 0.0001 to 0.1 mm to find which end now fails. The
+wall is 0.6 mm at every `U`, and the sample spacing does not follow `U`, so neither scales with the
+part. At the time of writing the scan had covered the first station of each of four runs, and a
+second at `U` = 1; the rest are to follow.
+
+| Station | `h` | Lengths scanned | Both ends extended: failed | Longest that failed | 45° end only: failed | x = 0 end only: failed |
+| --- | --- | --- | --- | --- | --- | --- |
+| `U` = 1, z = -33.4994 mm, `n₀` | 0.115 mm | 40, to 4.6 mm | 12 | 4.12 mm | 6 | 20 |
+| `U` = 1, z = -25.4994 mm, `n₀` | 0.107 mm | 12, to 1.3 mm | 4 | 0.85 mm | 2 | 3 |
+| `U` = 3, z = -83.9998 mm, `n₀` | 0.251 mm | 26, to 6.5 mm | 6 | 2.76 mm | 4 | 14 |
+| `U` = 3, z = -83.9998 mm, `2n₀` | 0.125 mm | 25, to 3.1 mm | 3 | 0.75 mm | 5 | 5 |
+| `U` = 4, z = -130.4994 mm, `n₀` | 0.251 mm | 12, to 3.0 mm | 3 | 3.01 mm | 4 | 7 |
+
+What it shows so far:
+
+- *Short extensions move the failure outward.* Of the 28 lengths that failed with both ends
+  extended, 23 were cleared by trimming the new end beyond the 45° plane, and 4 by trimming the new
+  end beyond the x = 0 plane. A mirror extension continues the section's bend past the 45° plane,
+  so a short one puts a new clamped end in the same bend.
+- *Extending only the x = 0 end fails most*, because it leaves the 45° end as it is, and it fails
+  at lengths up to the longest scanned. Extending only the 45° end does about as well as extending
+  both.
+- *Failure does not stop at a threshold.* Past the first few samples, failures thin out but recur
+  scattered along the scan: at `U` = 1, z = -33.4994 mm, 7 of the 12 failures are beyond 1 mm, the
+  last at 4.12 mm. At the `U` = 3 station at `n₀`, every length beyond 2.76 mm, up to 6.5 mm, passed.
+- *Not yet a test of linear scaling with `U`.* That would make the needed length at `U` = 4 four
+  times that at `U` = 1, following the radius of the bend at the 45° end. So far the
+  `U` = 1 station needs the longest extension of any, which runs the other way, but with one or
+  two stations per `U` and the scan unfinished this does not decide it. The radius at each
+  station's 45° end has not yet been measured, and it is needed to tell scaling with `U` from
+  scaling with the local bend, which also varies with z within one part.
+
+Data so far: [cw37_offset_extension_length.csv](../data/cw37_offset_extension_length.csv).
+
+*The raw arc, extended exactly.* Every extension above was built from the refit. This one uses
+only the raw arc. At every station of the four cell bodies of the 2026-11-27 scan, the raw arc was
+continued past each cell plane by its own edges, cut out as B-spline segments of the same curves and
+mirrored across that plane, 0.5, 1, 2 or 5 mm of them, or the whole arc. The extended wire was
+offset, cut back at the planes, and judged as before: one piece, within 0.005 mm of `t` both ways,
+every point inward of the arc. Nothing was sampled or refit. The mirrored edges meet the arc's ends
+with gaps of a few µm, which the builder closes with a vertex tolerance of 2e-5 mm.
+
+The raw arc meets the planes square. At every station of all four bodies, each end lies within
+4.4e-14 mm of its plane, and its tangent is off square by at most 1.5e-11 rad on the nose and
+3.2e-10 rad on the tail. Mirroring it across a plane therefore continues it with no kink and with
+matching curvature, which the refit could not do.
+
+| | Nose `U` = 1 | Nose `U` = 3 | Nose `U` = 4 | Tail `U` = 1 |
+| --- | --- | --- | --- | --- |
+| Stations | 84 | 260 | 348 | 49 |
+| Raw arc unextended: refused / in pieces / kernel error | 3 / 2 / 0 | 1 / 0 / 1 | 10 / 0 / 0 | 0 / 20 / 0 |
+| Of those, usable with a 0.5 to 2 mm extension | 3 of 5 | 1 of 2 | 9 of 10 | 0 of 20 |
+| Usable unextended, failed with a 0.5 to 5 mm extension | 4 | 0 | 3 | 1 |
+| Whole-arc mirror | 23 refused, 3 errors | could not be built | could not be built | 4 usable |
+
+The unextended results repeat the 2026-11-27 scan's. Where an extension made a refused raw nose
+arc usable, 0.5 mm was enough at 10 of the 13, 1 mm at one, and 2 mm at two. Longer was not better: at
+`U` = 4, 5 mm left 6 refused, against 3 at 1 and 2 mm. On the nose, the arcs still not usable at any
+length are `U` = 3, z = -49.9995 mm, a kernel error in the cut back at the planes, and `U` = 4,
+z = -29.4994 mm. The two `U` = 1 arcs in pieces stayed in pieces. No extension changed any tail
+arc in pieces. Every usable result was within 0.00016 mm of `t` both ways on the nose, and
+0.0017 mm on the tail. An exact extension clears most of the raw nose arc's few refusals, but it
+also breaks some arcs that were usable, so it is not a cure. Data:
+[cw37_offset_raw_mirror.csv](../data/cw37_offset_raw_mirror.csv).
+
+*The tail's section has radii far below its wall.* At the 20 tail stations where the raw arc's
+offset comes back in pieces, the pieces are separated by 0.03 to 0.9 mm, measured at five of them,
+and they leave out whole edges of the arc. These are missing lengths of offset, not ends a few µm
+apart that failed to chain. The tail's arc is a chain of 32 edges. At every station, the curvature
+along each edge was sampled every 0.005 mm, and the tangent angle measured at every joint. At each
+station's three sharpest edges, the curvature was compared with that of the plane section of the
+STEP surface as OpenVSP wrote it, at the same point, from the surface's second fundamental form.
+
+The OpenVSP model's tail is a loft from a 100 × 100 mm rounded rectangle to a 60 × 30 mm one, both
+with 10 mm corner radii, so no radius smaller than 10 mm is intended anywhere in it. What was
+measured at `U` = 1, every 2 mm from z = -99 mm, the end of the cell nearest the midbody, to
+z = -3 mm:
+
+| z (mm) | Smallest radius in the STEP surface | On edge | Edge length | Offset |
+| --- | --- | --- | --- | --- |
+| -99 to -91 | 8.7 to 8.9 mm | 10, 20, 26 | 0.19 to 0.25 mm | one piece |
+| -89 | 8.3 mm | 5 | 0.50 mm | one piece |
+| -77 | 2.4 mm | 5 | 0.47 mm | one piece |
+| -67 | 1.0 mm | 5 | 0.43 mm | one piece |
+| -59 | 0.61 mm | 5 | 0.40 mm | three pieces |
+| -45 | 0.30 mm | 5 | 0.34 mm | one piece |
+| -27 | 0.17 mm | 5 | 0.26 mm | two pieces |
+| -19 | 0.14 mm | 26 | 0.054 mm | two pieces |
+| -3 | 1.1 mm | 1 | 0.093 mm | two pieces |
+
+- *The small radii are in the surface as exported.* Each sits on a short edge, 0.05 to 0.5 mm long,
+  that crosses a narrow strip of the STEP surface: edges 5 and 10 on STEP face 4, edges 20 and 26 on
+  face 7. At 113 of the measured peaks, the STEP surface's section curvature matched the edge's
+  within 20 %. It also matched the surface after `oml_blank`'s conditioning, to three figures at
+  the three stations where that was checked. So the conditioning neither causes them nor removes
+  them.
+- *They tighten steadily toward the aft end.* Edge 5's radius falls from 8.3 mm at z = -89 mm to
+  0.17 mm at z = -27 mm, and edge 26's from 1.9 mm at -65 to 0.14 mm at -19. A radius below the
+  0.6 mm wall occurs at 27 of the 49 stations, every one from z = -57 mm to z = -5 mm. The smallest is
+  0.14 mm, 1/70 of the intended 10 mm. Where the radius of the convex side falls below `t`, the
+  inward offset of that stretch folds over itself, so a correct offset there is not even defined.
+- *The joints are smooth.* No joint has a tangent angle above 5e-6 rad, and the gaps between edge
+  ends are at most 2.2 µm.
+- *Some peaks are in the section edge only.* At 34 peaks, the section edge was tighter than the
+  STEP surface's section by more than 20 %. At the end of edge 6, it reaches 0.18 to 2.3 mm where the
+  surface is 10 to 12 mm. At edge 22, it reaches 0.03 to 0.41 mm where the surface is 0.11 to
+  8.5 mm. The section edge is the kernel's approximation of the plane's intersection with the
+  surface, and it hooks at these ends. At 6 other stations the surface matched edge 22's peak, at
+  0.15 to 0.33 mm.
+- *What decides the split is not established.* A radius below `t` is neither necessary nor
+  sufficient: z = -63 mm splits with its smallest surface radius at 0.78 mm, and 11 stations with
+  radii of 0.18 to 0.36 mm offset in one piece. At z = -63 mm, the missing length is the whole of
+  edge 18, an edge whose curvature stays under 0.02 /mm and whose joints are smooth. At z = -15 mm,
+  the missing lengths are edges 6, 21 and 26 and the joint between 22 and 23, all at or beside a
+  peak of one kind or the other.
+
+Both kinds of feature are defects for this design's purposes, whatever their share in the split.
+The radii in the surface fall to 1/70 of the model's 10 mm corners. The hooks in the section edges
+are features of the slicing, not of the surface. The tail's offsets cannot be made right by any
+treatment of the offset alone: the OML they are taken from is wrong first. Data:
+[cw37_tail_section_curvature.csv](../data/cw37_tail_section_curvature.csv).
 
 ### OQ-DES-CW38 — A tail wall's volume moves while every operand the instrument can see is identical — OPEN
 
