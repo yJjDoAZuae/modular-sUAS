@@ -242,6 +242,11 @@ designer's file, so a designer's comments are never lost: an import writes a fre
 file, and the builder and the export only read. Its fields are specified in a schema document,
 written with the `/schema` skill under `doc/schemas/`, which does not exist yet.
 
+**Some fields have no counterpart in a `.vsp3`.** A corner's rule for spreading the loft controls
+(§3.3) is one of them. It defaults to the quintic smoothstep, so a definition file that omits it,
+and every definition an import writes, uses the quintic. An export cannot carry a simpler rule
+into OpenVSP, and it does not survive a round trip through a `.vsp3`.
+
 ### 2.4 How OpenVSP evaluates the definition
 
 This is what the definition's cross-sections and loft controls mean in OpenVSP. It was read on
@@ -639,9 +644,32 @@ differs from OpenVSP's evaluation of the same definition (0.52 mm on today's tai
 and the export closes that gap with added stations (§5).
 
 **Each control is constant along each straight side.** A station's four values of each control
-apply along the whole straight run of their side, and change only across the corners, by the rule
-[OQ-DES-OML11](#open-questions) will set. OpenVSP instead splines the four values round the whole
-section, which carries a difference between sides through the straight runs and curves them.
+apply along the whole straight run of their side, and change only across the corners. OpenVSP
+instead splines the four values round the whole section, which carries a difference between sides
+through the straight runs and curves them.
+
+**Across a corner, each control follows the quintic smoothstep by default** (decided 2026-12-02,
+[OQ-DES-OML11](#open-questions)). With ψ ∈ [0, 1] the fraction of the corner's turn from where
+its curvature leaves the first side to where it returns to the second, and $c_a$, $c_b$ the two
+sides' values of a control,
+
+$$
+c = c_a + (c_b - c_a)\,g(\psi), \qquad g(\psi) = 10\psi^3 - 15\psi^4 + 6\psi^5 .
+$$
+
+$g$ has zero first and second derivatives at both ends. So the controls add no crease and no
+step in curvature round the section between stations; the only steps are the ones the section's
+own geometry makes. The cost is the steepest mid-corner rate of change, 1.875 times a linear
+spread's. A corner is the arc of a rounded rectangle, a whole quarter of a circle written as one,
+or a spiral-transition corner's arc with both its transitions (§3.6).
+
+**A simpler spread can be chosen per corner.** The definition file (§2.3) may set a corner's rule
+to linear, $g = \psi$, or the cubic smoothstep, $g = 3\psi^2 - 2\psi^3$, for all its controls.
+These are for corners where a gentler mid-corner rate matters more than smoothness at the corner's
+ends, such as a tight corner whose sides differ widely, or a circle's quarter, where the gentler
+spread is closer to OpenVSP's. A linear spread creases the surface along the lines its corner's
+ends trace between stations; a cubic one steps the surface's curvature round the section there.
+Choosing either accepts that at that corner.
 
 **What this gives: flat-wrap side panels.** Between two stations whose sides are joined side to
 side, with the true-normal reference and controls constant along each side, the derivatives'
@@ -722,7 +750,70 @@ this type ramps it.
 
 Curvature is continuous at every joint (G2), never exceeds 1/R, and never falls back within a
 transition. A linear ramp is not required: any smooth monotone ramp of finite length meets the
-need.
+need. A corner too shallow to leave room for an arc is the one exception to items 2 and 3: it has
+no arc, and its transitions meet at a curvature below 1/R (see the corner's parameters, below).
+
+**The corner's parameters** (decided 2026-12-02, [OQ-DES-OML7](#open-questions)). Each corner is
+written as two lengths:
+
+- the arc radius R (m), refused below the floor R_min that the flow allows;
+- the transition length $L_t$ (m), each transition's path length along the section.
+
+Each transition is one fixed curve, the same at every corner of every station that shares R and
+$L_t$. It leaves the side with zero curvature, ends at curvature 1/R, and has path length $L_t$.
+Its turn φ (rad) follows from its shape (below). The arc takes the rest of the corner's turn Θ (rad): it turns
+Θ − 2φ, with length (Θ − 2φ)R. So the transitions' length stays the same as Θ changes between
+the corners of a keystoned or skewed section and from station to station, and only the arcs change.
+
+The setback T (m) is the distance from the corner's virtual vertex, where the lines of its two
+sides meet, back along a side to where the transition starts. Here it is an output of Θ, not a
+written value. Take a frame with x along the side from where the transition starts and y toward
+the inside of the corner, and let the transition end at $(X, Y)$ (m). The arc's center is then at
+$x = X - R\sin\phi$, a distance $Y + R\cos\phi$ from the side's line. It lies on the corner's
+bisector, so the vertex is a further $(Y + R\cos\phi)\tan(\Theta/2)$ along the side:
+
+$$
+T(\Theta) = X - R\sin\phi + \left(Y + R\cos\phi\right)\tan\frac{\Theta}{2},
+\qquad \Theta \ge 2\phi .
+$$
+
+A plain arc ($X = Y = \phi = 0$) gives $R\tan(\Theta/2)$, as it must. T is checked against the
+setback limit T_max (m), set by how far the structure lets the corner reach into the flat side,
+and a corner over it is refused, naming the corner, its T and T_max. T grows with Θ, so a
+section's sharpest corner is the one that can fail the check. For example, take a transition
+that turns φ = 36° with $L_t$ = 1.132 R and ends at $X$ = 1.087 R, $Y$ = 0.233 R:
+
+| Corner turn Θ | Setback T | Arc length | Transition length |
+| --- | --- | --- | --- |
+| 72° | 1.257 R | 0 | 1.132 R |
+| 90° | 1.542 R | 0.314 R | 1.132 R |
+| 120° | 2.305 R | 0.838 R | 1.132 R |
+
+**A corner with no room for an arc.** Where Θ < 2φ, each transition keeps its length $L_t$ and
+turns Θ/2. Its end curvature then falls below 1/R, and the two transitions meet on the bisector
+with no arc between them. Such a corner is gentler than the written radius, never tighter, so the
+floor R_min cannot be broken by it, and the transition length stays the same at every turn.
+
+**The transition's shape: the gentlest steepest ramp for its length** (decided 2026-12-02,
+[OQ-DES-OML13](#open-questions)). Each transition is one planar cubic with poles $(0,0)$,
+$(a,0)$, $(a+b,0)$ and $(a+b,0) + c(\cos\phi, \sin\phi)$ (m), in the frame above. The first three
+poles on the side's line give zero curvature where it leaves the side, and
+
+$$
+b = \frac{3c^2}{2R\sin\phi}
+$$
+
+gives curvature exactly 1/R at its end. Of $a$, $c$ and φ, the path length $L_t$ fixes one; the
+other two are chosen to minimize the peak rate of curvature change dκ/ds (m⁻²) along the
+transition, subject to its curvature rising monotonically. The whole transition scales with R,
+so the result depends only on $L_t/R$: it is computed once per value and tabulated. A corner with
+no arc uses the same objective with its turn fixed at Θ/2, its length $L_t$, and its end
+curvature free below 1/R.
+
+What one cubic achieves was measured 2026-12-01 at turns φ of 9° to 45°, with shapes optimized
+for their setback rather than their length: a peak dκ/ds 1 % to 32 % above a linear ramp's
+1/(R L_t) at the same length, the gap rising with the turn. Each of those shapes is feasible for
+its own length, so the rule here does at least as well.
 
 **Exact in FreeCAD.** Every piece has an exact form: the sides are lines, the arcs are circles,
 and each transition is a polynomial spiral, a cubic leaving the side with zero curvature and
@@ -750,8 +841,9 @@ changing the section's width or height there scales its control points and stret
 and dragging a point can break the curvature continuity. The shape is therefore edited in the
 definition file, and OpenVSP receives it for analysis.
 
-Its parameters, the form of the spiral, and how finely the arcs are split for OpenVSP are
-[OQ-DES-OML7](#open-questions).
+The arcs are split for OpenVSP into the fewest cubics that meet
+[OQ-DES-OML3](#open-questions)'s tolerance, four per 90° until that tolerance is set
+([OQ-DES-OML13](#open-questions)).
 
 ### 3.7 The mathematics of the loft
 
@@ -1029,8 +1121,6 @@ The cowls' printability is in [cowl.md §7](cowl.md#7-print-orientation).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML7 | Within the bounds T ≤ T_max and R ≥ R_min, how is each corner of a spiral-transition rounded rectangle chosen, and what form are its transitions? | Not blocking |
-| OQ-DES-OML11 | How does each loft control change across a corner, between the two sides' constant values? | Not blocking |
 | OQ-DES-OML12 | How does the export construct, count and place the stations it adds to OpenVSP to hold the equivalence tolerance? | Not blocking |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
@@ -1446,91 +1536,18 @@ lockfile, so a FreeCAD upgrade can change them.
 
 [§7.2](#72-where-it-runs), the mechanism and its fallback.
 
-### OQ-DES-OML7 — Parameters, transition form and OpenVSP arc splitting of the spiral-transition rounded rectangle — OPEN
+### OQ-DES-OML7 — Parameters, transition form and OpenVSP arc splitting of the spiral-transition rounded rectangle — RESOLVED 2026-12-02
 
 **Problem**
 
-The spiral-transition rounded rectangle (§3.6) is a cross-section with straight sides and corners
-whose curvature across the section rises from zero, smoothly and monotonically over a finite
-length, to a constant peak 1/R on a circular arc, then falls back the same way. It exists to
-control the curvature profile round a fuselage's corners, which governs flow separation in
-crossflow. Its profile requirements are decided (§3.6). How each corner is chosen is not.
-
-**The requirement is two bounds per corner.** The project owner stated it on 2026-11-30:
-
-- **A limit on the setback.** T is the distance from the corner's virtual sharp vertex, where the
-  lines of its two sides meet, back along a side to where the transition starts. The requirement
-  is T ≤ T_max (m), set by how far the structure lets the corner reach into the flat side.
-- **A floor on the radius.** The arc's radius is R ≥ R_min (m). Equivalently, the curvature never
-  exceeds κ_max = 1/R_min, the tightest radius the flow tolerates.
-
-Neither bound is a value the corner must hit.
-
-**A corner has two free numbers.** Once the transitions' shape is fixed by a rule, a symmetric
-corner of turn Θ (rad) has two:
-
-- its arc radius R;
-- the share λ of the turn taken by its two transitions: 0 for a plain arc, 1 for a corner that is
-  all transition with no arc.
-
-The whole corner scales with R, so
-
-$$
-T = R\,h(\lambda, \Theta), \qquad
-\left.\frac{d\kappa}{ds}\right|_{\max} = \frac{g(\lambda, \Theta)}{R^{2}}
- = \frac{F(\lambda, \Theta)}{T^{2}}, \qquad F = g\,h^{2},
-$$
-
-where $d\kappa/ds$ (m⁻²) is the rate at which curvature changes along the section, steepest
-somewhere on the transition. $h$ rises from $\tan(\Theta/2)$ at λ = 0 for any transition form, and
-$g$ falls as λ rises.
-
-**The transition has two free shape parameters, not one.** Each transition is one cubic with poles
-$(0,0)$, $(a,0)$, $(a+b,0)$ and $(a+b,0) + c(\cos\phi, \sin\phi)$, where φ = λΘ/2 is its turn. The
-first three poles on the side's line give zero curvature where it leaves the side, and
-$b = 3c^{2}/(2R\sin\phi)$ gives curvature 1/R where it meets the arc. That leaves $a$ and $c$
-free, subject to curvature rising monotonically. (Earlier posings said one free parameter.) The
-rule adopted for the table: **for each λ, the shape that gives the gentlest steepest ramp for its
-setback**, minimizing F. A gentler ramp at the same setback is the point of the corner.
-
-Computed 2026-12-01 for a 90° corner, in units of R, with $a$ and $c$ found by successive grid
-refinement and the optimum λ by golden-section search:
-
-| λ | Each transition turns | Arc turns | T = h·R | Transition length | Arc length | Peak dκ/ds × R² | F |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | 0° | 90° | 1.000 R | 0 | 1.571 R | step | ∞ |
-| 0.2 | 9° | 72° | 1.161 R | 0.314 R | 1.257 R | 3.217 | 4.337 |
-| 0.4 | 18° | 54° | 1.324 R | 0.623 R | 0.943 R | 1.673 | 2.931 |
-| 0.6 | 27° | 36° | 1.465 R | 0.908 R | 0.628 R | 1.215 | 2.609 |
-| **0.80** | **36°** | **18°** | **1.543 R** | **1.133 R** | **0.315 R** | **1.072** | **2.552** |
-| 0.9 | 40.5° | 9° | 1.658 R | 1.313 R | 0.157 R | 0.952 | 2.616 |
-| 1 | 45° | 0° | 1.801 R | 1.516 R | 0 | 0.869 | 2.821 |
-
-This supersedes the 2026-11-29 table in this question, whose shape rule was not stated and whose h
-reached 2.00 R at λ = 1. A plain arc (λ = 0) has a step in curvature, an infinite rate. **Two
-properties decide the alternatives below:**
-
-- **At a fixed radius, a larger λ always gives a gentler ramp** (the peak dκ/ds × R² column falls
-  throughout) at the cost of a longer setback.
-- **At a fixed setback, the ramp is gentlest near λ = 0.8.** F falls to a minimum of 2.552 at
-  λ = 0.80 and rises after it, because beyond that the arc must tighten faster than the transitions
-  lengthen. F is shallow there: within 2.5 % of its minimum from λ = 0.6 to 0.9.
-
-**Feasibility.** Every corner within the bounds has R ≥ R_min and R·h(λ, Θ) ≤ T_max. A plain arc
-of radius R_min is the shortest corner the floor allows, so **a T_max below R_min·tan(Θ/2) is
-infeasible**: that corner is refused, naming it, its T_max and the smallest T_max its R_min
-allows. Every T_max above that admits a range of corners, from a plain arc of radius R_min
-upward, so the bounds alone do not determine the corner. The alternatives are the ways of choosing
-it within them.
-
-**The transition's form and OpenVSP's arc splitting** are also open, and are part of this
-question:
-
-- **Form.** A single cubic per transition meets every profile requirement and is exact in FreeCAD
-  and in OpenVSP's cubic `EDIT_CURVE`. Measured at turns of 10° to 45°, its peak rate of curvature
-  change was 7 % to 40 % above a linear ramp of the same length (§3.6).
-- **Arc splitting.** OpenVSP cannot hold an arc exactly; four cubics per 90° hold its curvature
-  within −0.01 % to +0.003 % of 1/R.
+Each corner of the spiral-transition rounded rectangle (§3.6) has two free numbers once its
+transition's shape rule is fixed: its arc radius R (m), and the share λ of its turn Θ (rad) taken by
+the two transitions. The project owner required a setback T ≤ T_max from the corner's virtual
+vertex, a radius R ≥ R_min, and, last, transitions of constant path length as Θ changes until the
+arc's length reaches zero. A rule that holds T fixed cannot meet the last requirement, since T is
+measured from a vertex that moves along the side as Θ changes. Under alternative 1, each transition
+was 0.93 T long at a 60° turn, 0.73 T at 90° and 0.53 T at 120°. The question also carried the
+transition's form and how finely OpenVSP's arcs are split.
 
 *Re-posed 2026-11-29: rewritten around the constraints a corner must meet, a limit on how far the
 transition reaches into the straight side and a maximum curvature, after it was found that the
@@ -1547,114 +1564,75 @@ bounds. Two objective-based alternatives were added with their solutions, the ta
 recomputed under a stated shape rule, and the transition's free shape parameters corrected from
 one to two.*
 
+*Re-posed 2026-12-02: widened to the owner's requirement that transitions keep a constant path
+length as the corner's turn changes, until the arc's length reaches zero. Alternatives 1 to 6 hold
+the setback, the share of the turn or the arc fixed instead, so none of them meets it. Two
+alternatives that hold the transition fixed were added (7 and 8), with the geometry that follows
+from it and the choice it leaves where the arc runs out.*
+
 **Alternatives**
 
-Each alternative is written per corner. The geometric outputs of each follow from its λ and R: the
-setback R·h(λ, Θ), each transition's length R times the table's column, and an arc of length
-(1 − λ)·Θ·R.
-
-1. **The bounds, and the gentlest steepest ramp.** The designer writes T_max and R_min. The
-   corner minimizes its peak dκ/ds within them. Since that peak is F(λ, Θ)/T², a longer setback
-   always lowers it, so the solution is:
-
-   $$
-   T = T_{\max}, \qquad
-   \lambda = \lambda^{*}(\Theta) = \arg\min_{\lambda} F(\lambda, \Theta), \qquad
-   R = \frac{T_{\max}}{h(\lambda^{*}, \Theta)}.
-   $$
-
-   If that R is below R_min, the floor binds: R = R_min, and λ is the largest with
-   R_min·h(λ, Θ) ≤ T_max. Below λ* a larger λ always lowers F, so the gentlest feasible ramp is at
-   the floor. At 90°, λ* = 0.80, h = 1.543 and F = 2.552, so the peak rate is 2.552/T_max².
-   For R_min = 10 mm:
-   - T_max of 15.43 mm or more gives R = T_max/1.543;
-   - T_max from 10 to 15.43 mm gives R = 10 mm, with the largest λ that fits;
-   - T_max below 10 mm is refused.
-
-   *Benefits.* The designer writes exactly the two bounds the requirement states, and the corner
-   is defined for every feasible pair. The whole setback is always used, and the radius is as
-   large as the setback allows, so the corner is never tighter than it has to be. λ* depends only
-   on the corner's turn, so it is computed once per angle, and building a corner needs no solver,
-   only a monotone one-dimensional root where the floor binds.
-   *Drawbacks.* The radius and the ramp are outputs, read from the rendered views (§7) rather than
-   written. Peak dκ/ds is a stand-in for what the flow responds to and is not validated against
-   it. Because F is shallow near its minimum, λ* moves noticeably with the transition rule even
-   though F hardly does.
-   *Prerequisites.* The shape rule fixed. The tables of h, F and λ* for every corner turn the
-   sections use, since keystone and skew make turns other than 90°.
-
-2. **The bounds, and the least total ramp.** As 1, but the corner minimizes ∫(dκ/ds)² ds over
-   both transitions, which scales as G(λ, Θ)/T³. The same argument makes T = T_max active and the
-   floor bind the same way. At 90°, with each λ's shape chosen for this objective:
-   - the optimum is λ* = 0.77, with h = 1.418 and G = 6.65;
-   - so R = T_max/1.418;
-   - its peak rate is 3.76/T_max², 47 % steeper than alternative 1's.
-
-   *Benefits.* Penalizes curvature change wherever it happens, not only at its steepest point, so
-   it suits a flow whose response is cumulative.
-   *Drawbacks.* A steeper peak for the same bounds, and the same unvalidated stand-in. Each λ
-   needs its own transition shape, different from 1's.
-   *Prerequisites.* As 1, for this objective.
-
-3. **The radius at the floor, and the gentlest ramp the limit allows.** R = R_min, and λ is the
-   largest with R_min·h(λ, Θ) ≤ T_max, capped at 1. Where the limit is generous
-   (T_max ≥ 1.801 R_min at 90°), the corner is all transition and the rest of the setback stays
-   flat side.
-   *Benefits.* The tightest radius is the one written. The corner is the most compact the
-   requirement allows, which leaves the most flat side. It needs only a monotone root.
-   *Drawbacks.* It always reaches the curvature floor, even when the limit would allow a gentler
-   corner. Wherever T_max exceeds 1.543 R_min at 90°, alternative 1 gives both a larger radius and
-   a gentler ramp. At T_max = 2 R_min, for example:
-   - this gives R = R_min, with a peak rate of 0.869/R_min²;
-   - alternative 1 gives R = 1.30 R_min, with 0.638/R_min².
-
-   Below 1.543 R_min the two coincide.
-   *Prerequisites.* The shape rule fixed, and h(λ, Θ) per turn.
-
-4. **The bounds and λ written.** The designer writes T_max, R_min and λ. The corner uses the whole
-   setback, T = T_max, with R = T_max/h(λ, Θ), and is refused, naming it, if that is below R_min.
-   *Benefits.* The trade between a gentle ramp and a tight peak is the designer's explicit choice.
-   λ is dimensionless, so a corner holds its shape across the sweep when T_max scales with `U`.
-   *Drawbacks.* A third number that the requirement does not state, chosen without the objective
-   that would justify it. A λ above λ* gives a steeper ramp and a tighter radius than λ* at the
-   same setback, so it is dominated.
-   *Prerequisites.* As 3.
-
-5. **R and λ written, the bounds only checked.** The radius is the arc's radius. T_max and R_min
-   are verified, and the corner is refused if either fails.
-   *Benefits.* Every corner is fully determined by what was written.
-   *Drawbacks.* The setback limit is only checked, so the designer finds a usable R by trial, and
-   a sweep that changes the sides' lengths can push a corner over its limit.
-   *Prerequisites.* As 3.
-
-6. **The bounds and the arc's length written; R and λ solved.** The arc length L_a is written,
-   with T = T_max. R and λ follow from (1 − λ)·Θ·R = L_a and R·h(λ, Θ) = T_max, refused if
-   R < R_min.
-   *Benefits.* States the constant-curvature section's size directly.
-   *Drawbacks.* Two coupled equations per corner. An arc length does not scale with `U` unless
-   written to.
-   *Prerequisites.* As 3, and the solve made robust.
-
-The transition and the export are independent of the choice above:
-
-- **Transition.** One cubic per transition, its two shape parameters set by the chosen
-  alternative's rule; or two cubics per transition, to come closer to a linear ramp.
-- **Export.** OpenVSP's arcs split into the fewest cubics that meet
-  [OQ-DES-OML3](#open-questions)'s tolerance.
+1. **The bounds, and the gentlest steepest ramp.** T = T_max, λ chosen to minimize the peak rate
+   of curvature change at that setback (0.80 at 90°), and R = T_max/h(λ, Θ), floored at R_min. It
+   uses the whole setback and needs no solver, but its transitions change length with Θ.
+2. **The bounds, and the least total ramp.** As 1, minimizing ∫(dκ/ds)² ds instead (λ = 0.77 at
+   90°), with a peak rate 47 % steeper than 1's. Its transitions also change length with Θ.
+3. **The radius at the floor.** R = R_min, with the largest λ that fits T_max. It gives the most
+   compact corner, but always reaches the curvature floor even where the limit allows a gentler
+   corner.
+4. **The bounds and λ written.** A third number with no objective behind it; any λ above 1's is
+   dominated.
+5. **R and λ written, the bounds only checked.** The corner is fully determined by what was
+   written, but the setback is found by trial, and the transitions' turn, and so their length,
+   scales with Θ.
+6. **The bounds and the arc's length written.** It states the arc's size directly, at the cost of
+   two coupled equations per corner.
+7. **R and the transition's length written; the transition fixed, the arc takes the turn.** Every
+   transition with the same R and $L_t$ is one curve, the arc turns Θ − 2φ, and T(Θ) is an output
+   checked against T_max. Below Θ = 2φ, one of: (a) refuse the corner; (b) keep the transitions'
+   length, so they end below 1/R with no arc; (c) keep their end curvature 1/R and shorten them.
+   It meets the constant-length requirement exactly with no solve, but T_max becomes a check, so a
+   section's sharpest corner is the one that can fail it.
+8. **T_max and the transition's length written; R and φ solved per corner.** It keeps the setback
+   limit active, but its transitions differ in shape and peak curvature from corner to corner.
 
 **Recommendation**
 
-Alternative 1, with one cubic per transition set by its rule, and OpenVSP's arcs split into the
-fewest cubics that meet [OQ-DES-OML3](#open-questions)'s tolerance, four per 90° until that is
-set. It takes the requirement exactly as stated, a limit and a floor, and resolves the freedom
-they leave by an objective rather than a third number. Its solution needs no solver: the whole
-setback, λ* for the corner's turn, and the radius that follows, or the floor where that radius
-would be too tight. It is never worse than alternative 3 on either radius or ramp, and it
-coincides with 3 where the limit is tight. Alternative 2 is the choice if a cumulative measure of
-curvature change matters more to the flow than its steepest point. That is a question for flow
-analysis, which has not been done. Corners need not be symmetric: a corner whose two sides have
-different limits needs a T_max per side, and the transitions then differ, a case for the schema to
-carry.
+Alternative 7 with (b): the only alternative that meets the constant-length requirement exactly
+and without a solve, and (b) keeps the length constant even where the arc runs out. One cubic per
+transition, and OpenVSP's arcs split into the fewest cubics that meet
+[OQ-DES-OML3](#open-questions)'s tolerance.
+
+**Decision**
+
+Alternative 7, with (b) below Θ = 2φ, as recommended. A corner is written as its arc radius R,
+refused below R_min, and its transition length $L_t$. Every transition with those values is one
+fixed curve, the arc turns Θ − 2φ, and the setback T(Θ) is an output, checked against T_max. Where
+Θ < 2φ, each transition keeps its length and turns Θ/2, ending at a curvature below 1/R, and the
+corner has no arc. The transition's shape rule, its form and the arc splitting were not part of
+the decision; they are [OQ-DES-OML13](#open-questions).
+
+**Rationale**
+
+Transitions of constant path length as the corner's turn changes are the project owner's stated
+requirement, and alternative 7 meets it exactly, by construction. Option (b) keeps that length
+constant past the point where the arc runs out. Inferred: the constant length matters more than
+using the whole setback, which alternatives 1 and 8 would keep.
+
+**Caveats**
+
+The setback limit is only checked. T grows with Θ, from 1.542 R at 90° to 2.305 R at 120° in
+§3.6's example, so a sweep that sharpens a corner can push it over T_max, and the corner is then
+refused. A corner with no arc peaks below the written curvature 1/R. The example values depend on
+the transition's shape, which is still open.
+
+**Where it is recorded**
+
+- The parameterization, the setback formula, its example, and the corner with no arc:
+  [§3.6](#36-the-spiral-transition-rounded-rectangle), under "The corner's parameters".
+- The transition's shape rule, form and arc splitting, with the shape table this question
+  computed: [OQ-DES-OML13](#open-questions).
+- The tests that pin the decision: Test Strategy, unit tests.
 
 ### OQ-DES-OML10 — How the FreeCAD loft carries OpenVSP's lengthwise derivative field — RESOLVED 2026-12-01
 
@@ -1712,8 +1690,8 @@ recommendation, for the reason below. The decision commits the design to:
 - **A requirement.** Side panels between consecutive rounded-rectangle stations are flat wraps for
   any tangents set at the stations (§3.4, requirement 6). Because controls that differ between
   sides would otherwise be splined through the straight sides, each side's controls are held
-  constant along it and change only across the corners. How they change across a corner is
-  [OQ-DES-OML11](#open-questions).
+  constant along it and change only across the corners. How they change across a corner was
+  decided by [OQ-DES-OML11](#open-questions) (§3.3).
 - **The export.** The export adds stations to OpenVSP as needed to keep its surface within the
   equivalence tolerance of the FreeCAD OML (§5). How those stations are constructed is being
   measured.
@@ -1745,89 +1723,69 @@ OML to a stated tolerance with additional stations.
 and the per-side controls; [§3.4](#34-requirements-on-the-solid), the flat-wrap requirement;
 [§5](#5-export-to-openvsp--5), the added stations.
 
-### OQ-DES-OML11 — How a station's loft controls change across a corner — OPEN
+### OQ-DES-OML11 — How a station's loft controls change across a corner — RESOLVED 2026-12-02
 
 **Problem**
 
-A fuselage station's loft controls set, at every point of its cross-section, how the surface leaves
-it lengthwise:
+A station's loft controls (angle, slew, strength, curvature) have one value per side. Flat-wrap side
+panels require each control to be constant along each straight side, so it must change from one
+side's value to the next across the corner between them, and how was not decided. It matters
+because the surface's derivative round the section between stations contains the controls' rate of
+change: a jump in that rate at a corner's end creases the surface along the line the end traces
+between stations, and a jump in its second rate steps the surface's curvature there. A smoother
+rule removes both, at the price of a steeper rate mid-corner, which could matter at a tight corner
+or on a circle's quarter, where a gentler spread is closer to OpenVSP's.
 
-- an angle θ (rad), the tilt from the body axis toward the section's true outward normal;
-- a strength S and a curvature K, both dimensionless, scaled by the station's length ℓ (m).
-
-The derivatives they give are $\mathbf{D} = S\ell(\cos\theta\,\hat{\mathbf{p}} +
-\sin\theta\,\hat{\mathbf{n}})$ and $\mathbf{E} = K\ell(\cos\theta\,\hat{\mathbf{n}} -
-\sin\theta\,\hat{\mathbf{p}})$ (§2.4, step 5, with the true normal $\hat{\mathbf{n}}$ decided by
-[OQ-DES-OML10](#open-questions)). A rounded-rectangle station has four values of each control, one
-per side. The tail's last bulkhead station, for example, leaves its top at 0° and its bottom at
-−30°.
-
-Two requirements fix how the values are spread round the section everywhere except at the corners:
-
-- **Flat wraps.** The straight side panels between stations must be flat wraps, curved only along
-  the body, for any tangents at the bulkheads (§3.4). That holds only if each control is constant
-  along each straight side. Measured on the tail, OpenVSP's way of spreading them, a periodic
-  spline through the four values, curves the panel across to radii of 160 to 190 mm.
-- **No tears or creases.** The surface must not tear or crease where the corners meet the sides.
-
-So each control is constant along each side and changes from one side's value to the next across
-the corner arc between them. **How it changes across the arc is not decided.** It matters because
-the surface's derivative round the section, between stations, contains the controls' rate of
-change along the section, weighted by the lengthwise Hermite functions, which are zero at the
-stations themselves. So:
-
-- if a control's rate of change jumps at an arc end, the surface creases along the line that arc
-  end traces between stations;
-- if its second rate of change jumps there, the surface's curvature round the section steps there,
-  beyond the step the arc itself makes.
-
-None of this arises where adjacent sides have equal values, as on today's nose, whose controls are
-the same on all four sides. It applies to every corner whose two sides differ, such as all four of
-the tail's last bulkhead station. A circle written as a rounded rectangle with zero-length sides
-is one corner per quarter, so its controls change over each whole quarter. A spiral-transition
-corner (§3.6) is the arc and both its transitions together.
+*Re-posed 2026-12-02: the project owner judged the quintic smoothstep needed, and a choice of
+simpler rules possibly useful where there is reason for one. Alternatives 5 and 6, a selectable rule
+with the quintic as default, were added, with the cases that could call for a simpler rule.*
 
 **Alternatives**
 
-Each is written in the fraction φ ∈ [0, 1] of the corner's turn, from the arc start to its end, with
-$c_a$ and $c_b$ the two sides' values of a control, and $c = c_a + (c_b - c_a)\,g(\phi)$.
-
-1. **Linear in the turn: $g = \phi$.**
-   *Benefits.* Simplest. The rate of change across the corner is as low as it can be, $c_b - c_a$
-   per unit of turn.
-   *Drawbacks.* The rate jumps from zero to $c_b - c_a$ at each arc end, which creases the surface
-   along both arc-end lines between stations wherever the two sides differ.
-   *Prerequisites.* None.
-2. **Cubic smoothstep: $g = 3\phi^2 - 2\phi^3$.**
-   *Benefits.* The rate is zero at both arc ends, so there is no crease. The peak rate, mid-corner,
-   is 1.5 times the linear one.
-   *Drawbacks.* The second rate jumps at the arc ends. That adds a step in curvature round the
-   section there, between stations, at the same line where the section's own curvature already
-   steps from side to arc.
-   *Prerequisites.* None.
-3. **Quintic smoothstep: $g = 10\phi^3 - 15\phi^4 + 6\phi^5$.**
-   *Benefits.* The rate and second rate are both zero at the arc ends, so the controls add no
-   discontinuity of any order up to curvature. It is the same quintic Hermite form the lengthwise
-   curves use.
-   *Drawbacks.* The steepest peak rate, 1.875 times the linear one, at mid-corner.
-   *Prerequisites.* None.
-4. **Per-control choice.** For example, the angle by alternative 3 and the strength by alternative
-   2, if a measurement showed one control's change matters more than another's.
-   *Benefits.* Each control's smoothness matched to its effect on the surface.
-   *Drawbacks.* More rules to state, test and explain, with no measurement yet showing the controls
-   need different treatment.
-   *Prerequisites.* A measurement of each control's effect on the corner's surface.
-
-A rule that spreads the change beyond the arc onto the sides is not an alternative: it would break
-the flat-wrap requirement. A rule that steps at the arc midpoint would tear the surface.
+1. **Linear in the turn.** The lowest rate of change, but it creases the surface at both corner
+   ends wherever the sides differ.
+2. **Cubic smoothstep.** No crease, a peak rate 1.5 times linear, but a step in curvature round the
+   section at the corner ends.
+3. **Quintic smoothstep.** Adds no discontinuity up to curvature, at a peak rate 1.875 times
+   linear; the same quintic form as the lengthwise curves.
+4. **A fixed rule per control.** Each control's smoothness matched to its effect, with no
+   measurement yet showing the controls need it.
+5. **Quintic by default, the rule selectable per corner.** Linear or cubic available at any corner
+   through the definition file, at the cost of one field that a `.vsp3` cannot carry.
+6. **Quintic by default, the rule selectable per corner and per control.** The finest control, at
+   four fields per corner and with no measurement yet to justify it.
 
 **Recommendation**
 
-Alternative 3. The decided design allows curvature to step only where the definition's own
-geometry steps it (§3.3). Only the quintic smoothstep adds nothing at the arc ends. Its steeper
-mid-corner rate is spent where the section is already turning, and it matches the lengthwise
-construction's quintic form. Alternative 2 is the choice if the corner's mid-arc rate proves to
-matter more than a curvature step coinciding with the one the arc already makes.
+Alternative 5: the quintic everywhere by default, since only it adds nothing at the corner ends,
+with a simpler rule per corner for the cases that could favor one; alternative 6 to wait for a
+measurement.
+
+**Decision**
+
+Alternative 5, as recommended. Across every corner each control follows the quintic smoothstep in
+the fraction of the corner's turn, unless the definition file sets linear or cubic for that corner,
+which then applies to all its controls. An import from OpenVSP gets the quintic everywhere.
+
+**Rationale**
+
+The project owner judged the quintic smoothstep needed, with the ability to choose a simpler rule
+useful where there is reason for one.
+
+**Caveats**
+
+The project owner expects that testing may show the controls need different rules at the same
+corner, which would move the design to alternative 6: a rule per corner and per control. Until that
+testing, which needs the FreeCAD loft built with corners whose sides differ, as on the tail, it is
+not known whether the move is needed. A simpler rule creases the surface (linear) or steps its
+curvature (cubic) at that corner's ends, and the choice does not survive a round trip through a
+`.vsp3`.
+
+**Where it is recorded**
+
+- The rule, its default and the per-corner choice: [§3.3](#33-curvature-is-continuous-except-where-the-definition-says-it-steps).
+- The field and its default in the definition file: [§2.3](#23-the-definition-file).
+- The tests: Test Strategy, unit tests.
 
 ### OQ-DES-OML12 — How the export constructs the stations it adds to OpenVSP — OPEN
 
@@ -1843,34 +1801,56 @@ lofted between them. OpenVSP evaluates the same definition differently, in three
 
 So its surface departs from the FreeCAD OML between stations. It was decided on 2026-12-01 that
 the export to OpenVSP adds stations, taken from the FreeCAD OML, until OpenVSP's surface is within
-the equivalence tolerance (§6). For each added station, the export must choose:
+the equivalence tolerance (§6). On 2026-12-02 the project owner directed that the added stations be
+placed by a **prescribed spacing**, a rule applied before export, rather than one solved by
+measuring OpenVSP's surface and adding stations where it fails. For each added station the export
+must still choose:
 
+- **The spacing.** Where in each span the added stations sit, and how many there are.
 - **The section type.** OpenVSP's native rounded rectangle, or an edit curve whose arc ends sit at
   the same parameter on every station.
 - **The lengthwise derivatives.** Set from the FreeCAD OML's exact derivatives (angle, slew,
   strength and curvature on each side), or left for OpenVSP to solve from continuity.
-- **The placement.** How many stations, and where.
 
-Measured 2026-12-01 at `U` = 1 on two spans: the nose's 85 mm circle to its 100 mm square, and
-the tail's 100 mm square to its 30 × 60 mm rounded rectangle with uniform controls. The table
-gives the largest distance from the FreeCAD target to OpenVSP's surface, over all four quarters of
-25 sections per span ([data](../data/oml_export_stations.csv), measured by
+Measured 2026-12-02 at `U` = 1 on two spans: the nose's 85 mm circle to its 100 mm square, and
+the tail's 100 mm square to its 30 × 60 mm rounded rectangle with uniform controls. The tables give
+the largest distance from OpenVSP's surface to the FreeCAD target, over 12 sections between each
+pair of the export's stations and 128 points round each ([data](../data/oml_export_stations.csv),
+measured by
 [measure_export.py](../../src/Fuselage/tools/oml_station_study/measure_export.py), which
-reproduces every row).
+reproduces every row). With even spacing:
 
 | Stations added per span | 0 | 2 | 4 | 8 | 16 | 32 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Nose, rounded rectangles, derivatives set | 1.77 mm | 1.38 mm | 0.75 mm | 0.41 mm | 0.21 mm | 0.11 mm |
-| Nose, edit curves, derivatives set | 0.23 mm | 3.64 mm | 0.75 mm | 0.41 mm | 0.21 mm | — |
-| Tail, rounded rectangles, derivatives set | 0.85 mm | 1.11 mm | 0.70 mm | 0.37 mm | 0.18 mm | 0.09 mm |
-| Tail, as above, slew signs reversed | 0.85 mm | — | 1.37 mm | — | 0.35 mm | — |
-| Nose, rounded rectangles, derivatives unset | — | 1.08 mm | 4.7 mm | 696 mm | 10⁷ mm | — |
-| Nose, edit curves, derivatives unset | — | 0.65 mm | 2.8 mm | 123 mm | — | — |
-| Tail, rounded rectangles, derivatives unset | — | 1.46 mm | 9.1 mm | 111 mm | — | — |
+| Nose, rounded rectangles, derivatives set | 1.80 mm | 1.37 mm | 0.79 mm | 0.40 mm | 0.21 mm | — |
+| Nose, edit curves, derivatives set | 0.22 mm | 1.35 mm | 0.78 mm | 0.40 mm | 0.21 mm | — |
+| Tail, rounded rectangles, derivatives set | 0.83 mm | 1.10 mm | 0.70 mm | 0.37 mm | 0.19 mm | 0.10 mm |
+| Tail, as above, slew signs reversed | 0.83 mm | — | 1.39 mm | — | 0.37 mm | — |
+| Nose, rounded rectangles, derivatives unset | — | 1.09 mm | 3.5 mm | 681 mm | 3 × 10⁷ mm | — |
+| Nose, edit curves, derivatives unset | — | 0.65 mm | 3.3 mm | 878 mm | — | — |
+| Tail, rounded rectangles, derivatives unset | — | 1.48 mm | 3.5 mm | 75 mm | — | — |
 
-*Corrected 2026-12-01:* an earlier version of this table measured the tail on one quarter of each
-section only, and understated it by up to 26 % (0.72 mm with none added, now 0.85 mm), since the
-tail is not symmetric top to bottom.
+By spacing, rounded rectangles with derivatives set. Cosine spacing crowds the added stations
+toward the span's ends; inverse-cosine crowds them toward its middle; mid-span is halfway between
+even and inverse-cosine.
+
+| Span, stations added | Even | Cosine | Mid-span | Inverse-cosine |
+| --- | --- | --- | --- | --- |
+| Nose, 2 | 1.37 mm | 1.28 mm | — | — |
+| Nose, 4 | 0.79 mm | 0.99 mm | 0.71 mm | 1.06 mm |
+| Nose, 8 | 0.40 mm | 0.62 mm | 0.33 mm | 0.52 mm |
+| Nose, 16 | 0.21 mm | 0.32 mm | 0.17 mm | — |
+| Tail, 2 | 1.10 mm | 1.04 mm | — | — |
+| Tail, 4 | 0.70 mm | 0.85 mm | 0.59 mm | 0.83 mm |
+| Tail, 8 | 0.37 mm | 0.56 mm | 0.30 mm | 0.39 mm |
+| Tail, 16 | 0.19 mm | 0.30 mm | 0.16 mm | — |
+
+*Corrected 2026-12-02:* earlier versions of these tables projected target points onto OpenVSP's
+surface, seeded from the target's parameters, and the projection stopped at farther local feet in
+places. The nose with 2 edit-curve stations added was recorded as 3.64 mm and is 1.35 mm, and the
+earlier reading of edit curves as erratic was wrong. The other rows with derivatives set moved by up
+to 5 %. An earlier correction, on 2026-12-01, found that the tail had been measured on one quarter
+of each section only.
 
 On every other span of today's nose, the definition's own stations already agree to within
 0.006 mm, so the added stations are needed only where θ or K is nonzero on a non-circular
@@ -1878,73 +1858,166 @@ section, or where a circle meets a rounded rectangle.
 
 What the measurements show:
 
-- **Derivatives set: the error halves each time the station count doubles.** From 4 added
-  stations on, it is about 3.3 mm divided by the stations added on the nose span and 3.0 mm on
-  the tail, holding to 32 added on both. It is largest at the corners. Stations at the parameter positions of OpenVSP's own section match
-  the target to 0.002 mm, the cubic's approximation of an arc. So the error is between stations,
-  where OpenVSP's derivative field cannot follow the target's: four side values, splined, measured
-  from the assumed circle. A small number of added stations can be worse than none (the tail with
-  2 added, 1.11 mm against 0.85 mm), since each brings its own mismatch.
+- **With no stations added, the circle-to-square span's error is how OpenVSP joins the two
+  sections.** OpenVSP's circle is evenly parameterized round its section, and its rounded rectangle
+  puts each corner arc between t = q + 0.4 and q + 0.6 of each quarter q. Joined at equal t, part
+  of the circle is lofted to the square's straight sides rather than its corners, which costs
+  1.80 mm. Edit curves with their arc ends at the same t on both stations join by feature. What
+  remains is the assumed circle at the circle station: there the 30° angle is applied along a
+  direction up to 34° from the reparameterized circle's true normal, which costs 0.22 mm.
+  Confirmed two ways. With the circle station's angle and curvature set to zero, so that the
+  assumed direction drops out, the edit curves come to 0.0001 mm and the rounded rectangles stay at
+  1.70 mm. And a replica of OpenVSP's loft (§2.4) with matched arc ends matched OpenVSP's surface
+  to 0.04 mm and predicted the 0.22 mm.
+- **Once stations are added, both section types converge to one error, set at the corners.** At the
+  definition's own stations a section's corners and sides move outward at the same rate, because
+  the lengthwise blending functions' slopes vanish there. At a station added inside the span they
+  do not. At a third of the nose span the corner midpoint moves outward at 35 mm per unit of the
+  span's parameter against the side's 11 mm, as the circle squares up. OpenVSP carries one value
+  per side, splined round the section, and cannot follow the difference. So the error is near zero
+  next to the definition's stations and largest mid-span: with 8 added evenly, 0.08 mm in the
+  end gaps against 0.38 mm in the middle ones.
+- **Derivatives set: the error halves each time the station count doubles.** With even spacing it
+  is about 3.3 mm divided by the stations added on the nose span and 3.2 mm on the tail, at the
+  highest counts measured. Rounded rectangles and edit curves give the same largest error once
+  stations are added, and the edit curves a lower rms at every count. So on a span where a circle
+  meets a rounded rectangle, edit curves with none added (0.22 mm) beat any count below about 16.
+- **Spacing.** Because the error is largest mid-span, crowding stations toward the ends is wrong.
+  Cosine spacing is 5 to 7 % better with 2 added, then worse by 22 to 25 % with 4, 51 to 55 % with
+  8 and 54 to 56 % with 16. Mid-span spacing is better than even by 10 % to 16 % with 4 and by 18 %
+  with 8 and 16, on both spans; for the same error that is about a fifth fewer stations. Crowding
+  all the way to inverse-cosine overshoots and is worse than even. The even profile's mean over
+  its peak, 0.69, bounds what a spacing matched to the error could gain at about 30 %.
 - **Derivatives unset: OpenVSP's continuity solve diverges** over a run of free stations, by seven
   orders of magnitude at 16 added. §2.4 lists this solve as read but not confirmed; it is now
   confirmed to be unusable for this purpose.
-- **Edit curves with fixed arc-end parameters are erratic with few added stations and no better
-  with many**, when derivatives are set. With none added the nose span came to 0.23 mm, an eighth
-  of the rounded rectangles' 1.77 mm; with 2 added it rose to 3.64 mm, on the sides; from 4 added
-  on it matched the rounded rectangles at the corners, which govern. Why the edit curves do so
-  well with none added has not been investigated: the definition's own stations, with their own
-  controls, are then joined by corresponding feature, and that alone may be the cause.
 - **Slew is needed** wherever a section's center moves vertically between stations, as on the
-  tail, and its sign is now confirmed on the right and left sides (§2.4). The reversed signs
+  tail, and its sign is confirmed on the right and left sides (§2.4). The reversed signs
   doubled the tail's error, at 4 added and at 16.
-- **The measurement's cost grows steeply with the station count.** A case took about 3 s at 6
-  stations, 5 to 7 minutes at 54 and 2.3 hours at 102 (the nose span with 32 added), almost all
-  of it in OpenVSP. The tail's 36 stations took 5 minutes.
+- **Building the export through OpenVSP's API is slow at high station counts.** Each station's
+  position has to be set and the model updated in turn, since the API clamps a station between its
+  neighbors' last-updated positions. That took 78 s at 30 stations and about 2.3 h at 102.
+  Evaluating OpenVSP's surface is cheap by comparison: 3,200 points in 0.1 s. Any export written
+  through the API this way pays the same cost.
+
+*Re-posed 2026-12-02: the project owner directed a prescribed spacing rather than one solved by
+measuring OpenVSP's surface, and asked whether cosine spacing helps. Adaptive placement, the former
+alternative 2, was dropped; the alternatives are now prescribed spacings, with the section type an
+independent choice and the former edit-curve alternative folded into it. The edit curves' 0.23 mm
+with no stations added was explained, and their 3.64 mm with 2 added found to be a measurement
+error.*
 
 **Alternatives**
 
-1. **Rounded rectangles, derivatives set, evenly spaced, count from the measured law.** Each added
-   station is the FreeCAD OML's section at that lengthwise parameter, written as a rounded
-   rectangle. Its angle, slew, strength and curvature on each side come from the OML's exact
-   derivatives at that side's midpoint, with the L and R values equal. Each span gets the number
-   that the 1/N law and its measured constant say meets the tolerance.
-   *Benefits.* Native OpenVSP sections, editable in its GUI as such. Predictable count. One
-   construction for every span.
-   *Drawbacks.* The law's constant must be measured per span and is not known in advance for a new
-   shape. Even spacing puts stations where the error is already small.
-   *Prerequisites.* The equivalence tolerance (§6), and a measurement of each span's constant.
-2. **As 1, placed adaptively.** Export with the definition's stations, measure the distance from
-   the FreeCAD OML to OpenVSP's surface between each pair of stations, and add a station at the
-   middle of every sub-span that exceeds the tolerance, repeating until none does.
-   *Benefits.* Meets the tolerance by construction, for any shape, without knowing its constant. It
-   puts stations only where they are needed. The measurement it repeats is the equivalence check
-   §6 needs anyway.
-   *Drawbacks.* Several export-and-measure rounds per shape, and a round's cost grows steeply with
-   the station count: minutes at 54 stations, hours at 102 with today's measurement. The resulting
-   station positions depend on the tolerance and are irregular.
-   *Prerequisites.* As 1, and the distance measurement made fast and robust. OpenVSP's global
-   projection was too slow on many-station surfaces; projection seeded with each point's known
-   parameter works, but its cost at 100 stations needs cutting, by measuring only the sub-spans a
-   round changed.
-3. **Edit curves with fixed arc-end parameters, derivatives set.**
-   *Benefits.* OpenVSP's equal-parameter joining becomes joining by corresponding feature.
-   *Drawbacks.* Measured erratic with few added stations (3.64 mm with 2 added on the nose) and
-   no better than rounded rectangles from 4 on, though markedly better with none added (0.23 mm,
-   unexplained). The sections are not native rounded rectangles in OpenVSP's GUI.
-   *Prerequisites.* None.
+Each is a prescribed spacing of the stations added to a span, with rounded rectangles and every
+derivative set unless said otherwise. The count per span follows from the spacing's measured
+constant and the equivalence tolerance.
+
+1. **Even spacing.**
+   *Benefits.* The simplest rule, and the one measured furthest, to 32 added.
+   *Drawbacks.* Puts as many stations next to the definition's stations, where the error is near
+   zero, as in the middle of the span. About 33 stations per span for 0.1 mm on today's shapes.
+   *Prerequisites.* The equivalence tolerance (§6), and the constant for each span.
+2. **Cosine spacing.**
+   *Benefits.* A standard rule, and slightly better than even with 2 added.
+   *Drawbacks.* Crowds stations where the error is smallest: 51 to 56 % worse than even from 8
+   added on.
+   *Prerequisites.* As 1.
+3. **Mid-span spacing,** halfway between even and inverse-cosine positions.
+   *Benefits.* 18 % below even from 8 added on, on both spans, so about 28 stations on the nose
+   span and 26 on the tail for 0.1 mm. A fixed rule, computed without the target.
+   *Drawbacks.* Its blend is an empirical choice: it was measured against inverse-cosine and even
+   on two spans, not derived, and a shape whose error peaks elsewhere could do worse with it.
+   *Prerequisites.* As 1.
+4. **Spacing from the target's predicted error.** Place stations with density proportional to the
+   error the target predicts between them: how far the corners' lengthwise motion departs from what
+   one value per side can carry, which the target gives in closed form. Prescribed from the
+   target, with no measurement of OpenVSP's surface.
+   *Benefits.* Puts stations where each shape needs them, wherever its error peaks, and gives the
+   count from the same density. Up to about 30 % below even on today's spans, by the even profile.
+   *Drawbacks.* Not yet built or measured. The predicted density is a model of the error, not the
+   error, and must be shown to track it on shapes other than these two.
+   *Prerequisites.* The density defined from the target, and measured against alternatives 1 and 3.
+
+Independently of the spacing, the section type of the added stations and of the stations they sit
+between:
+
+- **Rounded rectangles.** Native OpenVSP sections, editable in its GUI as such.
+- **Edit curves with their arc ends at a fixed parameter.** OpenVSP then joins sections by
+  feature. Where a circle meets a rounded rectangle this cuts the error with no stations added from
+  1.80 mm to 0.22 mm, and gives a lower rms at every count, but the same largest error once
+  stations are added. A circle drawn as an edit curve has zero-length sides, which made OpenVSP's
+  own local projection crash on it when the station's angle was zero.
 
 Leaving the added stations' derivatives unset is not an alternative: OpenVSP's continuity solve
 diverges.
 
 **Recommendation**
 
-Alternative 2. It is the only construction that meets a tolerance for a shape not yet measured,
-and the measurement it repeats is the equivalence check the design needs in any case. Its
-stations are native rounded rectangles with every derivative set, the construction measured to
-converge. On today's shapes, a 0.1 mm tolerance would need about 34 stations in the nose's
-circle-to-square span and 30 in the tail's, and none elsewhere. The edit curves' 0.23 mm with no
-stations added is a lead worth running down before deciding, since a construction that needs few
-or no added stations would make the count and the measurement's cost largely moot.
+Alternative 3, mid-span spacing, now, with alternative 4 worth building and measuring as its
+replacement, since it addresses the reason mid-span spacing works rather than approximating it.
+Cosine spacing does not help: it crowds stations where the error is already smallest. Use rounded
+rectangles for the added stations. Where a circle meets a rounded rectangle, edit curves are the
+better export if the equivalence tolerance turns out to be 0.25 mm or looser, since that span then
+needs no added stations at all; at a tighter tolerance they gain nothing at the largest error. The
+tolerance is [OQ-DES-OML3](#open-questions), which decides that choice and every count.
+
+### OQ-DES-OML13 — The spiral corner's transition shape for a given length, and OpenVSP arc splitting — RESOLVED 2026-12-02
+
+**Problem**
+
+A spiral corner is written as its arc radius R and transition length $L_t$, and every transition
+with those values is one curve (OQ-DES-OML7). As one cubic, that curve has two free numbers once its
+length is fixed, and a rule had to choose them. The rule also sets the transition's turn φ, and so
+the arc's length and the corner turn below which a corner has no arc. The question also carried the
+transition's form (one cubic or two) and how finely OpenVSP's arcs are split. Measured with shapes
+optimized for their setback, one cubic peaked 1 % to 32 % above a linear ramp of the same length.
+
+**Alternatives**
+
+1. **The gentlest steepest ramp for the length.** Minimize the peak dκ/ds at the given $L_t/R$,
+   tabulated once per value. Optimizes the quantity the section type exists for; peak dκ/ds is not
+   validated against the flow, and φ is an output.
+2. **The least total ramp for the length.** Minimize ∫(dκ/ds)² ds instead. Suits a cumulative flow
+   response, at a steeper peak.
+3. **The turn written as well.** The designer controls the arc's length, at a third number per
+   corner and a two-input table.
+4. **Two cubics per transition.** Closer to a linear ramp, at more poles, more free numbers and more
+   exported segments.
+
+Independently, OpenVSP's arcs were to be split into the fewest cubics meeting
+[OQ-DES-OML3](#open-questions)'s tolerance, or a fixed four per 90°.
+
+**Recommendation**
+
+Alternative 1, one cubic per transition, with arcs split into the fewest cubics that meet
+OQ-DES-OML3's tolerance, four per 90° until it is set: it optimizes the quantity the section type
+exists for.
+
+**Decision**
+
+Alternative 1: each transition is one cubic whose free numbers minimize its peak dκ/ds at the given
+$L_t/R$, subject to monotone curvature, and the arc-less transition takes the same objective at its
+fixed turn. The decision named alternative 1 only. The arc splitting, an independent part of the
+question, is recorded as recommended: inferred, not stated.
+
+**Rationale**
+
+Inferred: it optimizes directly the quantity the section type exists to control, as the
+recommendation argued.
+
+**Caveats**
+
+Peak dκ/ds is a stand-in for what the flow responds to and has not been validated against it;
+alternative 2 remains the option if flow analysis favors a cumulative measure. The table of shapes
+over $L_t/R$ is not yet computed. The arc splitting, as noted, was inferred.
+
+**Where it is recorded**
+
+- The rule, the cubic's form and the arc-less case: [§3.6](#36-the-spiral-transition-rounded-rectangle),
+  under "The transition's shape".
+- The arc splitting: §3.6, under "Approximated in OpenVSP".
+- The test: Test Strategy, unit tests.
 
 ---
 
@@ -1961,9 +2034,16 @@ or no added stations would make the count and the measurement's cost largely moo
 | `test_oml_unsupported_types_refused` | A station of each type outside §3.1's table, `SUPER_ELLIPSE` among them | Refused, naming the station and the type |
 | `test_oml_edit_curve_matches_openvsp` | An `EDIT_CURVE` station in each of its three modes | The FreeCAD section and OpenVSP's agree to rounding |
 | `test_oml_spiral_corner_curvature_profile` | A spiral-transition rounded rectangle at several radii and transition sizes | Curvature zero on the sides, monotone in each transition, exactly 1/R on the arc, never above 1/R, continuous at every joint |
-| `test_oml_spiral_corner_starts_within_limit` | Corners at several transition shares λ and limits T_max | Each transition starts no further from the corner's vertex than T_max |
-| `test_oml_spiral_corner_over_max_curvature_refused` | A corner whose limit and λ need a peak curvature above κ_max | Refused, naming the corner, the curvature needed and κ_max |
+| `test_oml_spiral_transition_gentlest_for_length` | Transitions tabulated at several $L_t/R$, and the arc-less case at several turns | Each has path length $L_t$, monotone curvature and the stated end curvature; no nearby shape of the same length has a lower peak dκ/ds |
+| `test_oml_spiral_corner_transition_length_constant` | Corners of one R and $L_t$ at turns from 2φ to 150° | Every transition is the same curve, of path length $L_t$; each arc turns Θ − 2φ |
+| `test_oml_spiral_corner_without_arc` | A corner of turn below 2φ | No arc; each transition has path length $L_t$, turns Θ/2, rises monotonically and ends below 1/R |
+| `test_oml_spiral_corner_setback_matches_formula` | Corners at several turns | The setback measured from the virtual vertex equals T(Θ) of §3.6 |
+| `test_oml_spiral_corner_over_setback_refused` | A corner whose T(Θ) exceeds T_max | Refused, naming the corner, its T and T_max |
+| `test_oml_spiral_corner_under_min_radius_refused` | A corner written with R below R_min | Refused, naming the corner, R and R_min |
 | `test_oml_spiral_corner_export_error_stated` | The same sections exported to OpenVSP | OpenVSP's curve matches FreeCAD's on the sides and transitions to rounding, and on the arcs within the stated curvature error |
+| `test_oml_corner_controls_quintic_by_default` | A rounded-rectangle station whose sides' controls differ, with no corner rule written | Each control equals the quintic smoothstep between its sides' values across every corner, and is constant along every side |
+| `test_oml_corner_rule_selected_per_corner` | The same station with one corner set to linear and one to cubic | Those corners follow their rule; the others stay quintic |
+| `test_oml_corner_rule_defaults_on_import` | A `.vsp3` imported to a definition file | Every corner's rule is the quintic |
 | `test_oml_definition_file_invalid_value_named` | A definition file with each constraint of §2.3 broken in turn | Reading refuses, naming the file, station and field |
 | `test_oml_render_writes_every_view` | Today's nose definition | One non-empty image per view of §7.1, each labeled with its file, `U` and comb scale |
 

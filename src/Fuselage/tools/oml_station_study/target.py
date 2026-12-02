@@ -20,8 +20,9 @@ normal offset, so every section of a span is an exact rounded rectangle:
 with H the quintic Hermite basis, th the angle, S the strength, K the curvature and l the
 station's scale (oml.md section 2.4, steps 4, 5 and 7). That is exact, so the measured gap is
 OpenVSP's alone. It holds only for uniform controls: the authored tail, whose controls differ
-by side, is not a rounded rectangle between stations and is out of reach here until the corner
-rule (OQ-DES-OML11) says how a control changes round a corner.
+by side, is not a rounded rectangle between stations. Reaching it needs the corner rule decided
+by OQ-DES-OML11 (oml.md section 3.3, a quintic smoothstep across each corner), which this closed
+form does not carry.
 
 Lengths are meters (OpenVSP model units, fixed as meters by this project) and angles radians.
 The section parameter `t` runs 0 to 4 from the right side's midpoint through the bottom at 1,
@@ -53,6 +54,12 @@ SLEW_ZERO_RAD = 1e-12
 # Every arc turns clockwise (seen from the front) by a quarter turn.
 QUARTER_CORNERS = ((1, -1, 0.0), (-1, -1, -math.pi / 2), (-1, 1, math.pi), (1, 1, math.pi / 2))
 QUARTER_TURN_RAD = math.pi / 2
+# SpanProjector: the seed table's nodes in s and in t, the refinement's Gauss-Newton iterations,
+# and its finite-difference step in s and t (both dimensionless parameters).
+PROJECTION_S_NODES = 101
+PROJECTION_T_NODES = 512
+PROJECTION_ITERATIONS = 12
+PROJECTION_STEP = 1e-6
 
 
 class SectionKind(Enum):
@@ -69,6 +76,37 @@ class Derivatives(Enum):
 
     SET = "set"
     UNSET = "unset"
+
+
+class Spacing(Enum):
+    """Where a span's added stations sit in its parameter s.
+
+    EVEN is evenly; COSINE crowds them toward the span's ends; INVERSE_COSINE, the inverse map,
+    crowds them toward its middle; MIDSPAN is halfway between EVEN and INVERSE_COSINE. The export's
+    error between stations is largest mid-span and vanishes at the definition's stations, which is
+    why the last two exist.
+    """
+
+    EVEN = "even"
+    COSINE = "cosine"
+    INVERSE_COSINE = "inverse-cosine"
+    MIDSPAN = "midspan"
+
+
+def added_positions(added: int, spacing: Spacing) -> list[float]:
+    """The s of each of `added` stations inside a span, in order."""
+    fractions = [k / (added + 1) for k in range(1, added + 1)]
+
+    def inverse_cosine(f: float) -> float:
+        return math.acos(1 - 2 * f) / math.pi
+
+    if spacing is Spacing.EVEN:
+        return fractions
+    if spacing is Spacing.COSINE:
+        return [(1 - math.cos(math.pi * f)) / 2 for f in fractions]
+    if spacing is Spacing.INVERSE_COSINE:
+        return [inverse_cosine(f) for f in fractions]
+    return [(f + inverse_cosine(f)) / 2 for f in fractions]
 
 
 class Side(Enum):
@@ -153,7 +191,8 @@ NOSE = (
 )
 # The committed tail's stations, with station 2's controls made equal round the section
 # (angle -12.5 deg, strength 3, curvature 0): the authored ones differ by side, which needs the
-# undecided corner rule. A stand-in for the tail, not the tail.
+# corner rule (oml.md section 3.3) that the closed form above does not carry. A stand-in for the
+# tail, not the tail.
 TAIL_UNIFORM = (
     Station(SectionKind.POINT, 0.0, 0.0, 0.0, 0.0, 0.0, _c(90, 0.75, 0), _c(90, 0.75, 0)),
     Station(
@@ -256,6 +295,49 @@ def point_at_t(section: Section, t: float) -> tuple[Vec, bool]:
         g = (f - ARC_END_FRACTION) / (1 - ARC_END_FRACTION)
         p, corner = lerp(arc(start - QUARTER_TURN_RAD), mids[(q + 1) % 4], g), False
     return np.array([x, p[0], p[1] + z]), corner
+
+
+class SpanProjector:
+    """Distance from a point to a target span, by projection onto its closed form.
+
+    **Why the projection is onto the target, not onto OpenVSP's surface.** Projecting target points
+    onto OpenVSP's surface with its local projection, seeded from the target's parameters, overstated
+    the nose's error with 2 edit-curve stations added nearly threefold (3.64 mm against 1.35 mm):
+    the seed sat where the export's parameterization crowds, and the projection stopped at a farther
+    local foot. Here every point is seeded from the nearest node of a dense table over the whole span
+    and then refined, so no seed can be far from the foot.
+    """
+
+    def __init__(self, span: TargetSpan) -> None:
+        self.span = span
+        self._s = np.linspace(0.0, 1.0, PROJECTION_S_NODES)
+        self._t = np.arange(PROJECTION_T_NODES) * rp.T_PERIOD / PROJECTION_T_NODES
+        self._table = np.array(
+            [[point_at_t(span.section(float(s)), float(t))[0] for t in self._t] for s in self._s]
+        )
+
+    def _at(self, s: float, t: float) -> Vec:
+        return point_at_t(self.span.section(s), t % rp.T_PERIOD)[0]
+
+    def distance_m(self, point: Vec) -> tuple[float, bool]:
+        """The point's distance to the span, and whether its foot lies on a corner arc."""
+        gaps = np.linalg.norm(self._table - point, axis=2)
+        i, j = np.unravel_index(int(np.argmin(gaps)), gaps.shape)
+        s, t = float(self._s[i]), float(self._t[j])
+        best = (float(gaps[i, j]), s, t)
+        h = PROJECTION_STEP
+        for _ in range(PROJECTION_ITERATIONS):
+            gap = self._at(s, t) - point
+            lo, hi = max(s - h, 0.0), min(s + h, 1.0)
+            along_s = (self._at(hi, t) - self._at(lo, t)) / (hi - lo)
+            along_t = (self._at(s, t + h) - self._at(s, t - h)) / (2 * h)
+            ds, dt = np.linalg.lstsq(np.column_stack([along_s, along_t]), -gap, rcond=None)[0]
+            s, t = min(max(s + float(ds), 0.0), 1.0), t + float(dt)
+            d = float(np.linalg.norm(self._at(s, t) - point))
+            if d < best[0]:
+                best = (d, s, t)
+        d, s, t = best
+        return d, point_at_t(self.span.section(s), t % rp.T_PERIOD)[1]
 
 
 def edit_curve(
@@ -371,11 +453,14 @@ class _Row:
 
 @dataclass(frozen=True, slots=True)
 class Layout:
-    """An export's stations, and the target spans and which of them close to a point."""
+    """An export's stations, the target spans, which of them close to a point, and the export
+    station each span starts at (with the last station appended, so span i is starts[i] to
+    starts[i + 1])."""
 
     stations: list[ExportStation]
     spans: list[TargetSpan]
     closes: list[bool]
+    starts: list[int]
 
 
 def layout(
@@ -384,8 +469,10 @@ def layout(
     derivatives: Derivatives,
     sections: SectionKind = SectionKind.ROUNDED_RECTANGLE,
     slew_sign: dict[Side, int] | None = None,
+    spacing: Spacing = Spacing.EVEN,
 ) -> Layout:
-    """The export of `shape` with `added` stations spaced evenly in each span's parameter s.
+    """The export of `shape` with `added` stations in each span, placed in its parameter s by
+    `spacing`.
 
     Spans that close to a point get none, and keep the definition's own controls rescaled to
     the export's scale: they are already exact. `sections` is ROUNDED_RECTANGLE (definition
@@ -405,7 +492,7 @@ def layout(
     for i in range(len(spans)):
         placements.append((i, 0.0))
         if not closes[i]:
-            placements += [(i, k / (added + 1)) for k in range(1, added + 1)]
+            placements += [(i, s) for s in added_positions(added, spacing)]
     placements.append((len(spans) - 1, 1.0))
     for span, s in placements:
         defined = s in (0.0, 1.0)
@@ -483,4 +570,5 @@ def layout(
                 right=by_side["right"],
             )
         )
-    return Layout(out, spans, closes)
+    starts = [k for k, row in enumerate(rows) if row.s == 0.0] + [last]
+    return Layout(out, spans, closes, starts)

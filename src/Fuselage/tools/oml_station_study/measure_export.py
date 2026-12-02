@@ -6,13 +6,13 @@ behind it, kept so the evidence can be re-run when the corner rule, the toleranc
 changes. `target.py` supplies the target and the station layouts; this builds each layout as a
 fuselage through OpenVSP's API, in memory (the committed .vsp3 is only ever read), and measures.
 
-**How the distance is taken, and why it errs high rather than low.** Each target point is
-projected onto the export's surface with OpenVSP's local projection (`ProjPnt01Guess`), seeded
-with the point's own parameters: u from its x between the export's stations, w from its t (an
-edit-curve export, where t is exact) or its angle about the section center (a rounded-rectangle
-one). A local projection seeded near the right place finds the nearest point or a farther local
-one, never a nearer one, so a bad seed overstates the error. The global projection
-(`ProjVecPnt01`) avoids that but took minutes for a few hundred points.
+**How the distance is taken.** Points of the export's surface, evaluated by OpenVSP
+(`CompPnt01`) between each pair of its stations, are projected onto the target's closed form
+(`target.SpanProjector`), which is seeded globally and cannot stop at a far local foot. An earlier
+version went the other way, projecting target points onto the export's surface with OpenVSP's
+local projection (`ProjPnt01Guess`) seeded from the target's parameters. That overstated some
+cases several times over (the nose with 2 edit-curve stations added: 3.64 mm against 1.35 mm).
+The global projection (`ProjVecPnt01`) took minutes for a few hundred points.
 
 Usage, from the repository root (lengths printed in millimeters, as CSV rows matching
 doc/data/oml_export_stations.csv):
@@ -45,9 +45,9 @@ import vsp_loft_replica as rp  # noqa: E402
 from oml_station_study import target as tg  # noqa: E402
 
 MM_PER_M = 1000.0
-# Target points per span: sections evenly in s, kept off the stations where the error is zero.
-SECTION_S_RANGE = (0.02, 0.98)
-SECTIONS_PER_SPAN = 25
+# Export surface points: sections at the midpoints of equal steps between each pair of the
+# export's stations (never on a station, where the error is zero), and points round each.
+SECTIONS_PER_SUBSPAN = 12
 POINTS_PER_QUARTER = 32
 
 _VSP_KIND = {
@@ -148,28 +148,21 @@ class Measurement:
     rms_m: float
 
 
-def measure(
-    vsp: ModuleType, geom: str, lay: tg.Layout, span: int, edit_curves: bool
-) -> Measurement:
+def measure(vsp: ModuleType, geom: str, lay: tg.Layout, span: int) -> Measurement:
     """The export's distance from the target over one span, all four quarters of each section."""
-    xs = np.array([st.x_m for st in lay.stations])
-    last = len(xs) - 1
+    last = len(lay.stations) - 1
+    projector = tg.SpanProjector(lay.spans[span])
     corners: list[float] = []
     sides: list[float] = []
-    ts = (np.arange(rp.T_PERIOD * POINTS_PER_QUARTER) + 0.5) / POINTS_PER_QUARTER
-    for s in np.linspace(*SECTION_S_RANGE, SECTIONS_PER_SPAN):
-        sec = lay.spans[span].section(float(s))
-        k = int(np.clip(np.searchsorted(xs, sec.x_m, side="right") - 1, 0, last - 1))
-        u = (k + (sec.x_m - xs[k]) / max(xs[k + 1] - xs[k], 1e-15)) / last
-        for t in ts:
-            point, on_corner = tg.point_at_t(sec, float(t))
-            if edit_curves:
-                w = float(t) / rp.T_PERIOD
-            else:
-                angle = -math.atan2(point[2] - sec.z_m, point[1]) % (2 * math.pi)
-                w = angle / (2 * math.pi)
-            d = vsp.ProjPnt01Guess(geom, 0, vsp.vec3d(*point), min(max(u, 0.0), 1.0), w)[0]
-            (corners if on_corner else sides).append(float(d))
+    quarter_points = int(rp.T_PERIOD) * POINTS_PER_QUARTER
+    ws = (np.arange(quarter_points) + 0.5) / quarter_points
+    sigmas = (np.arange(SECTIONS_PER_SUBSPAN) + 0.5) / SECTIONS_PER_SUBSPAN
+    for k in range(lay.starts[span], lay.starts[span + 1]):
+        for sigma in sigmas:
+            for w in ws:
+                p = vsp.CompPnt01(geom, 0, (k + float(sigma)) / last, float(w))
+                d, on_corner = projector.distance_m(np.array([p.x(), p.y(), p.z()]))
+                (corners if on_corner else sides).append(d)
     every = np.array(corners + sides)
     return Measurement(
         float(every.max()), max(corners), max(sides), float(np.sqrt(np.mean(every**2)))
@@ -206,6 +199,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("added", nargs="?", help="stations added per span, comma separated")
     ap.add_argument("--sections", choices=["rr", "edit"], default="rr")
     ap.add_argument("--derivatives", choices=["set", "unset"], default="set")
+    ap.add_argument("--spacing", choices=[s.value for s in tg.Spacing], default="even")
     ap.add_argument(
         "--flip-slew", action="store_true", help="reverse every side's slew sign, to test the sign"
     )
@@ -224,18 +218,21 @@ def main(argv: list[str] | None = None) -> None:
         ap.error(f"{args.shape} has spans 0 to {len(shape) - 2}")
     signs = {side: -sign if args.flip_slew else sign for side, sign in tg.SLEW_SIGN.items()}
     slew = "flipped" if args.flip_slew else "confirmed"
+    spacing = tg.Spacing(args.spacing)
     print(
-        "shape,span,section,derivatives,slew,added,stations,max_mm,corner_max_mm,side_max_mm,rms_mm"
+        "shape,span,section,derivatives,slew,spacing,added,stations,"
+        "max_mm,corner_max_mm,side_max_mm,rms_mm"
     )
     vsp.ClearVSPModel()
     for added in (int(v) for v in args.added.split(",")):
-        lay = tg.layout(shape, added, derivatives, sections, signs)
+        lay = tg.layout(shape, added, derivatives, sections, signs, spacing)
         if lay.closes[args.span]:
             ap.error(f"span {args.span} closes to a point; the export adds no stations there")
         geom = build(vsp, lay.stations, f"{args.shape}_{added}")
-        m = measure(vsp, geom, lay, args.span, sections is tg.SectionKind.EDIT_CURVE)
+        m = measure(vsp, geom, lay, args.span)
         print(
-            f"{args.shape},{args.span},{sections.value},{derivatives.value},{slew},{added},"
+            f"{args.shape},{args.span},{sections.value},{derivatives.value},{slew},"
+            f"{spacing.value},{added},"
             f"{len(lay.stations)},{m.max_m * MM_PER_M:.4f},{m.corner_max_m * MM_PER_M:.4f},"
             f"{m.side_max_m * MM_PER_M:.4f},{m.rms_m * MM_PER_M:.4f}",
             flush=True,

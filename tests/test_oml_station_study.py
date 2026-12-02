@@ -8,6 +8,7 @@ which are evidence in doc/data/oml_export_stations.csv and move when OpenVSP doe
 """
 
 import math
+from dataclasses import replace
 
 import numpy as np
 import oml_export
@@ -95,7 +96,57 @@ def test_edit_curve_is_closed_and_puts_its_arc_ends_at_the_fixed_fractions():
     assert points[arc_start] == pytest.approx((0.05, -0.02))
 
 
+def test_span_projector_finds_a_point_on_the_span_and_its_offset():
+    """A point on the span is at zero; one moved off a side midpoint along the side's normal is at
+    the distance it was moved, and its foot is not on a corner."""
+    projector = tg.SpanProjector(tg.TargetSpan(tg.NOSE, 2))
+    sec = tg.TargetSpan(tg.NOSE, 2).section(0.37)
+    on, _ = tg.point_at_t(sec, 1.7)
+    assert projector.distance_m(on)[0] < 1e-9
+    side, _ = tg.point_at_t(sec, 0.0)
+    off = side + np.array([0.0, 0.0005, 0.0])  # 0.5 mm outward, along the right side's normal
+    d, on_corner = projector.distance_m(off)
+    assert not on_corner
+    # The surface is tilted lengthwise there, so the nearest point is a little nearer than 0.5 mm.
+    assert 0.0004 < d <= 0.0005 + 1e-9
+
+
+def test_span_projector_reports_a_corner_foot():
+    projector = tg.SpanProjector(tg.TargetSpan(tg.NOSE, 2))
+    corner, on_corner = tg.point_at_t(tg.TargetSpan(tg.NOSE, 2).section(0.5), 0.5)
+    assert on_corner
+    assert projector.distance_m(corner) == pytest.approx((0.0, True), abs=1e-9)
+
+
 # ------------------------------------------------------------ layout
+
+
+@pytest.mark.parametrize("spacing", list(tg.Spacing))
+def test_added_positions_are_inside_the_span_in_order_and_symmetric(spacing):
+    s = tg.added_positions(7, spacing)
+    assert len(s) == 7
+    assert all(0.0 < a < b < 1.0 for a, b in zip(s, s[1:], strict=False))
+    assert s == pytest.approx([1 - x for x in reversed(s)], abs=1e-12)
+
+
+def test_spacings_crowd_where_they_say():
+    """The first gap, at the span's end, against the middle one."""
+    gaps = {}
+    for spacing in tg.Spacing:
+        s = [0.0, *tg.added_positions(7, spacing), 1.0]
+        gaps[spacing] = (s[1] - s[0], s[4] - s[3])
+    assert gaps[tg.Spacing.EVEN][0] == pytest.approx(gaps[tg.Spacing.EVEN][1])
+    assert gaps[tg.Spacing.COSINE][0] < gaps[tg.Spacing.COSINE][1]
+    assert gaps[tg.Spacing.INVERSE_COSINE][0] > gaps[tg.Spacing.INVERSE_COSINE][1]
+    assert gaps[tg.Spacing.MIDSPAN][0] > gaps[tg.Spacing.MIDSPAN][1]
+
+
+@pytest.mark.parametrize("added", [0, 3])
+def test_layout_records_where_each_span_starts(added):
+    lay = tg.layout(tg.NOSE, added, tg.Derivatives.SET)
+    assert lay.starts == [0, 1, 2 + added, 3 + 2 * added, 4 + 3 * added, 5 + 3 * added]
+    for i, k in enumerate(lay.starts[:-1]):
+        assert lay.stations[k].x_m == pytest.approx(tg.NOSE[i].x_m, abs=1e-15)
 
 
 @pytest.mark.parametrize(("shape", "open_spans"), [(tg.NOSE, 3), (tg.TAIL_UNIFORM, 1)])
@@ -182,7 +233,41 @@ def test_measure_reports_zero_for_a_span_that_is_already_exact(vsp):
     vsp.ClearVSPModel()
     lay = tg.layout(tg.NOSE, 0, tg.Derivatives.SET)
     geom = me.build(vsp, lay.stations, "exact_span")
-    m = me.measure(vsp, geom, lay, 3, edit_curves=False)
+    m = me.measure(vsp, geom, lay, 3)
     vsp.ClearVSPModel()
     assert m.max_m < 1e-5
     assert math.isfinite(m.rms_m)
+
+
+def test_matched_arc_ends_leave_only_the_assumed_circle(vsp):
+    """Why edit curves beat rounded rectangles on the nose's circle-to-square span with nothing
+    added. With the arc ends at the same t on both stations, OpenVSP's loft at fixed t is the
+    target's own construction except that its angle is measured from the assumed circle w(t), not
+    the true normal. Give the circle station a zero angle and curvature, so that w(t) drops out,
+    and the edit curves are exact. The rounded rectangles join the evenly parameterized circle to
+    the square at equal t, not by feature, and stay over a millimeter off."""
+    flat = tg._c(0, 1.25, 0)
+    shape = tuple(
+        replace(st, left=flat, right=flat) if k == 2 else st for k, st in enumerate(tg.NOSE)
+    )
+    worst = {}
+    for kind in (tg.SectionKind.EDIT_CURVE, tg.SectionKind.ROUNDED_RECTANGLE):
+        vsp.ClearVSPModel()
+        lay = tg.layout(shape, 0, tg.Derivatives.SET, kind)
+        worst[kind] = me.measure(vsp, me.build(vsp, lay.stations, kind.value), lay, 2).max_m
+    vsp.ClearVSPModel()
+    assert worst[tg.SectionKind.EDIT_CURVE] < 1e-6
+    assert worst[tg.SectionKind.ROUNDED_RECTANGLE] > 1e-3
+
+
+def test_measure_is_not_misled_by_the_edit_curves_parameterization(vsp):
+    """Regression: the nose's circle-to-square span with 2 edit-curve stations added measured
+    3.64 mm when target points were projected onto OpenVSP's surface from seeded guesses. Its
+    surface is 1.35 mm from the target at worst, as the rounded-rectangle export's is; the bound
+    here sits between the two."""
+    vsp.ClearVSPModel()
+    lay = tg.layout(tg.NOSE, 2, tg.Derivatives.SET, tg.SectionKind.EDIT_CURVE)
+    geom = me.build(vsp, lay.stations, "edit_two_added")
+    m = me.measure(vsp, geom, lay, 2)
+    vsp.ClearVSPModel()
+    assert m.max_m < 0.002

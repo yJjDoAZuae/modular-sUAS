@@ -1,47 +1,67 @@
 # How closely OpenVSP 3.50.5 reproduces the true-normal FreeCAD OML when the export adds stations.
-# Measured 2026-12-01 at U = 1, lengths in mm, by src/Fuselage/tools/oml_station_study/
+# Measured 2026-12-02 at U = 1, lengths in mm, by src/Fuselage/tools/oml_station_study/
 # measure_export.py; every row is reproduced by that script with the arguments its columns name.
 # Target: the decided construction (corresponding features, exact field, true normal) with controls
 # equal round each station, whose sections are exact rounded rectangles in closed form. "nose span 2"
 # is the 85 mm circle to the 100 mm square; "tail span 1" is the 100 mm square to the 30 x 60 mm
 # rounded rectangle 100 mm aft and 20 mm up, with station 2's controls made uniform (angle
-# -12.5 deg, strength 3, curvature 0). Distance from target points (25 sections x 128 points, all
-# four quarters) to the export's surface, by OpenVSP's local projection seeded with each point's
-# parameters, which can overstate a distance but not understate it. added = stations added per
-# span, evenly in the span's lengthwise parameter; stations = the export's total.
+# -12.5 deg, strength 3, curvature 0). Distance from points of the export's surface (12 sections
+# between each pair of its stations x 128 points, all four quarters), evaluated by OpenVSP, to the
+# target, by projection onto the target's closed form seeded from a dense table over the span.
+# added = stations added per span; stations = the export's total.
 # section: rr = OpenVSP rounded rectangle (key corners), definition circles kept; edit = cubic edit
 # curve with arc ends at t = q + 3/8 and q + 5/8 on every non-point station. derivatives: set =
 # angle, slew, strength and curvature set at every station from the target's exact derivatives at
 # the side midpoints; unset = left to OpenVSP's continuity solve (C2) at the added stations.
 # slew: confirmed = the sign pair of oml.md section 2.4; flipped = both reversed, as a check on it.
-shape,span,section,derivatives,slew,added,stations,max_mm,corner_max_mm,side_max_mm,rms_mm
-nose,2,rr,set,confirmed,0,6,1.7654,1.7654,1.4416,0.4770
-nose,2,rr,set,confirmed,2,12,1.3781,1.3781,0.4812,0.3120
-nose,2,rr,set,confirmed,4,18,0.7537,0.7537,0.1964,0.1507
-nose,2,rr,set,confirmed,8,30,0.4091,0.4091,0.0564,0.0758
-nose,2,rr,set,confirmed,16,54,0.2082,0.2082,0.0100,0.0401
-nose,2,rr,set,confirmed,32,102,0.1056,0.1056,0.0037,0.0202
-nose,2,edit,set,confirmed,0,6,0.2338,0.1857,0.2338,0.0580
-nose,2,edit,set,confirmed,2,12,3.6417,1.3756,3.6417,0.3671
-nose,2,edit,set,confirmed,4,18,0.7501,0.7501,0.5429,0.1477
-nose,2,edit,set,confirmed,8,30,0.4081,0.4081,0.0273,0.0753
-nose,2,edit,set,confirmed,16,54,0.2080,0.2080,0.0133,0.0405
-nose,2,rr,unset,confirmed,2,12,1.0805,0.7577,1.0805,0.2912
-nose,2,rr,unset,confirmed,4,18,4.6998,2.8292,4.6998,0.8024
-nose,2,rr,unset,confirmed,8,30,695.5896,63.1826,695.5896,69.5833
-nose,2,rr,unset,confirmed,16,54,11913348.5080,5468461.4197,11913348.5080,569437.6797
-nose,2,edit,unset,confirmed,2,12,0.6453,0.6453,0.4108,0.1530
-nose,2,edit,unset,confirmed,4,18,2.8055,2.5811,2.8055,0.5987
-nose,2,edit,unset,confirmed,8,30,122.7114,60.0039,122.7114,7.9618
-tail,1,rr,set,confirmed,0,4,0.8512,0.8512,0.6797,0.1744
-tail,1,rr,set,confirmed,2,6,1.1066,1.1066,0.7702,0.2625
-tail,1,rr,set,confirmed,4,8,0.6983,0.6983,0.4892,0.1332
-tail,1,rr,set,confirmed,8,12,0.3735,0.3735,0.2560,0.0681
-tail,1,rr,set,confirmed,16,20,0.1843,0.1843,0.1237,0.0356
-tail,1,rr,set,confirmed,32,36,0.0929,0.0929,0.0628,0.0182
-tail,1,rr,set,flipped,0,4,0.8512,0.8512,0.6797,0.1744
-tail,1,rr,set,flipped,4,8,1.3675,1.3675,1.3126,0.2589
-tail,1,rr,set,flipped,16,20,0.3517,0.3517,0.3460,0.0687
-tail,1,rr,unset,confirmed,2,6,1.4612,1.4612,1.1622,0.3926
-tail,1,rr,unset,confirmed,4,8,9.0872,9.0872,2.5696,0.7361
-tail,1,rr,unset,confirmed,8,12,111.3339,100.3068,111.3339,10.3089
+# spacing: where the added stations sit in the span's parameter s. even; cosine (crowded toward the
+# ends); inverse-cosine (crowded toward the middle); midspan (halfway between even and
+# inverse-cosine).
+shape,span,section,derivatives,slew,spacing,added,stations,max_mm,corner_max_mm,side_max_mm,rms_mm
+nose,2,rr,set,confirmed,even,0,6,1.8016,1.8016,1.3402,0.5587
+nose,2,rr,set,confirmed,even,2,12,1.3674,1.3674,0.5235,0.4464
+nose,2,rr,set,confirmed,even,4,18,0.7886,0.7886,0.2456,0.2205
+nose,2,rr,set,confirmed,even,8,30,0.4005,0.4005,0.0777,0.1102
+nose,2,rr,set,confirmed,even,16,54,0.2072,0.2072,0.0293,0.0559
+nose,2,rr,set,confirmed,cosine,2,12,1.2786,1.2786,0.9284,0.3899
+nose,2,rr,set,confirmed,cosine,4,18,0.9885,0.9885,0.4431,0.2716
+nose,2,rr,set,confirmed,cosine,8,30,0.6201,0.6201,0.1732,0.1369
+nose,2,rr,set,confirmed,cosine,16,54,0.3230,0.3230,0.0543,0.0687
+nose,2,rr,set,confirmed,midspan,4,18,0.7129,0.7129,0.1914,0.2253
+nose,2,rr,set,confirmed,midspan,8,30,0.3275,0.3275,0.0691,0.1054
+nose,2,rr,set,confirmed,midspan,16,54,0.1707,0.1707,0.0185,0.0520
+nose,2,rr,set,confirmed,inverse-cosine,4,18,1.0587,1.0587,0.3842,0.2595
+nose,2,rr,set,confirmed,inverse-cosine,8,30,0.5152,0.5152,0.0857,0.1168
+nose,2,rr,unset,confirmed,even,2,12,1.0947,0.8234,1.0947,0.3072
+nose,2,rr,unset,confirmed,even,4,18,3.4780,2.9831,3.4780,0.8387
+nose,2,rr,unset,confirmed,even,8,30,680.5645,680.5645,253.1326,119.8117
+nose,2,rr,unset,confirmed,even,16,54,28588976.1331,28588976.1331,3363.8606,3900480.0851
+nose,2,edit,set,confirmed,even,0,6,0.2196,0.2196,0.1860,0.0662
+nose,2,edit,set,confirmed,even,2,12,1.3544,1.3544,0.1605,0.2895
+nose,2,edit,set,confirmed,even,4,18,0.7801,0.7801,0.1489,0.1448
+nose,2,edit,set,confirmed,even,8,30,0.3965,0.3965,0.0802,0.0739
+nose,2,edit,set,confirmed,even,16,54,0.2053,0.2053,0.0425,0.0379
+nose,2,edit,unset,confirmed,even,2,12,0.6482,0.6482,0.4264,0.1568
+nose,2,edit,unset,confirmed,even,4,18,3.3062,2.8037,3.3062,0.6308
+nose,2,edit,unset,confirmed,even,8,30,878.4777,878.4777,289.2684,126.3816
+tail,1,rr,set,confirmed,even,0,4,0.8298,0.8298,0.6466,0.1862
+tail,1,rr,set,confirmed,even,2,6,1.0968,1.0968,0.8365,0.2951
+tail,1,rr,set,confirmed,even,4,8,0.7012,0.7012,0.4902,0.1480
+tail,1,rr,set,confirmed,even,8,12,0.3704,0.3704,0.2679,0.0756
+tail,1,rr,set,confirmed,even,16,20,0.1936,0.1936,0.1324,0.0387
+tail,1,rr,set,confirmed,even,32,36,0.0996,0.0996,0.0692,0.0197
+tail,1,rr,set,confirmed,cosine,2,6,1.0394,1.0394,0.6995,0.2376
+tail,1,rr,set,confirmed,cosine,4,8,0.8538,0.8538,0.6025,0.1789
+tail,1,rr,set,confirmed,cosine,8,12,0.5599,0.5599,0.3962,0.0924
+tail,1,rr,set,confirmed,cosine,16,20,0.2989,0.2989,0.2182,0.0472
+tail,1,rr,set,confirmed,midspan,4,8,0.5906,0.5906,0.4189,0.1527
+tail,1,rr,set,confirmed,midspan,8,12,0.3031,0.3031,0.2215,0.0728
+tail,1,rr,set,confirmed,midspan,16,20,0.1588,0.1588,0.1121,0.0362
+tail,1,rr,set,confirmed,inverse-cosine,4,8,0.8347,0.8347,0.6275,0.1766
+tail,1,rr,set,confirmed,inverse-cosine,8,12,0.3876,0.3876,0.2978,0.0808
+tail,1,rr,set,flipped,even,0,4,0.8298,0.8298,0.6466,0.1862
+tail,1,rr,set,flipped,even,4,8,1.3873,1.3873,1.2729,0.2673
+tail,1,rr,set,flipped,even,16,20,0.3670,0.3670,0.3611,0.0689
+tail,1,rr,unset,confirmed,even,2,6,1.4783,1.4783,1.1446,0.3935
+tail,1,rr,unset,confirmed,even,4,8,3.5463,3.5463,2.5605,0.7216
+tail,1,rr,unset,confirmed,even,8,12,75.0363,75.0363,42.1298,11.5626

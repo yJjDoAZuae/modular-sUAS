@@ -946,12 +946,8 @@
    "reason": "a count",
    "unit": "none"
   },
-  "oml_station_study.measure_export.SECTIONS_PER_SPAN": {
+  "oml_station_study.measure_export.SECTIONS_PER_SUBSPAN": {
    "reason": "a count",
-   "unit": "none"
-  },
-  "oml_station_study.measure_export.SECTION_S_RANGE": {
-   "reason": "the span's own parameter, dimensionless",
    "unit": "none"
   },
   "oml_station_study.target.ARC_END_FRACTION": {
@@ -969,6 +965,22 @@
   "oml_station_study.target.NOSE": {
    "reason": "rows are Station(kind, x_m, z_m, half_width_m, half_height_m, radius_m, Controls(angle_rad, strength, curvature) x 2); the .vsp3's degrees are converted where each row is written",
    "unit": "record"
+  },
+  "oml_station_study.target.PROJECTION_ITERATIONS": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml_station_study.target.PROJECTION_STEP": {
+   "reason": "a finite-difference step in the span's dimensionless parameters s and t",
+   "unit": "none"
+  },
+  "oml_station_study.target.PROJECTION_S_NODES": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml_station_study.target.PROJECTION_T_NODES": {
+   "reason": "a count",
+   "unit": "none"
   },
   "oml_station_study.target.QUARTER_CORNERS": {
    "reason": "rows are (sign of y, sign of z, arc start in rad)",
@@ -1900,8 +1912,8 @@
    "reason": "the validation grid in OpenVSP's dimensionless surface parameters u and w, and a guard against a zero-length span"
   },
   "oml_station_study.target": {
-   "allowed": 5,
-   "reason": "values of a span's dimensionless parameter s -- its ends 0 and 1 -- which the classifier cannot tell from a length"
+   "allowed": 8,
+   "reason": "values of a span's dimensionless parameter s -- its ends 0 and 1, in the layout and in the projector's clamps -- which the classifier cannot tell from a length"
   },
   "pd_end": {
    "allowed": 1,
