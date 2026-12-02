@@ -60,6 +60,10 @@ PROJECTION_S_NODES = 101
 PROJECTION_T_NODES = 512
 PROJECTION_ITERATIONS = 12
 PROJECTION_STEP = 1e-6
+# side_carried_mismatch and predicted_positions: points round a section (a multiple of four, so
+# the side midpoints are among them), and nodes in s where the mismatch is tabulated.
+MISMATCH_T_NODES = 128
+MISMATCH_S_NODES = 201
 
 
 class SectionKind(Enum):
@@ -91,10 +95,14 @@ class Spacing(Enum):
     COSINE = "cosine"
     INVERSE_COSINE = "inverse-cosine"
     MIDSPAN = "midspan"
+    PREDICTED = "predicted"
 
 
 def added_positions(added: int, spacing: Spacing) -> list[float]:
-    """The s of each of `added` stations inside a span, in order."""
+    """The s of each of `added` stations inside a span, in order, for the spacings that need no
+    target. PREDICTED needs the span: see `predicted_positions`."""
+    if spacing is Spacing.PREDICTED:
+        raise ValueError("predicted spacing depends on the span; use predicted_positions")
     fractions = [k / (added + 1) for k in range(1, added + 1)]
 
     def inverse_cosine(f: float) -> float:
@@ -340,6 +348,97 @@ class SpanProjector:
         return d, point_at_t(self.span.section(s), t % rp.T_PERIOD)[1]
 
 
+def normal_at_t(section: Section, t: float) -> Vec:
+    """A target section's outward unit normal at `t`, in its plane as (y, z)."""
+    q = int(t) % 4
+    f = t - math.floor(t)
+    if f < ARC_START_FRACTION:
+        return SIDE_GEOMETRY[list(Side)[q]].normal[1:]
+    if f > ARC_END_FRACTION:
+        return SIDE_GEOMETRY[list(Side)[(q + 1) % 4]].normal[1:]
+    start = QUARTER_CORNERS[q][2]
+    g = (f - ARC_START_FRACTION) / (ARC_END_FRACTION - ARC_START_FRACTION)
+    a = start - QUARTER_TURN_RAD * g
+    return np.array([math.cos(a), math.sin(a)])
+
+
+def side_carried_mismatch(span: TargetSpan, s: float) -> float:
+    """How far the target's outward speed round the section at `s` departs from what four side
+    values carry, in m per unit of s.
+
+    **Why this predicts the export's error.** An added station sets its derivatives exactly at its
+    four side midpoints, and OpenVSP spreads them round the section by a periodic spline. Where the
+    target's sections change shape, as a circle squares up, the corners move outward faster than
+    the sides, and the spline cannot follow. At the definition's own stations the blending's slopes
+    vanish and this is zero. Measured on the nose and tail spans with 8 stations added evenly, each
+    gap's largest error was 0.10 to 0.16 times its width in s times this quantity's largest value in
+    it, on both spans.
+    """
+    h = PROJECTION_STEP
+    lo, hi = max(s - h, 0.0), min(s + h, 1.0)
+    before, after, here = span.section(lo), span.section(hi), span.section(s)
+    ts = np.arange(MISMATCH_T_NODES) * rp.T_PERIOD / MISMATCH_T_NODES
+    speeds = np.array(
+        [
+            float(
+                ((point_at_t(after, t)[0] - point_at_t(before, t)[0]) / (hi - lo))[1:]
+                @ normal_at_t(here, t)
+            )
+            for t in (float(x) for x in ts)
+        ]
+    )
+    per_quarter = MISMATCH_T_NODES // int(rp.T_PERIOD)
+    sides = speeds[::per_quarter]
+    spread = rp.periodic_spline(
+        np.arange(int(rp.T_PERIOD) + 1, dtype=float), np.append(sides, sides[0])
+    )
+    return float(max(abs(v - float(spread(float(t)))) for v, t in zip(speeds, ts, strict=True)))
+
+
+def predicted_positions(span: TargetSpan, added: int) -> list[float]:
+    """The s of `added` stations that give every gap of the span the same predicted error.
+
+    A gap's predicted error is its width in s times the largest `side_carried_mismatch` in it
+    (see that function for the evidence). The gaps are found by the smallest common bound that
+    `added + 1` gaps can meet, by bisection on the bound and, within it, on each gap's end.
+    """
+    grid = np.linspace(0.0, 1.0, MISMATCH_S_NODES)
+    mismatch = np.array([side_carried_mismatch(span, float(s)) for s in grid])
+
+    def cost(a: float, b: float) -> float:
+        inside = mismatch[(grid > a) & (grid < b)]
+        ends = np.interp([a, b], grid, mismatch)
+        return (b - a) * float(max(ends.max(), inside.max() if inside.size else 0.0))
+
+    def gaps(bound: float) -> list[float]:
+        edges = [0.0]
+        while edges[-1] < 1.0 and len(edges) <= added + 1:
+            a = edges[-1]
+            if cost(a, 1.0) <= bound:
+                edges.append(1.0)
+                break
+            lo, hi = a, 1.0
+            for _ in range(PROJECTION_ITERATIONS * 4):
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if cost(a, mid) <= bound else (lo, mid)
+            edges.append(lo)
+        return edges
+
+    lo, hi = 0.0, cost(0.0, 1.0)
+    for _ in range(PROJECTION_ITERATIONS * 4):
+        mid = (lo + hi) / 2
+        edges = gaps(mid)
+        lo, hi = (lo, mid) if edges[-1] == 1.0 and len(edges) <= added + 2 else (mid, hi)
+    edges = gaps(hi)
+    inner = edges[1:-1]
+    # A bound met by fewer gaps leaves stations over; split the widest gaps until all are used.
+    while len(inner) < added:
+        full = [0.0, *inner, 1.0]
+        k = max(range(len(full) - 1), key=lambda i: cost(full[i], full[i + 1]))
+        inner = sorted([*inner, (full[k] + full[k + 1]) / 2])
+    return inner
+
+
 def edit_curve(
     half_width_m: float, half_height_m: float, radius_m: float
 ) -> tuple[list[float], list[tuple[float, float]]]:
@@ -492,7 +591,12 @@ def layout(
     for i in range(len(spans)):
         placements.append((i, 0.0))
         if not closes[i]:
-            placements += [(i, s) for s in added_positions(added, spacing)]
+            positions = (
+                predicted_positions(spans[i], added)
+                if spacing is Spacing.PREDICTED
+                else added_positions(added, spacing)
+            )
+            placements += [(i, s) for s in positions]
     placements.append((len(spans) - 1, 1.0))
     for span, s in placements:
         defined = s in (0.0, 1.0)

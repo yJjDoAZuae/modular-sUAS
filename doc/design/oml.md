@@ -976,8 +976,51 @@ definition differently from the FreeCAD construction in three ways:
 So its surface departs from the FreeCAD OML between stations wherever these matter. The export
 therefore writes, between the definition's own stations, additional stations taken from the
 FreeCAD OML, as many as keep OpenVSP's surface within the equivalence tolerance (§6). The
-definition's own stations go out with their own values; the added ones are generated. How the
-added stations are constructed, counted and placed is [OQ-DES-OML12](#open-questions).
+definition's own stations go out with their own values; the added ones are generated.
+
+**How the added stations are made** (decided 2026-12-02, [OQ-DES-OML12](#open-questions)):
+
+- **Which spans.** Only spans where OpenVSP departs from the FreeCAD OML: those where an angle or
+  curvature is nonzero on a non-circular section, or where a circle meets a rounded rectangle.
+  Spans that close to a point get none; they are exact with the definition's own controls,
+  rescaled to the export's length scale. On today's nose, every other span already agrees to
+  within 0.006 mm.
+- **Section.** Each added station is the FreeCAD OML's section at its place in the span, written
+  as an OpenVSP rounded rectangle.
+- **Derivatives.** Every added station sets its angle, slew, strength and curvature on every
+  side, equal on its L and R sides, from the FreeCAD OML's exact first and second derivatives at
+  that side's midpoint, where OpenVSP's assumed circle and the true normal agree. Nothing is left
+  to OpenVSP's continuity solve, which diverges over a run of free stations.
+- **Placement: mid-span spacing.** With $N$ stations added to a span, station $k = 1, \dots, N$
+  sits at the span's lengthwise parameter
+
+  $$
+  s_k = \frac{1}{2}\left(f_k + \frac{\arccos(1 - 2 f_k)}{\pi}\right), \qquad f_k = \frac{k}{N + 1},
+  $$
+
+  halfway between even spacing and its inverse-cosine map, which crowds stations toward the middle
+  of the span. That is where the error is largest: at the definition's own stations a section's
+  corners and sides move outward at the same rate, and four side values carry them exactly, but
+  inside the span, as a circle squares up, the corners move faster, and the spline of four side
+  values that OpenVSP spreads round an added station cannot follow.
+- **Count.** The error falls as $1/N$. Each span's count is the smallest $N$ whose measured
+  constant meets the equivalence tolerance (§6, [OQ-DES-OML3](#open-questions)). On today's shapes
+  the constants are about 2.7 mm on the nose's circle-to-square span and 2.5 mm on the tail's
+  span, so a 0.1 mm tolerance needs about 28 and 26 stations.
+- **Edit curves where a circle meets a rounded rectangle, if the tolerance allows.** With their
+  arc ends at the same parameter on both stations, edit curves make OpenVSP join those sections by
+  feature, which cuts that span's error with no stations added from 1.80 mm to 0.22 mm. If the
+  equivalence tolerance is 0.25 mm or looser, such spans go out as edit curves with no stations
+  added; at a tighter one they gain nothing at the largest error, and the span is exported as
+  above.
+
+The measurements behind these choices, and the measurement script that reproduces them, are in
+[oml_export_stations.csv](../data/oml_export_stations.csv) and
+[measure_export.py](../../src/Fuselage/tools/oml_station_study/measure_export.py).
+
+**Building the export through OpenVSP's API is slow at high station counts.** Each station's
+position must be set and the model updated in turn, since the API clamps a station between its
+neighbors' last-updated positions: 78 s at 30 stations, about 2.3 h at 102.
 
 ---
 
@@ -1119,9 +1162,7 @@ The cowls' printability is in [cowl.md §7](cowl.md#7-print-orientation).
 
 ## Open questions
 
-| ID | Summary | Blocking |
-| --- | --- | --- |
-| OQ-DES-OML12 | How does the export construct, count and place the stations it adds to OpenVSP to hold the equivalence tolerance? | Not blocking |
+No open questions.
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -1787,118 +1828,22 @@ curvature (cubic) at that corner's ends, and the choice does not survive a round
 - The field and its default in the definition file: [§2.3](#23-the-definition-file).
 - The tests: Test Strategy, unit tests.
 
-### OQ-DES-OML12 — How the export constructs the stations it adds to OpenVSP — OPEN
+### OQ-DES-OML12 — How the export constructs the stations it adds to OpenVSP — RESOLVED 2026-12-02
 
 **Problem**
 
-The FreeCAD OML is built from a definition of cross-sections at fuselage stations along the body,
-lofted between them. OpenVSP evaluates the same definition differently, in three ways:
-
-- it measures loft angles from the outward direction of an assumed circle rather than the
-  section's true normal;
-- it splines each loft control round the section from four side values;
-- it joins points of equal section parameter rather than corresponding features.
-
-So its surface departs from the FreeCAD OML between stations. It was decided on 2026-12-01 that
-the export to OpenVSP adds stations, taken from the FreeCAD OML, until OpenVSP's surface is within
-the equivalence tolerance (§6). On 2026-12-02 the project owner directed that the added stations be
-placed by a **prescribed spacing**, a rule applied before export, rather than one solved by
-measuring OpenVSP's surface and adding stations where it fails. For each added station the export
-must still choose:
-
-- **The spacing.** Where in each span the added stations sit, and how many there are.
-- **The section type.** OpenVSP's native rounded rectangle, or an edit curve whose arc ends sit at
-  the same parameter on every station.
-- **The lengthwise derivatives.** Set from the FreeCAD OML's exact derivatives (angle, slew,
-  strength and curvature on each side), or left for OpenVSP to solve from continuity.
-
-Measured 2026-12-02 at `U` = 1 on two spans: the nose's 85 mm circle to its 100 mm square, and
-the tail's 100 mm square to its 30 × 60 mm rounded rectangle with uniform controls. The tables give
-the largest distance from OpenVSP's surface to the FreeCAD target, over 12 sections between each
-pair of the export's stations and 128 points round each ([data](../data/oml_export_stations.csv),
-measured by
-[measure_export.py](../../src/Fuselage/tools/oml_station_study/measure_export.py), which
-reproduces every row). With even spacing:
-
-| Stations added per span | 0 | 2 | 4 | 8 | 16 | 32 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Nose, rounded rectangles, derivatives set | 1.80 mm | 1.37 mm | 0.79 mm | 0.40 mm | 0.21 mm | — |
-| Nose, edit curves, derivatives set | 0.22 mm | 1.35 mm | 0.78 mm | 0.40 mm | 0.21 mm | — |
-| Tail, rounded rectangles, derivatives set | 0.83 mm | 1.10 mm | 0.70 mm | 0.37 mm | 0.19 mm | 0.10 mm |
-| Tail, as above, slew signs reversed | 0.83 mm | — | 1.39 mm | — | 0.37 mm | — |
-| Nose, rounded rectangles, derivatives unset | — | 1.09 mm | 3.5 mm | 681 mm | 3 × 10⁷ mm | — |
-| Nose, edit curves, derivatives unset | — | 0.65 mm | 3.3 mm | 878 mm | — | — |
-| Tail, rounded rectangles, derivatives unset | — | 1.48 mm | 3.5 mm | 75 mm | — | — |
-
-By spacing, rounded rectangles with derivatives set. Cosine spacing crowds the added stations
-toward the span's ends; inverse-cosine crowds them toward its middle; mid-span is halfway between
-even and inverse-cosine.
-
-| Span, stations added | Even | Cosine | Mid-span | Inverse-cosine |
-| --- | --- | --- | --- | --- |
-| Nose, 2 | 1.37 mm | 1.28 mm | — | — |
-| Nose, 4 | 0.79 mm | 0.99 mm | 0.71 mm | 1.06 mm |
-| Nose, 8 | 0.40 mm | 0.62 mm | 0.33 mm | 0.52 mm |
-| Nose, 16 | 0.21 mm | 0.32 mm | 0.17 mm | — |
-| Tail, 2 | 1.10 mm | 1.04 mm | — | — |
-| Tail, 4 | 0.70 mm | 0.85 mm | 0.59 mm | 0.83 mm |
-| Tail, 8 | 0.37 mm | 0.56 mm | 0.30 mm | 0.39 mm |
-| Tail, 16 | 0.19 mm | 0.30 mm | 0.16 mm | — |
-
-*Corrected 2026-12-02:* earlier versions of these tables projected target points onto OpenVSP's
-surface, seeded from the target's parameters, and the projection stopped at farther local feet in
-places. The nose with 2 edit-curve stations added was recorded as 3.64 mm and is 1.35 mm, and the
-earlier reading of edit curves as erratic was wrong. The other rows with derivatives set moved by up
-to 5 %. An earlier correction, on 2026-12-01, found that the tail had been measured on one quarter
-of each section only.
-
-On every other span of today's nose, the definition's own stations already agree to within
-0.006 mm, so the added stations are needed only where θ or K is nonzero on a non-circular
-section, or where a circle meets a rounded rectangle.
-
-What the measurements show:
-
-- **With no stations added, the circle-to-square span's error is how OpenVSP joins the two
-  sections.** OpenVSP's circle is evenly parameterized round its section, and its rounded rectangle
-  puts each corner arc between t = q + 0.4 and q + 0.6 of each quarter q. Joined at equal t, part
-  of the circle is lofted to the square's straight sides rather than its corners, which costs
-  1.80 mm. Edit curves with their arc ends at the same t on both stations join by feature. What
-  remains is the assumed circle at the circle station: there the 30° angle is applied along a
-  direction up to 34° from the reparameterized circle's true normal, which costs 0.22 mm.
-  Confirmed two ways. With the circle station's angle and curvature set to zero, so that the
-  assumed direction drops out, the edit curves come to 0.0001 mm and the rounded rectangles stay at
-  1.70 mm. And a replica of OpenVSP's loft (§2.4) with matched arc ends matched OpenVSP's surface
-  to 0.04 mm and predicted the 0.22 mm.
-- **Once stations are added, both section types converge to one error, set at the corners.** At the
-  definition's own stations a section's corners and sides move outward at the same rate, because
-  the lengthwise blending functions' slopes vanish there. At a station added inside the span they
-  do not. At a third of the nose span the corner midpoint moves outward at 35 mm per unit of the
-  span's parameter against the side's 11 mm, as the circle squares up. OpenVSP carries one value
-  per side, splined round the section, and cannot follow the difference. So the error is near zero
-  next to the definition's stations and largest mid-span: with 8 added evenly, 0.08 mm in the
-  end gaps against 0.38 mm in the middle ones.
-- **Derivatives set: the error halves each time the station count doubles.** With even spacing it
-  is about 3.3 mm divided by the stations added on the nose span and 3.2 mm on the tail, at the
-  highest counts measured. Rounded rectangles and edit curves give the same largest error once
-  stations are added, and the edit curves a lower rms at every count. So on a span where a circle
-  meets a rounded rectangle, edit curves with none added (0.22 mm) beat any count below about 16.
-- **Spacing.** Because the error is largest mid-span, crowding stations toward the ends is wrong.
-  Cosine spacing is 5 to 7 % better with 2 added, then worse by 22 to 25 % with 4, 51 to 55 % with
-  8 and 54 to 56 % with 16. Mid-span spacing is better than even by 10 % to 16 % with 4 and by 18 %
-  with 8 and 16, on both spans; for the same error that is about a fifth fewer stations. Crowding
-  all the way to inverse-cosine overshoots and is worse than even. The even profile's mean over
-  its peak, 0.69, bounds what a spacing matched to the error could gain at about 30 %.
-- **Derivatives unset: OpenVSP's continuity solve diverges** over a run of free stations, by seven
-  orders of magnitude at 16 added. §2.4 lists this solve as read but not confirmed; it is now
-  confirmed to be unusable for this purpose.
-- **Slew is needed** wherever a section's center moves vertically between stations, as on the
-  tail, and its sign is confirmed on the right and left sides (§2.4). The reversed signs
-  doubled the tail's error, at 4 added and at 16.
-- **Building the export through OpenVSP's API is slow at high station counts.** Each station's
-  position has to be set and the model updated in turn, since the API clamps a station between its
-  neighbors' last-updated positions. That took 78 s at 30 stations and about 2.3 h at 102.
-  Evaluating OpenVSP's surface is cheap by comparison: 3,200 points in 0.1 s. Any export written
-  through the API this way pays the same cost.
+OpenVSP evaluates the OML's definition differently from the FreeCAD construction: it measures
+loft angles from an assumed circle, splines each control round the section from four side values,
+and joins points of equal section parameter rather than corresponding features. It was decided on
+2026-12-01 that the export adds stations until OpenVSP's surface holds the equivalence tolerance,
+and the owner then directed a prescribed spacing rather than one solved by measuring OpenVSP's
+surface. That left the spacing and count, the section type, and whether to set the added stations'
+derivatives. Measured on the nose's circle-to-square span and the tail's span: with derivatives
+set the error falls as 1/N in the stations added, limited by the corners, which inside a span move
+outward faster than the sides while OpenVSP carries one value per side; the error is therefore
+largest mid-span. Left unset, OpenVSP's continuity solve diverged. Edit curves with fixed arc-end
+parameters cut the circle-to-square span's error with none added from 1.80 mm to 0.22 mm, by
+joining sections by feature, but matched rounded rectangles once stations were added.
 
 *Re-posed 2026-12-02: the project owner directed a prescribed spacing rather than one solved by
 measuring OpenVSP's surface, and asked whether cosine spacing helps. Adaptive placement, the former
@@ -1909,58 +1854,72 @@ error.*
 
 **Alternatives**
 
-Each is a prescribed spacing of the stations added to a span, with rounded rectangles and every
-derivative set unless said otherwise. The count per span follows from the spacing's measured
-constant and the equivalence tolerance.
+1. **Even spacing.** Simplest, and measured furthest; about 3.3 mm/N on the nose span and
+   3.2 mm/N on the tail.
+2. **Cosine spacing.** Crowds stations toward the span's ends, where the error is smallest: 5 to
+   7 % better than even with 2 added, 51 to 56 % worse from 8 on.
+3. **Mid-span spacing,** halfway between even and inverse-cosine positions. 18 % below even from 8
+   added on, on both spans; an empirical blend, measured on two spans. Fully inverse-cosine spacing
+   overshoots and is worse than even.
+4. **Spacing from the target's predicted error.** Equalizes each gap's width times the largest
+   amount by which the target's outward speed round the section departs from four side values'
+   spline, computed from the target alone.
 
-1. **Even spacing.**
-   *Benefits.* The simplest rule, and the one measured furthest, to 32 added.
-   *Drawbacks.* Puts as many stations next to the definition's stations, where the error is near
-   zero, as in the middle of the span. About 33 stations per span for 0.1 mm on today's shapes.
-   *Prerequisites.* The equivalence tolerance (§6), and the constant for each span.
-2. **Cosine spacing.**
-   *Benefits.* A standard rule, and slightly better than even with 2 added.
-   *Drawbacks.* Crowds stations where the error is smallest: 51 to 56 % worse than even from 8
-   added on.
-   *Prerequisites.* As 1.
-3. **Mid-span spacing,** halfway between even and inverse-cosine positions.
-   *Benefits.* 18 % below even from 8 added on, on both spans, so about 28 stations on the nose
-   span and 26 on the tail for 0.1 mm. A fixed rule, computed without the target.
-   *Drawbacks.* Its blend is an empirical choice: it was measured against inverse-cosine and even
-   on two spans, not derived, and a shape whose error peaks elsewhere could do worse with it.
-   *Prerequisites.* As 1.
-4. **Spacing from the target's predicted error.** Place stations with density proportional to the
-   error the target predicts between them: how far the corners' lengthwise motion departs from what
-   one value per side can carry, which the target gives in closed form. Prescribed from the
-   target, with no measurement of OpenVSP's surface.
-   *Benefits.* Puts stations where each shape needs them, wherever its error peaks, and gives the
-   count from the same density. Up to about 30 % below even on today's spans, by the even profile.
-   *Drawbacks.* Not yet built or measured. The predicted density is a model of the error, not the
-   error, and must be shown to track it on shapes other than these two.
-   *Prerequisites.* The density defined from the target, and measured against alternatives 1 and 3.
-
-Independently of the spacing, the section type of the added stations and of the stations they sit
-between:
-
-- **Rounded rectangles.** Native OpenVSP sections, editable in its GUI as such.
-- **Edit curves with their arc ends at a fixed parameter.** OpenVSP then joins sections by
-  feature. Where a circle meets a rounded rectangle this cuts the error with no stations added from
-  1.80 mm to 0.22 mm, and gives a lower rms at every count, but the same largest error once
-  stations are added. A circle drawn as an edit curve has zero-length sides, which made OpenVSP's
-  own local projection crash on it when the station's angle was zero.
-
-Leaving the added stations' derivatives unset is not an alternative: OpenVSP's continuity solve
-diverges.
+Independently, the stations could be rounded rectangles, or edit curves with fixed arc-end
+parameters where a circle meets a rounded rectangle. Leaving derivatives unset was not an
+alternative.
 
 **Recommendation**
 
-Alternative 3, mid-span spacing, now, with alternative 4 worth building and measuring as its
-replacement, since it addresses the reason mid-span spacing works rather than approximating it.
-Cosine spacing does not help: it crowds stations where the error is already smallest. Use rounded
-rectangles for the added stations. Where a circle meets a rounded rectangle, edit curves are the
-better export if the equivalence tolerance turns out to be 0.25 mm or looser, since that span then
-needs no added stations at all; at a tighter tolerance they gain nothing at the largest error. The
-tolerance is [OQ-DES-OML3](#open-questions), which decides that choice and every count.
+Alternative 3 now, with alternative 4 worth building and measuring as its replacement. Rounded
+rectangles for the added stations, with edit curves where a circle meets a rounded rectangle if the
+equivalence tolerance is 0.25 mm or looser.
+
+**Evidence**
+
+*2026-12-02.* Alternative 4 was built (`target.predicted_positions`) and measured as the
+recommendation asked. Its model held on the even profile: each gap's largest error was 0.10 to
+0.16 times its predicted value on both spans, but it underestimates the gaps next to the
+definition's stations by about 40 % relative to the middle ones. Placed by it, those end gaps
+carried the nose's largest error (0.37 mm against 0.25 mm mid-span, with 8 added). It matched
+mid-span spacing on the tail (0.30 mm with 8 added; 0.15 against 0.16 mm with 16) and lost to it
+on the nose (0.39 against 0.33 mm with 8; 0.19 against 0.17 mm with 16), and with 2 added it was
+worse than even on both spans. It therefore does not replace alternative 3. Rows in
+[oml_export_stations.csv](../data/oml_export_stations.csv), spacing `predicted`.
+
+**Decision**
+
+As recommended, with alternative 4 measured and not adopted: added stations placed by mid-span
+spacing (alternative 3), written as rounded rectangles with every derivative set from the FreeCAD
+OML's exact derivatives at the side midpoints, counted per span from its measured constant and the
+equivalence tolerance. Where a circle meets a rounded rectangle, the span goes out as edit curves
+with no stations added if the tolerance is 0.25 mm or looser.
+
+**Rationale**
+
+The project owner directed a prescribed spacing and closing as recommended. Mid-span spacing
+measured best of the prescribed spacings on both spans; the predicted spacing did not beat it.
+
+**Caveats**
+
+- The mid-span blend is empirical, measured on two spans; a shape whose error peaks elsewhere could
+  do worse with it.
+- The count needs each span's constant, measured today only for these two spans. For a new shape,
+  the predicted-error model (0.10 to 0.16 times a gap's width times its largest mismatch) gives an
+  estimate, not a guarantee; the equivalence check (§6) confirms the result.
+- The edit-curve exception depends on the equivalence tolerance, [OQ-DES-OML3](#open-questions),
+  not yet set.
+- A predicted spacing that corrects the end-gap underestimate could still beat mid-span spacing.
+
+**Where it is recorded**
+
+- The construction of the added stations: [§5](#5-export-to-openvsp--5), "How the added stations
+  are made".
+- The measurements: [oml_export_stations.csv](../data/oml_export_stations.csv), reproduced by
+  [measure_export.py](../../src/Fuselage/tools/oml_station_study/measure_export.py), with the
+  spacings in `oml_station_study/target.py`.
+- How OpenVSP evaluates the definition, including the slew signs and the diverging continuity
+  solve, confirmed by this study: [§2.4](#24-how-openvsp-evaluates-the-definition).
 
 ### OQ-DES-OML13 — The spiral corner's transition shape for a given length, and OpenVSP arc splitting — RESOLVED 2026-12-02
 

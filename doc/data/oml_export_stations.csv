@@ -16,13 +16,15 @@
 # slew: confirmed = the sign pair of oml.md section 2.4; flipped = both reversed, as a check on it.
 # spacing: where the added stations sit in the span's parameter s. even; cosine (crowded toward the
 # ends); inverse-cosine (crowded toward the middle); midspan (halfway between even and
-# inverse-cosine).
+# inverse-cosine); predicted (each gap's width times the target's largest side-carried mismatch in
+# it made equal, target.predicted_positions).
 shape,span,section,derivatives,slew,spacing,added,stations,max_mm,corner_max_mm,side_max_mm,rms_mm
 nose,2,rr,set,confirmed,even,0,6,1.8016,1.8016,1.3402,0.5587
 nose,2,rr,set,confirmed,even,2,12,1.3674,1.3674,0.5235,0.4464
 nose,2,rr,set,confirmed,even,4,18,0.7886,0.7886,0.2456,0.2205
 nose,2,rr,set,confirmed,even,8,30,0.4005,0.4005,0.0777,0.1102
 nose,2,rr,set,confirmed,even,16,54,0.2072,0.2072,0.0293,0.0559
+nose,2,rr,set,confirmed,even,32,102,0.1064,0.1064,0.0085,0.0284
 nose,2,rr,set,confirmed,cosine,2,12,1.2786,1.2786,0.9284,0.3899
 nose,2,rr,set,confirmed,cosine,4,18,0.9885,0.9885,0.4431,0.2716
 nose,2,rr,set,confirmed,cosine,8,30,0.6201,0.6201,0.1732,0.1369
@@ -32,6 +34,10 @@ nose,2,rr,set,confirmed,midspan,8,30,0.3275,0.3275,0.0691,0.1054
 nose,2,rr,set,confirmed,midspan,16,54,0.1707,0.1707,0.0185,0.0520
 nose,2,rr,set,confirmed,inverse-cosine,4,18,1.0587,1.0587,0.3842,0.2595
 nose,2,rr,set,confirmed,inverse-cosine,8,30,0.5152,0.5152,0.0857,0.1168
+nose,2,rr,set,confirmed,predicted,2,12,1.5288,1.5288,0.6548,0.4697
+nose,2,rr,set,confirmed,predicted,4,18,0.8018,0.8018,0.2110,0.2316
+nose,2,rr,set,confirmed,predicted,8,30,0.3917,0.3917,0.0683,0.1093
+nose,2,rr,set,confirmed,predicted,16,54,0.1874,0.1874,0.0193,0.0521
 nose,2,rr,unset,confirmed,even,2,12,1.0947,0.8234,1.0947,0.3072
 nose,2,rr,unset,confirmed,even,4,18,3.4780,2.9831,3.4780,0.8387
 nose,2,rr,unset,confirmed,even,8,30,680.5645,680.5645,253.1326,119.8117
@@ -59,6 +65,10 @@ tail,1,rr,set,confirmed,midspan,8,12,0.3031,0.3031,0.2215,0.0728
 tail,1,rr,set,confirmed,midspan,16,20,0.1588,0.1588,0.1121,0.0362
 tail,1,rr,set,confirmed,inverse-cosine,4,8,0.8347,0.8347,0.6275,0.1766
 tail,1,rr,set,confirmed,inverse-cosine,8,12,0.3876,0.3876,0.2978,0.0808
+tail,1,rr,set,confirmed,predicted,2,6,1.2369,1.2369,0.9687,0.3133
+tail,1,rr,set,confirmed,predicted,4,8,0.6188,0.6188,0.4490,0.1573
+tail,1,rr,set,confirmed,predicted,8,12,0.2991,0.2991,0.2327,0.0757
+tail,1,rr,set,confirmed,predicted,16,20,0.1491,0.1491,0.1174,0.0365
 tail,1,rr,set,flipped,even,0,4,0.8298,0.8298,0.6466,0.1862
 tail,1,rr,set,flipped,even,4,8,1.3873,1.3873,1.2729,0.2673
 tail,1,rr,set,flipped,even,16,20,0.3670,0.3670,0.3611,0.0689

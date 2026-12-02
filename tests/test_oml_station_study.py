@@ -9,6 +9,7 @@ which are evidence in doc/data/oml_export_stations.csv and move when OpenVSP doe
 
 import math
 from dataclasses import replace
+from itertools import pairwise
 
 import numpy as np
 import oml_export
@@ -121,7 +122,10 @@ def test_span_projector_reports_a_corner_foot():
 # ------------------------------------------------------------ layout
 
 
-@pytest.mark.parametrize("spacing", list(tg.Spacing))
+FIXED_SPACINGS = [s for s in tg.Spacing if s is not tg.Spacing.PREDICTED]
+
+
+@pytest.mark.parametrize("spacing", FIXED_SPACINGS)
 def test_added_positions_are_inside_the_span_in_order_and_symmetric(spacing):
     s = tg.added_positions(7, spacing)
     assert len(s) == 7
@@ -132,13 +136,45 @@ def test_added_positions_are_inside_the_span_in_order_and_symmetric(spacing):
 def test_spacings_crowd_where_they_say():
     """The first gap, at the span's end, against the middle one."""
     gaps = {}
-    for spacing in tg.Spacing:
+    for spacing in FIXED_SPACINGS:
         s = [0.0, *tg.added_positions(7, spacing), 1.0]
         gaps[spacing] = (s[1] - s[0], s[4] - s[3])
     assert gaps[tg.Spacing.EVEN][0] == pytest.approx(gaps[tg.Spacing.EVEN][1])
     assert gaps[tg.Spacing.COSINE][0] < gaps[tg.Spacing.COSINE][1]
     assert gaps[tg.Spacing.INVERSE_COSINE][0] > gaps[tg.Spacing.INVERSE_COSINE][1]
     assert gaps[tg.Spacing.MIDSPAN][0] > gaps[tg.Spacing.MIDSPAN][1]
+
+
+def test_added_positions_refuses_the_spacing_that_needs_a_span():
+    with pytest.raises(ValueError, match="predicted_positions"):
+        tg.added_positions(4, tg.Spacing.PREDICTED)
+
+
+def test_side_carried_mismatch_vanishes_at_the_definitions_stations_and_peaks_inside():
+    """Where the blending's slopes vanish, four side values carry the target exactly."""
+    span = tg.TargetSpan(tg.NOSE, 2)
+    assert tg.side_carried_mismatch(span, 0.0) < 1e-6
+    assert tg.side_carried_mismatch(span, 1.0) < 1e-6
+    assert tg.side_carried_mismatch(span, 0.5) > 0.02  # 31 mm per unit s on this span
+
+
+def test_side_carried_mismatch_is_zero_on_a_span_four_side_values_carry():
+    """Nose span 3 joins two equal squares: every point moves alike, so nothing is missed."""
+    span = tg.TargetSpan(tg.NOSE, 3)
+    assert max(tg.side_carried_mismatch(span, s) for s in (0.25, 0.5, 0.75)) < 1e-9
+
+
+@pytest.mark.parametrize("added", [1, 4, 9])
+def test_predicted_positions_equalize_the_predicted_error(added):
+    span = tg.TargetSpan(tg.NOSE, 2)
+    s = tg.predicted_positions(span, added)
+    assert len(s) == added
+    assert all(0.0 < a < b < 1.0 for a, b in zip(s, s[1:], strict=False))
+    edges = [0.0, *s, 1.0]
+    grid = np.linspace(0.0, 1.0, 401)
+    m = np.array([tg.side_carried_mismatch(span, float(x)) for x in grid])
+    costs = [(b - a) * m[(grid >= a) & (grid <= b)].max() for a, b in pairwise(edges)]
+    assert max(costs) == pytest.approx(min(costs), rel=0.1)
 
 
 @pytest.mark.parametrize("added", [0, 3])

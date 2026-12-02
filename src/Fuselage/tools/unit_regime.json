@@ -966,6 +966,14 @@
    "reason": "rows are Station(kind, x_m, z_m, half_width_m, half_height_m, radius_m, Controls(angle_rad, strength, curvature) x 2); the .vsp3's degrees are converted where each row is written",
    "unit": "record"
   },
+  "oml_station_study.target.MISMATCH_S_NODES": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml_station_study.target.MISMATCH_T_NODES": {
+   "reason": "a count",
+   "unit": "none"
+  },
   "oml_station_study.target.PROJECTION_ITERATIONS": {
    "reason": "a count",
    "unit": "none"
@@ -1912,8 +1920,8 @@
    "reason": "the validation grid in OpenVSP's dimensionless surface parameters u and w, and a guard against a zero-length span"
   },
   "oml_station_study.target": {
-   "allowed": 8,
-   "reason": "values of a span's dimensionless parameter s -- its ends 0 and 1, in the layout and in the projector's clamps -- which the classifier cannot tell from a length"
+   "allowed": 14,
+   "reason": "values of a span's dimensionless parameter s -- its ends 0 and 1, in the layout, the projector's clamps and the predicted spacing -- which the classifier cannot tell from a length"
   },
   "pd_end": {
    "allowed": 1,
