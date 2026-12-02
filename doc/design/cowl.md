@@ -128,23 +128,31 @@ each side the model stores an **angle**, a **strength**, a **curvature** and a *
 each with a `*Set` flag, plus `*LRAngleEq`-style flags tying the left and right halves
 together. These are the boundary conditions of the loft, not decoration.
 
-**(c) A continuity order per side** — `ContinuityTop`, `ContinuityBottom`, etc. — where
-`0`, `1`, `2` request $G^0$, $G^1$, $G^2$ across the section.
+**(c) A continuity order per side**: `ContinuityTop`, `ContinuityBottom` and so on, where `0`,
+`1` and `2` request $C^0$, $C^1$ and $C^2$ in the lengthwise parameter, along the body at the
+station. OpenVSP copies the top side's value to the others. This was corrected 2026-12-01 from an
+earlier reading as $G^0$ to $G^2$ across the section; the source is quoted in
+[oml.md §2.4](oml.md#24-how-openvsp-evaluates-the-definition).
 
 The actual values in this model, which are the design:
 
 | Component | Station | Section | Top angle | Top strength | Continuity |
 | --- | --- | --- | --- | --- | --- |
-| Nose | 0 | POINT | 90° | 1.00 | $G^0$ |
-| Nose | 1 | ELLIPSE | 90° | 0.75 | $G^2$ |
-| Nose | 2 | ELLIPSE | 30° | 1.25 | $G^2$ |
-| Nose | 3 | ELLIPSE | 0° | 1.25 | $G^2$ |
-| Nose | 4 | ELLIPSE | 0° | 1.00 | $G^0$ |
-| Nose | 5 | ELLIPSE | −90° | 1.00 | $G^0$ |
-| Tail | 0 | ELLIPSE | 90° | 0.75 | $G^0$ |
-| Tail | 1 | ELLIPSE | 90° | 1.50 | $G^0$ |
-| Tail | 2 | ELLIPSE | 0° (top), **−30° (bottom)** | 0.75 / 1.25 | $G^0$ |
-| Tail | 3 | POINT | −90° | 0.75 | $G^0$ |
+| Nose | 0 | POINT | 90° | 1.00 | $C^0$ |
+| Nose | 1 | CIRCLE | 90° | 0.75 | $C^2$ |
+| Nose | 2 | CIRCLE | 30° | 1.25 | $C^2$ |
+| Nose | 3 | ROUNDED_RECTANGLE | 0° | 1.25 | $C^2$ |
+| Nose | 4 | ROUNDED_RECTANGLE | 0° | 1.00 | $C^0$ |
+| Nose | 5 | POINT | −90° | 1.00 | $C^0$ |
+| Tail | 0 | POINT | 90° | 0.75 | $C^0$ |
+| Tail | 1 | ROUNDED_RECTANGLE | 90° | 1.50 | $C^0$ |
+| Tail | 2 | ROUNDED_RECTANGLE | 0° (top), **−30° (bottom)** | 0.75 / 1.25 | $C^0$ |
+| Tail | 3 | POINT | −90° | 0.75 | $C^0$ |
+
+The section types and continuity were corrected 2026-12-01 from OpenVSP 3.50.5's API. The
+types had been taken from the XML's stale labels (§1.1). The angles and strengths are the
+incoming (L) side's. Station 4 of the nose and stations 1 and 2 of the tail leave at a different
+angle from the one they arrive at (−90°, 0° and −90°), and every station also sets a curvature.
 
 Two things are legible from that table. The nose's **90° tangent at the apex** is what makes
 it close with a rounded rather than a conical tip, and the $G^2$ run through stations 1–3 is
@@ -154,28 +162,25 @@ parameter file is named `tail_high_open`.
 
 ### 1.3 The mathematics of the loft
 
-Angle and strength are Hermite boundary conditions expressed in Bézier form. For a
-longitudinal segment between stations $i$ and $i+1$, with endpoints $\mathbf{P}_0$,
-$\mathbf{P}_3$ on the two section curves and unit tangents $\hat{\mathbf{T}}_0$,
-$\hat{\mathbf{T}}_1$ set by the **angles**, the interior control points are placed at a
-distance set by the **strengths** $s_0, s_1$:
+Angle, strength and curvature are Hermite boundary conditions on each lengthwise curve:
 
-$$\mathbf{P}_1 = \mathbf{P}_0 + \tfrac{s_0}{3}\,\ell\,\hat{\mathbf{T}}_0,
-\qquad
-\mathbf{P}_2 = \mathbf{P}_3 - \tfrac{s_1}{3}\,\ell\,\hat{\mathbf{T}}_1$$
+- **Angle** sets the direction in which the curve leaves the station.
+- **Strength** sets its speed, $S\ell$, against a length scale $\ell$ taken from the shorter
+  neighboring span.
+- **Curvature** sets its second derivative, $K\ell$, perpendicular to that direction.
 
-giving the cubic Bézier segment
+Where a span's two ends impose all three, as every station of this model does, the span is a
+quintic Hermite curve. The surface is a tensor product, cubic round the body and quintic along
+it, $C^2$ where the continuity flags demand it and $C^0$ where they do not.
 
-$$\mathbf{B}(u) = \sum_{k=0}^{3}\binom{3}{k}(1-u)^{3-k}u^{k}\,\mathbf{P}_k ,
-\qquad u\in[0,1]$$
+This section first described the span as a cubic Bézier curve set by angle and strength alone.
+The full equations were read from OpenVSP's source and confirmed by reconstruction on 2026-12-01.
+They are in [oml.md §2.4](oml.md#24-how-openvsp-evaluates-the-definition), including two steps
+that decide the shape:
 
-The surface is the tensor product of that longitudinal family with the section curves:
-
-$$\mathbf{S}(u,v) = \sum_{j}\sum_{k} N_j(v)\,B_k(u)\,\mathbf{P}_{jk}$$
-
-so the OML is a **piecewise cubic Bézier surface** — a patchwork, $C^2$ where the
-continuity flags demand it and $C^0$ where they do not. That is the entire shape
-representation: a few dozen control points.
+- the cross-sections are re-approximated before lofting;
+- the angles are measured from the radial direction of an assumed circle, not from the section's
+  normal.
 
 **One caveat worth stating rather than assuming.** Polynomial Bézier cannot represent a
 true ellipse exactly — that needs a *rational* form (NURBS with non-unit weights). If
@@ -1309,7 +1314,6 @@ This affects nobody in the project's own toolchain: the sweep and `build_part.py
 | OQ-DES-CW31 | The fit's axial seed is a fixed count, and it is why a large nose cowl fails its wall tolerance. | Blocking IP-WTM-46 |
 | OQ-DES-CW33 | Every measure the gate has is in-plane, and the wall is inclined to the layer plane. | Blocking IP-WTM-48, IP-WTM-52 |
 | OQ-DES-CW35 | Should the interior-surface construction carry a test-only seam at all? | Blocking IP-FC-156 |
-| OQ-DES-CW37 | Which retry ladder should the interior refit use when the kernel refuses its offset? | Blocking IP-FC-173, IP-FC-174 |
 | OQ-DES-CW38 | A tail wall's volume moves while every operand the instrument can see is identical. | Not blocking |
 | OQ-DES-CW43 | Should the interior refit stop using its samples as its control points, so the observation count and the fit's freedom are set separately? | Not blocking |
 
@@ -5131,105 +5135,19 @@ unexplained 5e-7).
 
 No separate record; this subsection holds the decision.
 
-### OQ-DES-CW37 — Which retry ladder the interior refit uses when the kernel refuses its offset — OPEN
+### OQ-DES-CW37 — Which retry ladder the interior refit uses when the kernel refuses its offset — SUPERSEDED 2026-11-30 BY OQ-DES-OML1
 
 **Problem**
 
-*What is being decided.* While building a cowl's interior surface, the construction asks
-OpenCASCADE to offset a curve inward by the wall thickness, and the kernel sometimes refuses. The
-construction then retries with the curve rebuilt from a different number of points. This question
-is which numbers it should retry with, and in what order. The current retry sequence has run out
-on a real part: a `nose_cowl_shell` at `U` = 3 cannot be checked, and the `U` = 4 nose build
-survived only on its last attempt.
-
-*Why the construction offsets a curve at all.* A cowl is printed in spiral vase mode, so the part
-that is printed is a solid blank and the printer makes the wall. Every other use — mass properties,
-assembly, structural analysis — needs the wall modeled, so the construction builds the cowl's
-**interior surface**: the outer surface moved inward by the wall thickness `t` (0.6 mm on the
-shipped parts), the way the slicer moves each layer's perimeter inward. It does this one horizontal
-slice at a time and lofts a surface through the results. The terms used below:
-
-- A **station** is one height `z` at which the part is sliced. A build uses 10 to 32 stations; the
-  wall check slices at its own stations, independently of the build's.
-- The **cell** is the part of the cowl the construction actually builds — one eighth of a nose,
-  one half of a tail — before mirroring it into the whole part. Slicing the cell gives an open
-  **arc** of the outer surface whose two ends lie on the cell's mirror planes.
-- The **offset** is OpenCASCADE's `makeOffset2D(-t)`: the curve moved inward by `t` everywhere
-  along its length. The offset curve is what the interior surface passes through, so it sets the
-  wall.
-
-*Why the arc is rebuilt before it is offset.* Slicing returns each arc as a chain of edges, one
-per surface patch the plane crosses. Each edge is a B-spline curve that OpenCASCADE computes to
-approximate that patch's intersection with the plane, because the outer surface is made of
-B-spline patches and a plane cuts them along no exact closed-form curve. How many edges there
-are, and how short, is set by how the imported surface is divided into patches. That is a
-property of each shape and of how it was exported, so it will change as shapes change; it is not a
-property of a nose or a tail as such. The two shapes in use today, as measured:
-
-| Shape today | Edges in a cell's arc | Shortest edge | The raw arc, offset as it is |
-| --- | --- | --- | --- |
-| Tail | 32 (64 around the full section) | under 0.05 mm at the front | Refused at 19 of 81 stations of the full section (2026-09-02); a cell's arc comes back in 2 to 5 pieces at 20 of 49 stations (2026-11-27) |
-| Nose | 4 | 0.42 mm at `U` = 1, 1.25 mm at `U` = 3 | Offsets correctly at 94 % (`U` = 1) to over 99 % (`U` = 3) of stations (2026-11-27) |
-
-The rebuild was introduced for the tail's short-edge chain and is applied to every part, which
-is what keeps the construction independent of the shape. That the raw arc of today's nose mostly
-offsets as it is was not measured until 2026-11-27; it is evidence about that shape, not a
-property a future one can be assumed to share. So `eroded_arc` replaces the arc with one smooth
-cubic B-spline built from `n` evenly spaced points along it, called the **refit**, and offsets
-that. The first count tried, written `n₀`, is the arc's length divided by 0.25 mm
-(`SAMPLE_SPACING_M`), clamped to
-400 – 3000 points; on the nose at `U` = 3, `n₀` is about 524. A refit is used only if it stays
-within 0.005 mm (`REFIT_TOL_M`) of the true arc, half the 0.010 mm tolerance the finished wall must
-meet. How the refit is built from its points is a separate question, OQ-DES-CW43; it does not
-change anything below.
-
-*What fails, and what the construction does about it.* The kernel sometimes refuses to offset a
-refit, answering *result of offsetting is null*. No cause has been found: duplicate points, curve
-accuracy, tight curvature and the way the curve is built have each been tested and ruled out. The
-construction responds with a **retry ladder**: it rebuilds the refit at `2n₀` points and tries
-again, then at `4n₀`, and uses the first offset that succeeds. Each attempt is a **rung**. If all
-three are refused, it raises `PreconditionFailed` and the build or check stops. (The message labels
-this "P3", which is not the precondition P3 of
-[cowl_interior_surface.md](cowl_interior_surface.md) — that one concerns the exterior being a
-surface — so the label should not be followed there.) The build and the wall check call the same
-function, so they share the ladder.
-
-*What counts as success is not checked.* A rung "succeeds" today if the kernel returns anything
-with edges. Nothing checks that the offset is one piece, lies on the inside of the arc, or reaches
-along the whole arc. An offset returned in pieces comes back as a `Part.Compound`, and
-`eroded_arc` then fails with an `AttributeError` on `discretize` instead of moving to the next
-rung. A measurement script hit exactly that on 2026-11-27, offsetting raw arcs. An offset that is
-one piece but short, or on the wrong side, is accepted silently, and could show up only later, as
-an error in the finished-wall measurement attributed to the surface. No refit offset has yet been
-seen to do either: across 745 refit offsets on four parts, every one that succeeded was one piece,
-inside, and within 0.0041 mm of `t` from the arc in both directions. The ladder's retries,
-however, rest on telling success from failure. So every alternative below has a common
-prerequisite, the **offset check**: a rung succeeds only if its offset is one piece, lies inside
-the arc, has every point within a stated tolerance of `t` from the arc, and has every point of the
-arc within that tolerance of `t` from it. Any result that fails the check counts as a refusal and
-moves to the next rung. The check's tolerance has to be chosen against the wall tolerance, and it
-must pass the refit's own error, up to 0.0041 mm on today's tail.
-
-*What is known about the refusals.* Three properties, each measured (see Evidence), set what any
-ladder can achieve:
-
-| Property | What it means for a ladder |
-| --- | --- |
-| **Deterministic but chaotic.** Rerunning a station gives the same answer every time, but moving it by 1e-12 mm can change the answer. | Whether one particular station is refused is effectively a coin toss. A ladder can only be judged by its rate over many stations, and a build that passes says nothing about the next parameter value. |
-| **Not monotonic in the point count.** A count can be refused where both a smaller and a larger count succeed. | Retrying is a fresh toss, not a refinement. The current ladder only ever climbs to more points, and higher counts measured *less* reliable, not more. |
-| **Neighboring counts fail together.** Where `n₀` is refused, `n₀ + 1` and `n₀ + 2` usually are too. | A retry has to change the count by a lot to be a new toss. |
-
-*Why it matters now.* Until 2026-11-26 no station had used up the ladder. The IP-FC-152 survey then
-found one: the wall check of a nose at `U` = 3 was refused at every rung at z = −83.9998 mm, and a
-scan found three more such stations within 0.1 mm of it. In the nose build at `U` = 4, two stations
-succeeded only on the third rung. **A large nose can therefore fail to build or to check, by chance,
-today.** The tail is not exposed: across 202 tail build stations no first attempt has ever been
-refused.
-
-*What is not at stake.* Accuracy. Whichever rung succeeds, the offset curves differ by at most
-0.0002 mm — 50 times inside the wall tolerance (OQ-DES-CW36) — so every alternative below produces
-a correct wall. What differs between them is whether they stop the failures, which recorded wall
-figures they would move, and how much time a retry can cost.
+The cowl's interior surface is built by slicing the outer surface into open arcs, one per station,
+and offsetting each inward by the wall thickness `t` with OpenCASCADE's `makeOffset2D`. Before
+offsetting, `eroded_arc` replaces each arc with a refit, a cubic B-spline whose poles are `n₀`
+evenly spaced samples of it. When the kernel refuses a refit's offset, the construction retries at
+`2n₀`, then `4n₀`, and raises if all three rungs are refused. On 2026-11-26 that ladder ran out on a
+nose at `U` = 3, so a large nose could fail to build or check by chance. The refusals are
+deterministic, but chaotic in the station's position and not monotonic in the count, and nothing
+checked that an accepted offset was one piece, inside the arc and `t` from it, which defines the
+**offset check** every alternative needed. The question was which ladder to use.
 
 *Re-posed 2026-11-26: narrowed from "should the sample density come down" to the choice of retry
 ladder, after the ladder ran out on a nose at `U` = 3; the sample/fit question it also carried was
@@ -5251,164 +5169,31 @@ them; the recommendation changed to try it before any change of count.*
 
 **Alternatives**
 
-1. **Keep the ladder as it is: `n₀`, then `2n₀`, then `4n₀`.**
-   *Benefits.* Nothing changes and no recorded figure moves.
-   *Drawbacks.* Leaves the failure in place: four nose `U` = 3 stations already exhaust it, and two
-   `U` = 4 build stations reached the last rung. A large nose build or check can stop, by chance.
-   *Prerequisites.* The offset check.
-
-2. **Start from fewer points everywhere.** Lower the 400-point floor (`SAMPLE_MIN`) to about 200, so
-   most stations start coarser, and keep doubling above it.
-   *Benefits.* Coarse counts measured most reliable on the nose, so this would remove most nose
-   retries rather than handle them.
-   *Drawbacks.* Changes the first attempt at every nose station, so every recorded nose wall figure
-   and gate verdict moves and must be re-stated. It does not work on the tail: at half the count
-   the refit misses the 0.005 mm tolerance at 31 of 49 tail stations, so the tail would be rejected
-   and climb straight back to today's count.
-   *Prerequisites.* The offset check. A measurement of the interior surface's accuracy at the lower
-   count, and a separate decision for the tail.
-
-3. **Try half the points second: `n₀`, then `n₀/2`, then `2n₀`, then `4n₀`.**
-   *Benefits.* Acts only after the first attempt is refused, so no station that builds today
-   changes. On the tail, where no first attempt has been refused, nothing moves; on the nose only
-   the stations that already retry move, each by at most 0.0002 mm. It cleared every exhausted
-   station in all three scans, and the nose `U` = 3 wall check, rerun with it, passed with a wall
-   volume identical to today's.
-   *Drawbacks.* Still a retry rule, with the outcome still decided by whichever count the kernel
-   accepts. Where the half-count refit misses the 0.005 mm tolerance (7 of 264 nose `U` = 3
-   stations, 31 of 49 tail stations) that rung is skipped and the ladder is today's. The wall
-   check's own cross-check of the recorded rung assumes the count doubles at every rung, and must
-   be changed with it.
-   *Prerequisites.* The offset check. One build and one wall check of each shape in use,
-   confirming that the stations which move are the ones the survey logs show retrying.
-
-4. **Offset the raw arc first, checked, and rebuild only when the check fails.** At every station
-   of every part, offset the arc exactly as sliced and apply the offset check to what comes back.
-   If the kernel refuses the arc, or the result fails the check, fall back
-   to the rebuild and its ladder. Nothing in the rule depends on which part it is or which
-   symmetry cell it was built in. Where a shape's raw arcs offset cleanly, the rule uses them, and
-   where they do not, it rebuilds.
-   *Benefits.* Wherever the raw arc passes, the rebuild and its error are gone. On today's two
-   shapes, the raw offset lay within 0.00016 mm of the exact wall wherever it passed, against up
-   to 0.0041 mm for the rebuild, and cost about a tenth of the time on the nose. The raw arc and
-   the rebuild are refused at almost entirely different stations, so the fallback cleared every
-   station in all four scans, including the four that exhaust today's ladder; it needed the
-   ladder's second rung at two. Where it uses the raw arc, it also makes OQ-DES-CW43 moot.
-   *Drawbacks.* **It mixes two constructions in one stack of contours wherever a shape passes at
-   some stations and not others, and on today's tail that is most of the part.** The tail's raw
-   arc passed at 29 of 49 stations and failed at 20, in alternating runs along the part.
-   Neighboring contours would then differ by up to 0.0041 mm, the rebuild's own error there: 41 %
-   of the wall tolerance, against 0.0002 mm between rungs today. On today's nose the fallback is
-   taken at 1 to 6 % of stations, with steps up to 0.0024 mm. A variant that avoids the mixing,
-   using the raw arc for a part only if it passes at every station, would currently change
-   nothing: no scanned part passed at every station. Every recorded wall figure moves where the
-   raw arc is used, by up to the rebuild's error there. The rebuild sits inside the true surface
-   (see OQ-DES-CW43), so removing it moves the interior outward and the modeled wall gets slightly
-   thinner, toward the nominal `t`. It is still a retry rule underneath, because the raw offset is
-   also refused, unpredictably, at some stations. About half the raw nose offsets carry one
-   degenerate join edge about 1e-8 mm long. The wire stays valid and `eroded_arc`'s discretization
-   handles it, but any code that walks the edges one at a time would have to tolerate it.
-   *Prerequisites.* The offset check, which this alternative applies to the raw arc as well as to
-   every rung. A way to keep neighboring contours consistent where the construction changes
-   between stations, or a judgment that a step up to the rebuild's error is acceptable
-   (OQ-DES-CW36 records today's steps between rungs). Then a build and a wall check of each shape
-   with the change. It is compatible with alternatives 3, 5 and 6, which would set the
-   fallback's ladder.
-
-5. **Add a fourth rung at eight times the points: `n₀`, `2n₀`, `4n₀`, `8n₀`.**
-   *Benefits.* Acts only after three refusals, so no recorded figure moves; it cleared all four
-   exhausted nose stations.
-   *Drawbacks.* Goes further toward high counts, which measured less reliable, and is slow on long
-   arcs: on a tail at `U` = 4 the first count is 1370, so the fourth rung is about 11 000 points,
-   and the tail scan had to leave it out to finish.
-   *Prerequisites.* The offset check. The time one such rung takes on the longest arc any swept
-   part produces.
-
-6. **Retry with slightly different counts: `n₀`, then `n₀ + 1`, `n₀ + 2`, and so on.**
-   *Benefits.* Each retry is as accurate as the first attempt, so a retried station moves less than
-   under a doubling.
-   *Drawbacks.* Measured not to work, because neighboring counts fail together: it left 2 nose
-   `U` = 3 stations exhausted where today's ladder left 4.
-   *Prerequisites.* The offset check.
-
-7. **Before changing the count, retry with the curve extended smoothly past each cell plane.** When
-   the offset at `n₀` is refused or fails the offset check, build the refit again from the same
-   `n₀` samples continued past each cell plane by their own mirror images, a few millimeters'
-   worth, as one cubic B-spline. Offset that curve, cut the offset back at the cell planes, and
-   apply the offset check. Only if that fails too does the ladder change the count, by whichever of
-   the other alternatives is chosen. A cell plane is a mirror plane of the shape by construction,
-   so the mirrored samples are the shape's true continuation; the rule uses no property of a
-   particular part, only the cell planes that `cell_boundary_planes` already measures.
-   *Benefits.* It removes what the refusals were traced to rather than drawing again around it.
-   Refusals come from the end of the arc on the 45° cell plane: trimming as little as 0.0001 mm
-   off that end clears most of them. The refit ends there tilted off square to the plane, because a
-   clamped cubic ends along its first chord, and the section bends there. The extended curve
-   has no end at the plane at all. Measured on 29 refits refused today on the nose at `U` = 1, 3
-   and 4, a 5 mm extension made 28 usable, including every rung at the three exhausted `U` = 3
-   stations tried; the one left, at `U` = 3, z = -19.9995 mm, passes at `2n₀` today. Every usable
-   result was within 0.0018 mm of `t` both ways. It keeps the count, so a retried station moves by
-   the change of construction at its ends, not by a change of sampling. The offset's ends land on
-   the cell planes exactly, by the cut.
-   *Drawbacks.* **Why some lengths work and others do not is not understood.** At 0.5, 2 and 5 mm
-   it cleared 16, 21 and 28 of the 29, and the curves cleared at a shorter length were not always
-   cleared at a longer one. Applied to 25 refits that pass today, 0.5 mm broke 5 and 2 mm broke 1.
-   Without that understanding, a chosen length is a measured rate, like a ladder rung, and a new
-   shape could need another. The extended curve near the planes differs from today's refit, so a
-   retried station's contour changes there by an amount not yet measured against the one
-   `2n₀` gives today. The cut adds one boolean of an edge against a face per attempt, and the
-   extension adds poles in proportion to its length; neither cost has been timed. It was measured
-   only on the nose's refit; the raw arc and the tail were not run with it, and a version joined
-   to the curve as a separate mirrored edge, which kinks wherever the end is tilted, helped less.
-   *Prerequisites.* The offset check. An explanation of how the result depends on the extension's
-   length, good enough to choose a length from the curve rather than from a scan. Then a scan of
-   every station of each shape in use, a measurement of the contour change at the stations that
-   take the retry, its time on the longest arc, and one build and one wall check of each shape. It
-   combines with alternatives 3, 5 and 6, which would set the ladder behind it, and with
-   alternative 4, whose raw arc could be extended the same way.
-
-The alternatives side by side, as measured:
-
-| Alternative | Stations left exhausted (nose `U` = 1 / nose `U` = 3 / tail `U` = 1) | Recorded figures that move | Cost of a retry |
-| --- | --- | --- | --- |
-| 1. Keep as is | 0 / 4 / 0 | None | As today |
-| 2. Lower the floor | Not measured as a ladder; inadmissible on the tail | Every nose figure | Lower |
-| 3. Half the points second | 0 / 0 / 0 | Nose stations that already retry, by ≤ 0.0002 mm | Lower than a doubling |
-| 4. Raw arc first, checked | 0 / 0 / 0; also 0 of 348 at nose `U` = 4 | Every figure where the raw arc is used, by up to the rebuild's error (≤ 0.0041 mm); mixed constructions on the tail | First attempt cheaper where the raw arc passes; fallback as today |
-| 5. Fourth rung at 8× | 0 / 0 / 0 | None | Up to about 11 000 points |
-| 6. Neighboring counts | 0 / 2 / 0 | Nose stations that already retry | As today |
-| 7. Smooth extension before more points | Not run as a scan; at 5 mm, 0 of the 3 exhausted nose `U` = 3 stations tried, and 1 of 29 refused refits on the nose | Stations that already retry, by an amount not measured | One offset of a slightly longer curve, plus a cut |
+1. **Keep the ladder, `n₀`, `2n₀`, `4n₀`.** Moved no recorded figure, but left four nose `U` = 3
+   stations exhausted.
+2. **Start from fewer points everywhere**, lowering the 400-point floor to about 200. Coarse counts
+   measured most reliable on the nose, but it moved every nose figure, and at half the count the
+   refit missed its 0.005 mm tolerance at 31 of 49 tail stations.
+3. **Try half the points second, `n₀`, `n₀/2`, `2n₀`, `4n₀`.** Cleared every exhausted station in
+   three scans and moved only stations that already retried, by at most 0.0002 mm; still a draw on
+   which count the kernel accepts.
+4. **Offset the raw arc first, checked, and rebuild only where the check fails.** More accurate
+   and faster where the raw arc passed, but mixed two constructions along a part: on the tail, steps
+   up to 41 % of the wall tolerance between neighboring contours.
+5. **A fourth rung at `8n₀`.** Cleared the exhausted stations without moving any figure, but went
+   further toward the counts that measured least reliable, up to about 11 000 points on a large
+   tail.
+6. **Retry at neighboring counts, `n₀ + 1`, `n₀ + 2`.** Measured not to work, because neighboring
+   counts fail together.
+7. **Before changing the count, extend the refit smoothly past each cell plane, offset, and cut
+   back.** Cleared 28 of 29 refused refits at 5 mm, but why some extension lengths worked and
+   others did not was not understood, so a chosen length was a tuned rung.
 
 **Recommendation**
 
-Alternative 7, with alternative 3's ladder behind it, once the extension's length is understood.
-A refusal should first be resolved by removing the end it was traced to, keeping the count, and
-only then by changing the count; that is also the direction the project owner set on 2026-11-29.
-Alternative 7 is not ready to implement on its own: until it is known why one length clears a
-curve that another does not, the length is a tuned rung, and the prerequisite study comes first.
-If that study cannot explain the length, alternative 3 alone remains the recommendation.
-
-Alternative 3 is the ladder behind it. It is the only measured option that stops every observed failure without going
-further toward the high counts that measured least reliable, and it changes only what is already
-failing: no station that succeeds on its first attempt changes, so no tail figure moves, and the
-nose stations that do move were already retrying and move by at most 0.0002 mm. Alternative 5 also
-stops the observed failures, but by adding the slowest and least reliable kind of attempt;
-alternative 6 is measured not to work; alternative 2 changes every nose figure and does not apply
-to the tail. The change belongs in `eroded_arc`, so that the build and the wall check keep sharing
-one ladder, and it should come with the offset check, so that the ladder's retries rest on a real
-test of success.
-
-Alternative 4 is not ready to recommend. Where a shape's raw arcs pass, it is more accurate and
-faster, and it removes an error source rather than managing it. But as a generic rule it mixes two
-constructions along any shape that passes at some stations and not others: on today's tail, steps
-up to 41 % of the wall tolerance between neighboring contours. The one variant that avoids this
-would use the raw arc on none of today's parts. It needs a way to keep contours consistent across
-a change of construction before it can be weighed. When it is weighed, it belongs with OQ-DES-CW43
-at the next re-measurement of the wall corpus, because both move every affected figure. It would
-not replace alternative 3, since its fallback still needs a ladder.
-
-Alternatives 1 to 6 are chosen on measured rates, not on an understanding of the kernel. Why
-`makeOffset2D` refuses is still unknown, though the 2026-11-29 measurements place it at one end of
-the arc.
+Alternative 7 with alternative 3's ladder behind it, once the extension's length was understood,
+and alternative 3 alone if it could not be: resolve a refusal at the end it was traced to before
+changing the count.
 
 **Evidence**
 
@@ -5720,6 +5505,35 @@ The radii in the surface fall to 1/70 of the model's 10 mm corners. The hooks in
 are features of the slicing, not of the surface. The tail's offsets cannot be made right by any
 treatment of the offset alone: the OML they are taken from is wrong first. Data:
 [cw37_tail_section_curvature.csv](../data/cw37_tail_section_curvature.csv).
+
+**Superseded by**
+
+The decision of 2026-11-30 to build the OML in FreeCAD, exactly, from its definition, and to stop
+using OpenVSP's STEP export ([oml.md](oml.md), Status). That decision was taken directly rather
+than through a question of its own; the heading names
+[OQ-DES-OML1](oml.md#open-questions) because the format requires a question, and OML1's decision
+is the one that commits the OML to exact construction. A ladder is a rule for retrying the offset
+of a refit of a slice of the imported surface, and the evidence above traced the refusals to that
+surface and to the refit. On the nose, the imported surface has a curvature ridge where OpenVSP's
+loft blends a circle into a rounded rectangle ([oml.md §1.1](oml.md#11-the-loft-overshoots-where-it-blends-two-kinds-of-cross-section)).
+On the tail, it narrows to radii of 0.14 mm against a 0.6 mm wall ([oml.md §1.2](oml.md#12-the-tails-surface-narrows-to-radii-far-below-its-wall)).
+The refit tilts the arc's ends off the cell planes, which the raw arc meets square. Exact geometry
+is not refit, so with the new OML there is no refit whose ladder this question could choose.
+
+**Caveats**
+
+- Until the new OML replaces `oml_blank`, the construction keeps today's ladder, and a large nose
+  can still exhaust it by chance. The strict-xfail regression that pins the four exhausted nose
+  `U` = 3 stations stays in place.
+- That the exact OML removes every refusal is expected, not measured. Unextended, the raw nose arc
+  was refused or came back in pieces at 17 of 692 stations, which were not each traced to the
+  ridge. [oml.md](oml.md)'s test `test_oml_cowl_offsets_not_refused` pins the stations this
+  question recorded.
+- The offset check defined in the Problem (one piece, inside the arc, every point within a
+  tolerance of `t` from the arc both ways) is retained: the cowl construction on the new OML still
+  offsets sections, and the same test applies it. Its tolerance is still not set.
+- OQ-DES-CW43, how the refit is built from its samples, loses its subject with this decision and
+  is left for its own closing.
 
 ### OQ-DES-CW38 — A tail wall's volume moves while every operand the instrument can see is identical — OPEN
 

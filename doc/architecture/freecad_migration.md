@@ -709,7 +709,10 @@ density should come down given that the coarsest density measured was the only o
 failed, and [OQ-DES-CW38](../design/cowl.md), a `tail_shell` wall volume that moves while every
 operand the instrument can see is identical. CW37 was re-posed on 2026-11-26 as the choice of retry
 ladder, after the ladder ran out on a nose at `U` = 3, and its sample/fit question was split out as
-[OQ-DES-CW43](../design/cowl.md#open-questions).
+[OQ-DES-CW43](../design/cowl.md#open-questions). CW37 was superseded on 2026-11-30 by the
+decision to build the OML exactly in FreeCAD and stop using OpenVSP's STEP export
+([oml.md](../design/oml.md)), after its refusals were traced to the imported surface and to the
+refit.
 
 **One more thing did move, and it is a latent defect the conversion exposed rather than one it
 introduced.** `int(span / step)` is **not unit-invariant**: a scan window of exactly two margins

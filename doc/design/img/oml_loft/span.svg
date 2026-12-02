@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" role="img" preserveAspectRatio="xMidYMid meet"><title>one lengthwise span: the tangent at angle theta, D and E, and the quintic control points</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+text.lbl   { font-family:monospace; font-size:10px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:10px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:10px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:10px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:10px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:10px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:11px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+}
+</style>
+<line class="rule" x1="106.00" y1="294.50" x2="106.00" y2="47.00"/>
+<line class="rule" x1="590.00" y1="294.50" x2="590.00" y2="47.00"/>
+<text class="klbl" x="106.0" y="41.0" text-anchor="middle">station 2: 85 mm circle</text>
+<text class="klbl" x="590.0" y="41.0" text-anchor="middle">station 3: rounded rectangle</text>
+<path class="poly" d="M106.00,162.50 L139.03,143.43 L175.88,130.96 L344.53,80.00 L467.27,80.00 L590.00,80.00"/>
+<path class="ink" d="M106.00,162.50 L106.83,162.02 L107.67,161.55 L108.50,161.08 L109.35,160.61 L110.19,160.14 L111.05,159.67 L111.91,159.21 L112.78,158.75 L113.66,158.28 L114.55,157.82 L115.45,157.36 L116.36,156.90 L117.28,156.44 L118.22,155.98 L119.17,155.52 L120.13,155.05 L121.11,154.59 L122.10,154.12 L123.11,153.66 L124.13,153.19 L125.18,152.72 L126.24,152.25 L127.31,151.78 L128.41,151.30 L129.52,150.83 L130.66,150.35 L131.81,149.87 L132.99,149.38 L134.19,148.90 L135.40,148.41 L136.64,147.91 L137.90,147.42 L139.18,146.92 L140.49,146.42 L141.82,145.92 L143.17,145.41 L144.54,144.90 L145.94,144.38 L147.37,143.87 L148.81,143.35 L150.28,142.82 L151.78,142.30 L153.30,141.77 L154.84,141.23 L156.41,140.70 L158.01,140.16 L159.63,139.61 L161.28,139.07 L162.95,138.52 L164.65,137.96 L166.37,137.41 L168.12,136.85 L169.89,136.29 L171.69,135.72 L173.52,135.15 L175.37,134.58 L177.25,134.01 L179.15,133.43 L181.08,132.85 L183.03,132.27 L185.01,131.68 L187.02,131.10 L189.05,130.51 L191.11,129.91 L193.19,129.32 L195.30,128.72 L197.43,128.13 L199.59,127.53 L201.77,126.92 L203.97,126.32 L206.20,125.72 L208.46,125.11 L210.74,124.50 L213.04,123.89 L215.37,123.28 L217.72,122.67 L220.09,122.06 L222.49,121.45 L224.91,120.84 L227.35,120.22 L229.82,119.61 L232.30,119.00 L234.81,118.38 L237.34,117.77 L239.89,117.16 L242.47,116.55 L245.06,115.94 L247.68,115.33 L250.31,114.72 L252.96,114.11 L255.64,113.50 L258.33,112.90 L261.04,112.29 L263.77,111.69 L266.52,111.09 L269.29,110.49 L272.08,109.89 L274.88,109.30 L277.70,108.71 L280.53,108.12 L283.39,107.54 L286.25,106.95 L289.14,106.37 L292.04,105.80 L294.95,105.23 L297.88,104.66 L300.82,104.09 L303.78,103.53 L306.75,102.97 L309.73,102.42 L312.73,101.87 L315.74,101.33 L318.76,100.79 L321.79,100.25 L324.84,99.72 L327.89,99.20 L330.95,98.68 L334.03,98.17 L337.11,97.66 L340.21,97.16 L343.31,96.66 L346.42,96.17 L349.54,95.69 L352.67,95.21 L355.81,94.74 L358.95,94.27 L362.10,93.81 L365.26,93.36 L368.42,92.91 L371.59,92.47 L374.76,92.04 L377.94,91.62 L381.13,91.20 L384.31,90.79 L387.51,90.39 L390.70,89.99 L393.90,89.60 L397.11,89.22 L400.31,88.85 L403.52,88.49 L406.73,88.13 L409.94,87.78 L413.16,87.44 L416.37,87.11 L419.59,86.78 L422.80,86.46 L426.02,86.15 L429.24,85.85 L432.46,85.56 L435.67,85.28 L438.89,85.00 L442.11,84.73 L445.32,84.47 L448.53,84.22 L451.74,83.98 L454.95,83.74 L458.16,83.51 L461.37,83.29 L464.57,83.08 L467.77,82.88 L470.97,82.68 L474.17,82.50 L477.36,82.32 L480.55,82.15 L483.74,81.98 L486.92,81.83 L490.10,81.68 L493.28,81.54 L496.45,81.40 L499.62,81.28 L502.79,81.16 L505.95,81.05 L509.10,80.94 L512.26,80.84 L515.41,80.75 L518.55,80.67 L521.70,80.59 L524.83,80.52 L527.97,80.45 L531.10,80.39 L534.22,80.33 L537.35,80.28 L540.47,80.24 L543.58,80.20 L546.69,80.16 L549.80,80.13 L552.91,80.10 L556.01,80.08 L559.11,80.06 L562.21,80.04 L565.30,80.03 L568.40,80.02 L571.49,80.01 L574.57,80.01 L577.66,80.00 L580.75,80.00 L583.83,80.00 L586.92,80.00 L590.00,80.00"/>
+<circle class="dot" cx="106.00" cy="162.50" r="2.6"/>
+<text class="nclbl" x="106.0" y="178.5" text-anchor="middle">b0</text>
+<circle class="dot" cx="139.03" cy="143.43" r="2.6"/>
+<text class="nclbl" x="127.0" y="137.4" text-anchor="middle">b1</text>
+<circle class="dot" cx="175.88" cy="130.96" r="2.6"/>
+<text class="nclbl" x="183.9" y="145.0" text-anchor="middle">b2</text>
+<circle class="dot" cx="344.53" cy="80.00" r="2.6"/>
+<text class="nclbl" x="344.5" y="71.0" text-anchor="middle">b3</text>
+<circle class="dot" cx="467.27" cy="80.00" r="2.6"/>
+<text class="nclbl" x="467.3" y="71.0" text-anchor="middle">b4</text>
+<circle class="dot" cx="590.00" cy="80.00" r="2.6"/>
+<text class="nclbl" x="590.0" y="71.0" text-anchor="middle">b5</text>
+<line class="ink" x1="106.00" y1="162.50" x2="231.50" y2="162.50"/>
+<path class="hink" d="M238.00,162.50 L231.00,165.44 L231.00,159.56 Z"/>
+<text class="klbl" x="243.5" y="166.9" text-anchor="start">p̂</text>
+<line class="ink" x1="106.00" y1="162.50" x2="106.00" y2="103.00"/>
+<path class="hink" d="M106.00,96.50 L108.94,103.50 L103.06,103.50 Z"/>
+<text class="klbl" x="110.4" y="96.5" text-anchor="start">r̂ (outward)</text>
+<line class="green" x1="106.00" y1="162.50" x2="265.53" y2="70.39"/>
+<path class="hgreen" d="M271.16,67.14 L266.57,73.19 L263.63,68.10 Z"/>
+<text class="xlbl" x="276.7" y="63.8" text-anchor="start">D = S ℓ τ̂</text>
+<line class="red" x1="106.00" y1="162.50" x2="140.89" y2="222.94"/>
+<path class="hred" d="M144.14,228.56 L138.10,223.97 L143.19,221.03 Z"/>
+<text class="gclbl" x="144.1" y="244.6" text-anchor="middle">E = K ℓ ν̂</text>
+<text class="xlbl" x="154.4" y="158.1" text-anchor="start">θ = 30°</text>
+<path class="green" d="M145.60,162.50 L145.58,161.41 L145.54,160.32 L145.46,159.23 L145.36,158.14 L145.22,157.06 L145.06,155.98 L144.87,154.91 L144.64,153.84 L144.39,152.78 L144.11,151.72 L143.79,150.68 L143.45,149.64 L143.09,148.61 L142.69,147.60 L142.26,146.59 L141.81,145.60 L141.33,144.62 L140.83,143.65 L140.29,142.70"/>
+<text class="lbl" x="300.0" y="205.0" text-anchor="start">Nose, U = 1, at t = 0 (the right side).</text>
+<text class="lbl" x="300.0" y="219.0" text-anchor="start">Station 2: S = 1.25, K = −1, ℓ = 13.87 mm.</text>
+<text class="lbl" x="300.0" y="233.0" text-anchor="start">Station 3: S = 1.25, K = 0, ℓ = 44.63 mm,</text>
+<text class="lbl" x="300.0" y="247.0" text-anchor="start">  θ = 0.</text>
+<text class="lbl" x="300.0" y="261.0" text-anchor="start"></text>
+<text class="lbl" x="300.0" y="275.0" text-anchor="start">b1 = b0 + D/5</text>
+<text class="lbl" x="300.0" y="289.0" text-anchor="start">b2 = b0 + 2D/5 + E/20</text>
+<text class="lbl" x="300.0" y="303.0" text-anchor="start">b3, b4 from station 3 the same way</text>
+<text class="lbl" x="300.0" y="317.0" text-anchor="start"></text>
+<text class="lbl" x="300.0" y="331.0" text-anchor="start">D at station 2 is in true scale, E at half;</text>
+<text class="lbl" x="300.0" y="345.0" text-anchor="start">K &lt; 0 bends the curve inward (convex).</text>
+</svg>

@@ -1,0 +1,47 @@
+# How closely OpenVSP 3.50.5 reproduces the true-normal FreeCAD OML when the export adds stations.
+# Measured 2026-12-01 at U = 1, lengths in mm, by src/Fuselage/tools/oml_station_study/
+# measure_export.py; every row is reproduced by that script with the arguments its columns name.
+# Target: the decided construction (corresponding features, exact field, true normal) with controls
+# equal round each station, whose sections are exact rounded rectangles in closed form. "nose span 2"
+# is the 85 mm circle to the 100 mm square; "tail span 1" is the 100 mm square to the 30 x 60 mm
+# rounded rectangle 100 mm aft and 20 mm up, with station 2's controls made uniform (angle
+# -12.5 deg, strength 3, curvature 0). Distance from target points (25 sections x 128 points, all
+# four quarters) to the export's surface, by OpenVSP's local projection seeded with each point's
+# parameters, which can overstate a distance but not understate it. added = stations added per
+# span, evenly in the span's lengthwise parameter; stations = the export's total.
+# section: rr = OpenVSP rounded rectangle (key corners), definition circles kept; edit = cubic edit
+# curve with arc ends at t = q + 3/8 and q + 5/8 on every non-point station. derivatives: set =
+# angle, slew, strength and curvature set at every station from the target's exact derivatives at
+# the side midpoints; unset = left to OpenVSP's continuity solve (C2) at the added stations.
+# slew: confirmed = the sign pair of oml.md section 2.4; flipped = both reversed, as a check on it.
+shape,span,section,derivatives,slew,added,stations,max_mm,corner_max_mm,side_max_mm,rms_mm
+nose,2,rr,set,confirmed,0,6,1.7654,1.7654,1.4416,0.4770
+nose,2,rr,set,confirmed,2,12,1.3781,1.3781,0.4812,0.3120
+nose,2,rr,set,confirmed,4,18,0.7537,0.7537,0.1964,0.1507
+nose,2,rr,set,confirmed,8,30,0.4091,0.4091,0.0564,0.0758
+nose,2,rr,set,confirmed,16,54,0.2082,0.2082,0.0100,0.0401
+nose,2,rr,set,confirmed,32,102,0.1056,0.1056,0.0037,0.0202
+nose,2,edit,set,confirmed,0,6,0.2338,0.1857,0.2338,0.0580
+nose,2,edit,set,confirmed,2,12,3.6417,1.3756,3.6417,0.3671
+nose,2,edit,set,confirmed,4,18,0.7501,0.7501,0.5429,0.1477
+nose,2,edit,set,confirmed,8,30,0.4081,0.4081,0.0273,0.0753
+nose,2,edit,set,confirmed,16,54,0.2080,0.2080,0.0133,0.0405
+nose,2,rr,unset,confirmed,2,12,1.0805,0.7577,1.0805,0.2912
+nose,2,rr,unset,confirmed,4,18,4.6998,2.8292,4.6998,0.8024
+nose,2,rr,unset,confirmed,8,30,695.5896,63.1826,695.5896,69.5833
+nose,2,rr,unset,confirmed,16,54,11913348.5080,5468461.4197,11913348.5080,569437.6797
+nose,2,edit,unset,confirmed,2,12,0.6453,0.6453,0.4108,0.1530
+nose,2,edit,unset,confirmed,4,18,2.8055,2.5811,2.8055,0.5987
+nose,2,edit,unset,confirmed,8,30,122.7114,60.0039,122.7114,7.9618
+tail,1,rr,set,confirmed,0,4,0.8512,0.8512,0.6797,0.1744
+tail,1,rr,set,confirmed,2,6,1.1066,1.1066,0.7702,0.2625
+tail,1,rr,set,confirmed,4,8,0.6983,0.6983,0.4892,0.1332
+tail,1,rr,set,confirmed,8,12,0.3735,0.3735,0.2560,0.0681
+tail,1,rr,set,confirmed,16,20,0.1843,0.1843,0.1237,0.0356
+tail,1,rr,set,confirmed,32,36,0.0929,0.0929,0.0628,0.0182
+tail,1,rr,set,flipped,0,4,0.8512,0.8512,0.6797,0.1744
+tail,1,rr,set,flipped,4,8,1.3675,1.3675,1.3126,0.2589
+tail,1,rr,set,flipped,16,20,0.3517,0.3517,0.3460,0.0687
+tail,1,rr,unset,confirmed,2,6,1.4612,1.4612,1.1622,0.3926
+tail,1,rr,unset,confirmed,4,8,9.0872,9.0872,2.5696,0.7361
+tail,1,rr,unset,confirmed,8,12,111.3339,100.3068,111.3339,10.3089
