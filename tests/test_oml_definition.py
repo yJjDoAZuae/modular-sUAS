@@ -77,7 +77,6 @@ def test_oml_definition_valid_file_reads():
         vskew=0.0,
         keystone=0.5,
         key_corner=True,
-        corner_rule=dict.fromkeys(od.Corner, od.CornerRule.QUINTIC),
     )
     assert d.mirror_planes == (od.MirrorPlane("y0", (0.0, 1.0, 0.0)),)
 
@@ -118,13 +117,11 @@ def test_oml_definition_corner_values_per_corner():
     text = VALID.replace(
         "corner_radius_m = 0.01",
         "corner_radius_m = { bottom_right = 0.01, bottom_left = 0.02, top_left = 0.03, "
-        'top_right = 0.04 }\ncorner_rule = { top_left = "linear", bottom_left = "cubic" }',
+        "top_right = 0.04 }",
     )
     rr = _parse(text).stations[1].section
     assert rr.corner_radius_m[od.Corner.TOP_RIGHT] == 0.04
-    assert rr.corner_rule[od.Corner.TOP_LEFT] is od.CornerRule.LINEAR
-    assert rr.corner_rule[od.Corner.BOTTOM_LEFT] is od.CornerRule.CUBIC
-    assert rr.corner_rule[od.Corner.TOP_RIGHT] is od.CornerRule.QUINTIC
+    assert rr.corner_radius_m[od.Corner.BOTTOM_LEFT] == 0.02
 
 
 def test_oml_definition_read_names_the_file(tmp_path: Path):
@@ -179,12 +176,6 @@ def test_oml_definition_read_names_the_file(tmp_path: Path):
             'type = "point"',
             "bulkhead",
             "section.type",
-        ),
-        (
-            "corner_radius_m = 0.01",
-            'corner_radius_m = 0.01\ncorner_rule = "septic"',
-            "bulkhead",
-            "section.corner_rule",
         ),
         (
             "corner_radius_m = 0.01",
@@ -307,7 +298,6 @@ skew = 0.1
 vskew = -0.05
 keystone = 0.4
 key_corner = false
-corner_rule = { top_left = "linear", bottom_right = "cubic" }
 [station.controls.previous.all_sides]
 angle_rad = -0.2
 strength = 2.0
@@ -326,7 +316,6 @@ width_m = 0.08
 height_m = 0.05
 corner_radius_m = 0.006
 transition_length_m = { bottom_right = 0.004, bottom_left = 0.005, top_left = 0.004, top_right = 0.004 }
-corner_rule = "cubic"
 
 [[station]]
 name = "d"
@@ -372,33 +361,46 @@ def test_oml_definition_write_never_overwrites(tmp_path: Path):
         od.write(_parse(VALID), path)
 
 
-# ----------------------------------------------------------------------- the spread rules
+# ----------------------------------------------------------------------- the corner spread
 
 
-@pytest.mark.parametrize("rule", list(od.CornerRule))
-def test_oml_corner_rule_spans_zero_to_one(rule):
-    assert od.corner_spread(rule, 0.0) == 0.0
-    assert od.corner_spread(rule, 1.0) == pytest.approx(1.0)
-    assert od.corner_spread(rule, 0.5) == pytest.approx(0.5)
+@pytest.mark.parametrize(
+    "text",
+    [
+        'corner_radius_m = 0.01\ncorner_rule = "cubic"',
+        'corner_radius_m = 0.01\ncorner_rule = "quintic"',
+        'corner_radius_m = 0.01\ncorner_rule = { top_left = "linear" }',
+    ],
+    ids=["cubic", "quintic", "per-corner"],
+)
+def test_oml_corner_rule_field_refused(text):
+    """A file that still writes the retired per-corner rule is refused, even when it names the
+    quintic, since the field no longer exists (IP-OML-19)."""
+    with pytest.raises(od.DefinitionError) as e:
+        _parse(VALID.replace("corner_radius_m = 0.01", text))
+    assert e.value.station == "bulkhead"
+    assert e.value.field == "section.corner_rule"
 
 
-def test_oml_corner_rule_quintic_flat_to_second_order_at_ends():
+def test_oml_corner_spread_spans_zero_to_one():
+    assert od.corner_spread(0.0) == 0.0
+    assert od.corner_spread(1.0) == pytest.approx(1.0)
+    assert od.corner_spread(0.5) == 0.5
+
+
+def test_oml_corner_spread_flat_to_second_order_at_ends():
     h = 1e-4
-
-    def g(psi: float) -> float:
-        return od.corner_spread(od.CornerRule.QUINTIC, psi)
-
+    g = od.corner_spread
     # g(h) ~ 10 h^3 at both ends, so its first and second derivatives vanish there.
     assert g(h) == pytest.approx(10 * h**3, rel=1e-3)
     assert 1 - g(1 - h) == pytest.approx(10 * h**3, rel=1e-3)
-    assert od.corner_spread(od.CornerRule.QUINTIC, 0.5) == 0.5
     slope_mid = (g(0.5 + h) - g(0.5 - h)) / (2 * h)
     assert slope_mid == pytest.approx(1.875, rel=1e-6)
 
 
-def test_oml_corner_rule_outside_unit_interval_refused():
+def test_oml_corner_spread_outside_unit_interval_refused():
     with pytest.raises(ValueError):
-        od.corner_spread(od.CornerRule.LINEAR, 1.5)
+        od.corner_spread(1.5)
 
 
 def test_oml_definition_angles_in_radians_not_degrees():

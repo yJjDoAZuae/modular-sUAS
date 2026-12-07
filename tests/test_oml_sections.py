@@ -16,8 +16,6 @@ from oml import definition as od
 from oml import sections as sec
 from oml import vsp_io
 
-QUINTIC = dict.fromkeys(od.Corner, od.CornerRule.QUINTIC)
-
 
 def _rr(**kw) -> od.RoundedRectangle:
     base = dict(
@@ -28,7 +26,6 @@ def _rr(**kw) -> od.RoundedRectangle:
         vskew=0.0,
         keystone=0.5,
         key_corner=True,
-        corner_rule=QUINTIC,
     )
     base.update(kw)
     return od.RoundedRectangle(**base)
@@ -121,11 +118,13 @@ def test_oml_corner_past_side_midpoint_refused():
         sec.rounded_rectangle(rr, "s")
 
 
-def test_oml_unbuilt_type_refused():
+def test_oml_spiral_setback_past_midpoint_refused():
+    """Built directly, past the reader's own check: a 0.02 m tall section's corners, each set back
+    about 0.016 m, would overlap along its 0.02 m sides."""
     corners = dict.fromkeys(od.Corner, 0.01)
-    spiral = od.SpiralRoundedRectangle(0.1, 0.05, corners, corners, QUINTIC)
+    spiral = od.SpiralRoundedRectangle(0.1, 0.02, corners, corners)
     station = od.Station("e", 0.0, 0.0, 0.0, 0, spiral, {})
-    with pytest.raises(sec.SectionRefused, match="'e'.*spiral_rounded_rectangle"):
+    with pytest.raises(sec.SectionRefused, match="'e'.*bottom_right.*midpoint"):
         sec.build(station)
 
 

@@ -17,6 +17,8 @@ from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 
+from oml import spiral
+
 FORMAT = 1
 
 #: How far a mirror plane's normal may be from unit length, or from perpendicular to the body
@@ -83,14 +85,6 @@ class Direction(Enum):
     NEXT = "next"
 
 
-class CornerRule(Enum):
-    """How each loft control changes across a corner (oml.md section 3.3)."""
-
-    LINEAR = "linear"
-    CUBIC = "cubic"
-    QUINTIC = "quintic"
-
-
 class EditMode(Enum):
     """How an edit curve joins its points: OpenVSP's `CurveType`."""
 
@@ -99,19 +93,21 @@ class EditMode(Enum):
     CUBIC_BEZIER = "cubic_bezier"
 
 
-def corner_spread(rule: CornerRule, psi: float) -> float:
+#: The key a definition file once used to choose a spread per corner. It is refused by name,
+#: since every corner now takes the same spread (oml.md section 2.3) and a file that still writes
+#: it was written for a rule the design no longer has.
+RETIRED_CORNER_RULE = "corner_rule"
+
+
+def corner_spread(psi: float) -> float:
     """The fraction g(psi) of the way from one side's control value to the next's.
 
-    psi is the fraction of the corner's turn. The quintic has zero first and second derivatives at
-    both ends, so it adds neither a crease nor a curvature step where the corner meets its sides;
-    the cubic adds no crease; the linear adds both (oml.md section 3.3).
+    psi is the corner's own parameter. Every corner takes the quintic smoothstep (OQ-DES-OML11):
+    its first and second derivatives are zero at both ends, so the controls add neither a crease
+    nor a curvature step where the corner meets its sides (oml.md section 3.3).
     """
     if not 0.0 <= psi <= 1.0:
-        raise ValueError(f"corner fraction {psi} is outside [0, 1]")
-    if rule is CornerRule.LINEAR:
-        return psi
-    if rule is CornerRule.CUBIC:
-        return psi * psi * (3.0 - 2.0 * psi)
+        raise ValueError(f"corner parameter {psi} is outside [0, 1]")
     return psi**3 * (10.0 + psi * (-15.0 + 6.0 * psi))
 
 
@@ -142,7 +138,6 @@ class Point:
 @dataclass(frozen=True, slots=True)
 class Circle:
     diameter_m: float
-    corner_rule: Mapping[Corner, CornerRule]
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,7 +155,6 @@ class RoundedRectangle:
     vskew: float
     keystone: float
     key_corner: bool
-    corner_rule: Mapping[Corner, CornerRule]
 
 
 @dataclass(frozen=True, slots=True)
@@ -169,7 +163,6 @@ class SpiralRoundedRectangle:
     height_m: float
     corner_radius_m: Mapping[Corner, float]
     transition_length_m: Mapping[Corner, float]
-    corner_rule: Mapping[Corner, CornerRule]
 
 
 @dataclass(frozen=True, slots=True)
@@ -373,6 +366,12 @@ class _Reader:
     def section(self, value: object, end: bool, limits: Limits | None) -> Section:
         t = self.table(value, "section")
         type_name = self.required(t, "type", "section.")
+        if RETIRED_CORNER_RULE in t:
+            raise self.fail(
+                "section." + RETIRED_CORNER_RULE,
+                "is no longer a field: every corner spreads its sides' controls by the same "
+                "quintic rule (oml.md section 3.3); remove the key",
+            )
         if type_name not in SECTION_TYPES:
             raise self.fail(
                 "section.type",
@@ -386,8 +385,8 @@ class _Reader:
                 )
             return Point()
         if type_name == "circle":
-            self.keys(t, ("type", "diameter_m", "corner_rule"), "section.")
-            return Circle(self.dimension(t, "diameter_m"), self.corner_rule(t))
+            self.keys(t, ("type", "diameter_m"), "section.")
+            return Circle(self.dimension(t, "diameter_m"))
         if type_name == "ellipse":
             self.keys(t, ("type", "width_m", "height_m"), "section.")
             return Ellipse(self.dimension(t, "width_m"), self.dimension(t, "height_m"))
@@ -419,23 +418,6 @@ class _Reader:
                 raise self.fail(field, f"{corner.value} is {v!r}; it must be {bound} {minimum!r}")
         return values
 
-    def corner_rule(self, t: Mapping[str, object]) -> dict[Corner, CornerRule]:
-        raw = t.get("corner_rule", CornerRule.QUINTIC.value)
-        names = [r.value for r in CornerRule]
-        field = "section.corner_rule"
-        if isinstance(raw, dict):
-            self.keys(raw, [c.value for c in Corner], field + ".")
-            given = raw
-        else:
-            given = {c.value: raw for c in Corner}
-        rules = {}
-        for c in Corner:
-            name = given.get(c.value, CornerRule.QUINTIC.value)
-            if name not in names:
-                raise self.fail(field, f"{name!r} is not one of {names}")
-            rules[c] = CornerRule(name)
-        return rules
-
     def rounded_rectangle(self, t: Mapping[str, object]) -> RoundedRectangle:
         self.keys(
             t,
@@ -448,7 +430,6 @@ class _Reader:
                 "vskew",
                 "keystone",
                 "key_corner",
-                "corner_rule",
             ),
             "section.",
         )
@@ -476,7 +457,6 @@ class _Reader:
             self.number(t.get("vskew", 0.0), "section.vskew"),
             keystone,
             key_corner,
-            self.corner_rule(t),
         )
 
     def spiral(self, t: Mapping[str, object], limits: Limits | None) -> SpiralRoundedRectangle:
@@ -488,19 +468,40 @@ class _Reader:
                 "height_m",
                 "corner_radius_m",
                 "transition_length_m",
-                "corner_rule",
             ),
             "section.",
         )
         if limits is None:
             raise self.fail("limits", "a spiral_rounded_rectangle needs the file's limits table")
-        return SpiralRoundedRectangle(
-            self.dimension(t, "width_m"),
-            self.dimension(t, "height_m"),
-            self.per_corner(t, "corner_radius_m", limits.min_corner_radius_m, strict=False),
-            self.per_corner(t, "transition_length_m", 0.0, strict=True),
-            self.corner_rule(t),
-        )
+        w, h = self.dimension(t, "width_m"), self.dimension(t, "height_m")
+        field = "section.corner_radius_m"
+        radii = self.per_corner(t, "corner_radius_m", 0.0, strict=True)
+        for corner, r in radii.items():
+            if r < limits.min_corner_radius_m:
+                raise self.fail(
+                    field,
+                    f"the {corner.value} corner's radius R = {r!r} m is below "
+                    f"limits.min_corner_radius_m R_min = {limits.min_corner_radius_m!r} m",
+                )
+        lengths = self.per_corner(t, "transition_length_m", 0.0, strict=True)
+        # Every corner of this section turns a quarter turn: its sides are the rectangle's.
+        for corner in Corner:
+            setback = (
+                radii[corner] * spiral.corner(lengths[corner] / radii[corner], math.pi / 2).setback
+            )
+            if setback > limits.max_setback_m:
+                raise self.fail(
+                    "section",
+                    f"the {corner.value} corner's setback T = {setback!r} m exceeds "
+                    f"limits.max_setback_m T_max = {limits.max_setback_m!r} m",
+                )
+            if setback > min(w, h) / 2:
+                raise self.fail(
+                    "section",
+                    f"the {corner.value} corner's setback T = {setback!r} m reaches past the "
+                    f"midpoint of a side, half of the {min(w, h)!r} m one",
+                )
+        return SpiralRoundedRectangle(w, h, radii, lengths)
 
     def edit_curve(self, t: Mapping[str, object]) -> EditCurve:
         self.keys(t, ("type", "width_m", "height_m", "mode", "points", "u", "smooth"), "section.")
@@ -663,27 +664,11 @@ def _per_corner(values: Mapping[Corner, float]) -> str:
     return "{ " + ", ".join(f"{c.value} = {_number(values[c])}" for c in Corner) + " }"
 
 
-def _corner_rule(rules: Mapping[Corner, CornerRule]) -> str | None:
-    kinds = set(rules.values())
-    if kinds == {CornerRule.QUINTIC}:
-        return None
-    if len(kinds) == 1:
-        return _string(kinds.pop().value)
-    shown = [
-        f"{c.value} = {_string(rules[c].value)}"
-        for c in Corner
-        if rules[c] is not CornerRule.QUINTIC
-    ]
-    return "{ " + ", ".join(shown) + " }"
-
-
 def _section_lines(section: Section) -> list[str]:
     """The section's keys, in the order the schema lists them, defaults left out."""
     lines = [f"type = {_string(TYPE_NAMES[type(section)])}"]
-    rule: str | None = None
     if isinstance(section, Circle):
         lines.append(f"diameter_m = {_number(section.diameter_m)}")
-        rule = _corner_rule(section.corner_rule)
     elif isinstance(section, Ellipse):
         lines += [
             f"width_m = {_number(section.width_m)}",
@@ -703,7 +688,6 @@ def _section_lines(section: Section) -> list[str]:
             lines.append(f"keystone = {_number(section.keystone)}")
         if not section.key_corner:
             lines.append("key_corner = false")
-        rule = _corner_rule(section.corner_rule)
     elif isinstance(section, SpiralRoundedRectangle):
         lines += [
             f"width_m = {_number(section.width_m)}",
@@ -711,7 +695,6 @@ def _section_lines(section: Section) -> list[str]:
             f"corner_radius_m = {_per_corner(section.corner_radius_m)}",
             f"transition_length_m = {_per_corner(section.transition_length_m)}",
         ]
-        rule = _corner_rule(section.corner_rule)
     elif isinstance(section, EditCurve):
         points = ", ".join(f"[{_number(x)}, {_number(y)}]" for x, y in section.points)
         lines += [
@@ -723,8 +706,6 @@ def _section_lines(section: Section) -> list[str]:
         ]
         if not all(section.smooth):
             lines.append("smooth = [" + ", ".join(str(s).lower() for s in section.smooth) + "]")
-    if rule is not None:
-        lines.append(f"corner_rule = {rule}")
     return lines
 
 

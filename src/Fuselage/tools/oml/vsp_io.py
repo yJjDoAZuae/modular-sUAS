@@ -12,10 +12,14 @@ in degrees and are converted here, at the file's boundary.
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from pathlib import Path
 from types import ModuleType
 
+import numpy as np
+
 from oml import definition as od
+from oml import sections as sec
 
 #: The file type each definition section becomes, by the name of OpenVSP's constant.
 VSP_TYPE = {
@@ -128,6 +132,101 @@ def edit_points(ec: od.EditCurve) -> tuple[list[float], list[tuple[float, float]
     return [t / period for t in u] + [1.0], [*ec.points, ec.points[0]]
 
 
+#: Cubic segments the export writes for each spiral transition, and for each 90 degrees of arc
+#: (oml.md section 3.6, "Split for OpenVSP"). Interim counts, until OQ-DES-OML3's tolerance has
+#: numbers (IP-OML-16): at L_t = 1.132 R, two cubics hold a transition within 2.82e-4 R and 0.81 % of
+#: 1/R in curvature, and four per 90 degrees hold an arc within 0.01 % of 1/R.
+CUBICS_PER_TRANSITION = 2
+CUBICS_PER_QUARTER_ARC = 4
+
+
+def _derivative(seg: sec.Segment, fraction: float) -> np.ndarray:
+    """The segment's derivative with respect to its own parameter, exactly."""
+    if isinstance(seg, sec.Line):
+        return seg.end - seg.start
+    if isinstance(seg, sec.Arc):
+        return seg.tangent(fraction) * seg.radius_m * abs(seg.turn_rad)
+    if isinstance(seg, sec.PHQuintic):
+        return seg._d(fraction, 1)
+    raise TypeError(f"a spiral section has no {type(seg).__name__} segment")
+
+
+def _cubic_count(seg: sec.Segment) -> int:
+    if isinstance(seg, sec.PHQuintic):
+        return CUBICS_PER_TRANSITION
+    if isinstance(seg, sec.Arc):
+        quarters = abs(seg.turn_rad) / (math.pi / 2)
+        return max(1, math.ceil(CUBICS_PER_QUARTER_ARC * quarters - 1e-9))
+    return 1
+
+
+def spiral_edit_curve(s: od.SpiralRoundedRectangle, station: str) -> od.EditCurve:
+    """The cubic `EDIT_CURVE` the export writes for a spiral section, which OpenVSP has no type for.
+
+    Each straight half side is one cubic, which holds it exactly. Each transition and arc is split
+    into cubics at equal steps of its own parameter, each passing through the exact curve's points
+    and tangents at its ends, so the curve is tangent-continuous at every point, which is marked
+    smooth. A transition's cubics take handles a third of the parameter step along its derivative
+    (cubic Hermite interpolation); an arc's take the standard cubic arc's (4/3) tan(delta/4) R. Every quarter starts at a side's midpoint, OpenVSP's fixed
+    quarter point, and its segments share the quarter's unit of t in proportion to their length.
+    Points are fractions of the width along y and of the height along z, as OpenVSP's edit curve
+    takes them (oml.md section 3.6).
+    """
+    section = sec.spiral_rounded_rectangle(s, station)
+    # Each quarter begins with the half side leaving a side's midpoint, which is where the section
+    # builder starts it; a half side of zero length is dropped after grouping, not before.
+    mids = [np.array(p) for p in ((s.width_m / 2, 0.0), (0.0, -s.height_m / 2))]
+    mids += [-m for m in mids]
+    quarters: list[list[sec.Segment]] = []
+    for g in section.segments:
+        if isinstance(g, sec.Line) and any(
+            np.allclose(g.start, m, rtol=0, atol=1e-15) for m in mids
+        ):
+            quarters.append([])
+        quarters[-1].append(g)
+    quarters = [[g for g in quarter if g.length_m > 0.0] for quarter in quarters]
+    if len(quarters) != 4:
+        raise AssertionError(
+            f"station {station!r}: the spiral section has {len(quarters)} quarters"
+        )
+    points: list[tuple[float, float]] = []
+    u: list[float] = []
+    for q, quarter in enumerate(quarters):
+        total = sum(g.length_m for g in quarter)
+        reached = 0.0
+        for g in quarter:
+            n = _cubic_count(g)
+            for k in range(n):
+                a, b = k / n, (k + 1) / n
+                p0, p3 = g.point(a), g.point(b)
+                if isinstance(g, sec.Arc):
+                    # The standard cubic arc: handles (4/3) tan(delta/4) R along the end tangents,
+                    # the best cubic of a circular arc and the one OpenVSP builds its own from.
+                    handle = 4.0 / 3.0 * math.tan(abs(g.turn_rad) * (b - a) / 4.0) * g.radius_m
+                    p1, p2 = p0 + handle * g.tangent(a), p3 - handle * g.tangent(b)
+                else:
+                    p1 = p0 + (b - a) / 3.0 * _derivative(g, a)
+                    p2 = p3 - (b - a) / 3.0 * _derivative(g, b)
+                u.append(q + reached / total + (g.length_m * a) / total)
+                for p in (p0, p1, p2):
+                    points.append((float(p[0] / s.width_m), float(p[1] / s.height_m)))
+            reached += g.length_m
+    return od.EditCurve(
+        s.width_m, s.height_m, od.EditMode.CUBIC_BEZIER, tuple(points), tuple(u), (True,) * len(u)
+    )
+
+
+def for_openvsp(definition: od.Definition) -> od.Definition:
+    """The definition as OpenVSP receives it: each spiral section replaced by its cubic edit curve."""
+    stations = tuple(
+        replace(st, section=spiral_edit_curve(st.section, st.name))
+        if isinstance(st.section, od.SpiralRoundedRectangle)
+        else st
+        for st in definition.stations
+    )
+    return replace(definition, stations=stations)
+
+
 def body_extent_m(definition: od.Definition) -> tuple[float, float]:
     """Where the body starts along x and its length; OpenVSP places stations as fractions of it."""
     x0 = definition.stations[0].x_m
@@ -141,8 +240,10 @@ def station_parms(definition: od.Definition) -> list[dict[str, float]]:
     """Every cross-section parameter the export sets, per station, in OpenVSP's names and units.
 
     OpenVSP's first station lofts its one span from its L controls (oml.md section 2.4, step 6),
-    so the first station's controls toward the next station are written as its L controls.
+    so the first station's controls toward the next station are written as its L controls. A
+    spiral section is written as its cubic edit curve (`for_openvsp`).
     """
+    definition = for_openvsp(definition)
     x0, length = body_extent_m(definition)
     last = len(definition.stations) - 1
     out = []
@@ -186,6 +287,7 @@ def build(vsp: ModuleType, definition: od.Definition) -> str:
     are set in order with an update after each; the side ties default to on and copy L over R, so
     they are cleared before the controls are set (oml.md section 2.4).
     """
+    definition = for_openvsp(definition)
     parms = station_parms(definition)
     x0, length = body_extent_m(definition)
     geom = vsp.AddGeom("FUSELAGE")
@@ -241,6 +343,7 @@ def find_geom(vsp: ModuleType, name: str) -> str:
 
 def readback_errors(vsp: ModuleType, geom: str, definition: od.Definition) -> list[str]:
     """Every parameter of `geom` that differs from what `station_parms` asks for."""
+    definition = for_openvsp(definition)
     errors = []
     surf = vsp.GetXSecSurf(geom, 0)
     if vsp.GetNumXSec(surf) != len(definition.stations):
@@ -337,11 +440,10 @@ def _read_side(vsp: ModuleType, xs: str, prefix: str) -> od.SideControls:
 
 def _read_section(vsp: ModuleType, xs: str, station: str) -> od.Section:
     shape = vsp.GetXSecShape(xs)
-    quintic = dict.fromkeys(od.Corner, od.CornerRule.QUINTIC)
     if shape == vsp.XS_POINT:
         return od.Point()
     if shape == vsp.XS_CIRCLE:
-        return od.Circle(_get(vsp, xs, "Circle_Diameter"), quintic)
+        return od.Circle(_get(vsp, xs, "Circle_Diameter"))
     if shape == vsp.XS_ELLIPSE:
         return od.Ellipse(_get(vsp, xs, "Ellipse_Width"), _get(vsp, xs, "Ellipse_Height"))
     if shape == vsp.XS_ROUNDED_RECTANGLE:
@@ -353,7 +455,6 @@ def _read_section(vsp: ModuleType, xs: str, station: str) -> od.Section:
             vskew=_get(vsp, xs, "RoundRect_VSkew"),
             keystone=_get(vsp, xs, "RoundRect_Keystone"),
             key_corner=bool(_get(vsp, xs, "RoundRectXSec_KeyCorner")),
-            corner_rule=quintic,
         )
     if shape == vsp.XS_EDIT_CURVE:
         return _read_edit_curve(vsp, xs, station)

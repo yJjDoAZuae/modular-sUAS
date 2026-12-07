@@ -83,7 +83,6 @@ to the type is refused.
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
 | `diameter_m` | float | m | > 0 | Diameter |
-| `corner_rule` | string or table | — | Optional | Spread rule for the circle's four quarters, below |
 
 **`ellipse`**
 
@@ -103,7 +102,6 @@ to the type is refused.
 | `vskew` | float | — | Optional, default 0 | OpenVSP's `RoundRect_VSkew`: the right side's shift along $z$, as a fraction of the height |
 | `keystone` | float | — | ∈ (0, 1); optional, default 0.5 | OpenVSP's `RoundRect_Keystone`: how the top's width compares with the bottom's; 0.5 is a rectangle |
 | `key_corner` | boolean | — | Optional, default true | OpenVSP's `RoundRectXSec_KeyCorner`: each corner at $t = q + \tfrac{1}{2}$ |
-| `corner_rule` | string or table | — | Optional | Spread rule per corner, below |
 
 **`spiral_rounded_rectangle`** — this project's type
 ([oml.md §3.6](../design/oml.md#36-the-spiral-transition-rounded-rectangle)); it has no OpenVSP
@@ -115,7 +113,6 @@ counterpart and is exported as an `EDIT_CURVE`.
 | `height_m` | float | m | > 0 | Extent along $z$ |
 | `corner_radius_m` | float or table | m | ≥ `limits.min_corner_radius_m` | The arc radius R, for all corners or per corner |
 | `transition_length_m` | float or table | m | > 0 | Each transition's path length $L_t$, for all corners or per corner |
-| `corner_rule` | string or table | — | Optional | Spread rule per corner, below |
 
 **`edit_curve`**
 
@@ -137,11 +134,12 @@ refuses a curve that uses it.
 `super_ellipse`, `file_fuse` and every type not listed here are refused, naming the station and
 the type ([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean)).
 
-**`corner_rule`.** How each loft control changes across a corner
-([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)):
-`quintic` (the default), `cubic` or `linear`. Either one string for all four corners, or a table
-keyed by corner name, in which an omitted corner is `quintic`. It has no `.vsp3` counterpart: an
-import writes none, and an export does not carry it.
+**No spread rule.** A section has no key choosing how its loft controls change across a corner.
+Every corner spreads its sides' controls by the same quintic rule
+([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)).
+A file written for the earlier layout, which had a per-corner `corner_rule` key, is refused where
+it is read, naming the file, the station and the field `section.corner_rule`, even when the rule it
+names is the quintic.
 
 ### `[station.controls]`
 

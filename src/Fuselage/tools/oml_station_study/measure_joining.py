@@ -386,7 +386,6 @@ def _rr(width_m: float, height_m: float, radius_m: float, keystone: float) -> od
         vskew=0.0,
         keystone=keystone,
         key_corner=True,
-        corner_rule=dict.fromkeys(od.Corner, od.CornerRule.QUINTIC),
     )
 
 

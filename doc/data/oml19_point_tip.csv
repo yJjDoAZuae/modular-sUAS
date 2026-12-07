@@ -1,0 +1,535 @@
+case,field,quantity,at,value
+nose aft cap,normal,cap_fold_sine_min,0.02,-1
+nose aft cap,normal,cap_fold_sine_max,0.02,-0.554702
+nose aft cap,blended,cap_fold_sine_min,0.02,-1
+nose aft cap,blended,cap_fold_sine_max,0.02,0.999958
+nose aft cap,chord,cap_fold_sine_min,0.02,-1
+nose aft cap,chord,cap_fold_sine_max,0.02,1
+nose aft cap,ellipse,cap_fold_sine_min,0.02,-1
+nose aft cap,ellipse,cap_fold_sine_max,0.02,1
+tail front cap,normal,cap_fold_sine_min,0.02,-1
+tail front cap,normal,cap_fold_sine_max,0.02,1
+tail front cap,blended,cap_fold_sine_min,0.02,-1
+tail front cap,blended,cap_fold_sine_max,0.02,1
+tail front cap,chord,cap_fold_sine_min,0.02,-1
+tail front cap,chord,cap_fold_sine_max,0.02,1
+tail front cap,ellipse,cap_fold_sine_min,0.02,-1
+tail front cap,ellipse,cap_fold_sine_max,0.02,1
+"tail aft cap, right to bottom",normal,cap_fold_sine_min,0.02,-1
+"tail aft cap, right to bottom",normal,cap_fold_sine_max,0.02,1
+"tail aft cap, right to bottom",blended,cap_fold_sine_min,0.02,-1
+"tail aft cap, right to bottom",blended,cap_fold_sine_max,0.02,1
+"tail aft cap, right to bottom",chord,cap_fold_sine_min,0.02,-1
+"tail aft cap, right to bottom",chord,cap_fold_sine_max,0.02,1
+"tail aft cap, right to bottom",ellipse,cap_fold_sine_min,0.02,-1
+"tail aft cap, right to bottom",ellipse,cap_fold_sine_max,0.02,1
+"tail aft cap, right to top",normal,cap_fold_sine_min,0.02,-1
+"tail aft cap, right to top",normal,cap_fold_sine_max,0.02,1
+"tail aft cap, right to top",blended,cap_fold_sine_min,0.02,-1
+"tail aft cap, right to top",blended,cap_fold_sine_max,0.02,1
+"tail aft cap, right to top",chord,cap_fold_sine_min,0.02,-1
+"tail aft cap, right to top",chord,cap_fold_sine_max,0.02,1
+"tail aft cap, right to top",ellipse,cap_fold_sine_min,0.02,-1
+"tail aft cap, right to top",ellipse,cap_fold_sine_max,0.02,1
+pointed square,normal,tip_normal_deg_min,0.001,59.9996
+pointed square,normal,tip_normal_deg_max,0.001,59.9999
+pointed square,normal,tip_shape_ratio,0.001,1
+pointed square,normal,tip_shape_ratio,0.01,1.00031
+pointed square,normal,tip_shape_ratio,0.1,1.02665
+pointed square,normal,tip_shape_ratio,0.5,1.27971
+pointed square,normal,limit_gap_mm,0.1,6.65613
+pointed square,normal,limit_gap_mm,0.01,0.665613
+pointed square,normal,limit_gap_mm,0.001,0.0665613
+pointed square,normal,limit_circle_gap_mm,0.1,9.14612
+pointed square,normal,limit_circle_gap_mm,0.01,7.24406
+pointed square,normal,limit_circle_gap_mm,0.001,7.12886
+pointed square,blended,tip_normal_deg_min,0.001,59.9999
+pointed square,blended,tip_normal_deg_max,0.001,67.7918
+pointed square,blended,tip_shape_ratio,0.001,0.707112
+pointed square,blended,tip_shape_ratio,0.01,0.70765
+pointed square,blended,tip_shape_ratio,0.1,0.753762
+pointed square,blended,tip_shape_ratio,0.5,1.20467
+pointed square,blended,limit_gap_mm,0.1,8.81252
+pointed square,blended,limit_gap_mm,0.01,3.74637
+pointed square,blended,limit_gap_mm,0.001,3.29517
+pointed square,blended,limit_circle_gap_mm,0.1,9.33387
+pointed square,blended,limit_circle_gap_mm,0.01,7.39679
+pointed square,blended,limit_circle_gap_mm,0.001,7.27773
+pointed square,chord,tip_normal_deg_min,0.001,52.4515
+pointed square,chord,tip_normal_deg_max,0.001,59.9999
+pointed square,chord,tip_shape_ratio,0.001,1.33137
+pointed square,chord,tip_shape_ratio,0.01,1.33142
+pointed square,chord,tip_shape_ratio,0.1,1.33539
+pointed square,chord,tip_shape_ratio,0.5,1.3646
+pointed square,chord,limit_gap_mm,0.1,6.80766
+pointed square,chord,limit_gap_mm,0.01,8.52631
+pointed square,chord,limit_gap_mm,0.001,8.79921
+pointed square,chord,limit_circle_gap_mm,0.1,5
+pointed square,chord,limit_circle_gap_mm,0.01,3.28817
+pointed square,chord,limit_circle_gap_mm,0.001,3.61924
+pointed square,ellipse,tip_normal_deg_min,0.001,59.9996
+pointed square,ellipse,tip_normal_deg_max,0.001,59.9999
+pointed square,ellipse,tip_shape_ratio,0.001,1
+pointed square,ellipse,tip_shape_ratio,0.01,1.00031
+pointed square,ellipse,tip_shape_ratio,0.1,1.02665
+pointed square,ellipse,tip_shape_ratio,0.5,1.27971
+pointed square,ellipse,limit_gap_mm,0.1,7.08491
+pointed square,ellipse,limit_gap_mm,0.01,6.9548
+pointed square,ellipse,limit_gap_mm,0.001,7.09938
+pointed square,ellipse,limit_circle_gap_mm,0.1,5
+pointed square,ellipse,limit_circle_gap_mm,0.01,0.5
+pointed square,ellipse,limit_circle_gap_mm,0.001,0.05
+pointed square,ellipse,exact_patch_degree_v_piece0,0,5
+pointed square,ellipse,exact_patch_gap_m_piece0,0,4.66766e-17
+pointed square,ellipse,exact_patch_degree_v_piece1,0,6
+pointed square,ellipse,exact_patch_gap_m_piece1,0,5.88785e-17
+pointed square,ellipse,exact_patch_degree_v_piece2,0,5
+pointed square,ellipse,exact_patch_gap_m_piece2,0,5.25023e-17
+blunt square,normal,tip_normal_deg_min,0.001,0.0575647
+blunt square,normal,tip_normal_deg_max,0.001,0.0575651
+blunt square,normal,tip_shape_ratio,0.001,1.00283
+blunt square,normal,tip_shape_ratio,0.01,1.02171
+blunt square,normal,tip_shape_ratio,0.1,1.12134
+blunt square,normal,tip_shape_ratio,0.5,1.28787
+blunt square,normal,limit_gap_mm,0.1,6.65613
+blunt square,normal,limit_gap_mm,0.01,0.665613
+blunt square,normal,limit_gap_mm,0.001,0.0665613
+blunt square,normal,limit_circle_gap_mm,0.1,10.5816
+blunt square,normal,limit_circle_gap_mm,0.01,9.11062
+blunt square,normal,limit_circle_gap_mm,0.001,9.01264
+blunt square,normal,tip_kappa_min_lo_side,0.001,-14.2749
+blunt square,normal,tip_kappa_min_hi_side,0.001,-14.2749
+blunt square,normal,tip_kappa_max_lo_side,0.001,0
+blunt square,normal,tip_kappa_max_hi_side,0.001,0
+blunt square,normal,tip_kappa_min_lo_corner,0.001,-14.2749
+blunt square,normal,tip_kappa_min_hi_corner,0.001,-14.2745
+blunt square,normal,tip_kappa_max_lo_corner,0.001,-14.2087
+blunt square,normal,tip_kappa_max_hi_corner,0.001,-14.2086
+blunt square,normal,tip_kappa_min_lo_side,0.0001,-14.1555
+blunt square,normal,tip_kappa_min_hi_side,0.0001,-14.1555
+blunt square,normal,tip_kappa_max_lo_side,0.0001,0
+blunt square,normal,tip_kappa_max_hi_side,0.0001,0
+blunt square,normal,tip_kappa_min_lo_corner,0.0001,-14.1555
+blunt square,normal,tip_kappa_min_hi_corner,0.0001,-14.1555
+blunt square,normal,tip_kappa_max_lo_corner,0.0001,-14.1488
+blunt square,normal,tip_kappa_max_hi_corner,0.0001,-14.1488
+blunt square,blended,tip_normal_deg_min,0.001,0.0575651
+blunt square,blended,tip_normal_deg_max,0.001,0.0814079
+blunt square,blended,tip_shape_ratio,0.001,0.712441
+blunt square,blended,tip_shape_ratio,0.01,0.747999
+blunt square,blended,tip_shape_ratio,0.1,0.93569
+blunt square,blended,tip_shape_ratio,0.5,1.24941
+blunt square,blended,limit_gap_mm,0.1,9.15922
+blunt square,blended,limit_gap_mm,0.01,4.55838
+blunt square,blended,limit_gap_mm,0.001,4.15091
+blunt square,blended,limit_circle_gap_mm,0.1,10.7976
+blunt square,blended,limit_circle_gap_mm,0.01,9.30217
+blunt square,blended,limit_circle_gap_mm,0.001,9.20076
+blunt square,blended,tip_kappa_min_lo_side,0.001,-14.2749
+blunt square,blended,tip_kappa_min_hi_side,0.001,-14.2749
+blunt square,blended,tip_kappa_max_lo_side,0.001,0
+blunt square,blended,tip_kappa_max_hi_side,0.001,0
+blunt square,blended,tip_kappa_min_lo_corner,0.001,-32.4522
+blunt square,blended,tip_kappa_min_hi_corner,0.001,-28.5476
+blunt square,blended,tip_kappa_max_lo_corner,0.001,-3.075
+blunt square,blended,tip_kappa_max_hi_corner,0.001,-7.35995e-06
+blunt square,blended,tip_kappa_min_lo_side,0.0001,-14.1555
+blunt square,blended,tip_kappa_min_hi_side,0.0001,-14.1555
+blunt square,blended,tip_kappa_max_lo_side,0.0001,0
+blunt square,blended,tip_kappa_max_hi_side,0.0001,0
+blunt square,blended,tip_kappa_min_lo_corner,0.0001,-28.396
+blunt square,blended,tip_kappa_min_hi_corner,0.0001,-28.3102
+blunt square,blended,tip_kappa_max_lo_corner,0.0001,-0.0847127
+blunt square,blended,tip_kappa_max_hi_corner,0.0001,0.000721192
+blunt square,chord,tip_normal_deg_min,0.001,0.0432375
+blunt square,chord,tip_normal_deg_max,0.001,0.0575651
+blunt square,chord,tip_shape_ratio,0.001,1.33137
+blunt square,chord,tip_shape_ratio,0.01,1.33137
+blunt square,chord,tip_shape_ratio,0.1,1.33137
+blunt square,chord,tip_shape_ratio,0.5,1.33137
+blunt square,chord,limit_gap_mm,0.1,8.66974
+blunt square,chord,limit_gap_mm,0.01,10.8623
+blunt square,chord,limit_gap_mm,0.001,11.1384
+blunt square,chord,limit_circle_gap_mm,0.1,5
+blunt square,chord,limit_circle_gap_mm,0.01,4.30412
+blunt square,chord,limit_circle_gap_mm,0.001,4.59253
+blunt square,chord,tip_kappa_min_lo_side,0.001,-14.2749
+blunt square,chord,tip_kappa_min_hi_side,0.001,-14.2749
+blunt square,chord,tip_kappa_max_lo_side,0.001,0
+blunt square,chord,tip_kappa_max_hi_side,0.001,0
+blunt square,chord,tip_kappa_min_lo_corner,0.001,-113.252
+blunt square,chord,tip_kappa_min_hi_corner,0.001,-53.3611
+blunt square,chord,tip_kappa_max_lo_corner,0.001,-8.24329
+blunt square,chord,tip_kappa_max_hi_corner,0.001,-8.05331
+blunt square,chord,tip_kappa_min_lo_side,0.0001,-14.1555
+blunt square,chord,tip_kappa_min_hi_side,0.0001,-14.1555
+blunt square,chord,tip_kappa_max_lo_side,0.0001,0
+blunt square,chord,tip_kappa_max_hi_side,0.0001,0
+blunt square,chord,tip_kappa_min_lo_corner,0.0001,-112.752
+blunt square,chord,tip_kappa_min_hi_corner,0.0001,-53.1364
+blunt square,chord,tip_kappa_max_lo_corner,0.0001,-8.17603
+blunt square,chord,tip_kappa_max_hi_corner,0.0001,-7.98594
+blunt square,ellipse,tip_normal_deg_min,0.001,0.0575647
+blunt square,ellipse,tip_normal_deg_max,0.001,0.0575651
+blunt square,ellipse,tip_shape_ratio,0.001,1.00283
+blunt square,ellipse,tip_shape_ratio,0.01,1.02171
+blunt square,ellipse,tip_shape_ratio,0.1,1.12134
+blunt square,ellipse,tip_shape_ratio,0.5,1.28787
+blunt square,ellipse,limit_gap_mm,0.1,8.19073
+blunt square,ellipse,limit_gap_mm,0.01,8.81943
+blunt square,ellipse,limit_gap_mm,0.001,8.98314
+blunt square,ellipse,limit_circle_gap_mm,0.1,5
+blunt square,ellipse,limit_circle_gap_mm,0.01,0.5
+blunt square,ellipse,limit_circle_gap_mm,0.001,0.05
+blunt square,ellipse,tip_kappa_min_lo_side,0.001,-14.2749
+blunt square,ellipse,tip_kappa_min_hi_side,0.001,-14.2746
+blunt square,ellipse,tip_kappa_max_lo_side,0.001,-14.2086
+blunt square,ellipse,tip_kappa_max_hi_side,0.001,-14.2083
+blunt square,ellipse,tip_kappa_min_lo_corner,0.001,-14.2745
+blunt square,ellipse,tip_kappa_min_hi_corner,0.001,-14.2745
+blunt square,ellipse,tip_kappa_max_lo_corner,0.001,-14.2097
+blunt square,ellipse,tip_kappa_max_hi_corner,0.001,-14.2082
+blunt square,ellipse,tip_kappa_min_lo_side,0.0001,-14.1555
+blunt square,ellipse,tip_kappa_min_hi_side,0.0001,-14.1555
+blunt square,ellipse,tip_kappa_max_lo_side,0.0001,-14.149
+blunt square,ellipse,tip_kappa_max_hi_side,0.0001,-14.1487
+blunt square,ellipse,tip_kappa_min_lo_corner,0.0001,-14.1555
+blunt square,ellipse,tip_kappa_min_hi_corner,0.0001,-14.1555
+blunt square,ellipse,tip_kappa_max_lo_corner,0.0001,-14.1493
+blunt square,ellipse,tip_kappa_max_hi_corner,0.0001,-14.1479
+blunt square,ellipse,exact_patch_degree_v_piece0,0,5
+blunt square,ellipse,exact_patch_gap_m_piece0,0,3.1798e-17
+blunt square,ellipse,exact_patch_degree_v_piece1,0,6
+blunt square,ellipse,exact_patch_gap_m_piece1,0,3.62221e-17
+blunt square,ellipse,exact_patch_degree_v_piece2,0,5
+blunt square,ellipse,exact_patch_gap_m_piece2,0,3.53816e-17
+blunt rectangle,normal,tip_normal_deg_min,0.001,0.057565
+blunt rectangle,normal,tip_normal_deg_max,0.001,0.0575656
+blunt rectangle,normal,tip_shape_ratio,0.001,1.00042
+blunt rectangle,normal,tip_shape_ratio,0.01,1.00335
+blunt rectangle,normal,tip_shape_ratio,0.1,1.02303
+blunt rectangle,normal,tip_shape_ratio,0.5,1.07073
+blunt rectangle,normal,limit_gap_mm,0.1,5.47124
+blunt rectangle,normal,limit_gap_mm,0.01,0.547124
+blunt rectangle,normal,limit_gap_mm,0.001,0.0547124
+blunt rectangle,normal,tip_kappa_min_lo_side,0.001,-14.2754
+blunt rectangle,normal,tip_kappa_min_hi_side,0.001,-14.2749
+blunt rectangle,normal,tip_kappa_max_lo_side,0.001,0
+blunt rectangle,normal,tip_kappa_max_hi_side,0.001,0
+blunt rectangle,normal,tip_kappa_min_lo_corner,0.001,-14.2753
+blunt rectangle,normal,tip_kappa_min_hi_corner,0.001,-14.2748
+blunt rectangle,normal,tip_kappa_max_lo_corner,0.001,-14.2088
+blunt rectangle,normal,tip_kappa_max_hi_corner,0.001,-14.2086
+blunt rectangle,normal,tip_kappa_min_lo_side,0.0001,-14.1555
+blunt rectangle,normal,tip_kappa_min_hi_side,0.0001,-14.1555
+blunt rectangle,normal,tip_kappa_max_lo_side,0.0001,0
+blunt rectangle,normal,tip_kappa_max_hi_side,0.0001,0
+blunt rectangle,normal,tip_kappa_min_lo_corner,0.0001,-14.1555
+blunt rectangle,normal,tip_kappa_min_hi_corner,0.0001,-14.1555
+blunt rectangle,normal,tip_kappa_max_lo_corner,0.0001,-14.1488
+blunt rectangle,normal,tip_kappa_max_hi_corner,0.0001,-14.1488
+blunt rectangle,blended,tip_normal_deg_min,0.001,0.0575651
+blunt rectangle,blended,tip_normal_deg_max,0.001,0.0814085
+blunt rectangle,blended,tip_shape_ratio,0.001,0.710028
+blunt rectangle,blended,tip_shape_ratio,0.01,0.729707
+blunt rectangle,blended,tip_shape_ratio,0.1,0.838543
+blunt rectangle,blended,tip_shape_ratio,0.5,1.03334
+blunt rectangle,blended,limit_gap_mm,0.1,8.07957
+blunt rectangle,blended,limit_gap_mm,0.01,4.47404
+blunt rectangle,blended,limit_gap_mm,0.001,4.1429
+blunt rectangle,blended,tip_kappa_min_lo_side,0.001,-14.2754
+blunt rectangle,blended,tip_kappa_min_hi_side,0.001,-14.2749
+blunt rectangle,blended,tip_kappa_max_lo_side,0.001,0
+blunt rectangle,blended,tip_kappa_max_hi_side,0.001,0
+blunt rectangle,blended,tip_kappa_min_lo_corner,0.001,-32.4533
+blunt rectangle,blended,tip_kappa_min_hi_corner,0.001,-28.5486
+blunt rectangle,blended,tip_kappa_max_lo_corner,0.001,-3.07503
+blunt rectangle,blended,tip_kappa_max_hi_corner,0.001,-7.36002e-06
+blunt rectangle,blended,tip_kappa_min_lo_side,0.0001,-14.1555
+blunt rectangle,blended,tip_kappa_min_hi_side,0.0001,-14.1555
+blunt rectangle,blended,tip_kappa_max_lo_side,0.0001,0
+blunt rectangle,blended,tip_kappa_max_hi_side,0.0001,0
+blunt rectangle,blended,tip_kappa_min_lo_corner,0.0001,-28.396
+blunt rectangle,blended,tip_kappa_min_hi_corner,0.0001,-28.3102
+blunt rectangle,blended,tip_kappa_max_lo_corner,0.0001,-0.0847127
+blunt rectangle,blended,tip_kappa_max_hi_corner,0.0001,0.000721192
+blunt rectangle,chord,tip_normal_deg_min,0.001,0.0438647
+blunt rectangle,chord,tip_normal_deg_max,0.001,0.0575656
+blunt rectangle,chord,tip_shape_ratio,0.001,1.30192
+blunt rectangle,chord,tip_shape_ratio,0.01,1.2878
+blunt rectangle,chord,tip_shape_ratio,0.1,1.21634
+blunt rectangle,chord,tip_shape_ratio,0.5,1.11039
+blunt rectangle,chord,limit_gap_mm,0.1,8.39076
+blunt rectangle,chord,limit_gap_mm,0.01,10.4607
+blunt rectangle,chord,limit_gap_mm,0.001,10.7407
+blunt rectangle,chord,tip_kappa_min_lo_side,0.001,-14.2754
+blunt rectangle,chord,tip_kappa_min_hi_side,0.001,-14.2749
+blunt rectangle,chord,tip_kappa_max_lo_side,0.001,0
+blunt rectangle,chord,tip_kappa_max_hi_side,0.001,0
+blunt rectangle,chord,tip_kappa_min_lo_corner,0.001,-174.938
+blunt rectangle,chord,tip_kappa_min_hi_corner,0.001,-33.8419
+blunt rectangle,chord,tip_kappa_max_lo_corner,0.001,-8.50084
+blunt rectangle,chord,tip_kappa_max_hi_corner,0.001,-8.23017
+blunt rectangle,chord,tip_kappa_min_lo_side,0.0001,-14.1555
+blunt rectangle,chord,tip_kappa_min_hi_side,0.0001,-14.1555
+blunt rectangle,chord,tip_kappa_max_lo_side,0.0001,0
+blunt rectangle,chord,tip_kappa_max_hi_side,0.0001,0
+blunt rectangle,chord,tip_kappa_min_lo_corner,0.0001,-174.179
+blunt rectangle,chord,tip_kappa_min_hi_corner,0.0001,-33.6874
+blunt rectangle,chord,tip_kappa_max_lo_corner,0.0001,-8.43544
+blunt rectangle,chord,tip_kappa_max_hi_corner,0.0001,-8.16415
+blunt rectangle,ellipse,tip_normal_deg_min,0.001,0.057565
+blunt rectangle,ellipse,tip_normal_deg_max,0.001,0.0575656
+blunt rectangle,ellipse,tip_shape_ratio,0.001,1.00072
+blunt rectangle,ellipse,tip_shape_ratio,0.01,1.00553
+blunt rectangle,ellipse,tip_shape_ratio,0.1,1.03111
+blunt rectangle,ellipse,tip_shape_ratio,0.5,1.07453
+blunt rectangle,ellipse,limit_gap_mm,0.1,9.22109
+blunt rectangle,ellipse,limit_gap_mm,0.01,10.6955
+blunt rectangle,ellipse,limit_gap_mm,0.001,10.884
+blunt rectangle,ellipse,tip_kappa_min_lo_side,0.001,-14.2754
+blunt rectangle,ellipse,tip_kappa_min_hi_side,0.001,-14.2748
+blunt rectangle,ellipse,tip_kappa_max_lo_side,0.001,-14.2087
+blunt rectangle,ellipse,tip_kappa_max_hi_side,0.001,-14.2082
+blunt rectangle,ellipse,tip_kappa_min_lo_corner,0.001,-14.2749
+blunt rectangle,ellipse,tip_kappa_min_hi_corner,0.001,-14.2748
+blunt rectangle,ellipse,tip_kappa_max_lo_corner,0.001,-14.2095
+blunt rectangle,ellipse,tip_kappa_max_hi_corner,0.001,-14.2084
+blunt rectangle,ellipse,tip_kappa_min_lo_side,0.0001,-14.1555
+blunt rectangle,ellipse,tip_kappa_min_hi_side,0.0001,-14.1555
+blunt rectangle,ellipse,tip_kappa_max_lo_side,0.0001,-14.149
+blunt rectangle,ellipse,tip_kappa_max_hi_side,0.0001,-14.1485
+blunt rectangle,ellipse,tip_kappa_min_lo_corner,0.0001,-14.1555
+blunt rectangle,ellipse,tip_kappa_min_hi_corner,0.0001,-14.1555
+blunt rectangle,ellipse,tip_kappa_max_lo_corner,0.0001,-14.1494
+blunt rectangle,ellipse,tip_kappa_max_hi_corner,0.0001,-14.1484
+blunt rectangle,ellipse,exact_patch_degree_v_piece0,0,5
+blunt rectangle,ellipse,exact_patch_gap_m_piece0,0,3.87899e-17
+blunt rectangle,ellipse,exact_patch_degree_v_piece1,0,6
+blunt rectangle,ellipse,exact_patch_gap_m_piece1,0,3.55513e-17
+blunt rectangle,ellipse,exact_patch_degree_v_piece2,0,5
+blunt rectangle,ellipse,exact_patch_gap_m_piece2,0,3.25463e-17
+"blunt rectangle, elliptical tip",normal,tip_normal_deg_min,0.001,0.0575651
+"blunt rectangle, elliptical tip",normal,tip_normal_deg_max,0.001,0.0971357
+"blunt rectangle, elliptical tip",normal,tip_shape_ratio,0.001,0.802127
+"blunt rectangle, elliptical tip",normal,tip_shape_ratio,0.01,0.81649
+"blunt rectangle, elliptical tip",normal,tip_shape_ratio,0.1,0.897001
+"blunt rectangle, elliptical tip",normal,tip_shape_ratio,0.5,1.04519
+"blunt rectangle, elliptical tip",normal,limit_gap_mm,0.1,5.47124
+"blunt rectangle, elliptical tip",normal,limit_gap_mm,0.01,0.547124
+"blunt rectangle, elliptical tip",normal,limit_gap_mm,0.001,0.0547124
+"blunt rectangle, elliptical tip",normal,tip_kappa_min_lo_side,0.001,-39.6523
+"blunt rectangle, elliptical tip",normal,tip_kappa_min_hi_side,0.001,-14.2749
+"blunt rectangle, elliptical tip",normal,tip_kappa_max_lo_side,0.001,0
+"blunt rectangle, elliptical tip",normal,tip_kappa_max_hi_side,0.001,0
+"blunt rectangle, elliptical tip",normal,tip_kappa_min_lo_corner,0.001,-50.7643
+"blunt rectangle, elliptical tip",normal,tip_kappa_min_hi_corner,0.001,-18.022
+"blunt rectangle, elliptical tip",normal,tip_kappa_max_lo_corner,0.001,-21.8359
+"blunt rectangle, elliptical tip",normal,tip_kappa_max_hi_corner,0.001,13.0521
+"blunt rectangle, elliptical tip",normal,tip_kappa_min_lo_side,0.0001,-39.3207
+"blunt rectangle, elliptical tip",normal,tip_kappa_min_hi_side,0.0001,-14.1555
+"blunt rectangle, elliptical tip",normal,tip_kappa_max_lo_side,0.0001,0
+"blunt rectangle, elliptical tip",normal,tip_kappa_max_hi_side,0.0001,0
+"blunt rectangle, elliptical tip",normal,tip_kappa_min_lo_corner,0.0001,-50.4504
+"blunt rectangle, elliptical tip",normal,tip_kappa_min_hi_corner,0.0001,-17.946
+"blunt rectangle, elliptical tip",normal,tip_kappa_max_lo_corner,0.0001,-21.7439
+"blunt rectangle, elliptical tip",normal,tip_kappa_max_hi_corner,0.0001,12.9977
+"blunt rectangle, elliptical tip",blended,tip_normal_deg_min,0.001,0.0575651
+"blunt rectangle, elliptical tip",blended,tip_normal_deg_max,0.001,0.105372
+"blunt rectangle, elliptical tip",blended,tip_shape_ratio,0.001,0.569817
+"blunt rectangle, elliptical tip",blended,tip_shape_ratio,0.01,0.597601
+"blunt rectangle, elliptical tip",blended,tip_shape_ratio,0.1,0.749674
+"blunt rectangle, elliptical tip",blended,tip_shape_ratio,0.5,1.01532
+"blunt rectangle, elliptical tip",blended,limit_gap_mm,0.1,7.37992
+"blunt rectangle, elliptical tip",blended,limit_gap_mm,0.01,3.94811
+"blunt rectangle, elliptical tip",blended,limit_gap_mm,0.001,3.68644
+"blunt rectangle, elliptical tip",blended,tip_kappa_min_lo_side,0.001,-39.6523
+"blunt rectangle, elliptical tip",blended,tip_kappa_min_hi_side,0.001,-14.2749
+"blunt rectangle, elliptical tip",blended,tip_kappa_max_lo_side,0.001,0
+"blunt rectangle, elliptical tip",blended,tip_kappa_max_hi_side,0.001,0
+"blunt rectangle, elliptical tip",blended,tip_kappa_min_lo_corner,0.001,-58.9704
+"blunt rectangle, elliptical tip",blended,tip_kappa_min_hi_corner,0.001,-45.4257
+"blunt rectangle, elliptical tip",blended,tip_kappa_max_lo_corner,0.001,-30.6219
+"blunt rectangle, elliptical tip",blended,tip_kappa_max_hi_corner,0.001,-1.45577
+"blunt rectangle, elliptical tip",blended,tip_kappa_min_lo_side,0.0001,-39.3207
+"blunt rectangle, elliptical tip",blended,tip_kappa_min_hi_side,0.0001,-14.1555
+"blunt rectangle, elliptical tip",blended,tip_kappa_max_lo_side,0.0001,0
+"blunt rectangle, elliptical tip",blended,tip_kappa_max_hi_side,0.0001,0
+"blunt rectangle, elliptical tip",blended,tip_kappa_min_lo_corner,0.0001,-52.5753
+"blunt rectangle, elliptical tip",blended,tip_kappa_min_hi_corner,0.0001,-45.0084
+"blunt rectangle, elliptical tip",blended,tip_kappa_max_lo_corner,0.0001,-26.3601
+"blunt rectangle, elliptical tip",blended,tip_kappa_max_hi_corner,0.0001,-1.4261
+"blunt rectangle, elliptical tip",chord,tip_normal_deg_min,0.001,0.0469251
+"blunt rectangle, elliptical tip",chord,tip_normal_deg_max,0.001,0.19926
+"blunt rectangle, elliptical tip",chord,tip_shape_ratio,0.001,1.04334
+"blunt rectangle, elliptical tip",chord,tip_shape_ratio,0.01,1.0441
+"blunt rectangle, elliptical tip",chord,tip_shape_ratio,0.1,1.05162
+"blunt rectangle, elliptical tip",chord,tip_shape_ratio,0.5,1.07689
+"blunt rectangle, elliptical tip",chord,limit_gap_mm,0.1,8.39076
+"blunt rectangle, elliptical tip",chord,limit_gap_mm,0.01,9.15757
+"blunt rectangle, elliptical tip",chord,limit_gap_mm,0.001,9.29244
+"blunt rectangle, elliptical tip",chord,tip_kappa_min_lo_side,0.001,-39.6523
+"blunt rectangle, elliptical tip",chord,tip_kappa_min_hi_side,0.001,-14.2749
+"blunt rectangle, elliptical tip",chord,tip_kappa_max_lo_side,0.001,0
+"blunt rectangle, elliptical tip",chord,tip_kappa_max_hi_side,0.001,0
+"blunt rectangle, elliptical tip",chord,tip_kappa_min_lo_corner,0.001,-406.65
+"blunt rectangle, elliptical tip",chord,tip_kappa_min_hi_corner,0.001,-24.224
+"blunt rectangle, elliptical tip",chord,tip_kappa_max_lo_corner,0.001,-10.3412
+"blunt rectangle, elliptical tip",chord,tip_kappa_max_hi_corner,0.001,935.322
+"blunt rectangle, elliptical tip",chord,tip_kappa_min_lo_side,0.0001,-39.3207
+"blunt rectangle, elliptical tip",chord,tip_kappa_min_hi_side,0.0001,-14.1555
+"blunt rectangle, elliptical tip",chord,tip_kappa_max_lo_side,0.0001,0
+"blunt rectangle, elliptical tip",chord,tip_kappa_max_hi_side,0.0001,0
+"blunt rectangle, elliptical tip",chord,tip_kappa_min_lo_corner,0.0001,-404.448
+"blunt rectangle, elliptical tip",chord,tip_kappa_min_hi_corner,0.0001,-24.0178
+"blunt rectangle, elliptical tip",chord,tip_kappa_max_lo_corner,0.0001,-10.2666
+"blunt rectangle, elliptical tip",chord,tip_kappa_max_hi_corner,0.0001,931.53
+"blunt rectangle, elliptical tip",ellipse,tip_normal_deg_min,0.001,0.0575651
+"blunt rectangle, elliptical tip",ellipse,tip_normal_deg_max,0.001,0.0959418
+"blunt rectangle, elliptical tip",ellipse,tip_shape_ratio,0.001,0.900942
+"blunt rectangle, elliptical tip",ellipse,tip_shape_ratio,0.01,0.910944
+"blunt rectangle, elliptical tip",ellipse,tip_shape_ratio,0.1,0.965164
+"blunt rectangle, elliptical tip",ellipse,tip_shape_ratio,0.5,1.06035
+"blunt rectangle, elliptical tip",ellipse,limit_gap_mm,0.1,8.38787
+"blunt rectangle, elliptical tip",ellipse,limit_gap_mm,0.01,10.2058
+"blunt rectangle, elliptical tip",ellipse,limit_gap_mm,0.001,10.4284
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_min_lo_side,0.001,-39.6523
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_min_hi_side,0.001,-39.4677
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_max_lo_side,0.001,-14.2749
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_max_hi_side,0.001,-14.2085
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_min_lo_corner,0.001,-39.5508
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_min_hi_corner,0.001,-39.4985
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_max_lo_corner,0.001,-14.2636
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_max_hi_corner,0.001,-14.2448
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_min_lo_side,0.0001,-39.3207
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_min_hi_side,0.0001,-39.3019
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_max_lo_side,0.0001,-14.1555
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_max_hi_side,0.0001,-14.1488
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_min_lo_corner,0.0001,-39.3106
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_min_hi_corner,0.0001,-39.3049
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_max_lo_corner,0.0001,-14.1543
+"blunt rectangle, elliptical tip",ellipse,tip_kappa_max_hi_corner,0.0001,-14.1524
+"blunt rectangle, elliptical tip",ellipse,exact_patch_degree_v_piece0,0,5
+"blunt rectangle, elliptical tip",ellipse,exact_patch_gap_m_piece0,0,3.87896e-17
+"blunt rectangle, elliptical tip",ellipse,exact_patch_degree_v_piece1,0,6
+"blunt rectangle, elliptical tip",ellipse,exact_patch_gap_m_piece1,0,3.53816e-17
+"blunt rectangle, elliptical tip",ellipse,exact_patch_degree_v_piece2,0,5
+"blunt rectangle, elliptical tip",ellipse,exact_patch_gap_m_piece2,0,3.27307e-17
+"blunt square, sides' curvature differ",normal,tip_normal_deg_min,0.001,0.0575651
+"blunt square, sides' curvature differ",normal,tip_normal_deg_max,0.001,0.114603
+"blunt square, sides' curvature differ",normal,tip_shape_ratio,0.001,0.847301
+"blunt square, sides' curvature differ",normal,tip_shape_ratio,0.01,0.901853
+"blunt square, sides' curvature differ",normal,tip_shape_ratio,0.1,1.05721
+"blunt square, sides' curvature differ",normal,tip_shape_ratio,0.5,1.28057
+"blunt square, sides' curvature differ",normal,limit_gap_mm,0.1,6.65613
+"blunt square, sides' curvature differ",normal,limit_gap_mm,0.01,0.665613
+"blunt square, sides' curvature differ",normal,limit_gap_mm,0.001,0.0665613
+"blunt square, sides' curvature differ",normal,limit_circle_gap_mm,0.1,10.5816
+"blunt square, sides' curvature differ",normal,limit_circle_gap_mm,0.01,9.11062
+"blunt square, sides' curvature differ",normal,limit_circle_gap_mm,0.001,9.01264
+"blunt square, sides' curvature differ",normal,tip_kappa_min_lo_side,0.001,-28.2897
+"blunt square, sides' curvature differ",normal,tip_kappa_min_hi_side,0.001,-14.2749
+"blunt square, sides' curvature differ",normal,tip_kappa_max_lo_side,0.001,0
+"blunt square, sides' curvature differ",normal,tip_kappa_max_hi_side,0.001,0
+"blunt square, sides' curvature differ",normal,tip_kappa_min_lo_corner,0.001,-31.7653
+"blunt square, sides' curvature differ",normal,tip_kappa_min_hi_corner,0.001,-18.9366
+"blunt square, sides' curvature differ",normal,tip_kappa_max_lo_corner,0.001,-23.5593
+"blunt square, sides' curvature differ",normal,tip_kappa_max_hi_corner,0.001,-10.7354
+"blunt square, sides' curvature differ",normal,tip_kappa_min_lo_side,0.0001,-28.2849
+"blunt square, sides' curvature differ",normal,tip_kappa_min_hi_side,0.0001,-14.1555
+"blunt square, sides' curvature differ",normal,tip_kappa_max_lo_side,0.0001,0
+"blunt square, sides' curvature differ",normal,tip_kappa_max_hi_side,0.0001,0
+"blunt square, sides' curvature differ",normal,tip_kappa_min_lo_corner,0.0001,-31.7577
+"blunt square, sides' curvature differ",normal,tip_kappa_min_hi_corner,0.0001,-18.8895
+"blunt square, sides' curvature differ",normal,tip_kappa_max_lo_corner,0.0001,-23.5439
+"blunt square, sides' curvature differ",normal,tip_kappa_max_hi_corner,0.0001,-10.6762
+"blunt square, sides' curvature differ",blended,tip_normal_deg_min,0.001,0.0575651
+"blunt square, sides' curvature differ",blended,tip_normal_deg_max,0.001,0.143293
+"blunt square, sides' curvature differ",blended,tip_shape_ratio,0.001,0.601166
+"blunt square, sides' curvature differ",blended,tip_shape_ratio,0.01,0.655925
+"blunt square, sides' curvature differ",blended,tip_shape_ratio,0.1,0.873784
+"blunt square, sides' curvature differ",blended,tip_shape_ratio,0.5,1.24103
+"blunt square, sides' curvature differ",blended,limit_gap_mm,0.1,9.15933
+"blunt square, sides' curvature differ",blended,limit_gap_mm,0.01,4.55839
+"blunt square, sides' curvature differ",blended,limit_gap_mm,0.001,4.15091
+"blunt square, sides' curvature differ",blended,limit_circle_gap_mm,0.1,10.798
+"blunt square, sides' curvature differ",blended,limit_circle_gap_mm,0.01,9.30217
+"blunt square, sides' curvature differ",blended,limit_circle_gap_mm,0.001,9.20076
+"blunt square, sides' curvature differ",blended,tip_kappa_min_lo_side,0.001,-28.2897
+"blunt square, sides' curvature differ",blended,tip_kappa_min_hi_side,0.001,-14.2749
+"blunt square, sides' curvature differ",blended,tip_kappa_max_lo_side,0.001,0
+"blunt square, sides' curvature differ",blended,tip_kappa_max_hi_side,0.001,0
+"blunt square, sides' curvature differ",blended,tip_kappa_min_lo_corner,0.001,-51.1119
+"blunt square, sides' curvature differ",blended,tip_kappa_min_hi_corner,0.001,-43.6528
+"blunt square, sides' curvature differ",blended,tip_kappa_max_lo_corner,0.001,-5.10104
+"blunt square, sides' curvature differ",blended,tip_kappa_max_hi_corner,0.001,1.13146
+"blunt square, sides' curvature differ",blended,tip_kappa_min_lo_side,0.0001,-28.2849
+"blunt square, sides' curvature differ",blended,tip_kappa_min_hi_side,0.0001,-14.1555
+"blunt square, sides' curvature differ",blended,tip_kappa_max_lo_side,0.0001,0
+"blunt square, sides' curvature differ",blended,tip_kappa_max_hi_side,0.0001,0
+"blunt square, sides' curvature differ",blended,tip_kappa_min_lo_corner,0.0001,-43.7403
+"blunt square, sides' curvature differ",blended,tip_kappa_min_hi_corner,0.0001,-43.5809
+"blunt square, sides' curvature differ",blended,tip_kappa_max_lo_corner,0.0001,0.99663
+"blunt square, sides' curvature differ",blended,tip_kappa_max_hi_corner,0.0001,1.14794
+"blunt square, sides' curvature differ",chord,tip_normal_deg_min,0.001,0.0447493
+"blunt square, sides' curvature differ",chord,tip_normal_deg_max,0.001,0.177993
+"blunt square, sides' curvature differ",chord,tip_shape_ratio,0.001,1.12577
+"blunt square, sides' curvature differ",chord,tip_shape_ratio,0.01,1.18009
+"blunt square, sides' curvature differ",chord,tip_shape_ratio,0.1,1.26473
+"blunt square, sides' curvature differ",chord,tip_shape_ratio,0.5,1.32531
+"blunt square, sides' curvature differ",chord,limit_gap_mm,0.1,8.66974
+"blunt square, sides' curvature differ",chord,limit_gap_mm,0.01,10.8623
+"blunt square, sides' curvature differ",chord,limit_gap_mm,0.001,11.1384
+"blunt square, sides' curvature differ",chord,limit_circle_gap_mm,0.1,5
+"blunt square, sides' curvature differ",chord,limit_circle_gap_mm,0.01,4.30413
+"blunt square, sides' curvature differ",chord,limit_circle_gap_mm,0.001,4.59253
+"blunt square, sides' curvature differ",chord,tip_kappa_min_lo_side,0.001,-28.2897
+"blunt square, sides' curvature differ",chord,tip_kappa_min_hi_side,0.001,-14.2749
+"blunt square, sides' curvature differ",chord,tip_kappa_max_lo_side,0.001,0
+"blunt square, sides' curvature differ",chord,tip_kappa_max_hi_side,0.001,0
+"blunt square, sides' curvature differ",chord,tip_kappa_min_lo_corner,0.001,-531.856
+"blunt square, sides' curvature differ",chord,tip_kappa_min_hi_corner,0.001,-17.4935
+"blunt square, sides' curvature differ",chord,tip_kappa_max_lo_corner,0.001,-11.5727
+"blunt square, sides' curvature differ",chord,tip_kappa_max_hi_corner,0.001,289.111
+"blunt square, sides' curvature differ",chord,tip_kappa_min_lo_side,0.0001,-28.2849
+"blunt square, sides' curvature differ",chord,tip_kappa_min_hi_side,0.0001,-14.1555
+"blunt square, sides' curvature differ",chord,tip_kappa_max_lo_side,0.0001,0
+"blunt square, sides' curvature differ",chord,tip_kappa_max_hi_side,0.0001,0
+"blunt square, sides' curvature differ",chord,tip_kappa_min_lo_corner,0.0001,-532.673
+"blunt square, sides' curvature differ",chord,tip_kappa_min_hi_corner,0.0001,-17.4906
+"blunt square, sides' curvature differ",chord,tip_kappa_max_lo_corner,0.0001,-11.493
+"blunt square, sides' curvature differ",chord,tip_kappa_max_hi_corner,0.0001,290.318
+"blunt square, sides' curvature differ",ellipse,tip_normal_deg_min,0.001,0.0575651
+"blunt square, sides' curvature differ",ellipse,tip_normal_deg_max,0.001,0.114603
+"blunt square, sides' curvature differ",ellipse,tip_shape_ratio,0.001,0.847301
+"blunt square, sides' curvature differ",ellipse,tip_shape_ratio,0.01,0.901853
+"blunt square, sides' curvature differ",ellipse,tip_shape_ratio,0.1,1.05721
+"blunt square, sides' curvature differ",ellipse,tip_shape_ratio,0.5,1.28057
+"blunt square, sides' curvature differ",ellipse,limit_gap_mm,0.1,8.20456
+"blunt square, sides' curvature differ",ellipse,limit_gap_mm,0.01,8.83057
+"blunt square, sides' curvature differ",ellipse,limit_gap_mm,0.001,8.99383
+"blunt square, sides' curvature differ",ellipse,limit_circle_gap_mm,0.1,5
+"blunt square, sides' curvature differ",ellipse,limit_circle_gap_mm,0.01,0.561702
+"blunt square, sides' curvature differ",ellipse,limit_circle_gap_mm,0.001,0.474893
+"blunt square, sides' curvature differ",ellipse,tip_kappa_min_lo_side,0.001,-28.3081
+"blunt square, sides' curvature differ",ellipse,tip_kappa_min_hi_side,0.001,-28.2896
+"blunt square, sides' curvature differ",ellipse,tip_kappa_max_lo_side,0.001,-14.2749
+"blunt square, sides' curvature differ",ellipse,tip_kappa_max_hi_side,0.001,-14.1871
+"blunt square, sides' curvature differ",ellipse,tip_kappa_min_lo_corner,0.001,-28.2953
+"blunt square, sides' curvature differ",ellipse,tip_kappa_min_hi_corner,0.001,-28.2919
+"blunt square, sides' curvature differ",ellipse,tip_kappa_max_lo_corner,0.001,-14.2464
+"blunt square, sides' curvature differ",ellipse,tip_kappa_max_hi_corner,0.001,-14.2253
+"blunt square, sides' curvature differ",ellipse,tip_kappa_min_lo_side,0.0001,-28.2867
+"blunt square, sides' curvature differ",ellipse,tip_kappa_min_hi_side,0.0001,-28.2848
+"blunt square, sides' curvature differ",ellipse,tip_kappa_max_lo_side,0.0001,-14.1555
+"blunt square, sides' curvature differ",ellipse,tip_kappa_max_hi_side,0.0001,-14.1465
+"blunt square, sides' curvature differ",ellipse,tip_kappa_min_lo_corner,0.0001,-28.286
+"blunt square, sides' curvature differ",ellipse,tip_kappa_min_hi_corner,0.0001,-28.2847
+"blunt square, sides' curvature differ",ellipse,tip_kappa_max_lo_corner,0.0001,-14.1526
+"blunt square, sides' curvature differ",ellipse,tip_kappa_max_hi_corner,0.0001,-14.1503
+"blunt square, sides' curvature differ",ellipse,exact_patch_degree_v_piece0,0,5
+"blunt square, sides' curvature differ",ellipse,exact_patch_gap_m_piece0,0,3.1798e-17
+"blunt square, sides' curvature differ",ellipse,exact_patch_degree_v_piece1,0,6
+"blunt square, sides' curvature differ",ellipse,exact_patch_gap_m_piece1,0,3.73671e-17
+"blunt square, sides' curvature differ",ellipse,exact_patch_degree_v_piece2,0,5
+"blunt square, sides' curvature differ",ellipse,exact_patch_gap_m_piece2,0,3.39935e-17

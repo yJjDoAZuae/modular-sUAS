@@ -1,16 +1,17 @@
 """Exact cross-sections, in SI, as the geometry their type names (oml.md section 3.1).
 
-A section is a closed sequence of segments, straight lines and circular arcs, starting at the right
-side's midpoint (OpenVSP's t = 0, facing +y) and running toward the bottom, as OpenVSP's section
-parameter does. Each side is split at its midpoint, so that a section's segments are the same
-sequence on every rounded rectangle and on a circle written as one: per quarter, the half side
-leaving the midpoint, the corner's arc, and the half side reaching the next midpoint
-(oml.md section 3.3). Coordinates are (y, z) in the station's plane, about the section's center.
+A section is a closed sequence of segments, starting at the right side's midpoint (OpenVSP's t = 0,
+facing +y) and running toward the bottom, as OpenVSP's section parameter does. Each side is split
+at its midpoint, so that a section's segments are the same sequence on every rounded rectangle and
+on a circle written as one: per quarter, the half side leaving the midpoint, the corner's arc, and
+the half side reaching the next midpoint (oml.md section 3.3). A spiral-transition rounded
+rectangle's corner is three segments instead of one arc: a PH quintic transition, the arc and the
+mirrored transition (item 9). Coordinates are (y, z) in the station's plane, about the section's
+center.
 
-How a segment's parameter is shared out among segments, and how the arcs are parameterized for
-lofting, are not decided here (OQ-DES-OML14, OQ-DES-OML15). What is here is the exact shape:
-points, true normals and curvature by arc length along each segment, and each arc's exact rational
-quadratic form (oml_loft.md section 3.1).
+What is here is each section's exact shape: points, true normals and curvature along each segment,
+and each arc's exact rational quadratic form (oml_loft.md section 3.1). How the loft lays its
+parameter over the segments belongs to the loft.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from oml import definition as od
+from oml import spiral
 
 Vec = NDArray[np.float64]
 
@@ -217,7 +219,52 @@ class Bezier:
         return float(weights @ np.array(speeds) / 2)
 
 
-Segment = Line | Arc | EllipseArc | Bezier
+@dataclass(frozen=True, slots=True)
+class PHQuintic:
+    """A spiral corner's transition: a planar Pythagorean-hodograph quintic, (6 x 2) Bezier poles.
+
+    Its speed is a polynomial, so its length is exact by quadrature and its unit normal is rational
+    (oml.md section 3.6). Its natural parameter is the Bezier parameter, which is not arc length.
+    `speed` holds that polynomial's Bernstein coefficients, degree 4: |C'(t)| = speed(t) exactly,
+    so the outward normal is the derivative turned outward over it, a ratio of polynomials.
+    """
+
+    poles: Vec
+    speed: Vec
+
+    def _d(self, fraction: float, order: int) -> Vec:
+        c = self.poles
+        for _ in range(order):
+            c = (len(c) - 1) * np.diff(c, axis=0)
+        n = len(c) - 1
+        t = fraction
+        basis = np.array([math.comb(n, i) * t**i * (1 - t) ** (n - i) for i in range(n + 1)])
+        return basis @ c
+
+    def point(self, fraction: float) -> Vec:
+        return self._d(fraction, 0)
+
+    def tangent(self, fraction: float) -> Vec:
+        d = self._d(fraction, 1)
+        return d / np.linalg.norm(d)
+
+    def normal(self, fraction: float) -> Vec:
+        return _perp_out(self.tangent(fraction))
+
+    def curvature(self, fraction: float) -> float:
+        """Positive where it bends toward the interior, on the right of its direction."""
+        d1, d2 = self._d(fraction, 1), self._d(fraction, 2)
+        return float(-(d1[0] * d2[1] - d1[1] * d2[0]) / np.linalg.norm(d1) ** 3)
+
+    @property
+    def length_m(self) -> float:
+        """Exact: the speed is a polynomial of degree 4, which this quadrature integrates exactly."""
+        nodes, weights = np.polynomial.legendre.leggauss(QUADRATURE_NODES)
+        speeds = [np.linalg.norm(self._d((x + 1) / 2, 1)) for x in nodes]
+        return float(weights @ np.array(speeds) / 2)
+
+
+Segment = Line | Arc | EllipseArc | Bezier | PHQuintic
 
 
 @dataclass(frozen=True, slots=True)
@@ -308,6 +355,92 @@ def rounded_rectangle(rr: od.RoundedRectangle, station: str) -> Section:
     return Section(tuple(segments))
 
 
+def _spiral_corner(
+    mid: Vec, vertex: Vec, next_mid: Vec, radius_m: float, length_m: float, label: str
+) -> list[Segment]:
+    """One quarter of a spiral section: the half side from `mid`, the corner, the half side to
+    `next_mid`. The corner is a transition, the arc (absent where the corner is too shallow for
+    one) and the transition reflected across the corner's bisector and run backward.
+
+    The transition is computed in its own frame, x along the side and y toward the inside of the
+    corner, turning counterclockwise. A section runs clockwise with its interior on the right, so
+    the frame's y axis is mapped to the right of the side, which reflects the turn.
+    """
+    e_in = (vertex - mid) / np.linalg.norm(vertex - mid)
+    e_out = (next_mid - vertex) / np.linalg.norm(next_mid - vertex)
+    turn = math.acos(max(-1.0, min(1.0, float(e_in @ e_out))))
+    shape = spiral.corner(length_m / radius_m, turn)
+    setback = shape.setback * radius_m
+    for half, name in ((vertex - mid, "side it leaves"), (next_mid - vertex, "side it meets")):
+        if setback > float(np.linalg.norm(half)) * (1.0 + SPLIT_TOL):
+            raise SectionRefused(
+                f"{label}: its setback {setback!r} m reaches past the midpoint of the {name}"
+            )
+    start = vertex - e_in * setback
+    inward = -_perp_out(e_in)
+
+    def place(local: Vec) -> Vec:
+        return start + local[..., :1] * e_in + local[..., 1:] * inward
+
+    tr = shape.transition
+    first = place(tr.poles * radius_m)
+    # The speed |w|^2 in Bernstein form: products of w's coefficients with their conjugates.
+    w = tr.w
+    speed = np.zeros(5)
+    for i in range(3):
+        for j in range(3):
+            speed[i + j] += (
+                math.comb(2, i)
+                * math.comb(2, j)
+                / math.comb(4, i + j)
+                * ((w[i] * np.conj(w[j])).real)
+            )
+    speed *= radius_m
+    bisector = (e_out - e_in) / np.linalg.norm(e_out - e_in)
+    rel = first - vertex
+    mirrored = (vertex + 2.0 * np.outer(rel @ bisector, bisector) - rel)[::-1]
+    segments: list[Segment] = [Line(mid, start, e_in), PHQuintic(first, speed)]
+    if shape.arc_turn > 0.0:
+        x, y = tr.end
+        center = place(radius_m * np.array([x - math.sin(tr.turn), y + math.cos(tr.turn)]))
+        arc_start, arc_end = first[-1], mirrored[0]
+        angle = math.atan2(*(arc_start - center)[::-1])
+        along = (first[-1] - first[-2]) / np.linalg.norm(first[-1] - first[-2])
+        arc_vertex = arc_start + along * radius_m * math.tan(shape.arc_turn / 2)
+        arc = Arc(center, radius_m, angle, -shape.arc_turn, arc_vertex)
+        if np.linalg.norm(arc.point(1.0) - arc_end) > SPLIT_TOL * 1e3 * radius_m:
+            raise AssertionError(f"{label}: the arc does not meet the mirrored transition")
+        segments.append(arc)
+    segments += [
+        PHQuintic(mirrored, speed[::-1].copy()),
+        Line(vertex + e_out * setback, next_mid, e_out),
+    ]
+    return segments
+
+
+def spiral_rounded_rectangle(s: od.SpiralRoundedRectangle, station: str) -> Section:
+    """The spiral-transition rounded rectangle exactly: straight sides, and at each corner a PH
+    quintic transition, an arc of the corner's radius and the mirrored transition (oml.md section
+    3.6). Its pieces in each quarter are the half side, the corner's pieces and the next half side
+    (oml.md section 3.3 item 9). Refused, naming the station and corner, where a corner's setback
+    reaches past a side's midpoint; the definition's reader checks that and T_max first."""
+    rr = od.RoundedRectangle(
+        s.width_m, s.height_m, dict.fromkeys(od.Corner, 0.0), 0.0, 0.0, od.DEFAULT_KEYSTONE, True
+    )
+    pts = polygon(rr)
+    segments: list[Segment] = []
+    for q, c in enumerate(CORNER_ORDER):
+        segments += _spiral_corner(
+            pts[2 * q],
+            pts[2 * q + 1],
+            pts[(2 * q + 2) % 8],
+            s.corner_radius_m[c],
+            s.transition_length_m[c],
+            f"station {station!r}, {c.value} corner",
+        )
+    return Section(tuple(segments))
+
+
 def circle(diameter_m: float) -> Section:
     """A circle, written as the rounded rectangle whose corner radius is half its width, so that it
     has the same segments as the rounded rectangles it lofts between (oml.md section 3.3). Its
@@ -320,7 +453,6 @@ def circle(diameter_m: float) -> Section:
         vskew=0.0,
         keystone=od.DEFAULT_KEYSTONE,
         key_corner=True,
-        corner_rule=dict.fromkeys(od.Corner, od.CornerRule.QUINTIC),
     )
     return rounded_rectangle(rr, "circle")
 
@@ -419,6 +551,8 @@ def build(station: od.Station) -> Section:
         return ellipse(s)
     if isinstance(s, od.EditCurve):
         return edit_curve(s, station.name)
+    if isinstance(s, od.SpiralRoundedRectangle):
+        return spiral_rounded_rectangle(s, station.name)
     raise SectionRefused(
         f"station {station.name!r}: a {od.TYPE_NAMES[type(s)]} section is not built yet"
     )

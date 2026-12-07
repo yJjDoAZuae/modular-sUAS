@@ -1,0 +1,19 @@
+case,field,quantity,value
+pointed square,normal,max_mm,1.09182
+pointed square,normal,rms_mm,0.340428
+pointed square,normal,tip_max_mm,0.121342
+pointed square,ellipse,max_mm,0.564567
+pointed square,ellipse,rms_mm,0.176336
+pointed square,ellipse,tip_max_mm,0.121343
+blunt square,normal,max_mm,1.48982
+blunt square,normal,rms_mm,0.49441
+blunt square,normal,tip_max_mm,0.902591
+blunt square,ellipse,max_mm,0.387284
+blunt square,ellipse,rms_mm,0.11003
+blunt square,ellipse,tip_max_mm,0.378616
+"blunt rectangle, elliptical tip",normal,max_mm,1.27122
+"blunt rectangle, elliptical tip",normal,rms_mm,0.52082
+"blunt rectangle, elliptical tip",normal,tip_max_mm,1.21905
+"blunt rectangle, elliptical tip",ellipse,max_mm,0.640302
+"blunt rectangle, elliptical tip",ellipse,rms_mm,0.195503
+"blunt rectangle, elliptical tip",ellipse,tip_max_mm,0.494245

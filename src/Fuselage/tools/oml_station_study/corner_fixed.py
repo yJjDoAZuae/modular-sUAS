@@ -341,7 +341,7 @@ def defining_point(
         p, n = station_point(st, piece, f)
         t = _form_fraction(st, piece, f)
         first, second = (fs.sides[i] for i in piece_sides(piece))
-        g = od.corner_spread(od.CornerRule.QUINTIC, min(1.0, max(0.0, t)))
+        g = od.corner_spread(min(1.0, max(0.0, t)))
 
         n3 = np.array([0.0, n[0], n[1]])
         cp, cn, ep, en = (1 - g) * _components(first) + g * _components(second)

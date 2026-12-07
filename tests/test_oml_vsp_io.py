@@ -124,7 +124,9 @@ def test_oml_export_unset_controls_carry_only_their_flags():
     assert square["TopLCurveSet"] == 1.0
 
 
-def test_oml_export_type_without_export_refused():
+def test_oml_export_spiral_as_cubic_edit_curve():
+    """OpenVSP has no spiral type, so the export writes the section as a cubic edit curve with its
+    symmetry off, every point smooth and its segment ends at the side midpoints (oml.md 3.6)."""
     text = NOSE.replace(
         'section = { type = "circle", diameter_m = 0.085 }',
         'section = { type = "spiral_rounded_rectangle", width_m = 0.085, height_m = 0.085, '
@@ -133,8 +135,19 @@ def test_oml_export_type_without_export_refused():
         'name = "Nose"\n',
         'name = "Nose"\nlimits = { min_corner_radius_m = 0.001, max_setback_m = 0.05 }\n',
     )
-    with pytest.raises(ValueError, match="shoulder"):
-        vsp_io.station_parms(od.parse(text, "nose.toml"))
+    definition = od.parse(text, "nose.toml")
+    index = next(
+        i
+        for i, s in enumerate(definition.stations)
+        if isinstance(s.section, od.SpiralRoundedRectangle)
+    )
+    parms = vsp_io.station_parms(definition)[index]
+    assert parms["CurveType"] == vsp_io.CURVE_TYPE[od.EditMode.CUBIC_BEZIER]
+    assert parms["SymType"] == vsp_io.EDIT_SYMMETRY_NONE
+    assert parms["AllSym"] == parms["TBSym"] == parms["RLSym"] == 0.0
+    ec = vsp_io.for_openvsp(definition).stations[index].section
+    assert isinstance(ec, od.EditCurve) and all(ec.smooth)
+    assert {0.0, 1.0, 2.0, 3.0} <= set(ec.u)
 
 
 # ------------------------------------------------------------------------- against OpenVSP
@@ -230,15 +243,6 @@ def test_oml_import_reads_flags_not_unset_values(vsp, tmp_path: Path):
     imported = vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Nose"), ())
     square = imported.stations[3].controls[od.Direction.NEXT][od.Side.TOP]
     assert square == od.SideControls(None, None, None, 0.0)
-
-
-def test_oml_import_corner_rule_defaults_on_import(vsp, tmp_path: Path):
-    vsp_io.export(vsp, _nose(), tmp_path / "nose.vsp3")
-    imported = vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Nose"), ())
-    for st in imported.stations:
-        rules = getattr(st.section, "corner_rule", None)
-        if rules is not None:
-            assert set(rules.values()) == {od.CornerRule.QUINTIC}
 
 
 def test_oml_import_ellipse_round_trips(vsp, tmp_path: Path):

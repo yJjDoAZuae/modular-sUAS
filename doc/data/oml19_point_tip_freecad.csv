@@ -1,0 +1,142 @@
+case,piece,quantity,value
+,,freecad_version,1.1.3
+pointed square,0,degree_v,5
+pointed square,0,face_valid,True
+pointed square,0,degenerate_edges,1
+pointed square,0,max_deviation_mm,4.4940862615131183e-14
+pointed square,0,curvature_min_per_m_freecad,-15491.68061423862
+pointed square,0,curvature_max_per_m_freecad,0.058480363876885426
+pointed square,0,curvature_min_per_m_formula,-15491.598064962149
+pointed square,0,curvature_max_per_m_formula,0.05848036387578759
+pointed square,0,apex_normal,"[-0.4999999999999999, 0.8197871689906135, -0.2791934769265849]"
+pointed square,1,degree_v,6
+pointed square,1,face_valid,True
+pointed square,1,degenerate_edges,1
+pointed square,1,max_deviation_mm,4.14314051144892e-14
+pointed square,1,curvature_min_per_m_freecad,-15492.14670852657
+pointed square,1,curvature_max_per_m_freecad,0.1097713219969354
+pointed square,1,curvature_min_per_m_formula,-15491.747592396106
+pointed square,1,curvature_max_per_m_formula,0.10977132199695916
+pointed square,1,apex_normal,"[-0.49999999999999983, 0.612372435695796, -0.6123724356957932]"
+pointed square,2,degree_v,5
+pointed square,2,face_valid,True
+pointed square,2,degenerate_edges,1
+pointed square,2,max_deviation_mm,4.5496934130773415e-14
+pointed square,2,curvature_min_per_m_freecad,-15491.68061423859
+pointed square,2,curvature_max_per_m_freecad,0.05848036387688537
+pointed square,2,curvature_min_per_m_formula,-15491.76131702379
+pointed square,2,curvature_max_per_m_formula,0.05848036387578759
+pointed square,2,apex_normal,"[-0.5, 0.27919347692658525, -0.8197871689906133]"
+pointed square,,span_faces,12
+pointed square,,rim_edges,12
+pointed square,,cap_is_planar,True
+pointed square,,closed,True
+pointed square,,free_edges_after_cap,0
+pointed square,,solid_valid,True
+pointed square,,volume_mm3,430412.4936558894
+pointed square,,volume_ref_mm3,430412.4936552252
+blunt square,0,degree_v,5
+blunt square,0,face_valid,True
+blunt square,0,degenerate_edges,1
+blunt square,0,max_deviation_mm,2.9299793175153404e-14
+blunt square,0,curvature_min_per_m_freecad,-14.274793123680071
+blunt square,0,curvature_max_per_m_freecad,-14.208451369895636
+blunt square,0,curvature_min_per_m_formula,-14.274793123946548
+blunt square,0,curvature_max_per_m_formula,-14.208516226166916
+blunt square,0,apex_normal,"[-1.0, 5.796306483038901e-17, -1.9740379229456606e-17]"
+blunt square,1,degree_v,6
+blunt square,1,face_valid,True
+blunt square,1,degenerate_edges,1
+blunt square,1,max_deviation_mm,3.6230712748823524e-14
+blunt square,1,curvature_min_per_m_freecad,-14.274484499972303
+blunt square,1,curvature_max_per_m_freecad,-14.209172921326632
+blunt square,1,curvature_min_per_m_formula,-14.274484499972314
+blunt square,1,curvature_max_per_m_formula,-14.20877706670275
+blunt square,1,apex_normal,"[-1.0, 4.329780281177457e-17, -4.329780281177474e-17]"
+blunt square,2,degree_v,5
+blunt square,2,face_valid,True
+blunt square,2,degenerate_edges,1
+blunt square,2,max_deviation_mm,3.014577520672848e-14
+blunt square,2,curvature_min_per_m_freecad,-14.274793123680068
+blunt square,2,curvature_max_per_m_freecad,-14.208451369895606
+blunt square,2,curvature_min_per_m_formula,-14.274793123379045
+blunt square,2,curvature_max_per_m_formula,-14.208377837359855
+blunt square,2,apex_normal,"[-1.0, 1.9740379229456634e-17, -5.796306483038901e-17]"
+blunt square,,span_faces,12
+blunt square,,rim_edges,12
+blunt square,,cap_is_planar,True
+blunt square,,closed,True
+blunt square,,free_edges_after_cap,0
+blunt square,,solid_valid,True
+blunt square,,volume_mm3,329336.14621458965
+blunt square,,volume_ref_mm3,329336.1462131862
+"blunt rectangle, elliptical tip",0,degree_v,5
+"blunt rectangle, elliptical tip",0,face_valid,True
+"blunt rectangle, elliptical tip",0,degenerate_edges,1
+"blunt rectangle, elliptical tip",0,max_deviation_mm,2.2469334198890888e-14
+"blunt rectangle, elliptical tip",0,curvature_min_per_m_freecad,-39.47540498923891
+"blunt rectangle, elliptical tip",0,curvature_max_per_m_freecad,-14.272041868092208
+"blunt rectangle, elliptical tip",0,curvature_min_per_m_formula,-39.475223551561
+"blunt rectangle, elliptical tip",0,curvature_max_per_m_formula,-14.27203893240134
+"blunt rectangle, elliptical tip",0,apex_normal,"[-1.0, 6.09361320795981e-17, -4.56136187036187e-18]"
+"blunt rectangle, elliptical tip",1,degree_v,6
+"blunt rectangle, elliptical tip",1,face_valid,True
+"blunt rectangle, elliptical tip",1,degenerate_edges,1
+"blunt rectangle, elliptical tip",1,max_deviation_mm,1.9131948672901813e-14
+"blunt rectangle, elliptical tip",1,curvature_min_per_m_freecad,-39.52357632886504
+"blunt rectangle, elliptical tip",1,curvature_max_per_m_freecad,-14.25495635914566
+"blunt rectangle, elliptical tip",1,curvature_min_per_m_formula,-39.523702529987176
+"blunt rectangle, elliptical tip",1,curvature_max_per_m_formula,-14.25497591053568
+"blunt rectangle, elliptical tip",1,apex_normal,"[-1.0, 5.741058449191257e-17, -1.7804839266202315e-17]"
+"blunt rectangle, elliptical tip",2,degree_v,5
+"blunt rectangle, elliptical tip",2,face_valid,True
+"blunt rectangle, elliptical tip",2,degenerate_edges,1
+"blunt rectangle, elliptical tip",2,max_deviation_mm,2.5864145986817697e-14
+"blunt rectangle, elliptical tip",2,curvature_min_per_m_freecad,-39.622462075723156
+"blunt rectangle, elliptical tip",2,curvature_max_per_m_freecad,-14.21912735699538
+"blunt rectangle, elliptical tip",2,curvature_min_per_m_formula,-39.62247306118373
+"blunt rectangle, elliptical tip",2,curvature_max_per_m_formula,-14.219147871482605
+"blunt rectangle, elliptical tip",2,apex_normal,"[-1.0, 3.295565059424191e-17, -4.996385056074456e-17]"
+"blunt rectangle, elliptical tip",,span_faces,12
+"blunt rectangle, elliptical tip",,rim_edges,12
+"blunt rectangle, elliptical tip",,cap_is_planar,True
+"blunt rectangle, elliptical tip",,closed,True
+"blunt rectangle, elliptical tip",,free_edges_after_cap,0
+"blunt rectangle, elliptical tip",,solid_valid,True
+"blunt rectangle, elliptical tip",,volume_mm3,196363.70162722142
+"blunt rectangle, elliptical tip",,volume_ref_mm3,196363.7016260165
+"blunt square, sides' curvature differ",0,degree_v,5
+"blunt square, sides' curvature differ",0,face_valid,True
+"blunt square, sides' curvature differ",0,degenerate_edges,1
+"blunt square, sides' curvature differ",0,max_deviation_mm,2.2473722312241752e-14
+"blunt square, sides' curvature differ",0,curvature_min_per_m_freecad,-28.304088975464477
+"blunt square, sides' curvature differ",0,curvature_max_per_m_freecad,-14.267740399635606
+"blunt square, sides' curvature differ",0,curvature_min_per_m_formula,-28.30416400211489
+"blunt square, sides' curvature differ",0,curvature_max_per_m_formula,-14.26774913388003
+"blunt square, sides' curvature differ",0,apex_normal,"[-1.0, 5.796306483038901e-17, -1.9740379229456606e-17]"
+"blunt square, sides' curvature differ",1,degree_v,6
+"blunt square, sides' curvature differ",1,face_valid,True
+"blunt square, sides' curvature differ",1,degenerate_edges,1
+"blunt square, sides' curvature differ",1,max_deviation_mm,2.6586074758753436e-14
+"blunt square, sides' curvature differ",1,curvature_min_per_m_freecad,-28.293744243640187
+"blunt square, sides' curvature differ",1,curvature_max_per_m_freecad,-14.236635846464464
+"blunt square, sides' curvature differ",1,curvature_min_per_m_formula,-28.293732873382034
+"blunt square, sides' curvature differ",1,curvature_max_per_m_formula,-14.236624424204562
+"blunt square, sides' curvature differ",1,apex_normal,"[-1.0, 4.329780281177457e-17, -4.329780281177474e-17]"
+"blunt square, sides' curvature differ",2,degree_v,5
+"blunt square, sides' curvature differ",2,face_valid,True
+"blunt square, sides' curvature differ",2,degenerate_edges,1
+"blunt square, sides' curvature differ",2,max_deviation_mm,2.040878629308206e-14
+"blunt square, sides' curvature differ",2,curvature_min_per_m_freecad,-28.289615775475507
+"blunt square, sides' curvature differ",2,curvature_max_per_m_freecad,-14.198078764088915
+"blunt square, sides' curvature differ",2,curvature_min_per_m_formula,-28.289609460796704
+"blunt square, sides' curvature differ",2,curvature_max_per_m_formula,-14.198023992307315
+"blunt square, sides' curvature differ",2,apex_normal,"[-1.0, 1.9740379229456634e-17, -5.796306483038901e-17]"
+"blunt square, sides' curvature differ",,span_faces,12
+"blunt square, sides' curvature differ",,rim_edges,12
+"blunt square, sides' curvature differ",,cap_is_planar,True
+"blunt square, sides' curvature differ",,closed,True
+"blunt square, sides' curvature differ",,free_edges_after_cap,0
+"blunt square, sides' curvature differ",,solid_valid,True
+"blunt square, sides' curvature differ",,volume_mm3,325260.6265627458
+"blunt square, sides' curvature differ",,volume_ref_mm3,325260.6265613783

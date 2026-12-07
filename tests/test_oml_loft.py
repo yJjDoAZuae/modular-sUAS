@@ -1,0 +1,438 @@
+"""The decided loft (oml.md section 3.3; IP-OML-11), measured on its exact patches.
+
+Spans with a point station at either end are refused until OQ-DES-OML19 and OQ-DES-OML21 are
+decided, so "today's
+spans" here are the ones between two sections: the nose's circle to circle, circle to square and
+square to square, and the tail's square to its 30 x 60 mm station.
+"""
+
+import math
+from dataclasses import replace
+
+import numpy as np
+import oml_export
+import pytest
+from oml import definition as od
+from oml import loft
+from oml import sections as sec
+
+NOSE = od.read(oml_export.OML_DIR / "nose.toml")
+TAIL = od.read(oml_export.OML_DIR / "tail.toml")
+#: Today's spans between two sections: (body, span index).
+TODAY = [(NOSE, 1), (NOSE, 2), (NOSE, 3), (TAIL, 1)]
+TODAY_IDS = ["nose circles", "nose circle-square", "nose squares", "tail"]
+
+CONTROLS = """[station.controls.both.all_sides]
+angle_rad = 0.0
+strength = 1.0
+curvature = 0.0
+"""
+
+
+def _body(*sections: str, planes: str = "") -> od.Definition:
+    """A body of the given section tables (without the header), stations 0.05 m apart, every
+    control set to leave along the axis."""
+    text = 'format = 1\nname = "Body"\n' + planes
+    for i, s in enumerate(sections):
+        text += f'\n[[station]]\nname = "s{i}"\nx_m = {0.05 * i!r}\n[station.section]\n{s}'
+        if "point" not in s:
+            text += CONTROLS
+    return od.parse(text, "body.toml")
+
+
+SQUARE = 'type = "rounded_rectangle"\nwidth_m = 0.1\nheight_m = 0.1\ncorner_radius_m = 0.01\n'
+TRAPEZOID = (
+    'type = "rounded_rectangle"\nwidth_m = 0.1\nheight_m = 0.08\ncorner_radius_m = 0.01\n'
+    "keystone = 0.3\n"
+)
+CIRCLE_85 = 'type = "circle"\ndiameter_m = 0.085\n'
+CIRCLE_60 = 'type = "circle"\ndiameter_m = 0.06\n'
+POINT = 'type = "point"\n'
+
+
+# --------------------------------------------------------------------------------- layouts
+
+
+@pytest.mark.parametrize("neighbor", [SQUARE, TRAPEZOID], ids=["square", "trapezoid"])
+def test_oml_loft_circle_arcs_in_neighbor_proportions(neighbor):
+    body = _body(CIRCLE_85, neighbor)
+    circle, other = loft.span_sections(body, 0)
+    segs, near = circle.segments, other.segments
+    for q in range(4):
+        quarter = [near[3 * q + i].length_m for i in range(3)]
+        for i in range(3):
+            arc = segs[3 * q + i]
+            assert isinstance(arc, sec.Arc)
+            share = quarter[i] / sum(quarter)
+            assert abs(arc.turn_rad) == pytest.approx(math.pi / 2 * share, rel=1e-12)
+        # The quarter points, the side midpoints, are joints: quarter q starts at angle -q pi/2.
+        start = segs[3 * q].point(0.0)
+        expected = 0.0425 * np.array([math.cos(-q * math.pi / 2), math.sin(-q * math.pi / 2)])
+        assert np.linalg.norm(start - expected) < 1e-15
+
+
+def test_oml_loft_circles_share_one_layout():
+    square_turns = loft.proportional_side_turns(sec.build(_body(SQUARE, SQUARE).stations[0]))
+    trapezoid_turns = loft.proportional_side_turns(
+        sec.build(_body(TRAPEZOID, TRAPEZOID).stations[0])
+    )
+    # Point, circle, circle, square: both the circle-to-circle and the point-to-circle span take
+    # the square's layout, and both circles of the circle-to-circle span carry it.
+    body = _body(POINT, CIRCLE_60, CIRCLE_85, SQUARE)
+    assert loft.circle_layout(body, 0) == square_turns
+    assert loft.circle_layout(body, 1) == square_turns
+    a, b = loft.span_sections(body, 1)
+    for sa, sb in zip(a.segments, b.segments, strict=True):
+        assert sa.turn_rad == pytest.approx(sb.turn_rad, rel=1e-12)
+    # Equally near rounded rectangles on both sides: the forward one's layout.
+    tie = _body(TRAPEZOID, CIRCLE_60, CIRCLE_85, SQUARE)
+    assert loft.circle_layout(tie, 1) == trapezoid_turns
+    # No rounded rectangle anywhere: three equal arcs per quarter.
+    none = _body(POINT, CIRCLE_60, CIRCLE_85, POINT)
+    assert loft.circle_layout(none, 1) == [(math.pi / 6, math.pi / 6)] * 4
+
+
+@pytest.mark.parametrize(("body", "i"), [(TAIL, 1), (NOSE, 2)], ids=["tail", "circle-square"])
+def test_oml_loft_corners_keep_own_form(body, i):
+    span = loft.layout(body, i)
+    share = loft.shares(span.a.section, span.b.section)
+    for ss in (span.a, span.b):
+        segs = ss.section.segments
+        n = len(segs)
+        raw = [g.length_m * loft.end_speed_factor(g) / w for g, w in zip(segs, share, strict=True)]
+        for k in range(n):
+            if loft.is_corner(k):
+                assert ss.end_slopes[k] == (1.0, 1.0)
+                # The station's edge of the corner patch is the arc's own rational quadratic.
+                poles, weights = loft.span_patch(span.a, span.b, k)
+                if ss is span.a:
+                    arc_poles, arc_w = segs[k].rational_quadratic()
+                    for f in (0.0, 0.3, 0.7, 1.0):
+                        hom = loft.bernstein_eval(
+                            np.hstack([arc_poles * arc_w[:, None], arc_w[:, None]]), f
+                        )
+                        row = loft.bernstein_eval(
+                            np.concatenate(
+                                [poles[0] * weights[0][:, None], weights[0][:, None]], 1
+                            ),
+                            f,
+                        )
+                        p = row[:3] / row[3]
+                        expected = hom[:2] / hom[2] + np.array([ss.station.y_m, ss.station.z_m])
+                        assert np.linalg.norm(p[1:] - expected) < 1e-15
+                continue
+            start, end = ss.end_slopes[k]
+            prev, nxt = (k - 1) % n, (k + 1) % n
+            for slope, other in ((start, prev), (end, nxt)):
+                speed = raw[k] * slope
+                if loft.is_corner(other):
+                    assert speed == pytest.approx(raw[other], rel=1e-12)
+                else:
+                    assert speed == pytest.approx(math.sqrt(raw[k] * raw[other]), rel=1e-12)
+
+
+def test_oml_loft_steep_half_side_degree():
+    span = loft.layout(TAIL, 1)
+    steep = [
+        (k, s)
+        for ss in (span.a, span.b)
+        for k, s in enumerate(ss.end_slopes)
+        if max(s) > loft.CUBIC_SLOPE_LIMIT
+    ]
+    assert steep, "today's tail needs an end slope above 3 on a straight half side"
+    for _k, (alpha, beta) in steep:
+        assert max(alpha, beta) == pytest.approx(4.05, abs=0.01)
+        r = loft.reparameterization(alpha, beta)
+        assert len(r) - 1 == max(4, math.ceil(alpha + beta)) == 6
+        assert np.all(np.diff(r) >= 0.0)  # monotone: its Bernstein coefficients rise
+
+
+def test_oml_loft_backward_arc_refused():
+    """A circle divided against the item 2 proportions, whose half sides then turn far less than
+    its corners: matching its speed would need a slope above 3 on an arc. Under item 2's own
+    layout the slopes stay near 1, so this is the refusal, exercised directly."""
+    square = sec.build(_body(SQUARE, SQUARE).stations[0])
+    circle = loft.divided_circle(0.085, [(0.01, 0.01)] * 4)
+    with pytest.raises(loft.LoftRefused, match=r"span 'a' to 'b': piece \d+, a circle's half side"):
+        loft.end_slopes(circle, square, "span 'a' to 'b'")
+
+
+def test_oml_loft_two_differing_circles_refused():
+    body = _body(CIRCLE_60, CIRCLE_85)
+    differing = dict(body.stations[1].controls[od.Direction.PREVIOUS])
+    differing[od.Side.TOP] = od.SideControls(0.2, 1.0, 0.0, 0.0)
+    controls = {od.Direction.PREVIOUS: differing, od.Direction.NEXT: differing}
+    body = replace(body, stations=(body.stations[0], replace(body.stations[1], controls=controls)))
+    with pytest.raises(loft.LoftRefused, match="span 's0' to 's1'.*both stations are circles"):
+        loft.layout(body, 0)
+
+
+def test_oml_loft_undecided_type_refused():
+    ellipse = 'type = "ellipse"\nwidth_m = 0.1\nheight_m = 0.06\n'
+    edit = (
+        'type = "edit_curve"\nwidth_m = 0.1\nheight_m = 0.06\nmode = "linear"\n'
+        "points = [[0.5, 0.1], [0.2, -0.5], [-0.4, -0.3], [-0.5, 0.2], [0.1, 0.5]]\n"
+        "u = [0.0, 0.9, 1.7, 2.6, 3.3]\n"
+    )
+    for section, kind in ((ellipse, "ellipse"), (edit, "edit_curve")):
+        with pytest.raises(loft.LoftRefused, match=f"span 's0' to 's1'.*{kind}"):
+            loft.layout(_body(SQUARE, section), 0)
+    # A keystone so strong that the top corners' arcs pass the top side's midpoint.
+    body = _body(SQUARE, SQUARE)
+    rr = replace(body.stations[1].section, keystone=0.02)
+    body = replace(body, stations=(body.stations[0], replace(body.stations[1], section=rr)))
+    with pytest.raises(loft.LoftRefused, match="span 's0' to 's1'.*rounded_rectangle.*midpoint"):
+        loft.layout(body, 0)
+
+
+@pytest.mark.parametrize(("body", "i"), TODAY, ids=TODAY_IDS)
+def test_oml_loft_shares_by_averaged_length(body, i):
+    a, b = loft.span_sections(body, i)
+    lengths = [(p.length_m + q.length_m) / 2 for p, q in zip(a.segments, b.segments, strict=True)]
+    shares = loft.shares(a, b)
+    assert shares == pytest.approx([x / sum(lengths) for x in lengths], rel=1e-15)
+    assert sum(shares) == pytest.approx(1.0, rel=1e-15)
+
+
+@pytest.mark.parametrize(("body", "i"), TODAY, ids=TODAY_IDS)
+def test_oml_loft_patch_degree_within_limit(body, i):
+    for patch in loft.span_patches(body, i):
+        assert max(patch.degrees) <= loft.MAX_DEGREE
+
+
+@pytest.mark.parametrize(("body", "i"), TODAY, ids=TODAY_IDS)
+def test_oml_loft_patches_are_the_defining_formula(body, i):
+    """Each patch equals the span's definition, evaluated independently by trigonometry with the
+    controls blended by `definition.corner_spread`, to rounding."""
+    span = loft.layout(body, i)
+    for patch in loft.span_patches(body, i):
+        lo, hi = patch.v_range
+        for s in (0.0, 0.25, 0.6, 1.0):
+            for f in (0.0, 0.2, 0.5, 0.85, 1.0):
+                got = loft.patch_point(patch, s, f)
+                want = loft.defining_point(span, patch.piece, s, lo + (hi - lo) * f)
+                assert np.linalg.norm(got - want) < 1e-15
+
+
+def test_oml_corner_controls_quintic():
+    """Today's tail station 2, whose sides' controls differ: across each corner every component of
+    the derivatives follows the quintic smoothstep in the arc's own parameter, and along every side
+    it is constant."""
+    span = loft.layout(TAIL, 1)
+    ss = span.b
+    for k in range(len(ss.section.segments)):
+        terms = loft.piece_terms(ss, k)
+        seg = ss.section.segments[k]
+        first, second = (ss.sides[j] for j in loft.piece_sides(k))
+        for f in (0.0, 0.25, 0.5, 0.75, 1.0):
+            w = float(loft.bernstein_eval(terms.w, f))
+            d = loft.bernstein_eval(terms.d, f) / w
+            e = loft.bernstein_eval(terms.e, f) / w
+            if loft.is_corner(k):
+                # The arc's parameter is the piece's: a corner is not reparameterized.
+                g = od.corner_spread(f)
+                cp, cn, ep, en = (1 - g) * first.components + g * second.components
+                hom = loft.bernstein_eval(
+                    np.hstack(
+                        [
+                            seg.rational_quadratic()[0] * seg.rational_quadratic()[1][:, None],
+                            seg.rational_quadratic()[1][:, None],
+                        ]
+                    ),
+                    f,
+                )
+                n = (hom[:2] / hom[2] - seg.center) / seg.radius_m
+            else:
+                cp, cn, ep, en = first.components
+                n = seg.normal(0.0)
+            n3 = np.array([0.0, *n])
+            assert np.allclose(d, ss.scale_m * (cp * loft.AXIS + cn * n3), atol=1e-15, rtol=0)
+            assert np.allclose(e, ss.scale_m * (ep * loft.AXIS + en * n3), atol=1e-15, rtol=0)
+
+
+@pytest.mark.parametrize(("body", "i"), TODAY, ids=TODAY_IDS)
+def test_oml_loft_keeps_shared_symmetry(body, i):
+    """Each section, reflected in every mirror plane both stations share, lies on itself; between two
+    circles every section is round (oml.md section 3.4 item 7). Measured on the whole section from
+    the defining formula, not only the built cell."""
+    span = loft.layout(body, i)
+    n = len(span.a.section.segments)
+    center = lambda s: (  # noqa: E731
+        (1 - s) * np.array([span.a.station.y_m, span.a.station.z_m])
+        + s * np.array([span.b.station.y_m, span.b.station.z_m])
+    )
+    for s in (0.25, 0.5, 0.75):
+        pts = np.array(
+            [
+                loft.defining_point(span, k, s, f)[1:]
+                for k in range(n)
+                for f in np.linspace(0, 1, 400)
+            ]
+        )
+        c = center(s) if span.a.station.z_m == span.b.station.z_m else None
+        for plane in body.mirror_planes:
+            normal = np.array(plane.normal[1:])
+            mirrored = pts - 2.0 * np.outer(pts @ normal, normal)
+            gaps = [float(np.min(np.linalg.norm(pts - q, axis=1))) for q in mirrored[::7]]
+            spacing = float(np.max(np.linalg.norm(np.diff(pts, axis=0), axis=1)))
+            assert max(gaps) < spacing
+        if all(isinstance(st.section, od.Circle) for st in (span.a.station, span.b.station)):
+            radii = np.linalg.norm(pts - c, axis=1)
+            assert np.ptp(radii) < 1e-15
+
+
+# ------------------------------------------------------------------------ spiral spans (IP-OML-20)
+
+LIMITS = "limits = { min_corner_radius_m = 0.002, max_setback_m = 0.04 }\n"
+RECT = 'type = "rounded_rectangle"\nwidth_m = 0.1\nheight_m = 0.08\ncorner_radius_m = 0.01\n'
+DIFFERING = """[station.controls.both.right]
+angle_rad = 0.2
+strength = 1.5
+curvature = 0.0
+[station.controls.both.bottom]
+angle_rad = -0.1
+strength = 1.0
+curvature = 0.3
+[station.controls.both.left]
+angle_rad = 0.2
+strength = 1.5
+curvature = 0.0
+[station.controls.both.top]
+angle_rad = 0.0
+strength = 0.8
+curvature = 0.0
+"""
+
+
+def _spiral(radius: float, length: float, width: float = 0.1, height: float = 0.08) -> str:
+    return (
+        f'type = "spiral_rounded_rectangle"\nwidth_m = {width!r}\nheight_m = {height!r}\n'
+        f"corner_radius_m = {radius!r}\ntransition_length_m = {length!r}\n"
+    )
+
+
+def _span(first: str, second: str, controls: str = CONTROLS) -> od.Definition:
+    text = 'format = 1\nname = "Body"\n' + LIMITS
+    text += '[[mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
+    text += '\n[[station]]\nname = "a"\nx_m = 0.0\n[station.section]\n' + first + controls
+    text += '\n[[station]]\nname = "b"\nx_m = 0.06\n[station.section]\n' + second + controls
+    return od.parse(text, "body.toml")
+
+
+DECIDED = _spiral(0.01, 0.01132)
+NEIGHBORS = {
+    "rounded rectangle": RECT,
+    "circle": CIRCLE_85,
+    "spiral, shorter transitions": _spiral(0.01, 0.006),
+    "spiral, twice the size": _spiral(0.02, 0.02264, 0.2, 0.16),
+}
+
+
+#: The angle, in degrees, below which a joint has no edge. Evaluating the derivatives of these
+#: high-degree rational patches at a joint is good to about 1e-6 degrees: the same 8.5e-7 degrees
+#: appears at joints that nothing reparameterizes, and OQ-DES-OML14's study measured it too, against
+#: the 2.26 degree edge the reweighting removes.
+NO_EDGE_DEG = 1e-5
+
+
+def _corner_runs(pieces) -> list[list[int]]:  # noqa: ANN001
+    runs: list[list[int]] = []
+    for k, p in enumerate(pieces):
+        if p.is_corner:
+            if runs and runs[-1][-1] == k - 1 and pieces[k - 1].sides == p.sides:
+                runs[-1].append(k)
+            else:
+                runs.append([k])
+    return runs
+
+
+def _edge_deg(span: loft.Span, k: int, s: float) -> float:
+    """The angle between the surface's derivatives in v either side of the joint after piece k, at
+    s along the body, from the exact patches."""
+
+    def tangent(piece: int, end: int) -> np.ndarray:
+        poles, weights = loft.span_patch(span.a, span.b, piece)
+        hom = np.concatenate([poles * weights[..., None], weights[..., None]], axis=2)
+        row = loft.bernstein_eval(hom, s)  # (M + 1) x 4, homogeneous, round the body
+        n = len(row) - 1
+        h, dh = (row[-1], n * (row[-1] - row[-2])) if end else (row[0], n * (row[1] - row[0]))
+        return (dh[:3] * h[3] - h[:3] * dh[3]) / h[3] ** 2
+
+    a, b = tangent(k, 1), tangent(k + 1, 0)
+    c = float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
+    return math.degrees(math.acos(max(-1.0, min(1.0, c))))
+
+
+@pytest.mark.parametrize("neighbor", list(NEIGHBORS), ids=list(NEIGHBORS))
+def test_oml_loft_spiral_corner_cut_at_length_fractions(neighbor):
+    body = _span(DECIDED, NEIGHBORS[neighbor])
+    span = loft.layout(body, 0)
+    assert len(span.a.pieces) == len(span.b.pieces)
+    corners = (
+        [list(q[1:-1]) for q in loft._quarters(span.a.section)],
+        [list(q[1:-1]) for q in loft._quarters(span.b.section)],
+    )
+    for q, (run_a, run_b) in enumerate(
+        zip(_corner_runs(span.a.pieces), _corner_runs(span.b.pieces), strict=True)
+    ):
+        joints = sorted(
+            set(loft._joint_fractions(corners[0][q])) | set(loft._joint_fractions(corners[1][q]))
+        )
+        for ss, run in ((span.a, run_a), (span.b, run_b)):
+            lengths = np.cumsum([loft.piece_length(ss.pieces[k]) for k in run])
+            fractions = list(lengths[:-1] / lengths[-1])
+            # Every joint or cut of either corner, and nothing else, at the same fraction on both.
+            merged = [x for i, x in enumerate(joints) if i == 0 or x - joints[i - 1] > 1e-12]
+            assert fractions == pytest.approx(merged, abs=1e-12)
+    if neighbor == "spiral, twice the size":
+        assert len(span.a.pieces) == 4 * 5  # the same L_t / R: nothing is cut
+    for k in range(len(span.a.pieces) - 1):
+        for s in (0.3, 0.7):
+            assert _edge_deg(span, k, s) < NO_EDGE_DEG
+    assert span.b.factors == ()  # the forward station carries the reparameterization
+
+
+@pytest.mark.parametrize("controls", [CONTROLS, DIFFERING], ids=["constant", "spread"])
+def test_oml_loft_spiral_inner_joint_reweighted(controls):
+    """The spiral station forward, beside a plain one whose speed ratios across the joints differ:
+    each reweighted piece is its own form with its i-th homogeneous coefficient times mu^i, so its
+    shape and field are unchanged; there is no edge at a joint; and every patch is within the
+    degree limit."""
+    body = _span(DECIDED, RECT, controls)
+    span = loft.layout(body, 0)
+    reweighted = [k for k, m in enumerate(span.a.factors) if abs(m - 1.0) > 1e-9]
+    assert reweighted, "the stations' speed ratios across the joints should differ"
+    plain = replace(span.a, factors=(1.0,) * len(span.a.pieces))
+    for k in reweighted:
+        mu = span.a.factors[k]
+        got, own = loft.piece_terms(span.a, k), loft.piece_terms(plain, k)
+        for f in (0.0, 0.3, 0.7, 1.0):
+            t = mu * f / ((1 - f) + mu * f)
+            for x, y in ((got.c, own.c), (got.d, own.d), (got.e, own.e)):
+                lhs = loft.bernstein_eval(x, f) / loft.bernstein_eval(got.w, f)
+                rhs = loft.bernstein_eval(y, t) / loft.bernstein_eval(own.w, t)
+                assert np.allclose(lhs, rhs, atol=1e-15, rtol=0)
+    for k in range(len(span.a.pieces) - 1):
+        assert _edge_deg(span, k, 0.5) < NO_EDGE_DEG
+    assert all(max(p.degrees) <= loft.MAX_DEGREE for p in loft.span_patches(body, 0))
+
+
+@pytest.mark.parametrize("length", [0.004, 0.01132, 0.016, 0.02], ids=lambda x: f"L_t={x}")
+def test_oml_spiral_corner_spread_rate_matched(length):
+    """psi runs 0 to 1, linear in each piece; its rate along the section is equal either side of each
+    inner joint; with no arc (L_t = 2 R) each transition takes half; the field's spread has degree 5
+    in each piece's parameter."""
+    section = sec.build(_span(_spiral(0.01, length), RECT).stations[0])
+    for quarter in loft._quarters(section):
+        corner = quarter[1:-1]
+        psi = loft._corner_psi(corner)
+        assert psi[0][0] == 0.0 and psi[-1][1] == 1.0
+        assert all(p[1] == q[0] for p, q in zip(psi, psi[1:], strict=False))
+        if len(corner) == 2:
+            assert psi == [(0.0, 0.5), (0.5, 1.0)]
+        for k in range(len(corner) - 1):
+            left = (psi[k][1] - psi[k][0]) / loft._end_speed(corner[k], 1.0)
+            right = (psi[k + 1][1] - psi[k + 1][0]) / loft._end_speed(corner[k + 1], 0.0)
+            assert left == pytest.approx(right, rel=1e-12)
+        for p0, p1 in psi:
+            assert len(loft.compose(loft.QUINTIC_SPREAD, np.array([p0, p1]))) - 1 == 5
