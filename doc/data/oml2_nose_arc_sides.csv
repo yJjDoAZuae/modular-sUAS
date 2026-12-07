@@ -1,0 +1,18 @@
+# Today's nose span from its 85 mm circle to its 100 mm square with 10 mm corners, on the quintic span
+# with today's controls (angle 30 deg, strength 1.25, curvature -1 at the circle; angle 0, strength
+# 1.25 at the square), the circle's half sides of zero length (side_turn_deg 0) or arcs of the circle
+# of that turn (OQ-DES-OML2, alternative 5). Measured 2026-12-02 at U = 1, curvatures in 1/mm, by
+# src/Fuselage/tools/oml_station_study/circle_joints.py --nose --side-turns-deg 0 15 35 37.6, which
+# reproduces every row. rule: own = alternative 2; matched every = alternative 5. 41 sections per
+# span, 2000 samples per piece (measure_joining.measure_span); max_edge_deg by second-order one-sided
+# differences, which beside a corner slowed to zero speed (side_turn_deg 0, matched) reads 0.025 deg
+# where exact tangents give 2e-6.
+side_turn_deg,rule,max_curvature_per_mm,at_s,max_edge_deg
+0,own,0.09999,0.988,0.0000
+0,matched every,2.74291,0.110,0.0246
+15,own,0.09999,0.988,8.0350
+15,matched every,0.10000,0.988,0.0001
+35,own,0.10000,0.988,4.4054
+35,matched every,0.10000,0.988,0.0000
+37.6,own,0.10000,0.988,1.1947
+37.6,matched every,0.10000,0.988,0.0000

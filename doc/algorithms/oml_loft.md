@@ -320,6 +320,288 @@ length.
 - A rational curve with nonconstant weights cannot be parameterized proportional to arc length,
   so the excess term of §2.1 is bounded by $a'$ up to $0.828\,r$ per unit parameter, not zero.
 - Weights must stay positive; $\rho$ and $\Delta$ are positive by construction.
+- With one parameter interval common to two cross-sections, $\rho$ and $\Delta$ cannot match both
+  cross-sections' end speeds at once: $\Delta$ is shared, and $\rho$ sets only the ratio of an
+  arc's two end speeds. §3.2 makes each cross-section's speed continuous with a reparameterization
+  of its own.
+
+### 3.2 Making a station's parameter speed continuous at its joints
+
+#### Problem Statement
+
+A cross-section is a closed chain of $n$ pieces $\mathbf{C}_k(t)$, $t \in [0, 1]$, $k = 0, \dots,
+n - 1$, each its own exact form: a straight line of length $L_k$ (m) at constant speed, or the
+symmetric rational quadratic of §3.1 for an arc of radius $r_k$ (m) turning $\theta_k$ (rad), of
+length $L_k = r_k\theta_k$. Neighboring pieces meet with a common tangent direction. Each piece
+receives a parameter interval of length $\Delta_k > 0$ (dimensionless), $\sum_k \Delta_k = 1$,
+which a loft requires to be the same on both cross-sections it joins (§4.1), so the cross-section's
+parameter $v \in [0, 1)$ runs over piece $k$ as $f = (v - v_k)/\Delta_k \in [0, 1]$. The problem is
+to reparameterize the pieces so that the cross-section's parameter speed $\lvert \mathrm{d}\mathbf{C}
+/\mathrm{d}v \rvert$ (m per unit parameter) is continuous at every joint, keeping every piece rational
+and its shape unchanged.
+
+Some pieces are **fixed**: they keep their own parameter, unreparameterized. A rounded rectangle's
+corner arcs, and the middle arc of each quarter of a circle cut in a neighbor's proportions (§4.1),
+are fixed, because any field written in a piece's own parameter is multiplied in degree by a
+reparameterization, and the corners are where a field changes. The other pieces, the half sides,
+are **free**. Every joint lies between a fixed piece and a free one, or between two free ones at a
+side midpoint.
+
+#### Derivation
+
+**The pieces' own end speeds.** A line has speed $L_k$ per unit $t$ throughout. By §3.1 the
+symmetric arc's end speed is $2 w_1 \lvert \mathbf{P}_1 - \mathbf{P}_0 \rvert = 2 r_k
+\cos(\theta_k/2)\tan(\theta_k/2) = 2 r_k \sin(\theta_k/2)$ at both ends. Both are $L_k e_k$, with the
+end speed factor
+
+$$
+e_k = 1 \ \text{(line)}, \qquad e_k = \frac{\sin(\theta_k/2)}{\theta_k/2} \ \text{(arc)} .
+$$
+
+In $v$, without reparameterization, piece $k$ therefore leaves and reaches its joints at speed
+
+$$
+\sigma_k = \frac{L_k\, e_k}{\Delta_k} .
+$$
+
+**A monotone polynomial reparameterization.** Compose each free piece with a polynomial
+$t = r_k(f)$ for which $r_k(0) = 0$, $r_k(1) = 1$, $r_k'(0) = \alpha_k$ and $r_k'(1) = \beta_k$
+(dimensionless). A fixed piece has $r_k(f) = f$, so $\alpha_k = \beta_k = 1$. The least such
+polynomial is the cubic, whose Bernstein coefficients on $[0, 1]$ are
+
+$$
+\left(0,\ \frac{\alpha_k}{3},\ 1 - \frac{\beta_k}{3},\ 1\right),
+$$
+
+since a Bézier curve of degree $j$ has end derivatives $j$ times its end legs. Where a slope
+exceeds 3 the cubic is not monotone (see Bounds), and a polynomial of higher degree $j$ is used,
+with coefficients
+
+$$
+\left(0,\ \frac{\alpha_k}{j},\ \dots,\ 1 - \frac{\beta_k}{j},\ 1\right),
+$$
+
+the $j - 1$ inner ones spaced evenly from $\alpha_k/j$ to $1 - \beta_k/j$. By the chain rule the
+piece's end speeds in $v$ become $\sigma_k\alpha_k$ at its start and $\sigma_k\beta_k$ at its end.
+
+**A rational-linear reparameterization of a fixed piece.** A fixed piece can still have its end
+speeds set without raising its degree. Compose it with
+
+$$
+t = \frac{\mu f}{(1 - f) + \mu f}, \qquad \mu > 0 \ \text{(dimensionless)},
+$$
+
+which maps $[0, 1]$ onto itself increasingly for every $\mu > 0$. Substituting into the Bernstein
+basis of degree $p$,
+
+$$
+B_{i}^{p}(t) = \binom{p}{i} \frac{(\mu f)^i (1 - f)^{p - i}}{\big((1 - f) + \mu f\big)^p}
+= \frac{\mu^i B_{i}^{p}(f)}{\big((1 - f) + \mu f\big)^p},
+$$
+
+so a rational Bézier piece with homogeneous control points $\mathbf{P}^w_i$ becomes the same curve
+in $f$ with control points $\mu^i\mathbf{P}^w_i$: the common factor cancels between numerator and
+weight. Only the weights change. Differentiating $t(f)$ gives $t'(0) = \mu$ and $t'(1) = 1/\mu$, so
+the piece's end speeds in $v$ become $\sigma_k\mu$ at its start and $\sigma_k/\mu$ at its end. A
+piece written with numerator degree $m$ over a weight of degree $d < m$, as one carrying a field is
+(§4.2), is first degree-elevated in its weight to degree $m$ and then reweighted, so it enters with
+$d = m$. Any field written in the piece's own parameter is carried by the same weights, so the
+field, like the shape, is unchanged as a function of the point.
+
+**Continuity at each joint.** At the joint between piece $k$ and piece $k + 1$ (indices modulo $n$)
+the speeds agree when
+
+$$
+\sigma_k\,\beta_k = \sigma_{k+1}\,\alpha_{k+1} .
+$$
+
+Where one of the two pieces is fixed, its slope is 1 and the free piece takes the whole ratio. With
+piece $k + 1$ fixed,
+
+$$
+\beta_k = \frac{\sigma_{k+1}}{\sigma_k}, \qquad \alpha_{k+1} = 1 ,
+$$
+
+and likewise with piece $k$ fixed, $\alpha_{k+1} = \sigma_k/\sigma_{k+1}$. Where both are free, the
+joint fixes one product and leaves its common speed open. Taking it as the geometric mean of the
+two speeds, $\bar\sigma = \sqrt{\sigma_k\sigma_{k+1}}$, gives
+
+$$
+\beta_k = \sqrt{\frac{\sigma_{k+1}}{\sigma_k}}, \qquad
+\alpha_{k+1} = \sqrt{\frac{\sigma_k}{\sigma_{k+1}}} = \frac{1}{\beta_k},
+$$
+
+which deforms the two pieces equally and oppositely in the logarithm of their speeds. Either way a
+piece whose speeds already match the neighbor's is unchanged at that end. The joints are
+independent, so the $n$ joints of a closed chain are solved one at a time.
+
+**The result stays rational.** A rational piece $\mathbf{C}_k = \mathbf{N}_k/W_k$ of degree $p$ in
+$t$, composed with a polynomial of degree $j$, is $\mathbf{N}_k(r_k(f))/W_k(r_k(f))$, rational of
+degree $jp$ in $f$: $j$ for a line and $2j$ for an arc. Its shape is unchanged, since only the
+parameter moves. Any field written in the piece's own parameter $t$ (§4.2) is composed with the
+same polynomial and its degree is multiplied likewise. A fixed piece and its field keep their own
+degree, which is why the corners, where a field changes, are the fixed pieces.
+
+**No edge in a blend.** Each cross-section's unit tangent is continuous at its joints, since its
+pieces meet with a common tangent, and now so is its speed, so its derivative in $v$ is continuous
+there. A blend of two such cross-sections alone, as in a ruled loft or a loft whose lengthwise
+fields are parallel to the axis, is a combination of them at equal $v$ (§1.1), so its derivative is
+continuous there too: in §2.1's edge formula $b_+ = b_-$, and $\gamma = 0$ at every joint, whatever
+the angle $\varphi$ between the two cross-sections' tangents. A lengthwise field along the
+cross-section's normal adds that normal's derivative, which jumps at a joint where the curvature
+does (from a line's zero to an arc's $1/r$); the reparameterization does not remove that term.
+
+#### Parameterization
+
+With the shares $\Delta_k$ given and $\sigma_k = L_k e_k/\Delta_k$, a free piece $k$ has
+
+$$
+\alpha_k = \begin{cases} \sigma_{k-1}/\sigma_k & \text{piece } k - 1 \text{ fixed} \\
+\sqrt{\sigma_{k-1}/\sigma_k} & \text{piece } k - 1 \text{ free} \end{cases}, \qquad
+\beta_k = \begin{cases} \sigma_{k+1}/\sigma_k & \text{piece } k + 1 \text{ fixed} \\
+\sqrt{\sigma_{k+1}/\sigma_k} & \text{piece } k + 1 \text{ free} \end{cases},
+$$
+
+and its polynomial has degree
+
+$$
+j_k = \begin{cases} 3 & \max(\alpha_k, \beta_k) \le 3 \\
+\max\!\big(4,\ \lceil \alpha_k + \beta_k \rceil\big) & \text{otherwise.} \end{cases}
+$$
+
+The slopes depend on the shares, which are common to the two cross-sections a loft joins, so a
+cross-section shared by two lofted spans is in general reparameterized differently in each. Where
+the shares are in proportion to the piece's lengths, $\sigma_k$ is the same for every line and
+differs on an arc only by $e_k$ (0.900 on a quarter circle), so the slopes stay near 1. They move
+from 1 where a piece's share departs from its own length on one cross-section, as when a short half
+side meets a long corner.
+
+#### Bounds and Degenerate Cases
+
+- **Monotonicity.** The polynomial must keep $r_k'(f) \ge 0$ on $[0, 1]$, or the piece runs
+  backward and the cross-section crosses itself. For the cubic a sufficient condition is
+  $0 \le \alpha_k, \beta_k \le 3$ (Fritsch and Carlson). For degree $j$, nondecreasing Bernstein
+  coefficients suffice, since the derivative's coefficients are then nonnegative; the evenly spaced
+  coefficients above are nondecreasing when $\alpha_k/j \le 1 - \beta_k/j$, that is
+  $j \ge \alpha_k + \beta_k$.
+- **Degree beyond the cubic.** A degree $j$ above 3 multiplies an arc's degree by $j$, which a
+  field across it multiplies again, so it is taken only on straight pieces, whose field is constant.
+  A free arc, such as a circle's half side, needing a slope above 3 is refused.
+- **Zero-length pieces.** A piece with $L_k = 0$ has $\sigma_k = 0$, and the geometric mean then
+  forces its neighbors' slopes, and their speeds, to zero at the joint. A section between such a
+  cross-section and one whose speed there is not zero has curvature that grows without bound toward
+  the first, so every piece must have positive length (§4.1).
+- **Degree.** A free piece has $j_k$ times its own degree, and so does every field written on it; a
+  fixed piece keeps its own. A system with a maximum B-spline degree bounds the fields that can be
+  carried (§4.2).
+- **Rational-linear reparameterization.** It sets one ratio, end speed over start speed, scaled by
+  $1/\mu^2$, so between two fixed pieces of one chain it can match the speed ratio across one
+  joint per reparameterized piece. It cannot match two joints of the same piece independently.
+  Its weights span a factor of $\mu^m$, which grows quickly where the needed ratio is far from 1
+  (about $10^7$ at $\mu = 6$, $m = 9$); where the shares follow the pieces' lengths, $\mu$ stays
+  near 1.
+
+### 3.3 A transition whose unit normal is rational
+
+#### Problem Statement
+
+A transition leaves a straight side with zero curvature and meets a circular arc of radius $R$ (m)
+with the arc's tangent and curvature $1/R$ (m⁻¹), turning through $\phi$ (rad) over a path length
+$L_t$ (m), with its curvature rising monotonically. A lengthwise field along the cross-section's
+unit normal $\hat{\mathbf{n}}$ is held exactly by a rational surface only if $\hat{\mathbf{n}}$ is
+rational in the curve's parameter. The problem is to find the polynomial transitions for which it
+is, and the conditions that fix them.
+
+#### Derivation
+
+Write the plane as the complex numbers, with the side along the positive real axis and the
+transition starting at the origin. For a polynomial curve $\mathbf{C}(t)$, $t \in [0, 1]$, the unit
+normal is $\hat{\mathbf{n}} = i\,\mathbf{C}'/\lvert\mathbf{C}'\rvert$, rational only if the speed
+$\lvert\mathbf{C}'\rvert$ is a polynomial. That holds when the derivative is a square,
+
+$$
+\mathbf{C}'(t) = w(t)^2, \qquad \lvert\mathbf{C}'(t)\rvert = \lvert w(t)\rvert^2 ,
+$$
+
+for a complex polynomial $w$: a Pythagorean-hodograph (PH) curve. With $w$ linear the curve is a
+cubic whose two control legs make equal angles with the middle one; a transition's first three
+control points must lie on the side's line for zero start curvature, so a PH cubic transition is
+straight. The least PH transition is therefore the quintic, with $w$ quadratic and Bernstein
+coefficients $w_0$, $w_1$, $w_2$ (m$^{1/2}$). Then
+
+$$
+\hat{\mathbf{n}}(t) = \frac{i\,w(t)^2}{\lvert w(t)\rvert^2},
+$$
+
+a polynomial of degree 4 over the speed, of degree 4.
+
+**Curvature.** From $\mathbf{C}' = w^2$ and $\mathbf{C}'' = 2ww'$,
+
+$$
+\kappa = \frac{\operatorname{Im}\big(\overline{\mathbf{C}'}\,\mathbf{C}''\big)}{\lvert\mathbf{C}'\rvert^3}
+= \frac{\operatorname{Im}\big(2\bar{w}^2 w w'\big)}{\lvert w\rvert^6}
+= \frac{2\operatorname{Im}\big(\bar{w}\,w'\big)}{\lvert w\rvert^4} .
+$$
+
+**End conditions.** The start tangent lies along the side when $w_0^2$ is real and positive, so
+$w_0$ is real; take $w_0 > 0$. With $w'(0) = 2(w_1 - w_0)$, zero start curvature needs
+$\operatorname{Im}(w_0 w_1) = 0$, so $w_1$ is real. The end tangent is at angle $\phi$ when
+$w_2 = \rho\,e^{i\phi/2}$ with $\rho > 0$ (m$^{1/2}$). With $w'(1) = 2(w_2 - w_1)$,
+
+$$
+\kappa(1) = \frac{2\operatorname{Im}\big(\bar{w}_2 \cdot 2(w_2 - w_1)\big)}{\rho^4}
+= \frac{4 w_1 \sin(\phi/2)}{\rho^3},
+$$
+
+and setting it to $1/R$ gives
+
+$$
+w_1 = \frac{\rho^3}{4R\sin(\phi/2)} .
+$$
+
+**Length.** The speed $\lvert w\rvert^2$ has Bernstein coefficients of degree 4
+
+$$
+\sigma_0 = w_0^2,\quad \sigma_1 = w_0 w_1,\quad
+\sigma_2 = \tfrac{1}{3}\big(2w_1^2 + w_0\rho\cos\tfrac{\phi}{2}\big),\quad
+\sigma_3 = w_1\rho\cos\tfrac{\phi}{2},\quad \sigma_4 = \rho^2 ,
+$$
+
+and a Bernstein polynomial's integral over $[0, 1]$ is the mean of its coefficients, so
+
+$$
+L_t = \frac{1}{5}\sum_{k=0}^{4}\sigma_k ,
+$$
+
+a quadratic in $w_0$ with positive leading coefficient.
+
+**Control points.** The derivative $w^2$ has Bernstein coefficients of degree 4
+$h_0 = w_0^2$, $h_1 = w_0w_1$, $h_2 = \tfrac{1}{3}(2w_1^2 + w_0w_2)$, $h_3 = w_1w_2$,
+$h_4 = w_2^2$, and the curve's control points are $\mathbf{P}_0 = 0$,
+$\mathbf{P}_{k+1} = \mathbf{P}_k + h_k/5$.
+
+#### Parameterization
+
+Given $R$ and $L_t$, the free numbers are $\rho$ and $\phi$: $w_1$ follows from the end curvature,
+and $w_0$ is the positive root of the length's quadratic. Scaling $R$ scales $w$ by $\sqrt{R}$ and
+the curve by $R$, so the shape depends on $L_t/R$ only. Over its speed the transition is rational
+of degree $5 + 4 = 9$ in position, and a field along the axis and the normal with a spread of
+degree $q$ (dimensionless) in its own parameter has numerator degree $4 + q$, so the transition
+with its field enters §4.2 with $m = \max(9, 4 + q)$ and $d = 4$.
+
+#### Bounds and Degenerate Cases
+
+- **A positive start coefficient.** The length's quadratic must have a positive root; where both
+  roots are negative or complex, the chosen $\rho$ and $\phi$ give no transition of that length.
+- **Monotone curvature.** It is not implied by the end conditions. It must be checked over
+  $[0, 1]$, for instance by the sign of $\mathrm{d}\kappa/\mathrm{d}s$ (m⁻²), and it bounds the
+  admissible $\rho$ and $\phi$. PH quintic spirals with monotone curvature joining a line to a
+  circle are known in the literature (Walton and Meek).
+- **A corner without an arc.** Where the corner's turn $\Theta$ (rad) is below $2\phi$, the
+  transition turns $\Theta/2$ and its end curvature is a free value below $1/R$, set in place of
+  $1/R$ in the end condition.
+- **The turn.** $\phi < \pi$ keeps $\sin(\phi/2) > 0$; a transition turning more than the corner
+  is not a transition.
 
 ---
 
@@ -367,28 +649,57 @@ knots gives every one the same knot vector.
 **Correspondence.** Knot insertion makes the knot vectors equal but does not move any feature.
 Correspondence is set before it: each cross-section is divided into the same sequence of segments
 (side, transition, arc, transition, side, and so on), and each segment is assigned the same
-parameter interval on every cross-section. Where one cross-section lacks a segment the others
-have, such as a circle against a rounded rectangle, the circle is written in the rectangle's
-form with its straight sides of zero length. A circle of diameter $d$ (m) is the rounded
-rectangle of width and height $d$ and corner radius $d/2$, whose sides have length
-$d - 2\cdot(d/2) = 0$. Its quarter arcs are then exactly the circle's, and every cross-section
-has four corners at the same parameters.
+parameter interval on both cross-sections a loft joins. Where one cross-section lacks a segment
+the other has, the missing segment is cut from the cross-section that lacks it, so that it has a
+positive length (§3.2's bounds exclude a segment of zero length).
+
+**A circle beside a rounded rectangle.** A circle of radius $R$ (m) has no sides. Write a quarter
+of the rectangle as a half side of length $a_1$, a corner arc of length $c$ and a half side of
+length $a_2$ (m), the half sides ending at the side midpoints. The circle's quarter is cut into
+three arcs in the same proportions, turning
+
+$$
+\phi_1 = \frac{\pi}{2}\,\frac{a_1}{a_1 + c + a_2}, \qquad
+\phi_c = \frac{\pi}{2}\,\frac{c}{a_1 + c + a_2}, \qquad
+\phi_2 = \frac{\pi}{2}\,\frac{a_2}{a_1 + c + a_2}
+$$
+
+(rad), from the circle's point facing that side midpoint. Each arc is an exact rational quadratic
+(§3.1), the quarter points are joints on both cross-sections, and the circle's pieces have the
+rectangle's proportions, so with shares in proportion to the pieces' lengths their speeds in $v$
+nearly match and §3.2's slopes stay near 1. A circle is cut afresh for each neighbor, so a circle
+between two lofted spans can have different joints on its two sides.
+
+**Two circles.** A loft between two circles cut alike joins points at equal angles about the axis,
+so with lengthwise fields that act along the radius every section is a circle, whatever the common
+cut. Cut differently, it joins points at different angles, and its sections are not round.
 
 #### Parameterization
 
-With $n_s$ segments per cross-section, segment $q$ assigned the interval $[v_q, v_{q+1}]$ on every
-cross-section, and each segment of degree at most $p$ after elevation, the common knot vector has
-interior knots of multiplicity $p$ at each $v_q$ (so that each segment is independent) and the
-surface has $n_s\,p + 1$ control points per cross-section. A zero-length segment carries a nonzero
-parameter interval with coincident control points, and so zero speed; its interval is chosen
-small, and §4.1's bounds apply to it.
+With $n_s$ segments per cross-section, segment $q$ assigned the interval $[v_q, v_{q+1}]$ on both
+cross-sections, and each segment of degree at most $p$ after elevation, the common knot vector has
+interior knots of multiplicity $p$ at each $v_q$ (so that each segment is independent) and each
+cross-section has $n_s\,p + 1$ control points. One share rule assigns each segment an interval in
+proportion to its two cross-sections' lengths averaged,
+
+$$
+\Delta_q = \frac{L_q^{a} + L_q^{b}}{\sum_j \left(L_j^{a} + L_j^{b}\right)},
+$$
+
+with $L_q^{a}$ and $L_q^{b}$ (m) the segment's lengths on the two cross-sections. The shares do not
+change the direction of a blend's tangent across a joint, since they scale both cross-sections'
+derivatives alike there and cancel; they change how fast the blend moves within each segment.
 
 #### Bounds and Degenerate Cases
 
-- A zero-length segment has zero speed, so it is a step in speed of the kind §2.1 shows makes an
-  edge in any blend where the tangents at that parameter differ. Its interval must therefore be
-  chosen with that, or the segment removed from every cross-section where all have it at zero
-  length.
+- A segment of zero length has zero speed. Without §3.2 it is a step in speed of the kind §2.1
+  shows makes an edge in any blend where the tangents at that parameter differ; with §3.2 it forces
+  its neighbors' speeds to zero and the blend's curvature grows without bound toward it. Every
+  segment is therefore given a positive length.
+- A circle cut in a neighbor's proportions has only the symmetries of that neighbor's cut. A loft
+  keeps a symmetry of both its cross-sections exactly when the symmetry moves $v$ alike on both, so
+  a loft between two circles cut differently can lose a rotation or a mirror plane both circles
+  have.
 - Knot multiplicity $p$ at a joint allows a tangent or curvature discontinuity in the surface
   across that parameter line; the surface is as smooth there as the cross-sections' own joints
   and the lengthwise interpolation make it, and no smoother.
@@ -399,39 +710,76 @@ small, and §4.1's bounds apply to it.
 
 #### Problem Statement
 
-Given compatible cross-sections (§4.1), with homogeneous control points $\mathbf{P}^w_{i,k}$ for
-cross-section $i$ and index $k$, and Hermite data at each cross-section, build the surface.
+Given the two cross-sections of one span, compatible (§4.1) and reparameterized (§3.2), with
+their lengthwise derivative fields, build the span's surface so that every section is exactly the
+combination §1.1 defines.
 
 #### Derivation
 
-Because every cross-section shares the basis $R_k(v)$, the surface is
+On one segment write each cross-section and its fields over a common denominator: for
+cross-section $a$, $\mathbf{C}_a = \mathbf{N}_a/W_a$, $\mathbf{D}_a = \mathbf{M}_a/W_a$ and
+$\mathbf{E}_a = \mathbf{K}_a/W_a$, polynomials in $v$ over a weight $W_a(v) > 0$, and likewise for
+$b$. With the lengthwise Hermite basis $h_0, \dots, h_5$ of §1.1 on $u \in [0, 1]$, the span is
 
 $$
-\mathbf{S}^w(u, v) = \sum_k R_k(v)\,\mathbf{Q}^w_k(u),
+\mathbf{S}(u, v) = h_0\mathbf{C}_a + h_1\mathbf{D}_a + h_2\mathbf{E}_a
+ + h_3\mathbf{E}_b + h_4\mathbf{D}_b + h_5\mathbf{C}_b ,
 $$
 
-where each **lengthwise control curve** $\mathbf{Q}^w_k(u)$ interpolates the cross-sections'
-$k$-th control points, $\mathbf{Q}^w_k(u_i) = \mathbf{P}^w_{i,k}$, with derivative data at each
-$u_i$ taken as the $k$-th control point of the derivative field written in the same basis. Each
-$\mathbf{Q}^w_k$ is solved by the Hermite interpolation of §1.1 applied to control points instead
-of curves. The surface's sections are then linear combinations of cross-sections whose
-corresponding features share their parameters, so §2.1's misalignment term is small wherever
-curvature changes.
+and putting both over $W_a W_b$,
+
+$$
+\mathbf{S}(u, v) = \frac{W_b\,\big(h_0\mathbf{N}_a + h_1\mathbf{M}_a + h_2\mathbf{K}_a\big)
+ + W_a\,\big(h_5\mathbf{N}_b + h_4\mathbf{M}_b + h_3\mathbf{K}_b\big)}{W_a\,W_b} .
+$$
+
+The denominator does not depend on $u$, so this is a rational tensor-product Bézier patch whose
+weights are the coefficients of $W_a W_b$, polynomial of the Hermite basis's degree along the span.
+Every section is exactly the combination §1.1 defines, with the two cross-sections' corresponding
+features at equal $v$, so §2.1's misalignment term is small wherever curvature changes.
+
+**One span at a time.** §3.2 reparameterizes a cross-section from both cross-sections of its span,
+so a cross-section shared by two spans is parameterized differently in each, and no single
+tensor-product surface passes through all the cross-sections. Each span is its own surface, and two
+spans meet along their common cross-section. Their derivatives across it agree wherever the
+lengthwise fields are functions of the cross-section's points rather than of a span's $v$: a
+point of the cross-section then has the same position and field in both spans, at different values
+of $v$.
 
 #### Parameterization
 
 The lengthwise degree is 3 where tangent continuity is required across a cross-section and 5
-where curvature continuity is, matching the Hermite conditions of §1.1. Interpolating in
-homogeneous coordinates keeps the surface rational; interpolating the weights linearly across a
-span changes the surface between cross-sections but not at them.
+where curvature continuity is, matching the Hermite conditions of §1.1. Round the body, with $m$ the
+degree of a cross-section's numerators and $d$ that of its weight on the segment, the patch has degree
+
+$$
+\max\big(m_a + d_b,\ m_b + d_a\big) .
+$$
+
+Between two fixed corner arcs of §3.2 ($m = d = 2$) it is 4. A field that adds a polynomial spread
+of degree $q$ in a fixed arc's own parameter raises that cross-section's $m$ to $2 + q$, so the
+patch has degree $4 + q$ where one cross-section spreads its field, and $4 + q$ still where both do:
+each spread is written over its own arc's weight, so $d$ stays 2 on both and the maximum is
+$(2 + q) + 2$.
+Between two straight half sides it is the larger of their polynomials' degrees $j$. A free arc
+reparameterized by a cubic enters with $m = d = 6$: 9 beside a straight half side, 12 beside
+another. A piece reparameterized rational-linearly (§3.2) enters with $d = m$: the transition of
+§3.3, with $m = 9$, has degree $9 + 2 = 11$ beside an arc with constant controls and
+$(2 + q) + 9 = 16$ beside an arc that spreads its field, and $9 + 9 = 18$ beside an unreparameterized
+transition.
 
 #### Bounds and Degenerate Cases
 
-- Interpolating weights between cross-sections whose arcs have different weights makes the
-  sections between them rational curves that are not circular arcs. Their curvature lies between
-  those of neighboring cross-sections only to the extent of §2.1's bound.
-- A point cross-section is a degenerate compatible curve, all of whose control points coincide; the
-  surface closes there with a normal defined only by the limit of its neighbors.
+- Interpolating the cross-sections' homogeneous control points lengthwise, with their weights
+  blended, would give a rational surface whose sections between cross-sections are not this
+  combination: where the two weights differ, as between arcs of different turn, its sections are
+  rational curves that are not the combination of the two cross-sections. The product of weights
+  avoids that, at the cost of degree.
+- The degree round the body grows with every factor above; a system with a maximum B-spline degree
+  bounds which fields a span can carry exactly.
+- A point cross-section is a degenerate compatible curve, all of whose control points coincide and
+  whose speed is zero, so §3.2 leaves it unreparameterized; the surface closes there with a normal
+  defined only by the limit of its neighbors.
 
 ---
 
@@ -523,3 +871,6 @@ the plane, or a straight side perpendicular to it, meets it.
 | G. Farin, *Curves and Surfaces for CAGD: A Practical Guide*, 5th ed., Morgan Kaufmann, 2002 | Rational reparameterization and its effect on weights; geometric continuity |
 | J. Hoschek and D. Lasser, *Fundamentals of Computer Aided Geometric Design*, A K Peters, 1993 | Hermite interpolation and lofted surfaces |
 | M. P. do Carmo, *Differential Geometry of Curves and Surfaces*, Prentice-Hall, 1976 | Frenet relations and the curvature of plane curves |
+| R. T. Farouki, *Pythagorean-Hodograph Curves: Algebra and Geometry Inseparable*, Springer, 2008 | Planar PH curves in complex form, their polynomial speed and rational normal (§3.3) |
+| D. J. Walton and D. S. Meek, "G2 curve design with a pair of Pythagorean Hodograph quintic spiral segments", *Computer Aided Geometric Design* 24(5), 2007 | PH quintic spirals with monotone curvature between a line and a circle (§3.3) |
+| F. N. Fritsch and R. E. Carlson, "Monotone Piecewise Cubic Interpolation", *SIAM Journal on Numerical Analysis* 17(2), 238–246, 1980 | The sufficient condition for a cubic's monotonicity used in §3.2 |

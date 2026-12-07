@@ -1,0 +1,16 @@
+# A span between two circles under OQ-DES-OML2's alternative 5. Measured 2026-12-03 by
+# src/Fuselage/tools/oml_station_study/circle_stations.py --circles, which reproduces every row. Today's nose
+# span from its 60 mm to its 85 mm circle as a straight ruled loft, both circles' parameter speeds made
+# continuous at their joints. Each circle's half-side arcs are in a neighbor's proportions (each a quarter
+# turn times that half side's share of the neighbor's quarter length): square = 100 mm square, 10 mm
+# corners; keystone 0.3 = 100 x 80 mm keystone 0.3, 10 mm corners; square r40 = 100 mm square, 40 mm
+# corners; 100 x 40 = 100 x 40 mm, 10 mm corners. Over 21 fractions of the span: roundness_mm, the
+# section's largest departure from the circle between the two (radius interpolated linearly);
+# overshoot_pct, its tightest bend over that circle's, less 1; max_edge_deg, the largest edge, by one-sided
+# differences (about 1e-6 deg is their own error).
+small_layout,large_layout,roundness_mm,overshoot_pct,max_edge_deg
+square,square,2.776e-14,0.000,0.000001
+keystone 0.3,keystone 0.3,2.776e-14,0.000,0.000001
+square,keystone 0.3,2.154e-01,9.599,0.000001
+keystone 0.3,square,2.151e-01,9.515,0.000001
+square r40,100 x 40,2.562e+00,232.400,0.000002

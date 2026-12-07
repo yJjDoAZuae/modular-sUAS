@@ -1,0 +1,253 @@
+# The arc-angle rule for a circle's half sides under OQ-DES-OML2's alternative 5, on rounded rectangles
+# of other proportions. Measured 2026-12-02 at U = 1, curvatures in 1/mm, by src/Fuselage/tools/
+# oml_station_study/circle_joints.py --angle-rule, which reproduces every row. Each row is a straight
+# ruled loft from a circle (85 mm unless the name says 60 mm) to the named rounded rectangle (width x
+# height in mm, rN its corner radius in mm, keystone 0.5 unless named), with every station's parameter
+# speed made continuous at its joints. rule: proportional = each of the circle's half-side arcs turns
+# a quarter turn times that half side's share of the rectangle's quarter length (circle_joints.
+# proportional_side_turns); uniform N = every half-side arc turns N degrees. turns_deg: the first
+# quarter's half-side turns, before/after its corner. max_curvature_per_mm: the tightest bend in any
+# section, over s in circle_joints.SPAN_FRACTIONS (0.001 to 0.99), from exact derivatives;
+# overshoot_pct: that over the larger of the two stations' own curvatures, less 1, in percent (slightly
+# negative where the largest is the rectangle's own corner at s = 0.99); max_edge_deg: largest turn at a
+# joint by finite differences, whose own error is about 1e-6 deg (by construction there is none). A row
+# "refused" is a turn whose speeds no monotone cubic reaches.
+rectangle,rule,turns_deg,max_curvature_per_mm,overshoot_pct,max_edge_deg
+square r5,proportional,41.4/41.4,0.19979,-0.10,0.000001
+square r5,uniform 5,5.0/5.0,refused: piece 0: end slopes 1.000, 3.268 exceed 3.0
+square r5,uniform 7.5,7.5/7.5,0.67537,237.69,0.000001
+square r5,uniform 10,10.0/10.0,0.38138,90.69,0.000001
+square r5,uniform 12.5,12.5/12.5,0.27021,35.11,0.000001
+square r5,uniform 15,15.0/15.0,0.22226,11.13,0.000001
+square r5,uniform 17.5,17.5/17.5,0.20041,0.20,0.000001
+square r5,uniform 20,20.0/20.0,0.19945,-0.27,0.000002
+square r5,uniform 22.5,22.5/22.5,0.19966,-0.17,0.000001
+square r5,uniform 25,25.0/25.0,0.19989,-0.06,0.000001
+square r5,uniform 27.5,27.5/27.5,0.20011,0.05,0.000001
+square r5,uniform 30,30.0/30.0,0.20085,0.43,0.000001
+square r5,uniform 32.5,32.5/32.5,0.20169,0.85,0.000001
+square r5,uniform 35,35.0/35.0,0.20271,1.35,0.000001
+square r5,uniform 37.5,37.5/37.5,0.20237,1.19,0.000001
+square r5,uniform 40,40.0/40.0,0.20021,0.11,0.000001
+square r5,uniform 42.5,42.5/42.5,0.20748,3.74,0.000001
+square r10,proportional,37.6/37.6,0.09987,-0.13,0.000002
+square r10,uniform 5,5.0/5.0,0.11225,12.25,0.000001
+square r10,uniform 7.5,7.5/7.5,0.10328,3.28,0.000001
+square r10,uniform 10,10.0/10.0,0.10002,0.02,0.000001
+square r10,uniform 12.5,12.5/12.5,0.10000,0.00,0.000001
+square r10,uniform 15,15.0/15.0,0.10002,0.02,0.000001
+square r10,uniform 17.5,17.5/17.5,0.10015,0.15,0.000001
+square r10,uniform 20,20.0/20.0,0.10033,0.33,0.000001
+square r10,uniform 22.5,22.5/22.5,0.10058,0.58,0.000001
+square r10,uniform 25,25.0/25.0,0.10085,0.85,0.000001
+square r10,uniform 27.5,27.5/27.5,0.10100,1.00,0.000001
+square r10,uniform 30,30.0/30.0,0.10093,0.93,0.000001
+square r10,uniform 32.5,32.5/32.5,0.10053,0.53,0.000001
+square r10,uniform 35,35.0/35.0,0.10002,0.02,0.000001
+square r10,uniform 37.5,37.5/37.5,0.09987,-0.13,0.000001
+square r10,uniform 40,40.0/40.0,0.10551,5.51,0.000001
+square r10,uniform 42.5,42.5/42.5,0.19220,92.20,0.000001
+square r20,proportional,29.5/29.5,0.04992,-0.15,0.000001
+square r20,uniform 5,5.0/5.0,0.05551,11.01,0.000001
+square r20,uniform 7.5,7.5/7.5,0.05300,6.01,0.000001
+square r20,uniform 10,10.0/10.0,0.05194,3.88,0.000001
+square r20,uniform 12.5,12.5/12.5,0.05138,2.76,0.000001
+square r20,uniform 15,15.0/15.0,0.05107,2.15,0.000001
+square r20,uniform 17.5,17.5/17.5,0.05083,1.66,0.000001
+square r20,uniform 20,20.0/20.0,0.05053,1.06,0.000001
+square r20,uniform 22.5,22.5/22.5,0.05026,0.52,0.000001
+square r20,uniform 25,25.0/25.0,0.05002,0.05,0.000001
+square r20,uniform 27.5,27.5/27.5,0.04997,-0.06,0.000001
+square r20,uniform 30,30.0/30.0,0.04992,-0.15,0.000001
+square r20,uniform 32.5,32.5/32.5,0.05029,0.58,0.000001
+square r20,uniform 35,35.0/35.0,0.05532,10.65,0.000001
+square r20,uniform 37.5,37.5/37.5,0.06891,37.82,0.000001
+square r20,uniform 40,40.0/40.0,0.10422,108.44,0.000001
+square r20,uniform 42.5,42.5/42.5,0.31799,535.99,0.000002
+square r30,proportional,20.7/20.7,0.03330,-0.11,0.000001
+square r30,uniform 5,5.0/5.0,0.03787,13.61,0.000001
+square r30,uniform 7.5,7.5/7.5,0.03588,7.64,0.000001
+square r30,uniform 10,10.0/10.0,0.03485,4.55,0.000001
+square r30,uniform 12.5,12.5/12.5,0.03417,2.51,0.000001
+square r30,uniform 15,15.0/15.0,0.03366,0.97,0.000001
+square r30,uniform 17.5,17.5/17.5,0.03335,0.04,0.000001
+square r30,uniform 20,20.0/20.0,0.03331,-0.08,0.000002
+square r30,uniform 22.5,22.5/22.5,0.03333,-0.02,0.000001
+square r30,uniform 25,25.0/25.0,0.03394,1.82,0.000001
+square r30,uniform 27.5,27.5/27.5,0.03602,8.07,0.000001
+square r30,uniform 30,30.0/30.0,0.03971,19.12,0.000002
+square r30,uniform 32.5,32.5/32.5,0.04596,37.87,0.000001
+square r30,uniform 35,35.0/35.0,0.05726,71.77,0.000001
+square r30,uniform 37.5,37.5/37.5,0.08015,140.45,0.000001
+square r30,uniform 40,40.0/40.0,0.15134,354.01,0.000001
+square r30,uniform 42.5,42.5/42.5,1.89736,5592.08,0.000002
+square r40,proportional,10.9/10.9,0.02500,0.01,0.000001
+square r40,uniform 5,5.0/5.0,0.02719,8.77,0.000001
+square r40,uniform 7.5,7.5/7.5,0.02590,3.62,0.000001
+square r40,uniform 10,10.0/10.0,0.02510,0.41,0.000002
+square r40,uniform 12.5,12.5/12.5,0.02521,0.86,0.000002
+square r40,uniform 15,15.0/15.0,0.02595,3.82,0.000001
+square r40,uniform 17.5,17.5/17.5,0.02708,8.32,0.000001
+square r40,uniform 20,20.0/20.0,0.02860,14.40,0.000001
+square r40,uniform 22.5,22.5/22.5,0.03080,23.18,0.000001
+square r40,uniform 25,25.0/25.0,0.03366,34.62,0.000001
+square r40,uniform 27.5,27.5/27.5,0.03802,52.09,0.000001
+square r40,uniform 30,30.0/30.0,0.04432,77.27,0.000001
+square r40,uniform 32.5,32.5/32.5,0.05431,117.22,0.000001
+square r40,uniform 35,35.0/35.0,0.07486,199.44,0.000002
+square r40,uniform 37.5,37.5/37.5,0.12366,394.66,0.000001
+square r40,uniform 40,40.0/40.0,0.38296,1431.83,0.000001
+square r40,uniform 42.5,42.5/42.5,refused: piece 1: end slopes 3.649, 3.649 exceed 3.0
+100 x 80 r10,proportional,31.5/42.0,0.09982,-0.18,0.000001
+100 x 80 r10,uniform 5,5.0/5.0,0.11067,10.67,0.000001
+100 x 80 r10,uniform 7.5,7.5/7.5,0.10262,2.62,0.000001
+100 x 80 r10,uniform 10,10.0/10.0,0.09999,-0.01,0.000001
+100 x 80 r10,uniform 12.5,12.5/12.5,0.09998,-0.02,0.000001
+100 x 80 r10,uniform 15,15.0/15.0,0.10000,-0.00,0.000002
+100 x 80 r10,uniform 17.5,17.5/17.5,0.10002,0.02,0.000001
+100 x 80 r10,uniform 20,20.0/20.0,0.10012,0.12,0.000001
+100 x 80 r10,uniform 22.5,22.5/22.5,0.10026,0.26,0.000001
+100 x 80 r10,uniform 25,25.0/25.0,0.10037,0.37,0.000001
+100 x 80 r10,uniform 27.5,27.5/27.5,0.10039,0.39,0.000001
+100 x 80 r10,uniform 30,30.0/30.0,0.10031,0.31,0.000001
+100 x 80 r10,uniform 32.5,32.5/32.5,0.10005,0.05,0.000001
+100 x 80 r10,uniform 35,35.0/35.0,0.09994,-0.06,0.000001
+100 x 80 r10,uniform 37.5,37.5/37.5,0.09980,-0.20,0.000001
+100 x 80 r10,uniform 40,40.0/40.0,0.10726,7.26,0.000001
+100 x 80 r10,uniform 42.5,42.5/42.5,0.20004,100.04,0.000001
+100 x 60 r10,proportional,23.8/47.6,0.09979,-0.21,0.000001
+100 x 60 r10,uniform 5,5.0/5.0,0.10812,8.12,0.000001
+100 x 60 r10,uniform 7.5,7.5/7.5,0.10167,1.67,0.000001
+100 x 60 r10,uniform 10,10.0/10.0,0.09997,-0.03,0.000002
+100 x 60 r10,uniform 12.5,12.5/12.5,0.09995,-0.05,0.000001
+100 x 60 r10,uniform 15,15.0/15.0,0.09996,-0.04,0.000001
+100 x 60 r10,uniform 17.5,17.5/17.5,0.09997,-0.03,0.000001
+100 x 60 r10,uniform 20,20.0/20.0,0.09999,-0.01,0.000001
+100 x 60 r10,uniform 22.5,22.5/22.5,0.10001,0.01,0.000001
+100 x 60 r10,uniform 25,25.0/25.0,0.10002,0.02,0.000001
+100 x 60 r10,uniform 27.5,27.5/27.5,0.10002,0.02,0.000001
+100 x 60 r10,uniform 30,30.0/30.0,0.09999,-0.01,0.000001
+100 x 60 r10,uniform 32.5,32.5/32.5,0.09992,-0.08,0.000001
+100 x 60 r10,uniform 35,35.0/35.0,0.09982,-0.18,0.000002
+100 x 60 r10,uniform 37.5,37.5/37.5,0.09987,-0.13,0.000001
+100 x 60 r10,uniform 40,40.0/40.0,0.11049,10.49,0.000001
+100 x 60 r10,uniform 42.5,42.5/42.5,0.21173,111.73,0.000001
+100 x 40 r10,proportional,13.7/54.8,0.09981,-0.19,0.000002
+100 x 40 r10,uniform 5,5.0/5.0,0.10421,4.21,0.000001
+100 x 40 r10,uniform 7.5,7.5/7.5,0.10023,0.23,0.000001
+100 x 40 r10,uniform 10,10.0/10.0,0.09992,-0.08,0.000001
+100 x 40 r10,uniform 12.5,12.5/12.5,0.09989,-0.11,0.000001
+100 x 40 r10,uniform 15,15.0/15.0,0.09988,-0.12,0.000001
+100 x 40 r10,uniform 17.5,17.5/17.5,0.09988,-0.12,0.000001
+100 x 40 r10,uniform 20,20.0/20.0,0.09989,-0.11,0.000001
+100 x 40 r10,uniform 22.5,22.5/22.5,0.09989,-0.11,0.000001
+100 x 40 r10,uniform 25,25.0/25.0,0.09988,-0.12,0.000001
+100 x 40 r10,uniform 27.5,27.5/27.5,0.09986,-0.14,0.000001
+100 x 40 r10,uniform 30,30.0/30.0,0.09982,-0.18,0.000001
+100 x 40 r10,uniform 32.5,32.5/32.5,0.09974,-0.26,0.000001
+100 x 40 r10,uniform 35,35.0/35.0,0.09967,-0.33,0.000001
+100 x 40 r10,uniform 37.5,37.5/37.5,0.09998,-0.02,0.000001
+100 x 40 r10,uniform 40,40.0/40.0,0.11651,16.51,0.000001
+100 x 40 r10,uniform 42.5,42.5/42.5,0.23688,136.88,0.000001
+100 x 60 r20,proportional,12.6/37.8,0.04987,-0.27,0.000002
+100 x 60 r20,uniform 5,5.0/5.0,0.05479,9.58,0.000001
+100 x 60 r20,uniform 7.5,7.5/7.5,0.05211,4.23,0.000002
+100 x 60 r20,uniform 10,10.0/10.0,0.05099,1.97,0.000001
+100 x 60 r20,uniform 12.5,12.5/12.5,0.05045,0.91,0.000001
+100 x 60 r20,uniform 15,15.0/15.0,0.05016,0.32,0.000001
+100 x 60 r20,uniform 17.5,17.5/17.5,0.05001,0.01,0.000001
+100 x 60 r20,uniform 20,20.0/20.0,0.04998,-0.04,0.000001
+100 x 60 r20,uniform 22.5,22.5/22.5,0.04994,-0.11,0.000001
+100 x 60 r20,uniform 25,25.0/25.0,0.04990,-0.20,0.000001
+100 x 60 r20,uniform 27.5,27.5/27.5,0.04993,-0.15,0.000001
+100 x 60 r20,uniform 30,30.0/30.0,0.05002,0.03,0.000001
+100 x 60 r20,uniform 32.5,32.5/32.5,0.05253,5.06,0.000001
+100 x 60 r20,uniform 35,35.0/35.0,0.06018,20.36,0.000001
+100 x 60 r20,uniform 37.5,37.5/37.5,0.07725,54.49,0.000001
+100 x 60 r20,uniform 40,40.0/40.0,0.12519,150.39,0.000001
+100 x 60 r20,uniform 42.5,42.5/42.5,0.46554,831.07,0.000001
+100 x 80 r10 keystone 0.4,proportional,27.3/45.3,0.09992,-0.08,0.000001
+100 x 80 r10 keystone 0.4,uniform 5,5.0/5.0,refused: piece 2: end slopes 3.111, 1.000 exceed 3.0
+100 x 80 r10 keystone 0.4,uniform 7.5,7.5/7.5,0.11769,17.69,0.000001
+100 x 80 r10 keystone 0.4,uniform 10,10.0/10.0,0.10535,5.35,0.000001
+100 x 80 r10 keystone 0.4,uniform 12.5,12.5/12.5,0.10348,3.48,0.000001
+100 x 80 r10 keystone 0.4,uniform 15,15.0/15.0,0.10289,2.89,0.000001
+100 x 80 r10 keystone 0.4,uniform 17.5,17.5/17.5,0.10261,2.61,0.000001
+100 x 80 r10 keystone 0.4,uniform 20,20.0/20.0,0.10259,2.59,0.000001
+100 x 80 r10 keystone 0.4,uniform 22.5,22.5/22.5,0.10250,2.50,0.000001
+100 x 80 r10 keystone 0.4,uniform 25,25.0/25.0,0.10227,2.27,0.000001
+100 x 80 r10 keystone 0.4,uniform 27.5,27.5/27.5,0.10179,1.79,0.000001
+100 x 80 r10 keystone 0.4,uniform 30,30.0/30.0,0.10096,0.96,0.000002
+100 x 80 r10 keystone 0.4,uniform 32.5,32.5/32.5,0.10014,0.14,0.000001
+100 x 80 r10 keystone 0.4,uniform 35,35.0/35.0,0.09998,-0.02,0.000001
+100 x 80 r10 keystone 0.4,uniform 37.5,37.5/37.5,0.09997,-0.03,0.000001
+100 x 80 r10 keystone 0.4,uniform 40,40.0/40.0,0.11728,17.28,0.000001
+100 x 80 r10 keystone 0.4,uniform 42.5,42.5/42.5,0.23687,136.87,0.000001
+100 x 80 r10 keystone 0.3,proportional,25.0/47.2,0.10012,0.12,0.000001
+100 x 80 r10 keystone 0.3,uniform 5,5.0/5.0,refused: piece 2: end slopes 3.262, 1.000 exceed 3.0
+100 x 80 r10 keystone 0.3,uniform 7.5,7.5/7.5,0.15354,53.54,0.000001
+100 x 80 r10 keystone 0.3,uniform 10,10.0/10.0,0.13135,31.35,0.000001
+100 x 80 r10 keystone 0.3,uniform 12.5,12.5/12.5,0.11609,16.09,0.000001
+100 x 80 r10 keystone 0.3,uniform 15,15.0/15.0,0.11160,11.60,0.000001
+100 x 80 r10 keystone 0.3,uniform 17.5,17.5/17.5,0.11031,10.31,0.000001
+100 x 80 r10 keystone 0.3,uniform 20,20.0/20.0,0.10971,9.71,0.000002
+100 x 80 r10 keystone 0.3,uniform 22.5,22.5/22.5,0.10904,9.04,0.000001
+100 x 80 r10 keystone 0.3,uniform 25,25.0/25.0,0.10808,8.08,0.000001
+100 x 80 r10 keystone 0.3,uniform 27.5,27.5/27.5,0.10663,6.63,0.000001
+100 x 80 r10 keystone 0.3,uniform 30,30.0/30.0,0.10442,4.42,0.000001
+100 x 80 r10 keystone 0.3,uniform 32.5,32.5/32.5,0.10184,1.84,0.000001
+100 x 80 r10 keystone 0.3,uniform 35,35.0/35.0,0.10007,0.07,0.000001
+100 x 80 r10 keystone 0.3,uniform 37.5,37.5/37.5,0.10110,1.10,0.000001
+100 x 80 r10 keystone 0.3,uniform 40,40.0/40.0,0.12759,27.59,0.000001
+100 x 80 r10 keystone 0.3,uniform 42.5,42.5/42.5,0.27836,178.36,0.000001
+100 x 60 r10 keystone 0.3,proportional,17.3/51.2,0.09992,-0.08,0.000001
+100 x 60 r10 keystone 0.3,uniform 5,5.0/5.0,refused: piece 2: end slopes 3.165, 1.000 exceed 3.0
+100 x 60 r10 keystone 0.3,uniform 7.5,7.5/7.5,0.18778,87.78,0.000002
+100 x 60 r10 keystone 0.3,uniform 10,10.0/10.0,0.15595,55.95,0.000001
+100 x 60 r10 keystone 0.3,uniform 12.5,12.5/12.5,0.13372,33.72,0.000001
+100 x 60 r10 keystone 0.3,uniform 15,15.0/15.0,0.11834,18.34,0.000001
+100 x 60 r10 keystone 0.3,uniform 17.5,17.5/17.5,0.10798,7.98,0.000001
+100 x 60 r10 keystone 0.3,uniform 20,20.0/20.0,0.10475,4.75,0.000001
+100 x 60 r10 keystone 0.3,uniform 22.5,22.5/22.5,0.10386,3.86,0.000001
+100 x 60 r10 keystone 0.3,uniform 25,25.0/25.0,0.10266,2.66,0.000001
+100 x 60 r10 keystone 0.3,uniform 27.5,27.5/27.5,0.10220,2.20,0.000001
+100 x 60 r10 keystone 0.3,uniform 30,30.0/30.0,0.10214,2.14,0.000001
+100 x 60 r10 keystone 0.3,uniform 32.5,32.5/32.5,0.10121,1.21,0.000001
+100 x 60 r10 keystone 0.3,uniform 35,35.0/35.0,0.10003,0.03,0.000002
+100 x 60 r10 keystone 0.3,uniform 37.5,37.5/37.5,0.10650,6.50,0.000002
+100 x 60 r10 keystone 0.3,uniform 40,40.0/40.0,0.14478,44.78,0.000002
+100 x 60 r10 keystone 0.3,uniform 42.5,42.5/42.5,0.34455,244.55,0.000001
+square r10, 60 mm circle,proportional,37.6/37.6,0.10295,2.95,0.000001
+square r10, 60 mm circle,uniform 5,5.0/5.0,refused: piece 0: end slopes 1.000, 3.302 exceed 3.0
+square r10, 60 mm circle,uniform 7.5,7.5/7.5,0.11409,14.09,0.000001
+square r10, 60 mm circle,uniform 10,10.0/10.0,0.11128,11.28,0.000001
+square r10, 60 mm circle,uniform 12.5,12.5/12.5,0.11047,10.47,0.000001
+square r10, 60 mm circle,uniform 15,15.0/15.0,0.11030,10.30,0.000001
+square r10, 60 mm circle,uniform 17.5,17.5/17.5,0.11051,10.51,0.000001
+square r10, 60 mm circle,uniform 20,20.0/20.0,0.11094,10.94,0.000002
+square r10, 60 mm circle,uniform 22.5,22.5/22.5,0.11144,11.44,0.000001
+square r10, 60 mm circle,uniform 25,25.0/25.0,0.11183,11.83,0.000001
+square r10, 60 mm circle,uniform 27.5,27.5/27.5,0.11191,11.91,0.000001
+square r10, 60 mm circle,uniform 30,30.0/30.0,0.11141,11.41,0.000001
+square r10, 60 mm circle,uniform 32.5,32.5/32.5,0.10994,9.94,0.000002
+square r10, 60 mm circle,uniform 35,35.0/35.0,0.10698,6.98,0.000001
+square r10, 60 mm circle,uniform 37.5,37.5/37.5,0.10316,3.16,0.000001
+square r10, 60 mm circle,uniform 40,40.0/40.0,0.12681,26.81,0.000001
+square r10, 60 mm circle,uniform 42.5,42.5/42.5,0.26454,164.54,0.000001
+100 x 80 r10 keystone 0.3, 60 mm circle,proportional,25.0/47.2,0.10658,6.58,0.000001
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 5,5.0/5.0,refused: piece 2: end slopes 3.656, 1.000 exceed 3.0
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 7.5,7.5/7.5,refused: piece 2: end slopes 3.003, 1.000 exceed 3.0
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 10,10.0/10.0,0.14478,44.78,0.000001
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 12.5,12.5/12.5,0.13803,38.03,0.000001
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 15,15.0/15.0,0.13324,33.24,0.000001
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 17.5,17.5/17.5,0.12959,29.59,0.000001
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 20,20.0/20.0,0.12736,27.36,0.000001
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 22.5,22.5/22.5,0.12515,25.15,0.000001
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 25,25.0/25.0,0.12261,22.61,0.000001
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 27.5,27.5/27.5,0.11937,19.37,0.000002
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 30,30.0/30.0,0.11496,14.96,0.000002
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 32.5,32.5/32.5,0.11103,11.03,0.000002
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 35,35.0/35.0,0.10881,8.81,0.000001
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 37.5,37.5/37.5,0.11664,16.64,0.000001
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 40,40.0/40.0,0.16540,65.40,0.000001
+100 x 80 r10 keystone 0.3, 60 mm circle,uniform 42.5,42.5/42.5,0.38865,288.65,0.000001

@@ -1,0 +1,555 @@
+"""A definition to and from OpenVSP's `.vsp3`, through OpenVSP's own Python API.
+
+The API, not the file's XML, because the XML's section-type labels are stale and have already
+produced wrong answers (oml.md section 4). Every parameter this module writes is listed first, as
+data, by `station_parms`: the same list sets the model and then checks it, reopened from disk, so
+that a value the API silently clamps or ignores is caught rather than shipped (oml.md section 5).
+
+Lengths pass unchanged, since the project fixes OpenVSP's model unit at 1 m; OpenVSP's angles are
+in degrees and are converted here, at the file's boundary.
+"""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+from types import ModuleType
+
+from oml import definition as od
+
+#: The file type each definition section becomes, by the name of OpenVSP's constant.
+VSP_TYPE = {
+    od.Point: "XS_POINT",
+    od.Circle: "XS_CIRCLE",
+    od.Ellipse: "XS_ELLIPSE",
+    od.RoundedRectangle: "XS_ROUNDED_RECTANGLE",
+    od.EditCurve: "XS_EDIT_CURVE",
+}
+
+#: OpenVSP's `CurveType` for each edit-curve mode: its LINEAR, PCHIP and CEDIT.
+CURVE_TYPE = {od.EditMode.LINEAR: 0, od.EditMode.PCHIP: 1, od.EditMode.CUBIC_BEZIER: 2}
+
+#: OpenVSP's `SYM_NONE` for an edit curve: every point is the designer's, none mirrored.
+EDIT_SYMMETRY_NONE = 0
+
+#: OpenVSP's names for the rounded rectangle's corner radii. The unsuffixed one is the top right,
+#: measured 2026-12-02 by evaluating a section built with four different radii.
+RADIUS_PARM = {
+    od.Corner.TOP_RIGHT: "RoundRectXSec_Radius",
+    od.Corner.BOTTOM_RIGHT: "RoundRectXSec_RadiusBR",
+    od.Corner.BOTTOM_LEFT: "RoundRectXSec_RadiusBL",
+    od.Corner.TOP_LEFT: "RoundRectXSec_RadiusTL",
+}
+
+#: OpenVSP's prefix for each side's controls, and its L and R for each direction.
+SIDE_PREFIX = {
+    od.Side.RIGHT: "Right",
+    od.Side.BOTTOM: "Bottom",
+    od.Side.LEFT: "Left",
+    od.Side.TOP: "Top",
+}
+LR = {od.Direction.PREVIOUS: "L", od.Direction.NEXT: "R"}
+
+#: OpenVSP's `SYM_NONE`: the four corner radii are independent.
+RADIUS_SYMMETRY_NONE = 0
+
+#: How closely a value read back from a reopened file must match the one written. The file stores
+#: doubles as decimal text, so it round-trips them to about 1e-15 relative; this is far above that
+#: and far below any value's own size.
+READBACK_TOL = 1e-12
+
+
+def _side_parms(prefix: str, controls: od.SideControls) -> dict[str, float]:
+    """One side's controls toward one neighbor, as OpenVSP's parameters and set flags."""
+    angle_set = controls.angle_rad is not None
+    out = {
+        f"{prefix}AngleSet": float(angle_set),
+        f"{prefix}StrengthSet": float(angle_set),
+        f"{prefix}SlewSet": float(angle_set),
+        f"{prefix}CurveSet": float(controls.curvature is not None),
+    }
+    if controls.angle_rad is not None:
+        out[f"{prefix}Angle"] = math.degrees(controls.angle_rad)
+        out[f"{prefix}Strength"] = (
+            od.DEFAULT_STRENGTH if controls.strength is None else controls.strength
+        )
+        out[f"{prefix}Slew"] = math.degrees(controls.slew_rad or 0.0)
+    if controls.curvature is not None:
+        out[f"{prefix}Curve"] = controls.curvature
+    return out
+
+
+def _section_parms(station: od.Station) -> dict[str, float]:
+    s = station.section
+    if isinstance(s, od.Point):
+        return {}
+    if isinstance(s, od.Circle):
+        return {"Circle_Diameter": s.diameter_m}
+    if isinstance(s, od.Ellipse):
+        return {"Ellipse_Width": s.width_m, "Ellipse_Height": s.height_m}
+    if isinstance(s, od.RoundedRectangle):
+        out = {
+            "RoundedRect_Width": s.width_m,
+            "RoundedRect_Height": s.height_m,
+            "RoundedRect_RadiusSymmetryType": float(RADIUS_SYMMETRY_NONE),
+            "RoundRect_Skew": s.skew,
+            "RoundRect_VSkew": s.vskew,
+            "RoundRect_Keystone": s.keystone,
+            "RoundRectXSec_KeyCorner": float(s.key_corner),
+        }
+        out.update({RADIUS_PARM[c]: r for c, r in s.corner_radius_m.items()})
+        return out
+    if isinstance(s, od.EditCurve):
+        return {
+            "Width": s.width_m,
+            "Height": s.height_m,
+            "SymType": float(EDIT_SYMMETRY_NONE),
+            "CloseFlag": 1.0,
+            "CurveType": float(CURVE_TYPE[s.mode]),
+        }
+    raise ValueError(
+        f"station {station.name!r}: a {od.TYPE_NAMES[type(s)]} section cannot be exported yet"
+    )
+
+
+def edit_points(ec: od.EditCurve) -> tuple[list[float], list[tuple[float, float]]]:
+    """An edit curve's points as OpenVSP's API takes them: every point's U = t/4, handles too,
+    and the first point repeated at U = 1 to close the curve. A cubic Bezier's handles are given
+    U a third of the way along their segment, where OpenVSP keeps them."""
+    period = od.T_PERIOD
+    if ec.mode is od.EditMode.CUBIC_BEZIER:
+        knots = [*ec.u, period]
+        u = []
+        for i in range(len(ec.u)):
+            dt = knots[i + 1] - knots[i]
+            u += [knots[i], knots[i] + dt / 3, knots[i] + 2 * dt / 3]
+    else:
+        u = list(ec.u)
+    return [t / period for t in u] + [1.0], [*ec.points, ec.points[0]]
+
+
+def body_extent_m(definition: od.Definition) -> tuple[float, float]:
+    """Where the body starts along x and its length; OpenVSP places stations as fractions of it."""
+    x0 = definition.stations[0].x_m
+    length = definition.stations[-1].x_m - x0
+    if length <= 0.0:
+        raise ValueError(f"{definition.name!r} has no length: every station is at x = {x0!r}")
+    return x0, length
+
+
+def station_parms(definition: od.Definition) -> list[dict[str, float]]:
+    """Every cross-section parameter the export sets, per station, in OpenVSP's names and units.
+
+    OpenVSP's first station lofts its one span from its L controls (oml.md section 2.4, step 6),
+    so the first station's controls toward the next station are written as its L controls.
+    """
+    x0, length = body_extent_m(definition)
+    last = len(definition.stations) - 1
+    out = []
+    for i, st in enumerate(definition.stations):
+        p = {
+            "XLocPercent": (st.x_m - x0) / length,
+            "YLocPercent": st.y_m / length,
+            "ZLocPercent": st.z_m / length,
+            "ContinuityTop": float(st.continuity),
+            "AllSym": 0.0,
+            "TBSym": 0.0,
+            "RLSym": 0.0,
+        }
+        p.update(_section_parms(st))
+        for side, name in SIDE_PREFIX.items():
+            for tie in ("AngleEq", "SlewEq", "StrengthEq", "CurveEq"):
+                p[f"{name}LR{tie}"] = 0.0
+            if i == 0:
+                sides = {"L": st.controls[od.Direction.NEXT][side], "R": od.UNSET}
+            elif i == last:
+                sides = {"L": st.controls[od.Direction.PREVIOUS][side], "R": od.UNSET}
+            else:
+                sides = {LR[d]: st.controls[d][side] for d in od.Direction}
+            for lr, controls in sides.items():
+                p.update(_side_parms(name + lr, controls))
+        out.append(p)
+    return out
+
+
+def _set(vsp: ModuleType, xsec: str, name: str, value: float) -> None:
+    parm = vsp.GetXSecParm(xsec, name)
+    if not parm:
+        raise KeyError(f"OpenVSP has no cross-section parameter {name!r}")
+    vsp.SetParmVal(parm, float(value))
+
+
+def build(vsp: ModuleType, definition: od.Definition) -> str:
+    """Add the definition to the open model as one fuselage, and return its geometry id.
+
+    A station's position is clamped between its neighbors' last-updated positions, so positions
+    are set in order with an update after each; the side ties default to on and copy L over R, so
+    they are cleared before the controls are set (oml.md section 2.4).
+    """
+    parms = station_parms(definition)
+    x0, length = body_extent_m(definition)
+    geom = vsp.AddGeom("FUSELAGE")
+    vsp.SetGeomName(geom, definition.name)
+    vsp.SetParmVal(geom, "Length", "Design", length)
+    vsp.SetParmVal(geom, "X_Rel_Location", "XForm", x0)
+    surf = vsp.GetXSecSurf(geom, 0)
+    count = len(definition.stations)
+    while vsp.GetNumXSec(surf) < count:
+        vsp.InsertXSec(geom, vsp.GetNumXSec(surf) - 2, vsp.XS_CIRCLE)
+    while vsp.GetNumXSec(surf) > count:
+        vsp.CutXSec(geom, 1)
+    vsp.Update()
+    for i, st in enumerate(definition.stations):
+        vsp.ChangeXSecShape(surf, i, getattr(vsp, VSP_TYPE[type(st.section)]))
+    vsp.Update()
+    for i, st in enumerate(definition.stations):
+        if isinstance(st.section, od.EditCurve):
+            xs = vsp.GetXSec(surf, i)
+            for name in ("SymType", "CloseFlag", "CurveType", "Width", "Height"):
+                _set(vsp, xs, name, parms[i][name])
+            vsp.Update()
+            u, pts = edit_points(st.section)
+            vsp.SetEditXSecPnts(xs, u, [vsp.vec3d(x, z, 0.0) for x, z in pts], [0.0] * len(u))
+            vsp.Update()
+            if st.section.mode is od.EditMode.CUBIC_BEZIER:
+                for k, smooth in enumerate(st.section.smooth):
+                    _set(vsp, xs, f"G1_{3 * k}", float(smooth))
+    vsp.Update()
+    for i, p in enumerate(parms):
+        xs = vsp.GetXSec(surf, i)
+        for name in ("XLocPercent", "YLocPercent", "ZLocPercent"):
+            _set(vsp, xs, name, p[name])
+        vsp.Update()
+    for i, p in enumerate(parms):
+        xs = vsp.GetXSec(surf, i)
+        ties = {k: v for k, v in p.items() if "LR" in k and k.endswith("Eq")}
+        for name, value in ties.items():
+            _set(vsp, xs, name, value)
+        for name, value in p.items():
+            if name not in ties:
+                _set(vsp, xs, name, value)
+    vsp.Update()
+    return str(geom)
+
+
+def find_geom(vsp: ModuleType, name: str) -> str:
+    found = [g for g in vsp.FindGeoms() if vsp.GetGeomName(g) == name]
+    if len(found) != 1:
+        raise ValueError(f"the model has {len(found)} geometries named {name!r}, not one")
+    return str(found[0])
+
+
+def readback_errors(vsp: ModuleType, geom: str, definition: od.Definition) -> list[str]:
+    """Every parameter of `geom` that differs from what `station_parms` asks for."""
+    errors = []
+    surf = vsp.GetXSecSurf(geom, 0)
+    if vsp.GetNumXSec(surf) != len(definition.stations):
+        return [f"{vsp.GetNumXSec(surf)} stations, not {len(definition.stations)}"]
+    for i, (st, p) in enumerate(zip(definition.stations, station_parms(definition), strict=True)):
+        xs = vsp.GetXSec(surf, i)
+        expected_type = getattr(vsp, VSP_TYPE[type(st.section)])
+        if vsp.GetXSecShape(xs) != expected_type:
+            errors.append(f"station {st.name!r}: type {vsp.GetXSecShape(xs)}, not {expected_type}")
+            continue
+        for name, value in p.items():
+            got = vsp.GetParmVal(vsp.GetXSecParm(xs, name))
+            if abs(got - value) > READBACK_TOL * max(1.0, abs(value)):
+                errors.append(f"station {st.name!r}: {name} reads {got!r}, not {value!r}")
+        if isinstance(st.section, od.EditCurve):
+            u, pts = edit_points(st.section)
+            got_u = list(vsp.GetEditXSecUVec(xs))
+            got_pts = [(v.x(), v.y()) for v in vsp.GetEditXSecCtrlVec(xs, True)]
+            flat = [c for xy in pts for c in xy] + u
+            got = [c for xy in got_pts for c in xy] + got_u
+            if len(got) != len(flat) or any(
+                abs(a - b) > READBACK_TOL * max(1.0, abs(b)) for a, b in zip(got, flat, strict=True)
+            ):
+                errors.append(f"station {st.name!r}: the edit curve's points did not hold")
+    return errors
+
+
+def export(vsp: ModuleType, definition: od.Definition, path: Path) -> None:
+    """Write the definition's own stations to a new `.vsp3`, then reopen it and check every value.
+
+    The model open in `vsp` is cleared. Raises RuntimeError naming every parameter that did not
+    survive the write; the file is left in place so that it can be inspected.
+    """
+    vsp.ClearVSPModel()
+    build(vsp, definition)
+    vsp.WriteVSPFile(str(path))
+    vsp.ClearVSPModel()
+    vsp.ReadVSPFile(str(path))
+    vsp.Update()
+    errors = readback_errors(vsp, find_geom(vsp, definition.name), definition)
+    if errors:
+        raise RuntimeError(f"{path}: the export did not hold its values:\n  " + "\n  ".join(errors))
+
+
+# ------------------------------------------------------------------------------------- import
+
+#: How far OpenVSP's surface may depart from its own mirror image before a claimed mirror plane is
+#: refused. OpenVSP's two sides of today's model agree to about 1e-6 m (oml.md section 1.4); this
+#: is ten times that, far below any asymmetry a designer would mean. Not yet tied to the
+#: equivalence tolerances of section 6, which are unset.
+SYMMETRY_TOL_M = 1e-5
+
+#: The grid OpenVSP's surface is sampled on to check a mirror plane, in its own dimensionless
+#: parameters u (along the body, 0 to 1) and w (round it, 0 to 1).
+SYMMETRY_U_SAMPLES = 21
+SYMMETRY_W_SAMPLES = 32
+
+#: Cross-section placement OpenVSP allows and the definition does not hold (oml_definition.md).
+UNSUPPORTED_PLACEMENT = ("XRotate", "YRotate", "ZRotate", "Spin")
+
+#: The geometry's own transform, which must be the identity apart from its position along x.
+UNSUPPORTED_XFORM = (
+    "Y_Rel_Location",
+    "Z_Rel_Location",
+    "X_Rel_Rotation",
+    "Y_Rel_Rotation",
+    "Z_Rel_Rotation",
+)
+
+
+class ModelRefused(ValueError):
+    """A model the definition cannot hold, or a mirror plane its surface does not have."""
+
+
+def _get(vsp: ModuleType, xsec: str, name: str) -> float:
+    parm = vsp.GetXSecParm(xsec, name)
+    if not parm:
+        raise KeyError(f"OpenVSP has no cross-section parameter {name!r}")
+    return float(vsp.GetParmVal(parm))
+
+
+def _read_side(vsp: ModuleType, xs: str, prefix: str) -> od.SideControls:
+    """One side's controls as the definition holds them. An unset control's value is OpenVSP's
+    output, not part of the definition (oml.md section 2.4, step 6), so it is not read."""
+    angle = strength = slew = curvature = None
+    if _get(vsp, xs, f"{prefix}AngleSet"):
+        angle = math.radians(_get(vsp, xs, f"{prefix}Angle"))
+        strength = _get(vsp, xs, f"{prefix}Strength")
+        slew = math.radians(_get(vsp, xs, f"{prefix}Slew"))
+    if _get(vsp, xs, f"{prefix}CurveSet"):
+        curvature = _get(vsp, xs, f"{prefix}Curve")
+    return od.SideControls(angle, strength, slew, curvature)
+
+
+def _read_section(vsp: ModuleType, xs: str, station: str) -> od.Section:
+    shape = vsp.GetXSecShape(xs)
+    quintic = dict.fromkeys(od.Corner, od.CornerRule.QUINTIC)
+    if shape == vsp.XS_POINT:
+        return od.Point()
+    if shape == vsp.XS_CIRCLE:
+        return od.Circle(_get(vsp, xs, "Circle_Diameter"), quintic)
+    if shape == vsp.XS_ELLIPSE:
+        return od.Ellipse(_get(vsp, xs, "Ellipse_Width"), _get(vsp, xs, "Ellipse_Height"))
+    if shape == vsp.XS_ROUNDED_RECTANGLE:
+        return od.RoundedRectangle(
+            width_m=_get(vsp, xs, "RoundedRect_Width"),
+            height_m=_get(vsp, xs, "RoundedRect_Height"),
+            corner_radius_m={c: _get(vsp, xs, name) for c, name in RADIUS_PARM.items()},
+            skew=_get(vsp, xs, "RoundRect_Skew"),
+            vskew=_get(vsp, xs, "RoundRect_VSkew"),
+            keystone=_get(vsp, xs, "RoundRect_Keystone"),
+            key_corner=bool(_get(vsp, xs, "RoundRectXSec_KeyCorner")),
+            corner_rule=quintic,
+        )
+    if shape == vsp.XS_EDIT_CURVE:
+        return _read_edit_curve(vsp, xs, station)
+    names = {getattr(vsp, n): n for n in dir(vsp) if n.startswith("XS_")}
+    raise ModelRefused(
+        f"station {station!r}: cross-section type {names.get(shape, shape)} is not supported "
+        "(oml.md section 3.1)"
+    )
+
+
+def _read_edit_curve(vsp: ModuleType, xs: str, station: str) -> od.EditCurve:
+    """An edit curve as the definition holds it: closed, its points without the closing repeat,
+    a cubic Bezier's parameter at its anchors only. Corner rounding of edit-curve points has no
+    field in the definition, so a curve that uses it is refused rather than read without it."""
+    if not _get(vsp, xs, "CloseFlag"):
+        raise ModelRefused(f"station {station!r}: an open edit curve is not a closed section")
+    mode = {v: k for k, v in CURVE_TYPE.items()}[int(_get(vsp, xs, "CurveType"))]
+    u = [v * od.T_PERIOD for v in vsp.GetEditXSecUVec(xs)][:-1]
+    pts = [(v.x(), v.y()) for v in vsp.GetEditXSecCtrlVec(xs, True)][:-1]
+    for i in range(len(pts) + 1):
+        if _get(vsp, xs, f"R_{i}") != 0.0:
+            raise ModelRefused(
+                f"station {station!r}: edit-curve point {i} has a corner radius, "
+                "which the definition does not hold"
+            )
+    if mode is od.EditMode.CUBIC_BEZIER:
+        anchors = range(0, len(pts), 3)
+        u = [u[i] for i in anchors]
+        smooth = tuple(bool(_get(vsp, xs, f"G1_{i}")) for i in anchors)
+    else:
+        smooth = (True,) * len(pts)
+    return od.EditCurve(
+        _get(vsp, xs, "Width"), _get(vsp, xs, "Height"), mode, tuple(pts), tuple(u), smooth
+    )
+
+
+def read_model(
+    vsp: ModuleType, geom: str, mirror_planes: tuple[od.MirrorPlane, ...]
+) -> od.Definition:
+    """The definition of fuselage `geom` in the open model, with the mirror planes given.
+
+    Stations are named by index, since OpenVSP's cross-sections carry no names. Every corner's
+    spread rule is the quintic, the default, since a `.vsp3` has no field for it. OpenVSP's first
+    station lofts from its L controls, so they become its controls toward the next station.
+    """
+    name = vsp.GetGeomName(geom)
+    for parm in UNSUPPORTED_XFORM:
+        value = vsp.GetParmVal(geom, parm, "XForm")
+        if value != 0.0:
+            raise ModelRefused(
+                f"{name!r}: {parm} is {value!r}; the definition holds a body along the x axis only"
+            )
+    if vsp.GetParmVal(geom, "Scale", "XForm") != 1.0:
+        raise ModelRefused(f"{name!r}: its scale is not 1")
+    x0 = vsp.GetParmVal(geom, "X_Rel_Location", "XForm")
+    length = vsp.GetParmVal(geom, "Length", "Design")
+    surf = vsp.GetXSecSurf(geom, 0)
+    count = vsp.GetNumXSec(surf)
+    stations = []
+    for i in range(count):
+        xs = vsp.GetXSec(surf, i)
+        station = f"station_{i}"
+        for parm in UNSUPPORTED_PLACEMENT:
+            if _get(vsp, xs, parm) != 0.0:
+                raise ModelRefused(
+                    f"station {station!r}: {parm} is not 0; a rotated cross-section is not "
+                    "supported"
+                )
+        section = _read_section(vsp, xs, station)
+        controls = {d: dict.fromkeys(od.Side, od.UNSET) for d in od.Direction}
+        for side, prefix in SIDE_PREFIX.items():
+            if i == 0:
+                controls[od.Direction.NEXT][side] = _read_side(vsp, xs, prefix + "L")
+            elif i == count - 1:
+                controls[od.Direction.PREVIOUS][side] = _read_side(vsp, xs, prefix + "L")
+            else:
+                for d in od.Direction:
+                    controls[d][side] = _read_side(vsp, xs, prefix + LR[d])
+        continuity = 0 if i in (0, count - 1) else int(_get(vsp, xs, "ContinuityTop"))
+        stations.append(
+            od.Station(
+                name=station,
+                x_m=x0 + _get(vsp, xs, "XLocPercent") * length,
+                y_m=_get(vsp, xs, "YLocPercent") * length,
+                z_m=_get(vsp, xs, "ZLocPercent") * length,
+                continuity=continuity,
+                section=section,
+                controls=controls,
+            )
+        )
+    return od.Definition(name, tuple(stations), mirror_planes, None)
+
+
+def mirrored_w(plane: od.MirrorPlane, w: float) -> float:
+    """Where the image of the section point at `w` sits round a section symmetric about `plane`.
+
+    OpenVSP's w = t/4 runs from +y (t = 0) through -z (t = 1). A plane through the axis lies along
+    the in-section direction at some w_p, and reflection maps w to 2 w_p - w, exactly for a circle
+    and to within a section's parameterization's departure from symmetry otherwise.
+    """
+    _nx, ny, nz = plane.normal
+    w_plane = math.atan2(ny, nz) / (2 * math.pi)  # the direction (nz, -ny) in (y, z)
+    return (2 * w_plane - w) % 1.0
+
+
+def largest_asymmetry_m(vsp: ModuleType, geom: str, plane: od.MirrorPlane) -> float:
+    """How far OpenVSP's surface lies from its own image in `plane`, at its worst sample.
+
+    Each image is projected onto the surface by OpenVSP's local search, started at the image's
+    expected parameters: a full search costs 0.1 s a point, 16 times the local one (measured
+    2026-12-02). A search that settles in the wrong place can only report a larger distance, so it
+    can refuse a symmetric body but never pass an asymmetric one.
+    """
+    n = plane.normal
+    worst = 0.0
+    for k in range(SYMMETRY_U_SAMPLES):
+        u = (k + 0.5) / SYMMETRY_U_SAMPLES
+        for j in range(SYMMETRY_W_SAMPLES):
+            w = j / SYMMETRY_W_SAMPLES
+            p = vsp.CompPnt01(geom, 0, u, w)
+            xyz = (p.x(), p.y(), p.z())
+            dot = sum(a * b for a, b in zip(xyz, n, strict=True))
+            image = vsp.vec3d(*(a - 2 * dot * b for a, b in zip(xyz, n, strict=True)))
+            distance, _u, _w = vsp.ProjPnt01Guess(geom, 0, image, u, mirrored_w(plane, w))
+            worst = max(worst, float(distance))
+    return worst
+
+
+def import_model(
+    vsp: ModuleType,
+    geom: str,
+    mirror_planes: tuple[od.MirrorPlane, ...],
+    symmetry_tol_m: float = SYMMETRY_TOL_M,
+) -> od.Definition:
+    """Read `geom` to a definition, refusing any mirror plane its surface is not symmetric about.
+
+    A mirror plane is a claim about the design, and the construction enforces it, so the import
+    does not let it impose a symmetry the authored shape does not have (oml.md section 4).
+    """
+    definition = read_model(vsp, geom, mirror_planes)
+    for plane in mirror_planes:
+        worst = largest_asymmetry_m(vsp, geom, plane)
+        if worst > symmetry_tol_m:
+            raise ModelRefused(
+                f"{definition.name!r} is not symmetric about mirror plane {plane.name!r}: its "
+                f"surface lies up to {worst!r} m from its image, over the {symmetry_tol_m!r} m "
+                "allowed"
+            )
+    return definition
+
+
+def import_file(
+    vsp: ModuleType,
+    vsp3: Path,
+    geom_name: str,
+    mirror_planes: tuple[od.MirrorPlane, ...],
+    out: Path,
+) -> od.Definition:
+    """Import fuselage `geom_name` of `vsp3` and write it as a fresh definition file `out`."""
+    vsp.ClearVSPModel()
+    vsp.ReadVSPFile(str(vsp3))
+    vsp.Update()
+    definition = import_model(vsp, find_geom(vsp, geom_name), mirror_planes)
+    od.write(definition, out)
+    return definition
+
+
+def _plane(text: str) -> od.MirrorPlane:
+    """`name:ny,nz`, the normal normalized here: a plane through the body axis has n_x = 0."""
+    name, _, normal = text.partition(":")
+    ny, nz = (float(c) for c in normal.split(","))
+    length = math.hypot(ny, nz)
+    return od.MirrorPlane(name, (0.0, ny / length, nz / length))
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Import one fuselage of a `.vsp3` to a fresh definition file.
+
+    uv run python -m oml.vsp_io MODEL.vsp3 GEOM OUT.toml --plane y0:1,0 --plane diagonal:1,-1
+    (run from src/Fuselage/tools).
+    """
+    import argparse
+
+    import oml_export
+
+    ap = argparse.ArgumentParser(description=main.__doc__)
+    ap.add_argument("vsp3", type=Path)
+    ap.add_argument("geom")
+    ap.add_argument("out", type=Path)
+    ap.add_argument(
+        "--plane", type=_plane, action="append", default=[], help="a mirror plane, name:ny,nz"
+    )
+    args = ap.parse_args(argv)
+    vsp, _ = oml_export.import_vsp()
+    import_file(vsp, args.vsp3, args.geom, tuple(args.plane), args.out)
+
+
+if __name__ == "__main__":
+    main()

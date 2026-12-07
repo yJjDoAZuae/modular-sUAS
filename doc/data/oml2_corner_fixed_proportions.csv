@@ -1,0 +1,36 @@
+# OQ-DES-OML2's corner-fixed layout beside alternative 5, on the straight ruled loft from a circle (its
+# arcs in the rectangle's proportions) to each rectangle of the arc-angle rule study. Measured 2026-12-05
+# by src/Fuselage/tools/oml_station_study/corner_fixed.py --proportions, which reproduces every row.
+# Curvature from exact derivatives of each piece's rational form; overshoot is against the larger of the
+# two stations' own curvature; the edge is the largest turn of the tangent across a piece joint (values
+# near 1e-6 deg are the rounding of the end tangents, not an edge); slopes are the reparameterizations'
+# end slopes over both stations.
+rectangle,layout,max_curvature_per_mm,overshoot_pct,max_edge_deg,slope_min,slope_max
+square r5,corner-fixed,0.19950,-0.25,1.71e-06,0.900,1.021
+square r5,alternative 5,0.19979,-0.10,1.21e-06,0.949,1.054
+square r10,corner-fixed,0.09978,-0.22,1.21e-06,0.900,1.015
+square r10,alternative 5,0.09987,-0.13,1.71e-06,0.949,1.054
+square r20,corner-fixed,0.04992,-0.17,1.71e-06,0.900,1.000
+square r20,alternative 5,0.04992,-0.15,1.21e-06,0.949,1.054
+square r30,corner-fixed,0.03330,-0.09,1.71e-06,0.900,1.000
+square r30,alternative 5,0.03330,-0.11,1.48e-06,0.949,1.054
+square r40,corner-fixed,0.02501,0.04,1.48e-06,0.900,1.000
+square r40,alternative 5,0.02500,0.01,1.48e-06,0.949,1.054
+100 x 80 r10,corner-fixed,0.09966,-0.34,1.71e-06,0.900,1.019
+100 x 80 r10,alternative 5,0.09982,-0.18,1.21e-06,0.949,1.054
+100 x 60 r10,corner-fixed,0.09956,-0.44,1.71e-06,0.900,1.025
+100 x 60 r10,alternative 5,0.09979,-0.21,1.21e-06,0.949,1.054
+100 x 40 r10,corner-fixed,0.09951,-0.49,1.21e-06,0.900,1.033
+100 x 40 r10,alternative 5,0.09981,-0.19,1.71e-06,0.949,1.054
+100 x 60 r20,corner-fixed,0.04982,-0.37,1.21e-06,0.900,1.000
+100 x 60 r20,alternative 5,0.04987,-0.27,1.71e-06,0.949,1.054
+100 x 80 r10 keystone 0.4,corner-fixed,0.09978,-0.22,1.71e-06,0.868,1.045
+100 x 80 r10 keystone 0.4,alternative 5,0.09992,-0.08,1.21e-06,0.932,1.073
+100 x 80 r10 keystone 0.3,corner-fixed,0.09989,-0.11,1.48e-06,0.836,1.088
+100 x 80 r10 keystone 0.3,alternative 5,0.10012,0.12,1.21e-06,0.914,1.094
+100 x 60 r10 keystone 0.3,corner-fixed,0.09977,-0.23,1.21e-06,0.817,1.081
+100 x 60 r10 keystone 0.3,alternative 5,0.09992,-0.08,1.21e-06,0.904,1.106
+square r10, 60 mm circle,corner-fixed,0.10225,2.25,1.48e-06,0.900,1.015
+square r10, 60 mm circle,alternative 5,0.10295,2.95,1.21e-06,0.949,1.054
+100 x 80 r10 keystone 0.3, 60 mm circle,corner-fixed,0.10580,5.80,1.21e-06,0.836,1.103
+100 x 80 r10 keystone 0.3, 60 mm circle,alternative 5,0.10658,6.58,1.21e-06,0.906,1.103

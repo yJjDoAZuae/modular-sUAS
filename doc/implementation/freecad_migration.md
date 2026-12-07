@@ -2796,8 +2796,9 @@ than on another item.
 [OQ-DES-CW37](../design/cowl.md#open-questions) — which retry ladder the interior refit uses —
 blocked IP-FC-173 from 2026-11-26 and IP-FC-174 from 2026-11-29. On 2026-11-30 it was superseded by
 the decision to build the OML exactly in FreeCAD and stop using OpenVSP's STEP export
-([oml.md](../design/oml.md)), and both items with it. The OML module has no implementation plan
-yet; until it does and lands, a large nose can still raise P3 today, by chance.
+([oml.md](../design/oml.md)), and both items with it. The OML module's plan is
+[oml.md](oml.md), opened 2026-12-02; until it lands, a large nose can still raise P3 today, by
+chance.
 
 All nine architecture open questions are closed — seven decided 2026-08-07,
 OQ-ARCH-3 and OQ-ARCH-8 withdrawn as work items rather than decisions. OQ-DES-B9, raised and

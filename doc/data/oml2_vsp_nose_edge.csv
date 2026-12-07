@@ -1,0 +1,19 @@
+# What OpenVSP's 2.5/mm "ridge" on today's nose is (OQ-DES-OML2). Measured 2026-12-02 at U = 1 by
+# src/Fuselage/tools/oml_station_study/vsp_nose_edge.py --vsp, which reproduces every row. Span: the
+# nose's 85 mm circle to its 100 mm square with 10 mm corners. replica ruled: OpenVSP's own two curves
+# (vsp_loft_replica, matched to OpenVSP's surface to 2e-12 mm) joined at equal t as a ruled loft,
+# section (1 - s) circle + s square; turn_deg is the turn of its tangent at the square's junction
+# where it is largest, from exact one-sided tangents: an edge. openvsp: OpenVSP 3.50.5's own surface
+# built from src/Fuselage/oml/nose.toml, sampled round the section at span fraction 0.3 (about 19 mm
+# from the tip) at the given number of points; peak_curvature_per_mm by central differences, at_t
+# where it sits, turn_deg the tangent's turn over 20 samples either side of it. A smooth ridge would
+# read the same peak at every density; this one grows with density and sits at the junction.
+source,s,samples,peak_curvature_per_mm,at_t,turn_deg
+replica ruled,0.1,exact,edge,3.4000,0.9266
+replica ruled,0.3,exact,edge,3.4000,1.9794
+replica ruled,0.5,exact,edge,3.4000,2.0848
+replica ruled,0.7,exact,edge,3.4000,1.5153
+replica ruled,0.9,exact,edge,3.4000,0.5551
+openvsp,0.3,4000,0.3475,0.4000,3.5604
+openvsp,0.3,16000,1.0521,0.4000,1.8828
+openvsp,0.3,64000,1.5283,2.3999,1.3966

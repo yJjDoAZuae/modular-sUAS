@@ -1,0 +1,22 @@
+# OQ-DES-OML2's corner-fixed layout built in FreeCAD 1.1.3, in one symmetry cell and mirrored, beside
+# alternative 5. Measured 2026-12-05 by src/Fuselage/tools/oml_station_study/corner_fixed.py (FreeCAD
+# rows) and from exact derivatives of the same patches in Python (rows marked python). Tail: oml/tail.toml
+# station 1 to station 2, station 2's sides carrying different controls, each corner the quintic spread
+# of OQ-DES-OML11 alternative 1 in the arc's own parameter. Nose: oml/nose.toml station 1 to station 4,
+# controls equal round each station. patch_error_m: largest distance of a built patch from the span's
+# defining formula evaluated point by point. seam_turn_deg: largest turn of the surface normal across any
+# seam of the sewn shell (piece joints, mirror seams, stations). station_second_rel: largest difference of
+# the second derivative across a station between spans, from its two faces at one point, relative to the
+# first. Curvature: largest over every section of the span, against the larger station's own.
+case,layout,source,max_patch_degree,patch_error_m,shell_valid,free_edges_off_ends,seam_turn_deg,station_second_rel,max_section_curvature_per_mm,station_curvature_per_mm,slope_min,slope_max
+tail station 1 to 2,corner-fixed,FreeCAD,9,8.5e-17,True,0,2.2e-12,,0.2288,0.1000,0.506,4.051
+tail station 1 to 2,alternative 5,python,27,,,,,,0.2210,0.1000,0.497,2.013
+tail station 1 to 2,alternative 2 (own forms),python,9,,,,,,0.2288,0.1000,1.000,1.000
+tail station 1 to 2 flat controls,corner-fixed,python,6,,,,,,0.1000,0.1000,0.506,4.051
+tail station 1 to 2 flat controls,alternative 5,python,12,,,,,,0.1295,0.1000,0.497,2.013
+tail station 1 to 2 linear spread,corner-fixed,python,5,,,,,,0.1004,0.1000,0.506,4.051
+tail station 1 to 2 cubic spread,corner-fixed,python,7,,,,,,0.3876,0.1000,0.506,4.051
+nose station 1 to 4,corner-fixed,FreeCAD,12,3.2e-17,True,0,4.1e-13,3.8e-14,0.1000,0.1000,0.900,1.015
+nose station 1 to 4,alternative 5,FreeCAD,12,4.4e-17,True,0,3.5e-12,1.6e-14,0.1000,0.1000,0.949,1.054
+square to keystone 0.3 angle 10 deg,corner-fixed,python,4,,,,3.743,,0.1183,0.1000,,
+square to keystone 0.3 angle 10 deg,alternative 5,python,12,,,,3.679,,0.1189,0.1000,,

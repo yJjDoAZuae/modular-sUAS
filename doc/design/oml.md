@@ -115,7 +115,8 @@ STEP surface as read, at `U` = 3, along the junction's knot line:
 The ridge is a property of the surface as designed in OpenVSP, not an export error: the section
 edges FreeCAD slices from the conditioned blank and the STEP surface as read agree with each
 other at every point measured. It scales with the part, so at `U` = 1 it reaches 2.5 mm⁻¹, a
-radius of 0.4 mm, against a 0.6 mm wall. An inward offset of a curve bent tighter than the
+radius of 0.4 mm, against a 0.6 mm wall. It is an edge of about 2° in the surface as designed,
+which OpenVSP's surface squeezes into that radius (§3.8). An inward offset of a curve bent tighter than the
 offset distance folds over itself, and this ridge is where the cowl interior's offsets are
 refused ([OQ-DES-CW37](cowl.md#open-questions)).
 
@@ -239,13 +240,14 @@ The file:
 station, with its cross-section and its loft controls as nested tables, and the mirror planes in a
 table of their own. It is read with the standard library's `tomllib`. The tools never rewrite a
 designer's file, so a designer's comments are never lost: an import writes a fresh definition
-file, and the builder and the export only read. Its fields are specified in a schema document,
-written with the `/schema` skill under `doc/schemas/`, which does not exist yet.
+file, and the builder and the export only read. Its fields are specified in
+[oml_definition.md](../schemas/oml_definition.md).
 
-**Some fields have no counterpart in a `.vsp3`.** A corner's rule for spreading the loft controls
-(§3.3) is one of them. It defaults to the quintic smoothstep, so a definition file that omits it,
-and every definition an import writes, uses the quintic. An export cannot carry a simpler rule
-into OpenVSP, and it does not survive a round trip through a `.vsp3`.
+**How the controls change across a corner is not a field.** Every corner spreads its sides'
+controls by the same quintic rule (§3.3, decided 2026-12-05), so the definition file carries no
+per-corner rule and a round trip through a `.vsp3` loses nothing of it. OpenVSP itself splines the
+side values round the section instead (§2.4), and the difference between the two surfaces is the
+equivalence check's to report (§6).
 
 ### 2.4 How OpenVSP evaluates the definition
 
@@ -300,7 +302,7 @@ names.
   - **Parameter speed.** The arc takes over the parameter interval of the straight lengths it
     replaces, so the parameter speed steps at every arc end. A 90° arc runs at $\pi/4 = 0.785$ of
     the speed of the sides it replaces; the nose's measured ratio is 0.82/1.045 = 0.785
-    ([OQ-DES-OML2](#open-questions) evidence).
+    (§3.8).
 
 Every cross-section except a point is then rebuilt as a piecewise cubic Hermite curve. Each half,
 $t \in [0, 2]$ and $[2, 4]$, is split where its tangent direction turns by more than 0.01 rad. Each
@@ -519,8 +521,12 @@ The figure shows one quarter of the nose's 85 mm circle (purple) and its 100 mm 
 (black), drawn at the same scale and centered together, with a line joining each pair of points
 of equal $t$. The rectangle's whole 90° corner lies between $t$ = 0.4 and 0.6 (red), which on the
 circle covers only 18°. Every section lofted between them blends the two point by point along
-these lines, so the corner's turn is forced into a fifth of the angle it has on the rectangle.
-That is the ridge of §1.1, and joining corresponding features instead (§3.3) is what removes it.
+these lines. At $t$ = 0.4 the rectangle's parameter speed drops from its side's to its corner's,
+while the circle's tangent there points 36° away from the rectangle's, so every section turns
+abruptly at that line: an edge of up to 2.1° when the two curves are joined exactly. That is the
+ridge of §1.1, which OpenVSP's surface carries as that turn squeezed into a fraction of a
+millimeter. Away from these lines no section curves more tightly than the rectangle's corner; the
+18° stretch does not by itself bend the sections (§3.8).
 
 **Confirmed by reconstruction.** Steps 1 to 7 were evaluated at 800 points per span: 160 values of
 $t$ off the junctions, at each of 5 values of $u$. Each $\mathbf{C}_i(t)$ was taken from OpenVSP at
@@ -589,7 +595,7 @@ approximated silently ([OQ-DES-OML1](#open-questions), resolved 2026-11-29).
 | `EDIT_CURVE`, linear | A polygon through the designer's points | Lines | To the curve |
 | `EDIT_CURVE`, PCHIP | A piecewise cubic through the designer's points, with OpenVSP's slope rule | A cubic B-spline | To the curve, given OpenVSP's slope rule |
 | `EDIT_CURVE`, cubic Bézier | Cubic Bézier segments from the designer's control points | A cubic B-spline | To the curve |
-| Spiral-transition rounded rectangle (this project's type, not OpenVSP's) | Straight sides, each corner a monotone curvature transition, a constant-curvature arc and a mirrored transition (§3.6) | Lines, cubic B-spline transitions, circular arcs | To intent in FreeCAD; exported as an `EDIT_CURVE` whose arcs are approximated (§3.6) |
+| Spiral-transition rounded rectangle (this project's type, not OpenVSP's) | Straight sides, each corner a monotone curvature transition, a constant-curvature arc and a mirrored transition (§3.6) | Lines, Pythagorean-hodograph quintic transitions, circular arcs | To intent in FreeCAD; exported as an `EDIT_CURVE` whose arcs and transitions are approximated (§3.6) |
 | `SUPER_ELLIPSE` | \|x/a\|ⁿ + \|y/b\|ⁿ = 1 and OpenVSP's generalizations of it | None exact; deferred (§3.5) | No exact form: refused until §3.5 is implemented |
 | `FILE_FUSE` | A list of points read from a file | None | No exact form: refused |
 
@@ -621,13 +627,118 @@ steps it (a rounded rectangle's arc meeting its side), and nowhere does the cons
 curvature the definition does not contain: no overshoot of the kind in §1.1. What causes such
 overshoot, and what a loft must do to avoid it, is in §3.7.
 
-**The loft joins corresponding features, not equal parameters** ([OQ-DES-OML2](#open-questions),
-resolved 2026-11-30). Every pair of neighboring cross-sections is divided into the same sequence
-of segments, side to side and corner to corner, and points are joined by arc-length fraction within
-each segment, so that a junction on one cross-section lofts to the junction on the next. A circle
-is written as the rounded rectangle with corner radius half its width, with its zero-length sides
-keeping a share of the parameter, so that it has the corners its neighbor's corners join. OpenVSP's
-lengthwise controls are applied along the body, with the meaning §2.4 gives them.
+**The loft joins matched pieces, its corners in their own form and each station's parameter speed
+continuous at its joints** (decided 2026-12-05, [OQ-DES-OML2](#open-questions)). A loft joins the
+point at each value of the
+section parameter $v$ on one station to the point at the same $v$ on the next, so what it joins is
+set by how $v$ is laid out on each. Each span lays it out from its own two stations:
+
+1. **Pieces.** Both stations are divided into the same list of pieces: in each quarter, a half
+   side, the corner and the next half side, 12 in all, every straight side split at its midpoint.
+   Piece $k$ of one station is joined to piece $k$ of the other, and each piece receives the same
+   range of $v$ on both: a share in proportion to its two stations' lengths averaged, as in every
+   measurement of §3.8 (decided 2026-12-05, [OQ-DES-OML15](#open-questions);
+   [oml_loft.md §4.1](../algorithms/oml_loft.md#41-common-degree-common-knots-corresponding-features)).
+   Pieces are defined for the point (all at the point), the circle (item 2) and the rounded
+   rectangle. A span that touches an ellipse, an `EDIT_CURVE` or a spiral-transition rounded
+   rectangle is refused, naming the span and the type, until those types' pieces are decided, and
+   so is a rounded rectangle whose corner arc reaches past the midpoint of a side it joins.
+2. **A circle takes its neighbor's proportions.** A circle has no sides of its own. In each span
+   it is divided into arcs: in each quarter, each half side's arc turns a quarter turn times that
+   half side's share of the other station's quarter length, and the corner's arc turns the rest.
+   The quarter points, which are the side midpoints, are joints in every layout. A circle between
+   two spans is divided for each separately, so its joints can differ on its two sides. No piece
+   has zero length: a circle whose sides have zero length cannot be built, since speed continuity
+   then forces a ridge that grows without bound toward it (§3.8).
+3. **One layout in a span between circles.** In a span between two circles, both take one
+   layout: that of the rounded rectangle nearest the span along the body, the forward one where two
+   are equally near, or three equal arcs per quarter where the body has none. In a span from a
+   point to a circle, the circle's layout is chosen the same way; a point's pieces all lie at the
+   point, so it needs no layout of its own. Divided alike, two circles loft to the circle between them at
+   every section, so the choice of layout does not change the surface. Divided differently, the
+   span loses symmetry both circles have, which §3.4 item 7 forbids (§3.8).
+4. **Within a piece.** Each piece is first its own exact form: a line spread evenly by length, an
+   arc as its symmetric rational quadratic. Each corner keeps that form: a rounded rectangle's
+   corner arc, and a circle's middle arc in each quarter. Each half side is reparameterized by a
+   monotone polynomial $r(f)$ with $r(0) = 0$, $r(1) = 1$ and end slopes chosen so that the
+   station's parameter speed is the same on both sides of every joint. At a corner joint the half
+   side takes the corner's own speed; at a side midpoint the two half sides meet at the geometric
+   mean of their speeds
+   ([oml_loft.md §3.2](../algorithms/oml_loft.md#32-making-a-stations-parameter-speed-continuous-at-its-joints)).
+   A station's tangent then changes neither direction nor length across a joint, so no weighted
+   sum of two stations' tangents turns there, and the span has no edge at its joints. The corners
+   are left alone because the controls' field changes across them (below), and reshaping a piece
+   multiplies the degree of the field on it.
+
+   The polynomial is the cubic where both end slopes are at most 3. Above that the cubic would run
+   backward. A straight half side then takes the least degree $j \ge$ the sum of its slopes whose
+   Bernstein coefficients rise evenly: today's tail needs a slope of 4.05 on station 2's 5 mm
+   bottom half side beside its 15.7 mm corner, and degree 6. A circle's half side is an arc, whose
+   degree a polynomial multiplies, so a slope above 3 there is refused, naming the span and the
+   piece. The proportional arcs of item 2 keep the slopes near 1 (0.82 to 1.10 measured over 14
+   rectangle proportions).
+5. **A station is parameterized per span.** The slopes depend on both stations, so a station
+   shared by two spans is parameterized differently in each. Each span is therefore its own
+   surface, one exact rational Bézier patch per piece. Only the pieces inside the symmetry cell
+   (§3.2) are built. A mirror plane crosses a symmetric station at a side midpoint, which is a
+   joint, or at the middle of a corner, where the corner's patch is cut exactly by Bézier
+   subdivision. A patch carries the product of its two stations' weights
+   ([oml_loft.md §4.2](../algorithms/oml_loft.md#42-the-surface-through-compatible-cross-sections)).
+   Round the body it has degree 4 between two corner arcs, $4 + 5 = 9$ where one station spreads
+   its controls across the corner, and 9 still where both do, since each spread shares its own arc's
+   weight. Between straight half sides it is 3, or the
+   polynomial's degree; beside a circle's half side, an arc composed with a cubic, it is 9, and 12
+   between two circles' half sides. Along the body it has the span's lengthwise degree. The spans
+   meet along each station's curve, which FreeCAD's sewing joins, splitting a circle's edges at both
+   sides' joints by itself. FreeCAD refuses B-spline surfaces above degree 25, and every case
+   above is within it; the one that is not is item 7's.
+
+   The limit is OpenCASCADE's, not FreeCAD's. `Geom_BSplineSurface::MaxDegree` and
+   `Geom_BezierSurface::MaxDegree` both return `BSplCLib::MaxDegree`, the constant 25, and
+   FreeCAD's `Part.BSplineSurface.MaxDegree` and `Part.BezierSurface.MaxDegree` pass it through
+   without adding a limit of their own. It applies to each direction separately and to curves
+   as well as surfaces. It is the same in OpenCASCADE 7.8.1, which FreeCAD 1.1.3 here runs, in
+   8.0.2, and on its development branch as of 2026-12-06. FreeCAD 26.3, released 2026-12-03,
+   builds against OpenCASCADE 8 or 7 and so keeps it. On the development branch the constant
+   sizes fixed buffers inside the B-spline evaluator, and several checks raise an error unless
+   it is exactly 25. A later release is therefore unlikely to raise it. Measured in FreeCAD 1.1.3
+   on 2026-12-06: both surface types report 25, and raising a Bézier surface to degree 26 is
+   refused.
+6. **Continuity across a station is the controls'.** The lengthwise controls act on a station's
+   points and normals, not on $v$, so a station parameterized differently in its two spans still
+   joins them with the continuity its controls set (§3.8). That holds for any derivative field
+   defined on the station's points. A field defined on a span's $v$ would differ between the
+   station's two spans and crease the surface along it; how the controls change across a corner,
+   [OQ-DES-OML11](#open-questions), is therefore written on the station's own geometry (below).
+7. **Two circles in one span whose sides' controls differ are refused.** A circle whose sides
+   carry different controls spreads them across each quarter, in the quarter's own parameter,
+   which brings a denominator of its own into every piece of the quarter. Beside a rounded
+   rectangle's half side such a patch reaches degree 24, and between two such circles 42, over
+   FreeCAD's limit (derived, not built). The second is refused, naming the span. No circle today
+   has controls that differ by side.
+8. **A spiral corner's transitions are reweighted, not reshaped** (decided 2026-12-06,
+   [OQ-DES-OML14](#open-questions)). A spiral corner's transitions and arc keep their own form, as
+   a plain corner's arc does, so the field across the corner keeps its degree. At each inner joint,
+   between a transition and its arc, the transition is composed per station and span with the
+   rational-linear reparameterization $t = \mu f / \big((1 - f) + \mu f\big)$, $\mu > 0$, chosen so
+   that the ratio of the station's parameter speeds across the joint is the same on both stations.
+   That removes the edge the joint would otherwise trace between them. The map multiplies the
+   transition's $i$-th homogeneous control point by $\mu^i$, so its shape and field are unchanged
+   and it is monotone for every $\mu$
+   ([oml_loft.md §3.2](../algorithms/oml_loft.md#32-making-a-stations-parameter-speed-continuous-at-its-joints)).
+   A transition whose numerator has degree 9 over its speed's 4 enters at 9 over 9: 16 beside an
+   arc with the quintic spread, built, and 18 between two spiral corners with one station's
+   transitions reweighted, derived (§3.8). Which station's transitions are reweighted where both
+   have spiral corners is set with the spiral section's pieces, still to be decided (item 1); until
+   then such spans are refused.
+
+What remains: where a rounded rectangle carries a nonzero angle or curvature beside a station whose
+sides are not parallel to its own, an edge remains at its joints, reduced but not removed (3.7°
+against 5.4° at keystone 0.3 with an angle of 10°). The controls move the surface along each
+section's normal, whose rate of turn jumps at a joint with the curvature, and no layout of $v$
+cancels that. A circle's curvature does not jump at its joints, so a circle's controls leave none.
+
+OpenVSP's lengthwise controls are applied along the body, with the meaning §2.4 gives them.
 
 **The lengthwise derivative field is evaluated exactly, never sampled** (decided 2026-12-01).
 At every joined point, $\mathbf{D}$ and $\mathbf{E}$ are computed from the formula in §2.4, step 5,
@@ -648,28 +759,39 @@ apply along the whole straight run of their side, and change only across the cor
 instead splines the four values round the whole section, which carries a difference between sides
 through the straight runs and curves them.
 
-**Across a corner, each control follows the quintic smoothstep by default** (decided 2026-12-02,
-[OQ-DES-OML11](#open-questions)). With ψ ∈ [0, 1] the fraction of the corner's turn from where
-its curvature leaves the first side to where it returns to the second, and $c_a$, $c_b$ the two
-sides' values of a control,
+**Across a corner, the derivatives' components follow the quintic smoothstep** (decided
+2026-12-05, [OQ-DES-OML11](#open-questions)). Write each side's derivatives in the local frame of
+the body axis $\hat{\mathbf{p}}$ and the section's true outward normal $\hat{\mathbf{n}}$:
+$\mathbf{d} = S(\cos\theta\,\hat{\mathbf{p}} + \sin\theta\,\hat{\mathbf{n}})$ and
+$\mathbf{e} = K(\cos\theta\,\hat{\mathbf{n}} - \sin\theta\,\hat{\mathbf{p}})$. Across a corner
+between sides $a$ and $b$,
 
 $$
-c = c_a + (c_b - c_a)\,g(\psi), \qquad g(\psi) = 10\psi^3 - 15\psi^4 + 6\psi^5 .
+\mathbf{D} = \ell\,\big[(1 - g)\,\mathbf{d}_a + g\,\mathbf{d}_b\big], \qquad
+\mathbf{E} = \ell\,\big[(1 - g)\,\mathbf{e}_a + g\,\mathbf{e}_b\big], \qquad
+g = 10\psi^3 - 15\psi^4 + 6\psi^5 ,
 $$
 
-$g$ has zero first and second derivatives at both ends. So the controls add no crease and no
-step in curvature round the section between stations; the only steps are the ones the section's
-own geometry makes. The cost is the steepest mid-corner rate of change, 1.875 times a linear
-spread's. A corner is the arc of a rounded rectangle, a whole quarter of a circle written as one,
-or a spiral-transition corner's arc with both its transitions (§3.6).
+where ψ ∈ [0, 1] is the corner's own parameter: on a rounded rectangle the arc's own rational
+parameter $t$, on a circle the quarter's own parameter, so that the field belongs to the station's
+geometry and not to a span's $v$ (item 6 above). The four coefficients $S\cos\theta$, $S\sin\theta$,
+$-K\sin\theta$ and $K\cos\theta$ are what is blended, each a polynomial of degree 5 in ψ, so the
+field is rational on the arc's own weights and FreeCAD holds it exactly. Where a corner's two sides
+agree the field is constant round it.
 
-**A simpler spread can be chosen per corner.** The definition file (§2.3) may set a corner's rule
-to linear, $g = \psi$, or the cubic smoothstep, $g = 3\psi^2 - 2\psi^3$, for all its controls.
-These are for corners where a gentler mid-corner rate matters more than smoothness at the corner's
-ends, such as a tight corner whose sides differ widely, or a circle's quarter, where the gentler
-spread is closer to OpenVSP's. A linear spread creases the surface along the lines its corner's
-ends trace between stations; a cubic one steps the surface's curvature round the section there.
-Choosing either accepts that at that corner.
+$g$ has zero first and second derivatives at both ends. So the controls add no crease and no step
+in curvature round the section at a corner's ends; the only steps are the ones the section's own
+geometry makes. It is the same rule at every corner: no simpler spread can be chosen.
+
+What a blend of components gives mid-corner is not a blend of angle and strength. On today's tail,
+at station 2 between its right and bottom sides, the surface leaves mid-corner at −17.6°, where
+interpolating the angle would give −21.25°, with strength 1 % lower; two sides 90° apart in angle
+would blend to a strength 29 % low mid-corner. A corner whose sides differ also bends the sections
+near it tighter than the stations, by how far its sides' controls carry the corner's two ends
+apart along the body (§3.8): 0.229 mm⁻¹ against the stations' 0.1 on today's tail. On a spiral
+corner's transitions the field is exact, since each is a Pythagorean-hodograph quintic whose unit
+normal is rational (§3.6; decided 2026-12-06, [OQ-DES-OML14](#open-questions)). How ψ runs across
+a spiral corner's three pieces is [OQ-DES-OML17](#open-questions).
 
 **What this gives: flat-wrap side panels.** Between two stations whose sides are joined side to
 side, with the true-normal reference and controls constant along each side, the derivatives'
@@ -697,7 +819,15 @@ The OML solid must:
    cross-sections and loft controls imply (§3.3);
 6. make every side panel between the straight sides of consecutive stations a flat wrap, curved
    only along the body, for any tangents set at the bulkheads, wherever the two sides are parallel
-   (decided 2026-12-01, [OQ-DES-OML10](#open-questions); the conditions are in §3.3).
+   (decided 2026-12-01, [OQ-DES-OML10](#open-questions); the conditions are in §3.3);
+7. keep, in every span, every symmetry its two stations share: a mirror plane through the body
+   axis or a rotation about it that maps each station to itself, its cross-section and its loft
+   controls alike, maps the span's surface to itself. A series of stations that all have a symmetry
+   therefore gives a loft that has it, and a span between two circles is symmetric under every
+   rotation about the axis and every mirror plane through it (set 2026-12-04). Item 2 makes the
+   specified mirror planes exact by construction (§3.2); this item covers every other symmetry,
+   such as a circle's, which no finite set of mirror planes builds. The loft's layout meets it
+   through §3.3's rule that both circles of a span share one layout (§3.8).
 
 ### 3.5 Approximated cross-sections — the superellipse
 
@@ -794,45 +924,47 @@ turns Θ/2. Its end curvature then falls below 1/R, and the two transitions meet
 with no arc between them. Such a corner is gentler than the written radius, never tighter, so the
 floor R_min cannot be broken by it, and the transition length stays the same at every turn.
 
-**The transition's shape: the gentlest steepest ramp for its length** (decided 2026-12-02,
-[OQ-DES-OML13](#open-questions)). Each transition is one planar cubic with poles $(0,0)$,
-$(a,0)$, $(a+b,0)$ and $(a+b,0) + c(\cos\phi, \sin\phi)$ (m), in the frame above. The first three
-poles on the side's line give zero curvature where it leaves the side, and
+**The transition's form: a Pythagorean-hodograph quintic** (decided 2026-12-06,
+[OQ-DES-OML14](#open-questions)). Each transition is a planar Pythagorean-hodograph (PH) quintic.
+In the frame above, written as complex numbers, its derivative is $w(t)^2$, with $w$ a quadratic
+whose Bernstein coefficients are $w_0$, $w_1$ and $w_2$ (m$^{1/2}$). Its speed $\lvert w \rvert^2$
+is then a polynomial, so its unit normal is rational and the lengthwise field (§3.3) is exact on it,
+whatever the angle and curvature written; a cubic's unit normal is not rational, which is why the
+cubic decided 2026-12-02 was replaced. The transition leaves the side along it with zero curvature
+when $w_0$ and $w_1$ are real, reaches the arc's tangent when $w_2 = \rho\,e^{i\phi/2}$, and reaches
+curvature exactly 1/R when
 
 $$
-b = \frac{3c^2}{2R\sin\phi}
+w_1 = \frac{\rho^3}{4R\sin(\phi/2)}
 $$
 
-gives curvature exactly 1/R at its end. Of $a$, $c$ and φ, the path length $L_t$ fixes one; the
-other two are chosen to minimize the peak rate of curvature change dκ/ds (m⁻²) along the
-transition, subject to its curvature rising monotonically. The whole transition scales with R,
-so the result depends only on $L_t/R$: it is computed once per value and tabulated. A corner with
-no arc uses the same objective with its turn fixed at Θ/2, its length $L_t$, and its end
-curvature free below 1/R.
-
-What one cubic achieves was measured 2026-12-01 at turns φ of 9° to 45°, with shapes optimized
-for their setback rather than their length: a peak dκ/ds 1 % to 32 % above a linear ramp's
-1/(R L_t) at the same length, the gap rising with the turn. Each of those shapes is feasible for
-its own length, so the rule here does at least as well.
+([oml_loft.md §3.3](../algorithms/oml_loft.md#33-a-transition-whose-unit-normal-is-rational)). Of
+ρ, φ and $w_0$, the path length $L_t$ fixes one, and two remain free, as many as the cubic had. The
+whole transition scales with R, so whatever rule chooses them is computed once per $L_t/R$ and
+tabulated. Which rule is [OQ-DES-OML13](#open-questions), reopened 2026-12-06; its evidence is
+there. A corner with no arc uses the same rule with its turn fixed at Θ/2 and its end curvature
+free below 1/R.
 
 **Exact in FreeCAD.** Every piece has an exact form: the sides are lines, the arcs are circles,
-and each transition is a polynomial spiral, a cubic leaving the side with zero curvature and
-reaching the arc with its tangent and exactly its curvature. That such cubics exist with monotone
-curvature was confirmed 2026-11-29 by a scan, at a corner radius R and transition turns of 10°,
-20°, 30° and 45° (the last leaving no arc): each reached exactly 1/R with monotone curvature and
-none exceeded it. Their peak rate of curvature change was 7 % to 40 % above a linear ramp of the
-same length, at transition lengths of 0.36 R to 1.69 R; the scan was coarse, so the best cubic
-may do better.
+and each transition is a polynomial curve of degree 5. Over its speed, of degree 4, the transition
+with its field is rational of degree 9. Transitions of this form with monotone curvature were found
+at every transition length measured, 0.25 R to 2 R (2026-12-06), as the literature on PH quintic
+spirals leads one to expect.
 
-**Approximated in OpenVSP.** The export writes the section as a cubic `EDIT_CURVE` (§3.1). Its
-sides and transitions are exact there, but no polynomial curve has constant nonzero curvature,
-so each arc is approximated by cubic segments, with an error that falls quickly with their number:
-on a 90° arc of radius R, measured 2026-11-29, one cubic varies in curvature by −2.1 % to +0.8 %
-of 1/R, two by −0.14 % to +0.05 %, four by −0.01 % to +0.003 %, and eight by under 0.001 %. The
-equivalence report (§6) states the arcs as approximated, with their curvature error. Writing the
-curve exactly into OpenVSP needs its symmetry flags (`AllSym`, `TBSym`, `RLSym`) off and segment
-boundaries at its fixed quarter points; otherwise OpenVSP inserts points of its own and moves the
-curve, by up to 0.2 % of the section width in the test.
+**Approximated in OpenVSP.** The export writes the section as a cubic `EDIT_CURVE` (§3.1). OpenVSP
+needs no exactness, since its analysis tools use a discretized surface; only the FreeCAD solid
+does. Its sides are exact there. No polynomial curve has constant nonzero curvature, so each arc is
+approximated by cubic segments, with an error that falls quickly with their number: on a 90° arc
+of radius R, measured 2026-11-29, one cubic varies in curvature by −2.1 % to +0.8 % of 1/R, two by
+−0.14 % to +0.05 %, four by −0.01 % to +0.003 %, and eight by under 0.001 %. A quintic is not a
+cubic either, so each transition is approximated the same way: at $L_t$ = 1.132 R, measured
+2026-12-06 with cubics through the quintic's points and tangents at equal steps of its parameter,
+two per transition are within 2.8 × 10⁻⁴ R and 0.8 % of 1/R in curvature, four within
+2.1 × 10⁻⁵ R and 0.16 %. The equivalence report (§6) states the arcs and transitions as
+approximated, with their curvature error. Writing the curve into OpenVSP without it moving needs
+its symmetry flags (`AllSym`, `TBSym`, `RLSym`) off and segment boundaries at its fixed quarter
+points; otherwise OpenVSP inserts points of its own and moves the curve, by up to 0.2 % of the
+section width in the test.
 
 **Lost on a round trip through OpenVSP.** The exported `EDIT_CURVE` evaluates to the same curve
 in OpenVSP, but a plain `.vsp3` does not say it was this type: imported without a record of its
@@ -841,9 +973,8 @@ changing the section's width or height there scales its control points and stret
 and dragging a point can break the curvature continuity. The shape is therefore edited in the
 definition file, and OpenVSP receives it for analysis.
 
-The arcs are split for OpenVSP into the fewest cubics that meet
-[OQ-DES-OML3](#open-questions)'s tolerance, four per 90° until that tolerance is set
-([OQ-DES-OML13](#open-questions)).
+How finely the arcs and transitions are split for OpenVSP is part of
+[OQ-DES-OML13](#open-questions), reopened 2026-12-06.
 
 ### 3.7 The mathematics of the loft
 
@@ -893,7 +1024,7 @@ along the junction's parameter line, vanishes at both cross-sections and is larg
 as the $w(1-w)$ factor requires. Measured 2026-11-30, OpenVSP's 100 mm rounded rectangle runs at
 1.045 of its mean parameter speed on its sides and 0.82 to 0.84 on its corners, changing sharply at
 the junctions, while the 85 mm circle varies smoothly within 0.978 to 1.054
-([OQ-DES-OML2](#open-questions) evidence): the speed change and the misaligned tangent the formula
+(§3.8): the speed change and the misaligned tangent the formula
 needs are both present at the ridge. In a worked
 example, a 50 mm circle blended with a 100 mm rounded rectangle of 10 mm corners stays below the
 corner's curvature at every blend weight when the rectangle's speed is constant, and has a sharp
@@ -907,27 +1038,31 @@ $$
 
 whose factor is 1 for $a = b$ and $\varphi = 0$.
 
-**What the exact construction must therefore do.** Three things, each derived in the algorithm
+**What the exact construction must therefore do.** Four things, each derived in the algorithm
 document:
 
-1. **Build arcs exactly, with their speed controlled.** A circular arc is a rational quadratic,
-   exact for weights $(1, \cos(\theta/2), 1)$ on a turn $\theta$. Its speed cannot be constant (a
-   quarter circle's varies by a factor of 0.854 from end to middle), but its two end speeds can be
-   set to match the sides it joins, by a reparameterization that keeps it rational and exact, so
-   that every cross-section's speed is continuous at every joint and no blend gets an edge
+1. **Build arcs exactly.** A circular arc is a rational quadratic, exact for weights
+   $(1, \cos(\theta/2), 1)$ on a turn $\theta$. Its speed cannot be constant (a quarter circle's
+   varies by a factor of 0.854 from end to middle)
    ([oml_loft.md §3.1](../algorithms/oml_loft.md#31-a-circular-arc-as-a-rational-quadratic)).
-2. **Put corresponding features at equal parameter.** Every cross-section is divided into the same
-   sequence of segments, each given the same parameter interval on every cross-section, before
-   their degrees and knot vectors are made common. That keeps $\varphi$ small wherever curvature
-   changes. A circle becomes the rounded rectangle whose corner radius is half its width, its sides
-   of zero length, so that it has the same four corners as the rectangle it lofts into
+2. **Make each station's speed continuous at its joints.** Each corner keeps its own form, and each
+   half side is composed with a monotone polynomial whose end slopes bring it to the corner's speed
+   at a corner joint and to the geometric mean of the two half sides' speeds at a side midpoint.
+   That keeps it exact, since a rational curve composed with a polynomial is rational, and keeps
+   the corners, where the controls' field changes, at their own degree
+   ([oml_loft.md §3.2](../algorithms/oml_loft.md#32-making-a-stations-parameter-speed-continuous-at-its-joints)).
+   With every station's speed continuous, $b_+ = b_-$ at every joint and no blend gets an edge.
+3. **Put corresponding features at equal parameter.** The two stations of a span are divided into
+   the same pieces, each given the same parameter interval on both, and a circle into arcs in its
+   neighbor's proportions, so that $\varphi$ stays small wherever curvature changes and no piece
+   has zero length
    ([oml_loft.md §4.1](../algorithms/oml_loft.md#41-common-degree-common-knots-corresponding-features)).
-   This is the mathematical form of the decided loft (§3.3); the
-   zero-length sides it introduces have zero speed and must be handled as §4.1 there states.
-3. **Interpolate control points, not surfaces.** With compatible cross-sections, each control
-   point is carried lengthwise by its own Hermite curve, cubic where tangent continuity is required
-   and quintic where curvature continuity is, in homogeneous coordinates so that the surface stays
-   rational ([oml_loft.md §4.2](../algorithms/oml_loft.md#42-the-surface-through-compatible-cross-sections)).
+   This is the mathematical form of the decided loft (§3.3).
+4. **Blend the two stations' pieces exactly.** Within a span, each piece's patch is the span's
+   lengthwise Hermite combination of the two stations' pieces and their derivative fields, written
+   over the product of the two stations' weights so that every section is exactly that
+   combination ([oml_loft.md §4.2](../algorithms/oml_loft.md#42-the-surface-through-compatible-cross-sections)).
+   One span is built at a time, since a station is parameterized differently in each of its spans.
 
 **Mirror planes.** A section meeting a mirror plane with unit normal $\mathbf{n}$ is continued by
 its reflection $\mathbf{M} = \mathbf{I} - 2\mathbf{n}\mathbf{n}^{\mathsf{T}}$ with continuous
@@ -940,6 +1075,267 @@ condition on its first two control points, $\mathbf{P}_1 - \mathbf{P}_0 \paralle
 this surface, which exists only where every section's convex curvature is below $1/t$, 1667 m⁻¹
 for the 0.6 mm wall. A sharp edge violates that at every thickness, and a ridge like §1.1's or §1.2's
 violates it wherever its radius falls below $t$.
+
+### 3.8 Why the loft is laid out this way: what was measured
+
+The construction of §3.3 rests on the measurements below, made for
+[OQ-DES-OML2](#open-questions) and [OQ-DES-OML11](#open-questions), both decided 2026-12-05.
+Lengths are in mm at `U` = 1. Each was measured on the
+loft's defining formula evaluated exactly, and the constructions that decided the question were
+also built in FreeCAD as exact patches and measured there. Every table is reproduced by a script
+in [oml_station_study/](../../src/Fuselage/tools/oml_station_study/), with its data under
+[doc/data/](../data/).
+
+**The nose's ridge is an edge.** OpenVSP's surface on today's nose, from its 85 mm circle to its
+100 mm square with 10 mm corners, reads 2.5 mm⁻¹ (a radius of 0.4 mm, against the 0.6 mm wall)
+near the square's corner junctions (§1.1). OpenVSP spreads $v$ evenly round the circle and gives
+each quarter of the square two fifths per half side and a fifth to the corner. Sampled at 4,001
+points, its square runs at 1.045 of its mean parameter speed on the sides and 0.82 to 0.84 on the
+corners, changing between $u$ = 0.08 and 0.10, while its circle varies smoothly within 0.978 to
+1.054. So at the corner's start the square's speed drops to 0.79 of the side's while the circle's
+tangent points 36° away.
+Joined exactly, OpenVSP's own two curves give every section an edge there (2.1° at mid-span), and
+inside every piece no section bends tighter than 0.098 mm⁻¹. Sampled ever more densely round one
+section, OpenVSP's surface peaks at the junction at 0.35, 1.05 and 1.53 mm⁻¹ for 4,000, 16,000 and
+64,000 samples while the tangent's turn across it stays near 2°: an edge squeezed into a fraction
+of a millimeter, not a section bent into a short arc. Setting the controls to zero left it.
+Writing the circles as rounded rectangles of corner radius half their width changed it by 2 %, since
+OpenVSP gives such a rectangle's zero-length sides no share of $v$. Data:
+[oml2_vsp_nose_edge.csv](../data/oml2_vsp_nose_edge.csv),
+[oml2_circle_as_rounded_rectangle.csv](../data/oml2_circle_as_rounded_rectangle.csv).
+
+**Matched pieces remove it on parallel sides only.** Joining matched pieces, each spread as its
+exact form spreads it, removes the nose's edge (no section beyond the corner's 0.1 mm⁻¹), but
+leaves one wherever the stations' sides are not parallel: 1.6° from the 100 mm square to a
+100 × 80 mm keystone 0.4, 3.5° to keystone 0.3, and the keystone's whole 26.6° side tilt from the
+nose's circle with zero-length sides. A straight ruled loft has the same edges, since with angle
+and curvature zero its sections are the same family. The pieces' shares of $v$ cannot remove it:
+they scale both stations' speeds alike and cancel, and four share rules gave the same edge to
+10⁻⁴°. Spreading $v$ evenly by length within pieces, which FreeCAD cannot build exactly between
+arcs of different turn, overshot more (+6.0 % against +4.3 % at keystone 0.3). Data:
+[oml2_joining_curvature.csv](../data/oml2_joining_curvature.csv).
+
+**Speed made continuous at the joints removes it.** Reparameterizing each piece by a cubic so
+that each station's speed is continuous at its joints removed the edge from every ruled loft
+measured; built in FreeCAD as exact patches, the normal from FreeCAD's own derivatives is
+continuous across every seam to 2 × 10⁻¹³° where the plain matched pieces turn 3.4°. Overshoot
+between rounded rectangles stayed close (+1.7 % and +4.8 % against +1.1 % and +4.3 %). Under a
+nonzero angle the edge is reduced, not removed (5.4° to 3.8° at keystone 0.3 with 10°).
+
+**A circle needs pieces of length.** With its sides of zero length, a circle's corners must slow
+to zero speed at their ends, and the curvature grows without bound toward it: as $1/s$ on the
+square and about $1/s^2$ on the keystones, $s$ the fraction of the span from the circle. Given arc
+sides of a fixed turn it is bounded, but no one turn serves: the best ranged from 10° to 37.5° over
+the rectangles measured, and 35° overshot by up to 199 % on a square with 40 mm corners; below
+about 5° the cubic would run backward. Turned in the neighbor's proportions, the circle's arcs gave
+no overshoot and no edge on any of twelve rectangle proportions from the nose's 85 mm circle,
+largest +0.12 % at keystone 0.3, with end slopes 0.99 to 1.10. From a 60 mm circle, +3.0 % to the
+square and +6.6 % to the keystone remain, against +2.2 % and +5.8 % for the same pieces without the
+cubics: that comes from blending curves of different sizes, and stays far from the wall. Today's
+nose span with its controls has no edge and bends no tighter than its 10 mm corners. Data:
+[oml2_circle_joint_speed.csv](../data/oml2_circle_joint_speed.csv),
+[oml2_nose_arc_sides.csv](../data/oml2_nose_arc_sides.csv),
+[oml2_arc_angle_rule.csv](../data/oml2_arc_angle_rule.csv).
+
+#### Stations inside a body
+
+A body has stations between spans, and three cases arise there that a single span cannot show. Each
+was built in FreeCAD as exact patches, sewn, and measured. **The trapezoid** below is OpenVSP's
+rounded rectangle with keystone 0.3: OpenVSP's keystone $k$ sets the top edge to $2kw$ and the
+bottom to $2(1-k)w$ for a section of width $w$, so with $w$ = 100 mm its top is 60 mm and its bottom
+140 mm, 80 mm tall with 10 mm corners. It was chosen because its sides slant, so its joints do not
+fall at a square's angles. Next to the 100 mm square a circle's quarters are divided 37.6°, 14.8°,
+37.6°; next to the trapezoid they differ round the circle.
+
+![an 85 mm circle divided in the proportions of the 100 mm square and of the trapezoid, corresponding joints joined, each arc's turn labeled](img/oml_stations/layouts.svg)
+
+**A station between two spans.** Today's nose span, from its 85 mm circle at $x$ = 6 mm (today's
+controls) to its 100 mm square at $x$ = 50 mm, continued to the trapezoid at $x$ = 100 mm, built as
+24 patches each matching the span's formula to 10⁻¹⁶ m. The square's cubics differ in its two
+spans (end slopes 0.95 to 1.05 against 0.82 to 1.22), so at equal $v$ its two faces are 0.6 mm and
+2.4° apart. Compared at one point, at 21 points on each of its 12 pieces and under four settings of
+its controls (none, angle 10°, curvature 0.5, both), the faces agree to rounding: gap at most
+1.2 × 10⁻¹⁶ m, first and second derivatives across it within 1.5 × 10⁻¹⁵ and 6.3 × 10⁻¹⁵ of the
+first's length, normals within 3.4 × 10⁻¹³°. Sewn at 10⁻⁷ mm, the 24 faces make a valid shell of 60
+edges, the 24 at its ends free. The edges inside the spans (up to 3.1° with the square's angle at
+10°) are those the controls leave beside sides that are not parallel, and with no controls every
+seam is continuous. Data: [oml2_two_spans.csv](../data/oml2_two_spans.csv).
+
+![orthographic views of the circle-square-trapezoid body, hidden lines removed, every piece seam drawn](img/oml_stations/two_spans_ortho.png)
+
+![the circle-square-trapezoid body rendered, the first span blue and the second sand, neighboring pieces in alternating tones](img/oml_stations/two_spans_render.png)
+
+The drawings show the square's controls at 10° and 0.5. Every line is a face edge: the piece seams
+along the body, the square's curve where the spans meet, and the two open ends. The square has the
+same 12 joints on both sides, so the seams of its two spans meet on it.
+
+**A circle between two spans.** A 100 mm square at $x$ = 0, an 85 mm circle at 50 mm and the
+trapezoid at 100 mm. The circle is divided as the square on its first side and as the trapezoid on
+its second, so only its 4 quarter points are joints on both, and it carries 20 joints in all.
+
+![the 85 mm circle between the square and the trapezoid: its joints facing each side, four in common](img/oml_stations/circle_two_sides.svg)
+
+At equal $v$ its two faces are 9.3 mm and 12.6° apart. Compared at one point under the same four
+settings of the circle's controls, they agree to rounding (gap 6 × 10⁻¹⁷ m, derivatives within
+2.3 × 10⁻¹⁵ and 1.2 × 10⁻¹⁴, normals within 2.3 × 10⁻¹²°), and no seam inside either span has an
+edge. Sewn at 10⁻⁷ mm without splitting anything first, the faces make a valid shell of 68 edges:
+the circle's 20 arcs between joints are each shared, the sewing having split the faces' edges at
+the other side's joints itself. Data:
+[oml2_circle_between_spans.csv](../data/oml2_circle_between_spans.csv).
+
+![orthographic views of the square-circle-trapezoid body, hidden lines removed, every piece seam drawn](img/oml_stations/circle_between_ortho.png)
+
+![the square-circle-trapezoid body rendered, the first span blue and the second sand](img/oml_stations/circle_between_render.png)
+
+Most seams of one span end on the circle where none of the other's continues them; only the 4 at
+the quarter points cross it.
+
+**A span between two circles.** Today's nose has circles of 60 mm and 85 mm. Joined by a ruled
+loft, every section should be the circle between them. They were placed 50 mm apart, against about
+4 mm on today's nose; the spacing changes the span's length, not its section at a given fraction
+along it. The first two rows follow §3.3's rule; the last three break it on purpose, to show what
+the rule prevents.
+
+| 60 mm circle divided as | 85 mm circle divided as | Departure from the circle between | Overshoot |
+| --- | --- | --- | --- |
+| 100 mm square | 100 mm square | 3 × 10⁻¹⁴ mm | none |
+| trapezoid | trapezoid | 3 × 10⁻¹⁴ mm | none |
+| 100 mm square | trapezoid (rule broken) | 0.22 mm | +9.6 % |
+| trapezoid | 100 mm square (rule broken) | 0.22 mm | +9.5 % |
+| square with 40 mm corners | 100 × 40 mm (rule broken) | 2.6 mm | +232 % |
+
+![three 60 to 85 mm circle spans: divided alike under the rule, and two with the rule broken, as the square and the trapezoid and as the two extreme layouts; end and top views](img/oml_stations/circle_spans_ortho.png)
+
+![the same three circle spans rendered, pieces in alternating tones](img/oml_stations/circle_spans_render.png)
+
+In the end view each seam runs from a joint on the 60 mm circle to the joint of the same number on
+the 85 mm circle. Divided alike, every seam runs straight outward and every section is a circle.
+With the rule broken, the seams lean, because they join points at different angles; in the extreme
+pair they lean far, and the top view shows them curving along the span.
+
+![departure from the circle round the section halfway along the span, for the two spans with the rule broken, against zero for circles divided alike](img/oml_stations/circle_span_departure.svg)
+
+The chart is the section halfway along the span: it departs inward between the quarter points,
+where the joints differ, and not at all at them. Its largest departures are 0.215 mm and 2.562 mm;
+a finer search along the span finds the largest near $s$ = 0.45, about 1 % more. Data:
+[oml2_span_between_circles.csv](../data/oml2_span_between_circles.csv).
+
+**Symmetry.** Sections at a quarter, half and three quarters of each span were mapped by the
+left/right mirror, the top/bottom mirror and a quarter turn about the axis, and the largest
+distance of a mapped section from the section itself recorded. About 10⁻¹⁴ mm is rounding; about
+2 × 10⁻⁵ mm is the sampling's own resolution.
+
+| Span | Symmetries the stations share | Left/right | Top/bottom | Quarter turn |
+| --- | --- | --- | --- | --- |
+| circles, both divided as the square | all | kept | kept | kept |
+| circles, both divided as the trapezoid | all | kept | kept | kept |
+| nose circle (divided as the square) to the square | both mirrors, quarter turn | kept | kept | kept |
+| square to trapezoid | left/right | kept | — | — |
+| circle (divided as the trapezoid) to the trapezoid | left/right | kept | — | — |
+| circles, square's layout / trapezoid's (rule broken) | all | kept | 0.15 mm | 0.15 mm |
+| circles, 40 mm-corner square's / 100 × 40's (rule broken) | all | kept | kept | 1.6 mm |
+
+Under the rule every span keeps what its stations share. A circle's layout has only its neighbor's
+symmetries, and a span between two circles keeps only what both layouts have, so with the rule
+broken it loses symmetry both circles have. That the rule holds for every pair of stations, beyond
+those measured, follows from how a loft joins equal $v$ (a symmetry of both stations is kept
+exactly when it moves $v$ alike on both) and is derived, not measured. Data:
+[oml2_span_symmetry.csv](../data/oml2_span_symmetry.csv).
+
+The drawings are made from the same bodies by
+[draw_oml_stations.py](../../src/Fuselage/tools/draw_oml_stations.py): the diagrams and the chart
+from the geometry, the line views by TechDraw from the sewn FreeCAD shell with hidden lines removed
+and every face edge shown, and the renders by VTK from a tessellation of the same shell
+([oml_station_figures.py](../../src/Fuselage/freecad/oml_station_figures.py)).
+
+#### Corners left in their own form
+
+The measurements above reparameterized every piece, corners included, by a cubic. That multiplies
+the corner arc's degree by three, and with it the controls' field across the corner: a quintic
+spread then needs degree 27, over FreeCAD's limit of 25 (measured: 25 accepted, 26 refused with
+`Geom_BSplineSurface: invalid degree`, FreeCAD 1.1.3). The decided layout leaves the corners in their
+own form and reparameterizes only the half sides (§3.3 item 4). It was built in FreeCAD 1.1.3 by
+[corner_fixed.py](../../src/Fuselage/tools/oml_station_study/corner_fixed.py), in one symmetry cell
+cut exactly by Bézier subdivision where the mirror planes cross, mirrored and sewn, beside the
+every-piece layout.
+
+| Case | Corners in own form: degree | Every piece reshaped: degree | Largest section curvature, own form against every piece (mm⁻¹) |
+| --- | --- | --- | --- |
+| Tail, today's controls | 9 (built) | 27, not buildable | 0.2288 against 0.2210 |
+| Tail, flat controls | 6 | 12 | 0.1000 against 0.1295 |
+| Nose, stations 1 to 4 | 12 (built) | 12 (built) | 0.1000 against 0.1000 |
+| Square to keystone 0.3, 10° | 4 | 12 | 0.1183 against 0.1189 |
+
+Both built shells sewed valid, with free edges only at their two end stations. Each patch lay within
+1e-16 m of the span's defining formula evaluated point by point, and the largest turn across any
+seam was 2e-12° on the tail and 4e-13° on the nose. Across the nose's two inner stations the first
+and second derivatives matched to 1e-14, and the span between its circles was round to 5e-17 m.
+The every-piece layout slows the tail's corners to an end slope of 0.50, which is where its 29.5 %
+overshoot with flat controls comes from; leaving the corners alone, station 2 instead needed a
+slope of 4.05 on its 5 mm bottom half side, met by a polynomial of degree 6. On the ruled lofts
+from a circle to 14 rectangle proportions, the own-form layout's slopes were 0.82 to 1.10, no joint
+turned more than 2e-6° (the rounding of the end tangents), and it overshot no more than the
+every-piece layout to within 0.03 %, and less from a 60 mm circle (+2.25 % against +2.95 % to the
+square, +5.80 % against +6.58 % to keystone 0.3). The edge a rounded rectangle's angle leaves beside
+sides not parallel to its own stays: 3.74° against 3.68°. Data:
+[oml2_corner_fixed_bodies.csv](../data/oml2_corner_fixed_bodies.csv),
+[oml2_corner_fixed_proportions.csv](../data/oml2_corner_fixed_proportions.csv).
+
+#### The controls' spread across a corner
+
+Where a corner's two sides carry different controls, the sections near it bend tighter than the
+stations. Today's tail span from station 1 to station 2 was built with station 2's corners spread
+by three rules, and its sections' largest curvature measured from exact derivatives of the patches.
+The stations' own is 0.1 mm⁻¹.
+
+| Spread $g$ | Patch degree | Top-right corner (mm⁻¹) | Bottom-right corner (mm⁻¹) |
+| --- | --- | --- | --- |
+| linear | 5 | 0.1004 | 0.1000 |
+| cubic smoothstep | 7 | 0.3876 | 0.1885 |
+| quintic smoothstep | 9 | 0.2289 | 0.1349 |
+
+With flat controls no section exceeds 0.1000 mm⁻¹, so the peaks come from the field. The bend is
+almost all along the body. Across the top-right corner the strength changes from 3 at −12.5° to
+0.75 at 0°, so the surface leaves the corner's two ends at different rates; mid-span ($s$ = 0.665)
+the section rises 12.91 mm along the body across 19.2 mm of its projected length, while its
+projection on the station plane bends at only 0.015 to 0.024 mm⁻¹. The section's run along the body
+follows $g$, so it bends with $g''$.
+
+The cubic bends more than the quintic for two reasons, both about where its bend falls. Its $g''$
+is largest (6) at the corner's ends, where the section's projection moves slowest in $v$ (0.737 of
+its mean), so its bend along the body reaches 0.3873 mm⁻¹ per unit of projected length; the
+quintic's $g''$ is zero at the ends and peaks a sixth of the way in, where the section moves
+faster, reaching 0.2656. And at the cubic's peak the section is level, so all of that bend is
+curvature, while at the quintic's it already leans 0.27 to 0.42 mm along the body per mm across,
+which curvature discounts, bringing its peak to 0.2289. The cubic's peak at the corner's ends is
+also a step in curvature, since the half side beyond does not bend along the body. On a plain
+curve $y = A\,g(x/L)$ the cubic's largest curvature is $6A/L^2$ at every rise, while the quintic's
+falls behind as the rise grows: 0.572 against 0.600 (in units of $1/L$) at $A/L$ = 0.1, 4.108
+against 6.000 at 1.0. Today's tail rises at about 0.7. The linear spread does not bend along the body
+at all, at the cost of a crease (a step in slope) at the corner's ends, which was not measured.
+
+#### A spiral corner's inner joints
+
+A spiral corner's transitions, left in their own form, trace an edge from each inner joint between
+stations wherever the two stations' ratios of parameter speed across it differ. Reweighting the
+transition (§3.3 item 8) was checked on one inner joint on 2026-12-06 by
+[spiral_joint.py](../../src/Fuselage/tools/oml_station_study/spiral_joint.py), in units of the
+first station's arc radius R. That station is a PH quintic transition of length 1.132 R and its
+arc. The other station, one R along the body, is an arc of radius 1.5 R turned 10° and cut at
+30 % of its turn, so the stations' speed ratios across the joint differ. The span is the cubic
+Hermite loft with a different angle and strength at each station, once with the controls constant
+and once with the quintic spread across the transition.
+
+| Measure | Own form | Reweighted ($\mu$ = 6.06) |
+| --- | --- | --- |
+| Edge: largest angle between the surface's derivatives in $v$ either side of the joint, at three positions along the span | 2.263° | 8.5 × 10⁻⁷° |
+| Reweighted transition against the original, curve and field | — | 8 × 10⁻¹⁶ R |
+| Patch beside the arc, built in FreeCAD 1.1.3 as one rational Bézier surface | — | 3 × 11 (constant controls), 3 × 16 (spread); valid faces within 6 × 10⁻¹⁶ R of the defining formula |
+
+The test's μ is large because its cut was chosen to differ; cut instead in proportion to the first
+station's pieces, the same stations need μ = 1.04. Its weights then span a factor of $\mu^9$, about 10⁷ at μ = 6.06,
+which FreeCAD evaluated without loss. Between two spiral corners nothing was built; degree 18 is
+derived.
 
 ---
 
@@ -1045,9 +1441,9 @@ OpenVSP's analysis tools use, a tessellation or a panel mesh, not against the pa
 because the parts are cut from the exact FreeCAD solid and equivalence governs only how faithfully
 OpenVSP's representation stands for it. The numbers are fixed from a measurement of today's nose
 and tail against the exact construction once it exists; until then the check reports its measures
-without a verdict. The between-stations tolerance must admit whatever loft
-[OQ-DES-OML2](#open-questions) chooses, since a loft without OpenVSP's ridge differs from OpenVSP
-there by design.
+without a verdict. The between-stations tolerance must admit the loft of §3.3
+([OQ-DES-OML2](#open-questions)), since a loft without OpenVSP's ridge differs
+from OpenVSP there by design.
 
 The check's job is also diagnostic: run on today's nose, it would report the §1.1 ridge as a
 measured difference at a known place, rather than as an offset refused five steps downstream.
@@ -1102,9 +1498,9 @@ place the OML are unchanged.
 | --- | --- | --- | --- |
 | Station positions | `.vsp3` (`FuselageGeom` cross-section placement) | model unit (m) | Where each cross-section sits along the body |
 | Cross-section type and parameters | `.vsp3` (`XSecCurve`) | model unit (m), rad | Each station's shape (§3.1) |
-| Loft controls | `.vsp3` (`XSec` angle, strength, curvature, slew, continuity per side) | rad, dimensionless | The loft between stations (§3.3, [OQ-DES-OML2](#open-questions)) |
+| Loft controls | `.vsp3` (`XSec` angle, strength, curvature, slew, continuity per side) | rad, dimensionless | The loft between stations (§3.3) |
 | Mirror planes | The definition file (§2.3); supplied to the import (§4) | unit normal, dimensionless | Planes enforced by construction (§3.2) |
-| All of the above | The definition file (§2.3), when the shape is specified there rather than imported | as above | The designer's encoding of the same definition |
+| All of the above | The definition file (§2.3, [oml_definition.md](../schemas/oml_definition.md)), when the shape is specified there rather than imported | as above | The designer's encoding of the same definition |
 | `U` | Sweep | dimensionless, multiplies every length | Scales the OML with the airframe |
 | `oml_scale_m_per_mm`, `oml_length_m`, `oml_offset_x_m`, `oml_reversed` | Cowl JSON ([cowl.md §2](cowl.md#2-the-oml-transform--exact-algebra)) | m per mm, m, m, flag | Place and orient the OML in the cowl's frame; unchanged |
 
@@ -1162,7 +1558,11 @@ The cowls' printability is in [cowl.md §7](cowl.md#7-print-orientation).
 
 ## Open questions
 
-No open questions.
+| ID | Summary | Blocking |
+| --- | --- | --- |
+| OQ-DES-OML13 | Which rule chooses a spiral corner's PH quintic transition for its length, and how finely the export splits arcs and transitions for OpenVSP. | Blocking IP-OML-9 |
+| OQ-DES-OML16 | How an import recognizes the stations an export added, so a round trip does not make them part of the definition. | Blocking IP-OML-15 |
+| OQ-DES-OML17 | How the corner spread's parameter runs across a spiral corner's transition, arc and transition. | Not blocking |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -1220,127 +1620,125 @@ OpenVSP's airfoil types are refused until their construction is read and classif
 becomes; [§3.5](#35-approximated-cross-sections--the-superellipse), the deferred design for the
 superellipse.
 
-### OQ-DES-OML2 — How the FreeCAD loft honors OpenVSP's loft controls without overshoot — RESOLVED 2026-11-30
+### OQ-DES-OML2 — How the FreeCAD loft honors OpenVSP's loft controls without overshoot — RESOLVED 2026-12-05
 
 **Problem**
 
-OpenVSP lofts between cross-sections under per-station controls (angle, strength, curvature, slew
-and continuity order on each of four sides) and joins points of equal curve parameter on
-neighboring cross-sections. Where the two are parameterized differently, as with an evenly spread
-circle lofted into a rounded rectangle whose corner junctions are packed into a few spans, the
-sections between them overshoot in curvature: on the nose, a ridge of radius 0.4 mm at `U` = 1
-against a 0.6 mm wall (§1.1). The FreeCAD loft had to describe what OpenVSP's controls describe,
-so that the two can be equivalent, without the overshoot, so that the cowl can be offset from it.
+A loft joins the point at each value of the section parameter $v$ on one cross-section to the
+point at the same $v$ on the next, so its shape is set by how $v$ is laid out round each: which
+pieces each is divided into and how $v$ is spread within each. OpenVSP's own layout gives today's
+nose an edge, a crease along the body, at its square's corner junctions (2.1°), which its surface
+carries as the 2.5 mm⁻¹ ridge that refuses the cowl wall's 0.6 mm offset. The layout had to carry
+OpenVSP's controls with no edge and no overshoot, keep every symmetry its two stations share, and
+be a surface FreeCAD holds exactly, with the controls' field across each corner included, within
+FreeCAD's B-spline degree limit of 25.
+
+*Re-posed 2026-12-02: reopened. It was resolved 2026-11-30 on matching pieces with $v$ spread evenly
+by length within each, which cannot be built exactly where joined arcs differ in turn or a piece is
+a cubic. That decision was measured on a closed form evaluated point by point, which hid it. Every
+alternative now states the FreeCAD geometry that builds it and whether that is exact.*
+
+*Re-posed 2026-12-02: the edge at the joints between pieces added to the problem, with a straight
+ruled loft between bulkheads as a case that must be exact and free of edges, and alternative 5
+added, which makes each station's parameter speed continuous at its joints.*
+
+*Re-posed 2026-12-02: the nose's 2.5 mm⁻¹ ridge was found to be an edge at the square's corner
+junction, not a section bent into an 18° stretch of circle (§3.8), so the problem now names
+the edge as the defect and overshoot as a smaller second one; alternative 5 now gives a circle
+pieces of nonzero length, since with zero-length sides it was found to force an unbounded ridge.*
+
+*Re-posed 2026-12-02: alternative 5's arc turns set by a rule, the circle taking the other
+station's proportions, after a fixed turn was measured to serve only one rectangle proportion.*
+
+*Re-posed 2026-12-04: the loft must keep every symmetry its stations share, set as a requirement
+after two circles divided at different angles were found to loft to a span with less symmetry than
+either circle; every alternative is now assessed against it.*
+
+*Re-posed 2026-12-04: reopened. It was resolved the same day on alternative 5, as recommended. The
+recommendation called alternative 5 exact in FreeCAD having built it only with controls equal round
+each station. With a corner field it is not: composing each corner arc with a cubic triples its
+degree, and a quintic spread then needs degree 27, which FreeCAD refuses. Every alternative's degree
+is now stated with the controls' field, and the recommendation is withheld until a variant that
+keeps the corners' degree has been built (Recommendation).*
+
+*Re-posed 2026-12-05: alternative 6 added, which leaves every corner arc in its own form, after it
+was built in FreeCAD with a quintic corner field on today's tail and measured (§3.8).*
 
 **Alternatives**
 
-1. **Reproduce OpenVSP's loft exactly in FreeCAD.** Closest to OpenVSP, but inherits the
-   overshoot, which comes from the loft's equal-parameter joining rather than from the
-   cross-sections, so it fails §3.3.
-2. **Loft by matching geometry, not parameter.** Join corresponding segments (side to side, corner
-   to corner) by arc-length fraction within each, and apply OpenVSP's lengthwise controls. Removes
-   the cause of the overshoot, but differs from OpenVSP between stations wherever OpenVSP
-   overshoots, and needs a rule for cross-sections without corresponding segments.
-3. **Make the cross-sections compatible before lofting**, writing a circle as the rounded
-   rectangle with corner radius half its width. Expected to remove the overshoot in both tools;
-   measured not to in OpenVSP, which parameterizes such a section exactly as the circle.
+Degrees are round the body, with a corner spread of degree $q$ (5 for the quintic).
+
+1. **OpenVSP's own layout,** with exact arcs. Exact, degree $4 + q$, and agrees with OpenVSP
+   between stations, but keeps the nose's 2.1° edge and with it the refused offsets.
+2. **Matched pieces, $v$ spread as each piece's exact form spreads it.** Exact, degree $4 + q$, and
+   removes the nose's edge, but leaves one wherever the stations' sides are not parallel (3.5° at
+   keystone 0.3, 26.6° from a circle), which no rule for the pieces' shares removes.
+3. **Matched pieces, $v$ respread toward even by length.** Exact, but degree $12 + 3q$, so a
+   quintic spread cannot be built; overshoots more than 2 and keeps its edges.
+4. **Matched pieces, $v$ spread exactly evenly by length, and a surface fitted to it.**
+   Approximate: a refit of sampled geometry, which the project rejects for exact geometry.
+5. **Matched pieces, every piece composed with a cubic that makes each station's speed continuous
+   at its joints,** a circle cut in its neighbor's proportions and both circles of a span in one
+   layout. Removes the edges and keeps the shared symmetries, but at degree $12 + 3q$ a quintic
+   spread (27) cannot be built, and it slows the tail's corners, overshooting by 29.5 % there with
+   flat controls.
+6. **As 5, with the corners in their own form and only the half sides reparameterized.** Degree
+   $4 + q$ between corners (9, built on today's tail); removes every edge 5 removes and overshoots
+   no more than 5 anywhere measured. A half side beside a much longer corner needs a steep end
+   slope and a higher-degree polynomial (6 on today's tail), two circles in a span whose sides'
+   controls differ cannot be built, and the edge a rounded rectangle's angle leaves beside sides
+   not parallel to its own stays (3.74°).
 
 **Recommendation**
 
-Alternative 2, once the prerequisite measurement showed that alternative 3 leaves OpenVSP's
-overshoot unchanged: the overshoot comes from which points the loft joins, so the FreeCAD loft must
-join corresponding features.
-
-**Evidence**
-
-*2026-11-30.* The prerequisite measurement. Through OpenVSP's API (3.50.5), the nose was exported
-to STEP twice: as committed, and with its two circle cross-sections (60 mm and 85 mm diameter at
-`U` = 1) rewritten as rounded rectangles of the same width and height with corner radius half the
-width. OpenVSP accepted that radius, the rewritten sections matched the circles to 2.2 µm, and the
-stations' loft controls (angle, strength, curvature, slew, continuity) read back unchanged. Each
-export was read into FreeCAD, and at 1,912 positions along the nose the curvature round the body
-was sampled at 3,001 points on the surface's own cross-section curve. Lengths are in mm at
-`U` = 1.
-
-| Distance from the tip | Largest curvature, as committed | With circles as rounded rectangles |
-| --- | --- | --- |
-| 2 to 6 mm (between the circles) | 0.026 mm⁻¹ | 0.026 mm⁻¹ |
-| 8 to 10 mm | 0.82 mm⁻¹ | 0.78 mm⁻¹ |
-| 18 to 20 mm | **2.51 mm⁻¹ (radius 0.40 mm)** | **2.46 mm⁻¹ (radius 0.41 mm)** |
-| 30 to 35 mm | 1.09 mm⁻¹ | 1.09 mm⁻¹ |
-| 45 mm and aft (rounded rectangles) | 0.114 mm⁻¹ | 0.114 mm⁻¹ |
-
-The committed export reproduces the §1.1 ridge, 2.5 mm⁻¹ at `U` = 1. The rewrite lowered it by
-2 %. Aft of 45 mm both read 0.114 mm⁻¹ where the true 10 mm corner is 0.100 mm⁻¹, the §1.3
-corner error.
-
-Why it did not help: OpenVSP's parameter speed round each section, sampled at 4,001 points and
-normalized so that 1 is constant speed, is
-
-| Section | Speed, relative to its mean |
-| --- | --- |
-| 85 mm circle | 0.978 to 1.054, smoothly varying |
-| 85 mm rounded rectangle with corner radius 42.5 mm | 0.994 to 1.012, smoothly varying |
-| 100 mm rounded rectangle with 10 mm corners | 1.045 on the sides; 0.82 to 0.84 on each corner, centered at u = 0.125; the change between u = 0.08 and 0.10 |
-
-OpenVSP gives the zero-length sides of a rounded rectangle with corner radius half its width no
-share of the parameter, so it parameterizes it as the circle, and the loft joins the same points as
-before. The rectangle it lofts into changes speed sharply at its corner junctions, where the
-circle's tangent at equal parameter points another way: the conditions under which a blend of the
-two has excess curvature ([oml_loft.md §2.1](../algorithms/oml_loft.md#21-a-blend-of-two-curves)).
-Data: [oml2_circle_as_rounded_rectangle.csv](../data/oml2_circle_as_rounded_rectangle.csv).
+Alternative 6: the only alternative exact within FreeCAD's degree limit with a quintic corner spread
+on every rounded rectangle. It removes every edge alternative 5 removes and overshoots no more than
+5 anywhere measured, much less on today's tail.
 
 **Decision**
 
-Alternative 2, as recommended. The FreeCAD loft joins corresponding features: every pair of
-neighboring cross-sections is divided into the same sequence of segments, side to side and corner
-to corner, and points are joined by arc-length fraction within each segment, so that a junction on
-one cross-section lofts to the junction on the next. OpenVSP's lengthwise controls are applied
-along the body. A circle is given the four corners it needs to match by writing it as the rounded
-rectangle with corner radius half its width, with its zero-length sides keeping a share of the
-parameter.
+Alternative 6, as recommended. The loft joins matched pieces: per quarter a half side, the corner
+and a half side, a circle cut in its neighbor's proportions, and both circles of a span in one
+layout. Each corner keeps its own exact form; each half side is reparameterized by a monotone
+polynomial that brings the station's parameter speed to the corner's at a corner joint and to the
+geometric mean of the two half sides' at a side midpoint. The polynomial is the cubic up to an end
+slope of 3; above that a straight half side takes a higher degree, and a circle's half side is
+refused. Each span is built as one exact rational Bézier patch per piece in the symmetry cell, and
+two circles in one span whose sides' controls differ are refused.
 
 **Rationale**
 
-The project owner accepted the recommendation, with the reservation below. Its reasoning, inferred
-as the basis: the measurement showed the overshoot comes from which points the loft joins, not from
-the cross-sections, and only a loft that chooses those points itself can remove it.
+The project owner chose it as recommended. Inferred: it is the only alternative FreeCAD can build
+exactly with the corner field today's tail needs, which is what reopened the question.
 
 **Caveats**
 
-- **The account of OpenVSP's loft is not verified, and the project owner is not convinced it is
-  correct.** What is measured: OpenVSP's exported nose is a tensor-product surface whose
-  cross-section curves are iso-parameter curves, so it joins points of equal parameter; it is
-  cubic round the body and quintic along it; its rounded rectangle's parameter speed steps at the
-  corner junctions; and the ridge sits on that junction's parameter line, vanishing at the
-  cross-sections. What is not: how OpenVSP turns its angle, strength, curvature and slew controls
-  into the lengthwise curves, which has not been read from its source, and that the mechanism of
-  [oml_loft.md §2.1](../algorithms/oml_loft.md#21-a-blend-of-two-curves) accounts for the ridge's
-  size, which has not been reproduced. Before the FreeCAD loft is implemented, OpenVSP's loft is to
-  be reconstructed from the `.vsp3` definition, compared with OpenVSP's own surface at stations and
-  between them, and rendered with curvature combs, so that both the controls' meaning and the
-  ridge's cause are confirmed rather than inferred. Applying "OpenVSP's lengthwise controls" in
-  the decided loft depends on that reconstruction.
-  *Update 2026-12-01:* the controls' meaning is now read from OpenVSP's source and confirmed. The
-  equations in §2.4 reproduce OpenVSP's surface between stations to 2 × 10⁻¹² mm on today's nose
-  and tail, and they confirm the equal-parameter joining as part of the loft's definition. Still
-  open from this caveat:
-  - that joining corresponding features removes the ridge, shown by building the same definition
-    both ways and comparing the curvature;
-  - the renders with curvature combs.
-- The FreeCAD surface differs from OpenVSP's between stations wherever OpenVSP overshoots; the
-  equivalence check (§6) reports the difference, and its between-stations tolerance must admit it.
-- A zero-length side has zero speed, which [oml_loft.md §4.1](../algorithms/oml_loft.md#41-common-degree-common-knots-corresponding-features)
-  shows can make an edge in a blend; the share of parameter it keeps must be chosen with that.
-- A segment correspondence is needed for every pair of supported cross-section types (§3.1), and
-  for `EDIT_CURVE` sections, whose segments are the designer's, it is not yet defined.
+- Two circles in one span whose sides' controls differ are refused (degree 42, derived). A circle
+  whose sides differ beside a rounded rectangle reaches degree 24, derived and not built. No circle
+  today has controls that differ by side.
+- A half side beside a much longer corner takes a polynomial of higher degree, 6 on today's tail.
+  Its degree grows with the sum of its end slopes, which the pieces' shares set
+  ([OQ-DES-OML15](#open-questions), since decided on shares in proportion to the averaged lengths,
+  the only rule measured).
+- The edge a rounded rectangle's nonzero angle or curvature leaves beside sides not parallel to its
+  own remains (3.74° at keystone 0.3 with 10°).
+- The shared symmetries are kept only under the rule that both circles of a span take one layout.
+- Sections still bend tighter than the stations near a corner whose sides' controls differ, 0.229
+  mm⁻¹ on today's tail against 0.1. That comes from the controls' spread
+  ([OQ-DES-OML11](#open-questions)), not the layout.
 
 **Where it is recorded**
 
-[§3.3](#33-curvature-is-continuous-except-where-the-definition-says-it-steps), the decided loft;
-[§3.7](#37-the-mathematics-of-the-loft), its mathematics;
-[§2.4](#24-how-openvsp-evaluates-the-definition), OpenVSP's loft equations, which the caveat's
-reconstruction confirmed.
+- The layout: [§3.3](#33-curvature-is-continuous-except-where-the-definition-says-it-steps), items
+  1 to 7.
+- Its mathematics:
+  [oml_loft.md §3.2](../algorithms/oml_loft.md#32-making-a-stations-parameter-speed-continuous-at-its-joints)
+  and [§4.2](../algorithms/oml_loft.md#42-the-surface-through-compatible-cross-sections).
+- The measurements: [§3.8](#38-why-the-loft-is-laid-out-this-way-what-was-measured), with the
+  decided layout's under "Corners left in their own form", and their data under
+  [doc/data/](../data/) (`oml2_*.csv`).
+- The study code that built it:
+  [corner_fixed.py](../../src/Fuselage/tools/oml_station_study/corner_fixed.py).
 
 ### OQ-DES-OML3 — What equivalence between a .vsp3 and a FreeCAD OML means, and its tolerance — RESOLVED 2026-11-30
 
@@ -1392,8 +1790,8 @@ the check to what an analysis in OpenVSP actually reads.
 No tolerance has a number yet. They are fixed from a measurement of today's nose and tail against
 the exact construction, which does not exist yet, so until then the check reports its measures
 without a verdict. The between-stations tolerance must also accommodate whatever loft
-[OQ-DES-OML2](#open-questions) chooses, since an exact loft that removes OpenVSP's ridge differs
-from OpenVSP there by design. The squareness tolerance of §3.4 is set with the same measurement.
+[OQ-DES-OML2](#open-questions) chooses, since an exact
+loft that removes OpenVSP's ridge differs from OpenVSP there by design. The squareness tolerance of §3.4 is set with the same measurement.
 
 **Where it is recorded**
 
@@ -1764,69 +2162,94 @@ OML to a stated tolerance with additional stations.
 and the per-side controls; [§3.4](#34-requirements-on-the-solid), the flat-wrap requirement;
 [§5](#5-export-to-openvsp--5), the added stations.
 
-### OQ-DES-OML11 — How a station's loft controls change across a corner — RESOLVED 2026-12-02
+### OQ-DES-OML11 — How a station's loft controls change across a corner — RESOLVED 2026-12-05
 
 **Problem**
 
-A station's loft controls (angle, slew, strength, curvature) have one value per side. Flat-wrap side
-panels require each control to be constant along each straight side, so it must change from one
-side's value to the next across the corner between them, and how was not decided. It matters
-because the surface's derivative round the section between stations contains the controls' rate of
-change: a jump in that rate at a corner's end creases the surface along the line the end traces
-between stations, and a jump in its second rate steps the surface's curvature there. A smoother
-rule removes both, at the price of a steeper rate mid-corner, which could matter at a tight corner
-or on a circle's quarter, where a gentler spread is closer to OpenVSP's.
+Each station carries loft controls (an angle θ, a strength $S$ and a curvature $K$) on each of its
+four sides, setting the surface's first and second lengthwise derivatives. They are constant along
+each straight side so that side panels wrap flat, so they change only across the corners, and how
+they change there had to be decided. The rule had to add no crease and no step in curvature at a
+corner's ends, be written on the station's own geometry so that a station parameterized differently
+in its two spans is not creased along it, and give a field FreeCAD holds exactly within its
+B-spline degree limit of 25. An angle interpolated across the corner enters through $\cos\theta$
+and $\sin\theta$, which are not rational. It affects every corner whose two sides' controls differ,
+such as station 2 of today's tail.
 
-*Re-posed 2026-12-02: the project owner judged the quintic smoothstep needed, and a choice of
-simpler rules possibly useful where there is reason for one. Alternatives 5 and 6, a selectable rule
-with the quintic as default, were added, with the cases that could call for a simpler rule.*
+*Re-posed 2026-12-02: reopened. It was resolved 2026-12-02 on each control following the quintic
+smoothstep in the fraction of the corner's turn, with linear or cubic selectable per corner
+(alternative 5 of six). Every one of the six alternatives interpolated the angle itself in the turn
+fraction, which no NURBS surface holds exactly, and the turn fraction was defined on the
+arc-length joining that [OQ-DES-OML2](#open-questions) was reopened over. The alternatives are
+restated so that each is a field FreeCAD holds exactly, or says that it is not. This takes over
+the part of [OQ-DES-OML14](#open-questions) that asked the same.*
+
+*Re-posed 2026-12-04: [OQ-DES-OML2](#open-questions) was decided as its alternative 5, which
+parameterizes a station per span and composes every piece with a cubic. The spread is now written
+on the station's own geometry, and each alternative's degree restated against FreeCAD's limit of
+25, which puts the quintic smoothstep beyond it everywhere and the cubic beyond it on a circle.*
+
+*Re-posed 2026-12-04: OQ-DES-OML2 was reopened the same day over this degree. The degrees and the
+recommendation here assume its alternative 5; under a layout that leaves corner arcs in their own
+form, a quintic spread fits (degree 9, derived). This question follows OQ-DES-OML2's decision.*
 
 **Alternatives**
 
-1. **Linear in the turn.** The lowest rate of change, but it creases the surface at both corner
-   ends wherever the sides differ.
-2. **Cubic smoothstep.** No crease, a peak rate 1.5 times linear, but a step in curvature round the
-   section at the corner ends.
-3. **Quintic smoothstep.** Adds no discontinuity up to curvature, at a peak rate 1.875 times
-   linear; the same quintic form as the lengthwise curves.
-4. **A fixed rule per control.** Each control's smoothness matched to its effect, with no
-   measurement yet showing the controls need it.
-5. **Quintic by default, the rule selectable per corner.** Linear or cubic available at any corner
-   through the definition file, at the cost of one field that a `.vsp3` cannot carry.
-6. **Quintic by default, the rule selectable per corner and per control.** The finest control, at
-   four fields per corner and with no measurement yet to justify it.
+1. **Blend the derivatives' components by the quintic smoothstep** in the corner's own parameter.
+   No crease and no curvature step at the corner's ends. Degree 27 under OQ-DES-OML2's alternative
+   5, over the limit, and 9 under its alternative 6. Mid-corner, a blend of components is not a
+   blend of angle and strength (−17.6° against −21.25° on today's tail).
+2. **As 1, with linear or cubic selectable per corner.** Lower degree under alternative 5 (15 and
+   21). The linear spread creases the surface at the corner's ends and the cubic steps its
+   curvature there; on today's tail the cubic bends the sections to 0.388 mm⁻¹ against the
+   quintic's 0.229.
+3. **Blend the angle and strength themselves, and fit a surface.** Any spread, to a tolerance, but a
+   refit of sampled geometry, which the project rejects for exact geometry.
+4. **Refuse corners whose sides differ.** Exact at the lowest degree, but refuses today's tail as
+   authored.
 
 **Recommendation**
 
-Alternative 5: the quintic everywhere by default, since only it adds nothing at the corner ends,
-with a simpler rule per corner for the cases that could favor one; alternative 6 to wait for a
-measurement.
+Alternative 1, provided OQ-DES-OML2 takes its alternative 6. It is then buildable on every rounded
+rectangle at degree 9, and of the spreads without a crease it bends the tail's sections least: the
+cubic's larger peak falls at the corner's ends, where it is also a step in curvature.
 
 **Decision**
 
-Alternative 5, as recommended. Across every corner each control follows the quintic smoothstep in
-the fraction of the corner's turn, unless the definition file sets linear or cubic for that corner,
-which then applies to all its controls. An import from OpenVSP gets the quintic everywhere.
+Alternative 1, as recommended, under OQ-DES-OML2's alternative 6, decided the same day. Across every
+corner, the first and second lengthwise derivatives blend the two sides' components on the body axis
+and the true normal by the quintic smoothstep, in the corner's own parameter: the arc's rational
+parameter on a rounded rectangle, the quarter's own parameter on a circle. The rule is the same at
+every corner, and the definition file carries no per-corner rule.
 
 **Rationale**
 
-The project owner judged the quintic smoothstep needed, with the ability to choose a simpler rule
-useful where there is reason for one.
+The project owner chose it as recommended. Inferred: of the spreads FreeCAD can build exactly under
+the decided layout, it is the only one with no crease and no curvature step at a corner's ends, and
+it overshoots least.
 
 **Caveats**
 
-The project owner expects that testing may show the controls need different rules at the same
-corner, which would move the design to alternative 6: a rule per corner and per control. Until that
-testing, which needs the FreeCAD loft built with corners whose sides differ, as on the tail, it is
-not known whether the move is needed. A simpler rule creases the surface (linear) or steps its
-curvature (cubic) at that corner's ends, and the choice does not survive a round trip through a
-`.vsp3`.
+- The definition file's per-corner rule, already in its schema, reader, writer and import
+  (`corner_rule`), is to be removed (IP-OML-19).
+- Mid-corner a blend of components is not a blend of angle and strength: on today's tail −17.6°
+  where the angle blend gives −21.25°, and two sides 90° apart in angle would blend to a strength
+  29 % low.
+- The overshoot remains: sections near today's tail's top-right corner bend at 0.229 mm⁻¹ against
+  the stations' 0.1, a radius of 4.4 mm against the 0.6 mm wall, measured round the section. It
+  grows with how far the corner's sides' controls carry its two ends apart along the body.
+- A circle whose sides' controls differ reaches degree 24 beside a rounded rectangle (derived, not
+  built), and two such circles in one span are refused (OQ-DES-OML2).
+- How a spiral corner's transitions carry the field is [OQ-DES-OML14](#open-questions)'s.
 
 **Where it is recorded**
 
-- The rule, its default and the per-corner choice: [§3.3](#33-curvature-is-continuous-except-where-the-definition-says-it-steps).
-- The field and its default in the definition file: [§2.3](#23-the-definition-file).
-- The tests: Test Strategy, unit tests.
+- The rule: [§3.3](#33-curvature-is-continuous-except-where-the-definition-says-it-steps), "Across
+  a corner, the derivatives' components follow the quintic smoothstep"; that it is not a field of the
+  definition: [§2.3](#23-the-definition-file).
+- The measurements and why the cubic bends more: [§3.8](#38-why-the-loft-is-laid-out-this-way-what-was-measured),
+  "The controls' spread across a corner", with data in
+  [oml2_corner_fixed_bodies.csv](../data/oml2_corner_fixed_bodies.csv).
 
 ### OQ-DES-OML12 — How the export constructs the stations it adds to OpenVSP — RESOLVED 2026-12-02
 
@@ -1910,6 +2333,21 @@ measured best of the prescribed spacings on both spans; the predicted spacing di
 - The edit-curve exception depends on the equivalence tolerance, [OQ-DES-OML3](#open-questions),
   not yet set.
 - A predicted spacing that corrects the end-gap underestimate could still beat mid-span spacing.
+- *Added 2026-12-02.* Its measurements were taken against the decided loft as a pointwise closed
+  form, on today's nose and a tail with controls equal round each station, all of whose corners
+  are 90° arcs. On those shapes [OQ-DES-OML2](#open-questions)'s alternative 2, reopened the same
+  day, builds exactly that surface. If OQ-DES-OML2 or [OQ-DES-OML11](#open-questions) is decided
+  otherwise, or the tail's controls that differ by side are measured, the constants and the spacing
+  comparison are to be measured again on the built surface.
+- *Added 2026-12-04.* OQ-DES-OML2 was decided as alternative 5 and reopened the same day.
+  Alternative 5 (§3.3) divides the nose's circle into arcs in the square's proportions and
+  reshapes its pieces, so its surface on today's nose differs from alternative 2's. Whatever layout
+  is decided, the constants and the spacing comparison are to be measured again on its surface once
+  it is built (IP-OML-13).
+- *Added 2026-12-05.* OQ-DES-OML2 was decided as alternative 6 and OQ-DES-OML11 as alternative 1.
+  Alternative 6 leaves the corners in their own form and reshapes only the half sides, so its
+  surface differs from both alternative 2's and alternative 5's, and on today's tail the decided
+  corner spread changes it again. The measurement again on the built surface (IP-OML-13) stands.
 
 **Where it is recorded**
 
@@ -1921,64 +2359,473 @@ measured best of the prescribed spacings on both spans; the predicted spacing di
 - How OpenVSP evaluates the definition, including the slew signs and the diverging continuity
   solve, confirmed by this study: [§2.4](#24-how-openvsp-evaluates-the-definition).
 
-### OQ-DES-OML13 — The spiral corner's transition shape for a given length, and OpenVSP arc splitting — RESOLVED 2026-12-02
+### OQ-DES-OML13 — The spiral corner's transition shape for a given length, and OpenVSP arc splitting — OPEN
 
 **Problem**
 
-A spiral corner is written as its arc radius R and transition length $L_t$, and every transition
-with those values is one curve (OQ-DES-OML7). As one cubic, that curve has two free numbers once its
-length is fixed, and a rule had to choose them. The rule also sets the transition's turn φ, and so
-the arc's length and the corner turn below which a corner has no arc. The question also carried the
-transition's form (one cubic or two) and how finely OpenVSP's arcs are split. Measured with shapes
-optimized for their setback, one cubic peaked 1 % to 32 % above a linear ramp of the same length.
+A spiral-transition rounded rectangle is this project's own cross-section type: straight sides
+joined at each corner by a transition whose curvature rises monotonically from zero to 1/R, a
+circular arc of radius R (m), and a mirrored transition. It exists to bound how fast curvature
+changes round the section, to reduce flow separation in crossflow. Each corner is written as R and
+the transition's path length $L_t$ (m), and every transition with those values is one curve
+(OQ-DES-OML7).
+
+Each transition is a planar Pythagorean-hodograph (PH) quintic, decided 2026-12-06 by
+[OQ-DES-OML14](#open-questions) because its unit normal, unlike a cubic's, is rational, so the loft's
+lengthwise field is exact on it. Written as complex numbers in a frame along the side, its
+derivative is $w(t)^2$ with $w$ a quadratic of Bernstein coefficients $w_0$, $w_1$, $w_2$. Leaving
+the side with zero curvature and meeting the arc with its tangent and curvature 1/R leave three
+real numbers, $w_0$, the end parameter ρ and the turn φ (rad), and the length fixes one. A rule must
+choose the other two. It also sets φ, and with it the arc's length (Θ − 2φ)R for a corner turning
+Θ, the corner's setback from its vertex, and the turn 2φ below which a corner has no arc. The whole
+transition scales with R, so the rule is tabulated once per $L_t/R$, and it must keep curvature
+rising monotonically, never above 1/R. A corner with no arc needs the same rule at a fixed turn
+Θ/2 with its end curvature free below 1/R. No flow analysis has yet said which measure of the
+curvature's rate of change the flow responds to.
+
+The question also covers how finely the export splits the section for OpenVSP's cubic
+`EDIT_CURVE`. OpenVSP needs no exactness; the FreeCAD solid does. Its arcs were always approximated
+there, and now its transitions are too. No shape today has a spiral corner.
+
+*Re-posed 2026-12-06: reopened. It was resolved 2026-12-02 on alternative 1, the gentlest steepest
+ramp, for a transition made of one cubic, with OpenVSP's arcs split into the fewest cubics meeting
+[OQ-DES-OML3](#open-questions)'s tolerance (inferred). [OQ-DES-OML14](#open-questions) replaced the
+cubic by a PH quintic. Every alternative is restated for the quintic, the two-cubic alternative is
+dropped with the cubic, and the splitting now covers the transitions, which are no longer exact in
+OpenVSP.*
 
 **Alternatives**
 
-1. **The gentlest steepest ramp for the length.** Minimize the peak dκ/ds at the given $L_t/R$,
-   tabulated once per value. Optimizes the quantity the section type exists for; peak dκ/ds is not
-   validated against the flow, and φ is an output.
-2. **The least total ramp for the length.** Minimize ∫(dκ/ds)² ds instead. Suits a cumulative flow
-   response, at a steeper peak.
-3. **The turn written as well.** The designer controls the arc's length, at a third number per
-   corner and a two-input table.
-4. **Two cubics per transition.** Closer to a linear ramp, at more poles, more free numbers and more
-   exported segments.
+1. **The gentlest steepest ramp for the length.** Minimize the peak rate of curvature change
+   dκ/ds (m⁻²) along the transition at the given $L_t/R$, subject to monotone curvature, and
+   tabulate it.
+   *Benefits.* Optimizes directly the quantity the section type exists to bound. Measured: the
+   quintic's peak is 0.2 % to 16 % above a linear ramp's over $L_t$ = 0.25 R to 2 R, against the
+   replaced cubic's 0.65 % to 58 % (Evidence), and the optimizer exists as study code. Measured
+   by alternative 2's objective as well, it is within 0.4 % of alternative 2's optimum at every
+   length.
+   *Drawbacks.* Peak dκ/ds is not validated against the flow. φ is an output, not chosen.
+   *Prerequisites.* None.
+2. **The least total ramp for the length.** Minimize $\int (\mathrm{d}\kappa/\mathrm{d}s)^2\,
+   \mathrm{d}s$ instead.
+   *Benefits.* Suits a flow response that accumulates along the section, and is a smooth objective.
+   *Drawbacks.* A steeper peak, for little gain on its own measure. Measured: its peak is 0.4 % to
+   23 % above a linear ramp's, against alternative 1's 0.2 % to 16 %, and its total is at most
+   0.4 % below alternative 1's (Evidence). Not validated against the flow either.
+   *Prerequisites.* None; the study code computes it.
+3. **The turn written as well.** The designer writes φ per corner, and alternative 1's objective
+   chooses the one free number left.
+   *Benefits.* The designer controls the arc's length directly.
+   *Drawbacks.* A third number per corner and a table over two inputs. A written turn away from
+   alternative 1's steepens the ramp quickly for a small change in the arc. Measured: a turn 5 %
+   off raises the peak by 2 to 9 points of a linear ramp's, and 20 % off by 29 to 122, while 5 %
+   moves the arc's length by only 0.057 R at $L_t$ = 1.132 R (Evidence). A monotone transition
+   exists only up to 1.49 to 1.90 times alternative 1's turn, depending on the length.
+   *Prerequisites.* The two-input table, which the study code computes.
 
-Independently, OpenVSP's arcs were to be split into the fewest cubics meeting
-[OQ-DES-OML3](#open-questions)'s tolerance, or a fixed four per 90°.
+Independently, the export splits each arc and each transition into the fewest cubics that meet
+OQ-DES-OML3's tolerance, or into a fixed number: four per 90° of arc and two per transition.
+OQ-DES-OML3 set its tolerances against OpenVSP's discretization without yet giving numbers.
 
 **Recommendation**
 
-Alternative 1, one cubic per transition, with arcs split into the fewest cubics that meet
-OQ-DES-OML3's tolerance, four per 90° until it is set: it optimizes the quantity the section type
-exists for.
+Alternative 1: it optimizes directly the quantity the section type exists to bound, and gives up
+almost nothing under the other measure. Alternative 2 steepens the peak by up to 6.5 points of a
+linear ramp's to lower its own total by at most 0.4 %. Alternative 3's written turn steepens the
+peak quickly for a small change in the arc's length. Split the arcs and transitions
+into the fewest cubics meeting OQ-DES-OML3's tolerance, four per 90° and two per transition until
+that tolerance has numbers. Alternative 2 is the option if flow analysis shows a cumulative measure
+matters more than the peak.
+
+**Evidence**
+
+*2026-12-06.* Alternative 1's rule was computed for the cubic, the PH quintic and the PH septic
+(the next PH degree, declined under OQ-DES-OML14) at seven transition lengths by
+[spiral_transition.py](../../src/Fuselage/tools/oml_station_study/spiral_transition.py). It ran a
+multistart Nelder–Mead search over each family's free numbers with monotone curvature enforced, and
+read the peak dκ/ds on 40 001 samples. The table gives each peak over a linear ramp's
+$1/(R L_t)$, the least any monotone ramp of that length can have:
+
+| $L_t/R$ | Cubic | PH quintic | PH septic |
+| --- | --- | --- | --- |
+| 0.25 | 1.0065 | 1.0022 | 1.0001 |
+| 0.5 | 1.0267 | 1.0090 | 1.0002 |
+| 0.75 | 1.0624 | 1.0205 | 1.0002 |
+| 1.0 | 1.1168 | 1.0370 | 1.0005 |
+| 1.132 | 1.1544 | 1.0479 | 1.0006 |
+| 1.5 | 1.2967 | 1.0869 | 1.0008 |
+| 2.0 | 1.5769 | 1.1633 | 1.0010 |
+
+The quintic, with as many free numbers as the cubic, cuts its excess over a linear ramp by about two
+thirds or more at every length. Up to 1.132 R the three turn within 0.31° of each other; beyond
+that the cubic cannot reach the gentler shapes and turns less, 52.8° against the quintic's 57.7° at
+2 R. Held for OpenVSP by cubics through the quintic's points and tangents at equal steps of its
+parameter, a transition at 1.132 R is within 2.8 × 10⁻⁴ R and 0.8 % of 1/R in curvature with two
+cubics, and within 2.1 × 10⁻⁵ R and 0.16 % with four. Data:
+[oml14_spiral_transition_shapes.csv](../data/oml14_spiral_transition_shapes.csv) and
+[oml14_spiral_transition_vsp_cubics.csv](../data/oml14_spiral_transition_vsp_cubics.csv).
+With two cubics per transition the curvature error grows with the length, to 2.7 % of 1/R at 2 R;
+four keep it at or below 0.53 % at every length measured.
+
+*2026-12-06.* Alternatives 2 and 3, and the corner with no arc, were measured for the PH quintic at
+the same seven lengths by
+[spiral_transition_rules.py](../../src/Fuselage/tools/oml_station_study/spiral_transition_rules.py),
+with the same search.
+
+Alternative 2's objective, the total $J = \int (\mathrm{d}\kappa/\mathrm{d}s)^2\,\mathrm{d}s$, is
+given over a linear ramp's $1/(R^2 L_t)$, the least any ramp of that length can have. Each rule's
+optimum is scored under both measures:
+
+| $L_t/R$ | Alt. 1: peak | Alt. 1: total | Alt. 2: peak | Alt. 2: total |
+| --- | --- | --- | --- | --- |
+| 0.25 | 1.0022 | 1.0000 | 1.0037 | 1.0000 |
+| 0.5 | 1.0090 | 1.0001 | 1.0147 | 1.0000 |
+| 0.75 | 1.0205 | 1.0004 | 1.0332 | 1.0002 |
+| 1.0 | 1.0370 | 1.0012 | 1.0591 | 1.0007 |
+| 1.132 | 1.0479 | 1.0019 | 1.0757 | 1.0012 |
+| 1.5 | 1.0869 | 1.0056 | 1.1320 | 1.0038 |
+| 2.0 | 1.1633 | 1.0164 | 1.2281 | 1.0125 |
+
+Both rules come close to the linear ramp's total, so alternative 2 has little to gain on its own
+measure: at most 0.4 %, for a peak up to 6.5 points steeper. The two turn within 1.12° of each
+other.
+
+For alternative 3, the turn was fixed at multiples of alternative 1's and the one free number left
+chosen by alternative 1's objective. The peak over a linear ramp's:
+
+| $L_t/R$ | 0.9 φ | 0.95 φ | φ | 1.05 φ | 1.1 φ |
+| --- | --- | --- | --- | --- | --- |
+| 0.25 | 1.1918 | 1.0918 | 1.0022 | 1.0874 | 1.1790 |
+| 0.5 | 1.1942 | 1.0947 | 1.0090 | 1.0847 | 1.1755 |
+| 1.0 | 1.2057 | 1.1088 | 1.0370 | 1.0793 | 1.1596 |
+| 1.132 | 1.2108 | 1.1148 | 1.0479 | 1.0843 | 1.1552 |
+| 2.0 | 1.2848 | 1.1976 | 1.1633 | 1.1819 | 1.2406 |
+
+The peak rises roughly in proportion to the turn's offset, not with its square: the least peak
+is a corner of the objective, not a smooth minimum. At 0.8 φ and 1.2 φ it is 1.33 to 2.39. Each
+1 % of turn moves the arc's length by 0.02 φR. A monotone transition exists up to 1.81 φ to 1.90 φ
+at 1.132 R and below, 1.66 φ at 1.5 R and 1.49 φ at 2 R, and at every smaller turn scanned, down
+to 0.01 φ.
+
+A corner with no arc has transitions each turning τ, half the corner's turn, with the end curvature
+free. Since κ(0) = 0 and dκ/ds ≤ M bound the turn over $L_t$ by $M L_t^2/2$, no such transition
+has a peak below $2\tau/L_t^2$. At τ from 0.25 φ to 0.9 φ, the quintic's least peak is within
+0.01 % to 6.0 % of that bound, the largest at 2 R and 0.9 φ. A monotone transition was found in
+every case, ending at 0.81 to 0.90 of 1/R at 0.9 φ, never above it. This case was not measured
+under alternative 2's objective.
+
+Data: [oml13_spiral_transition_rules.csv](../data/oml13_spiral_transition_rules.csv),
+[oml13_spiral_transition_written_turn.csv](../data/oml13_spiral_transition_written_turn.csv) and
+[oml13_spiral_transition_no_arc.csv](../data/oml13_spiral_transition_no_arc.csv).
+
+### OQ-DES-OML14 — How the lengthwise field is held exactly on a spiral corner's transitions — RESOLVED 2026-12-06
+
+**Problem**
+
+The loft's lengthwise field is set along the section's true unit normal, which on the decided cubic
+transitions of a spiral corner is not rational. So a spiral corner with a nonzero angle or
+curvature written had no exact NURBS form. A remedy also had to fit FreeCAD's degree limit of 25
+under the decided loft. Left in their own form, the corner's inner joints, between a transition and
+its arc, trace an edge between stations wherever the stations' speed ratios across them differ, so
+how the transitions are carried across those joints was part of it, as was how the corner spread's
+parameter runs across the corner's three pieces.
+
+*Re-posed 2026-12-02: narrowed. As filed it also asked how the corner spread and the joining
+could be held exactly; those are now [OQ-DES-OML11](#open-questions) and
+[OQ-DES-OML2](#open-questions), both reopened for it, and this question keeps only the spiral
+transition's normal.*
+
+*Re-posed 2026-12-04: [OQ-DES-OML2](#open-questions) was decided as its alternative 5, which
+triples every piece's degree round the body. Each alternative's degree is restated against
+FreeCAD's limit, which puts alternative 2 beyond it, and the recommendation changed accordingly.*
+
+*Re-posed 2026-12-04: OQ-DES-OML2 was reopened the same day over this degree. The degrees here
+assume its alternative 5, which reshapes every piece; whether a transition is reshaped under the
+layout it decides sets them again.*
+
+*Re-posed 2026-12-05: OQ-DES-OML2 was decided as its alternative 6, which leaves corner arcs in their
+own form, and OQ-DES-OML11 as the quintic spread. Each alternative's degree is restated for a
+transition kept in its own form and for one reshaped by a cubic. Kept in its own form, alternative 2
+fits FreeCAD's limit, and the recommendation changed accordingly.*
+
+*Re-posed 2026-12-05: OQ-DES-OML15 was decided, refusing spans that touch a spiral section and
+leaving the transitions' form to a later question; and OQ-DES-OML11's decided spread, written in a
+corner's own parameter, left that parameter undefined across a spiral corner's three pieces, which
+OQ-DES-OML11 had assigned to this question. That is added as an independent choice.*
+
+*Re-posed 2026-12-06: the transitions' ramp was measured for the cubic, the PH quintic and the PH
+septic, which showed alternative 2 improves on OQ-DES-OML13's objective rather than costing it;
+reweighting was added as a third way to carry the transitions, after it was built in FreeCAD and
+removed the inner joints' edge at far lower degree than reshaping; alternative 5, the PH septic,
+was added; and alternative 2's OpenVSP drawback was removed, since exactness is required of the
+FreeCAD solid only.*
+
+**Alternatives**
+
+1. **Refuse a nonzero angle or curvature on spiral corners.** Keeps the cubic at the lowest degree,
+   but a spiral corner's side panels could only leave their stations along the body axis, and with
+   every spiral span already refused (OQ-DES-OML15) it refused nothing more.
+2. **Make each transition a Pythagorean-hodograph (PH) quintic,** whose speed is a polynomial and
+   whose unit normal is therefore rational. Exact for every control; 16 beside an arc and 18 between
+   two spiral corners with the spread, reweighted; and a gentler ramp than the cubic (4.8 % against
+   15.4 % above linear at 1.132 R). It replaces OQ-DES-OML13's cubic, and reshaped by a cubic it
+   would reach 29.
+3. **Use the cubic's hodograph normal unnormalized.** Exact and low in degree, but a written
+   strength varies along the transition with the cubic's speed, by up to a factor of 1.30.
+4. **Fit the field on transitions to a tolerance.** A refit of sampled geometry, rejected for exact
+   geometry.
+5. **Make each transition a PH septic.** Its ramp is within 0.1 % of linear, but two reweighted
+   septic corners in one span reach degree 26, over the limit.
+
+Independently, the transitions were to be carried in their own form (an edge at the inner joints,
+2.26° in the case measured), reweighted by a rational-linear reparameterization (exact, no edge,
+the piece's denominator raised to its numerator's degree), or reshaped by a cubic (over the limit
+for 2 and 5). And the spread's parameter ψ across the corner was to be linear in each piece with
+matched rates, leaving a step in curvature at the inner joints, or a polynomial of degree 2 with no
+step, which reaches 28 between two reweighted spiral corners.
+
+**Recommendation**
+
+Alternative 2 with the transitions reweighted: exact for every control, no edge, within the limit
+everywhere, and a gentler ramp than the decided cubic, with OQ-DES-OML13 reopened for the quintic.
+For ψ, linear in each piece with matched rates, but to be decided only after measuring whether the
+curvature step it leaves defeats the section type's purpose.
 
 **Decision**
 
-Alternative 1: each transition is one cubic whose free numbers minimize its peak dκ/ds at the given
-$L_t/R$, subject to monotone curvature, and the arc-less transition takes the same objective at its
-fixed turn. The decision named alternative 1 only. The arc splitting, an independent part of the
-question, is recorded as recommended: inferred, not stated.
+Alternative 2, as recommended, with the transitions reweighted. Each transition of a
+spiral-transition rounded rectangle is a planar PH quintic, so the lengthwise field is exact on it
+for every angle, strength and curvature written. At each inner joint the transition keeps its own
+form up to a rational-linear reparameterization, chosen per station and span so that the stations'
+speed ratios across the joint agree; it is not reshaped. The quintic replaces OQ-DES-OML13's cubic,
+and OQ-DES-OML13 was reopened the same day for the quintic's shape rule. How ψ runs across a spiral
+corner was not decided, since the recommendation left it to a measurement; it is
+[OQ-DES-OML17](#open-questions).
 
 **Rationale**
 
-Inferred: it optimizes directly the quantity the section type exists to control, as the
-recommendation argued.
+The project owner chose it as recommended. Inferred: it is the only alternative exact for every
+control that leaves no edge at the inner joints within FreeCAD's degree limit, and it improves on
+the ramp OQ-DES-OML13 optimizes instead of costing it.
 
 **Caveats**
 
-Peak dκ/ds is a stand-in for what the flow responds to and has not been validated against it;
-alternative 2 remains the option if flow analysis favors a cumulative measure. The table of shapes
-over $L_t/R$ is not yet computed. The arc splitting, as noted, was inferred.
+- Spans touching a spiral section stay refused (OQ-DES-OML15) until the section's pieces and
+  OQ-DES-OML17 are decided.
+- Only the patch beside an arc was built (degree 16 with the spread); 18 between two spiral corners
+  is derived.
+- If OQ-DES-OML17 takes a degree-2 ψ, two reweighted spiral corners in one span reach 28, over the
+  limit.
+- Peak dκ/ds is an unvalidated stand-in for the flow. The PH septic (alternative 5) is the option if
+  flow analysis shows the quintic's remaining 0.2 % to 16 % matters.
+- The export approximates the transitions by cubics, as it does the arcs.
 
 **Where it is recorded**
 
-- The rule, the cubic's form and the arc-less case: [§3.6](#36-the-spiral-transition-rounded-rectangle),
-  under "The transition's shape".
-- The arc splitting: §3.6, under "Approximated in OpenVSP".
-- The test: Test Strategy, unit tests.
+- The transition's form and why it is exact: [§3.6](#36-the-spiral-transition-rounded-rectangle),
+  "The transition's form"; its mathematics:
+  [oml_loft.md §3.3](../algorithms/oml_loft.md#33-a-transition-whose-unit-normal-is-rational).
+- The reweighting: [§3.3](#33-curvature-is-continuous-except-where-the-definition-says-it-steps),
+  item 8; its mathematics:
+  [oml_loft.md §3.2](../algorithms/oml_loft.md#32-making-a-stations-parameter-speed-continuous-at-its-joints).
+- Its measurements: [§3.8](#38-why-the-loft-is-laid-out-this-way-what-was-measured), "A spiral
+  corner's inner joints"; the ramp measurements, in [OQ-DES-OML13](#open-questions)'s evidence.
+- The study code: [spiral_transition.py](../../src/Fuselage/tools/oml_station_study/spiral_transition.py)
+  and [spiral_joint.py](../../src/Fuselage/tools/oml_station_study/spiral_joint.py).
+
+### OQ-DES-OML15 — Which segments correspond between cross-sections of different types — RESOLVED 2026-12-05
+
+**Problem**
+
+The loft joins two stations piece by piece, each piece given the same range of the section
+parameter $v$ on both, so it needs each type's pieces and a rule for each piece's share of $v$.
+Pieces were defined only for the point, the circle and the rounded rectangle. The ellipse has no
+joints of its own, an `EDIT_CURVE`'s segments are the designer's, and a spiral corner has
+transitions a plain corner lacks. The shares do not change the edge at a joint, but they set how
+fast a blend moves round each piece, and so its overshoot and the end slopes the half sides need.
+Only shares in proportion to the two stations' lengths averaged had been measured. A piece one
+station lacks cannot be given zero length, and every choice had to keep each span's shared
+symmetry.
+
+*Re-posed 2026-12-02: the arc-speed conflict added, and the question made to follow
+[OQ-DES-OML2](#open-questions), reopened, since segments with shares of $v$ are its alternative 2.*
+
+*Re-posed 2026-12-04: [OQ-DES-OML2](#open-questions) was decided as its alternative 5. Its per-station
+cubics resolve the arc-speed conflict, since each station's speed is made continuous whatever the
+shares; the circle is no longer written with zero-length sides; and a zero-length piece is now
+excluded, so the alternatives' minimum share for one is replaced by cutting the missing piece from
+the station that lacks it.*
+
+*Re-posed 2026-12-04: OQ-DES-OML2 was reopened the same day. This posing assumes a layout that
+makes each station's speed continuous at its joints, as alternative 5 and the variant its
+recommendation names both do; it follows OQ-DES-OML2's decision.*
+
+*Re-posed 2026-12-05: OQ-DES-OML2 was decided as its alternative 6, which leaves corners in their own
+form and reshapes only the half sides. The problem now states that layout and its rule for steep
+slopes, and that whether a spiral corner's transitions keep their own form belongs to this
+question, since it sets which field OQ-DES-OML14 can build.*
+
+**Alternatives**
+
+1. **One rule for every type: pieces cut from whichever station lacks them,** shares by averaged
+   length, an ellipse divided like a circle, a plain corner beside a spiral one cut into three arcs,
+   an `EDIT_CURVE` required to have a point at each of its neighbor's joints. One rule and exact
+   everywhere, but measured only for the circle.
+2. **Correspondence written in the definition file,** span by span, with defaults for today's
+   types. Handles any type, but is a field with no `.vsp3` counterpart and can break a shared
+   symmetry when written by hand.
+3. **Today's types only for now,** shares by averaged length for the point, circle and rounded
+   rectangle, and a span touching any other type refused. Unblocks today's nose and tail with the
+   measured rule, but leaves three of §3.1's supported types unbuildable for now.
+
+Independently, a spiral corner's transitions could keep their own form, at the lowest field degree
+but with an edge at its inner joints unless the shares happen to match, or be reshaped like half
+sides, continuous in speed but beyond FreeCAD's limit for OQ-DES-OML14's exact field.
+
+**Recommendation**
+
+Alternative 3 now, then alternative 1 for each further type when first needed, after measuring it
+as §3.8 measured the circle; for the spiral corner, that measurement decides whether its
+transitions keep their own form.
+
+**Decision**
+
+Alternative 3, as recommended. Each piece's share of $v$ is in proportion to its two stations'
+lengths averaged. Pieces are defined for the point, the circle and the rounded rectangle; a span
+that touches an ellipse, an `EDIT_CURVE` or a spiral-transition rounded rectangle is refused, naming
+the span and the type, as is a rounded rectangle whose corner arc reaches past a side's midpoint.
+
+**Rationale**
+
+The project owner chose it as recommended. Inferred: it lets today's nose and tail be built with the
+one share rule every measurement used, without deciding the other types' pieces before any shape
+needs them.
+
+**Caveats**
+
+- The ellipse, the `EDIT_CURVE` and the spiral-transition rounded rectangle are supported as
+  sections (OQ-DES-OML1) but cannot be lofted until their pieces are decided. The recommendation's
+  path for each is alternative 1 after a measurement; that is to be posed as a new question when a
+  shape first needs one.
+- Whether a spiral corner's transitions keep their own form is undecided, and with it which
+  alternative of [OQ-DES-OML14](#open-questions) can be built.
+- The averaged-length rule is the only one measured. It sets today's tail's steepest half-side
+  slope (4.05, degree 6); another rule could lower it, unmeasured.
+
+**Where it is recorded**
+
+- The rule and the refusals: [§3.3](#33-curvature-is-continuous-except-where-the-definition-says-it-steps),
+  item 1.
+- The share formula:
+  [oml_loft.md §4.1](../algorithms/oml_loft.md#41-common-degree-common-knots-corresponding-features).
+- The measurements it rests on: [§3.8](#38-why-the-loft-is-laid-out-this-way-what-was-measured).
+
+### OQ-DES-OML16 — How an import tells the definition's stations from those the export added — OPEN
+
+**Problem**
+
+The export (§5) writes the definition's own stations, and between them, where OpenVSP's surface
+would otherwise depart from the FreeCAD OML, stations it generates. About 26 to 28 are added per
+span at a 0.1 mm tolerance on today's shapes. Each added station is written as an ordinary OpenVSP
+rounded rectangle with every control set. A `.vsp3` carries no field saying a station was
+generated. An import of an exported file (§4) would therefore read the added stations as part of
+the definition, and turn the approximation into the shape, so that a round trip multiplies the
+station count and changes the definition. [OQ-DES-OML10](#open-questions)'s caveats record that
+the import must recognize them, but not how. The import and export round-trip test
+(`test_oml_import_definition_round_trips`) cannot be passed by a `.vsp3` with added stations until
+this is decided.
+
+**Alternatives**
+
+1. **Mark added stations in the `.vsp3`.** Write an identifying name on each added cross-section,
+   or a parameter in a user parameter group that OpenVSP stores in the file but does not use, and
+   have the import drop marked stations.
+   *Benefits.* The file alone says what was generated, and a designer sees it in OpenVSP.
+   *Drawbacks.* A designer editing in OpenVSP can delete or copy a marker, or insert a station
+   between marked ones, and the import must decide what an edited marked station means.
+   *Prerequisites.* Confirming that OpenVSP keeps cross-section names or user parameters through a
+   save and a reload.
+2. **A sidecar file beside the `.vsp3`.** The export writes the definition file next to the `.vsp3`,
+   and an import of an exported model is pointed at it, rather than reconstructing the definition
+   from the stations.
+   *Benefits.* No marker in OpenVSP, and the definition round-trips exactly, every field included.
+   *Drawbacks.* Edits made in OpenVSP are not carried into the definition; the import has to detect
+   that the `.vsp3` was changed after export (for example by its stations no longer matching), and
+   then refuse or fall back.
+   *Prerequisites.* A rule for detecting a stale sidecar.
+3. **Refuse to import an exported file with added stations.** A designer edits the definition, not
+   the exported model.
+   *Benefits.* Nothing to build.
+   *Drawbacks.* OpenVSP stops being an authoring tool for any shape that once went through an
+   export, which UC-OML-1 and UC-OML-2 together assume it is.
+   *Prerequisites.* A way to recognize such a file, which is alternative 1's marker anyway.
+
+**Recommendation**
+
+Alternative 1 with a user-parameter marker, if OpenVSP keeps it through a save and reload, since
+the file then explains itself to both tools; alternative 2 otherwise.
 
 ---
+
+### OQ-DES-OML17 — How the corner spread's parameter runs across a spiral corner — OPEN
+
+**Problem**
+
+The loft sets the surface's first and second derivatives along the body at each station from loft
+controls written per side: an angle θ (rad), a strength $S$ and a curvature $K$ (dimensionless).
+They are constant along each straight side. Across a corner whose two sides' controls differ, the
+four components $S\cos\theta$, $S\sin\theta$, $-K\sin\theta$ and $K\cos\theta$ blend from one side's
+values to the other's by the quintic smoothstep $g(\psi) = 10\psi^3 - 15\psi^4 + 6\psi^5$, where
+ψ ∈ [0, 1] is the corner's own parameter (OQ-DES-OML11). $g$ has zero first and second derivatives
+at both ends, so the blend adds no crease and no step in curvature at the corner's ends. On a plain
+corner ψ is the arc's own rational parameter, and the field is exact in FreeCAD at degree 9.
+
+A spiral corner (§3.6) is three pieces: a PH quintic transition, a circular arc and a mirrored
+transition, each with its own parameter. ψ must be pieced together from them, and nothing defines
+how. The field is written on the station's geometry, not on the loft's section parameter, so ψ is
+a function of position round the corner. Its rate along the section must be continuous at the two
+inner joints, or the controls' rate of change steps there and creases the surface along the line
+each joint traces between stations. The section type exists to bound how fast curvature changes,
+so a step in the surface's curvature at the inner joints, which a step in ψ's second rate makes,
+works against it. The degree of every patch must stay within FreeCAD's limit of 25. No shape today
+has a spiral corner, and spans touching one are refused until this and the section's pieces are
+decided.
+
+**Alternatives**
+
+1. **ψ linear in each piece, with shares matched to its rate at the inner joints.** The arc's
+   share and a transition's stand in the ratio of their parameter speeds at the joint, which one
+   ratio does for a symmetric corner. FreeCAD geometry: exact; the spread keeps degree 5 in each
+   piece, so a patch has degree 16 beside an arc and 18 between two spiral corners, the transitions
+   reweighted (OQ-DES-OML14).
+   *Benefits.* Spreads the controls' change over the whole corner, at no added degree.
+   *Drawbacks.* ψ's own rate steps at the inner joints, so the surface's curvature round the
+   section steps along each joint's line between stations. Not measured.
+   *Prerequisites.* None.
+2. **ψ a polynomial of degree 2 in each piece, matching its rate and the rate of its rate.**
+   FreeCAD geometry: exact; the spread has degree 10, so a patch has degree 21 beside an arc and 28
+   between two reweighted spiral corners, over the limit.
+   *Benefits.* No step at the inner joints.
+   *Drawbacks.* Two spiral corners whose controls differ cannot share a span.
+   *Prerequisites.* None.
+3. **The spread on the arc only.** Each transition holds its own side's controls, and ψ runs over
+   the arc alone as on a plain corner. Since $g$ has zero first and second derivatives at its ends,
+   the field is continuous with its first two rates at the inner joints. FreeCAD geometry: exact; a
+   transition's field is then that of constant controls, so a patch has degree 16 beside an arc and
+   18 between two spiral corners, as in 1.
+   *Benefits.* No crease and no step anywhere, at no added degree.
+   *Drawbacks.* The change is concentrated on the arc, shorter than the whole corner, so the
+   sections bend more there; how much was not measured. A corner too shallow to have an arc has
+   nowhere to spread and must fall back to 1 or be refused when its sides' controls differ.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Not yet: it depends on a measurement that does not exist. Between 1 and 3, the choice is between a
+curvature step at the inner joints and a tighter bend on the arc. Both are to be measured on one
+tabulated spiral corner whose sides' controls differ, in the manner of §3.8's spread measurements,
+and compared with what the section type is meant to bound. Alternative 2 is not recommended, since
+it forbids two such spiral corners in one span.
 
 ## Test Strategy
 
@@ -1993,17 +2840,27 @@ over $L_t/R$ is not yet computed. The arc splitting, as noted, was inferred.
 | `test_oml_unsupported_types_refused` | A station of each type outside §3.1's table, `SUPER_ELLIPSE` among them | Refused, naming the station and the type |
 | `test_oml_edit_curve_matches_openvsp` | An `EDIT_CURVE` station in each of its three modes | The FreeCAD section and OpenVSP's agree to rounding |
 | `test_oml_spiral_corner_curvature_profile` | A spiral-transition rounded rectangle at several radii and transition sizes | Curvature zero on the sides, monotone in each transition, exactly 1/R on the arc, never above 1/R, continuous at every joint |
-| `test_oml_spiral_transition_gentlest_for_length` | Transitions tabulated at several $L_t/R$, and the arc-less case at several turns | Each has path length $L_t$, monotone curvature and the stated end curvature; no nearby shape of the same length has a lower peak dκ/ds |
+| `test_oml_spiral_transition_gentlest_for_length` | Transitions tabulated at several $L_t/R$, and the arc-less case at several turns | Each is a PH quintic with path length $L_t$, monotone curvature and the stated end curvature; no nearby shape of the same length scores better under the rule [OQ-DES-OML13](#open-questions) decides |
+| `test_oml_spiral_transition_normal_rational` | Tabulated transitions with a nonzero angle and curvature written | The transition's speed is a polynomial; the field built from its rational normal equals the field from the true unit normal, evaluated point by point, to rounding |
 | `test_oml_spiral_corner_transition_length_constant` | Corners of one R and $L_t$ at turns from 2φ to 150° | Every transition is the same curve, of path length $L_t$; each arc turns Θ − 2φ |
 | `test_oml_spiral_corner_without_arc` | A corner of turn below 2φ | No arc; each transition has path length $L_t$, turns Θ/2, rises monotonically and ends below 1/R |
 | `test_oml_spiral_corner_setback_matches_formula` | Corners at several turns | The setback measured from the virtual vertex equals T(Θ) of §3.6 |
 | `test_oml_spiral_corner_over_setback_refused` | A corner whose T(Θ) exceeds T_max | Refused, naming the corner, its T and T_max |
 | `test_oml_spiral_corner_under_min_radius_refused` | A corner written with R below R_min | Refused, naming the corner, R and R_min |
-| `test_oml_spiral_corner_export_error_stated` | The same sections exported to OpenVSP | OpenVSP's curve matches FreeCAD's on the sides and transitions to rounding, and on the arcs within the stated curvature error |
-| `test_oml_corner_controls_quintic_by_default` | A rounded-rectangle station whose sides' controls differ, with no corner rule written | Each control equals the quintic smoothstep between its sides' values across every corner, and is constant along every side |
-| `test_oml_corner_rule_selected_per_corner` | The same station with one corner set to linear and one to cubic | Those corners follow their rule; the others stay quintic |
-| `test_oml_corner_rule_defaults_on_import` | A `.vsp3` imported to a definition file | Every corner's rule is the quintic |
+| `test_oml_spiral_corner_export_error_stated` | The same sections exported to OpenVSP | OpenVSP's curve matches FreeCAD's on the sides to rounding, and on the arcs and transitions within the stated distance and curvature error |
+| `test_oml_corner_controls_quintic` | A rounded-rectangle station whose sides' controls differ | Across every corner, each of the derivatives' components on the axis and the true normal equals the quintic smoothstep between its sides' values in the arc's own parameter, and every component is constant along every side |
+| `test_oml_corner_rule_field_refused` | A definition file that writes a corner rule | Reading refuses it, naming the file, station and field |
 | `test_oml_definition_file_invalid_value_named` | A definition file with each constraint of §2.3 broken in turn | Reading refuses, naming the file, station and field |
+| `test_oml_loft_circle_arcs_in_neighbor_proportions` | The 85 mm circle beside the 100 mm square and beside the trapezoid of §3.8 | Each arc turns a quarter turn times its piece's share of the neighbor's quarter length; the quarter points are joints in both layouts |
+| `test_oml_loft_circles_share_one_layout` | Bodies with circle-to-circle and point-to-circle spans, with and without a rounded rectangle | Both circles of each such span carry the layout of the nearest rounded rectangle, the forward one on a tie, or three equal arcs per quarter where there is none |
+| `test_oml_loft_corners_keep_own_form` | Today's tail span and a circle-to-square span | Every corner patch is its arc's own rational quadratic, unreparameterized; each half side meets its corner at the corner's speed and the other half side at the geometric mean of theirs |
+| `test_oml_loft_steep_half_side_degree` | Today's tail span, whose station 2 needs an end slope of 4.05 | The straight half side takes the least degree at or above its slopes' sum (6), and its reparameterization is monotone |
+| `test_oml_loft_backward_arc_refused` | A span whose speed matching needs an end slope above 3 on a circle's half side | Refused, naming the span and the piece |
+| `test_oml_loft_two_differing_circles_refused` | A span between two circles whose sides' controls differ | Refused, naming the span |
+| `test_oml_loft_spiral_inner_joint_reweighted` | A span between a spiral-transition rounded rectangle and a plain one whose speed ratios across the inner joints differ, with the controls constant and with the spread | Each transition's weights are its own times $\mu^i$; its shape and field are unchanged to rounding; no edge at the inner joints; every patch within FreeCAD's degree limit |
+| `test_oml_loft_undecided_type_refused` | Spans touching an ellipse, an `EDIT_CURVE`, a spiral-transition rounded rectangle, and a rounded rectangle whose corner arc passes a side's midpoint | Each refused, naming the span and the type |
+| `test_oml_loft_shares_by_averaged_length` | Today's nose and tail spans | Each piece's range of $v$ is its two stations' lengths averaged, over the sum, and equal on both stations |
+| `test_oml_loft_patch_degree_within_limit` | Every span of today's nose and tail | Every patch's degree round the body and along it is at most FreeCAD's `MaxDegree`, 25 |
 | `test_oml_render_writes_every_view` | Today's nose definition | One non-empty image per view of §7.1, each labeled with its file, `U` and comb scale |
 
 ### Geometry Tests
@@ -2015,6 +2872,9 @@ over $L_t/R$ is not yet computed. The arc splitting, as noted, was inferred.
 | `test_oml_section_square_at_mirror_planes` | Sections at stations along the body | The section's tangent meets each mirror plane square, to the tolerance |
 | `test_oml_rounded_rectangle_corner_exact` | A rounded-rectangle station | Corner curvature equals the reciprocal of the corner radius along the arc; sides have zero curvature |
 | `test_oml_no_curvature_overshoot` | Today's nose, sections every 1 mm along its length | No section curvature exceeds the largest its two neighboring cross-sections contain |
+| `test_oml_loft_no_edge_at_joints` | Ruled lofts from the 100 mm square to keystones 0.4 and 0.3, and from the 85 mm circle to each, built in FreeCAD | The normal from FreeCAD's own first derivatives is continuous across every seam to rounding |
+| `test_oml_loft_station_continuous_across_spans` | A rounded rectangle and a circle each between two spans, under each setting of their controls, built in FreeCAD | At one point the two faces agree in point, first and second derivative and normal to rounding, though they differ at equal $v$; the sewn shell is valid with only its end edges free |
+| `test_oml_loft_keeps_shared_symmetry` | Spans between stations sharing mirror planes or rotations, two circles among them | Each section, mapped by every symmetry both stations share, lies on itself; between two circles, every section is round (§3.4 item 7) |
 | `test_oml_equivalence_today_nose_tail` | Today's `.vsp3` and the OML built from it | The §6 report passes the tolerance of OQ-DES-OML3 |
 
 ### Sweep Tests
@@ -2034,6 +2894,7 @@ over $L_t/R$ is not yet computed. The arc splitting, as noted, was inferred.
 | [cowl.md §1](cowl.md#1-the-openvsp-shape-representation--where-the-surface-comes-from) | OpenVSP's representation: sections, loft controls, the loft's mathematics |
 | [OpenVSP 3.50.5 source](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.50.5), `src/geom_core/XSec.cpp` (`SkinXSec::GetRib`, `XSec::GetTanNormCrv`, `XSec::GetBasis`, `FuseXSec::GetScale`, `SkinXSec::ValidateParms`), `src/geom_core/XSecCurve.cpp` (`XSecCurve::Update`), `src/util/VspCurve.cpp` (`CreateRoundedRectangle`, `ToBinaryCubic`) | How OpenVSP evaluates the definition (§2.4) |
 | Code-Eli, commit `709ed73`, bundled in OpenVSP's `Libraries/`: `piecewise_general_skinning_surface_creator.hpp`, `piecewise_general_creator.hpp`, `piecewise_binary_cubic_creator.hpp`, `piecewise_cubic_spline_creator.hpp`, `piecewise.hpp` (`round`) | The skinning, the per-span degree rule, the re-approximation and the periodic splines (§2.4) |
+| [OpenCASCADE source](https://github.com/Open-Cascade-SAS/OCCT), tags `V7_8_1` and `V8_0_2` and `master` as of 2026-12-06: `BSplCLib.lxx` (`BSplCLib::MaxDegree`), `BSplCLib.cxx` (`FlatBezierKnots`), `Geom_BSplineSurface_1.cxx`, `Geom_BezierSurface.cxx`; [FreeCAD source](https://github.com/FreeCAD/FreeCAD/tree/26.3), tag `26.3`: `src/Mod/Part/App/BSplineSurfacePyImp.cpp`, `BezierSurfacePyImp.cpp`; [FreeCAD 26.3 release notes](https://www.freecad.org/releases/26-3/) | The B-spline degree limit of 25 and where it comes from (§3.3 item 5) |
 | [cowl.md §2](cowl.md#2-the-oml-transform--exact-algebra) | The OML's placement in the cowl frame, and the unit convention |
 | [cowl.md, OQ-DES-CW37](cowl.md#open-questions) | The offset refusals traced to the §1.1 ridge |
 | [freecad_migration.md, UC-9](../architecture/freecad_migration.md) | The use case this module serves |

@@ -1,0 +1,23 @@
+# Which symmetries each span keeps under OQ-DES-OML2's alternative 5. Measured 2026-12-04 by
+# src/Fuselage/tools/oml_station_study/circle_stations.py --symmetry, which reproduces every row. Requirement
+# (oml.md section 3.4): a span keeps every symmetry its two stations share. Each span is matched and
+# lofted as the quintic span with the true-normal field; its sections at s = 0.25, 0.5 and 0.75 are
+# sampled at 400 points per piece, mapped by each symmetry (left/right: y -> -y; top/bottom: z -> -z;
+# quarter turn: 90 degrees about the axis), and each column is the largest distance of a mapped point
+# from the section (the polyline through its samples), in mm. Where a symmetry maps samples onto samples a
+# kept one reads about 1e-14 mm; where it maps them between samples, the polyline's chord sag, about
+# 2e-5 mm. keeps_shared is True when every symmetry in `shared` reads below 1e-4 mm. Circle pairs: the
+# nose's 60 mm and 85 mm circles, 50 mm apart, ruled, each in the layout named (as in
+# oml2_span_between_circles.csv). Circles share every symmetry; their radial symmetry, under any turn, is
+# their roundness, measured in that file. Other spans follow alternative 5's rule: the nose circle (in the square's layout, today's
+# controls) to the 100 mm square; the square to the 100 x 80 mm keystone 0.3 (the trapezoid); an 85 mm
+# circle in the trapezoid's layout to the trapezoid. The square and the trapezoid share only left/right.
+case,shared,left/right mm,top/bottom mm,quarter turn mm,keeps_shared
+circles, square / square,left/right top/bottom quarter turn,2.110e-14,2.098e-14,1.735e-14,True
+circles, keystone 0.3 / keystone 0.3,left/right top/bottom quarter turn,1.552e-14,2.242e-05,2.243e-05,True
+circles, square / keystone 0.3,left/right top/bottom quarter turn,2.194e-14,1.505e-01,1.506e-01,False
+circles, keystone 0.3 / square,left/right top/bottom quarter turn,2.089e-14,1.305e-01,1.361e-01,False
+circles, square r40 / 100 x 40,left/right top/bottom quarter turn,2.110e-14,1.430e-14,1.642e+00,False
+nose circle / square,left/right top/bottom quarter turn,2.788e-14,2.797e-14,2.194e-14,True
+square / trapezoid,left/right,1.552e-14,2.467e+01,2.200e+01,True
+circle in the trapezoid's layout / trapezoid,left/right,1.735e-14,2.403e+01,2.208e+01,True

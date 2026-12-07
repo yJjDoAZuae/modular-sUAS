@@ -1,0 +1,318 @@
+"""Tests for oml.vsp_io: a definition to and from OpenVSP's `.vsp3` (doc/design/oml.md sections 4, 5).
+
+The parameter list is pure and tested directly. The export is exercised against real OpenVSP, as
+test_oml_station_study does: OpenVSP is installed on this machine and `oml_export.import_vsp`
+finds it. The strongest check is the committed nose, written as a definition and exported: its
+surface must be the committed model's own.
+"""
+
+import math
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+import oml_export
+import pytest
+from oml import definition as od
+from oml import vsp_io
+
+#: Today's nose (cad/modular_sUAS_nose_tail.vsp3, `Nose`, at U = 1) as a definition file: a flat
+#: tip cap, two circles, a 100 mm square with 10 mm corners, and a flat aft cap.
+NOSE = """
+format = 1
+name = "Nose"
+
+[[station]]
+name = "tip"
+x_m = 0.0
+section = { type = "point" }
+[station.controls.both.all_sides]
+angle_rad = 1.5707963267948966
+strength = 1.0
+curvature = 0.0
+
+[[station]]
+name = "cap"
+x_m = 0.0
+section = { type = "circle", diameter_m = 0.06 }
+[station.controls.both.all_sides]
+angle_rad = 1.5707963267948966
+strength = 0.75
+curvature = 0.0
+
+[[station]]
+name = "shoulder"
+x_m = 0.006
+section = { type = "circle", diameter_m = 0.085 }
+[station.controls.both.all_sides]
+angle_rad = 0.5235987755982988
+strength = 1.25
+curvature = -1.0
+
+[[station]]
+name = "square"
+x_m = 0.05
+section = { type = "rounded_rectangle", width_m = 0.1, height_m = 0.1, corner_radius_m = 0.01 }
+[station.controls.both.all_sides]
+angle_rad = 0.0
+strength = 1.25
+curvature = 0.0
+
+[[station]]
+name = "bulkhead"
+x_m = 0.1
+section = { type = "rounded_rectangle", width_m = 0.1, height_m = 0.1, corner_radius_m = 0.01 }
+[station.controls.previous.all_sides]
+angle_rad = 0.0
+strength = 1.0
+curvature = 0.0
+[station.controls.next.all_sides]
+angle_rad = -1.5707963267948966
+strength = 1.0
+curvature = 0.0
+
+[[station]]
+name = "aft"
+x_m = 0.1
+section = { type = "point" }
+[station.controls.both.all_sides]
+angle_rad = -1.5707963267948966
+strength = 1.0
+curvature = 0.0
+"""
+
+
+@pytest.fixture(scope="module")
+def vsp():
+    module, _ = oml_export.import_vsp()
+    yield module
+    module.ClearVSPModel()
+
+
+def _nose() -> od.Definition:
+    return od.parse(NOSE, "nose.toml")
+
+
+# --------------------------------------------------------------------------- the parameter list
+
+
+def test_oml_export_first_station_lofts_from_its_l_controls():
+    first = vsp_io.station_parms(_nose())[0]
+    assert first["RightLAngle"] == pytest.approx(90.0)
+    assert first["RightRAngleSet"] == 0.0
+
+
+def test_oml_export_bulkhead_carries_both_directions():
+    bulkhead = vsp_io.station_parms(_nose())[4]
+    assert bulkhead["TopLAngle"] == 0.0
+    assert bulkhead["TopRAngle"] == pytest.approx(-90.0)
+    assert bulkhead["TopRAngleSet"] == 1.0
+
+
+def test_oml_export_positions_are_fractions_of_the_length():
+    parms = vsp_io.station_parms(_nose())
+    assert [p["XLocPercent"] for p in parms] == pytest.approx([0, 0, 0.06, 0.5, 1, 1])
+
+
+def test_oml_export_unset_controls_carry_only_their_flags():
+    text = NOSE.replace(
+        "[station.controls.both.all_sides]\nangle_rad = 0.0\nstrength = 1.25\n",
+        "[station.controls.both.all_sides]\n",
+    )
+    square = vsp_io.station_parms(od.parse(text, "nose.toml"))[3]
+    assert square["TopLAngleSet"] == 0.0 and "TopLAngle" not in square
+    assert square["TopLCurveSet"] == 1.0
+
+
+def test_oml_export_type_without_export_refused():
+    text = NOSE.replace(
+        'section = { type = "circle", diameter_m = 0.085 }',
+        'section = { type = "spiral_rounded_rectangle", width_m = 0.085, height_m = 0.085, '
+        "corner_radius_m = 0.01, transition_length_m = 0.01 }",
+    ).replace(
+        'name = "Nose"\n',
+        'name = "Nose"\nlimits = { min_corner_radius_m = 0.001, max_setback_m = 0.05 }\n',
+    )
+    with pytest.raises(ValueError, match="shoulder"):
+        vsp_io.station_parms(od.parse(text, "nose.toml"))
+
+
+# ------------------------------------------------------------------------- against OpenVSP
+
+
+def test_oml_export_holds_every_value(vsp, tmp_path: Path):
+    vsp_io.export(vsp, _nose(), tmp_path / "nose.vsp3")
+    assert (tmp_path / "nose.vsp3").stat().st_size > 0
+
+
+def test_oml_export_of_today_nose_is_the_committed_surface(vsp, tmp_path: Path):
+    """Written as a definition and exported, the nose is the committed model's own surface."""
+    vsp_io.export(vsp, _nose(), tmp_path / "nose.vsp3")
+    built = vsp_io.find_geom(vsp, "Nose")
+    vsp.InsertVSPFile(str(oml_export.VSP3), "")  # merged into the model holding the export
+    vsp.Update()
+    original = next(g for g in vsp.FindGeoms() if vsp.GetGeomName(g) == "Nose" and g != built)
+    worst = 0.0
+    for u in np.linspace(0.001, 0.999, 31):
+        for w in np.linspace(0.0, 1.0, 33):
+            a = vsp.CompPnt01(original, 0, u, w)
+            b = vsp.CompPnt01(built, 0, u, w)
+            worst = max(worst, math.dist((a.x(), a.y(), a.z()), (b.x(), b.y(), b.z())))
+    assert worst < 1e-9
+
+
+def test_oml_export_rounded_rectangle_corners_land_where_named(vsp, tmp_path: Path):
+    text = NOSE.replace(
+        "corner_radius_m = 0.01 }\n[station.controls.both",
+        "corner_radius_m = { top_right = 0.04, bottom_right = 0.002, bottom_left = 0.001, "
+        "top_left = 0.003 } }\n[station.controls.both",
+        1,
+    )
+    vsp_io.export(vsp, od.parse(text, "nose.toml"), tmp_path / "corners.vsp3")
+    geom = vsp_io.find_geom(vsp, "Nose")
+    u = 3 / 5  # the square, station 3 of 0..5
+    # Each corner's bisector point sits r(sqrt 2 - 1) inside the square's corner, so the corner
+    # with the largest radius is the one furthest from the square's own corner.
+    inset = {}
+    for corner, w, sy, sz in [
+        (od.Corner.BOTTOM_RIGHT, 0.125, 1, -1),
+        (od.Corner.BOTTOM_LEFT, 0.375, -1, -1),
+        (od.Corner.TOP_LEFT, 0.625, -1, 1),
+        (od.Corner.TOP_RIGHT, 0.875, 1, 1),
+    ]:
+        p = vsp.CompPnt01(geom, 0, u, w)
+        inset[corner] = math.hypot(0.05 * sy - p.y(), 0.05 * sz - p.z())
+    assert max(inset, key=inset.get) is od.Corner.TOP_RIGHT
+    assert min(inset, key=inset.get) is od.Corner.BOTTOM_LEFT
+
+
+def test_oml_export_clamped_value_refused(vsp, tmp_path: Path):
+    """A value OpenVSP clamps is caught on reading the file back, not shipped.
+
+    OpenVSP holds a station's offset to within one body length of the axis, as a fraction of the
+    length in [-1, 1]; an offset larger than the body is long is clamped in silence.
+    """
+    text = NOSE.replace("x_m = 0.006\n", "x_m = 0.006\nz_m = 0.25\n")
+    with pytest.raises(RuntimeError, match="'shoulder': ZLocPercent"):
+        vsp_io.export(vsp, od.parse(text, "nose.toml"), tmp_path / "clamped.vsp3")
+
+
+# ------------------------------------------------------------------------------------- import
+
+Y0 = od.MirrorPlane("y0", (0.0, 1.0, 0.0))
+Z0 = od.MirrorPlane("z0", (0.0, 0.0, 1.0))
+
+
+def _renamed(d: od.Definition) -> od.Definition:
+    """The definition with stations named as the import names them, by index."""
+    stations = tuple(replace(s, name=f"station_{i}") for i, s in enumerate(d.stations))
+    return replace(d, stations=stations)
+
+
+def test_oml_import_definition_round_trips(vsp, tmp_path: Path):
+    original = replace(_nose(), mirror_planes=(Y0, Z0))
+    vsp_io.export(vsp, original, tmp_path / "nose.vsp3")
+    imported = vsp_io.import_file(
+        vsp, tmp_path / "nose.vsp3", "Nose", (Y0, Z0), tmp_path / "nose.toml"
+    )
+    assert imported == _renamed(original)
+    assert od.read(tmp_path / "nose.toml") == imported
+
+
+def test_oml_import_reads_flags_not_unset_values(vsp, tmp_path: Path):
+    """An unset control's value in a .vsp3 is OpenVSP's solve output, and stays out."""
+    text = NOSE.replace(
+        "[station.controls.both.all_sides]\nangle_rad = 0.0\nstrength = 1.25\ncurvature = 0.0\n",
+        "[station.controls.both.all_sides]\ncurvature = 0.0\n",
+    )
+    original = od.parse(text, "nose.toml")
+    vsp_io.export(vsp, original, tmp_path / "unset.vsp3")
+    imported = vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Nose"), ())
+    square = imported.stations[3].controls[od.Direction.NEXT][od.Side.TOP]
+    assert square == od.SideControls(None, None, None, 0.0)
+
+
+def test_oml_import_corner_rule_defaults_on_import(vsp, tmp_path: Path):
+    vsp_io.export(vsp, _nose(), tmp_path / "nose.vsp3")
+    imported = vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Nose"), ())
+    for st in imported.stations:
+        rules = getattr(st.section, "corner_rule", None)
+        if rules is not None:
+            assert set(rules.values()) == {od.CornerRule.QUINTIC}
+
+
+def test_oml_import_ellipse_round_trips(vsp, tmp_path: Path):
+    text = NOSE.replace(
+        'section = { type = "circle", diameter_m = 0.085 }',
+        'section = { type = "ellipse", width_m = 0.085, height_m = 0.07 }',
+    )
+    original = od.parse(text, "nose.toml")
+    vsp_io.export(vsp, original, tmp_path / "ellipse.vsp3")
+    assert vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Nose"), ()) == _renamed(original)
+
+
+def test_oml_import_unsupported_type_refused(vsp, tmp_path: Path):
+    vsp_io.export(vsp, _nose(), tmp_path / "nose.vsp3")
+    geom = vsp_io.find_geom(vsp, "Nose")
+    vsp.ChangeXSecShape(vsp.GetXSecSurf(geom, 0), 2, vsp.XS_SUPER_ELLIPSE)
+    vsp.Update()
+    with pytest.raises(vsp_io.ModelRefused, match="station_2.*XS_SUPER_ELLIPSE"):
+        vsp_io.import_model(vsp, geom, ())
+
+
+def test_oml_import_asymmetric_plane_refused(vsp, tmp_path: Path):
+    text = NOSE.replace("x_m = 0.006\n", "x_m = 0.006\nz_m = 0.004\n")
+    vsp_io.export(vsp, od.parse(text, "nose.toml"), tmp_path / "high.vsp3")
+    geom = vsp_io.find_geom(vsp, "Nose")
+    assert vsp_io.import_model(vsp, geom, (Y0,)).mirror_planes == (Y0,)
+    with pytest.raises(vsp_io.ModelRefused, match="'z0'") as caught:
+        vsp_io.import_model(vsp, geom, (Y0, Z0))
+    assert "m from its image" in str(caught.value)
+
+
+def test_oml_import_today_model_symmetric_about_its_planes(vsp):
+    """Today's nose has three mirror planes and its tail one (oml.md section 3.2)."""
+    vsp.ClearVSPModel()
+    vsp.ReadVSPFile(str(oml_export.VSP3))
+    vsp.Update()
+    diagonal = od.MirrorPlane("diagonal", (0.0, math.sqrt(0.5), -math.sqrt(0.5)))
+    nose = vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Nose"), (Y0, Z0, diagonal))
+    tail = vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Tail"), (Y0,))
+    assert len(nose.stations) == 6 and len(tail.stations) == 4
+
+
+@pytest.mark.parametrize("shape", ["nose", "tail"])
+def test_oml_committed_definitions_are_today_model(vsp, shape):
+    """oml/nose.toml and oml/tail.toml are what importing today's model writes."""
+    committed = od.read(oml_export.OML_DIR / f"{shape}.toml")
+    vsp.ClearVSPModel()
+    vsp.ReadVSPFile(str(oml_export.VSP3))
+    vsp.Update()
+    geom = vsp_io.find_geom(vsp, committed.name)
+    assert vsp_io.import_model(vsp, geom, committed.mirror_planes) == committed
+
+
+@pytest.mark.parametrize("mode", ["linear", "pchip", "cubic_bezier"])
+def test_oml_import_edit_curve_round_trips(vsp, tmp_path: Path, mode):
+    points = (
+        "[[0.5, 0.0], [0.5, -0.3], [0.3, -0.5], [0.0, -0.5], [-0.2, -0.5], [-0.5, -0.2], "
+        "[-0.5, 0.0], [-0.5, 0.3], [-0.1, 0.5], [0.0, 0.5], [0.2, 0.5], [0.5, 0.25]]"
+    )
+    u = (
+        "[0.0, 1.2, 2.0, 2.9]"
+        if mode == "cubic_bezier"
+        else ("[0.0, 0.3, 0.7, 1.0, 1.3, 1.7, 2.0, 2.3, 2.7, 3.0, 3.3, 3.7]")
+    )
+    smooth = "smooth = [false, true, true, false]\n" if mode == "cubic_bezier" else ""
+    text = NOSE.replace(
+        'section = { type = "circle", diameter_m = 0.085 }',
+        f'[station.section]\ntype = "edit_curve"\nwidth_m = 0.085\nheight_m = 0.07\n'
+        f'mode = "{mode}"\npoints = {points}\nu = {u}\n{smooth}',
+    )
+    original = od.parse(text, "nose.toml")
+    vsp_io.export(vsp, original, tmp_path / "edit.vsp3")
+    imported = vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Nose"), ())
+    got, want = imported.stations[2].section, original.stations[2].section
+    assert got.mode is want.mode and got.smooth == want.smooth
+    assert np.allclose(got.points, want.points, atol=1e-15)
+    assert np.allclose(got.u, want.u, atol=1e-15)

@@ -126,7 +126,11 @@ SETTLE_POLL_S = 0.05
 
 #: How many consecutive unchanged polls mean the scene is done growing. One is not enough:
 #: the item count pauses between views as each projection lands.
-SETTLE_STABLE_POLLS = 12
+#: `RENDER_SETTLE_POLLS` overrides it for a page whose single projection outlasts that window:
+#: the item count does not move while a view's hidden-line removal runs, so a view taking
+#: longer than 12 polls (0.6 s) is exported empty. Measured: the OML circle-span end view
+#: takes 3.1 s.
+SETTLE_STABLE_POLLS = int(os.environ.get('RENDER_SETTLE_POLLS', '12'))
 
 #: How far past the paper something may reach before it is worth reporting, in millimeters.
 #: Not zero: the template draws the sheet border *on* the paper edge, and half of that

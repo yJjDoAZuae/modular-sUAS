@@ -1,0 +1,258 @@
+# OML definition file — Schema
+
+**Owning module:** [OML](../design/oml.md)
+**File on disk:** one per shape, `src/Fuselage/oml/<shape>.toml`. The nose and tail are written by
+importing today's model ([oml.md §4](../design/oml.md#4-import-from-openvsp--4)).
+**Read by:** `read()` in [`oml/definition.py`](../../src/Fuselage/tools/oml/definition.py)
+
+One file defines one body: its stations, each station's cross-section and loft controls, and the
+planes the body is symmetric about. It is the shape's primary encoding, written by hand or by an
+import, and read by the FreeCAD builder and the export
+([oml.md §2.3](../design/oml.md#23-the-definition-file)). It is TOML, read with the standard
+library's `tomllib`.
+
+**Units.** SI throughout, in the file as in the code: every dimensional key names its unit by
+suffix (`_m`, `_rad`), and no conversion happens on reading. Keys with no suffix are
+dimensionless. OpenVSP's model unit is fixed at 1 m, so lengths carry over unchanged; OpenVSP's
+angles are in degrees, and the import and export convert them.
+
+**Frame.** The body axis is $x$, increasing from the first station to the last. A section's
+`right` side faces $+y$ and its `top` side $+z$, as OpenVSP places a `FuselageGeom`'s sections.
+A section's four sides are named as OpenVSP names them: `right` (its $t$ = 0 side), `bottom`
+($t$ = 1), `left` ($t$ = 2) and `top` ($t$ = 3). The four corners between them are `bottom_right`,
+`bottom_left`, `top_left` and `top_right`.
+
+---
+
+## Keys
+
+### The file
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `format` | integer | — | `= 1` | Version of this layout; a reader refuses one it does not know |
+| `name` | string | — | Non-empty | The shape's name; the export names the OpenVSP geometry after it |
+| `limits` | table | — | Optional | Shape-wide limits on spiral corners, below |
+| `mirror_plane` | array of tables | — | At least 0 | The planes the body is symmetric about, below |
+| `station` | array of tables | — | At least 2 | The stations, in order along the body, below |
+
+### `limits`
+
+Read only when a station has a spiral-transition section ([oml.md §3.6](../design/oml.md#36-the-spiral-transition-rounded-rectangle)).
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `min_corner_radius_m` | float | m | > 0 | R_min: a spiral corner with a smaller arc radius is refused |
+| `max_setback_m` | float | m | > 0 | T_max: a spiral corner whose setback T(Θ) exceeds it is refused |
+
+### `[[mirror_plane]]`
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `name` | string | — | Unique among planes | How errors and rendered views refer to the plane |
+| `normal` | array of 3 floats | — | Unit length within 10⁻⁹; $x$ component 0 within 10⁻⁹ | The plane's unit normal. The plane passes through the body axis, so its normal is perpendicular to $x$ |
+
+### `[[station]]`
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `name` | string | — | Unique among stations | How errors refer to the station |
+| `x_m` | float | m | Not less than the previous station's | Position along the body axis. Two stations may share it, which makes a flat end cap between them |
+| `y_m` | float | m | Optional, default 0 | Section center's offset toward $+y$ |
+| `z_m` | float | m | Optional, default 0 | Section center's offset upward |
+| `continuity` | integer | — | ∈ {0, 1, 2}; 0 at the first and last station; optional, default 0 | Parametric continuity along the body at this station (OpenVSP's `ContinuityTop`) |
+| `section` | table | — | Required | The cross-section, below |
+| `controls` | table | — | Optional | The loft controls, below |
+
+A station rotated out of the body's plane is not representable. OpenVSP's rotations of a
+cross-section are not part of this layout, and the import refuses a model that uses them.
+
+### `[station.section]`
+
+`type` selects the cross-section, and the other keys are that type's. A key that does not belong
+to the type is refused.
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `type` | string | — | One of the types below | The cross-section type ([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean)) |
+
+**`point`.** No other keys. Allowed at the first and last station only.
+
+**`circle`**
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `diameter_m` | float | m | > 0 | Diameter |
+| `corner_rule` | string or table | — | Optional | Spread rule for the circle's four quarters, below |
+
+**`ellipse`**
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `width_m` | float | m | > 0 | Extent along $y$ |
+| `height_m` | float | m | > 0 | Extent along $z$ |
+
+**`rounded_rectangle`**
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `width_m` | float | m | > 0 | Extent along $y$ |
+| `height_m` | float | m | > 0 | Extent along $z$ |
+| `corner_radius_m` | float or table | m | ≥ 0; each no more than half the shorter side it sits on | One radius for all four corners, or a table keyed by corner name giving each |
+| `skew` | float | — | Optional, default 0 | OpenVSP's `RoundRect_Skew`: the top side's shift along $y$, as a fraction of the width |
+| `vskew` | float | — | Optional, default 0 | OpenVSP's `RoundRect_VSkew`: the right side's shift along $z$, as a fraction of the height |
+| `keystone` | float | — | ∈ (0, 1); optional, default 0.5 | OpenVSP's `RoundRect_Keystone`: how the top's width compares with the bottom's; 0.5 is a rectangle |
+| `key_corner` | boolean | — | Optional, default true | OpenVSP's `RoundRectXSec_KeyCorner`: each corner at $t = q + \tfrac{1}{2}$ |
+| `corner_rule` | string or table | — | Optional | Spread rule per corner, below |
+
+**`spiral_rounded_rectangle`** — this project's type
+([oml.md §3.6](../design/oml.md#36-the-spiral-transition-rounded-rectangle)); it has no OpenVSP
+counterpart and is exported as an `EDIT_CURVE`.
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `width_m` | float | m | > 0 | Extent along $y$ |
+| `height_m` | float | m | > 0 | Extent along $z$ |
+| `corner_radius_m` | float or table | m | ≥ `limits.min_corner_radius_m` | The arc radius R, for all corners or per corner |
+| `transition_length_m` | float or table | m | > 0 | Each transition's path length $L_t$, for all corners or per corner |
+| `corner_rule` | string or table | — | Optional | Spread rule per corner, below |
+
+**`edit_curve`**
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `width_m` | float | m | > 0 | Width the points are scaled by |
+| `height_m` | float | m | > 0 | Height the points are scaled by |
+| `mode` | string | — | `linear`, `pchip` or `cubic_bezier` | How the points are joined (OpenVSP's `CurveType`) |
+| `points` | array of [float, float] | — | Each coordinate ∈ [−0.5, 0.5]; at least 3 | Points as fractions of width ($y$) and height ($z$), in the order of increasing `u` |
+| `u` | array of floats | — | Same length as `points`; from 0, strictly increasing, below 4 | Each point's section parameter $t$ |
+| `smooth` | array of booleans | — | Same length as `u`; optional, default all true | For `cubic_bezier`: whether the curve is tangent-continuous at each segment end (OpenVSP's G1 flag), in which case its two handles must be in line with it. Ignored for `linear` and `pchip`, which OpenVSP builds with corners at every point and C1 throughout |
+
+For `cubic_bezier`, `points` holds every control point, three per segment, and `u` and `smooth`
+apply to the segment ends only, every third point. The curve closes back to the first point, which is not repeated.
+OpenVSP's `pchip` is not the monotone PCHIP: its slopes are central differences on the points
+about each one. OpenVSP's corner rounding of edit-curve points has no field here, and an import
+refuses a curve that uses it.
+
+`super_ellipse`, `file_fuse` and every type not listed here are refused, naming the station and
+the type ([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean)).
+
+**`corner_rule`.** How each loft control changes across a corner
+([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)):
+`quintic` (the default), `cubic` or `linear`. Either one string for all four corners, or a table
+keyed by corner name, in which an omitted corner is `quintic`. It has no `.vsp3` counterpart: an
+import writes none, and an export does not carry it.
+
+### `[station.controls]`
+
+The loft controls ([oml.md §2.4](../design/oml.md#24-how-openvsp-evaluates-the-definition)).
+`previous` holds the controls toward the previous station and `next` those toward the next
+(OpenVSP's L and R). `both` sets the two together and excludes them. Within each, `all_sides`
+gives every side's values, and a side's own table (`right`, `bottom`, `left`, `top`) overrides
+them key by key.
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `both` | table | — | Excludes `previous` and `next` | One set of controls for both directions |
+| `previous` | table | — | Optional | Controls toward the previous station; dropped on reading at the first station |
+| `next` | table | — | Optional | Controls toward the next station; dropped on reading at the last station |
+
+Each of `both`, `previous` and `next` holds `all_sides` and the four side tables, each with these
+keys:
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `angle_rad` | float | rad | ∈ [−π/2, π/2] | Angle of the lengthwise tangent from the body axis toward the section's outward normal. Present means set (OpenVSP's `AngleSet`) |
+| `strength` | float | — | > 0; requires `angle_rad` | Speed of the lengthwise curve, as a multiple of the station's length scale |
+| `slew_rad` | float | rad | ∈ [−π/2, π/2]; requires `angle_rad` | Turn of the tangent round the outward normal |
+| `curvature` | float | — | Any | Second lengthwise derivative, as a multiple of the length scale. Present means set (OpenVSP's `CurveSet`) |
+
+`strength` defaults to 1 and `slew_rad` to 0 where `angle_rad` is present. A side with no
+`angle_rad` leaves its first derivative to OpenVSP's continuity solve, and one with no `curvature`
+its second; OpenVSP's values for such controls are outputs of the solve, and an import does not
+write them. With `continuity` ≥ 1 the two directions' angle, strength and slew must be equal, and
+with `continuity` = 2 their curvature too.
+
+---
+
+## Cross-file references
+
+| From | Field | To | Breaks if |
+| --- | --- | --- | --- |
+| A cowl's shape JSON | the OML it is cut from | `oml/<shape>.toml` | The file is renamed without the JSON |
+
+None within the file: a definition names no other file.
+
+---
+
+## Constraints and Validation
+
+`read()` checks every constraint above when the file is read, and refuses the file on the first
+violation with a message naming the file, the station (by `name`, or by index if the name is the
+problem) and the field. Beyond the per-field constraints:
+
+- the stations' `x_m` never decrease;
+- a `point` station is first or last;
+- the first and last stations have `continuity` = 0;
+- a `rounded_rectangle`'s two corner radii on each side sum to no more than that side's length,
+  taken from `width_m` and `height_m`. With `skew`, `vskew` or `keystone` the sides' lengths
+  differ from those, and the check against the actual sides is made when the section is built;
+- a `spiral_rounded_rectangle` needs `limits`;
+- mirror plane names are unique, as are station names.
+
+What the reader does not check, because it needs the construction: a spiral corner's setback
+against `max_setback_m`, and whether the body is symmetric about its mirror planes. The builder
+refuses the first; the import checks the second against OpenVSP's surface.
+
+---
+
+## Example
+
+```toml
+format = 1
+name = "nose"
+
+[[mirror_plane]]
+name = "y0"
+normal = [0.0, 1.0, 0.0]
+
+[[station]]
+name = "tip"
+x_m = 0.0
+section = { type = "point" }
+[station.controls.next.all_sides]
+angle_rad = 1.5707963267948966  # leaves radially: a rounded tip
+strength = 0.75
+curvature = 0.0
+
+[[station]]
+name = "bulkhead"
+x_m = 0.05
+continuity = 2
+[station.section]
+type = "rounded_rectangle"
+width_m = 0.1
+height_m = 0.1
+corner_radius_m = 0.01
+[station.controls.both.all_sides]
+angle_rad = 0.0
+strength = 1.0
+curvature = 0.0
+
+[[station]]
+name = "aft"
+x_m = 0.08
+section = { type = "circle", diameter_m = 0.085 }
+[station.controls.previous.all_sides]
+angle_rad = 0.0
+curvature = 0.0
+```
+
+---
+
+## References
+
+| Reference | Relevance |
+| --- | --- |
+| [oml.md](../design/oml.md) | Owning module: what the definition holds (§2.1), the file's requirements (§2.3), and what every field means in OpenVSP (§2.4) |
+| [TOML v1.0.0](https://toml.io/en/v1.0.0) | The file syntax |

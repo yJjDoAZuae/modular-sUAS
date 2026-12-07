@@ -1,0 +1,444 @@
+"""Exact cross-sections, in SI, as the geometry their type names (oml.md section 3.1).
+
+A section is a closed sequence of segments, straight lines and circular arcs, starting at the right
+side's midpoint (OpenVSP's t = 0, facing +y) and running toward the bottom, as OpenVSP's section
+parameter does. Each side is split at its midpoint, so that a section's segments are the same
+sequence on every rounded rectangle and on a circle written as one: per quarter, the half side
+leaving the midpoint, the corner's arc, and the half side reaching the next midpoint
+(oml.md section 3.3). Coordinates are (y, z) in the station's plane, about the section's center.
+
+How a segment's parameter is shared out among segments, and how the arcs are parameterized for
+lofting, are not decided here (OQ-DES-OML14, OQ-DES-OML15). What is here is the exact shape:
+points, true normals and curvature by arc length along each segment, and each arc's exact rational
+quadratic form (oml_loft.md section 3.1).
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import numpy as np
+from numpy.typing import NDArray
+
+from oml import definition as od
+
+Vec = NDArray[np.float64]
+
+#: The corners in the order a section meets them from t = 0: one per quarter.
+CORNER_ORDER = (
+    od.Corner.BOTTOM_RIGHT,
+    od.Corner.BOTTOM_LEFT,
+    od.Corner.TOP_LEFT,
+    od.Corner.TOP_RIGHT,
+)
+
+
+#: How far, as a fraction of the section's size, a corner's arc may appear to pass a side's
+#: midpoint before it is refused: rounding only, since a circle's arcs meet exactly there.
+SPLIT_TOL = 1e-12
+
+#: How far a smooth edit-curve point's two handles may be from collinear, as the sine of the
+#: angle between them: rounding only, since a smooth point is meant to be exactly G1.
+SMOOTH_TOL = 1e-12
+
+#: Gauss-Legendre nodes for a curved segment's length; ample for these smooth speeds.
+QUADRATURE_NODES = 32
+
+#: Where a segment end counts as lying on a mirror plane, as a fraction of the section's size.
+ON_PLANE_TOL = 1e-12
+
+
+class SectionRefused(ValueError):
+    """A section whose stated dimensions cannot be built as the geometry they name."""
+
+
+def _perp_out(direction: Vec) -> Vec:
+    """The outward normal of a side traversed in the section's direction (interior on the right)."""
+    return np.array([-direction[1], direction[0]])
+
+
+@dataclass(frozen=True, slots=True)
+class Line:
+    """A straight piece. `direction` is the side's unit direction, carried separately so that a
+    side of zero length, a circle's, still has the tangent and normal of the side it stands for."""
+
+    start: Vec
+    end: Vec
+    direction: Vec
+
+    @property
+    def length_m(self) -> float:
+        return float(np.linalg.norm(self.end - self.start))
+
+    def point(self, fraction: float) -> Vec:
+        return self.start + (self.end - self.start) * fraction
+
+    def tangent(self, fraction: float) -> Vec:
+        return self.direction
+
+    def normal(self, fraction: float) -> Vec:
+        return _perp_out(self.tangent(fraction))
+
+    def curvature(self, fraction: float) -> float:
+        return 0.0
+
+
+@dataclass(frozen=True, slots=True)
+class Arc:
+    """A circular arc from `start_angle_rad`, turning `turn_rad` (negative: clockwise in (y, z),
+    the direction a section runs in), with `vertex` the meeting point of its end tangents."""
+
+    center: Vec
+    radius_m: float
+    start_angle_rad: float
+    turn_rad: float
+    vertex: Vec
+
+    @property
+    def length_m(self) -> float:
+        return self.radius_m * abs(self.turn_rad)
+
+    def _angle(self, fraction: float) -> float:
+        return self.start_angle_rad + self.turn_rad * fraction
+
+    def point(self, fraction: float) -> Vec:
+        a = self._angle(fraction)
+        return self.center + self.radius_m * np.array([math.cos(a), math.sin(a)])
+
+    def normal(self, fraction: float) -> Vec:
+        a = self._angle(fraction)
+        return np.array([math.cos(a), math.sin(a)])
+
+    def tangent(self, fraction: float) -> Vec:
+        a = self._angle(fraction)
+        s = math.copysign(1.0, self.turn_rad)
+        return s * np.array([-math.sin(a), math.cos(a)])
+
+    def curvature(self, fraction: float) -> float:
+        """Positive: convex, bending toward the interior."""
+        return 1.0 / self.radius_m
+
+    def rational_quadratic(self) -> tuple[Vec, Vec]:
+        """Control points (3 x 2) and weights of the arc as an exact rational quadratic Bezier:
+        ends, the tangents' meeting point, and middle weight cos(turn/2) (oml_loft.md 3.1)."""
+        poles = np.array([self.point(0.0), self.vertex, self.point(1.0)])
+        weights = np.array([1.0, math.cos(abs(self.turn_rad) / 2), 1.0])
+        return poles, weights
+
+
+@dataclass(frozen=True, slots=True)
+class EllipseArc:
+    """A quarter of an ellipse with semi-axes `a_m` along y and `b_m` along z, from parameter angle
+    `start_angle_rad` turning `turn_rad` (negative: clockwise). Its natural parameter is the angle
+    fraction, which is not arc length."""
+
+    center: Vec
+    a_m: float
+    b_m: float
+    start_angle_rad: float
+    turn_rad: float
+
+    def _angle(self, fraction: float) -> float:
+        return self.start_angle_rad + self.turn_rad * fraction
+
+    def point(self, fraction: float) -> Vec:
+        t = self._angle(fraction)
+        return self.center + np.array([self.a_m * math.cos(t), self.b_m * math.sin(t)])
+
+    def tangent(self, fraction: float) -> Vec:
+        t = self._angle(fraction)
+        d = math.copysign(1.0, self.turn_rad) * np.array(
+            [-self.a_m * math.sin(t), self.b_m * math.cos(t)]
+        )
+        return d / np.linalg.norm(d)
+
+    def normal(self, fraction: float) -> Vec:
+        t = self._angle(fraction)
+        n = np.array([self.b_m * math.cos(t), self.a_m * math.sin(t)])
+        return n / np.linalg.norm(n)
+
+    def curvature(self, fraction: float) -> float:
+        t = self._angle(fraction)
+        a, b = self.a_m, self.b_m
+        return a * b / ((a * math.sin(t)) ** 2 + (b * math.cos(t)) ** 2) ** 1.5
+
+    @property
+    def length_m(self) -> float:
+        """By Gauss-Legendre quadrature of the speed, which is smooth."""
+        nodes, weights = np.polynomial.legendre.leggauss(QUADRATURE_NODES)
+        t = self.start_angle_rad + self.turn_rad * (nodes + 1) / 2
+        speed = np.hypot(self.a_m * np.sin(t), self.b_m * np.cos(t))
+        return float(abs(self.turn_rad) / 2 * (weights @ speed))
+
+    def rational_quadratic(self) -> tuple[Vec, Vec]:
+        """The quarter as an exact rational quadratic: the affine image of a circle's quarter."""
+        p0, p2 = self.point(0.0), self.point(1.0)
+        corner = p0 + p2 - self.center
+        return np.array([p0, corner, p2]), np.array([1.0, math.cos(abs(self.turn_rad) / 2), 1.0])
+
+
+@dataclass(frozen=True, slots=True)
+class Bezier:
+    """A cubic Bezier segment, (4 x 2) poles. Its natural parameter is the Bezier parameter."""
+
+    poles: Vec
+
+    def _d(self, fraction: float, order: int) -> Vec:
+        p, t = self.poles, fraction
+        if order == 0:
+            b = np.array([(1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t**3])
+            return b @ p
+        q = 3 * np.diff(p, axis=0)
+        if order == 1:
+            return np.array([(1 - t) ** 2, 2 * t * (1 - t), t * t]) @ q
+        r = 2 * np.diff(q, axis=0)
+        return np.array([1 - t, t]) @ r
+
+    def point(self, fraction: float) -> Vec:
+        return self._d(fraction, 0)
+
+    def tangent(self, fraction: float) -> Vec:
+        d = self._d(fraction, 1)
+        return d / np.linalg.norm(d)
+
+    def normal(self, fraction: float) -> Vec:
+        return _perp_out(self.tangent(fraction))
+
+    def curvature(self, fraction: float) -> float:
+        """Positive where it bends toward the interior, on the right of its direction."""
+        d1, d2 = self._d(fraction, 1), self._d(fraction, 2)
+        return float(-(d1[0] * d2[1] - d1[1] * d2[0]) / np.linalg.norm(d1) ** 3)
+
+    @property
+    def length_m(self) -> float:
+        nodes, weights = np.polynomial.legendre.leggauss(QUADRATURE_NODES)
+        speeds = [np.linalg.norm(self._d((x + 1) / 2, 1)) for x in nodes]
+        return float(weights @ np.array(speeds) / 2)
+
+
+Segment = Line | Arc | EllipseArc | Bezier
+
+
+@dataclass(frozen=True, slots=True)
+class Section:
+    """A closed section: its segments in order round it, or none for a point."""
+
+    segments: tuple[Segment, ...]
+
+    @property
+    def is_point(self) -> bool:
+        return not self.segments
+
+
+def polygon(rr: od.RoundedRectangle) -> list[Vec]:
+    """OpenVSP's eight polygon points before rounding: the side midpoints at even index (t = 0, 1,
+    2, 3) and the corners at odd. From OpenVSP 3.50.5's `CreateRoundedRectangle`: keystone k sets
+    the top width to 2k w and the bottom to 2(1 - k) w; skew shifts the top by +skew w/2 and the
+    bottom by -skew w/2 along y; vskew shifts the right side by +vskew h/2 and the left by -vskew
+    h/2 along z. Here about the section's center, with the right side at +y."""
+    w2, h2 = rr.width_m / 2, rr.height_m / 2
+    wt2, wb2 = rr.keystone * rr.width_m, (1.0 - rr.keystone) * rr.width_m
+    ws, hs = rr.skew * w2, rr.vskew * h2
+    return [
+        np.array(p, dtype=float)
+        for p in [
+            (w2, hs),
+            (wb2 - ws, -h2 + hs),
+            (-ws, -h2),
+            (-wb2 - ws, -h2 - hs),
+            (-w2, -hs),
+            (-wt2 + ws, h2 - hs),
+            (ws, h2),
+            (wt2 + ws, h2 + hs),
+        ]
+    ]
+
+
+def _corner_arc(before: Vec, vertex: Vec, after: Vec, radius_m: float) -> tuple[Vec, Vec, Arc]:
+    """The tangent arc of `radius_m` rounding `vertex`, with where it leaves and meets the sides."""
+    e_in = (vertex - before) / np.linalg.norm(vertex - before)
+    e_out = (after - vertex) / np.linalg.norm(after - vertex)
+    cross = e_in[0] * e_out[1] - e_in[1] * e_out[0]
+    turn = math.atan2(cross, float(e_in @ e_out))  # negative: a clockwise, convex corner
+    setback = radius_m * math.tan(abs(turn) / 2)
+    start, end = vertex - e_in * setback, vertex + e_out * setback
+    center = start - _perp_out(e_in) * radius_m
+    angle = math.atan2(*(start - center)[::-1])
+    return start, end, Arc(center, radius_m, angle, turn, vertex)
+
+
+def rounded_rectangle(rr: od.RoundedRectangle, station: str) -> Section:
+    """The rounded rectangle exactly: straight sides and circular corner arcs tangent to them.
+
+    Refused, naming the station and side, where two corners' arcs would overlap along a side: the
+    reader checks that against the nominal width and height, and this against the actual sides,
+    which skew and keystone change.
+    """
+    pts = polygon(rr)
+    corners: list[tuple[Vec, Vec, Arc | None]] = []
+    for q, corner in enumerate(CORNER_ORDER):
+        i = 2 * q + 1
+        before, vertex, after = pts[i - 1], pts[i], pts[(i + 1) % 8]
+        r = rr.corner_radius_m[corner]
+        if r == 0.0:
+            corners.append((vertex, vertex, None))
+        else:
+            corners.append(_corner_arc(before, vertex, after, r))
+    size = max(rr.width_m, rr.height_m)
+    segments: list[Segment] = []
+    for q, corner in enumerate(CORNER_ORDER):
+        mid, vertex, next_mid = pts[2 * q], pts[2 * q + 1], pts[(2 * q + 2) % 8]
+        start, end, arc = corners[q]
+        # Each half side runs from a side's midpoint to a corner's arc. An arc reaching past the
+        # midpoint would give that half a negative length: the segment sequence every section
+        # shares has no place for it (OQ-DES-OML15), so it is refused rather than reordered.
+        for a, b, toward in ((mid, start, vertex - mid), (end, next_mid, next_mid - vertex)):
+            if float((b - a) @ toward) < -SPLIT_TOL * size * float(np.linalg.norm(toward)):
+                raise SectionRefused(
+                    f"station {station!r}: the {corner.value} corner's arc reaches past the "
+                    "midpoint of a side it joins"
+                )
+        into = (vertex - mid) / np.linalg.norm(vertex - mid)
+        out_of = (next_mid - vertex) / np.linalg.norm(next_mid - vertex)
+        segments.append(Line(mid, start, into))
+        if arc is not None:
+            segments.append(arc)
+        segments.append(Line(end, next_mid, out_of))
+    return Section(tuple(segments))
+
+
+def circle(diameter_m: float) -> Section:
+    """A circle, written as the rounded rectangle whose corner radius is half its width, so that it
+    has the same segments as the rounded rectangles it lofts between (oml.md section 3.3). Its
+    sides have zero length."""
+    rr = od.RoundedRectangle(
+        width_m=diameter_m,
+        height_m=diameter_m,
+        corner_radius_m=dict.fromkeys(od.Corner, diameter_m / 2),
+        skew=0.0,
+        vskew=0.0,
+        keystone=od.DEFAULT_KEYSTONE,
+        key_corner=True,
+        corner_rule=dict.fromkeys(od.Corner, od.CornerRule.QUINTIC),
+    )
+    return rounded_rectangle(rr, "circle")
+
+
+def ellipse(e: od.Ellipse) -> Section:
+    """The ellipse exactly, as four quarters from the right side's point, clockwise."""
+    a, b = e.width_m / 2, e.height_m / 2
+    quarter = -math.pi / 2
+    return Section(tuple(EllipseArc(np.zeros(2), a, b, q * quarter, quarter) for q in range(4)))
+
+
+def _scaled(ec: od.EditCurve) -> list[Vec]:
+    """An edit curve's points in meters: fractions of width along y and of height along z, as
+    OpenVSP 3.50.5's `EditCurveXSec` scales its non-dimensional points."""
+    return [np.array([x * ec.width_m, z * ec.height_m]) for x, z in ec.points]
+
+
+def pchip_slopes(points: list[Vec], t: list[float]) -> list[Vec]:
+    """OpenVSP's slopes for a closed "PCHIP" edit curve, d point / d t at each point.
+
+    Not the monotone PCHIP of Fritsch and Carlson: Code-Eli's `set_chip` takes each slope as the
+    second-order central difference on the three points about it, with unequal spacing, wrapping
+    round the closed curve (Code-Eli 709ed73, `piecewise_cubic_spline_creator.hpp`, `d1o2.hpp`).
+    """
+    n = len(points)
+    knots = [*t, t[0] + od.T_PERIOD]
+    out = []
+    for i in range(n):
+        h1 = knots[i] - knots[i - 1] if i > 0 else knots[n] - knots[n - 1]
+        h2 = knots[i + 1] - knots[i]
+        p0, p1, p2 = points[i - 1], points[i], points[(i + 1) % n]
+        out.append(
+            -h2 / (h1 * (h1 + h2)) * p0 + (h2 - h1) / (h1 * h2) * p1 + h1 / (h2 * (h1 + h2)) * p2
+        )
+    return out
+
+
+def edit_curve(ec: od.EditCurve, station: str) -> Section:
+    """An edit curve as the curve OpenVSP builds from its points, closed back to the first.
+
+    Linear: lines between consecutive points. PCHIP: cubic Hermite segments with OpenVSP's slopes,
+    each written as a Bezier with handles a third of the segment's parameter span along them.
+    Cubic Bezier: the points as poles, three per segment; where a point is marked smooth its two
+    handles must be in line with it, and a curve that breaks that is refused.
+    """
+    pts = _scaled(ec)
+    n = len(pts)
+    if ec.mode is od.EditMode.LINEAR:
+        lines = []
+        for i in range(n):
+            a, b = pts[i], pts[(i + 1) % n]
+            if not np.linalg.norm(b - a):
+                raise SectionRefused(
+                    f"station {station!r}: edit-curve points {i} and {(i + 1) % n} coincide"
+                )
+            lines.append(Line(a, b, (b - a) / np.linalg.norm(b - a)))
+        return Section(tuple(lines))
+    if ec.mode is od.EditMode.PCHIP:
+        m = pchip_slopes(pts, list(ec.u))
+        knots = [*ec.u, od.T_PERIOD]
+        pchip: list[Segment] = []
+        for i in range(n):
+            dt = knots[i + 1] - knots[i]
+            p0, p1 = pts[i], pts[(i + 1) % n]
+            poles = np.array([p0, p0 + dt * m[i] / 3, p1 - dt * m[(i + 1) % n] / 3, p1])
+            pchip.append(Bezier(poles))
+        return Section(tuple(pchip))
+    segs = [
+        Bezier(np.array([pts[3 * i], pts[3 * i + 1], pts[3 * i + 2], pts[(3 * i + 3) % n]]))
+        for i in range(n // 3)
+    ]
+    for i, smooth in enumerate(ec.smooth):
+        if not smooth:
+            continue
+        anchor, before, after = segs[i].poles[0], segs[i - 1].poles[2], segs[i].poles[1]
+        a, b = anchor - before, after - anchor
+        la, lb = float(np.linalg.norm(a)), float(np.linalg.norm(b))
+        if la and lb and (abs(a[0] * b[1] - a[1] * b[0]) > SMOOTH_TOL * la * lb or a @ b < 0):
+            raise SectionRefused(
+                f"station {station!r}: edit-curve point {3 * i} is marked smooth but its "
+                "handles are not in line with it"
+            )
+    return Section(tuple(segs))
+
+
+def build(station: od.Station) -> Section:
+    """A station's section. Types whose construction is not yet here are refused by name."""
+    s = station.section
+    if isinstance(s, od.Point):
+        return Section(())
+    if isinstance(s, od.Circle):
+        return circle(s.diameter_m)
+    if isinstance(s, od.RoundedRectangle):
+        return rounded_rectangle(s, station.name)
+    if isinstance(s, od.Ellipse):
+        return ellipse(s)
+    if isinstance(s, od.EditCurve):
+        return edit_curve(s, station.name)
+    raise SectionRefused(
+        f"station {station.name!r}: a {od.TYPE_NAMES[type(s)]} section is not built yet"
+    )
+
+
+def squareness_rad(section: Section, normal: tuple[float, float, float]) -> float:
+    """The largest angle by which the section crosses a mirror plane off square.
+
+    The plane passes through the body axis with unit normal (0, n_y, n_z). Where a segment end lies
+    on it, the section's tangent there must lie along the normal for the reflected section to
+    continue it smoothly (oml_loft.md section 5.1); the angle returned is the worst departure.
+    Measured about the section's own center, which the mirror planes pass through.
+    """
+    n = np.array(normal[1:])
+    worst = 0.0
+    size = max(float(np.linalg.norm(seg.point(0.0))) for seg in section.segments)
+    for seg in section.segments:
+        for fraction in (0.0, 0.5, 1.0):
+            p = seg.point(fraction)
+            if abs(float(p @ n)) <= ON_PLANE_TOL * size and seg.length_m > 0.0:
+                t = seg.tangent(fraction)
+                worst = max(worst, math.acos(min(1.0, abs(float(t @ n)))))
+    return worst

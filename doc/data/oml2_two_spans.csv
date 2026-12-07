@@ -1,0 +1,19 @@
+# A station between two spans under OQ-DES-OML2's alternative 5, built in FreeCAD. Measured 2026-12-03
+# at U = 1 by src/Fuselage/tools/oml_station_study/two_spans.py, which reproduces every row. The body is
+# today's nose span from its 85 mm circle (arcs in the square's proportions, today's controls: angle 30
+# deg, strength 1.25, curvature -1) to its 100 mm square at x = 50 mm, continued to a 100 x 80 mm keystone
+# 0.3 at x = 100 mm; each span is the quintic span with each station's parameter speed made continuous at
+# its joints, so the square is parameterized differently in each span. Each row sets the square's controls
+# (square_angle_deg, square_curvature). Built as one exact rational Bezier patch per piece per span (24).
+# patch_error_m: largest distance from a patch to the span's defining formula. Across the square, compared
+# at one point (the second span's parameter found by inverting its reparameterization): gap_m, and the
+# differences of the first and second derivatives across the station relative to the first's length,
+# and the angle between the faces' normals (each the cross product of FreeCAD's own first derivatives).
+# equal_v_*: the same faces compared at equal v instead. seam_edge_*: largest angle between neighboring
+# pieces' normals along their seams inside each span. faces, edges, free_edges, valid: the 24 faces as a
+# shell in mm, sewn at 1e-7 mm; the 24 free edges are the two ends' 12 each.
+square_angle_deg,square_curvature,patch_error_m,gap_m,first_derivative_rel,second_derivative_rel,normal_turn_deg,equal_v_gap_m,equal_v_normal_turn_deg,seam_edge_first_span_deg,seam_edge_second_span_deg,faces,edges,free_edges,valid
+0,0,5.42e-17,1.18e-16,1.49e-15,5.15e-15,3.38e-13,6.022e-04,2.3845,0.0000,0.0000,24,60,24,True
+10,0,4.86e-17,1.18e-16,1.49e-15,6.34e-15,2.94e-13,6.022e-04,2.3482,3.0929,1.7563,24,60,24,True
+0,0.5,5.42e-17,1.18e-16,1.49e-15,5.26e-15,3.38e-13,6.022e-04,2.3845,0.5611,0.4387,24,60,24,True
+10,0.5,5.10e-17,1.18e-16,1.14e-15,5.67e-15,2.18e-13,6.022e-04,2.3482,2.2712,2.1357,24,60,24,True

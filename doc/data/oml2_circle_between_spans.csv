@@ -1,0 +1,15 @@
+# A circle between two spans under OQ-DES-OML2's alternative 5, built in FreeCAD. Measured 2026-12-03 at
+# U = 1 by src/Fuselage/tools/oml_station_study/circle_stations.py --between, which reproduces every row.
+# The body runs from a 100 mm square (10 mm corners) at x = 0 through an 85 mm circle at x = 50 mm to a
+# 100 x 80 mm keystone 0.3 at x = 100 mm, each span the quintic span with every station's parameter speed
+# made continuous at its joints. The circle's half-side arcs are in the square's proportions on its first
+# side and the keystone's on its second, so its piece joints are at different points on its two sides.
+# Each row sets the circle's controls (circle_angle_deg, circle_curvature). Columns as in
+# oml2_two_spans.csv: the point on the second face is found from its angle on the circle. whole_*: the 24
+# faces sewn as they are; split_*: each face first split, along its own lines of constant v, at the other
+# side's joints; both sewn in mm at 1e-7 mm. The free edges are the two ends' only in both.
+circle_angle_deg,circle_curvature,patch_error_m,gap_m,first_derivative_rel,second_derivative_rel,normal_turn_deg,equal_v_gap_m,equal_v_normal_turn_deg,seam_edge_first_span_deg,seam_edge_second_span_deg,whole_faces,whole_edges,whole_free_edges,whole_valid,split_faces,split_edges,split_free_edges,split_valid
+0,0,4.39e-17,4.65e-17,8.79e-16,8.23e-15,5.72e-13,9.330e-03,12.6041,0.0000,0.0000,24,68,24,True,40,100,40,True
+10,0,5.72e-17,4.65e-17,2.25e-15,1.16e-14,1.73e-12,9.330e-03,12.4118,0.0000,0.0000,24,68,24,True,40,100,40,True
+0,0.5,5.00e-17,4.65e-17,8.83e-16,8.24e-15,8.40e-13,9.330e-03,12.6041,0.0000,0.0000,24,68,24,True,40,100,40,True
+10,0.5,5.69e-17,4.65e-17,1.86e-15,1.11e-14,2.33e-12,9.330e-03,12.4118,0.0000,0.0000,24,68,24,True,40,100,40,True

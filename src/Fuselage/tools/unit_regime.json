@@ -499,6 +499,36 @@
    "reason": "a path; the number the inventory saw is a parent-directory index",
    "unit": "none"
   },
+  "draw_oml_stations.CIRCLE_SPAN_PITCH_M": {
+   "unit": "m"
+  },
+  "draw_oml_stations.DEPARTURE_S": {
+   "reason": "a fraction of the span",
+   "unit": "none"
+  },
+  "draw_oml_stations.FREECAD_TIMEOUT_S": {
+   "unit": "s"
+  },
+  "draw_oml_stations.IMG_DIR": {
+   "reason": "a path; the number the inventory saw is a parent-directory index",
+   "unit": "none"
+  },
+  "draw_oml_stations.MIDDLE_CONTROLS": {
+   "reason": "a loft angle and a loft curvature, the latter a multiple of the loft scale",
+   "unit": "record"
+  },
+  "draw_oml_stations.M_TO_MM": {
+   "reason": "the meter-to-millimeter factor at FreeCAD's model-unit boundary",
+   "unit": "none"
+  },
+  "draw_oml_stations.PLOT_POINTS": {
+   "reason": "a count of plotted points",
+   "unit": "none"
+  },
+  "draw_oml_stations.SETTLE_POLLS": {
+   "reason": "a count of polls",
+   "unit": "none"
+  },
   "draw_register_rows.P": {
    "reason": "the parameter sheet's own row values, which a Spreadsheet evaluates in millimeters -- the same exemption `cowl.PARAMS_TAIL` carries",
    "unit": "record"
@@ -891,6 +921,74 @@
    "reason": "multipliers on the construction's own first sample count, so nondimensional by construction",
    "unit": "none"
   },
+  "oml.definition.DEFAULT_KEYSTONE": {
+   "reason": "OpenVSP's keystone fraction for a rectangle, dimensionless",
+   "unit": "none"
+  },
+  "oml.definition.DEFAULT_STRENGTH": {
+   "reason": "a loft strength, a multiple of the station's length scale",
+   "unit": "none"
+  },
+  "oml.definition.EDIT_POINT_LIMIT": {
+   "reason": "a bound on an edit curve's coordinates as fractions of width and height",
+   "unit": "none"
+  },
+  "oml.definition.FORMAT": {
+   "reason": "the definition file's layout version",
+   "unit": "none"
+  },
+  "oml.definition.NORMAL_TOL": {
+   "reason": "a tolerance on a unit normal's length and direction, dimensionless",
+   "unit": "none"
+  },
+  "oml.definition.T_PERIOD": {
+   "reason": "the range of OpenVSP's dimensionless section parameter t",
+   "unit": "none"
+  },
+  "oml.sections.ON_PLANE_TOL": {
+   "reason": "a fraction of a section's size",
+   "unit": "none"
+  },
+  "oml.sections.QUADRATURE_NODES": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.sections.SMOOTH_TOL": {
+   "reason": "a sine of an angle",
+   "unit": "none"
+  },
+  "oml.sections.SPLIT_TOL": {
+   "reason": "a fraction of a section's size",
+   "unit": "none"
+  },
+  "oml.vsp_io.CURVE_TYPE": {
+   "reason": "OpenVSP enum values",
+   "unit": "none"
+  },
+  "oml.vsp_io.EDIT_SYMMETRY_NONE": {
+   "reason": "an OpenVSP enum value",
+   "unit": "none"
+  },
+  "oml.vsp_io.RADIUS_SYMMETRY_NONE": {
+   "reason": "an OpenVSP enum value",
+   "unit": "none"
+  },
+  "oml.vsp_io.READBACK_TOL": {
+   "reason": "a relative tolerance on values read back from a file",
+   "unit": "none"
+  },
+  "oml.vsp_io.SYMMETRY_TOL_M": {
+   "reason": "a distance in OpenVSP model units, fixed at 1 m",
+   "unit": "m"
+  },
+  "oml.vsp_io.SYMMETRY_U_SAMPLES": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.vsp_io.SYMMETRY_W_SAMPLES": {
+   "reason": "a count",
+   "unit": "none"
+  },
   "oml_blank.MAX_SPANS": {
    "unit": "none"
   },
@@ -938,6 +1036,113 @@
    "reason": "what the header's FOOT label makes a consumer apply; a property of the file format, not of the part",
    "unit": "mm"
   },
+  "oml_station_figures.BACKGROUND_RGB": {
+   "reason": "a color",
+   "unit": "none"
+  },
+  "oml_station_figures.EDGE_DEFLECTION_MM": {
+   "reason": "edge discretization for a shaded figure, in FreeCAD's model unit",
+   "unit": "mm"
+  },
+  "oml_station_figures.EDGE_RGB": {
+   "reason": "a color",
+   "unit": "none"
+  },
+  "oml_station_figures.GROUP_RGB": {
+   "reason": "colors",
+   "unit": "none"
+  },
+  "oml_station_figures.MESH_TOLERANCE_MM": {
+   "reason": "tessellation tolerance for a shaded figure, in FreeCAD's model unit",
+   "unit": "mm"
+  },
+  "oml_station_figures.RENDER_SIZE_PX": {
+   "reason": "image size in pixels",
+   "unit": "none"
+  },
+  "oml_station_figures.SEW_TOLERANCE_MM": {
+   "reason": "OCCT's Precision::Confusion in FreeCAD's model unit, inside FreeCAD",
+   "unit": "mm"
+  },
+  "oml_station_study.circle_joints.CIRCLE_DIAMETER_M": {
+   "reason": "the nose's circle",
+   "unit": "m"
+  },
+  "oml_station_study.circle_joints.END_SAMPLES": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml_station_study.circle_joints.END_SAMPLE_REACH": {
+   "reason": "a fraction of a piece",
+   "unit": "none"
+  },
+  "oml_station_study.circle_joints.MIDDLE_SAMPLES": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml_station_study.circle_joints.PROPORTIONS_M": {
+   "reason": "the measured rectangles: names, widths, heights, corner radii and circle diameters, and their keystones",
+   "unit": "m"
+  },
+  "oml_station_study.circle_joints.RECTANGLE_M": {
+   "reason": "the rectangles' width, height and corner radius",
+   "unit": "m"
+  },
+  "oml_station_study.circle_joints.SPAN_FRACTIONS": {
+   "reason": "fractions of a span",
+   "unit": "none"
+  },
+  "oml_station_study.circle_joints.SPEED_FLOOR_M": {
+   "reason": "a section speed per unit piece fraction",
+   "unit": "m"
+  },
+  "oml_station_study.circle_joints.UNIFORM_TURNS_RAD": {
+   "reason": "the uniform arc turns swept",
+   "unit": "rad"
+  },
+  "oml_station_study.circle_stations.CIRCLE_CONTROLS": {
+   "reason": "pairs of a loft angle and a loft curvature, each a multiple of the loft scale",
+   "unit": "record"
+  },
+  "oml_station_study.circle_stations.CIRCLE_X_M": {
+   "reason": "the circle station's x",
+   "unit": "m"
+  },
+  "oml_station_study.circle_stations.LARGE_CIRCLE_DIAMETER_M": {
+   "reason": "the nose's large circle",
+   "unit": "m"
+  },
+  "oml_station_study.circle_stations.LAYOUT_SOURCES_M": {
+   "reason": "rectangles' width, height and corner radius in m, and a keystone ratio",
+   "unit": "record"
+  },
+  "oml_station_study.circle_stations.SAME_ANGLE_RAD": {
+   "reason": "a tolerance on an angle",
+   "unit": "rad"
+  },
+  "oml_station_study.circle_stations.SMALL_CIRCLE_DIAMETER_M": {
+   "reason": "the nose's small circle",
+   "unit": "m"
+  },
+  "oml_station_study.circle_stations.SQUARE_X_M": {
+   "reason": "the square station's x",
+   "unit": "m"
+  },
+  "oml_station_study.circle_stations.SYMMETRY_KEPT_M": {
+   "unit": "m"
+  },
+  "oml_station_study.circle_stations.SYMMETRY_S": {
+   "reason": "fractions of the span",
+   "unit": "none"
+  },
+  "oml_station_study.circle_stations.SYMMETRY_SAMPLES": {
+   "reason": "a count of samples per piece",
+   "unit": "none"
+  },
+  "oml_station_study.circle_stations._SYMMETRY_MATRIX": {
+   "reason": "reflection and rotation matrices",
+   "unit": "none"
+  },
   "oml_station_study.measure_export.MM_PER_M": {
    "reason": "the report's conversion: distances are printed in millimeters for the data file, and held in meters until then",
    "unit": "none"
@@ -948,6 +1153,30 @@
   },
   "oml_station_study.measure_export.SECTIONS_PER_SUBSPAN": {
    "reason": "a count",
+   "unit": "none"
+  },
+  "oml_station_study.measure_joining.AXIS": {
+   "reason": "a unit vector",
+   "unit": "none"
+  },
+  "oml_station_study.measure_joining.MONOTONE_SLOPE_LIMIT": {
+   "reason": "a slope of a dimensionless reparameterization",
+   "unit": "none"
+  },
+  "oml_station_study.measure_joining.PARALLEL_TOL_RAD": {
+   "reason": "an angle between two tangents",
+   "unit": "rad"
+  },
+  "oml_station_study.measure_joining.SAMPLES_PER_PIECE": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml_station_study.measure_joining.SECTIONS_PER_SPAN": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml_station_study.measure_joining.ZERO_LENGTH_FRACTION": {
+   "reason": "a fraction of a section's longest piece",
    "unit": "none"
   },
   "oml_station_study.target.ARC_END_FRACTION": {
@@ -962,10 +1191,6 @@
    "reason": "the body axis as a unit direction",
    "unit": "none"
   },
-  "oml_station_study.target.NOSE": {
-   "reason": "rows are Station(kind, x_m, z_m, half_width_m, half_height_m, radius_m, Controls(angle_rad, strength, curvature) x 2); the .vsp3's degrees are converted where each row is written",
-   "unit": "record"
-  },
   "oml_station_study.target.MISMATCH_S_NODES": {
    "reason": "a count",
    "unit": "none"
@@ -973,6 +1198,10 @@
   "oml_station_study.target.MISMATCH_T_NODES": {
    "reason": "a count",
    "unit": "none"
+  },
+  "oml_station_study.target.NOSE": {
+   "reason": "rows are Station(kind, x_m, z_m, half_width_m, half_height_m, radius_m, Controls(angle_rad, strength, curvature) x 2); the .vsp3's degrees are converted where each row is written",
+   "unit": "record"
   },
   "oml_station_study.target.PROJECTION_ITERATIONS": {
    "reason": "a count",
@@ -1014,6 +1243,78 @@
   },
   "oml_station_study.target.UP": {
    "reason": "the vertical as a unit direction",
+   "unit": "none"
+  },
+  "oml_station_study.two_spans.BISECTION_STEPS": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml_station_study.two_spans.CHECK_F": {
+   "reason": "fractions of a piece",
+   "unit": "none"
+  },
+  "oml_station_study.two_spans.CHECK_S": {
+   "reason": "fractions of a span",
+   "unit": "none"
+  },
+  "oml_station_study.two_spans.KEYSTONE": {
+   "reason": "the keystone's ratio",
+   "unit": "none"
+  },
+  "oml_station_study.two_spans.KEYSTONE_HEIGHT_M": {
+   "reason": "the keystone's height",
+   "unit": "m"
+  },
+  "oml_station_study.two_spans.KEYSTONE_STRENGTH": {
+   "reason": "a loft strength, a multiple of the loft scale",
+   "unit": "none"
+  },
+  "oml_station_study.two_spans.KEYSTONE_X_M": {
+   "reason": "the keystone station's x",
+   "unit": "m"
+  },
+  "oml_station_study.two_spans.M_TO_MM": {
+   "reason": "the meter-to-millimeter factor at FreeCAD's model-unit boundary",
+   "unit": "none"
+  },
+  "oml_station_study.two_spans.SEAM_S": {
+   "reason": "fractions of a span",
+   "unit": "none"
+  },
+  "oml_station_study.two_spans.SEW_TOLERANCE_M": {
+   "reason": "OCCT's Precision::Confusion, converted to mm at the FreeCAD boundary",
+   "unit": "m"
+  },
+  "oml_station_study.two_spans.SQUARE_CONTROLS": {
+   "reason": "pairs of a loft angle and a loft curvature, each a multiple of the loft scale",
+   "unit": "record"
+  },
+  "oml_station_study.two_spans.STATION_SAMPLES": {
+   "reason": "fractions of a piece",
+   "unit": "none"
+  },
+  "oml_station_study.vsp_nose_edge.CIRCLE_RADIUS_M": {
+   "reason": "the nose's circle",
+   "unit": "m"
+  },
+  "oml_station_study.vsp_nose_edge.NOSE": {
+   "reason": "a path",
+   "unit": "none"
+  },
+  "oml_station_study.vsp_nose_edge.SQUARE_CORNER_M": {
+   "reason": "the nose's square's corner radius",
+   "unit": "m"
+  },
+  "oml_station_study.vsp_nose_edge.SQUARE_SIDE_M": {
+   "reason": "the nose's square",
+   "unit": "m"
+  },
+  "oml_station_study.vsp_nose_edge.TANGENT_STEP": {
+   "reason": "a step in OpenVSP's section parameter t",
+   "unit": "none"
+  },
+  "oml_station_study.vsp_nose_edge.TURN_WINDOW": {
+   "reason": "a count of samples",
    "unit": "none"
   },
   "panel_oml.FACE_TOL_M": {
@@ -1105,9 +1406,6 @@
   },
   "render_pages.SETTLE_POLL_S": {
    "unit": "s"
-  },
-  "render_pages.SETTLE_STABLE_POLLS": {
-   "unit": "none"
   },
   "render_pages.SETTLE_TIMEOUT_S": {
    "unit": "s"
@@ -1863,6 +2161,10 @@
    "allowed": 32,
    "reason": "page lengths and plotted values in a declared presentation module -- a stroke width, a label offset, an axis tick. The geometry it draws stays in meters until it is placed on the page"
   },
+  "draw_oml_stations": {
+   "allowed": 35,
+   "reason": "page geometry, view directions and camera placement in a declared presentation module; the bodies it draws come from the study modules in meters and leave this module in millimeters only in the FreeCAD scene"
+  },
   "draw_register_rows": {
    "allowed": 16,
    "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
@@ -1911,17 +2213,53 @@
    "allowed": 1,
    "reason": "the numerator of a reciprocal -- curvature is 1/length, so `1.0 / kappa` is the radius. The classifier reads it as a dimension because no structural marker fits a reciprocal, which is the case its own docstring says it is most likely to get wrong"
   },
+  "oml.definition": {
+   "allowed": 8,
+   "reason": "dimensionless numbers: the smoothstep polynomials' coefficients and ends, a unit normal's length 1, and the keystone's open interval (0, 1)"
+  },
+  "oml.sections": {
+   "allowed": 6,
+   "reason": "dimensionless: a unit sign, the 1 of 1/R and of a cosine bound, the keystone complement 1 - k, and an ellipse curvature exponent"
+  },
+  "oml.vsp_io": {
+   "allowed": 4,
+   "reason": "dimensionless: the floor 1 of a relative tolerance scale, used twice, a closing U = 1 and a unit geometry scale"
+  },
   "oml_blank": {
    "allowed": 6,
    "reason": "figures belonging to the OpenSCAD path or to an STL read back from it, which doc/guidelines/general.md exempts and which this module exists to compare the port against. Not a conversion backlog (IP-FC-167 made this module visible to the sweep)"
+  },
+  "oml_station_figures": {
+   "allowed": 8,
+   "reason": "a patch's parameter range, annotation text size and lighting coefficients in a declared presentation module"
+  },
+  "oml_station_study.circle_joints": {
+   "allowed": 14,
+   "reason": "the measured rectangles' heights and stations in m, unit strengths and slopes, a sign, and the clustered sampling's fractions of a piece"
+  },
+  "oml_station_study.circle_stations": {
+   "allowed": 9,
+   "reason": "fraction ends (1) of an arc, a piece, a span and a segment, a unit loft strength, and a unit denominator standing in for a zero-length segment"
   },
   "oml_station_study.measure_export": {
    "allowed": 3,
    "reason": "the validation grid in OpenVSP's dimensionless surface parameters u and w, and a guard against a zero-length span"
   },
+  "oml_station_study.measure_joining": {
+   "allowed": 25,
+   "reason": "the measured cases, written where each is defined as target.NOSE is: their stations in m, strengths and the s range 0 to 1, a cosine bound 1, and the matched spread's unit slopes and cubic's Bernstein coefficients"
+  },
   "oml_station_study.target": {
    "allowed": 14,
    "reason": "values of a span's dimensionless parameter s -- its ends 0 and 1, in the layout, the projector's clamps and the predicted spacing -- which the classifier cannot tell from a length"
+  },
+  "oml_station_study.two_spans": {
+   "allowed": 2,
+   "reason": "piece and span fraction ends (0 and 1) where the station is"
+  },
+  "oml_station_study.vsp_nose_edge": {
+   "allowed": 2,
+   "reason": "the square's half side, and a unit of OpenVSP's section parameter"
   },
   "pd_end": {
    "allowed": 1,
@@ -2030,6 +2368,7 @@
   "draw_flange_chamfer": "presentation",
   "draw_flat_offset": "presentation",
   "draw_oml_loft": "presentation",
+  "draw_oml_stations": "presentation",
   "draw_register_rows": "presentation",
   "draw_sheet_alternatives": "presentation",
   "drawing": "presentation",
@@ -2045,6 +2384,7 @@
   "mesh_stats": "external",
   "oml_blank": "boundary",
   "oml_export": "boundary",
+  "oml_station_figures": "presentation",
   "oml_station_study.measure_export": "boundary",
   "render_pages": "presentation",
   "render_variant": "presentation",

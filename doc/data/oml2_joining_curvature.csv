@@ -1,0 +1,35 @@
+# How spreading the section parameter within matched pieces changes a loft's curvature (OQ-DES-OML2).
+# Measured 2026-12-02 at U = 1, lengths in mm, by src/Fuselage/tools/oml_station_study/
+# measure_joining.py, which reproduces every row. Pieces per quarter: half side, corner, half side; each
+# piece's share of the parameter in proportion to its two stations' lengths averaged. spread: own = each
+# piece's exact form (line by length, arc as the symmetric rational quadratic), a NURBS surface by
+# construction (alternative 2); length = evenly by length (the 2026-11-30 decision, alternative 4's
+# target); matched = own, then each station's pieces reparameterized by cubics so that its parameter
+# speed is continuous at every joint, the common speed at a joint being the geometric mean of the two
+# pieces' own speeds (alternative 5), a NURBS surface by construction. Cases: today's nose span from its
+# 85 mm circle (angle 30 deg, strength 1.25, curvature -1) to its 100 mm square with 10 mm corners
+# (angle 0, strength 1.25), 44 mm aft; the same span ruled (angle and curvature 0, strength 1 at both,
+# whose sections are a straight ruled loft's); a 100 mm square to a 100 x 80 mm rounded rectangle of
+# keystone 0.4 or 0.3, 10 mm corners, 50 mm aft, angle 0 and strength 1 at both (also a ruled loft's
+# sections); and the keystone 0.3 span with angle 10 deg at both. 41 sections per span, 2000 samples per
+# piece. max_curvature: largest curvature round any section inside the span;
+# largest_section_curvature: the larger of the two stations' own; max_edge: the largest turn of the
+# tangent across a piece joint, by second-order one-sided differences of the samples (beside a circle's
+# corner slowed to zero speed, which the matched spread makes, this reads up to 0.025 deg where the
+# exact tangents give 2e-6 deg); at_s: the span fraction of the largest curvature.
+case,spread,max_curvature_per_mm,largest_section_curvature_per_mm,max_edge_deg,at_s
+nose circle to square,own,0.09999,0.10000,0.0000,0.988
+nose circle to square,length,0.09999,0.10000,0.0000,0.988
+nose circle to square,matched,2.74291,0.10000,0.0246,0.110
+nose circle to square, ruled,own,0.09999,0.10000,0.0000,0.988
+nose circle to square, ruled,length,0.09999,0.10000,0.0000,0.988
+nose circle to square, ruled,matched,2.90872,0.10000,0.0245,0.110
+square to keystone 0.4,own,0.10105,0.10000,1.5794,0.524
+square to keystone 0.4,length,0.10148,0.10000,1.7045,0.500
+square to keystone 0.4,matched,0.10173,0.10000,0.0000,0.476
+square to keystone 0.3,own,0.10430,0.10000,3.5063,0.549
+square to keystone 0.3,length,0.10596,0.10000,3.9990,0.524
+square to keystone 0.3,matched,0.10478,0.10000,0.0000,0.549
+square to keystone 0.3, angle 10 deg,own,0.11825,0.10000,5.4442,0.720
+square to keystone 0.3, angle 10 deg,length,0.11930,0.10000,5.7813,0.720
+square to keystone 0.3, angle 10 deg,matched,0.11888,0.10000,3.7576,0.720

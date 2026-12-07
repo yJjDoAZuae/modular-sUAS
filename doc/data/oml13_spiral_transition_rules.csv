@@ -1,0 +1,15 @@
+L_t_over_R,rule,peak_over_linear_ramp,total_over_linear_ramp,turn_phi_deg
+0.25,alt1_least_peak,1.0022,1.0,7.165
+0.25,alt2_least_total,1.0037,1.0,7.162
+0.5,alt1_least_peak,1.009,1.0001,14.347
+0.5,alt2_least_total,1.0147,1.0,14.323
+0.75,alt1_least_peak,1.0205,1.0004,21.561
+0.75,alt2_least_total,1.0332,1.0002,21.481
+1.0,alt1_least_peak,1.037,1.0012,28.811
+1.0,alt2_least_total,1.0591,1.0007,28.628
+1.132,alt1_least_peak,1.0479,1.0019,32.654
+1.132,alt2_least_total,1.0757,1.0012,32.392
+1.5,alt1_least_peak,1.0869,1.0056,43.377
+1.5,alt2_least_total,1.132,1.0038,42.815
+2.0,alt1_least_peak,1.1633,1.0164,57.724
+2.0,alt2_least_total,1.2281,1.0125,56.603
