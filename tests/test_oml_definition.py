@@ -171,7 +171,7 @@ def test_oml_definition_read_names_the_file(tmp_path: Path):
             "aft",
             "controls.previous.all_sides.strength",
         ),
-        ("height_m = 0.1", "height_m = 0.1\ncolour = 1", "bulkhead", "section.colour"),
+        ("height_m = 0.1", "height_m = 0.1\nunknown_key = 1", "bulkhead", "section.unknown_key"),
         ('type = "rounded_rectangle"', 'type = "super_ellipse"', "bulkhead", "section.type"),
         ('type = "rounded_rectangle"', 'type = "file_fuse"', "bulkhead", "section.type"),
         (

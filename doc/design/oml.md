@@ -18,7 +18,9 @@ reasons are the measured defects of that surface in §1.
 unit = 1 m** ([cowl.md §2.1](cowl.md#21-three-consequences-each-of-which-is-a-trap)). The FreeCAD
 construction works in **millimeters**, the FreeCAD API's unit, and the conversion happens once,
 where the definition is read. Measurements below are in millimeters, at the `U` stated, because
-that is how FreeCAD reports them. Curvature is in mm⁻¹; its reciprocal is the radius in mm.
+that is how FreeCAD reports them. Curvature is in mm⁻¹; its reciprocal is the radius in mm. Every
+conversion and every quantity made dimensionless by writing it relative to something else, such
+as the loft's strength and curvature, is listed in §2.5.
 
 ---
 
@@ -363,8 +365,12 @@ right, bottom, left and top ($q = 0, 1, 2, 3$):
 
 - an angle $\theta_q$ (rad);
 - a slew $\varphi_q$ (rad), entered negated at the bottom and left;
-- a strength $S_q$, dimensionless;
-- a curvature $K_q$, dimensionless.
+- a strength $S_q$, dimensionless: a multiple of the station's length scale (step 4), which sets
+  the length of the first derivative along the body;
+- a curvature $K_q$, dimensionless: a multiple of the same length scale, which sets the length of
+  the second derivative along the body. It is not itself a curvature. The curvature along the body
+  it gives is $\lvert K \rvert / (S^2 \ell_i)$ (m⁻¹), so it depends on $S$ and the scale as well
+  (step 5, §2.5).
 
 Each control becomes a function of $t$ by the periodic cubic spline (period 4) through its four
 values at $t = 0, 1, 2, 3$. The functions are $\theta(t)$, $\varphi(t)$, $S(t)$ and $K(t)$. Four
@@ -415,7 +421,11 @@ $$
 \mathbf{E}_i = \frac{\partial^2 \mathbf{S}}{\partial u^2}.
 $$
 
-So $\theta = 0$ leaves along the body axis, positive $\theta$ tilts the surface outward, and
+The parameter $u$ advances by 1 across every span, whatever the span's length, so both derivatives
+are lengths: $\mathbf{D}$ is in m per unit of $u$ and $\mathbf{E}$ in m per unit of $u$ squared.
+$S$ and $K$ give those lengths as multiples of $\ell_i$, which is why they carry no unit.
+
+An angle $\theta = 0$ leaves along the body axis, positive $\theta$ tilts the surface outward, and
 $\theta = \pm\pi/2$ leaves radially, as at a flat end cap. Between junctions the splines are
 neither unit nor perpendicular. Across a circle's half-unit gaps $\lvert\mathbf{D}\rvert$ sags 0.13 %
 below $S\ell$; across a point station's unit gaps it sags 2.8 %.
@@ -565,6 +575,134 @@ Confirmed later, on stations built through OpenVSP's API for the export study of
   position is clamped between its neighbors' last-updated positions, so positions must be set in
   order with an update after each.
 
+### 2.5 Units, scales and normalized parameters
+
+The definition mixes lengths, angles and numbers that carry no unit because each is written
+relative to something else. This section lists every conversion and every such normalization that
+defines the surface, and where each is set. A physical curvature always has a unit, m⁻¹ (mm⁻¹ in
+FreeCAD). A quantity named "curvature" without a unit is a multiplier, not a curvature.
+
+**Conversions between unit systems.** A length $x$ written in the definition (m; one OpenVSP model
+unit is 1 m) is built in FreeCAD in millimeters, converted once where FreeCAD reads the definition.
+An angle written in the definition (rad) is stored by OpenVSP in degrees, converted by the import
+(§4) and the export (§5). The unit size `U` (dimensionless) then multiplies every length of the
+built OML, in `cowl_tree.blank` (Integration):
+
+$$
+x_{\mathrm{mm}} = 1000\,x_{\mathrm{m}}, \qquad
+\theta_{\mathrm{rad}} = \frac{\pi}{180}\,\theta_{\mathrm{deg}}, \qquad
+\mathbf{x}_{\mathrm{part}} = U\,\mathbf{x}_{\mathrm{OML}} .
+$$
+
+**Parameters, which have no unit.**
+
+- **Along the body, $u$.** Station $i$ sits at $u = i$, and each span runs over a unit interval
+  whatever its physical length (§2.4):
+
+  $$
+  s = u - i \in [0, 1] \quad \text{on the span from station } i \text{ to } i + 1 .
+  $$
+
+  A derivative with respect to $u$ is therefore a length: $\partial\mathbf{S}/\partial u$ is in m
+  per unit of $u$ and $\partial^2\mathbf{S}/\partial u^2$ in m per unit of $u$ squared. The
+  FreeCAD construction keeps this meaning (§3.3).
+- **Round the section, $t$ and $v$.** OpenVSP's $t$ runs over $[0, 4)$, one unit per quarter, with
+  the side midpoints at $t = 0, 1, 2, 3$ (§2.4). The parameter speed is a length,
+  $\sigma(t) = \lVert \partial\mathbf{C}_i/\partial t \rVert$ (m per unit of $t$): 100 mm along
+  the sides of the nose's square at `U` = 1, and $\tfrac{\pi}{4}$ of that on a key corner's 90°
+  arc. FreeCAD lays out its own $v$ per span, each piece taking a share in proportion to its two
+  stations' lengths averaged (§3.3).
+- **Across a corner, $\psi \in [0, 1]$.** The corner's own parameter: the arc's rational parameter,
+  or a circle's quarter (§3.3).
+- **Added stations, $s_k \in (0, 1)$.** Each is placed at a fraction of its span's $u$ (§5).
+- **Mirror planes.** Each is given by a unit normal, $\lVert\hat{\mathbf{n}}\rVert = 1$ (§2.1).
+
+**The loft controls, made dimensional by the length scale.** Each station's length scale (m) is
+set by the shorter of its two spans, counting the change in position and the larger change in half
+width or half height, with a floor of $10^{-4}$ m, 0.1 mm (§2.4, step 4):
+
+$$
+\ell_i = \max\!\left(10^{-4},\;
+ \min_{j \in \{i-1,\, i+1\}}
+ \sqrt{\lVert \mathbf{x}_j - \mathbf{x}_i \rVert^2
+ + \max\!\left(\frac{w_j - w_i}{2},\, \frac{h_j - h_i}{2}\right)^{2}}\;\right).
+$$
+
+The angle θ (rad) and slew φ (rad) set the directions $\hat{\boldsymbol{\tau}}$ and
+$\hat{\boldsymbol{\nu}}$ (§2.4, step 5; §3.3). The strength $S$ and curvature $K$ have no unit and
+set the lengths of the two derivatives:
+
+$$
+\mathbf{D} = \frac{\partial\mathbf{S}}{\partial u} = S\,\ell_i\,\hat{\boldsymbol{\tau}}, \qquad
+\mathbf{E} = \frac{\partial^2\mathbf{S}}{\partial u^2} = K\,\ell_i\,\hat{\boldsymbol{\nu}} .
+$$
+
+The curvature along the body (m⁻¹), where $\hat{\boldsymbol{\nu}} \perp \hat{\boldsymbol{\tau}}$,
+is then
+
+$$
+\kappa_{\parallel} = \frac{\lVert \mathbf{D} \times \mathbf{E} \rVert}{\lVert \mathbf{D} \rVert^{3}}
+ = \frac{\lvert K \rvert\,\ell_i \cdot S\,\ell_i}{(S\,\ell_i)^{3}}
+ = \frac{\lvert K \rvert}{S^{2}\,\ell_i} .
+$$
+
+What follows from this:
+
+- **The controls do not depend on size.** Scaling every length of a definition by λ scales
+  $\ell_i$ with it, and leaves θ, φ, $S$ and $K$ unchanged:
+
+  $$
+  \mathbf{x} \to \lambda\mathbf{x}: \qquad
+  \ell_i \to \lambda\ell_i, \quad
+  \mathbf{D} \to \lambda\mathbf{D}, \quad
+  \mathbf{E} \to \lambda\mathbf{E}, \quad
+  \kappa_{\parallel} \to \kappa_{\parallel}/\lambda .
+  $$
+
+  The shape is the same at every size. The floor on $\ell_i$ does not scale, but it acts only on a
+  span of near-zero length.
+- **$K$ is not a curvature.** By the formula above, the same $K$ bends the body more where $S$ is
+  smaller, as $1/S^2$, and where the span is shorter, as $1/\ell_i$. Nose station 2 at `U` = 1 has
+  $S = 1.25$, $K = -1$ and $\ell_2 = 13.87$ mm, so its lengthwise radius is
+  $S^2\ell_2/\lvert K\rvert = 21.7$ mm.
+- **A station's derivatives depend on its neighbors.** Moving a neighboring station, or changing
+  its size, changes $\ell_i$ and so $\mathbf{D}$ and $\mathbf{E}$, with $S$ and $K$ unchanged. So
+  where the export's added stations change a station's spans, the definition's controls are
+  rescaled to the export's length scale to keep their derivatives (§5).
+
+**Sizes written relative to the section.** A rounded rectangle's skew $k_s$ shifts its top side
+along $y$ by $\Delta y$, and its vertical skew $k_v$ shifts its right side along $z$ by
+$\Delta z$, as fractions of its width $w$ and height $h$ (m). Its keystone $k \in (0, 1)$ sets the
+top and bottom widths, 0.5 for a rectangle (§3.8;
+[oml_definition.md](../schemas/oml_definition.md)). An `EDIT_CURVE`'s points $(p_y, p_z)$ are
+fractions of the station's width and height (§3.1). OpenVSP's re-approximation tolerance is
+relative to the section's size (§2.4, step 1):
+
+$$
+\Delta y = k_s\,w, \qquad
+\Delta z = k_v\,h, \qquad
+(y, z) = (w\,p_y,\; h\,p_z),\ \ p_y, p_z \in [-0.5, 0.5], \qquad
+\epsilon = 10^{-6}\sqrt{w^2 + h^2} .
+$$
+
+**The spiral corner, in units of R.** Every transition is one curve scaled by the arc radius R (m),
+so its shape is set by the one number $L_t/R$, and its free numbers are tabulated per $L_t/R$
+(§3.6). The coefficients of its hodograph's square root $w$ are in $\mathrm{m}^{1/2}$, since
+$w^2$ is a derivative of position. Measurements of spiral corners (§3.8 and OQ-DES-OML13, OML14
+and OML17) give a length $x$ and a curvature κ in units of R:
+
+$$
+\hat{x} = \frac{x}{R}, \qquad \hat{\kappa} = R\,\kappa .
+$$
+
+They give a transition's peak rate of change of curvature, and its total, as multiples of a linear
+ramp's from 0 to 1/R over $L_t$, the least any monotone ramp can have:
+
+$$
+\frac{\max_s \lvert \mathrm{d}\kappa/\mathrm{d}s \rvert}{1/(R\,L_t)}, \qquad
+\frac{\int_0^{L_t} (\mathrm{d}\kappa/\mathrm{d}s)^2\,\mathrm{d}s}{1/(R^2 L_t)} .
+$$
+
 ---
 
 ## 3. Exact construction in FreeCAD — §3
@@ -639,10 +777,11 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
    range of $v$ on both: a share in proportion to its two stations' lengths averaged, as in every
    measurement of §3.8 (decided 2026-12-05, [OQ-DES-OML15](#open-questions);
    [oml_loft.md §4.1](../algorithms/oml_loft.md#41-common-degree-common-knots-corresponding-features)).
-   Pieces are defined for the point (all at the point), the circle (item 2) and the rounded
-   rectangle. A span that touches an ellipse, an `EDIT_CURVE` or a spiral-transition rounded
-   rectangle is refused, naming the span and the type, until those types' pieces are decided, and
-   so is a rounded rectangle whose corner arc reaches past the midpoint of a side it joins.
+   Pieces are defined for the point (all at the point), the circle (item 2), the rounded
+   rectangle and the spiral-transition rounded rectangle (item 9). A span that touches an ellipse
+   or an `EDIT_CURVE` is refused, naming the span and the type, until those types' pieces are
+   decided, and so is a rounded rectangle whose corner arc reaches past the midpoint of a side it
+   joins.
 2. **A circle takes its neighbor's proportions.** A circle has no sides of its own. In each span
    it is divided into arcs: in each quarter, each half side's arc turns a quarter turn times that
    half side's share of the other station's quarter length, and the corner's arc turns the rest.
@@ -728,9 +867,41 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
    ([oml_loft.md §3.2](../algorithms/oml_loft.md#32-making-a-stations-parameter-speed-continuous-at-its-joints)).
    A transition whose numerator has degree 9 over its speed's 4 enters at 9 over 9: 16 beside an
    arc with the quintic spread, built, and 18 between two spiral corners with one station's
-   transitions reweighted, derived (§3.8). Which station's transitions are reweighted where both
-   have spiral corners is set with the spiral section's pieces, still to be decided (item 1); until
-   then such spans are refused.
+   transitions reweighted, derived (§3.8). Item 9 extends this to every joint of a spiral corner
+   and to the pieces it is cut into.
+9. **A spiral corner and its neighbor are cut at each other's joints, at equal fractions of
+   length** (decided 2026-12-07, [OQ-DES-OML18](#open-questions)). A spiral-transition rounded
+   rectangle's pieces are, in each quarter, half of one straight side, a transition, the corner's
+   arc, the mirrored transition, and half of the next straight side. Its corner's two joints are
+   the points where a transition meets the arc; a corner too shallow to have an arc has one joint,
+   in its middle, where its two transitions meet. In a span where either station has a spiral
+   corner, the two stations' corners at the same place in the section are made to have the same
+   number of pieces like this:
+
+   - Wherever one corner has a joint, the other corner is cut at the same fraction of its own
+     length as that joint is of the first corner's length. Each corner is cut at the other's joints
+     only, and where the two corners already have a joint at the same fraction, no cut is added.
+   - A plain corner's arc beside a spiral corner is therefore cut twice. Beside the decided
+     transition at $L_t$ = 1.132 R on a 90° corner, the cuts are at 42.0 % and 58.0 % of the arc's
+     length. A circle's corner arc (item 2) is cut in the same way.
+   - Two spiral corners whose transitions have the same proportion, $L_t/R$, have their joints at
+     the same fractions and are not cut. Two whose transitions differ are each cut at the other's
+     two joints, and have five pieces each.
+
+   Piece $k$ of one corner is then connected to piece $k$ of the other, and each piece receives its
+   share of $v$ by item 1's rule. Cutting a piece is Bézier subdivision of its own parameter: it
+   keeps the piece's exact form and degree, so a patch stays at 16 beside an arc and 18 between
+   transitions. The corner spread's parameter ψ is written on the station's uncut pieces, so a cut
+   piece carries the part of it that lies on that piece, still linear in the piece's parameter.
+
+   At every joint and every cut, the speed ratios are matched as in item 8, by the rational-linear
+   reparameterization of the pieces on either side. A piece's factor multiplies its starting speed
+   and divides its ending speed, so the factors follow from the corner's middle piece, which takes
+   factor 1 by the corner's symmetry, outward to its ends. Only the ratio of the two stations'
+   factors on a piece changes the surface: reparameterizing one station's piece by μ connects the
+   same points as reparameterizing the other station's by 1/μ. By convention the forward station's
+   pieces carry the factors, and the aft station's pieces keep their own parameterization. Measured,
+   the factors stay within 1.08 of 1 (§3.8).
 
 What remains: where a rounded rectangle carries a nonzero angle or curvature beside a station whose
 sides are not parallel to its own, an edge remains at its joints, reduced but not removed (3.7°
@@ -790,8 +961,39 @@ would blend to a strength 29 % low mid-corner. A corner whose sides differ also 
 near it tighter than the stations, by how far its sides' controls carry the corner's two ends
 apart along the body (§3.8): 0.229 mm⁻¹ against the stations' 0.1 on today's tail. On a spiral
 corner's transitions the field is exact, since each is a Pythagorean-hodograph quintic whose unit
-normal is rational (§3.6; decided 2026-12-06, [OQ-DES-OML14](#open-questions)). How ψ runs across
-a spiral corner's three pieces is [OQ-DES-OML17](#open-questions).
+normal is rational (§3.6; decided 2026-12-06, [OQ-DES-OML14](#open-questions)).
+
+**Across a spiral corner, ψ is linear in each piece, with its rate matched at the inner joints**
+(decided 2026-12-07, [OQ-DES-OML17](#open-questions)). A spiral corner's transition, arc and
+mirrored transition each have their own parameter $\tau \in [0, 1]$, taken before any reweighting
+(item 8), which changes neither shape nor field. ψ runs over the whole corner:
+
+$$
+\psi = a\,\tau \ \text{(transition)}, \qquad
+\psi = a + b\,\tau \ \text{(arc)}, \qquad
+\psi = 1 - a + a\,\tau \ \text{(mirrored transition)},
+$$
+
+$$
+\frac{a}{\sigma_T} = \frac{b}{\sigma_A}, \quad 2a + b = 1
+\quad\Longrightarrow\quad
+a = \frac{1}{2 + \sigma_A/\sigma_T}, \qquad b = 1 - 2a ,
+$$
+
+where $\sigma_T$ is the transition's parameter speed at its arc end and $\sigma_A$ the arc's at its
+ends (m per unit of τ; equal at both ends of the symmetric arc). Each piece's τ is taken in the
+direction ψ runs, so the mirrored transition's runs from its arc end to its side. ψ's rate along the section, $\mathrm{d}\psi/\mathrm{d}s$, is then continuous
+at both inner joints, so the controls' rate of change does not step there. At the outer joints
+$g$'s zero first and second derivatives make ψ's rate irrelevant. A corner too shallow to have an
+arc has $b = 0$ and $a = \tfrac{1}{2}$, its two transitions alike. ψ is linear in each piece's
+parameter, so the spread keeps degree 5 there and a patch keeps the degrees of item 8: 16 beside an
+arc, 18 between two spiral corners.
+
+The sections' curvature still steps slightly along each inner joint's line between stations, by
+about 3 % of 1/R in the case measured (§3.8, "The spread across a spiral corner"). Most of that is
+the station's own step in dκ/ds where a transition meets its arc, carried into the sections
+wherever the field's normal component changes; no rule for ψ that spreads over the transitions
+removes it.
 
 **What this gives: flat-wrap side panels.** Between two stations whose sides are joined side to
 side, with the true-normal reference and controls constant along each side, the derivatives'
@@ -910,14 +1112,14 @@ $$
 A plain arc ($X = Y = \phi = 0$) gives $R\tan(\Theta/2)$, as it must. T is checked against the
 setback limit T_max (m), set by how far the structure lets the corner reach into the flat side,
 and a corner over it is refused, naming the corner, its T and T_max. T grows with Θ, so a
-section's sharpest corner is the one that can fail the check. For example, take a transition
-that turns φ = 36° with $L_t$ = 1.132 R and ends at $X$ = 1.087 R, $Y$ = 0.233 R:
+section's sharpest corner is the one that can fail the check. For example, the decided transition
+at $L_t$ = 1.132 R (below) turns φ = 32.65° and ends at $X$ = 1.096 R, $Y$ = 0.210 R:
 
 | Corner turn Θ | Setback T | Arc length | Transition length |
 | --- | --- | --- | --- |
-| 72° | 1.257 R | 0 | 1.132 R |
-| 90° | 1.542 R | 0.314 R | 1.132 R |
-| 120° | 2.305 R | 0.838 R | 1.132 R |
+| 65.31° | 1.230 R | 0 | 1.132 R |
+| 90° | 1.608 R | 0.431 R | 1.132 R |
+| 120° | 2.378 R | 0.955 R | 1.132 R |
 
 **A corner with no room for an arc.** Where Θ < 2φ, each transition keeps its length $L_t$ and
 turns Θ/2. Its end curvature then falls below 1/R, and the two transitions meet on the bisector
@@ -927,7 +1129,7 @@ floor R_min cannot be broken by it, and the transition length stays the same at 
 **The transition's form: a Pythagorean-hodograph quintic** (decided 2026-12-06,
 [OQ-DES-OML14](#open-questions)). Each transition is a planar Pythagorean-hodograph (PH) quintic.
 In the frame above, written as complex numbers, its derivative is $w(t)^2$, with $w$ a quadratic
-whose Bernstein coefficients are $w_0$, $w_1$ and $w_2$ (m$^{1/2}$). Its speed $\lvert w \rvert^2$
+whose Bernstein coefficients are $w_0$, $w_1$ and $w_2$ ($\mathrm{m}^{1/2}$). Its speed $\lvert w \rvert^2$
 is then a polynomial, so its unit normal is rational and the lengthwise field (§3.3) is exact on it,
 whatever the angle and curvature written; a cubic's unit normal is not rational, which is why the
 cubic decided 2026-12-02 was replaced. The transition leaves the side along it with zero curvature
@@ -940,10 +1142,12 @@ $$
 
 ([oml_loft.md §3.3](../algorithms/oml_loft.md#33-a-transition-whose-unit-normal-is-rational)). Of
 ρ, φ and $w_0$, the path length $L_t$ fixes one, and two remain free, as many as the cubic had. The
-whole transition scales with R, so whatever rule chooses them is computed once per $L_t/R$ and
-tabulated. Which rule is [OQ-DES-OML13](#open-questions), reopened 2026-12-06; its evidence is
-there. A corner with no arc uses the same rule with its turn fixed at Θ/2 and its end curvature
-free below 1/R.
+whole transition scales with R, so they are computed once per $L_t/R$ and tabulated. They give the
+gentlest steepest ramp: the least peak dκ/ds along the transition for its length, with curvature
+rising monotonically and never above 1/R (decided 2026-12-06, [OQ-DES-OML13](#open-questions);
+measured in §3.8, "A spiral transition's shape"). φ is an output of the rule, and with it the arc's
+length (Θ − 2φ)R and the turn 2φ below which a corner has no arc. A corner with no arc takes the
+same objective with its turn fixed at Θ/2 and its end curvature free below 1/R.
 
 **Exact in FreeCAD.** Every piece has an exact form: the sides are lines, the arcs are circles,
 and each transition is a polynomial curve of degree 5. Over its speed, of degree 4, the transition
@@ -973,8 +1177,10 @@ changing the section's width or height there scales its control points and stret
 and dragging a point can break the curvature continuity. The shape is therefore edited in the
 definition file, and OpenVSP receives it for analysis.
 
-How finely the arcs and transitions are split for OpenVSP is part of
-[OQ-DES-OML13](#open-questions), reopened 2026-12-06.
+**Split for OpenVSP** (decided 2026-12-06, [OQ-DES-OML13](#open-questions)). The export splits
+each arc and each transition into the fewest cubics that meet [OQ-DES-OML3](#open-questions)'s
+tolerance. Until that tolerance has numbers it uses four per 90° of arc and two per transition;
+two per transition reach 2.7 % of 1/R in curvature at $L_t$ = 2 R, against four's 0.53 %.
 
 ### 3.7 The mathematics of the loft
 
@@ -1079,10 +1285,16 @@ violates it wherever its radius falls below $t$.
 ### 3.8 Why the loft is laid out this way: what was measured
 
 The construction of §3.3 rests on the measurements below, made for
-[OQ-DES-OML2](#open-questions) and [OQ-DES-OML11](#open-questions), both decided 2026-12-05.
-Lengths are in mm at `U` = 1. Each was measured on the
-loft's defining formula evaluated exactly, and the constructions that decided the question were
-also built in FreeCAD as exact patches and measured there. Every table is reproduced by a script
+[OQ-DES-OML2](#open-questions) and [OQ-DES-OML11](#open-questions), both decided 2026-12-05, and
+the spiral corner's, made for [OQ-DES-OML13](#open-questions) and [OQ-DES-OML14](#open-questions),
+decided 2026-12-06, and for [OQ-DES-OML17](#open-questions) and [OQ-DES-OML18](#open-questions),
+decided 2026-12-07. Lengths are in mm
+at `U` = 1, except on the spiral corner, whose geometry scales with its arc radius R and is given in
+units of it (§2.5). Each was measured on the defining formula evaluated exactly. The constructions
+that decided OQ-DES-OML2, OML11 and OML14 were also built in FreeCAD as exact patches and measured
+there; the transition's shape (OQ-DES-OML13), the spread across a spiral corner (OQ-DES-OML17)
+and the connection of a spiral corner to its neighbor (OQ-DES-OML18) were measured on their
+formulas only. Every table is reproduced by a script
 in [oml_station_study/](../../src/Fuselage/tools/oml_station_study/), with its data under
 [doc/data/](../data/).
 
@@ -1337,6 +1549,224 @@ station's pieces, the same stations need μ = 1.04. Its weights then span a fact
 which FreeCAD evaluated without loss. Between two spiral corners nothing was built; degree 18 is
 derived.
 
+#### A spiral transition's shape
+
+The transition's rule (§3.6) was chosen on measurements made 2026-12-06 by
+[spiral_transition.py](../../src/Fuselage/tools/oml_station_study/spiral_transition.py) and
+[spiral_transition_rules.py](../../src/Fuselage/tools/oml_station_study/spiral_transition_rules.py),
+in units of the arc radius R, at seven transition lengths from 0.25 R to 2 R. Each searched a
+curve family's free numbers by multistart Nelder–Mead with monotone curvature enforced, and read
+dκ/ds on 40 001 samples. A peak dκ/ds is given over a linear ramp's $1/(R L_t)$, the least any
+monotone ramp from 0 to 1/R over $L_t$ can have; a total $\int (\mathrm{d}\kappa/\mathrm{d}s)^2\,
+\mathrm{d}s$ over a linear ramp's $1/(R^2 L_t)$, likewise the least.
+
+**The least peak, by curve family.**
+
+| $L_t/R$ | Cubic (replaced) | PH quintic | PH septic |
+| --- | --- | --- | --- |
+| 0.25 | 1.0065 | 1.0022 | 1.0001 |
+| 0.5 | 1.0267 | 1.0090 | 1.0002 |
+| 0.75 | 1.0624 | 1.0205 | 1.0002 |
+| 1.0 | 1.1168 | 1.0370 | 1.0005 |
+| 1.132 | 1.1544 | 1.0479 | 1.0006 |
+| 1.5 | 1.2967 | 1.0869 | 1.0008 |
+| 2.0 | 1.5769 | 1.1633 | 1.0010 |
+
+The quintic, with as many free numbers as the cubic it replaced, cuts the cubic's excess over a
+linear ramp by two thirds or more at every length; the septic, declined under
+[OQ-DES-OML14](#open-questions) for its degree, comes within 0.1 %. Up to 1.132 R the three turn
+within 0.31° of each other; beyond that the cubic cannot reach the gentler shapes and turns less,
+52.8° against the quintic's 57.7° at 2 R.
+
+**The least peak against the least total.** Each rule's quintic, scored under both measures:
+
+| $L_t/R$ | Least peak: peak | Least peak: total | Least total: peak | Least total: total |
+| --- | --- | --- | --- | --- |
+| 0.25 | 1.0022 | 1.0000 | 1.0037 | 1.0000 |
+| 0.5 | 1.0090 | 1.0001 | 1.0147 | 1.0000 |
+| 0.75 | 1.0205 | 1.0004 | 1.0332 | 1.0002 |
+| 1.0 | 1.0370 | 1.0012 | 1.0591 | 1.0007 |
+| 1.132 | 1.0479 | 1.0019 | 1.0757 | 1.0012 |
+| 1.5 | 1.0869 | 1.0056 | 1.1320 | 1.0038 |
+| 2.0 | 1.1633 | 1.0164 | 1.2281 | 1.0125 |
+
+Both come close to a linear ramp's total, so the decided rule gives up at most 0.4 % on that
+measure, while minimizing the total instead would steepen the peak by up to 6.5 points. The two
+turn within 1.12° of each other.
+
+**A written turn.** With the turn fixed at a multiple of the decided rule's φ, and the one free
+number left chosen for the least peak:
+
+| $L_t/R$ | 0.9 φ | 0.95 φ | φ | 1.05 φ | 1.1 φ |
+| --- | --- | --- | --- | --- | --- |
+| 0.25 | 1.1918 | 1.0918 | 1.0022 | 1.0874 | 1.1790 |
+| 0.5 | 1.1942 | 1.0947 | 1.0090 | 1.0847 | 1.1755 |
+| 1.0 | 1.2057 | 1.1088 | 1.0370 | 1.0793 | 1.1596 |
+| 1.132 | 1.2108 | 1.1148 | 1.0479 | 1.0843 | 1.1552 |
+| 2.0 | 1.2848 | 1.1976 | 1.1633 | 1.1819 | 1.2406 |
+
+The peak rises roughly in proportion to the turn's offset, not with its square: the least peak is a
+corner of the objective, not a smooth minimum. At 0.8 φ and 1.2 φ it is 1.33 to 2.39. Each 1 % of
+turn moves the arc's length by only 0.02 φR. A monotone transition exists up to 1.81 φ to 1.90 φ
+at 1.132 R and below, 1.66 φ at 1.5 R and 1.49 φ at 2 R, and at every smaller turn scanned, down to
+0.01 φ.
+
+**A corner with no arc.** Its transitions each turn τ, half the corner's turn, with the end
+curvature free. Since κ(0) = 0 and dκ/ds ≤ M bound the turn over $L_t$ by $M L_t^2/2$, no such
+transition has a peak below $2\tau/L_t^2$. At τ from 0.25 φ to 0.9 φ, the quintic's least peak is
+within 0.01 % to 6.0 % of that bound, the most at 2 R and 0.9 φ. A monotone transition was found in
+every case, ending at 0.81 to 0.90 of 1/R at 0.9 φ, never above it.
+
+**Held by cubics for OpenVSP.** Each cubic passes through the quintic's points and tangents at equal
+steps of its parameter. At 1.132 R two per transition are within 2.8 × 10⁻⁴ R and 0.8 % of 1/R in
+curvature, four within 2.1 × 10⁻⁵ R and 0.16 %. The error grows with the length: at 2 R two reach
+2.7 % of 1/R and four 0.53 %.
+
+Data: [oml14_spiral_transition_shapes.csv](../data/oml14_spiral_transition_shapes.csv),
+[oml14_spiral_transition_vsp_cubics.csv](../data/oml14_spiral_transition_vsp_cubics.csv),
+[oml13_spiral_transition_rules.csv](../data/oml13_spiral_transition_rules.csv),
+[oml13_spiral_transition_written_turn.csv](../data/oml13_spiral_transition_written_turn.csv) and
+[oml13_spiral_transition_no_arc.csv](../data/oml13_spiral_transition_no_arc.csv).
+
+#### The spread across a spiral corner
+
+How ψ runs across a spiral corner (§3.3) was chosen on a measurement made 2026-12-06 by
+[spiral_spread.py](../../src/Fuselage/tools/oml_station_study/spiral_spread.py), in units of the
+arc radius R. The corner turns 90° with the decided transition at $L_t$ = 1.132 R, so its arc turns
+24.7° over 0.43 R of the corner's 2.69 R. Two stations with that section were joined along the body
+by the cubic Hermite span with the field $L(A\,\mathbf{e}_x + N\,\mathbf{n})$, where
+$A = S\cos\theta$, $N = S\sin\theta$, $L$ is the span and $\mathbf{n}$ the section's outward normal.
+One station has $S$ = 1 and θ = 0 all round. The other carries the tail's top-right corner
+controls, $S$ = 3 at θ = −12.5° on one side and $S$ = 0.75 at θ = 0 on the other, blended by
+$g(\psi)$. The sections' curvature was evaluated from exact first and second derivatives in arc
+length on 79 sections between the stations, 4 001 points per piece. The step at each inner joint
+was taken from its two sides' limits. Three rules for ψ were compared: linear in each piece with
+its rate matched (the decided rule), degree 2 in each piece with its rate and the rate of its rate
+matched, and the spread on the arc alone.
+
+| ψ | Span 7 R: largest curvature | Span 7 R: step at inner joints | Span 3.5 R: largest curvature | Span 3.5 R: step at inner joints |
+| --- | --- | --- | --- | --- |
+| Linear, matched rates (decided) | 1.310 | 3.1 × 10⁻² | 1.000 | 1.8 × 10⁻² |
+| Degree 2 | 1.321 | 3.4 × 10⁻² | 1.000 | 2.1 × 10⁻² |
+| Arc only | 26.84 | 0 | 17.85 | 0 |
+| Plain 90° corner, for reference | 3.418 | — | 2.078 | — |
+
+Curvatures are in units of 1/R. At 3.5 R the largest under the first two rules is the stations' own
+1/R; the sections between them bend less. Spreading over the arc alone concentrates the change and
+bends the sections about twenty times as much.
+
+The step's source was isolated by changing one control at a time, at a span of 7 R:
+
+| Station's controls across the corner | Linear, matched rates | Degree 2 | Arc only |
+| --- | --- | --- | --- |
+| No change; θ = −12.5°, $S$ = 3 on both sides | 0 | 0 | 0 |
+| Strength alone, 3 to 0.75, θ = 0 | 2.0 × 10⁻³ | 0 | 0 |
+| Angle alone, −12.5° to 0, $S$ = 1 | 7.7 × 10⁻³ | 1.0 × 10⁻² | 0 |
+
+Under the degree-2 rule, ψ, the field and the station's position, tangent and curvature are all
+continuous at the inner joint with their rates; only the station's dκ/ds steps. That step reaches
+the sections' curvature where the field's normal component $N$ is changing, which turns the
+sections out of the station's plane, and not where only the strength changes or nothing does. The
+linear rule's step in ψ's second rate adds its own, the 2.0 × 10⁻³ of the strength-only row. On the
+arc alone the field does not change on the transitions, so neither reaches the sections. The
+measurement covers one corner and one set of controls, and the field's first derivative only: the
+second derivative's field, from $K$, was not included.
+
+Data: [oml17_spiral_spread.csv](../data/oml17_spiral_spread.csv).
+
+#### Connecting a spiral corner to its neighbor
+
+How a spiral corner is cut and connected to the neighboring station's corner (§3.3 item 9) was
+chosen on a measurement made 2026-12-07 by
+[spiral_pieces.py](../../src/Fuselage/tools/oml_station_study/spiral_pieces.py). The figures are
+drawn from the same geometry by
+[draw_oml_spiral_pieces.py](../../src/Fuselage/tools/draw_oml_spiral_pieces.py). Lengths are in
+units of the spiral station's arc radius R.
+
+![a spiral corner and a plain corner of the same turn](img/oml_spiral_pieces/corners.svg)
+
+The figure shows a spiral corner (left) and a plain corner (right), both turning 90°. Each of the
+spiral's transitions is 1.132 R long and turns 32.7°, and its arc turns the remaining 24.7°. The
+plain corner is one arc with no joints, so it has no pieces of its own to connect to the spiral's
+three, and a rule is needed for where to cut it. Three rules were compared:
+
+1. cut each corner at the other's joints, at the point where it has turned as far as the other
+   corner has at that joint (cut at equal turn);
+2. cut each corner at the other's joints, at the same fraction of its own length (cut at equal
+   fractions of length, the rule decided);
+3. between two spiral corners only, connect transition to transition and arc to arc, with no cuts
+   (piece to piece).
+
+![the plain corner's arc cut at equal turn and at equal fractions of length](img/oml_spiral_pieces/rules.svg)
+
+The figure shows where the first two rules cut a plain arc of radius R beside the spiral corner
+above, with the plain station drawn shifted outward so that the connecting lines can be seen. Cut at
+equal turn, each cut has the same tangent direction as the spiral joint it connects to. Cut at
+equal fractions of length, each cut's tangent direction differs from the spiral joint's by 5.1°.
+
+The two corners were cut by each rule and connected piece to piece, with each piece reparameterized
+so that the surface has no crease at any joint. The lengthwise derivatives were along the body axis
+at both stations, so each cross-section between the stations is $(1 - h)\,C_a + h\,C_b$: the two
+corners $C_a$ and $C_b$ blended at connected points, with a weight $h$ that runs from 0 at the first
+station to 1 at the second. Nineteen cross-sections were measured, at $h$ = 0.05 to 0.95. Curvature
+and its rate of change along the cross-section, dκ/ds, were computed from exact first, second and
+third derivatives at 2 001 points on each piece. A step is the difference between the curvature on
+the two sides of a joint. No cross-section had a crease at any joint, under any rule.
+Reparameterizing the other station's pieces instead gave the same cross-sections, to rounding, in
+every case.
+
+A spiral corner next to a plain corner of radius r, both turning 90°. On the spiral station the
+steepest rise of curvature is 0.926/R² and the largest curvature 1/R. Each figure in the table is
+the largest over all nineteen cross-sections between the stations.
+
+| Plain corner's radius r | Steepest rise of curvature, cut at equal turn (1/R²) | Steepest rise of curvature, cut at equal fractions of length (1/R²) | Largest curvature, cut at equal turn (1/R) | Largest curvature, cut at equal fractions of length (1/R) | Largest step at a joint, cut at equal fractions of length (1/R) |
+| --- | --- | --- | --- | --- | --- |
+| 0.5 R | 14.32 | 2.49 | 1.905 | 1.979 | 2.9 × 10⁻³ |
+| R | 4.09 | 1.01 | 1.000 | 1.075 | 1.7 × 10⁻³ |
+| 1.608 R, so that both corners start the same distance from the vertex | 1.90 | 0.89 | 0.971 | 0.984 | 1.3 × 10⁻³ |
+| 3 R | 0.96 | 0.80 | 0.909 | 0.930 | 9.7 × 10⁻⁴ |
+
+When cut at equal turn there was no step at any joint. At corners turning 120° the steepest rises
+followed the same pattern: 14.32, 4.09, 2.42 and 0.96 when cut at equal turn, and 2.31, 0.97, 0.91
+and 0.79 when cut at equal fractions of length; the largest curvature with r = R was 1.049/R. The
+plain arc was also cut at 24 places between 25 % and 48 % of its turn. The gentlest steepest rise
+came from cutting at 42 % for r = 0.5 R, R and 3 R, and at 43 % for r = 1.608 R. Cutting at equal
+fractions of length cuts at 42.0 %, and cutting at equal turn at 36.3 %.
+
+![curvature along the corner of both stations and the section halfway](img/oml_spiral_pieces/curvature.svg)
+
+The figure shows the curvature along the corner of the spiral station (red), of a plain station of
+radius R (purple), and of the cross-section halfway between them (black), against distance along
+the corner as a fraction of the corner's length. A steeper rise is a larger dκ/ds. Left: cut at
+equal turn. The black curve has no steps at the joints, but near both ends it rises more steeply
+than the red one. Right: cut at equal fractions of length. The black curve rises about as steeply
+as the red one, but its middle lies 7 % above 1/R. Under both rules the black curve jumps at the
+corner's two ends, because the plain corner's curvature jumps there from zero to 1/R.
+
+Two spiral corners, both turning 90°. The first has radius R and transitions 1.132 R long; the
+second has radius $R_b$ and transitions $L_b$ long.
+
+| Second corner | Steepest rise, piece to piece (1/R²) | Largest step, piece to piece (1/R) | Steepest rise, cut at equal turn (1/R²) | Steepest rise, cut at equal fractions of length (1/R²) | Largest step, cut at equal fractions of length (1/R) |
+| --- | --- | --- | --- | --- | --- |
+| $R_b$ = R, $L_b$ = 0.6 R | 9.55 | 0.261 | 1.63 | 1.63 | 2.3 × 10⁻³ |
+| $R_b$ = 0.6 R, $L_b$ = 0.3 R | 51.4 | 0.504 | 4.87 | 4.90 | 4.5 × 10⁻³ |
+| $R_b$ = 1.5 R, $L_b$ = 1.125 R | 2.17 | 0.102 | 0.904 | 0.905 | 9.7 × 10⁻⁴ |
+| $R_b$ = 2 R, $L_b$ = 2.264 R (the first corner at twice the size) | 0.840 | 0 | 0.840 | 0.840 | 0 |
+
+![two spiral corners joined piece to piece and at equal fractions of length](img/oml_spiral_pieces/two_spirals.svg)
+
+The figure shows the same for two spiral corners of the same radius, one with transitions 1.132 R
+long (red) and one with transitions 0.6 R long (teal). Left: piece to piece. The black curve jumps
+at both joints and wavers between them and the ends. Right: cut at equal fractions of length. The
+black curve lies between the two stations'.
+
+The reparameterization factors stayed within 1.08 of 1 when cut at equal fractions of length,
+reached 1.89 when cut at equal turn, and 5.4 piece to piece. The measurement covers a lengthwise
+field along the body axis only, one transition length on the spiral station, and corners turning
+90° and 120°; nothing was built in FreeCAD.
+
+Data: [oml18_spiral_pieces.csv](../data/oml18_spiral_pieces.csv).
+
 ---
 
 ## 4. Import from OpenVSP — §4
@@ -1351,6 +1781,13 @@ Before building, it checks that OpenVSP's own surface is symmetric about each sp
 by evaluating it at mirrored points, and refuses the shape, naming the plane and the largest
 asymmetry found, if it is not within tolerance. A mirror plane is a claim about the design, and
 the import does not enforce a symmetry the authored shape does not have.
+
+A `.vsp3` the export wrote holds stations it added between the definition's own (§5). The import
+drops every cross-section carrying the `oml_generated` attribute and builds the definition from
+the rest (decided 2026-12-06, [OQ-DES-OML16](#open-questions)), so a round trip keeps the
+definition's stations and does not turn the export's approximation into the shape. A station a
+designer inserts in OpenVSP is unmarked and kept. One copied from an added station carries its
+marker and is dropped, and an added station edited in OpenVSP is dropped with its edits.
 
 ---
 
@@ -1383,6 +1820,11 @@ definition's own stations go out with their own values; the added ones are gener
   within 0.006 mm.
 - **Section.** Each added station is the FreeCAD OML's section at its place in the span, written
   as an OpenVSP rounded rectangle.
+- **Marked** (decided 2026-12-06, [OQ-DES-OML16](#open-questions)). Each added station's
+  cross-section carries an OpenVSP string attribute named `oml_generated`, whose value names the
+  span it was added to. OpenVSP writes it to the `.vsp3` and keeps it on the same cross-section
+  through a reload and through stations inserted around it, so an import can tell the station
+  apart (§4).
 - **Derivatives.** Every added station sets its angle, slew, strength and curvature on every
   side, equal on its L and R sides, from the FreeCAD OML's exact first and second derivatives at
   that side's midpoint, where OpenVSP's assumed circle and the true normal agree. Nothing is left
@@ -1558,11 +2000,7 @@ The cowls' printability is in [cowl.md §7](cowl.md#7-print-orientation).
 
 ## Open questions
 
-| ID | Summary | Blocking |
-| --- | --- | --- |
-| OQ-DES-OML13 | Which rule chooses a spiral corner's PH quintic transition for its length, and how finely the export splits arcs and transitions for OpenVSP. | Blocking IP-OML-9 |
-| OQ-DES-OML16 | How an import recognizes the stations an export added, so a round trip does not make them part of the definition. | Blocking IP-OML-15 |
-| OQ-DES-OML17 | How the corner spread's parameter runs across a spiral corner's transition, arc and transition. | Not blocking |
+No open questions.
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -2359,33 +2797,17 @@ measured best of the prescribed spacings on both spans; the predicted spacing di
 - How OpenVSP evaluates the definition, including the slew signs and the diverging continuity
   solve, confirmed by this study: [§2.4](#24-how-openvsp-evaluates-the-definition).
 
-### OQ-DES-OML13 — The spiral corner's transition shape for a given length, and OpenVSP arc splitting — OPEN
+### OQ-DES-OML13 — The spiral corner's transition shape for a given length, and OpenVSP arc splitting — RESOLVED 2026-12-06
 
 **Problem**
 
-A spiral-transition rounded rectangle is this project's own cross-section type: straight sides
-joined at each corner by a transition whose curvature rises monotonically from zero to 1/R, a
-circular arc of radius R (m), and a mirrored transition. It exists to bound how fast curvature
-changes round the section, to reduce flow separation in crossflow. Each corner is written as R and
-the transition's path length $L_t$ (m), and every transition with those values is one curve
-(OQ-DES-OML7).
-
-Each transition is a planar Pythagorean-hodograph (PH) quintic, decided 2026-12-06 by
-[OQ-DES-OML14](#open-questions) because its unit normal, unlike a cubic's, is rational, so the loft's
-lengthwise field is exact on it. Written as complex numbers in a frame along the side, its
-derivative is $w(t)^2$ with $w$ a quadratic of Bernstein coefficients $w_0$, $w_1$, $w_2$. Leaving
-the side with zero curvature and meeting the arc with its tangent and curvature 1/R leave three
-real numbers, $w_0$, the end parameter ρ and the turn φ (rad), and the length fixes one. A rule must
-choose the other two. It also sets φ, and with it the arc's length (Θ − 2φ)R for a corner turning
-Θ, the corner's setback from its vertex, and the turn 2φ below which a corner has no arc. The whole
-transition scales with R, so the rule is tabulated once per $L_t/R$, and it must keep curvature
-rising monotonically, never above 1/R. A corner with no arc needs the same rule at a fixed turn
-Θ/2 with its end curvature free below 1/R. No flow analysis has yet said which measure of the
+A spiral corner is written as its arc radius R and transition length $L_t$, and every transition
+with those values is one curve (OQ-DES-OML7). Once [OQ-DES-OML14](#open-questions) made the
+transition a PH quintic, its length left two free numbers, and a rule had to choose them. The rule
+also sets the transition's turn φ, and so the arc's length and the corner turn below which a corner
+has no arc. The question also covered how finely the export splits the arcs and, now, the
+transitions into cubics for OpenVSP's `EDIT_CURVE`. No flow analysis has said which measure of the
 curvature's rate of change the flow responds to.
-
-The question also covers how finely the export splits the section for OpenVSP's cubic
-`EDIT_CURVE`. OpenVSP needs no exactness; the FreeCAD solid does. Its arcs were always approximated
-there, and now its transitions are too. No shape today has a spiral corner.
 
 *Re-posed 2026-12-06: reopened. It was resolved 2026-12-02 on alternative 1, the gentlest steepest
 ramp, for a transition made of one cubic, with OpenVSP's arcs split into the fewest cubics meeting
@@ -2396,127 +2818,64 @@ OpenVSP.*
 
 **Alternatives**
 
-1. **The gentlest steepest ramp for the length.** Minimize the peak rate of curvature change
-   dκ/ds (m⁻²) along the transition at the given $L_t/R$, subject to monotone curvature, and
-   tabulate it.
-   *Benefits.* Optimizes directly the quantity the section type exists to bound. Measured: the
-   quintic's peak is 0.2 % to 16 % above a linear ramp's over $L_t$ = 0.25 R to 2 R, against the
-   replaced cubic's 0.65 % to 58 % (Evidence), and the optimizer exists as study code. Measured
-   by alternative 2's objective as well, it is within 0.4 % of alternative 2's optimum at every
-   length.
-   *Drawbacks.* Peak dκ/ds is not validated against the flow. φ is an output, not chosen.
-   *Prerequisites.* None.
-2. **The least total ramp for the length.** Minimize $\int (\mathrm{d}\kappa/\mathrm{d}s)^2\,
-   \mathrm{d}s$ instead.
-   *Benefits.* Suits a flow response that accumulates along the section, and is a smooth objective.
-   *Drawbacks.* A steeper peak, for little gain on its own measure. Measured: its peak is 0.4 % to
-   23 % above a linear ramp's, against alternative 1's 0.2 % to 16 %, and its total is at most
-   0.4 % below alternative 1's (Evidence). Not validated against the flow either.
-   *Prerequisites.* None; the study code computes it.
-3. **The turn written as well.** The designer writes φ per corner, and alternative 1's objective
-   chooses the one free number left.
-   *Benefits.* The designer controls the arc's length directly.
-   *Drawbacks.* A third number per corner and a table over two inputs. A written turn away from
-   alternative 1's steepens the ramp quickly for a small change in the arc. Measured: a turn 5 %
-   off raises the peak by 2 to 9 points of a linear ramp's, and 20 % off by 29 to 122, while 5 %
-   moves the arc's length by only 0.057 R at $L_t$ = 1.132 R (Evidence). A monotone transition
-   exists only up to 1.49 to 1.90 times alternative 1's turn, depending on the length.
-   *Prerequisites.* The two-input table, which the study code computes.
+1. **The gentlest steepest ramp for the length.** Minimize the peak dκ/ds at the given $L_t/R$,
+   subject to monotone curvature, tabulated once per value. It optimizes the quantity the section
+   type exists to bound: 0.2 % to 16 % above a linear ramp over 0.25 R to 2 R, and within 0.4 % of
+   alternative 2 on alternative 2's own measure. Peak dκ/ds is not validated against the flow, and
+   φ is an output.
+2. **The least total ramp for the length.** Minimize ∫(dκ/ds)² ds instead. Suits a cumulative flow
+   response, but its peak is up to 6.5 points of a linear ramp's steeper, for a total at most 0.4 %
+   lower.
+3. **The turn written as well.** The designer controls the arc's length, at a third number per
+   corner, a two-input table and a steep cost: a turn 5 % off alternative 1's raises the peak by 2
+   to 9 points, for an arc 0.057 R longer or shorter at $L_t$ = 1.132 R.
 
-Independently, the export splits each arc and each transition into the fewest cubics that meet
-OQ-DES-OML3's tolerance, or into a fixed number: four per 90° of arc and two per transition.
-OQ-DES-OML3 set its tolerances against OpenVSP's discretization without yet giving numbers.
+Independently, the export splits each arc and each transition into the fewest cubics meeting
+OQ-DES-OML3's tolerance, or into a fixed four per 90° of arc and two per transition.
 
 **Recommendation**
 
-Alternative 1: it optimizes directly the quantity the section type exists to bound, and gives up
-almost nothing under the other measure. Alternative 2 steepens the peak by up to 6.5 points of a
-linear ramp's to lower its own total by at most 0.4 %. Alternative 3's written turn steepens the
-peak quickly for a small change in the arc's length. Split the arcs and transitions
-into the fewest cubics meeting OQ-DES-OML3's tolerance, four per 90° and two per transition until
-that tolerance has numbers. Alternative 2 is the option if flow analysis shows a cumulative measure
-matters more than the peak.
+Alternative 1, with the arcs and transitions split into the fewest cubics meeting OQ-DES-OML3's
+tolerance, four per 90° and two per transition until it has numbers: it optimizes directly the
+quantity the section type exists to bound, and gives up almost nothing under the other measure.
 
-**Evidence**
+**Decision**
 
-*2026-12-06.* Alternative 1's rule was computed for the cubic, the PH quintic and the PH septic
-(the next PH degree, declined under OQ-DES-OML14) at seven transition lengths by
-[spiral_transition.py](../../src/Fuselage/tools/oml_station_study/spiral_transition.py). It ran a
-multistart Nelder–Mead search over each family's free numbers with monotone curvature enforced, and
-read the peak dκ/ds on 40 001 samples. The table gives each peak over a linear ramp's
-$1/(R L_t)$, the least any monotone ramp of that length can have:
+Alternative 1, as recommended. Each transition's two free numbers minimize its peak dκ/ds at the
+given $L_t/R$, subject to curvature rising monotonically and never above 1/R, tabulated once per
+$L_t/R$; φ is an output. A corner with no arc takes the same objective at its fixed turn Θ/2, with
+its end curvature free below 1/R. The export splits each arc and each transition into the fewest
+cubics that meet OQ-DES-OML3's tolerance, and into four per 90° of arc and two per transition until
+that tolerance has numbers; this part was the recommendation's, adopted with it as recommended.
 
-| $L_t/R$ | Cubic | PH quintic | PH septic |
-| --- | --- | --- | --- |
-| 0.25 | 1.0065 | 1.0022 | 1.0001 |
-| 0.5 | 1.0267 | 1.0090 | 1.0002 |
-| 0.75 | 1.0624 | 1.0205 | 1.0002 |
-| 1.0 | 1.1168 | 1.0370 | 1.0005 |
-| 1.132 | 1.1544 | 1.0479 | 1.0006 |
-| 1.5 | 1.2967 | 1.0869 | 1.0008 |
-| 2.0 | 1.5769 | 1.1633 | 1.0010 |
+**Rationale**
 
-The quintic, with as many free numbers as the cubic, cuts its excess over a linear ramp by about two
-thirds or more at every length. Up to 1.132 R the three turn within 0.31° of each other; beyond
-that the cubic cannot reach the gentler shapes and turns less, 52.8° against the quintic's 57.7° at
-2 R. Held for OpenVSP by cubics through the quintic's points and tangents at equal steps of its
-parameter, a transition at 1.132 R is within 2.8 × 10⁻⁴ R and 0.8 % of 1/R in curvature with two
-cubics, and within 2.1 × 10⁻⁵ R and 0.16 % with four. Data:
-[oml14_spiral_transition_shapes.csv](../data/oml14_spiral_transition_shapes.csv) and
-[oml14_spiral_transition_vsp_cubics.csv](../data/oml14_spiral_transition_vsp_cubics.csv).
-With two cubics per transition the curvature error grows with the length, to 2.7 % of 1/R at 2 R;
-four keep it at or below 0.53 % at every length measured.
+The project owner chose it as recommended. Inferred: it optimizes directly the quantity the section
+type exists to bound, alternative 2 gains at most 0.4 % on its own measure, and a written turn
+costs the ramp steeply for little change in the arc.
 
-*2026-12-06.* Alternatives 2 and 3, and the corner with no arc, were measured for the PH quintic at
-the same seven lengths by
-[spiral_transition_rules.py](../../src/Fuselage/tools/oml_station_study/spiral_transition_rules.py),
-with the same search.
+**Caveats**
 
-Alternative 2's objective, the total $J = \int (\mathrm{d}\kappa/\mathrm{d}s)^2\,\mathrm{d}s$, is
-given over a linear ramp's $1/(R^2 L_t)$, the least any ramp of that length can have. Each rule's
-optimum is scored under both measures:
+- Peak dκ/ds is a stand-in for what the flow responds to and has not been validated against it.
+  Alternative 2 is the option if flow analysis favors a cumulative measure; the corner with no arc
+  was not measured under its objective.
+- Every optimum comes from a multistart local search, not a proven global optimum.
+- Two cubics per transition reach 2.7 % of 1/R in curvature at $L_t$ = 2 R, against four's 0.53 %.
+  The interim count stands until OQ-DES-OML3's tolerance has numbers (IP-OML-16).
+- No shape today has a spiral corner, and spans touching one stay refused (OQ-DES-OML15) until the
+  spiral section's pieces were decided. [OQ-DES-OML17](#open-questions) decided the spread across
+  it and [OQ-DES-OML18](#open-questions) its pieces, both on 2026-12-07.
 
-| $L_t/R$ | Alt. 1: peak | Alt. 1: total | Alt. 2: peak | Alt. 2: total |
-| --- | --- | --- | --- | --- |
-| 0.25 | 1.0022 | 1.0000 | 1.0037 | 1.0000 |
-| 0.5 | 1.0090 | 1.0001 | 1.0147 | 1.0000 |
-| 0.75 | 1.0205 | 1.0004 | 1.0332 | 1.0002 |
-| 1.0 | 1.0370 | 1.0012 | 1.0591 | 1.0007 |
-| 1.132 | 1.0479 | 1.0019 | 1.0757 | 1.0012 |
-| 1.5 | 1.0869 | 1.0056 | 1.1320 | 1.0038 |
-| 2.0 | 1.1633 | 1.0164 | 1.2281 | 1.0125 |
+**Where it is recorded**
 
-Both rules come close to the linear ramp's total, so alternative 2 has little to gain on its own
-measure: at most 0.4 %, for a peak up to 6.5 points steeper. The two turn within 1.12° of each
-other.
-
-For alternative 3, the turn was fixed at multiples of alternative 1's and the one free number left
-chosen by alternative 1's objective. The peak over a linear ramp's:
-
-| $L_t/R$ | 0.9 φ | 0.95 φ | φ | 1.05 φ | 1.1 φ |
-| --- | --- | --- | --- | --- | --- |
-| 0.25 | 1.1918 | 1.0918 | 1.0022 | 1.0874 | 1.1790 |
-| 0.5 | 1.1942 | 1.0947 | 1.0090 | 1.0847 | 1.1755 |
-| 1.0 | 1.2057 | 1.1088 | 1.0370 | 1.0793 | 1.1596 |
-| 1.132 | 1.2108 | 1.1148 | 1.0479 | 1.0843 | 1.1552 |
-| 2.0 | 1.2848 | 1.1976 | 1.1633 | 1.1819 | 1.2406 |
-
-The peak rises roughly in proportion to the turn's offset, not with its square: the least peak
-is a corner of the objective, not a smooth minimum. At 0.8 φ and 1.2 φ it is 1.33 to 2.39. Each
-1 % of turn moves the arc's length by 0.02 φR. A monotone transition exists up to 1.81 φ to 1.90 φ
-at 1.132 R and below, 1.66 φ at 1.5 R and 1.49 φ at 2 R, and at every smaller turn scanned, down
-to 0.01 φ.
-
-A corner with no arc has transitions each turning τ, half the corner's turn, with the end curvature
-free. Since κ(0) = 0 and dκ/ds ≤ M bound the turn over $L_t$ by $M L_t^2/2$, no such transition
-has a peak below $2\tau/L_t^2$. At τ from 0.25 φ to 0.9 φ, the quintic's least peak is within
-0.01 % to 6.0 % of that bound, the largest at 2 R and 0.9 φ. A monotone transition was found in
-every case, ending at 0.81 to 0.90 of 1/R at 0.9 φ, never above it. This case was not measured
-under alternative 2's objective.
-
-Data: [oml13_spiral_transition_rules.csv](../data/oml13_spiral_transition_rules.csv),
-[oml13_spiral_transition_written_turn.csv](../data/oml13_spiral_transition_written_turn.csv) and
-[oml13_spiral_transition_no_arc.csv](../data/oml13_spiral_transition_no_arc.csv).
+- The rule and the corner with no arc: [§3.6](#36-the-spiral-transition-rounded-rectangle), "The
+  transition's form"; the splitting: §3.6, "Split for OpenVSP".
+- The measurements: [§3.8](#38-why-the-loft-is-laid-out-this-way-what-was-measured), "A spiral
+  transition's shape", with links to their data.
+- The study code: [spiral_transition.py](../../src/Fuselage/tools/oml_station_study/spiral_transition.py)
+  and
+  [spiral_transition_rules.py](../../src/Fuselage/tools/oml_station_study/spiral_transition_rules.py).
+- The test: Test Strategy, `test_oml_spiral_transition_gentlest_for_length`.
 
 ### OQ-DES-OML14 — How the lengthwise field is held exactly on a spiral corner's transitions — RESOLVED 2026-12-06
 
@@ -2610,12 +2969,12 @@ the ramp OQ-DES-OML13 optimizes instead of costing it.
 
 **Caveats**
 
-- Spans touching a spiral section stay refused (OQ-DES-OML15) until the section's pieces and
-  OQ-DES-OML17 are decided.
+- Spans touching a spiral section stayed refused (OQ-DES-OML15) until the section's pieces were
+  decided, which [OQ-DES-OML18](#open-questions) did on 2026-12-07. OQ-DES-OML17 was decided 2026-12-07.
 - Only the patch beside an arc was built (degree 16 with the spread); 18 between two spiral corners
   is derived.
-- If OQ-DES-OML17 takes a degree-2 ψ, two reweighted spiral corners in one span reach 28, over the
-  limit.
+- A degree-2 ψ would have taken two reweighted spiral corners in one span to 28, over the limit;
+  OQ-DES-OML17 chose a linear ψ (2026-12-07), which keeps 18.
 - Peak dκ/ds is an unvalidated stand-in for the flow. The PH septic (alternative 5) is the option if
   flow analysis shows the quintic's remaining 0.2 % to 16 % matters.
 - The export approximates the transitions by cubics, as it does the arcs.
@@ -2629,7 +2988,7 @@ the ramp OQ-DES-OML13 optimizes instead of costing it.
   item 8; its mathematics:
   [oml_loft.md §3.2](../algorithms/oml_loft.md#32-making-a-stations-parameter-speed-continuous-at-its-joints).
 - Its measurements: [§3.8](#38-why-the-loft-is-laid-out-this-way-what-was-measured), "A spiral
-  corner's inner joints"; the ramp measurements, in [OQ-DES-OML13](#open-questions)'s evidence.
+  corner's inner joints"; the ramp measurements, in §3.8, "A spiral transition's shape".
 - The study code: [spiral_transition.py](../../src/Fuselage/tools/oml_station_study/spiral_transition.py)
   and [spiral_joint.py](../../src/Fuselage/tools/oml_station_study/spiral_joint.py).
 
@@ -2720,112 +3079,207 @@ needs them.
   [oml_loft.md §4.1](../algorithms/oml_loft.md#41-common-degree-common-knots-corresponding-features).
 - The measurements it rests on: [§3.8](#38-why-the-loft-is-laid-out-this-way-what-was-measured).
 
-### OQ-DES-OML16 — How an import tells the definition's stations from those the export added — OPEN
+### OQ-DES-OML16 — How an import tells the definition's stations from those the export added — RESOLVED 2026-12-06
 
 **Problem**
 
-The export (§5) writes the definition's own stations, and between them, where OpenVSP's surface
-would otherwise depart from the FreeCAD OML, stations it generates. About 26 to 28 are added per
-span at a 0.1 mm tolerance on today's shapes. Each added station is written as an ordinary OpenVSP
-rounded rectangle with every control set. A `.vsp3` carries no field saying a station was
-generated. An import of an exported file (§4) would therefore read the added stations as part of
-the definition, and turn the approximation into the shape, so that a round trip multiplies the
-station count and changes the definition. [OQ-DES-OML10](#open-questions)'s caveats record that
-the import must recognize them, but not how. The import and export round-trip test
-(`test_oml_import_definition_round_trips`) cannot be passed by a `.vsp3` with added stations until
-this is decided.
+The export (§5) writes, between the definition's own stations, stations it generates, about 26 to
+28 per span on today's shapes, each an ordinary OpenVSP rounded rectangle with every control set.
+A `.vsp3` carried nothing saying a station was generated, so an import of an exported file would
+read them as part of the definition, turning the approximation into the shape and multiplying the
+station count on every round trip.
 
 **Alternatives**
 
-1. **Mark added stations in the `.vsp3`.** Write an identifying name on each added cross-section,
-   or a parameter in a user parameter group that OpenVSP stores in the file but does not use, and
-   have the import drop marked stations.
-   *Benefits.* The file alone says what was generated, and a designer sees it in OpenVSP.
-   *Drawbacks.* A designer editing in OpenVSP can delete or copy a marker, or insert a station
-   between marked ones, and the import must decide what an edited marked station means.
-   *Prerequisites.* Confirming that OpenVSP keeps cross-section names or user parameters through a
-   save and a reload.
-2. **A sidecar file beside the `.vsp3`.** The export writes the definition file next to the `.vsp3`,
-   and an import of an exported model is pointed at it, rather than reconstructing the definition
-   from the stations.
-   *Benefits.* No marker in OpenVSP, and the definition round-trips exactly, every field included.
-   *Drawbacks.* Edits made in OpenVSP are not carried into the definition; the import has to detect
-   that the `.vsp3` was changed after export (for example by its stations no longer matching), and
-   then refuse or fall back.
-   *Prerequisites.* A rule for detecting a stale sidecar.
-3. **Refuse to import an exported file with added stations.** A designer edits the definition, not
-   the exported model.
-   *Benefits.* Nothing to build.
-   *Drawbacks.* OpenVSP stops being an authoring tool for any shape that once went through an
-   export, which UC-OML-1 and UC-OML-2 together assume it is.
-   *Prerequisites.* A way to recognize such a file, which is alternative 1's marker anyway.
+1. **Mark added stations in the `.vsp3`.** An identifying name or a parameter OpenVSP stores but
+   does not use, and the import drops marked stations. The file explains itself to both tools, but
+   a designer editing in OpenVSP can delete, copy or edit a marker. It needed OpenVSP to keep the
+   marker through a save and reload.
+2. **A sidecar file beside the `.vsp3`.** The export writes the definition next to it, and the
+   import of an exported model reads that instead. Round-trips every field, but edits made in
+   OpenVSP are lost and a stale sidecar has to be detected.
+3. **Refuse to import an exported file with added stations.** Nothing to build, but OpenVSP stops
+   being an authoring tool for any shape once exported, and recognizing such a file needs
+   alternative 1's marker anyway.
 
 **Recommendation**
 
 Alternative 1 with a user-parameter marker, if OpenVSP keeps it through a save and reload, since
 the file then explains itself to both tools; alternative 2 otherwise.
 
+**Decision**
+
+Alternative 1, as recommended. The export marks each station it adds, and the import drops every
+marked station and builds the definition from the rest. The marker is an OpenVSP attribute named
+`oml_generated` on the added station's cross-section, not a user parameter as the recommendation
+said: OpenVSP 3.50.5 keeps user parameters in one group for the whole model, where a station
+could only be named by its index, which a station inserted in OpenVSP shifts. An attribute is
+attached to the cross-section itself. The recommendation's condition was checked on 2026-12-06 in
+OpenVSP 3.50.5: the attribute is written to the `.vsp3`, comes back on the same cross-section after
+a reload, and stays with it when a station is inserted before it.
+
+**Rationale**
+
+The project owner chose it as recommended. Inferred: the file then explains itself to both tools,
+and OpenVSP stays an authoring tool for an exported shape.
+
+**Caveats**
+
+- Copying a marked station onto another in OpenVSP copies its marker too (measured), so the
+  import drops the copy. A station the designer inserts is unmarked and kept.
+- What the import does with a marked station a designer changed in OpenVSP is not decided: it is
+  dropped like any other. Telling it apart would need the marker to carry what the export wrote.
+- Deleting a marker in OpenVSP makes that station part of the definition on import.
+
+**Where it is recorded**
+
+- The marker: [§5](#5-export-to-openvsp--5), "How the added stations are made".
+- The import's handling: [§4](#4-import-from-openvsp--4).
+- The test: Test Strategy, `test_oml_import_drops_generated_stations`.
+
 ---
 
-### OQ-DES-OML17 — How the corner spread's parameter runs across a spiral corner — OPEN
+### OQ-DES-OML17 — How the corner spread's parameter runs across a spiral corner — RESOLVED 2026-12-07
 
 **Problem**
 
-The loft sets the surface's first and second derivatives along the body at each station from loft
-controls written per side: an angle θ (rad), a strength $S$ and a curvature $K$ (dimensionless).
-They are constant along each straight side. Across a corner whose two sides' controls differ, the
-four components $S\cos\theta$, $S\sin\theta$, $-K\sin\theta$ and $K\cos\theta$ blend from one side's
-values to the other's by the quintic smoothstep $g(\psi) = 10\psi^3 - 15\psi^4 + 6\psi^5$, where
-ψ ∈ [0, 1] is the corner's own parameter (OQ-DES-OML11). $g$ has zero first and second derivatives
-at both ends, so the blend adds no crease and no step in curvature at the corner's ends. On a plain
-corner ψ is the arc's own rational parameter, and the field is exact in FreeCAD at degree 9.
+Across a corner whose two sides' loft controls differ, the controls' components blend by the
+quintic smoothstep $g(\psi)$ in the corner's own parameter ψ ∈ [0, 1] (OQ-DES-OML11). A spiral
+corner is three pieces, a PH quintic transition, an arc and a mirrored transition, each with its
+own parameter, and nothing defined how ψ runs across them. ψ's rate had to be continuous at the
+inner joints or the surface creases along them. The rule also had to keep the sections from
+bending much tighter than the stations, avoid a step in their curvature at the inner joints, which
+works against the section type's purpose, and keep every patch within FreeCAD's degree limit of 25.
 
-A spiral corner (§3.6) is three pieces: a PH quintic transition, a circular arc and a mirrored
-transition, each with its own parameter. ψ must be pieced together from them, and nothing defines
-how. The field is written on the station's geometry, not on the loft's section parameter, so ψ is
-a function of position round the corner. Its rate along the section must be continuous at the two
-inner joints, or the controls' rate of change steps there and creases the surface along the line
-each joint traces between stations. The section type exists to bound how fast curvature changes,
-so a step in the surface's curvature at the inner joints, which a step in ψ's second rate makes,
-works against it. The degree of every patch must stay within FreeCAD's limit of 25. No shape today
-has a spiral corner, and spans touching one are refused until this and the section's pieces are
-decided.
+*Re-posed 2026-12-06: measured. The step in the sections' curvature at the inner joints was assumed
+to come from a step in ψ's second rate, which alternative 2 removes. Measured, it comes mostly from
+the station's own step in dκ/ds there, from the transition's ramp to the arc's constant curvature,
+so alternative 2 leaves it as alternative 1 does. Each alternative is restated with its
+measurements, and a recommendation made.*
 
 **Alternatives**
 
-1. **ψ linear in each piece, with shares matched to its rate at the inner joints.** The arc's
-   share and a transition's stand in the ratio of their parameter speeds at the joint, which one
-   ratio does for a symmetric corner. FreeCAD geometry: exact; the spread keeps degree 5 in each
-   piece, so a patch has degree 16 beside an arc and 18 between two spiral corners, the transitions
-   reweighted (OQ-DES-OML14).
-   *Benefits.* Spreads the controls' change over the whole corner, at no added degree.
-   *Drawbacks.* ψ's own rate steps at the inner joints, so the surface's curvature round the
-   section steps along each joint's line between stations. Not measured.
-   *Prerequisites.* None.
-2. **ψ a polynomial of degree 2 in each piece, matching its rate and the rate of its rate.**
-   FreeCAD geometry: exact; the spread has degree 10, so a patch has degree 21 beside an arc and 28
-   between two reweighted spiral corners, over the limit.
-   *Benefits.* No step at the inner joints.
-   *Drawbacks.* Two spiral corners whose controls differ cannot share a span.
-   *Prerequisites.* None.
-3. **The spread on the arc only.** Each transition holds its own side's controls, and ψ runs over
-   the arc alone as on a plain corner. Since $g$ has zero first and second derivatives at its ends,
-   the field is continuous with its first two rates at the inner joints. FreeCAD geometry: exact; a
-   transition's field is then that of constant controls, so a patch has degree 16 beside an arc and
-   18 between two spiral corners, as in 1.
-   *Benefits.* No crease and no step anywhere, at no added degree.
-   *Drawbacks.* The change is concentrated on the arc, shorter than the whole corner, so the
-   sections bend more there; how much was not measured. A corner too shallow to have an arc has
-   nowhere to spread and must fall back to 1 or be refused when its sides' controls differ.
-   *Prerequisites.* None.
+1. **ψ linear in each piece, with shares matched to its rate at the inner joints.** Spreads the
+   change over the whole corner at no added degree (16 beside an arc, 18 between two spiral
+   corners). Measured on the tail's controls at a 7 R span, the sections bend to 1.31/R against a
+   plain corner's 3.42/R, and their curvature steps by 3.1 × 10⁻² of 1/R at the inner joints.
+2. **ψ of degree 2 in each piece, matching its rate and the rate of its rate.** Removes ψ's own
+   step, but the sections' curvature still steps, by 3.4 × 10⁻² of 1/R, since the step comes mostly
+   from the station's dκ/ds. A patch reaches degree 28 between two spiral corners, over FreeCAD's
+   limit.
+3. **The spread on the arc only.** No step anywhere at no added degree, but the change is squeezed
+   onto the arc, 0.43 R of the corner's 2.69 R, and the sections bend to 26.8/R, about twenty times
+   alternative 1. A corner with no arc has nowhere to spread.
 
 **Recommendation**
 
-Not yet: it depends on a measurement that does not exist. Between 1 and 3, the choice is between a
-curvature step at the inner joints and a tighter bend on the arc. Both are to be measured on one
-tabulated spiral corner whose sides' controls differ, in the manner of §3.8's spread measurements,
-and compared with what the section type is meant to bound. Alternative 2 is not recommended, since
-it forbids two such spiral corners in one span.
+Alternative 1: it bends the sections least at no added degree, and the step it leaves comes mostly
+from the station's own dκ/ds, which no rule spreading over the transitions removes.
+
+**Decision**
+
+Alternative 1, as recommended. ψ is linear in each piece's own parameter, taken before any
+reweighting, with the arc's share and each transition's in the ratio of their parameter speeds at
+the inner joints, so that ψ's rate along the section is continuous there. A corner with no arc
+gives each transition half. The spread keeps degree 5 in each piece, and patches keep the degrees
+OQ-DES-OML14 set: 16 beside an arc, 18 between two spiral corners.
+
+**Rationale**
+
+The project owner chose it as recommended. Inferred: it bends the sections least of the three at
+no added degree, alternative 2 does not remove the step it was meant to remove and fails the degree
+limit between two spiral corners, and alternative 3 bends the sections twenty times as much.
+
+**Caveats**
+
+- The sections' curvature steps by about 3 % of 1/R along each inner joint's line between stations
+  in the case measured. The section type exists to bound the rate of change of curvature, and this
+  step is left in place.
+- Measured on one corner, one set of controls and two span lengths, with the field's first
+  derivative only; the second derivative's field, from $K$, was not included, and nothing was built
+  in FreeCAD.
+- Spans touching a spiral section were refused until the section's pieces were decided, which
+  [OQ-DES-OML18](#open-questions) did on 2026-12-07 (§3.3 item 9).
+
+**Where it is recorded**
+
+- The rule: [§3.3](#33-curvature-is-continuous-except-where-the-definition-says-it-steps), "Across
+  a spiral corner, ψ is linear in each piece".
+- The measurement: [§3.8](#38-why-the-loft-is-laid-out-this-way-what-was-measured), "The spread
+  across a spiral corner", with its data,
+  [oml17_spiral_spread.csv](../data/oml17_spiral_spread.csv).
+- The study code:
+  [spiral_spread.py](../../src/Fuselage/tools/oml_station_study/spiral_spread.py).
+- The test: Test Strategy, `test_oml_spiral_corner_spread_rate_matched`.
+
+### OQ-DES-OML18 — Which points of a spiral corner connect to which points of the neighboring station's corner — RESOLVED 2026-12-07
+
+**Problem**
+
+The loft connects each point of one station's cross-section to a point of the next station's by
+cutting both into the same number of pieces and connecting them in order. A spiral corner is three
+pieces, a transition, an arc and a mirrored transition, where a plain corner is one arc, so a plain
+corner has nothing to connect to the spiral's two joints. Two spiral corners whose transitions have
+different proportions have their joints in different places. No rule said how to connect them, so
+every span with a spiral section at either end was refused. A poor rule makes the cross-sections
+between the stations bend more tightly than either station, or makes their curvature rise more
+steeply than along the spiral's transition, which defeats the purpose of the spiral corner.
+
+**Alternatives**
+
+1. **Cut at equal turn.** Each corner is cut at the other's joints, where it has turned as far as
+   the other has at that joint. It leaves no step in curvature at any joint, but beside a plain
+   corner the cross-sections' curvature rises up to fifteen times as steeply as along the spiral's
+   transition, more steeply the smaller the plain corner's radius.
+2. **Cut at equal fractions of length.** Each corner is cut at the other's joints, at the same
+   fraction of its own length. Beside a plain corner the cross-sections' curvature rises about as
+   steeply as along the spiral's transition, and no other cut measured was gentler. It leaves steps
+   of at most 0.45 % of 1/R at the joints, and where the two radii are equal the cross-sections bend
+   up to 7.5 % more tightly than either station.
+3. **Piece to piece.** Between two spiral corners, transition to transition and arc to arc. It needs
+   the fewest patches, but where the transitions' proportions differ the cross-sections' curvature
+   steps by 10 % to 50 % of 1/R at the joints. It cannot be used beside a plain corner.
+
+**Recommendation**
+
+Alternative 2: beside a plain corner, the common case, it keeps the cross-sections' curvature
+rising about as gently as along the spiral's transition, and between two spiral corners it is as
+good as alternative 1.
+
+**Decision**
+
+Alternative 2, as recommended. A spiral-transition rounded rectangle is cut, in each quarter, into
+half of one straight side, a transition, the arc, the mirrored transition and half of the next
+straight side. In a span where either station has a spiral corner, wherever one corner has a joint
+the other corner is cut at the same fraction of its own length, and the pieces are then connected
+in order. The reparameterization that matches the stations' speeds at each joint is carried by the
+forward station's pieces, by convention; which station carries it does not change the surface.
+
+**Rationale**
+
+The project owner chose it as recommended. Inferred: a spiral section will most often sit next to an
+ordinary rounded rectangle, where alternative 2 keeps the spiral corner's purpose and alternative 1
+does not; its steps are an order smaller than the 3 % the corner spread already leaves at the same
+joints (OQ-DES-OML17); and it is the rule a circle already follows.
+
+**Caveats**
+
+- Where the plain corner's radius equals the spiral's arc radius, the cross-sections between the
+  stations bend up to 7.5 % more tightly than either station at a 90° corner (4.9 % at 120°).
+- The measurement covers a lengthwise field along the body axis only, one transition length on the
+  spiral station, and corners turning 90° and 120°. Nothing was built in FreeCAD; the patch degrees
+  of 16 and 18 come from OQ-DES-OML14 (16 built, 18 derived).
+
+**Where it is recorded**
+
+- The rule: [§3.3](#33-curvature-is-continuous-except-where-the-definition-says-it-steps), item 9.
+- The measurement and its figures: [§3.8](#38-why-the-loft-is-laid-out-this-way-what-was-measured),
+  "Connecting a spiral corner to its neighbor", with its data,
+  [oml18_spiral_pieces.csv](../data/oml18_spiral_pieces.csv).
+- The study code:
+  [spiral_pieces.py](../../src/Fuselage/tools/oml_station_study/spiral_pieces.py) and
+  [draw_oml_spiral_pieces.py](../../src/Fuselage/tools/draw_oml_spiral_pieces.py).
+- The test: Test Strategy, `test_oml_loft_spiral_corner_cut_at_length_fractions`.
 
 ## Test Strategy
 
@@ -2834,14 +3288,17 @@ it forbids two such spiral corners in one span.
 | Test name | Input | Pass criterion |
 | --- | --- | --- |
 | `test_oml_import_definition_round_trips` | A `.vsp3` read to a definition and written back | Every station, cross-section parameter and loft control read back equal |
+| `test_oml_import_drops_generated_stations` | A definition exported with added stations, saved, reloaded and imported | The `oml_generated` attribute is on exactly the added cross-sections after the reload; the import returns the definition's own stations, every value equal, and a station inserted in OpenVSP before importing is kept |
 | `test_oml_import_unsupported_type_refused` | A `.vsp3` with an unsupported cross-section type | Import refuses, naming the station and type |
 | `test_oml_import_asymmetric_plane_refused` | A `.vsp3` not symmetric about a specified plane | Import refuses, naming the plane and the largest asymmetry |
 | `test_oml_definition_file_round_trips` | A definition file read and written back | Every value reads back equal |
 | `test_oml_unsupported_types_refused` | A station of each type outside §3.1's table, `SUPER_ELLIPSE` among them | Refused, naming the station and the type |
 | `test_oml_edit_curve_matches_openvsp` | An `EDIT_CURVE` station in each of its three modes | The FreeCAD section and OpenVSP's agree to rounding |
 | `test_oml_spiral_corner_curvature_profile` | A spiral-transition rounded rectangle at several radii and transition sizes | Curvature zero on the sides, monotone in each transition, exactly 1/R on the arc, never above 1/R, continuous at every joint |
-| `test_oml_spiral_transition_gentlest_for_length` | Transitions tabulated at several $L_t/R$, and the arc-less case at several turns | Each is a PH quintic with path length $L_t$, monotone curvature and the stated end curvature; no nearby shape of the same length scores better under the rule [OQ-DES-OML13](#open-questions) decides |
+| `test_oml_spiral_transition_gentlest_for_length` | Transitions tabulated at several $L_t/R$, and the arc-less case at several turns | Each is a PH quintic with path length $L_t$, monotone curvature and the stated end curvature; no nearby shape of the same length has a lower peak dκ/ds (§3.6) |
 | `test_oml_spiral_transition_normal_rational` | Tabulated transitions with a nonzero angle and curvature written | The transition's speed is a polynomial; the field built from its rational normal equals the field from the true unit normal, evaluated point by point, to rounding |
+| `test_oml_spiral_corner_spread_rate_matched` | Spiral corners whose two sides' controls differ, at several $L_t/R$ and turns, one too shallow for an arc | ψ runs from 0 to 1, linear in each piece's own parameter; its rate in arc length is equal on both sides of each inner joint to rounding; with no arc each transition takes half; the field has degree 5 in each piece's parameter (§3.3) |
+| `test_oml_loft_spiral_corner_cut_at_length_fractions` | Spans from a spiral section with $L_t$ = 1.132 R to a rounded rectangle, to a circle, to a spiral section with $L_t$ = 0.6 R, and to the same spiral section at twice the size | In each span both corners have the same number of pieces; every cut lies at the fraction of its corner's length at which the other corner has a joint, to rounding; corners of the same $L_t/R$ are not cut; the surface has no edge at any joint; the forward station's pieces carry the reparameterization (§3.3 item 9) |
 | `test_oml_spiral_corner_transition_length_constant` | Corners of one R and $L_t$ at turns from 2φ to 150° | Every transition is the same curve, of path length $L_t$; each arc turns Θ − 2φ |
 | `test_oml_spiral_corner_without_arc` | A corner of turn below 2φ | No arc; each transition has path length $L_t$, turns Θ/2, rises monotonically and ends below 1/R |
 | `test_oml_spiral_corner_setback_matches_formula` | Corners at several turns | The setback measured from the virtual vertex equals T(Θ) of §3.6 |
