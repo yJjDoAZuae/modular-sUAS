@@ -779,10 +779,10 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
    measurement of §3.8 (decided 2026-12-05, [OQ-DES-OML15](#open-questions);
    [oml_loft.md §4.1](../algorithms/oml_loft.md#41-common-degree-common-knots-corresponding-features)).
    Pieces are defined for the point (all at the point), the circle (item 2), the rounded
-   rectangle and the spiral-transition rounded rectangle (item 9). Which direction a point's
-   controls are measured from is [OQ-DES-OML19](#open-questions), and how a flat end cap is built
-   is [OQ-DES-OML21](#open-questions); until they are decided, a span with a point station at
-   either end is refused. A span that touches an ellipse
+   rectangle and the spiral-transition rounded rectangle (item 9). A point's derivatives are
+   item 10's. How a flat end cap is built is [OQ-DES-OML21](#open-questions); until it is
+   decided and item 10 is built, a span with a point station at either end is refused. A span
+   that touches an ellipse
    or an `EDIT_CURVE` is refused, naming the span and the type, until those types' pieces are
    decided, and so is a rounded rectangle whose corner arc reaches past the midpoint of a side it
    joins.
@@ -906,6 +906,52 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
    same points as reparameterizing the other station's by 1/μ. By convention the forward station's
    pieces carry the factors, and the aft station's pieces keep their own parameterization. Measured,
    the factors stay within 1.08 of 1 (§3.8).
+10. **A point station's derivatives are a differential ellipse made from its own side controls**
+    (decided 2026-12-07, [OQ-DES-OML19](#open-questions)). A point has no curve, and so no outward
+    normal to measure its controls from. In each span from a point, a unit circle stands in for
+    it. The circle is laid out and parameterized exactly as a circle station in the same span
+    would be: divided into the neighbor's pieces in the neighbor's proportions (items 2 and 3),
+    each half side reparameterized so that its speed is continuous at the joints (item 4), and
+    cut beside a spiral corner as item 9 cuts a circle. Its point
+    $\mathbf{p}(v) = (p_y, p_z)$, with $p_y^2 + p_z^2 = 1$, is stretched by the point's controls
+    on the two sides that bound its quarter: $y$, the side across (right or left), and $z$, the
+    side up or down (top or bottom). With $\hat{\mathbf{e}}_y$ and $\hat{\mathbf{e}}_z$ the unit
+    vectors across the body toward those sides,
+
+    $$
+    \mathbf{D} = \ell\Big[\big(S_y\cos\theta_y\,p_y^2 + S_z\cos\theta_z\,p_z^2\big)\,\hat{\mathbf{a}}
+    + S_y\sin\theta_y\,p_y\,\hat{\mathbf{e}}_y + S_z\sin\theta_z\,p_z\,\hat{\mathbf{e}}_z\Big],
+    $$
+
+    $$
+    \mathbf{E} = \ell\Big[-\big(K_y\sin\theta_y\,p_y^2 + K_z\sin\theta_z\,p_z^2\big)\,\hat{\mathbf{a}}
+    + K_y\cos\theta_y\,p_y\,\hat{\mathbf{e}}_y + K_z\cos\theta_z\,p_z\,\hat{\mathbf{e}}_z\Big].
+    $$
+
+    The parts across the body trace an ellipse whose half axes are the two sides'
+    $\ell S\sin\theta$. With the same controls on every side, $\mathbf{D} = \ell S(\cos\theta\,
+    \hat{\mathbf{a}} + \sin\theta\,\mathbf{p})$, and $\mathbf{p}$ is a unit vector on a circle, so
+    the surface leaves the point with the written strength in every direction. The parts along
+    the axis are blended by $p_y^2$ and $p_z^2$, not by the corner's quintic. That blend is what
+    gives a blunt tip (an angle of ±90°) one curvature in every direction, the Euler form
+    $\kappa_1\cos^2\psi + \kappa_2\sin^2\psi$ with $\kappa_1 = K_y/(S_y^2\ell)$ and
+    $\kappa_2 = K_z/(S_z^2\ell)$, for any side controls whose opposite sides are equal (§3.8).
+
+    Nothing new is written: the point's side controls are those the definition already holds,
+    and the export writes them to OpenVSP's point station, and the import reads them back,
+    unchanged. OpenVSP reads the same four side vectors as a periodic cubic spline in its own
+    section parameter (§2.4, steps 3 and 5), so its surface differs from this one by a measured
+    0.4 mm to 0.6 mm on spans 50 mm to 100 mm long (§3.8).
+
+    Each patch is exact, of degree 15 round the body on a half side and 6 on a corner, within
+    FreeCAD's limit of 25 (measured, §3.8). The point has no length, so each piece's share of $v$
+    is the neighbor's own proportion. The neighbor's half sides then take end slopes between
+    $\sin h / h$ and 1, $h$ being half the corner's turn (0.900 at a 90° corner), and the point's
+    circle's take slopes near 1 (1.015 beside today's square), so the cubic of item 4 always
+    suffices beside a point and 15 is the most beside a rounded rectangle (derived). The
+    reparameterization of the point's circle is what keeps the surface free of an edge at its
+    joints next to the point. Left in its own parameter, the circle leaves an edge of up to 0.15°
+    (measured, §3.8).
 
 What remains: where a rounded rectangle carries a nonzero angle or curvature beside a station whose
 sides are not parallel to its own, an edge remains at its joints, reduced but not removed (3.7°
@@ -1771,6 +1817,150 @@ field along the body axis only, one transition length on the spiral station, and
 
 Data: [oml18_spiral_pieces.csv](../data/oml18_spiral_pieces.csv).
 
+#### A point station's derivatives
+
+What a point station's derivatives are (§3.3 item 10) was chosen on measurements made 2026-12-07
+by [point_tip.py](../../src/Fuselage/tools/oml_station_study/point_tip.py), on the span's defining
+quintic evaluated directly from the controls, each piece in the loft's own parameter. Four exact
+ways of standing in for the normal a point does not have were compared:
+
+1. the neighbor's true normal at the joined point;
+2. the neighbor's side normals, blended across each corner by the quintic;
+3. the direction from the point toward the joined point, divided by the neighbor's half width and
+   half height;
+4. the differential ellipse of §3.3 item 10, the rule decided.
+
+![the direction the surface leaves a point station toward each joined point](img/oml_point/normals.svg)
+
+The figure shows the four on one quarter of today's 100 mm square with 10 mm corners, with the
+point at its center. The red arrows are drawn at the point, each the direction the surface leaves
+it toward one joined point, and the teal curve is traced by their tips. Along a straight side the
+true normal is the same at every point, and it is the side normal that the second uses there, so
+the first two agree along every side: all the side's arrows lie on top of each other, and the two
+differ only across the corners. The third and fourth fan out along the sides as well.
+
+The measurements were made on single spans from a point to that square and to a 100 mm by 60 mm
+rectangle with 10 mm corners. A *pointed* tip leaves the point at 30° from the body axis, 100 mm
+ahead of the square, which it reaches at 10°. A *blunt* tip leaves the point at 90°, with
+curvature $K = -1$, 50 mm ahead, reaching the square along the axis. The *elliptical* tip is the
+blunt tip on the rectangle, with strength 1 on the right and left and 0.6 on the top and bottom.
+Four things were found:
+
+- **A tangent plane exists only at a blunt tip.** Every curve from the point leaves along its own
+  $\mathbf{D}(v)$, and the surface has a tangent plane at the point only if these all lie in one
+  plane. With the same component along the axis for every $v$, that needs the component to be
+  zero: an angle of ±90°. At any other angle the point is the tip of a cone, under every rule and
+  in OpenVSP. Measured at $u = 10^{-3}$, the normal lies 60.0° from the axis round the whole
+  pointed tip under the first and fourth rules, and within 0.06° of the axis on the blunt tip,
+  falling in proportion to $u$.
+- **The section close to a pointed tip.** Cut by a plane across the body close to the point, the
+  surface's section is close to the curve the arrow tips trace. Under the first rule each side
+  shrinks to one direction and each corner sweeps a quarter circle, so the section is a circle
+  whatever the neighbor's shape. Under the second it is a diamond turned 45° from the square, and
+  under the third the square's own shape. Under the fourth it is the differential ellipse, a
+  circle when the sides are equal. The ratio of the section's radius toward a corner's middle to
+  its radius toward a side's midpoint, at 0.1 %, 10 % and 50 % of the way to the square (the
+  square's own is 1.331), was 1.000, 1.027 and 1.280 under the first and fourth rules, 0.707, 0.754
+  and 1.205 under the second, and 1.331, 1.335 and 1.365 under the third.
+- **What a shrinking station tends to.** A station's derivatives lie along its own unit normal,
+  and a section's normals do not change as it shrinks about its center. A copy of the neighbor
+  shrunk about the point tends to the first rule: 6.66, 0.666 and 0.0666 mm apart at 10 %, 1 % and
+  0.1 % of full size. A circle divided like the neighbor and shrunk tends to the fourth: 5.00,
+  0.500 and 0.0500 mm apart. That holds while the point's controls are equal on every side; where
+  they differ, the circle station blends them by the quintic and the fourth rule by $p_y^2$ and
+  $p_z^2$, and the two stay 0.47 mm apart. Nothing shrinking tends to the second or third rule.
+- **The curvature of a blunt tip.** At a blunt tip the surface's normal at the point is the body
+  axis, and each curve leaves with the curvature $\mathbf{E}\cdot\hat{\mathbf{a}}/|\mathbf{D}|^2$
+  in its own direction. Under the first three rules every curve of the quintic is a straight line
+  across each straight side, so close to the point the corners' parts of the surface are shaped
+  like a sphere and the sides' like a cylinder, and the tip has no single curvature. Under the
+  fourth the point's end of every curve turns along the sides too, and the curvature by direction
+  is the Euler form of §3.3 item 10. Blending the parts along the axis by the quintic instead
+  breaks the form: with the sides' curvature differing, the corner's curvatures reached −627 and
+  +585 1/m.
+
+Principal curvatures at $u = 10^{-4}$, in 1/m:
+
+| Tip | Where | First rule | Second rule | Third rule | Fourth rule |
+| --- | --- | --- | --- | --- | --- |
+| Blunt (written −14.14) | across the corner | −14.16 and −14.15 | −28.4 to −28.3, and −0.08 to 0 | −113 to −53, and −8.2 to −8.0 | −14.16 and −14.15 |
+| Blunt | across the sides | −14.16 and 0 | −14.16 and 0 | −14.16 and 0 | −14.16 and −14.15 |
+| Elliptical (Euler: −39.28 and −14.14) | across the corner | −50.5 to −17.9, and −21.7 to 13.0 | −52.6 to −45.0, and −26.4 to −1.4 | −404 to −24, and −10.3 to 932 | −39.31 and −14.15 |
+| Elliptical | across the sides | −39.3 to −14.2, and 0 | −39.3 to −14.2, and 0 | −39.3 to −14.2, and 0 | −39.32 to −39.30, and −14.16 to −14.15 |
+
+On a blunt square whose curvature is −1 on the right and left and −2 on the top and bottom, the
+fourth rule gives −28.29 and −14.15 1/m at every $v$.
+
+![sections of a pointed nose close to the point, each scaled to the same size](img/oml_point/tip_sections.svg)
+
+The figure shows the pointed tip's sections at 0.1 %, 10 % and 50 % of the way to the square under
+each rule, each scaled to the same distance to a side's midpoint.
+
+The fourth rule was then built in FreeCAD and compared with OpenVSP:
+
+- **FreeCAD.** The exact patch of each piece, in each piece's own parameter, was written for four
+  spans: pointed, blunt, elliptical, and blunt with the sides' curvature differing. Each patch
+  equals the defining formula to within 6 × 10⁻¹⁷ m, at degree 5 round the body on a half side and
+  6 on a corner. Built under `freecadcmd` (FreeCAD 1.1.3) as rational B-spline surfaces in mm, by
+  [point_tip_freecad.py](../../src/Fuselage/tools/oml_station_study/point_tip_freecad.py):
+  - every face was valid, with one degenerate edge, at the point;
+  - every face was within 2 × 10⁻¹⁴ mm to 5 × 10⁻¹⁴ mm of the formula at 121 points;
+  - its principal curvatures at $u = 10^{-3}$ agreed with the formula's to within 5 × 10⁻⁵ of
+    their value;
+  - its normal at the point was the body axis on the blunt tips, and on the pointed tip lay 60°
+    from the axis along each curve, as at the tip of a cone;
+  - each span's quarter, mirrored into twelve patches and sewn, had twelve free edges at the
+    neighbor, which bound a planar face, and the two closed into a valid solid;
+  - its volume agreed with the divergence-theorem integral of the formula to within 10⁻¹¹ of
+    its value.
+
+  Each piece was then built again on the loft's own layout of $v$, as §3.3 item 10 says, by
+  [point_tip_layout.py](../../src/Fuselage/tools/oml_station_study/point_tip_layout.py). The
+  point's pieces take the neighbor's own proportions as their shares, each station's half sides
+  are reparameterized by item 4's cubic, and the neighbor's terms come from the loft's own
+  `piece_terms`. On four spans (pointed, pointed with its neighbor leaving along the axis, blunt,
+  and elliptical):
+  - each patch had degree 15 round the body on a half side and 6 on a corner;
+  - each equaled the defining formula, evaluated independently from each station's own parameter,
+    to within 10⁻¹⁶ m;
+  - in FreeCAD, every face was valid, with one degenerate edge, within 5 × 10⁻¹⁴ mm of the
+    formula;
+  - each span closed into a valid solid, whose volume agreed with the divergence-theorem integral
+    of the exact patches to within 10⁻¹⁵ of its value.
+
+  The surface's normals on either side of each joint inside the quarter, at $u$ from 10⁻³ to
+  0.9, are summarized in the table below.
+
+  | Span | Point's circle reparameterized (item 10) | Point's circle in its own parameter |
+  | --- | --- | --- |
+  | Blunt square | ≤ 10⁻⁶° | up to 0.079° |
+  | Elliptical tip | ≤ 10⁻⁶° | up to 0.147° |
+  | Pointed, neighbor along the axis | ≤ 10⁻⁶° | up to 0.085° |
+  | Pointed, neighbor at 10° | up to 6.57° | up to 6.66° |
+
+  10⁻⁶° is the precision of the evaluation. The edge on the pointed span whose neighbor leaves at
+  10° comes from the neighbor's angle, not from the point: §3.3's "What remains" says a rounded
+  rectangle with a nonzero angle keeps an edge at its joints beside a station whose sides are not
+  parallel to its own. With the neighbor along the axis it disappears.
+- **OpenVSP.** The pointed, blunt and elliptical spans were built through the export
+  (`oml.vsp_io.build`) as a point station and a rounded rectangle, with the point's side controls
+  as written, by [point_tip_vsp.py](../../src/Fuselage/tools/oml_station_study/point_tip_vsp.py).
+  OpenVSP's surface was sampled at 40 × 64 parameter points, and its distance measured to the span
+  under the first and fourth rules, in the plane across the body through each sample. The distance
+  includes every other way OpenVSP's surface differs from the FreeCAD construction (§2.4).
+
+  | Span | First rule, whole span | Fourth rule, whole span | First rule, first tenth | Fourth rule, first tenth |
+  | --- | --- | --- | --- | --- |
+  | Pointed square | 1.09 mm | 0.56 mm | 0.12 mm | 0.12 mm |
+  | Blunt square | 1.49 mm | 0.39 mm | 0.90 mm | 0.38 mm |
+  | Elliptical tip | 1.27 mm | 0.64 mm | 1.22 mm | 0.49 mm |
+
+Data: [oml19_point_tip.csv](../data/oml19_point_tip.csv),
+[oml19_point_tip_freecad.csv](../data/oml19_point_tip_freecad.csv),
+[oml19_point_tip_vsp.csv](../data/oml19_point_tip_vsp.csv) and
+[oml19_point_tip_layout.csv](../data/oml19_point_tip_layout.csv). The figures are drawn by
+[draw_oml_point_normal.py](../../src/Fuselage/tools/draw_oml_point_normal.py).
+
 ---
 
 ## 4. Import from OpenVSP — §4
@@ -2006,7 +2196,6 @@ The cowls' printability is in [cowl.md §7](cowl.md#7-print-orientation).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML19 | Which direction a point station's loft controls are measured from. | Blocking IP-OML-21 |
 | OQ-DES-OML20 | What the FreeCAD loft does with a slew or an unset control. | Not blocking |
 | OQ-DES-OML21 | How a flat end cap, a point station in the plane of its neighbor, is built. | Blocking IP-OML-21 |
 
@@ -3289,146 +3478,17 @@ joints (OQ-DES-OML17); and it is the rule a circle already follows.
   [draw_oml_spiral_pieces.py](../../src/Fuselage/tools/draw_oml_spiral_pieces.py).
 - The test: Test Strategy, `test_oml_loft_spiral_corner_cut_at_length_fractions`.
 
-### OQ-DES-OML19 — Which direction a point station's loft controls are measured from — OPEN
+### OQ-DES-OML19 — Which direction a point station's loft controls are measured from — RESOLVED 2026-12-07
 
 **Problem**
 
-The OML is a loft through a series of cross-sections, called stations, placed along the body.
-Between two stations the surface is a quintic polynomial in the span parameter $u$, which runs
-from 0 at one station to 1 at the next, and it joins the point at each value of the section
-parameter $v$ on one station to the point at the same $v$ on the next. At each station the
-definition writes loft controls for each side of the section: an angle θ, a strength $S$ and a
-curvature $K$. They set the surface's first and second derivatives with respect to $u$ at the
-station:
-
-$$
-\mathbf{D} = \ell S\,(\cos\theta\,\hat{\mathbf{a}} + \sin\theta\,\hat{\mathbf{n}}),
-\qquad
-\mathbf{E} = \ell K\,(-\sin\theta\,\hat{\mathbf{a}} + \cos\theta\,\hat{\mathbf{n}}),
-$$
-
-where $\hat{\mathbf{a}}$ is the unit vector along the body axis, $\hat{\mathbf{n}}$ is the
-cross-section's true outward normal at the point being joined (the unit vector in the section's
-plane, perpendicular to its curve and pointing out of the body), and $\ell$ is the station's
-length scale in meters (§2.5). An angle of 0 leaves the station along the body axis; an angle of
-90° leaves it straight outward, across the body.
-
-A station can also be a single point $P$, which closes the body. Every point $Q(v)$ of the
-neighboring station's section is joined to $P$, so the surface near $P$ is a fan of curves that
-all start at $P$. A point has no curve and so no $\hat{\mathbf{n}}$: something else must stand in
-its place, a vector $\mathbf{d}(v)$ for each joined point, and nothing in the design says what.
-OpenVSP uses an assumed circle, a unit vector that turns evenly with OpenVSP's own section
-parameter (§2.4, step 2). That cannot be held exactly in FreeCAD, because the FreeCAD loft's
-parameter is not OpenVSP's and the circle written in it is not a ratio of polynomials. Four
-choices are exact, each a ratio of polynomials in $v$ on every piece:
-
-1. **The neighbor's true normal**, $\mathbf{d}(v) = \hat{\mathbf{n}}(v)$ at $Q(v)$.
-2. **The side normals, blended**: the normal of the straight side that $Q(v)$ lies on, and across
-   a corner the two sides' normals blended by the quintic that blends the controls (§3.3).
-3. **Toward the joined point**: the direction from $P$ to $Q(v)$, divided by the neighbor's half
-   width across and its half height up and down, so that it is a unit vector at each side's
-   midpoint: $\mathbf{d} = \big((y_Q - y_P)/w_{1/2},\ (z_Q - z_P)/h_{1/2}\big)$.
-4. **A differential ellipse from the point's own side controls.** The point is given a shape of
-   zero size, and the controls it already writes for each side say what that shape is. A unit
-   circle is divided into the neighbor's pieces in the neighbor's proportions, as the loft divides
-   any circle beside a rounded rectangle (§3.3, item 2). Its point $\mathbf{p}(v) = (p_y, p_z)$, with
-   $p_y^2 + p_z^2 = 1$, is stretched by the controls of the two sides that bound its quarter: the
-   side across, $y$ (right or left), and the side up or down, $z$ (top or bottom). The whole
-   derivative is built from it, not only the direction across:
-
-   $$
-   \mathbf{D} = \ell\Big[\big(S_y\cos\theta_y\,p_y^2 + S_z\cos\theta_z\,p_z^2\big)\,\hat{\mathbf{a}}
-   + S_y\sin\theta_y\,p_y\,\hat{\mathbf{e}}_y + S_z\sin\theta_z\,p_z\,\hat{\mathbf{e}}_z\Big],
-   $$
-
-   $$
-   \mathbf{E} = \ell\Big[-\big(K_y\sin\theta_y\,p_y^2 + K_z\sin\theta_z\,p_z^2\big)\,\hat{\mathbf{a}}
-   + K_y\cos\theta_y\,p_y\,\hat{\mathbf{e}}_y + K_z\cos\theta_z\,p_z\,\hat{\mathbf{e}}_z\Big],
-   $$
-
-   where $\hat{\mathbf{e}}_y$ and $\hat{\mathbf{e}}_z$ are the unit vectors across the body
-   toward those sides. The parts across the body trace an ellipse whose half axes are the two
-   sides' $S\sin\theta$. The parts along the axis are blended by $p_y^2$ and $p_z^2$, which sum to
-   1, rather than by the quintic, for the reason given under the curvature of a blunt tip below.
-   With the same controls on every side, $\mathbf{D} = \ell S(\cos\theta\,\hat{\mathbf{a}} +
-   \sin\theta\,\mathbf{p})$: $\mathbf{d} = \mathbf{p}$ is a unit vector on a circle.
-
-![the direction the surface leaves a point station toward each joined point](img/oml_point/normals.svg)
-
-The figure shows the four choices on one quarter of today's 100 mm square with 10 mm corners,
-with the point at its center. The red arrows are drawn at the point: each is the direction the
-surface leaves the point toward one joined point. **Along a straight side, choices 1 and 2 are
-the same.** A straight side's true normal is the same at every one of its points, and it is the
-side normal that choice 2 uses there, so every point of the side is joined to $P$ by a curve that
-leaves $P$ in that one direction, and all those arrows lie on top of each other. The two choices
-differ only across the corners. Choices 3 and 4 differ on the sides as well: their arrows fan out
-along the side, under choice 4 as points of a circle divided like the square.
-
-**What happens at the point.** The choice matters only close to $P$, and there it decides four
-things. The numbers below are for a single span from a point to that square, measured on the
-span's defining quintic and listed under Evidence.
-
-- *Whether the surface has a tangent plane at $P$.* Every curve of the fan leaves $P$ along its
-  own $\mathbf{D}(v)$. The surface has a tangent plane at $P$, and so a well-defined normal there,
-  only if all of these vectors lie in one plane. When their component along the body axis is the
-  same for every $v$, they lie in one plane only when that component is zero, that is, when the
-  point's angle is ±90°: a blunt tip, whose tangent plane is the plane across the body. At any
-  other angle the point is the tip of a cone, like the tip of a sharpened pencil, with no tangent
-  plane. That is true under every choice, and in OpenVSP too.
-- *The shape of the section close to $P$.* Cut the surface by a plane across the body, a small
-  distance from $P$. The cut is close to the curve that the arrow tips trace in the figure above,
-  shown in teal. Under choice 1, every point of a side shrinks to a single direction, and each
-  corner sweeps a quarter circle, so close to $P$ the section is a circle, whatever the
-  neighbor's shape. Under choice 2, each corner traces the straight line between its two sides'
-  normals, so the section is a diamond, with its vertices toward the sides' midpoints, turned 45°
-  from the square. Under choice 3, the section is the neighbor's own shape, scaled down. Under
-  choice 4 it is the differential ellipse: a circle when the point's sides are equal, as under
-  choice 1. The figure below shows a pointed nose under each choice.
-- *What a shrinking station tends to.* A point is what a station becomes as its section shrinks
-  to nothing, and what it tends to depends on the shape that shrinks. A station's derivatives
-  always lie along its own unit normal, and a section's normals do not change as it shrinks about
-  its center. So a copy of the neighbor shrunk about $P$ tends to choice 1: the distance between
-  the two lofts falls as 6.66 mm, 0.666 mm and 0.0666 mm at 10 %, 1 % and 0.1 % of full size. A
-  circle divided like the neighbor and shrunk about $P$ tends to choice 4, whose circle is that
-  circle's normal: 5.00 mm, 0.500 mm and 0.0500 mm. That holds while the point's controls are the
-  same on every side. Where they differ, a circle station blends them by the quintic and choice 4
-  by $p_y^2$ and $p_z^2$, and the two stay 0.47 mm apart. Choices 2 and 3 are what no shrinking
-  station tends to.
-- *The curvature of a blunt tip.* At a blunt tip the surface's normal at $P$ is the body axis, and
-  each curve of the fan leaves $P$ with the curvature $\mathbf{E}\cdot\hat{\mathbf{a}} /
-  |\mathbf{D}|^2$ in the direction it leaves. For the tip to have one curvature, as a smooth dome
-  has, that must follow Euler's form, $\kappa_1\cos^2\psi + \kappa_2\sin^2\psi$, over the
-  direction ψ across the body in which the curve leaves.
-  - Under choice 1 it is $K/(S^2\ell)$ in every direction. Under choice 2 it doubles at the middle
-    of a corner, where $|\mathbf{d}|$ falls to 0.707. Under choice 3 it falls to 0.565 of the
-    written value there, where $|\mathbf{d}|$ rises to 1.331.
-  - Under all three, every curve of the quintic is a straight line across each straight side, so
-    the surface has no curvature across the side right up to the point. Close to the point, a
-    corner's part of the surface is then like a sphere and a side's part like a cylinder, so the
-    tip has no single curvature. That is the neighbor's own step from side to corner (§3.3),
-    carried into the point.
-  - Under choice 4 the curve leaving in direction $\mathbf{p}$ has the curvature
-    $$
-    \kappa = \frac{K_y\,p_y^2 + K_z\,p_z^2}{\ell\,\big(S_y^2\,p_y^2 + S_z^2\,p_z^2\big)}
-    $$
-    (at a blunt tip, $\sin\theta = 1$). The curve leaves in the direction ψ with
-    $\cos\psi \propto S_y p_y$ and $\sin\psi \propto S_z p_z$, so this is exactly Euler's form, with
-    $\kappa_1 = K_y/(S_y^2\ell)$ and $\kappa_2 = K_z/(S_z^2\ell)$. Blending the parts along the axis
-    by the quintic instead breaks it: measured, the corner's curvatures then reach ±600 1/m where
-    the sides' curvatures differ. And because the point's end of every curve now turns along the
-    sides too, no side's part of the surface is straight across. The tip has one curvature pair,
-    at every $v$, sides included: under equal controls a sphere of radius $S^2\ell/K$, and under
-    controls that differ between the side across and the side up or down, an elliptic dome.
-
-![sections of a pointed nose close to the point, each scaled to the same size](img/oml_point/tip_sections.svg)
-
-**Today's bodies.** Today's four point stations are all flat end caps: each point lies in the plane
-of its neighbor, with an angle of ±90° and no curvature, so the surface between them is flat
-whatever the choice. The choice changes only how the cap's flat region is parameterized, and
-whether that parameterization folds over itself is [OQ-DES-OML21](#open-questions); on the nose's
-aft cap, choices 2, 3 and 4 fold and choice 1 does not. A pointed or blunt nose would take its
-shape from the choice, and no shape has one yet. Until the choice is made, the loft refuses every
-span with a point station at either end.
+The loft builds each station's lengthwise derivatives from the section's true outward normal at
+each joined point, and a point station has no curve and so no normal. Nothing said what stands in
+its place. OpenVSP's own choice, an assumed circle evenly spread in its parameter, cannot be held
+exactly in FreeCAD. The choice decides what the surface does close to the point: whether a blunt
+tip has one curvature, what shape a pointed tip's section has, and what a shrinking station tends
+to. Today's four points are flat end caps, where it decides only whether a lofted cap folds
+([OQ-DES-OML21](#open-questions)).
 
 *Re-posed 2026-12-07: added choice 3; explained why choices 1 and 2 agree along straight sides; and
 added what each choice does at the point itself (its tangent plane, its section close to the
@@ -3441,175 +3501,73 @@ it.*
 
 **Alternatives**
 
-1. **The neighbor's true normal.** The point measures its angle toward each joined point from the
-   neighboring station's true outward normal at that point.
-   *Benefits.* It is exact in FreeCAD, and it adds no degree: the normal is the neighbor's own,
-   which the loft already builds on every piece. It is what a copy of the neighbor tends to as it
-   shrinks to a point, so a point behaves as a vanishingly small copy of its neighbor. It is a
-   unit vector everywhere, so the surface leaves the point with the strength the definition
-   writes, and each curve leaving a blunt tip has the written curvature. Next to a circle it is
-   the circle's radial direction, the same as choices 3 and 4. It is the only choice that does not
-   fold the nose's aft cap ([OQ-DES-OML21](#open-questions)).
-   *Drawbacks.* Close to a pointed tip the section is a circle whatever the neighbor's shape. A
-   pointed nose ahead of a square is round near its tip and turns square further back: the ratio of
-   its radius toward a corner's middle to its radius toward a side's midpoint is 1.000 at 0.1 % of
-   the way, 1.027 at 10 % and 1.280 at 50 %, against the square's 1.331. A blunt tip has no single
-   curvature: like a sphere in the corners' directions and like a cylinder in the sides'. Every
-   curve to a straight side leaves the point in the same direction, so near the point each side's
-   part of the surface is a sliver whose width grows with the cube of the distance from $P$. Its
-   surface is 1.1 mm to 1.5 mm from OpenVSP's own over the measured spans, and 0.9 mm to 1.2 mm
-   next to a blunt tip.
-   *Prerequisites.* None.
-2. **The side normals, blended across corners.** The point takes the normals of the neighbor's
-   four straight sides, and across each corner it blends the two sides' normals by the quintic
-   that blends the controls. A circle, which has no sides, uses its quarters' directions at its
-   side midpoints in the same way.
-   *Benefits.* It is exact in FreeCAD, since the blend is a polynomial of degree 5. Across a corner
-   the direction changes smoothly, with zero rate at the corner's ends.
-   *Drawbacks.* Close to a pointed tip the section is a diamond turned 45° from the square: the
-   ratio above is 0.707 at 0.1 % of the way. The blended vector is not a unit vector in the middle
-   of a corner, where between two sides at 90° it is 29 % short. The surface therefore leaves the
-   point with 29 % less strength than the definition writes, and a blunt tip's curvature doubles
-   in that direction. No shrinking station tends to it. Next to a circle it is not the circle's
-   radial direction, so it departs from OpenVSP's surface where choice 1 does not. It folds the
-   nose's aft cap near the point at each corner's ends, where its direction stops turning. The
-   degree of a corner's patch rises by up to 5.
-   *Prerequisites.* None.
-3. **Toward the joined point.** The point measures its angle toward each joined point from the
-   direction to that point, divided by the neighbor's half width and half height.
-   *Benefits.* It is exact in FreeCAD: it is the neighbor's own point, offset and scaled, so it
-   raises the degree only of a half side's patch, by 1. Close to a pointed tip the section has the
-   neighbor's shape at every distance: the ratio above is 1.331 at 0.1 %, 10 % and 50 % of the
-   way. A pointed nose ahead of a square is therefore square in section right to its tip, a
-   pyramid with rounded edges. Next to a circle it is the same as choice 1.
-   *Drawbacks.* Its length runs from 1 at the sides' midpoints to 1.331 at the middle of a
-   corner. The surface therefore leaves the point with up to 33 % more strength than the
-   definition writes, and a blunt tip's curvature is 0.565 of the written value there. The scale
-   by half width and half height is one choice among many, and each would change the strength by
-   direction differently. No shrinking station tends to it. It folds the nose's aft cap.
-   *Prerequisites.* None.
-4. **A differential ellipse from the point's own side controls.** The point's derivatives are the
-   two formulas above: a unit circle divided like the neighbor, stretched by the point's own side
-   controls.
-   *Benefits.*
-   - *Nothing new to write.* A point station already writes controls for each side, and this gives
-     them a meaning between the sides.
-   - *OpenVSP writes it as it is.* It is how OpenVSP already reads a point: OpenVSP's point
-     station's derivative is a closed curve through the same four side vectors, a periodic cubic
-     spline in OpenVSP's section parameter (§2.4, steps 3 and 5). The export writes the point
-     station and its side controls unchanged, and the import reads them back unchanged. Measured on
-     three spans, OpenVSP's own surface lies within 0.39 mm to 0.64 mm of choice 4's, against
-     1.1 mm to 1.5 mm of choice 1's, and next to a blunt tip within 0.38 mm to 0.49 mm, against
-     0.9 mm to 1.2 mm.
-   - *One curvature at a blunt tip.* It is the only choice under which a blunt tip has one
-     curvature pair in every direction, sides included: the written curvature in every direction
-     when the sides are equal, and an elliptic dome when they differ.
-   - *Written strength.* With equal sides the derivative is a unit vector times $\ell S$
-     everywhere, so the surface leaves the point with the written strength in every direction.
-   - *A regular parameterization.* No side collapses into one direction, so the surface's
-     parameterization near the point is as regular along the sides as across the corners.
-   - *Exact in FreeCAD, and verified there.* Each piece's patch is an exact rational Bézier
-     patch, of degree 5 in $v$ on a half side and 6 on a corner, within the limit of 25. Each
-     equals the defining formula to within 6 × 10⁻¹⁷ m. Built in FreeCAD 1.1.3 on four spans, every
-     patch is a valid face, each with one degenerate edge at the point, and lies within
-     5 × 10⁻¹⁴ mm of the formula. OpenCASCADE's curvatures beside the point agree with the
-     formula's. At a blunt tip the surface's normal at the point is defined and is the body axis.
-     The twelve patches of each span sew into a shell whose free edges bound a planar face at the
-     neighbor, and the two close into a valid solid. Its volume agrees with an independent
-     integral to within 10⁻¹¹ of its value.
-   *Drawbacks.*
-   - *A round pointed tip.* Close to a pointed tip the section is the ellipse, a circle when the
-     sides are equal, whatever the neighbor's shape. A pointed nose ahead of a square is round
-     near its tip exactly as under choice 1.
-   - *Higher degree.* Each patch has degree 5 or 6 in $v$, against choice 1's 1 or 2, because the
-     circle's weight enters squared.
-   - *Opposite sides that differ.* Its quarters each take their own two sides. Where opposite
-     sides' controls differ, the curvature leaving upward and the curvature leaving downward
-     differ, and the tip has no single curvature across the horizontal plane. That is allowed on a
-     body mirrored only left to right, as the tail is (derived, not measured).
-   - *Flat caps fold.* It folds the nose's aft cap if caps are lofted ([OQ-DES-OML21](#open-questions)),
-     as choices 2 and 3 do.
-   - *Not yet built on the loft's own parameter.* The study and the FreeCAD build took each piece
-     in its own parameter on both stations. In the loft a half side is reparameterized so that
-     its station's speed is continuous (§3.3), and the point's field must follow the same $v$.
-   *Prerequisites.* Writing the point's field into the loft on the loft's own layout of $v$, with
-   a test that the patches stay exact and within the degree limit there.
+1. **The neighbor's true normal.** Exact, with no added degree, and what a shrinking copy of the
+   neighbor tends to. A pointed tip's section is round near the point, and a blunt tip is shaped
+   like a sphere toward the corners and like a cylinder toward the sides, so it has no single
+   curvature. The only choice that does not fold the nose's aft cap if caps are lofted. 1.1 mm to
+   1.5 mm from OpenVSP's own surface.
+2. **The side normals, blended across corners.** Exact, but a diamond near a pointed tip, 29 %
+   short at a corner's middle, which doubles a blunt tip's curvature there. No shrinking station
+   tends to it.
+3. **Toward the joined point.** Exact, and square in section right to a pointed tip, but the
+   strength leaving the point runs up to 33 % above the written value, by a scale that is one
+   arbitrary choice among many. No shrinking station tends to it.
+4. **A differential ellipse from the point's own side controls.** A unit circle divided like the
+   neighbor, stretched by the point's side controls, the parts along the axis blended by $p_y^2$
+   and $p_z^2$. The only choice under which a blunt tip has one curvature; round near a pointed
+   tip, like choice 1; nothing new to write, OpenVSP writing and reading it unchanged, 0.4 mm to
+   0.6 mm from OpenVSP's own surface; exact, degree 5 to 6 per piece, and built in FreeCAD into a
+   valid closed solid. It folds the nose's aft cap if caps are lofted.
 
 **Recommendation**
 
-Alternative 4. It is the only choice under which a blunt tip is a smooth dome, with one curvature
-in every direction. It gives a pointed tip the same round section as choice 1, which is also what
-OpenVSP gives. It needs no new field: OpenVSP writes and reads it as the point station it already
-is, and its surface is closer to OpenVSP's own than any other choice's. FreeCAD holds it exactly,
-verified as far as a closed, valid solid. What it costs against choice 1 is degree (6 against 2),
-and a fold on the nose's aft cap if flat caps are lofted. [OQ-DES-OML21](#open-questions)
-recommends building flat caps as planar faces, where no choice folds, and if they are lofted
-instead, the tail's caps fold under every choice anyway.
+Alternative 4: the only choice that gives a blunt tip one curvature, the closest to OpenVSP's own
+point station, with no new field, and verified exact in FreeCAD.
 
-**Evidence**
+**Decision**
 
-*2026-12-07.* Measured on the span's defining quintic, evaluated directly from the controls (exact
-in $u$, with derivatives in $v$ by central differences of the quintic's pole rows), from a point
-to today's 100 mm square with 10 mm corners, and to a 100 mm by 60 mm rectangle with 10 mm
-corners. Each piece is taken in the loft's own parameter, which on an arc is its rational
-quadratic's. The first run used an arc's angle instead, and choice 2's corner figures moved by up
-to 2 % when recomputed. There were two tips. The pointed tip leaves the point at 30° from the
-axis, 100 mm ahead of the square, which it reaches at 10°. The blunt tip leaves the point at 90°,
-with curvature $K = -1$, 50 mm ahead of the square, which it reaches along the axis. The elliptical
-tip is the blunt tip on the 100 mm by 60 mm rectangle with strength 1 on the right and left and
-0.6 on the top and bottom.
+Alternative 4, a differential ellipse from the point's own side controls. A point's derivatives
+are those of §3.3 item 10, made from the side controls the definition already holds, with no new
+field. The point's circle is laid out and parameterized as a circle station in the same span would
+be. The export writes the point station and its controls to OpenVSP unchanged, and the import
+reads them back unchanged.
 
-| Quantity | Tip | 1 | 2 | 3 | 4 |
-| --- | --- | --- | --- | --- | --- |
-| Normal's angle from the axis at $u = 10^{-3}$ | pointed | 60.0° | 60.0° to 67.8° | 52.5° to 60.0° | 60.0° |
-| Normal's angle from the axis at $u = 10^{-3}$ | blunt | 0.058° | 0.058° to 0.081° | 0.043° to 0.058° | 0.058° |
-| Section's ratio, corner's middle to side's midpoint, 0.1 % / 10 % / 50 % of the way (the square: 1.331) | pointed | 1.000 / 1.027 / 1.280 | 0.707 / 0.754 / 1.205 | 1.331 / 1.335 / 1.365 | 1.000 / 1.027 / 1.280 |
-| Distance from the loft of the neighbor shrunk to 10 % / 1 % / 0.1 % | pointed | 6.66 / 0.666 / 0.0666 mm | 8.81 / 3.75 / 3.30 mm | 6.81 / 8.53 / 8.80 mm | 7.08 / 6.95 / 7.10 mm |
-| Distance from the loft of a circle divided like the neighbor, shrunk to 10 % / 1 % / 0.1 % | pointed | 9.15 / 7.24 / 7.13 mm | 9.33 / 7.40 / 7.28 mm | 5.00 / 3.29 / 3.62 mm | 5.00 / 0.500 / 0.0500 mm |
-| Principal curvatures at $u = 10^{-4}$ across the corner, 1/m (written: −14.14) | blunt | −14.16 and −14.15 | −28.4 to −28.3, and −0.08 to 0 | −113 to −53, and −8.2 to −8.0 | −14.16 and −14.15 |
-| Principal curvatures at $u = 10^{-4}$ across the sides, 1/m | blunt | −14.16 and 0 | −14.16 and 0 | −14.16 and 0 | −14.16 and −14.15 |
-| Principal curvatures at $u = 10^{-4}$ across the corner, 1/m (Euler: −39.28 and −14.14) | elliptical | −50.5 to −17.9, and −21.7 to 13.0 | −52.6 to −45.0, and −26.4 to −1.4 | −404 to −24, and −10.3 to 932 | −39.31 and −14.15 |
-| Principal curvatures at $u = 10^{-4}$ across the sides, 1/m | elliptical | −39.3 to −14.2, and 0 | −39.3 to −14.2, and 0 | −39.3 to −14.2, and 0 | −39.32 to −39.30, and −14.16 to −14.15 |
+**Rationale**
 
-At the blunt tip, the normal's angle from the axis falls in proportion to $u$ under every choice,
-so every choice has the tangent plane across the body. On a blunt square whose curvature is −1 on
-the right and left and −2 on the top and bottom, choice 4's two curvatures are −28.29 and
-−14.15 1/m at every $v$. With the parts along the axis blended by the quintic instead, the
-corner's reached −627 and +585 1/m. The data are in
-[oml19_point_tip.csv](../data/oml19_point_tip.csv), from
-[point_tip.py](../../src/Fuselage/tools/oml_station_study/point_tip.py); the figures are drawn by
-[draw_oml_point_normal.py](../../src/Fuselage/tools/draw_oml_point_normal.py).
+The recommended alternative was chosen, without further reasons given; the recommendation's are
+taken as the rationale (inferred). It is the only choice under which a blunt tip is a smooth dome.
+It gives a pointed tip the same round section as OpenVSP. It is written in OpenVSP as the point
+station already is, and its surface is the closest to OpenVSP's own. FreeCAD holds it exactly, as
+far as a closed, valid solid.
 
-*2026-12-07.* Choice 4 built in FreeCAD and compared with OpenVSP.
+**Caveats**
 
-- **FreeCAD.** Each piece's exact patch was written for four spans (the pointed square, the blunt
-  square, the elliptical tip, and the blunt square whose sides' curvature differs) and built
-  under `freecadcmd` (FreeCAD 1.1.3) as rational B-spline surfaces in mm. Every face was valid, with
-  one degenerate edge, and within 2 × 10⁻¹⁴ mm to 5 × 10⁻¹⁴ mm of the defining formula at 121
-  points. Its principal curvatures at $u = 10^{-3}$ agreed with the formula's to within
-  5 × 10⁻⁵ of their value. Its normal at the point was the body axis on the blunt tips, and on the
-  pointed tip it lay 60° from the axis along each curve, as the tip of a cone has. Each span's
-  quarter, mirrored into its twelve patches and sewn, had twelve free edges at the neighbor.
-  Those bounded a planar face, and together they closed into a valid solid. Its volume agreed
-  with the divergence-theorem integral of the formula to within 10⁻¹¹ of its value; the
-  pointed square's was 430 412.494 mm³ against 430 412.494 mm³. The data are in
-  [oml19_point_tip_freecad.csv](../data/oml19_point_tip_freecad.csv), from
-  [point_tip_freecad.py](../../src/Fuselage/tools/oml_station_study/point_tip_freecad.py).
-- **OpenVSP.** The same three spans (pointed, blunt and elliptical) were built through the
-  export (`oml.vsp_io.build`) as a point station and a rounded rectangle, with the point's side
-  controls as written. OpenVSP's surface was sampled at 40 × 64 parameter points and its distance
-  measured to the span under choices 1 and 4, in the plane across the body through each sample.
-  The distance includes every other way OpenVSP's surface differs from the FreeCAD construction:
-  its re-approximated section, its parameter and its sampled field (§2.4).
+- Item 10's reparameterization of the point's circle was verified by a build after the decision,
+  on the loft's own layout of $v$. It gives degree 15 on a half side and 6 on a corner, exact,
+  valid in FreeCAD and closing into a solid, and it removes an edge of up to 0.15° that the
+  circle would leave in its own parameter (§3.8). The degree of 18 first derived for it cannot
+  arise beside a point, since the neighbor's half sides then never need more than the cubic.
+- A neighbor that leaves the point's span at a nonzero angle keeps §3.3's remaining edge at its
+  joints, under this decision as under any other: 6.57° midway along a pointed span whose
+  neighbor leaves at 10°.
+- Where opposite sides' controls differ, as a body mirrored only left to right allows, the
+  curvature leaving upward and downward differ, and a blunt tip has no single curvature across
+  that plane (derived, not measured).
+- Close to a pointed tip the section is round, or elliptical, whatever the neighbor's shape.
+- Lofted, today's flat caps fold under it, the nose's aft cap included. How flat caps are built
+  is [OQ-DES-OML21](#open-questions), still open.
 
-  | Span | Choice 1, whole span | Choice 4, whole span | Choice 1, first tenth | Choice 4, first tenth |
-  | --- | --- | --- | --- | --- |
-  | Pointed square | 1.09 mm | 0.56 mm | 0.12 mm | 0.12 mm |
-  | Blunt square | 1.49 mm | 0.39 mm | 0.90 mm | 0.38 mm |
-  | Elliptical tip | 1.27 mm | 0.64 mm | 1.22 mm | 0.49 mm |
+**Where it is recorded**
 
-  The data are in [oml19_point_tip_vsp.csv](../data/oml19_point_tip_vsp.csv), from
-  [point_tip_vsp.py](../../src/Fuselage/tools/oml_station_study/point_tip_vsp.py).
+- The rule: [§3.3](#33-curvature-is-continuous-except-where-the-definition-says-it-steps) item 10.
+- The measurements and figures: [§3.8](#38-why-the-loft-is-laid-out-this-way-what-was-measured),
+  "A point station's derivatives".
+- The data: [oml19_point_tip.csv](../data/oml19_point_tip.csv),
+  [oml19_point_tip_freecad.csv](../data/oml19_point_tip_freecad.csv),
+  [oml19_point_tip_vsp.csv](../data/oml19_point_tip_vsp.csv) and
+  [oml19_point_tip_layout.csv](../data/oml19_point_tip_layout.csv).
+- The tests: Test Strategy, `test_oml_loft_point_patches_are_the_defining_formula`,
+  `test_oml_loft_blunt_tip_one_curvature` and `test_oml_point_span_solid_closes`.
 
 ### OQ-DES-OML20 — What the FreeCAD loft does with a slew or an unset control — OPEN
 
@@ -3704,8 +3662,8 @@ every printed part does, or meshing it, fails there.
 
 Measured on the defining quintic of today's three caps on rounded rectangles, each with its own
 controls from `nose.toml` and `tail.toml`, by the sign of the patch's normal about the body axis
-at 101 × 400 points in each corner. The columns 1 to 4 are the four choices of
-[OQ-DES-OML19](#open-questions) for the point's derivative.
+at 101 × 400 points in each corner. The columns 1 to 4 are the four ways of making the point's
+derivative that [OQ-DES-OML19](#open-questions) weighed; the fourth was decided (§3.3 item 10).
 
 | Cap | Neighbor | $\ell S / R$ | 1 | 2 | 3 | 4 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -3732,8 +3690,8 @@ there has not been measured.
    planar face on the section's wire, cut to the symmetry cell like every other patch.
    *Benefits.* It is exact: a plane, trimmed by the section's exact lines and arcs. It has no
    parameterization to fold and no singular point at $P$. It is the same set of points the loft
-   defines, so the equivalence with OpenVSP is unchanged. It does not depend on OQ-DES-OML19, so
-   today's bodies could be closed before that question is decided.
+   defines, so the equivalence with OpenVSP is unchanged. It does not use the point's derivatives
+   (§3.3 item 10), so today's bodies close without them.
    *Drawbacks.* The cap is a different kind of face from every other span, a plane rather than
    lofted patches, and code that walks the patches must handle it. The recognition is a sharp
    boundary: a cap that is nearly flat, at an angle of 89.9°, is lofted, and can fold.
@@ -3754,16 +3712,16 @@ there has not been measured.
    *Drawbacks.* The cap's derivatives at its neighbor are not the written ones. That is a second
    place, beside the controls themselves, where what is built departs from what the definition
    writes, and the round trip through OpenVSP carries the written strengths while the patch uses
-   others. Under choices 2, 3 and 4 of OQ-DES-OML19 it still folds unless the replacement is
-   checked against them as well.
+   others. Under the point's decided derivatives (§3.3 item 10) it still folds unless the
+   replacement is checked against them as well.
    *Prerequisites.* Fixing the replacement strength, and measuring that it does not fold under the
-   direction OQ-DES-OML19 decides.
+   point's derivatives of §3.3 item 10.
 
 **Recommendation**
 
 Alternative 1. A flat cap's surface is a flat region, which FreeCAD holds exactly with nothing to
 fold and no singular point. It builds today's four caps as written, and it lets today's bodies
-close without waiting for OQ-DES-OML19. Alternative 2 refuses today's tail. Alternative 3 builds
+close without the point's derivatives, which only a pointed or blunt tip needs. Alternative 2 refuses today's tail. Alternative 3 builds
 a patch whose derivatives are not the written ones.
 
 ## Test Strategy
@@ -3804,6 +3762,8 @@ a patch whose derivatives are not the written ones.
 | `test_oml_loft_spiral_inner_joint_reweighted` | A span between a spiral-transition rounded rectangle and a plain one whose speed ratios across the inner joints differ, with the controls constant and with the spread | Each transition's weights are its own times $\mu^i$; its shape and field are unchanged to rounding; no edge at the inner joints; every patch within FreeCAD's degree limit |
 | `test_oml_loft_undecided_type_refused` | Spans touching an ellipse, an `EDIT_CURVE`, and a rounded rectangle whose corner arc passes a side's midpoint | Each refused, naming the span and the type |
 | `test_oml_loft_shares_by_averaged_length` | Today's nose and tail spans | Each piece's range of $v$ is its two stations' lengths averaged, over the sum, and equal on both stations |
+| `test_oml_loft_point_patches_are_the_defining_formula` | Spans from a point station to a rounded rectangle and to a circle, pointed and blunt, with the point's sides equal and differing | Every patch equals the span's defining formula of §3.3 item 10, evaluated independently, to rounding, at a degree within FreeCAD's limit |
+| `test_oml_loft_blunt_tip_one_curvature` | Blunt tips (angle ±90°) with the point's sides equal, with their strengths differing, and with their curvatures differing, opposite sides equal | Close to the point the two principal curvatures tend, at every $v$, to $K_y/(S_y^2\ell)$ and $K_z/(S_z^2\ell)$ |
 | `test_oml_loft_patch_degree_within_limit` | Every span of today's nose and tail | Every patch's degree round the body and along it is at most FreeCAD's `MaxDegree`, 25 |
 | `test_oml_render_writes_every_view` | Today's nose definition | One non-empty image per view of §7.1, each labeled with its file, `U` and comb scale |
 
@@ -3819,6 +3779,7 @@ a patch whose derivatives are not the written ones.
 | `test_oml_loft_no_edge_at_joints` | Ruled lofts from the 100 mm square to keystones 0.4 and 0.3, and from the 85 mm circle to each, built in FreeCAD | The normal from FreeCAD's own first derivatives is continuous across every seam to rounding |
 | `test_oml_loft_station_continuous_across_spans` | A rounded rectangle and a circle each between two spans, under each setting of their controls, built in FreeCAD | At one point the two faces agree in point, first and second derivative and normal to rounding, though they differ at equal $v$; the sewn shell is valid with only its end edges free |
 | `test_oml_loft_keeps_shared_symmetry` | Spans between stations sharing mirror planes or rotations, two circles among them | Each section, mapped by every symmetry both stations share, lies on itself; between two circles, every section is round (§3.4 item 7) |
+| `test_oml_point_span_solid_closes` | Spans from a point, pointed and blunt, built in FreeCAD and closed by a planar face at the neighbor | A valid closed solid, its volume equal to the divergence-theorem integral of the defining formula to within 10⁻⁹ of its value |
 | `test_oml_equivalence_today_nose_tail` | Today's `.vsp3` and the OML built from it | The §6 report passes the tolerance of OQ-DES-OML3 |
 
 ### Sweep Tests

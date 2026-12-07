@@ -1,0 +1,169 @@
+case,piece,quantity,value
+pointed square,,point_slopes,"[(1.0, 1.0154), (1.0, 1.0), (1.0154, 1.0)]"
+pointed square,,neighbor_slopes,"[(1.0, 0.9003), (1.0, 1.0), (0.9003, 1.0)]"
+pointed square,0,degree_v,15
+pointed square,0,formula_gap_m,7.79e-17
+pointed square,1,degree_v,6
+pointed square,1,formula_gap_m,5.89e-17
+pointed square,2,degree_v,15
+pointed square,2,formula_gap_m,9.08e-17
+pointed square,0|1,joint_deg_reparameterized_u0.001,0.000231
+pointed square,0|1,joint_deg_own_parameter_u0.001,0.000236
+pointed square,0|1,joint_deg_reparameterized_u0.01,0.0227
+pointed square,0|1,joint_deg_own_parameter_u0.01,0.0232
+pointed square,0|1,joint_deg_reparameterized_u0.1,1.82
+pointed square,0|1,joint_deg_own_parameter_u0.1,1.85
+pointed square,0|1,joint_deg_reparameterized_u0.5,6.57
+pointed square,0|1,joint_deg_own_parameter_u0.5,6.66
+pointed square,0|1,joint_deg_reparameterized_u0.9,0.0264
+pointed square,0|1,joint_deg_own_parameter_u0.9,0.0282
+pointed square,1|2,joint_deg_reparameterized_u0.001,0.000231
+pointed square,1|2,joint_deg_own_parameter_u0.001,0.000236
+pointed square,1|2,joint_deg_reparameterized_u0.01,0.0227
+pointed square,1|2,joint_deg_own_parameter_u0.01,0.0232
+pointed square,1|2,joint_deg_reparameterized_u0.1,1.82
+pointed square,1|2,joint_deg_own_parameter_u0.1,1.85
+pointed square,1|2,joint_deg_reparameterized_u0.5,6.57
+pointed square,1|2,joint_deg_own_parameter_u0.5,6.66
+pointed square,1|2,joint_deg_reparameterized_u0.9,0.0264
+pointed square,1|2,joint_deg_own_parameter_u0.9,0.0282
+"pointed square, neighbor along the axis",,point_slopes,"[(1.0, 1.0154), (1.0, 1.0), (1.0154, 1.0)]"
+"pointed square, neighbor along the axis",,neighbor_slopes,"[(1.0, 0.9003), (1.0, 1.0), (0.9003, 1.0)]"
+"pointed square, neighbor along the axis",0,degree_v,15
+"pointed square, neighbor along the axis",0,formula_gap_m,7.51e-17
+"pointed square, neighbor along the axis",1,degree_v,6
+"pointed square, neighbor along the axis",1,formula_gap_m,6.55e-17
+"pointed square, neighbor along the axis",2,degree_v,15
+"pointed square, neighbor along the axis",2,formula_gap_m,8.12e-17
+"pointed square, neighbor along the axis",0|1,joint_deg_reparameterized_u0.001,1.21e-06
+"pointed square, neighbor along the axis",0|1,joint_deg_own_parameter_u0.001,4.68e-06
+"pointed square, neighbor along the axis",0|1,joint_deg_reparameterized_u0.01,0
+"pointed square, neighbor along the axis",0|1,joint_deg_own_parameter_u0.01,0.000451
+"pointed square, neighbor along the axis",0|1,joint_deg_reparameterized_u0.1,8.54e-07
+"pointed square, neighbor along the axis",0|1,joint_deg_own_parameter_u0.1,0.0348
+"pointed square, neighbor along the axis",0|1,joint_deg_reparameterized_u0.5,8.54e-07
+"pointed square, neighbor along the axis",0|1,joint_deg_own_parameter_u0.5,0.0853
+"pointed square, neighbor along the axis",0|1,joint_deg_reparameterized_u0.9,0
+"pointed square, neighbor along the axis",0|1,joint_deg_own_parameter_u0.9,0.0018
+"pointed square, neighbor along the axis",1|2,joint_deg_reparameterized_u0.001,8.54e-07
+"pointed square, neighbor along the axis",1|2,joint_deg_own_parameter_u0.001,4.52e-06
+"pointed square, neighbor along the axis",1|2,joint_deg_reparameterized_u0.01,0
+"pointed square, neighbor along the axis",1|2,joint_deg_own_parameter_u0.01,0.000451
+"pointed square, neighbor along the axis",1|2,joint_deg_reparameterized_u0.1,0
+"pointed square, neighbor along the axis",1|2,joint_deg_own_parameter_u0.1,0.0348
+"pointed square, neighbor along the axis",1|2,joint_deg_reparameterized_u0.5,8.54e-07
+"pointed square, neighbor along the axis",1|2,joint_deg_own_parameter_u0.5,0.0853
+"pointed square, neighbor along the axis",1|2,joint_deg_reparameterized_u0.9,8.54e-07
+"pointed square, neighbor along the axis",1|2,joint_deg_own_parameter_u0.9,0.0018
+blunt square,,point_slopes,"[(1.0, 1.0154), (1.0, 1.0), (1.0154, 1.0)]"
+blunt square,,neighbor_slopes,"[(1.0, 0.9003), (1.0, 1.0), (0.9003, 1.0)]"
+blunt square,0,degree_v,15
+blunt square,0,formula_gap_m,5.2e-17
+blunt square,1,degree_v,6
+blunt square,1,formula_gap_m,3.62e-17
+blunt square,2,degree_v,15
+blunt square,2,formula_gap_m,6.09e-17
+blunt square,0|1,joint_deg_reparameterized_u0.001,0
+blunt square,0|1,joint_deg_own_parameter_u0.001,0
+blunt square,0|1,joint_deg_reparameterized_u0.01,0
+blunt square,0|1,joint_deg_own_parameter_u0.01,4.35e-06
+blunt square,0|1,joint_deg_reparameterized_u0.1,0
+blunt square,0|1,joint_deg_own_parameter_u0.1,0.00436
+blunt square,0|1,joint_deg_reparameterized_u0.5,0
+blunt square,0|1,joint_deg_own_parameter_u0.5,0.0791
+blunt square,0|1,joint_deg_reparameterized_u0.9,8.54e-07
+blunt square,0|1,joint_deg_own_parameter_u0.9,0.00227
+blunt square,1|2,joint_deg_reparameterized_u0.001,8.54e-07
+blunt square,1|2,joint_deg_own_parameter_u0.001,0
+blunt square,1|2,joint_deg_reparameterized_u0.01,0
+blunt square,1|2,joint_deg_own_parameter_u0.01,4.35e-06
+blunt square,1|2,joint_deg_reparameterized_u0.1,0
+blunt square,1|2,joint_deg_own_parameter_u0.1,0.00436
+blunt square,1|2,joint_deg_reparameterized_u0.5,0
+blunt square,1|2,joint_deg_own_parameter_u0.5,0.0791
+blunt square,1|2,joint_deg_reparameterized_u0.9,8.54e-07
+blunt square,1|2,joint_deg_own_parameter_u0.9,0.00227
+"blunt rectangle, elliptical tip",,point_slopes,"[(1.0, 1.0028), (1.0, 1.0), (1.0247, 1.0)]"
+"blunt rectangle, elliptical tip",,neighbor_slopes,"[(1.0, 0.9003), (1.0, 1.0), (0.9003, 1.0)]"
+"blunt rectangle, elliptical tip",0,degree_v,15
+"blunt rectangle, elliptical tip",0,formula_gap_m,5.6e-17
+"blunt rectangle, elliptical tip",1,degree_v,6
+"blunt rectangle, elliptical tip",1,formula_gap_m,3.54e-17
+"blunt rectangle, elliptical tip",2,degree_v,15
+"blunt rectangle, elliptical tip",2,formula_gap_m,4.28e-17
+"blunt rectangle, elliptical tip",0|1,joint_deg_reparameterized_u0.001,0
+"blunt rectangle, elliptical tip",0|1,joint_deg_own_parameter_u0.001,0
+"blunt rectangle, elliptical tip",0|1,joint_deg_reparameterized_u0.01,0
+"blunt rectangle, elliptical tip",0|1,joint_deg_own_parameter_u0.01,1.21e-06
+"blunt rectangle, elliptical tip",0|1,joint_deg_reparameterized_u0.1,8.54e-07
+"blunt rectangle, elliptical tip",0|1,joint_deg_own_parameter_u0.1,0.00103
+"blunt rectangle, elliptical tip",0|1,joint_deg_reparameterized_u0.5,0
+"blunt rectangle, elliptical tip",0|1,joint_deg_own_parameter_u0.5,0.0129
+"blunt rectangle, elliptical tip",0|1,joint_deg_reparameterized_u0.9,0
+"blunt rectangle, elliptical tip",0|1,joint_deg_own_parameter_u0.9,0.000343
+"blunt rectangle, elliptical tip",1|2,joint_deg_reparameterized_u0.001,0
+"blunt rectangle, elliptical tip",1|2,joint_deg_own_parameter_u0.001,0
+"blunt rectangle, elliptical tip",1|2,joint_deg_reparameterized_u0.01,0
+"blunt rectangle, elliptical tip",1|2,joint_deg_own_parameter_u0.01,9.31e-06
+"blunt rectangle, elliptical tip",1|2,joint_deg_reparameterized_u0.1,0
+"blunt rectangle, elliptical tip",1|2,joint_deg_own_parameter_u0.1,0.00952
+"blunt rectangle, elliptical tip",1|2,joint_deg_reparameterized_u0.5,0
+"blunt rectangle, elliptical tip",1|2,joint_deg_own_parameter_u0.5,0.147
+"blunt rectangle, elliptical tip",1|2,joint_deg_reparameterized_u0.9,0
+"blunt rectangle, elliptical tip",1|2,joint_deg_own_parameter_u0.9,0.00331
+pointed square,0,freecad_face_valid,True
+pointed square,0,freecad_degenerate_edges,1
+pointed square,0,freecad_max_deviation_mm,4.88e-14
+pointed square,1,freecad_face_valid,True
+pointed square,1,freecad_degenerate_edges,1
+pointed square,1,freecad_max_deviation_mm,4.14e-14
+pointed square,2,freecad_face_valid,True
+pointed square,2,freecad_degenerate_edges,1
+pointed square,2,freecad_max_deviation_mm,4.54e-14
+pointed square,,freecad_closed,True
+pointed square,,freecad_free_edges_after_cap,0
+pointed square,,freecad_solid_valid,True
+pointed square,,freecad_volume_mm3,430550.83644621825
+pointed square,,volume_ref_mm3,430550.83644621813
+"pointed square, neighbor along the axis",0,freecad_face_valid,True
+"pointed square, neighbor along the axis",0,freecad_degenerate_edges,1
+"pointed square, neighbor along the axis",0,freecad_max_deviation_mm,6.39e-14
+"pointed square, neighbor along the axis",1,freecad_face_valid,True
+"pointed square, neighbor along the axis",1,freecad_degenerate_edges,1
+"pointed square, neighbor along the axis",1,freecad_max_deviation_mm,4.55e-14
+"pointed square, neighbor along the axis",2,freecad_face_valid,True
+"pointed square, neighbor along the axis",2,freecad_degenerate_edges,1
+"pointed square, neighbor along the axis",2,freecad_max_deviation_mm,4.1e-14
+"pointed square, neighbor along the axis",,freecad_closed,True
+"pointed square, neighbor along the axis",,freecad_free_edges_after_cap,0
+"pointed square, neighbor along the axis",,freecad_solid_valid,True
+"pointed square, neighbor along the axis",,freecad_volume_mm3,488398.58772879594
+"pointed square, neighbor along the axis",,volume_ref_mm3,488398.5877287959
+blunt square,0,freecad_face_valid,True
+blunt square,0,freecad_degenerate_edges,1
+blunt square,0,freecad_max_deviation_mm,3.22e-14
+blunt square,1,freecad_face_valid,True
+blunt square,1,freecad_degenerate_edges,1
+blunt square,1,freecad_max_deviation_mm,3.62e-14
+blunt square,2,freecad_face_valid,True
+blunt square,2,freecad_degenerate_edges,1
+blunt square,2,freecad_max_deviation_mm,2.59e-14
+blunt square,,freecad_closed,True
+blunt square,,freecad_free_edges_after_cap,0
+blunt square,,freecad_solid_valid,True
+blunt square,,freecad_volume_mm3,329441.3583558335
+blunt square,,volume_ref_mm3,329441.35835583345
+"blunt rectangle, elliptical tip",0,freecad_face_valid,True
+"blunt rectangle, elliptical tip",0,freecad_degenerate_edges,1
+"blunt rectangle, elliptical tip",0,freecad_max_deviation_mm,3.12e-14
+"blunt rectangle, elliptical tip",1,freecad_face_valid,True
+"blunt rectangle, elliptical tip",1,freecad_degenerate_edges,1
+"blunt rectangle, elliptical tip",1,freecad_max_deviation_mm,1.91e-14
+"blunt rectangle, elliptical tip",2,freecad_face_valid,True
+"blunt rectangle, elliptical tip",2,freecad_degenerate_edges,1
+"blunt rectangle, elliptical tip",2,freecad_max_deviation_mm,2.49e-14
+"blunt rectangle, elliptical tip",,freecad_closed,True
+"blunt rectangle, elliptical tip",,freecad_free_edges_after_cap,0
+"blunt rectangle, elliptical tip",,freecad_solid_valid,True
+"blunt rectangle, elliptical tip",,freecad_volume_mm3,196426.7455920464
+"blunt rectangle, elliptical tip",,volume_ref_mm3,196426.74559204638

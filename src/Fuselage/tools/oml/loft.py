@@ -26,10 +26,10 @@ the cell's boundary crosses is cut there exactly (section 3.2).
 Everything is SI. Nothing here imports FreeCAD: the patches are poles and weights in meters, which
 `freecad/oml_solid.py` turns into surfaces in millimeters.
 
-Not built yet, and refused by name: spans touching a point (OQ-DES-OML19, OQ-DES-OML21), an ellipse or an
-`EDIT_CURVE` (their pieces are undecided); a circle whose sides' controls differ (IP-OML-22); a
-corner of radius zero, which has no corner piece; and controls the FreeCAD field does not define,
-a slew or an unset angle or curvature (OQ-DES-OML20).
+Not built yet, and refused by name: spans touching a point (IP-OML-21; OQ-DES-OML21 for a flat
+cap); spans touching an ellipse or an `EDIT_CURVE` (their pieces are undecided); a circle whose
+sides' controls differ (IP-OML-22); a corner of radius zero, which has no corner piece; and
+controls the FreeCAD field does not define, a slew or an unset angle or curvature (OQ-DES-OML20).
 """
 
 from __future__ import annotations
@@ -376,9 +376,9 @@ def span_sections(definition: od.Definition, i: int) -> tuple[sec.Section, sec.S
         kind = od.TYPE_NAMES[type(st.section)]
         if isinstance(st.section, od.Point):
             raise LoftRefused(
-                f"{label}: station {st.name!r} is a point, whose controls have no direction to be "
-                "measured from until OQ-DES-OML19 is decided, and a flat end cap's construction "
-                "is OQ-DES-OML21"
+                f"{label}: station {st.name!r} is a point, whose decided derivatives (oml.md "
+                "section 3.3 item 10) are not built yet (IP-OML-21), and a flat end cap's "
+                "construction is OQ-DES-OML21"
             )
         if isinstance(st.section, od.Ellipse | od.EditCurve):
             raise LoftRefused(f"{label}: a {kind} station's pieces are not decided ({st.name!r})")
