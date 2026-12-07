@@ -117,5 +117,5 @@ text.ttl   { font-family:monospace; font-size:11px; fill:#5d6f79; font-weight:60
 <text class="lbl" x="430.0" y="452.0" text-anchor="start">has a tangent direction 5.1° different from the</text>
 <text class="lbl" x="430.0" y="466.0" text-anchor="start">spiral joint it is joined to.</text>
 <text class="lbl" x="40.0" y="536.0" text-anchor="start">The plain station (black) is drawn shifted outward so that the joining lines can be seen.</text>
-<text class="lbl" x="40.0" y="550.0" text-anchor="start">Red lines join each spiral joint to the cut it is joined to; grey lines join other points.</text>
+<text class="lbl" x="40.0" y="550.0" text-anchor="start">Red lines join each spiral joint to the cut it is joined to; gray lines join other points.</text>
 </svg>

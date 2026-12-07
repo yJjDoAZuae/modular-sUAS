@@ -235,7 +235,7 @@ def fig_rules(out: Path) -> Path:
         [
             "The plain station (black) is drawn shifted outward so that the joining lines can be "
             "seen.",
-            "Red lines join each spiral joint to the cut it is joined to; grey lines join other "
+            "Red lines join each spiral joint to the cut it is joined to; gray lines join other "
             "points.",
         ],
     )

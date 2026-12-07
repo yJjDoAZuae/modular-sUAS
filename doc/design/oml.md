@@ -3289,6 +3289,7 @@ joints (OQ-DES-OML17); and it is the rule a circle already follows.
 | --- | --- | --- |
 | `test_oml_import_definition_round_trips` | A `.vsp3` read to a definition and written back | Every station, cross-section parameter and loft control read back equal |
 | `test_oml_import_drops_generated_stations` | A definition exported with added stations, saved, reloaded and imported | The `oml_generated` attribute is on exactly the added cross-sections after the reload; the import returns the definition's own stations, every value equal, and a station inserted in OpenVSP before importing is kept |
+| `test_oml_committed_definitions_are_today_model` | Today's `cad/modular_sUAS_nose_tail.vsp3`, imported with the mirror planes written in `oml/nose.toml` and `oml/tail.toml` | The import equals each committed definition file in every station, cross-section parameter, loft control and mirror plane, so the committed files are what importing today's model writes |
 | `test_oml_import_unsupported_type_refused` | A `.vsp3` with an unsupported cross-section type | Import refuses, naming the station and type |
 | `test_oml_import_asymmetric_plane_refused` | A `.vsp3` not symmetric about a specified plane | Import refuses, naming the plane and the largest asymmetry |
 | `test_oml_definition_file_round_trips` | A definition file read and written back | Every value reads back equal |
@@ -3315,7 +3316,7 @@ joints (OQ-DES-OML17); and it is the rule a circle already follows.
 | `test_oml_loft_backward_arc_refused` | A span whose speed matching needs an end slope above 3 on a circle's half side | Refused, naming the span and the piece |
 | `test_oml_loft_two_differing_circles_refused` | A span between two circles whose sides' controls differ | Refused, naming the span |
 | `test_oml_loft_spiral_inner_joint_reweighted` | A span between a spiral-transition rounded rectangle and a plain one whose speed ratios across the inner joints differ, with the controls constant and with the spread | Each transition's weights are its own times $\mu^i$; its shape and field are unchanged to rounding; no edge at the inner joints; every patch within FreeCAD's degree limit |
-| `test_oml_loft_undecided_type_refused` | Spans touching an ellipse, an `EDIT_CURVE`, a spiral-transition rounded rectangle, and a rounded rectangle whose corner arc passes a side's midpoint | Each refused, naming the span and the type |
+| `test_oml_loft_undecided_type_refused` | Spans touching an ellipse, an `EDIT_CURVE`, and a rounded rectangle whose corner arc passes a side's midpoint | Each refused, naming the span and the type |
 | `test_oml_loft_shares_by_averaged_length` | Today's nose and tail spans | Each piece's range of $v$ is its two stations' lengths averaged, over the sum, and equal on both stations |
 | `test_oml_loft_patch_degree_within_limit` | Every span of today's nose and tail | Every patch's degree round the body and along it is at most FreeCAD's `MaxDegree`, 25 |
 | `test_oml_render_writes_every_view` | Today's nose definition | One non-empty image per view of §7.1, each labeled with its file, `U` and comb scale |
