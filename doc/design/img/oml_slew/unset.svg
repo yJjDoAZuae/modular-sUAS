@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" role="img" preserveAspectRatio="xMidYMid meet"><title>OpenVSP's distance from the target as stations are added, derivatives set and unset</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+text.lbl   { font-family:monospace; font-size:15px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:15px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:15px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:15px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:15px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:15px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:16px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+}
+</style>
+<line class="axis" x1="130.00" y1="380.00" x2="640.00" y2="380.00"/>
+<line class="axis" x1="130.00" y1="380.00" x2="130.00" y2="50.00"/>
+<line class="rule" x1="126.00" y1="380.00" x2="640.00" y2="380.00"/>
+<text class="lbl" x="122.0" y="385.0" text-anchor="end">10^-2 mm</text>
+<line class="rule" x1="126.00" y1="314.00" x2="640.00" y2="314.00"/>
+<text class="lbl" x="122.0" y="319.0" text-anchor="end">10^0 mm</text>
+<line class="rule" x1="126.00" y1="248.00" x2="640.00" y2="248.00"/>
+<text class="lbl" x="122.0" y="253.0" text-anchor="end">10^2 mm</text>
+<line class="rule" x1="126.00" y1="182.00" x2="640.00" y2="182.00"/>
+<text class="lbl" x="122.0" y="187.0" text-anchor="end">10^4 mm</text>
+<line class="rule" x1="126.00" y1="116.00" x2="640.00" y2="116.00"/>
+<text class="lbl" x="122.0" y="121.0" text-anchor="end">10^6 mm</text>
+<line class="rule" x1="126.00" y1="50.00" x2="640.00" y2="50.00"/>
+<text class="lbl" x="122.0" y="55.0" text-anchor="end">10^8 mm</text>
+<text class="lbl" x="130.0" y="402.0" text-anchor="middle">0</text>
+<text class="lbl" x="232.0" y="402.0" text-anchor="middle">2</text>
+<text class="lbl" x="334.0" y="402.0" text-anchor="middle">4</text>
+<text class="lbl" x="436.0" y="402.0" text-anchor="middle">8</text>
+<text class="lbl" x="538.0" y="402.0" text-anchor="middle">16</text>
+<text class="lbl" x="640.0" y="402.0" text-anchor="middle">32</text>
+<text class="lbl" x="385.0" y="426.0" text-anchor="middle">stations added to the span</text>
+<path class="teal" d="M130.00,305.56 L232.00,309.52 L334.00,317.40 L436.00,327.11 L538.00,336.56 L640.00,346.11"/>
+<circle class="dotk" cx="130.00" cy="305.56" r="2.4"/>
+<circle class="dotk" cx="232.00" cy="309.52" r="2.4"/>
+<circle class="dotk" cx="334.00" cy="317.40" r="2.4"/>
+<circle class="dotk" cx="436.00" cy="327.11" r="2.4"/>
+<circle class="dotk" cx="538.00" cy="336.56" r="2.4"/>
+<circle class="dotk" cx="640.00" cy="346.11" r="2.4"/>
+<path class="green" d="M130.00,316.67 L232.00,312.68 L334.00,319.09 L436.00,328.23 L538.00,337.53 L640.00,347.06"/>
+<circle class="dotk" cx="130.00" cy="316.67" r="2.4"/>
+<circle class="dotk" cx="232.00" cy="312.68" r="2.4"/>
+<circle class="dotk" cx="334.00" cy="319.09" r="2.4"/>
+<circle class="dotk" cx="436.00" cy="328.23" r="2.4"/>
+<circle class="dotk" cx="538.00" cy="337.53" r="2.4"/>
+<circle class="dotk" cx="640.00" cy="347.06" r="2.4"/>
+<path class="red" d="M232.00,312.70 L334.00,296.14 L436.00,220.52 L538.00,67.95"/>
+<circle class="dotk" cx="232.00" cy="312.70" r="2.4"/>
+<circle class="dotk" cx="334.00" cy="296.14" r="2.4"/>
+<circle class="dotk" cx="436.00" cy="220.52" r="2.4"/>
+<circle class="dotk" cx="538.00" cy="67.95" r="2.4"/>
+<path class="purple" d="M232.00,308.40 L334.00,295.86 L436.00,252.12"/>
+<circle class="dotk" cx="232.00" cy="308.40" r="2.4"/>
+<circle class="dotk" cx="334.00" cy="295.86" r="2.4"/>
+<circle class="dotk" cx="436.00" cy="252.12" r="2.4"/>
+<line class="teal" x1="680.00" y1="75.00" x2="712.00" y2="75.00"/>
+<text class="lbl" x="720.0" y="80.0" text-anchor="start">nose span, derivatives set</text>
+<line class="green" x1="680.00" y1="96.00" x2="712.00" y2="96.00"/>
+<text class="lbl" x="720.0" y="101.0" text-anchor="start">tail span, derivatives set</text>
+<line class="red" x1="680.00" y1="117.00" x2="712.00" y2="117.00"/>
+<text class="lbl" x="720.0" y="122.0" text-anchor="start">nose span, derivatives left unset</text>
+<line class="purple" x1="680.00" y1="138.00" x2="712.00" y2="138.00"/>
+<text class="lbl" x="720.0" y="143.0" text-anchor="start">tail span, derivatives left unset</text>
+<text class="lbl" x="30.0" y="480.0" text-anchor="start">Largest distance from OpenVSP's surface to the intended one (log scale).</text>
+</svg>

@@ -780,8 +780,9 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
    [oml_loft.md §4.1](../algorithms/oml_loft.md#41-common-degree-common-knots-corresponding-features)).
    Pieces are defined for the point (all at the point), the circle (item 2), the rounded
    rectangle and the spiral-transition rounded rectangle (item 9). A point's derivatives are
-   item 10's. How a flat end cap is built is [OQ-DES-OML21](#open-questions); until it is
-   decided and item 10 is built, a span with a point station at either end is refused. A span
+   item 10's. A flat end closes the first or last station with a planar face, with no point
+   station (item 11). Until item 10 is built, a span with a point station at either end is
+   refused. A span
    that touches an ellipse
    or an `EDIT_CURVE` is refused, naming the span and the type, until those types' pieces are
    decided, and so is a rounded rectangle whose corner arc reaches past the midpoint of a side it
@@ -952,6 +953,20 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
     reparameterization of the point's circle is what keeps the surface free of an edge at its
     joints next to the point. Left in its own parameter, the circle leaves an edge of up to 0.15°
     (measured, §3.8).
+11. **Every end that is not a point is closed by a planar face** (decided 2026-12-07,
+    [OQ-DES-OML21](#open-questions)). In FreeCAD, the body's first or last station, when it is
+    not a point, is closed by the region of its own plane inside its section: FreeCAD's planar face
+    on the section's wire, cut to the symmetry cell like every other face. No point station is
+    needed for it, and none is lofted: the face is exact, has no parameterization to fold and no
+    singular point, and joins the station's lofted surface along the section's own edges. This
+    holds whether the OpenVSP model leaves that end open, as some analysis tasks need, or caps it flat:
+    the FreeCAD OML must be a solid (§3.4 item 1), so an end open in OpenVSP is closed flat in
+    FreeCAD. A point station remains the way to close the body at a tip, pointed or blunt, lofted by
+    item 10. OpenVSP also closes an end with caps that stand out ahead of the station, round, edge
+    and sharp (§3.8, "OpenVSP's end caps"). How a definition records an end's OpenVSP closure, and
+    what becomes of a point station lying in its neighbor's plane, as today's four ends are
+    written, is [OQ-DES-OML22](#open-questions); how FreeCAD builds the round, edge and sharp caps
+    is [OQ-DES-OML23](#open-questions).
 
 What remains: where a rounded rectangle carries a nonzero angle or curvature beside a station whose
 sides are not parallel to its own, an edge remains at its joints, reduced but not removed (3.7°
@@ -1961,6 +1976,70 @@ Data: [oml19_point_tip.csv](../data/oml19_point_tip.csv),
 [oml19_point_tip_layout.csv](../data/oml19_point_tip_layout.csv). The figures are drawn by
 [draw_oml_point_normal.py](../../src/Fuselage/tools/draw_oml_point_normal.py).
 
+#### OpenVSP's end caps
+
+How OpenVSP closes the end of a fuselage was read from its source on 2026-12-07 and checked
+against its own mesh. OpenVSP 3.50.5 builds its caps in the Code-Eli library's
+`piecewise_multicap_surface_creator`, at the commit it builds against (709ed73905b8), called from
+`VspSurf::CapUHandler`. Each end of a fuselage takes one of these options (`CapUMinOption` at the
+nose, `CapUMaxOption` at the tail), with four parameters: a length factor $L$ (0 to 20, default 1),
+an offset $O$ (−20 to 20, default 0), a strength $S$ (0 to 1, default 0.5) and a sweep flag.
+
+![OpenVSP's end caps, in profile](img/oml_caps/profiles.svg)
+
+Every cap is built the same way:
+
+1. The end section's closed curve is split at the middle of its parameter. OpenVSP's parameter
+   starts at the right side's midpoint and runs down, so the halves are the bottom half and the
+   top half.
+2. The top half is reversed, and each control point of the bottom half is paired with the
+   top-half control point at the mirrored parameter. On a section symmetric top to bottom, each
+   pair is a point and its mirror image across the horizontal mid-plane.
+3. Each pair is joined by a profile, built from three things: the pair's chord $c$, the distance
+   between the two; the body's outward lengthwise direction $\hat{\mathbf{t}}$ at each, the unit
+   vector from the next control point of the body's surface to the end's; and $L$, $O$ and $S$.
+
+The profiles are:
+
+- **No cap** (`NO_END_CAP`, the default): the end is left open.
+- **Flat** (`FLAT_END_CAP`): straight lines from each point of the pair to its midpoint, filling
+  the section's plane.
+- **Point** (`POINT_END_CAP`): straight lines from each point to the middle of the seam between
+  the halves, in the section's plane for a fuselage, which passes no point offset. The region is
+  the flat cap's; only its triangles differ.
+- **Edge** (`EDGE_END_CAP`): straight lines to a tip. Each point is pushed out along its own
+  $\hat{\mathbf{t}}$ by $L c / 2$; the tip is the midpoint of the two pushed points, moved by $O$
+  times the vector between them. The cap meets the body at a crease, and closes in a ridge.
+- **Sharp** (`SHARP_END_CAP`): quadratic Bézier curves to the edge cap's tip, each with its middle
+  control point $S L c / 2$ out along $\hat{\mathbf{t}}$. It leaves the body along
+  $\hat{\mathbf{t}}$, so without a crease, and closes in a ridge.
+- **Round** (`ROUND_END_CAP`): a circular arc of chord $c$, tangent to $\hat{\mathbf{t}}$ at both
+  ends, made of two cubic Béziers each spanning half of it, with Code-Eli's handle
+  $k \tan(\vartheta/8)\,r$ for an arc of angle ϑ and radius $r$ ($k$ = 1.332441, which minimizes
+  the cubic's largest error from the circle). Its handles along $\hat{\mathbf{t}}$, and the tip,
+  are stretched by $L$; the tip is moved by $O$ as the edge cap's is. Where the body leaves the end
+  along x, the profile is a half-ellipse of depth $L c / 2$, a semicircle at $L$ = 1. It leaves
+  the body without a crease and closes without a ridge.
+- **Round, extended** (`ROUND_EXT_END_CAP_NONE`, `_LE`, `_TE`, `_BOTH`): a round cap with a
+  straight extension, sized by a search for the section's largest thickness; its options name a
+  wing's leading and trailing edges. It was not characterized here.
+- **The sweep flag** divides each profile's extent along $\hat{\mathbf{t}}$ by the sine of the
+  angle between $\hat{\mathbf{t}}$ and the line across the section, which matters only where the
+  body is swept, as a wing is.
+
+Because the profiles are built control point by control point, the cap is a surface of the same
+degree round the body as OpenVSP's re-approximated section, and of degree 1, 2 and 3 across the
+gap for the edge, sharp and round caps.
+
+**Checked against OpenVSP's mesh.** On a 100 mm by 60 mm rounded rectangle, the vertical slice
+through the two side midpoints, where each pair is a pair of curve points, (0, −30) and (0, 30) mm,
+and the body leaves along x, was compared with each recipe, by
+[vsp_end_cap.py](../../src/Fuselage/tools/oml_station_study/vsp_end_cap.py). OpenVSP's mesh
+vertices lay on the recipe's profile to within 10⁻¹⁴ mm for the flat, point and edge caps, and
+7 × 10⁻⁷ mm for the sharp and round caps (the drawn profile's sampling), at $L$ = 0.5 and 1,
+$S$ = 0.25 to 1 and $O$ = 0 and 0.2. The depths were $L$ × 30 mm, half the 60 mm gap, on every
+protruding cap. Data: [oml22_vsp_cap_profiles.csv](../data/oml22_vsp_cap_profiles.csv).
+
 ---
 
 ## 4. Import from OpenVSP — §4
@@ -2197,7 +2276,8 @@ The cowls' printability is in [cowl.md §7](cowl.md#7-print-orientation).
 | ID | Summary | Blocking |
 | --- | --- | --- |
 | OQ-DES-OML20 | What the FreeCAD loft does with a slew or an unset control. | Not blocking |
-| OQ-DES-OML21 | How a flat end cap, a point station in the plane of its neighbor, is built. | Blocking IP-OML-21 |
+| OQ-DES-OML22 | How a definition records each end's OpenVSP closure (open, or one of OpenVSP's end caps with its parameters), and what becomes of a point station lying in its neighbor's plane. | Blocking IP-OML-24 |
+| OQ-DES-OML23 | How FreeCAD builds OpenVSP's round, edge and sharp end caps exactly. | Blocking IP-OML-25 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -3554,8 +3634,9 @@ far as a closed, valid solid.
   curvature leaving upward and downward differ, and a blunt tip has no single curvature across
   that plane (derived, not measured).
 - Close to a pointed tip the section is round, or elliptical, whatever the neighbor's shape.
-- Lofted, today's flat caps fold under it, the nose's aft cap included. How flat caps are built
-  is [OQ-DES-OML21](#open-questions), still open.
+- Lofted, today's flat caps fold under it, the nose's aft cap included. Flat caps are therefore
+  not lofted: they are planar faces closing the end station (decided 2026-12-07,
+  [OQ-DES-OML21](#open-questions)).
 
 **Where it is recorded**
 
@@ -3573,156 +3654,433 @@ far as a closed, valid solid.
 
 **Problem**
 
-At each station the definition writes loft controls for each side: an angle θ, a strength $S$, a
-curvature $K$ and a slew φ, any of which OpenVSP lets a designer leave unset (§2.4). The FreeCAD
-loft builds the surface's first and second derivatives along the body from θ, $S$ and $K$, in the
-plane of the body axis and the section's true outward normal (§3.3). Two things a definition can
-hold have no meaning in that construction:
+*Coordinates.* The fuselage's coordinates are x along its length, the direction in which the
+stations are spaced, y to the right and z up. Each station is a cross-section lying in a plane
+x = constant; today every station's plane is square to the x axis.
 
-- **A slew.** In OpenVSP the slew turns both derivatives about the outward direction, so the
-  surface leaves the station tilted along the section as well as outward. The FreeCAD field has no
-  such term, and adding one would tilt a straight side's panel along its own length, which the
-  flat-wrap requirement (§3.4 item 6) forbids wherever the slew is not zero.
-- **An unset angle or curvature.** OpenVSP then solves for the missing derivative so that the
-  surface is continuous across the station to the order the station's continuity setting asks
-  (§2.4, steps 6 and 7). Measured on stations built through OpenVSP's API, that solve diverges over
-  a run of such stations, to 10⁷ mm of error at 16 stations (§2.4).
+*Lofting lines.* The OML is a loft through those stations. Between two neighboring stations, the
+surface is made of lofting lines: each one a quintic curve running from a point $P$ on one
+station's section to the matching point on the next. Where a lofting line leaves its station is
+fixed, at $P$; the direction it leaves in, and how fast it bends, are set by the station's loft
+controls, written for each of the section's four sides (right, bottom, left, top). Three of them
+are defined in the FreeCAD construction: an angle θ, a strength $S$ and a curvature $K$. The line
+leaves $P$ with the first derivative
+
+$$
+\mathbf{D} = \ell S\,(\cos\theta\,\hat{\mathbf{x}} + \sin\theta\,\hat{\mathbf{n}}),
+$$
+
+where $\hat{\mathbf{x}}$ is the unit vector along the x axis, $\hat{\mathbf{n}}$ is the
+section's outward normal at $P$, and $\ell$ is the station's length scale in meters (§2.5). The
+outward normal is the unit vector in the station's own plane that is perpendicular to the
+section's outline at $P$ and points out of the body: on a rounded rectangle's right side it is +y,
+on its top +z, and wherever the outline curves it turns with it, all the way round a circle. θ = 0 sends the line straight along x; θ = 90°
+sends it straight out along $\hat{\mathbf{n}}$. The second derivative $\mathbf{E}$, set by $K$,
+lies in the same plane, the plane of $\hat{\mathbf{x}}$ and $\hat{\mathbf{n}}$. OpenVSP allows two
+more things that this construction does not define, and the loft refuses both today, naming the
+span, the station and the side.
+
+*The slew.* OpenVSP has a fourth control, the slew φ (§2.4, step 5). At each point $P$ it turns
+the lofting line's direction $\mathbf{D}$, and its second derivative $\mathbf{E}$ with it, about the
+outward normal $\hat{\mathbf{n}}$ at $P$ by the angle φ. So the axis it turns about is a
+different one at every point of the section: +y at the right side's points, +z at the top's. In
+the FreeCAD construction the slew would give
+
+$$
+\mathbf{D} = \ell S\,\big(\cos\theta\,(\cos\varphi\,\hat{\mathbf{x}} + \sin\varphi\,\hat{\mathbf{t}})
++ \sin\theta\,\hat{\mathbf{n}}\big),
+$$
+
+where $\hat{\mathbf{t}}$ is the unit vector along the section's outline at $P$, in the direction
+the section parameter increases (on the right side, −z). What it does and does not change:
+
+- *It does not move or tilt the station.* The section stays in its plane, with the same outline,
+  and every lofting line still starts at the same point $P$.
+- *It changes only the direction each lofting line leaves its station in.* The part of
+  $\mathbf{D}$ along $\hat{\mathbf{n}}$ is unchanged; the part along x is turned toward
+  $\hat{\mathbf{t}}$, so that the line leaves leaning along the section instead of straight
+  along x.
+- *At the station, the surface's normal is unchanged when θ = 0.* The surface there contains the
+  section's outline, along $\hat{\mathbf{t}}$, and the lofting line's direction. With θ = 0, both
+  the slewed and the unslewed direction lie in the plane of $\hat{\mathbf{x}}$ and
+  $\hat{\mathbf{t}}$, so the surface's tangent plane, and its normal, are the same: the slew only
+  turns the lofting lines within that plane. With θ ≠ 0 the surface leaves the station a little
+  more steeply, at an angle θ′ from x with $\tan\theta' = \tan\theta / \cos\varphi$: 10.15° for
+  θ = φ = 10° (derived).
+
+![the slew turns each lofting line about the section's outward normal](img/oml_slew/frame.svg)
+
+The figure shows two of today's 100 mm squares, stations 1 and 2, in the planes x = 0 and
+x = 100 mm, with the right side's face shaded. At the point $P$ on station 1's right side it shows
+the outward normal $\hat{\mathbf{n}}$ (here +y), the direction along the section $\hat{\mathbf{t}}$
+(here −z), and the direction the lofting line leaves $P$ in, along x without a slew and turned
+20° toward $\hat{\mathbf{t}}$ with one. The gray lines are lofting lines without a slew; the red one
+is $P$'s with the slew at both stations.
+
+What that does to the surface depends on the section's outline, not on its type. It was measured
+on three spans 100 mm long, every point slewed by the same angle at both stations, by
+[slew.py](../../src/Fuselage/tools/oml_station_study/slew.py) (data:
+[oml20_slew.csv](../data/oml20_slew.csv)): between two of today's 100 mm squares with 10 mm
+corners; from that square to the tail's 30 mm by 60 mm station 20 mm higher; and between two
+100 mm circles.
+
+- *The lofting lines slide along the section and come back.* Each line leaves its first station
+  sliding along the section's outline, by up to δ = 2.5 mm at a fifth of the way for a slew of 10°,
+  and returns by mid-span, where the two stations' slides cancel.
+- *Where the outline is straight, the shape does not change.* A point slid along a straight
+  stretch of outline stays on its line: the surface is the same, with its points re-spaced. A
+  rounded rectangle's sides, and a straight stretch of an edit curve, are such stretches. The
+  square's side panels stay flat across at every slew and angle measured (curvature across them
+  zero), so the slew keeps the flat-wrap requirement (§3.4 item 6).
+- *Where the outline curves, the shape changes.* A point slid by δ along the tangent of an outline
+  whose radius of curvature is R leaves it outward by about δ²/(2R) (derived). That is everywhere
+  on a circle or an ellipse, on a rounded rectangle's corners, on a spiral transition, and on any
+  curved stretch of an edit curve. Measured, the largest outward move at slews of 5°, 10° and 20°
+  was 0.08 mm, 0.32 mm and 1.19 mm on the squares (R = 10 mm, against δ²/(2R) = 0.31 mm at 10°),
+  and 0.017 mm, 0.065 mm and 0.25 mm on the circles (R = 50 mm, against 0.063 mm). With θ = 10°
+  at both stations the squares' was 0.41 mm at 10°, and on the span to the tail's station
+  0.51 mm.
+- *Where the curvature changes along the outline, the body loses its mirror symmetry.* The slide
+  runs the same way round the body everywhere, so a mirror plane's two sides slide in opposite
+  directions round the outline. Where the outline's curvature is the same ahead of a point as
+  behind it, as all round a circle, the two sides still move alike: the circles stayed symmetric
+  about z = 0 to within 0.001 mm, the measurement's resolution, at every slew. Where it is not,
+  each side's points slide into a differently curved stretch from their mirror images'. On the
+  squares, where the curvature steps from zero on the sides to 1/R on the corners, the corner
+  above the right side's midpoint bulged toward one end of its arc and the corner below toward the
+  other, and the surface mirrored in z = 0 missed itself by the same 0.32 mm at 10°.
+
+![a slew's effect on the span between two 100 mm squares](img/oml_slew/curves.svg)
+
+Left: the right side seen face on, from +y, with its lofting lines without a slew (gray) and with a
+slew of 20° at both stations (red); every red line stays in the side's plane. Right: the section
+by the plane x = 20 mm near the bottom right corner, without the slew (dashed) and with it (red),
+and the top right corner's section with the slew, mirrored in z = 0 onto it (purple). The two do
+not coincide, so the body is not symmetric about z = 0.
+
+The slew can be built exactly: $\hat{\mathbf{t}}$ is $\hat{\mathbf{n}}$ turned a quarter turn, a
+ratio of polynomials of the same degree on every line, arc and spiral transition, so it adds no
+degree to a patch (derived). What has not been established is how OpenVSP's slew signs map onto
+this rule on the top and bottom sides: on the right and left they were confirmed, a positive right
+slew turning toward the bottom and a positive left slew turning toward the bottom too (§2.4), and
+top and bottom were never exercised.
+
+*An unset control.* OpenVSP lets a station leave a side's angle, or its curvature, unset. It then
+chooses the missing derivative itself, so that the lengthwise curve on either side of the station
+joins with continuous slope, or continuous curvature, as the station's continuity setting asks
+(§2.4, steps 6 and 7). Over a run of such stations the derivatives are solved together, and the
+solve is unstable: on stations added by the export to the nose's circle-to-square span, the
+largest distance from OpenVSP's surface to the intended surface was 1.09 mm, 3.48 mm, 681 mm and
+2.9 × 10⁷ mm with 2, 4, 8 and 16 stations added, growing about 3.7 times per added station. The
+same stations with their derivatives set came within 1.37 mm, 0.79 mm, 0.40 mm and 0.21 mm
+(data: [oml_export_stations.csv](../data/oml_export_stations.csv)).
+
+![OpenVSP's distance from the target as stations are added, derivatives set and unset](img/oml_slew/unset.svg)
+
+The FreeCAD loft cannot repeat that solve exactly. It parameterizes each station separately in
+each of its two spans (§3.3 item 5), so the two curves meeting at a station have no common section
+parameter on which to match their derivatives point by point. What it can do exactly is take, for
+an unset control, the value OpenVSP writes into it after building its surface: OpenVSP records the
+angle, strength and curvature its surface actually has in every unset control (§2.4, step 6), and
+those are ordinary values the construction defines.
 
 Today's nose and tail set every angle and curvature and have no slew, so neither case arises in
-them. The loft refuses a definition with either, naming the span, the station and the side, until
-this is decided.
+them.
+
+*Re-posed 2026-12-07: the first posing said a slew breaks the flat-wrap requirement. It does not:
+measured, a slew constant along a side keeps the side's panel flat. What it does change is the
+shape wherever the outline curves, and the symmetry wherever its curvature varies, now measured
+and drawn. Building OpenVSP's solve for an
+unset control was found not to be exactly possible, and was replaced by reading back OpenVSP's own
+values.*
 
 **Alternatives**
 
-1. **Refuse both.** A definition that the FreeCAD loft builds sets every side's angle and curvature
-   and has no slew. The import already reads which controls are set, so a model with either is
-   refused when it is lofted, naming where.
-   *Benefits.* Every surface the loft builds is defined by what the definition writes, with no
-   solve, and keeps the flat-wrap property. Nothing new to build or verify.
-   *Drawbacks.* An OpenVSP model that relies on a slew, or on OpenVSP's solve for a free
-   derivative, cannot be imported and lofted as it is; the designer must write the missing values.
+1. **Refuse both.** A definition the FreeCAD loft builds sets every side's angle and curvature and
+   has no slew. A model with either is refused when it is lofted, naming the span, the station and
+   the side.
+   *Benefits.* Every surface the loft builds is the one the definition writes, with nothing left to
+   a solve and no bulge where the outline curves. Nothing new to build or verify.
+   *Drawbacks.* An OpenVSP model that uses a slew, or leaves a control for OpenVSP to solve,
+   cannot be lofted as it is. The designer must write the missing values or remove the slew.
    *Prerequisites.* None.
 2. **Build the slew; refuse unset controls.** The slew turns both derivatives about the true
-   outward normal by φ, adding a component along the section's unit tangent, which is rational on
-   every line and arc, so the field stays exact.
-   *Benefits.* Holds OpenVSP models that use a slew.
-   *Drawbacks.* A nonzero slew on a side breaks that side's flat wrap, which the design requires;
-   the slew's sign conventions on the top and bottom sides were never confirmed (§2.4). Raises
-   each patch's degree by the tangent's.
-   *Prerequisites.* Confirming the top and bottom slew signs against OpenVSP.
-3. **Build both.** As alternative 2, and solve for an unset derivative from the continuity setting
-   as OpenVSP does, on the true-normal field.
-   *Benefits.* Holds every OpenVSP model the import reads.
-   *Drawbacks.* Inherits the solve's divergence over runs of free stations, and a free derivative
-   then depends on the whole run, not on the station's own values, so editing one station moves
-   the surface elsewhere. The solve on the true-normal field has not been derived.
-   *Prerequisites.* Deriving and measuring the solve on the true-normal field.
+   normal by φ, as above.
+   *Benefits.* Holds OpenVSP models that use a slew. Exact, with no added degree, and the side
+   panels stay flat.
+   *Drawbacks.* Its only change to the shape is a bulge wherever the outline curves, about
+   δ²/(2R): 0.32 mm at 10° on the measured squares, 0.065 mm on the circles. Where the outline's
+   curvature varies, as on every rounded rectangle, a slew makes the body asymmetric about a
+   mirror plane through it, so the import, which refuses a model more than 0.01 mm from symmetric about a
+   specified plane (§4), would refuse it (derived, not measured in OpenVSP). OpenVSP turns about
+   its assumed circle's direction rather than the true normal (§2.4, step 2), so where the two
+   differ the FreeCAD surface departs from OpenVSP's further.
+   *Prerequisites.* Confirming OpenVSP's slew signs on the top and bottom sides.
+3. **Read unset controls back from OpenVSP; refuse the slew.** On import, every unset angle,
+   strength and curvature takes the value OpenVSP wrote into it after building its surface, and is
+   written into the definition as set.
+   *Benefits.* Any model whose controls OpenVSP solved can be imported and lofted, exactly, with no
+   solve in FreeCAD.
+   *Drawbacks.* The values describe OpenVSP's surface at the sides only, and the FreeCAD loft
+   joins its stations differently, so the two surfaces differ between the sides. Where OpenVSP's
+   solve diverged, the values describe that diverged surface. Once written as set, they no longer
+   follow edits to the neighboring stations, as a solved value would in OpenVSP. Which of
+   OpenVSP's values are its solve's and which the designer's is lost, unless the definition marks
+   them.
+   *Prerequisites.* Confirming that the values OpenVSP writes back are the ones its surface has at
+   the side midpoints, on a model with unset controls.
+4. **Build the slew and read unset controls back.** Alternatives 2 and 3 together.
+   *Benefits.* Imports every model OpenVSP can describe with these types.
+   *Drawbacks.* Both of theirs.
+   *Prerequisites.* Both of theirs.
 
 **Recommendation**
 
-Alternative 1. The construction exists to build what the definition writes exactly, and both cases
-put shape into the surface that the definition does not write: the slew against a stated
-requirement, the solve with a measured divergence. A designer who needs either can write the
-values the surface should have.
+Alternative 1. Neither feature is used today. The slew's one effect on the shape, a bulge wherever
+the outline curves, is rarely what a designer wants, and on any section whose curvature varies
+round a mirror plane the import refuses it anyway. Reading back solved values imports a surface whose controls no longer respond
+to edits, including one OpenVSP's unstable solve has thrown far off. A designer who needs either
+can write the values the surface should have. If a model that needs a slew appears, alternative 2
+is cheap to build once the top and bottom signs are confirmed.
 
-### OQ-DES-OML21 — How a flat end cap is built — OPEN
+### OQ-DES-OML21 — How a flat end cap is built — RESOLVED 2026-12-07
 
 **Problem**
 
-The OML is a loft through cross-sections, called stations, placed along the body, and each end of
-the body closes at a station that is a single point $P$. Between $P$ and the neighboring station
-the surface is a quintic polynomial in the span parameter $u$, which runs from 0 at $P$ to 1 at the
-neighbor. It joins $P$ to every point $Q(v)$ of the neighbor's section, $v$ being the section's
-parameter. The quintic's six Bézier poles, the points that define it, are
-
-$$
-P,\quad P + \tfrac{1}{5}\mathbf{D}_P,\quad P + \tfrac{2}{5}\mathbf{D}_P + \tfrac{1}{20}\mathbf{E}_P,
-\quad Q - \tfrac{2}{5}\mathbf{D}_Q + \tfrac{1}{20}\mathbf{E}_Q,\quad Q - \tfrac{1}{5}\mathbf{D}_Q,\quad Q,
-$$
-
-where $\mathbf{D}$ and $\mathbf{E}$ are the first and second derivatives with respect to $u$ that
-each station's loft controls set (angle θ, strength $S$, curvature $K$, and the length scale
-$\ell$ in meters, §2.5). A **flat end cap** is a point that lies in the plane of its neighbor, with
-an angle of ±90° and zero curvature at both stations toward each other. Today's nose and tail
-both close at both ends with flat caps, four in all. In a flat cap, $\mathbf{E} = 0$ and the
-neighbor's derivative toward the cap is $\mathbf{D}_Q = \ell S\,\hat{\mathbf{n}}$, along its section's
-outward normal $\hat{\mathbf{n}}$. So the two poles next to the neighbor lie on its section
-**offset inward** by $\ell S/5$ and by $2\ell S/5$.
-
-![a flat end cap's lines of constant section parameter near one corner](img/oml_point/cap_fold.svg)
-
-A rounded rectangle's corner is an arc of radius $R$. Offsetting an arc inward by less than $R$
-gives a smaller arc about the same center. Offsetting it by more than $R$ carries it past the
-center, so that it runs the other way round: it turns inside out. In a flat cap all the poles lie
-in one plane, so where those inverted pole rows outweigh the rest, neighboring curves of the fan
-cross each other, and the cap's patch folds over itself. Part of the cap is then covered three
-times, once back to front. The set of points is still the flat region inside the section. But
-the patch's normal flips inside the fold, and so offsetting the surface inward to make a wall, as
-every printed part does, or meshing it, fails there.
-
-Measured on the defining quintic of today's three caps on rounded rectangles, each with its own
-controls from `nose.toml` and `tail.toml`, by the sign of the patch's normal about the body axis
-at 101 × 400 points in each corner. The columns 1 to 4 are the four ways of making the point's
-derivative that [OQ-DES-OML19](#open-questions) weighed; the fourth was decided (§3.3 item 10).
-
-| Cap | Neighbor | $\ell S / R$ | 1 | 2 | 3 | 4 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Nose, aft | 100 mm square, $R$ = 10 mm, $S$ = 1.0, $\ell$ = 50 mm | 5.0 | no fold | folds | folds | folds |
-| Tail, front | the same square, $S$ = 1.5 | 7.5 | folds | folds | folds | folds |
-| Tail, aft | 30 mm by 60 mm, $R$ = 10 mm, $S$ = 3.0, 1.25 and 0.75 by side, $\ell$ = 30 mm | 9.0, 3.75, 2.25 | folds | folds | folds | folds |
-
-On the nose's aft cap under direction 1, $\ell S/5$ equals $R$ exactly. The first pole row
-shrinks to the corner's center, and the corner's curves are squeezed almost to a point there but
-keep their order: the sine of the angle between the patch's two directions stays below −0.555.
-The nose's front cap closes on a 60 mm circle with $\ell S/R = 0.35$, which turns no pole row
-inside out, so it does not fold (derived, not measured). OpenVSP builds its caps from the same
-controls; whether its own surface folds there was not checked, since a fold in a flat cap does
-not show in a picture. The loft refuses every span from a point today, so no fold has been built.
-The same inverted rows arise in any span where $\ell S\sin\theta/5$ exceeds a corner's radius. But
-outside a flat cap they lie at different positions along the body, and whether the surface folds
-there has not been measured.
+Today's nose and tail close each end with a point station lying in its neighbor's plane, with
+angles of ±90° and no curvature: a flat end cap. Lofted like any other span, a cap's quintic poles
+next to the neighbor lie on its section offset inward by $\ell S/5$ and $2\ell S/5$, and where that
+offset passes a corner's center of curvature the cap's patch folds over itself. Today's tail caps
+($\ell S/R$ = 7.5 and 9) fold under every way of making the point's derivatives, and the nose's aft
+cap ($\ell S/R$ = 5) under all but one. A folded patch covers the same flat region, but its normal
+flips inside the fold, so offsetting the surface into a wall, or meshing it, fails there.
 
 **Alternatives**
 
-1. **A planar face.** A cap is recognized as flat when its point lies in its neighbor's plane and
-   both stations' controls toward each other have an angle of ±90° and zero curvature on every
-   side. It is then built as the region of that plane inside the neighbor's section: FreeCAD's
-   planar face on the section's wire, cut to the symmetry cell like every other patch.
-   *Benefits.* It is exact: a plane, trimmed by the section's exact lines and arcs. It has no
-   parameterization to fold and no singular point at $P$. It is the same set of points the loft
-   defines, so the equivalence with OpenVSP is unchanged. It does not use the point's derivatives
-   (§3.3 item 10), so today's bodies close without them.
-   *Drawbacks.* The cap is a different kind of face from every other span, a plane rather than
-   lofted patches, and code that walks the patches must handle it. The recognition is a sharp
-   boundary: a cap that is nearly flat, at an angle of 89.9°, is lofted, and can fold.
-   *Prerequisites.* None.
-2. **Loft it, and refuse a cap that folds.** Every cap is lofted like any other span, and a
-   definition whose cap folds, by the sign of the patch's normal, is refused, naming the cap and
-   the corner.
-   *Benefits.* One construction for every span.
-   *Drawbacks.* It refuses today's tail, which folds under every direction. To build it, the
-   designer must lower the tail's strengths toward its caps until no row turns inside out, a
-   restriction OpenVSP does not make, and one that changes nothing about the shape.
-   *Prerequisites.* None.
-3. **Loft it, with the strengths toward the cap replaced.** In a flat cap the strengths change
-   only the parameterization, not the surface, so the loft replaces them toward the cap by
-   strengths that cannot fold: $\ell S \le 2.5 R$ at every corner, so that no pole row turns
-   inside out.
-   *Benefits.* One construction for every span, and today's definitions build as written.
-   *Drawbacks.* The cap's derivatives at its neighbor are not the written ones. That is a second
-   place, beside the controls themselves, where what is built departs from what the definition
-   writes, and the round trip through OpenVSP carries the written strengths while the patch uses
-   others. Under the point's decided derivatives (§3.3 item 10) it still folds unless the
-   replacement is checked against them as well.
-   *Prerequisites.* Fixing the replacement strength, and measuring that it does not fold under the
-   point's derivatives of §3.3 item 10.
+1. **A planar face.** A cap recognized as flat is built as the plane region inside the neighbor's
+   section, exactly, with nothing to fold. Its drawback is a second kind of face, and a sharp
+   boundary between a flat cap and a nearly flat one that is lofted.
+2. **Loft it, and refuse a cap that folds.** One construction, but it refuses today's tail.
+3. **Loft it, with the strengths toward the cap replaced** by ones that cannot fold. Builds today's
+   definitions, but with derivatives at the neighbor that are not the written ones.
 
 **Recommendation**
 
-Alternative 1. A flat cap's surface is a flat region, which FreeCAD holds exactly with nothing to
-fold and no singular point. It builds today's four caps as written, and it lets today's bodies
-close without the point's derivatives, which only a pointed or blunt tip needs. Alternative 2 refuses today's tail. Alternative 3 builds
-a patch whose derivatives are not the written ones.
+Alternative 1: a flat region held exactly, with no fold and no singular point, and today's bodies
+closed without the point's derivatives.
+
+**Decision**
+
+Alternative 1, extended. The FreeCAD construction builds both: point stations, lofted (§3.3
+item 10), and flat end caps, each a planar face closing the first or last station's section in
+its own plane. A flat cap is not a point station: closing an end flat does not need one, at least
+in the FreeCAD construction. That goes beyond the recommendation, which recognized a point station
+in its neighbor's plane and built it as a planar face.
+
+**Rationale**
+
+As decided: the construction and its parameterization should implement both point stations and
+flat caps that are a planar closure of the first or last station, and a point station should not
+be needed to close a flat cap.
+
+**Caveats**
+
+- An end that is open in OpenVSP, as some analysis tasks need, is also closed flat in FreeCAD, since the
+  FreeCAD OML must be a solid (stated 2026-12-07, after the decision).
+- How a definition records whether an end is open or capped flat in OpenVSP, and what becomes of
+  a point station lying in its neighbor's plane, as today's four ends are written, are not
+  decided: [OQ-DES-OML22](#open-questions).
+- A point station whose span is nearly flat is still lofted, and can fold.
+
+**Where it is recorded**
+
+- The rule: [§3.3](#33-curvature-is-continuous-except-where-the-definition-says-it-steps) item 11.
+- The fold's measurement: [oml19_point_tip.csv](../data/oml19_point_tip.csv), its cap rows, from
+  [point_tip.py](../../src/Fuselage/tools/oml_station_study/point_tip.py); the figure
+  [cap_fold.svg](img/oml_point/cap_fold.svg).
+- The test: Test Strategy, `test_oml_solid_flat_cap_planar`.
+
+### OQ-DES-OML22 — How an end's OpenVSP closure is written, and what becomes of a point station in its neighbor's plane — OPEN
+
+**Problem**
+
+The OML is a loft through cross-sections, called stations, placed along the body, which runs along
+the x axis; each station's section lies in a plane x = constant. It was decided on 2026-12-07 that
+the FreeCAD construction closes each end of the body in one of two ways: at a tip, by a point
+station lofted from its neighbor; or, at a first or last station that is not a point, by a planar
+face filling that station's section in its own plane, with no point station
+([OQ-DES-OML21](#open-questions), §3.3 item 11). The FreeCAD OML must be a solid, so an end that is
+not a point is always closed there.
+
+OpenVSP closes the end of a fuselage in more ways, an option on its first and last cross-sections
+(`CapUMinOption`, `CapUMaxOption`) with four parameters: a length factor, an offset, a strength and
+a sweep flag. It can leave the end **open**, which some analysis tasks need, or close it with an
+end cap: **flat**, **point** (the flat region, its triangles meeting at the seam's middle),
+**edge**, **sharp** or **round**, the last three standing out ahead of the station, and four
+**round, extended** variants named for a wing's leading and trailing edges. Each cap joins each
+point of the section's bottom half to its mirror on the top half by a profile; §3.8, "OpenVSP's
+end caps", gives the construction, read from OpenVSP's source and checked against its mesh. Round
+and sharp caps are common on aerodynamic bodies. Only the definition can record which closure the
+`.vsp3` should hold, and with what parameters: an open end and a flat cap are the same FreeCAD
+shape, and the round, edge and sharp caps are shapes the FreeCAD construction must build
+([OQ-DES-OML23](#open-questions)).
+
+*Where OpenVSP's flat end converges.* For an analysis run on OpenVSP's own mesh, such as CFD, how
+the end face is cut into triangles matters, and FreeCAD's planar face says nothing about it.
+Measured on OpenVSP 3.50.5's own triangle mesh at its default density, on today's 100 mm square
+and on that square with keystone 0.3, both of OpenVSP's flat closures, its end cap and a point
+station in the end station's plane, lie in that plane and cover the same outline and area. Both
+cut it into triangles that fan in to one vertex, a hub:
+
+- *The hub is the station's origin, not the section's centroid.* Today's point stations are written
+  at their neighbor's position, which is the section's center because today's sections are
+  symmetric; `FLAT_END_CAP` puts its hub there too. On the keystone section, whose centroid lies
+  6.35 mm below its origin (6.4 % of its height), both hubs stayed at the origin.
+- *The end cap's fan is coarser and has slivers.* `FLAT_END_CAP` gave 52 triangles, 8 meeting at
+  the hub, 4 of them of zero area. The point station gave 144, 16 meeting at the hub, none of zero
+  area.
+- *No inverted triangles were seen.* With the neighbor's strength toward the point at 1.5, where
+  the FreeCAD-style loft of the cap folds over itself (OQ-DES-OML21), OpenVSP's mesh at this
+  density had no triangle facing into the body. Whether its surface folds where the mesh is too
+  coarse to show it, or OpenVSP's field at a point does not fold, was not determined.
+
+The data are in [oml22_vsp_end_cap.csv](../data/oml22_vsp_end_cap.csv), from
+[vsp_end_cap.py](../../src/Fuselage/tools/oml_station_study/vsp_end_cap.py). An open end has no
+triangles on its end face at all.
+
+Two things are not decided:
+
+- *How a definition records an end's closure.* The definition file (§2.3) has no way to say it
+  today.
+- *What becomes of a point station lying in its neighbor's plane.* Today's nose and tail close
+  each of their four ends that way, with angles of ±90° and zero curvature: another OpenVSP way of
+  closing an end flat. Lofted under §3.3 item 10, such a station folds (OQ-DES-OML21). Read as a
+  flat cap, it is a second way of writing one.
+
+*Re-posed 2026-12-07: OpenVSP's open ends are needed for some analysis tasks, so an end that is not
+a point must record whether OpenVSP leaves it open or caps it flat. The first posing had an end
+that is not a point always closed flat in OpenVSP too, which no longer holds.*
+
+*Re-posed 2026-12-07: widened from open and flat to every closure OpenVSP offers, with its
+parameters, since round and sharp caps are common on aerodynamic bodies and the design follows
+OpenVSP's methods except where it chose otherwise. The alternative with nothing written, every
+end open in OpenVSP, was dropped: it cannot write a round, edge or sharp cap.*
+
+**Alternatives**
+
+1. **An end-closure key mirroring OpenVSP's; a point station in its neighbor's plane refused in a
+   definition file and converted on import.** The first and last stations that are not points may
+   carry a closure: a type, one of open, flat, point, edge, sharp and round, and OpenVSP's length
+   factor, offset, strength and sweep flag, each with OpenVSP's default (open, 1, 0, 0.5, off) when
+   left out. The export writes them to `CapUMinOption` and its parameters (or `CapUMax…`), and
+   the import reads them back. The four round, extended variants, not yet characterized, are
+   refused by name on import. A definition file that closes an end with a point station in its
+   neighbor's plane is refused, naming the station and saying to write the neighbor's closure
+   instead. The import from OpenVSP converts such a station into a flat closure on its neighbor.
+   *Benefits.* Every closure OpenVSP offers a fuselage, but the extended round ones, is written one
+   way, one to one with OpenVSP, and an open end, the default, needs nothing written. Like the
+   refusal of the retired corner rule (§2.3), an old spelling is refused by name rather than
+   reinterpreted.
+   *Drawbacks.* Today's `nose.toml` and `tail.toml` must be rewritten without their four point
+   stations, and the test pinning them to today's model changes with them. A round trip turns
+   today's `.vsp3` point stations into `FLAT_END_CAP`, so its station list changes, and OpenVSP's
+   mesh of those ends becomes the end cap's coarser fan, with its zero-area slivers. Its hub is
+   at the station's origin, wherever the section's centroid is, and cannot be moved.
+   *Prerequisites.* The key added to the schema.
+2. **The same key; a point station in its neighbor's plane kept and built as a flat end.** As
+   alternative 1, but today's flat point stations stay legal. FreeCAD builds them as the planar
+   face, not lofted, and the export writes them back as point stations.
+   *Benefits.* Today's files and `.vsp3` read and write unchanged. A point station's position is
+   written, so its hub, where OpenVSP's end facets converge, can be placed at the section's
+   centroid rather than its origin where an analysis needs it.
+   *Drawbacks.* Two ways of writing a flat end in a definition file, which round-trip to two
+   different `.vsp3`s. The recognition of a flat point station is a sharp boundary: one at 89.9°
+   is lofted, and can fold.
+   *Prerequisites.* As alternative 1.
+
+**Recommendation**
+
+Alternative 1. It writes each of OpenVSP's closures one way, one to one with OpenVSP, with nothing
+written for the open default. Its cost is a one-time rewrite of today's two definition files and
+a change to today's `.vsp3` station list on the round trip.
+
+### OQ-DES-OML23 — How FreeCAD builds OpenVSP's round, edge and sharp end caps — OPEN
+
+**Problem**
+
+The OML is a loft through cross-sections, called stations, placed along the body, which runs along
+the x axis; each station's section lies in a plane x = constant. OpenVSP can close the first or
+last station of a fuselage with an end cap that stands out ahead of it, and the FreeCAD
+construction must build those caps exactly, as rational B-spline surfaces, like everything else
+in the OML (§3.1). OpenVSP builds every cap the same way (§3.8, "OpenVSP's end caps"):
+
+1. it splits the end section's closed curve at the middle of its parameter into a bottom half and
+   a top half, and reverses the top half;
+2. it pairs each control point of the bottom half with the top half's at the mirrored parameter;
+   on a section symmetric top to bottom, a point and its mirror image across the horizontal
+   mid-plane;
+3. it joins each pair by a profile made from the pair's chord $c$ (the distance between the two),
+   the body's outward lengthwise direction $\hat{\mathbf{t}}$ at each (a unit vector), a length
+   factor $L$, an offset $O$ and a strength $S$:
+   - **edge**: straight lines to a tip $L c/2$ out along $\hat{\mathbf{t}}$, moved by $O$;
+   - **sharp**: quadratic curves to the same tip, with their middle control points $S L c/2$ out
+     along $\hat{\mathbf{t}}$;
+   - **round**: a circular arc of chord $c$ tangent to $\hat{\mathbf{t}}$ at both ends, made of two
+     cubic Bézier curves (Code-Eli's approximation of a circle, within about 2 × 10⁻⁴ of its radius,
+     derived), stretched by $L$ along $\hat{\mathbf{t}}$.
+
+![OpenVSP's end caps, in profile](img/oml_caps/profiles.svg)
+
+Two things keep the FreeCAD cap from being OpenVSP's cap simply rebuilt:
+
+- *OpenVSP builds it from control points, on its own approximation of the section.* It joins
+  control points, not points of the curve, and the control points are those of OpenVSP's cubic
+  re-approximation of the section (§2.4, step 1), which the FreeCAD section, exact and laid out in
+  matched pieces (§3.3), does not have. Where the section is straight, a control point lies on it;
+  where it curves, the control points lie off it, so the cap between paired control points is not
+  the cap between paired points of the curve.
+- *Some of the recipe is not a ratio of polynomials in the curve's parameter.* Applied to points
+  of the curve rather than control points, the chord $c$ is a distance, which has a square root,
+  and $\hat{\mathbf{t}}$ is a unit vector, which has one wherever the end's controls are blended
+  across a corner. Only on a section symmetric top to bottom, whose pairs lie one above the other,
+  is the chord twice a height, a ratio of polynomials.
+
+Every cap meets the body along the end section. The round and sharp caps leave it along
+$\hat{\mathbf{t}}$, so without a crease; the edge cap does not. None of today's bodies uses one.
+
+**Alternatives**
+
+1. **OpenVSP's recipe on the FreeCAD section's own control net.** The end section's exact pieces
+   are split where the two halves' joints fall at mirrored places, as OpenVSP splits its own, and
+   paired pieces raised to a common degree, both exactly. Each recipe is then applied to each
+   column of paired control points, as OpenVSP applies it, with the round cap's arc made exact, a
+   rational quadratic, rather than Code-Eli's cubic approximation.
+   *Benefits.* Exact for every section, since every quantity in the recipe is a number per column,
+   and it is OpenVSP's own method, step for step. Its degree round the body is the section's.
+   *Drawbacks.* Where the section curves, its control net differs from OpenVSP's, so the cap
+   differs from OpenVSP's there by an amount not yet measured. A column whose two control points
+   carry different weights, as on an arc paired with a line on a section not symmetric top to
+   bottom, needs a rule for carrying the weights across the profile, not yet worked out.
+   *Prerequisites.* The weight rule for unequal pairs, and a measurement of the distance from
+   OpenVSP's cap on today's types.
+2. **The recipe applied to points of the exact curve.** Each point of the bottom half is joined to
+   its mirror image on the top half by the recipe's profile, built from the two points of the curve
+   and the body's direction there; the round cap's arc is exact.
+   *Benefits.* The cap is defined by the section itself, not by any parameterization of it, so it
+   is the same whatever the section's pieces. Where OpenVSP's control points are points of the
+   curve, such as each side's midpoint, it is OpenVSP's cap exactly there (measured on the slice
+   through the side midpoints, §3.8).
+   *Drawbacks.* Exact only where the chord and the direction are ratios of polynomials: a section
+   symmetric top to bottom, with the end's controls the same all round. Any other section's cap
+   would have to be refused, or approximated, which the design does not do.
+   *Prerequisites.* A rule for which sections it accepts.
+
+**Recommendation**
+
+Alternative 1. It is OpenVSP's own construction, exact for every section, and the design follows
+OpenVSP's methods except where it has chosen otherwise. Its open points, the weight rule and the
+distance from OpenVSP's cap, are measurable before it is built, and alternative 2's limit to
+sections symmetric top to bottom would refuse shapes OpenVSP builds.
 
 ## Test Strategy
 
@@ -3779,6 +4137,8 @@ a patch whose derivatives are not the written ones.
 | `test_oml_loft_no_edge_at_joints` | Ruled lofts from the 100 mm square to keystones 0.4 and 0.3, and from the 85 mm circle to each, built in FreeCAD | The normal from FreeCAD's own first derivatives is continuous across every seam to rounding |
 | `test_oml_loft_station_continuous_across_spans` | A rounded rectangle and a circle each between two spans, under each setting of their controls, built in FreeCAD | At one point the two faces agree in point, first and second derivative and normal to rounding, though they differ at equal $v$; the sewn shell is valid with only its end edges free |
 | `test_oml_loft_keeps_shared_symmetry` | Spans between stations sharing mirror planes or rotations, two circles among them | Each section, mapped by every symmetry both stations share, lies on itself; between two circles, every section is round (§3.4 item 7) |
+| `test_oml_solid_end_caps_exact` | A body closed at each end by OpenVSP's edge, sharp and round caps, built in FreeCAD | Each cap's face equals its construction (OQ-DES-OML23) to rounding at sampled points, meets the body along the end section, and the solid is closed and valid |
+| `test_oml_solid_flat_cap_planar` | A body whose first and last stations are rounded rectangles closed flat, built in FreeCAD | Each end is one planar face per symmetry cell, in its station's plane, bounded by the station's section; the solid is closed and valid |
 | `test_oml_point_span_solid_closes` | Spans from a point, pointed and blunt, built in FreeCAD and closed by a planar face at the neighbor | A valid closed solid, its volume equal to the divergence-theorem integral of the defining formula to within 10⁻⁹ of its value |
 | `test_oml_equivalence_today_nose_tail` | Today's `.vsp3` and the OML built from it | The §6 report passes the tolerance of OQ-DES-OML3 |
 

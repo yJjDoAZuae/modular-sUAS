@@ -1,7 +1,7 @@
 """The decided loft (oml.md section 3.3; IP-OML-11), measured on its exact patches.
 
 Spans with a point station at either end are refused until IP-OML-21 builds them (and
-OQ-DES-OML21 decides flat caps), so "today's spans" here are the ones between two sections: the
+OQ-DES-OML22 decides flat point stations), so "today's spans" here are the ones between two sections: the
 nose's circle to circle, circle to square and square to square, and the tail's square to its
 30 x 60 mm station.
 """

@@ -1,0 +1,44 @@
+section,closure,neighbor_strength,quantity,value
+square,flat_cap,1.0,end_triangles,52
+square,flat_cap,1.0,facing_out,48
+square,flat_cap,1.0,facing_in,0
+square,flat_cap,1.0,zero_area,4
+square,flat_cap,1.0,end_area_mm2,9707.1
+square,flat_cap,1.0,hub_y_mm,0.0
+square,flat_cap,1.0,hub_z_mm,0.0
+square,flat_cap,1.0,triangles_at_hub,8
+square,point,1.0,end_triangles,144
+square,point,1.0,facing_out,144
+square,point,1.0,facing_in,0
+square,point,1.0,zero_area,0
+square,point,1.0,end_area_mm2,9707.1
+square,point,1.0,hub_y_mm,0.0
+square,point,1.0,hub_z_mm,0.0
+square,point,1.0,triangles_at_hub,16
+square,point,1.5,end_triangles,144
+square,point,1.5,facing_out,144
+square,point,1.5,facing_in,0
+square,point,1.5,zero_area,0
+square,point,1.5,end_area_mm2,9707.1
+square,point,1.5,hub_y_mm,0.0
+square,point,1.5,hub_z_mm,0.0
+square,point,1.5,triangles_at_hub,16
+keystone 0.3,flat_cap,1.0,end_triangles,52
+keystone 0.3,flat_cap,1.0,facing_out,50
+keystone 0.3,flat_cap,1.0,facing_in,0
+keystone 0.3,flat_cap,1.0,zero_area,4
+keystone 0.3,flat_cap,1.0,end_area_mm2,9655.8
+keystone 0.3,flat_cap,1.0,hub_y_mm,0.0
+keystone 0.3,flat_cap,1.0,hub_z_mm,0.0
+keystone 0.3,flat_cap,1.0,triangles_at_hub,8
+keystone 0.3,flat_cap,1.0,hub_from_centroid_mm,6.352
+keystone 0.3,point,1.0,end_triangles,144
+keystone 0.3,point,1.0,facing_out,144
+keystone 0.3,point,1.0,facing_in,0
+keystone 0.3,point,1.0,zero_area,0
+keystone 0.3,point,1.0,end_area_mm2,9655.8
+keystone 0.3,point,1.0,hub_y_mm,0.0
+keystone 0.3,point,1.0,hub_z_mm,0.0
+keystone 0.3,point,1.0,triangles_at_hub,16
+keystone 0.3,point,1.0,hub_from_centroid_mm,6.352
+square,section,,section_area_mm2,9914.2
