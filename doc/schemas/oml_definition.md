@@ -57,12 +57,13 @@ Read only when a station has a spiral-transition section ([oml.md §3.6](../desi
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
 | `name` | string | — | Unique among stations | How errors refer to the station |
-| `x_m` | float | m | Not less than the previous station's | Position along the body axis. Two stations may share it, which makes a flat end cap between them |
+| `x_m` | float | m | Not less than the previous station's | Position along the body axis. Two stations may share it |
 | `y_m` | float | m | Optional, default 0 | Section center's offset toward $+y$ |
 | `z_m` | float | m | Optional, default 0 | Section center's offset upward |
 | `continuity` | integer | — | ∈ {0, 1, 2}; 0 at the first and last station; optional, default 0 | Parametric continuity along the body at this station (OpenVSP's `ContinuityTop`) |
 | `section` | table | — | Required | The cross-section, below |
 | `controls` | table | — | Optional | The loft controls, below |
+| `closure` | table | — | Optional; only on the first or last station, and not on a `point` | How OpenVSP closes the body at this end, below |
 
 A station rotated out of the body's plane is not representable. OpenVSP's rotations of a
 cross-section are not part of this layout, and the import refuses a model that uses them.
@@ -141,6 +142,36 @@ A file written for the earlier layout, which had a per-corner `corner_rule` key,
 it is read, naming the file, the station and the field `section.corner_rule`, even when the rule it
 names is the quintic.
 
+### `[station.closure]`
+
+How OpenVSP closes the body at a first or last station that is not a point: one to one with
+OpenVSP's fuselage end caps (`CapUMinOption` at the first station, `CapUMaxOption` at the last, and
+their parameters; [oml.md §2.3](../design/oml.md#23-the-definition-file) and §3.8). Left out, the
+end is open, OpenVSP's default. In FreeCAD an open, flat or point end is closed by a planar face,
+and edge, sharp and round caps are built
+([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)
+items 11 and 12).
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `type` | string | — | One of `open`, `flat`, `point`, `edge`, `sharp`, `round`; optional, default `open` | The end cap. `point` closes the same flat region as `flat`, its triangles meeting at the section's center in OpenVSP's mesh |
+| `length` | float | — | ∈ [0, 20]; optional, default 1; only for `edge`, `sharp`, `round` | OpenVSP's length factor: how far the cap stands out, as a multiple of half the chord between each pair of joined points |
+| `offset` | float | — | ∈ [−20, 20]; optional, default 0; only for `edge`, `sharp`, `round` | OpenVSP's offset: moves the cap's tip across the gap, as a multiple of it |
+| `strength` | float | — | ∈ [0, 1]; optional, default 0.5; only for `sharp` | OpenVSP's strength: how far the sharp cap's curves run along the body before turning to the tip |
+| `sweep` | boolean | — | Optional, default false; only for `edge`, `sharp`, `round` | OpenVSP's sweep flag: corrects the cap's extent for a swept body |
+
+A key the closure's type does not use is refused. OpenVSP itself fixes the strength of a round cap
+at 1 and of an edge cap at 0, and resets an open or flat end's length, offset and strength to their
+defaults; the definition holds those values, so a closure reads back equal after a trip through a
+`.vsp3`. OpenVSP's four round, extended end caps are not held, and the import refuses a model that
+uses one.
+
+A point station is not a way to write a flat end. A file whose first or last station is a `point`
+lying in its neighbor's plane (the same `x_m`), with `angle_rad` ±π/2 and `curvature` 0 toward each
+other on every side at both stations, is refused, naming the point and saying to write the
+neighbor's `closure` with `type = "flat"` instead. The import from OpenVSP converts such a station,
+as today's `.vsp3` writes its ends, into that closure.
+
 ### `[station.controls]`
 
 The loft controls ([oml.md §2.4](../design/oml.md#24-how-openvsp-evaluates-the-definition)).
@@ -191,6 +222,9 @@ problem) and the field. Beyond the per-field constraints:
 
 - the stations' `x_m` never decrease;
 - a `point` station is first or last;
+- a `closure` is on the first or last station, not on a `point`, and holds only keys its type uses;
+- no first or last `point` lies in its neighbor's plane at ±π/2 with zero curvature: a flat end is
+  written as the neighbor's `closure`;
 - the first and last stations have `continuity` = 0;
 - a `rounded_rectangle`'s two corner radii on each side sum to no more than that side's length,
   taken from `width_m` and `height_m`. With `skew`, `vskew` or `keystone` the sides' lengths
@@ -241,6 +275,7 @@ curvature = 0.0
 name = "aft"
 x_m = 0.08
 section = { type = "circle", diameter_m = 0.085 }
+closure = { type = "round", length = 0.5 }  # OpenVSP's round end cap, half as long as wide
 [station.controls.previous.all_sides]
 angle_rad = 0.0
 curvature = 0.0

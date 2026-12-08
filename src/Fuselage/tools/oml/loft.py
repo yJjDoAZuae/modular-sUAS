@@ -26,8 +26,9 @@ the cell's boundary crosses is cut there exactly (section 3.2).
 Everything is SI. Nothing here imports FreeCAD: the patches are poles and weights in meters, which
 `freecad/oml_solid.py` turns into surfaces in millimeters.
 
-Not built yet, and refused by name: spans touching a point (IP-OML-21; OQ-DES-OML22 for a point
-lying in its neighbor's plane); spans touching an ellipse or an `EDIT_CURVE` (their pieces are undecided); a circle whose
+A point station's derivatives are the differential ellipse of section 3.3 item 10, on a unit
+circle laid out as a circle station in the same span would be. Refused by name: a point lying flat
+in its neighbor's plane, written as the neighbor's flat closure instead (section 2.3); spans touching an ellipse or an `EDIT_CURVE` (their pieces are undecided); a circle whose
 sides' controls differ (IP-OML-22); a corner of radius zero, which has no corner piece; and
 controls the FreeCAD field does not define, a slew or an unset angle or curvature (OQ-DES-OML20).
 """
@@ -70,6 +71,9 @@ BISECTION_STEPS = 60
 #: +y, so that it lies inside exactly one cell.
 CELL_REFERENCE = np.array([math.cos(1e-3), math.sin(1e-3)])
 AXIS = np.array([1.0, 0.0, 0.0])
+#: Each side's outward direction in a section's (y, z), in the order of `od.Side`: right, bottom,
+#: left, top. A point station's differential ellipse is stretched along these (item 10).
+SIDE_DIRECTIONS = np.array([[1.0, 0.0], [0.0, -1.0], [-1.0, 0.0], [0.0, 1.0]])
 #: Gauss-Legendre nodes for a piece's length: exact for a transition's degree-4 speed.
 _GL_X, _GL_W = np.polynomial.legendre.leggauss(16)
 
@@ -215,6 +219,7 @@ class SpanStation:
     is_circle: bool
     end_slopes: tuple[tuple[float, float], ...] = ()
     factors: tuple[float, ...] = ()
+    is_point: bool = False
 
 
 def is_corner(piece: int) -> bool:
@@ -249,7 +254,11 @@ def length_scale_m(definition: od.Definition, i: int) -> float:
     neighbors, each counting the move of the center and the larger change in half width or half
     height, floored at 1e-4 m. Confirmed against OpenVSP's surface by the replica it comes from
     (`vsp_loft_replica.loft_scale_m`)."""
-    st = definition.stations
+    return stations_length_scale_m(definition.stations, i)
+
+
+def stations_length_scale_m(st: Sequence[od.Station], i: int) -> float:
+    """`length_scale_m` on a run of stations not yet made a definition, as an import builds it."""
     hw, hh = extent(st[i])
     lengths = []
     for j in (i - 1, i + 1):
@@ -372,14 +381,21 @@ def span_sections(definition: od.Definition, i: int) -> tuple[sec.Section, sec.S
     """Both stations of span i, built, with each circle divided as the span requires."""
     a, b = definition.stations[i], definition.stations[i + 1]
     label = _span_label(a, b)
+    points = [isinstance(st.section, od.Point) for st in (a, b)]
+    if all(points):
+        raise LoftRefused(f"{label}: a span between two points has no section to loft")
+    if any(points):
+        point, neighbor = (a, b) if points[0] else (b, a)
+        toward = od.Direction.NEXT if points[0] else od.Direction.PREVIOUS
+        if od.is_flat_point_end(point, neighbor, toward):
+            raise LoftRefused(
+                f"{label}: point {point.name!r} lies flat in the plane of {neighbor.name!r}, which "
+                "lofted folds; write it as the neighbor's flat closure (oml.md section 2.3)"
+            )
     for st in (a, b):
         kind = od.TYPE_NAMES[type(st.section)]
         if isinstance(st.section, od.Point):
-            raise LoftRefused(
-                f"{label}: station {st.name!r} is a point, whose decided derivatives (oml.md "
-                "section 3.3 item 10) are not built yet (IP-OML-21); a point in its neighbor's "
-                "plane is OQ-DES-OML22"
-            )
+            continue
         if isinstance(st.section, od.Ellipse | od.EditCurve):
             raise LoftRefused(f"{label}: a {kind} station's pieces are not decided ({st.name!r})")
         if (
@@ -390,6 +406,8 @@ def span_sections(definition: od.Definition, i: int) -> tuple[sec.Section, sec.S
                 f"{label}: a {kind} station with a corner of radius zero has no corner piece "
                 f"({st.name!r})"
             )
+    if any(points):
+        return _point_span_sections(definition, i, 0 if points[0] else 1, label)
     built = []
     for st in (a, b):
         try:
@@ -408,6 +426,27 @@ def span_sections(definition: od.Definition, i: int) -> tuple[sec.Section, sec.S
             turns = proportional_side_turns(built[1 - k])
             out[k] = divided_circle(st.section.diameter_m, turns)  # type: ignore[union-attr]
     return out[0], out[1]
+
+
+def _point_span_sections(
+    definition: od.Definition, i: int, k: int, label: str
+) -> tuple[sec.Section, sec.Section]:
+    """A span from a point: the neighbor built as in any span (a circle divided as item 3 lays a
+    circle out beside a point), and the point's unit circle divided into the neighbor's pieces in
+    the neighbor's proportions, as a circle station there would be (item 10)."""
+    neighbor = definition.stations[i + 1 - k]
+    if isinstance(neighbor.section, od.Circle):
+        turns = circle_layout(definition, i)
+        other = divided_circle(neighbor.section.diameter_m, turns)
+    else:
+        try:
+            other = sec.build(neighbor)
+        except sec.SectionRefused as e:
+            kind = od.TYPE_NAMES[type(neighbor.section)]
+            raise LoftRefused(f"{label}: a {kind} station cannot be lofted: {e}") from e
+        turns = proportional_side_turns(other)
+    unit = divided_circle(2.0, turns)
+    return (unit, other) if k == 0 else (other, unit)
 
 
 # -------------------------------------------------------------------------- pieces and corners
@@ -621,6 +660,7 @@ def end_slopes(
     b: sec.Section | Sequence[Piece],
     label: str,
     factors: Sequence[float] | None = None,
+    share: Sequence[float] | None = None,
 ) -> tuple[tuple[tuple[float, float], ...], tuple[tuple[float, float], ...]]:
     """Each piece's reparameterization slopes at its two ends, on both stations (item 4). A piece's
     speed in v at an end is its own speed there, times its slope or Moebius factor, over its share.
@@ -628,10 +668,11 @@ def end_slopes(
     corner joint and meets the other half side at the geometric mean of their speeds at the side
     midpoint. A slope above 3 on an arc, a circle's half side, cannot be met without multiplying its
     degree, and is refused, naming the span and the piece. `factors` are the forward station's
-    Moebius factors; the aft station's pieces keep their own parameter."""
+    Moebius factors; the aft station's pieces keep their own parameter. `share` overrides item 1's
+    averaged shares: a span from a point takes its neighbor's own proportions (item 10)."""
     pa = a if not isinstance(a, sec.Section) else span_pieces(a, b)[0]  # type: ignore[arg-type]
     pb = b if not isinstance(b, sec.Section) else span_pieces(a, b)[1]  # type: ignore[arg-type]
-    share = shares(pa, pb)
+    share = list(share) if share is not None else shares(pa, pb)
     n = len(share)
     out = []
     for pieces, mu in ((pa, factors or [1.0] * n), (pb, [1.0] * n)):
@@ -724,6 +765,12 @@ def piece_terms(ss: SpanStation, piece: int) -> PieceTerms:
     num_p, num_n, w = _form(p.segment)
     if (p.t0, p.t1) != (0.0, 1.0):
         num_p, num_n, w = (subdivide(x, p.t0, p.t1) for x in (num_p, num_n, w))
+    if ss.is_point:
+        c, d, e, w = _point_terms(ss, p, num_p, w)
+        return _reparameterized(ss, piece, c, d, e, w)
+    if ss.is_circle and len(set(ss.sides)) > 1:
+        c, d, e, w = _differing_circle_terms(ss, p, num_p, num_n, w)
+        return _reparameterized(ss, piece, c, d, e, w)
     first, second = (ss.sides[i] for i in p.sides)
     if p.psi is not None and first != second:
         spread = compose(QUINTIC_SPREAD, np.array(p.psi))
@@ -738,8 +785,16 @@ def piece_terms(ss: SpanStation, piece: int) -> PieceTerms:
     )
     d = ss.scale_m * _sum(bernstein_product(cp, axis), bernstein_product(cn, normal))
     e = ss.scale_m * _sum(bernstein_product(ep, axis), bernstein_product(en, normal))
-    degree = max(len(x) - 1 for x in (position, d, e))
-    c, d, e = (elevate(x, degree) for x in (position, d, e))
+    return _reparameterized(ss, piece, position, d, e, w)
+
+
+def _reparameterized(
+    ss: SpanStation, piece: int, c: np.ndarray, d: np.ndarray, e: np.ndarray, w: np.ndarray
+) -> PieceTerms:
+    """The piece's terms at a common degree, composed with its reparameterization: its polynomial
+    on a half side, its Moebius factor on a corner piece (items 4 and 8)."""
+    degree = max(len(x) - 1 for x in (c, d, e))
+    c, d, e = (elevate(x, degree) for x in (c, d, e))
     slopes = ss.end_slopes[piece] if ss.end_slopes else (1.0, 1.0)
     factor = ss.factors[piece] if ss.factors else 1.0
     if slopes != (1.0, 1.0):
@@ -749,6 +804,121 @@ def piece_terms(ss: SpanStation, piece: int) -> PieceTerms:
         degree = max(len(x) - 1 for x in (c, w))
         c, d, e, w = (moebius(elevate(x, degree), factor) for x in (c, d, e, w))
     return PieceTerms(c, d, e, w)
+
+
+#: The angle in (y, z) of each side's midpoint direction, in the order of `od.Side`. A section's
+#: quarter q runs from side q's midpoint to side q + 1's, the way the section parameter increases.
+SIDE_ANGLES = np.arctan2(SIDE_DIRECTIONS[:, 1], SIDE_DIRECTIONS[:, 0])
+
+
+def _quarter_of(direction: Vec) -> tuple[int, float]:
+    """The quarter a direction from a circle's center lies in, and the fraction of the quarter's
+    turn it has made (0 at side q's midpoint, 1 at side q + 1's)."""
+    angle = math.atan2(direction[1], direction[0])
+    for q in range(4):
+        turned = (SIDE_ANGLES[q] - angle) % (2 * math.pi)  # the section runs clockwise in (y, z)
+        if turned < math.pi / 2 + 1e-12:
+            return q, min(1.0, turned / (math.pi / 2))
+    raise AssertionError("a direction in no quarter")
+
+
+def _differing_circle_terms(
+    ss: SpanStation, p: Piece, num_p: np.ndarray, num_n: np.ndarray, w: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """A circle piece's terms where the circle's sides' controls differ (item 7): each control
+    coefficient spread across the whole quarter by the quintic smoothstep in the quarter's own
+    parameter psi, the 90 degree arc's rational one. The piece keeps its own arc form, in which psi
+    is a Moebius map N(t) / Dn(t) of the piece's own parameter, fixed by its ends and its middle; so
+    the spread's numerator has degree 5 over Dn^5, which every term of the piece takes on."""
+    seg = p.segment
+    if not isinstance(seg, sec.Arc):
+        raise AssertionError("a divided circle's piece that is not an arc")
+
+    def direction(t: float) -> Vec:
+        return bernstein_eval(num_p, t) / float(bernstein_eval(w, t)) - seg.center
+
+    # The quarter is the piece's middle's: an end on a side's midpoint belongs to two quarters.
+    q, _ = _quarter_of(direction(0.5))
+
+    def psi_at(t: float) -> float:
+        d = direction(t)
+        turned = (SIDE_ANGLES[q] - math.atan2(d[1], d[0])) % (2 * math.pi)
+        if turned > 1.5 * math.pi:  # just short of the quarter's start, by rounding
+            turned -= 2 * math.pi
+        fraction = min(1.0, max(0.0, turned / (math.pi / 2)))
+        return _rational_turn_param(math.pi / 2, fraction)
+
+    psi0, psi_mid, psi1 = psi_at(0.0), psi_at(0.5), psi_at(1.0)
+    mu = (psi_mid - psi0) / (psi1 - psi_mid)
+    numer = np.array([psi0, mu * psi1])  # N(t), Bernstein degree 1
+    denom = np.array([1.0, mu])  # Dn(t)
+
+    def power(c: np.ndarray, k: int) -> np.ndarray:
+        out = np.array([1.0])
+        for _ in range(k):
+            out = bernstein_product(out, c)
+        return out
+
+    rest = denom - numer  # Dn - N
+    spread = np.zeros(6)
+    for i, coeff in enumerate(QUINTIC_SPREAD):
+        if coeff:
+            spread = spread + coeff * math.comb(5, i) * bernstein_product(
+                power(numer, i), power(rest, 5 - i)
+            )
+    denom5 = power(denom, 5)
+    first, second = ss.sides[q], ss.sides[(q + 1) % 4]
+    coeffs = [
+        first.components[k] * denom5 + (second.components[k] - first.components[k]) * spread
+        for k in range(4)
+    ]
+    st = ss.station
+    axis = np.hstack([w[:, None], np.zeros((len(w), 2))])
+    normal = np.hstack([np.zeros((len(num_n), 1)), num_n])
+    offset = np.outer(w, [st.y_m, st.z_m])
+    position = np.hstack(
+        [elevate(st.x_m * w, len(num_p) - 1)[:, None], num_p + elevate(offset, len(num_p) - 1)]
+    )
+    position = bernstein_product(denom5, position)
+    cp, cn, ep, en = coeffs
+    d = ss.scale_m * _sum(bernstein_product(cp, axis), bernstein_product(cn, normal))
+    e = ss.scale_m * _sum(bernstein_product(ep, axis), bernstein_product(en, normal))
+    return position, d, e, bernstein_product(denom5, w)
+
+
+def _quarter_sides(direction: Vec) -> tuple[int, int]:
+    """The two sides bounding the quarter a direction from the center lies in: those whose outward
+    directions it is closest to."""
+    order = np.argsort(-(SIDE_DIRECTIONS @ direction))
+    return int(order[0]), int(order[1])
+
+
+def _point_terms(
+    ss: SpanStation, p: Piece, num_c: np.ndarray, wc: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """A point's terms on one piece of its unit circle, over the circle's weight squared (item 10):
+    the point itself, and the differential ellipse stretched by the quarter's two sides' controls,
+    the parts along the axis blended by the squared components of the circle's point along those
+    sides' directions."""
+    st = ss.station
+    mid = bernstein_eval(num_c, 0.5) / float(bernstein_eval(wc, 0.5))
+    wp = bernstein_product(wc, wc)
+    axial_d = np.zeros(len(wp))
+    axial_e = np.zeros(len(wp))
+    across_d = np.zeros((len(wp), 2))
+    across_e = np.zeros((len(wp), 2))
+    for side in _quarter_sides(mid):
+        direction = SIDE_DIRECTIONS[side]
+        along = num_c @ direction
+        sq = bernstein_product(along, along)
+        lat = np.outer(bernstein_product(along, wc), direction)
+        cp, cn, ep, en = ss.sides[side].components
+        axial_d, axial_e = axial_d + cp * sq, axial_e + ep * sq
+        across_d, across_e = across_d + cn * lat, across_e + en * lat
+    position = np.outer(wp, [st.x_m, st.y_m, st.z_m])
+    d = ss.scale_m * np.column_stack([axial_d, across_d])
+    e = ss.scale_m * np.column_stack([axial_e, across_e])
+    return position, d, e, wp
 
 
 def span_patch(a: SpanStation, b: SpanStation, piece: int) -> tuple[np.ndarray, np.ndarray]:
@@ -781,12 +951,23 @@ def station_point(ss: SpanStation, piece: int, f: float) -> Vec:
 def _plane_values(
     ss: SpanStation, piece: int, f: float, normals: Sequence[Vec], cache: dict
 ) -> Vec:
+    if ss.is_point:
+        # A point has no extent; where the mirror planes cross it is where they cross its unit
+        # circle, the directions its derivatives take.
+        yz = _circle_point(ss, piece, f)
+        return np.array([n[1] * yz[0] + n[2] * yz[1] for n in normals])
     key = (id(ss), piece)
     if key not in cache:
         cache[key] = piece_terms(ss, piece)
     terms = cache[key]
     yz = bernstein_eval(terms.c, f)[1:] / float(bernstein_eval(terms.w, f))
     return np.array([n[1] * yz[0] + n[2] * yz[1] for n in normals])
+
+
+def _circle_point(ss: SpanStation, piece: int, f: float) -> Vec:
+    """A point station's unit circle at v fraction `f` of the piece, about its center."""
+    seg = ss.pieces[piece].segment
+    return seg.point(_arc_angle_fraction(seg, own_parameter(ss, piece, f))) - seg.center
 
 
 def _breakpoints(ss: SpanStation, piece: int, normals: Sequence[Vec], cache: dict) -> list[float]:
@@ -885,19 +1066,38 @@ def layout(definition: od.Definition, i: int) -> Span:
                     f"{label}: both stations are circles and {st.name!r}'s sides' controls "
                     "differ, which no patch within the degree limit can hold (item 7)"
                 )
-            raise LoftRefused(
-                f"{label}: circle {st.name!r} has sides whose controls differ; its spread across "
-                "each quarter is not built yet (IP-OML-22)"
-            )
+            continue
+    points = [isinstance(st.section, od.Point) for st in (a, b)]
+    share = None
+    if any(points):
+        # A point has no length: each piece's share is the neighbor's own proportion (item 10).
+        neighbor = pb if points[0] else pa
+        share = shares(neighbor, neighbor)
     factors = corner_factors(pa, pb, label)
-    slopes_a, slopes_b = end_slopes(pa, pb, label, factors)
+    slopes_a, slopes_b = end_slopes(pa, pb, label, factors, share)
     return Span(
         i,
         SpanStation(
-            a, sa, pa, sides_a, length_scale_m(definition, i), circles[0], slopes_a, tuple(factors)
+            a,
+            sa,
+            pa,
+            sides_a,
+            length_scale_m(definition, i),
+            circles[0],
+            slopes_a,
+            tuple(factors),
+            points[0],
         ),
         SpanStation(
-            b, sb, pb, sides_b, length_scale_m(definition, i + 1), circles[1], slopes_b, ()
+            b,
+            sb,
+            pb,
+            sides_b,
+            length_scale_m(definition, i + 1),
+            circles[1],
+            slopes_b,
+            (),
+            points[1],
         ),
         label,
     )
@@ -959,6 +1159,17 @@ def own_parameter(ss: SpanStation, piece: int, f: float) -> float:
     return p.t0 + (p.t1 - p.t0) * t
 
 
+def _arc_angle_fraction(seg: sec.Arc, t: float) -> float:
+    """The fraction of an arc's angle at its symmetric rational quadratic's own parameter t, the
+    inverse of `_rational_turn_param`, computed from the quadratic itself."""
+    half = abs(seg.turn_rad) / 2
+    w = math.cos(half)
+    b0, b1, b2 = (1 - t) ** 2, 2 * t * (1 - t) * w, t * t
+    x = (b0 + b2) * math.cos(half) + b1 / math.cos(half)
+    y = (b2 - b0) * math.sin(half)
+    return (math.atan2(y, x) + half) / (2 * half)
+
+
 def defining_point(span: Span, piece: int, s: float, f: float) -> Vec:
     """The span's point by its definition, evaluated directly rather than through the patch: each
     station's point and true normal from its segment (an arc by trigonometry, a transition by its
@@ -979,17 +1190,33 @@ def defining_point(span: Span, piece: int, s: float, f: float) -> Vec:
         p = ss.pieces[piece]
         seg = p.segment
         t = own_parameter(ss, piece, f)
-        if isinstance(seg, sec.Arc):
-            half = abs(seg.turn_rad) / 2
-            w = math.cos(half)
-            b0, b1, b2 = (1 - t) ** 2, 2 * t * (1 - t) * w, t * t
-            x = (b0 + b2) * math.cos(half) + b1 / math.cos(half)
-            y = (b2 - b0) * math.sin(half)
-            g = (math.atan2(y, x) + half) / (2 * half)
-        else:
-            g = t
+        st = ss.station
+        if ss.is_point:
+            q = _circle_point(ss, piece, f)
+            dd = np.zeros(3)
+            ee = np.zeros(3)
+            for side in _quarter_sides(q):
+                direction = SIDE_DIRECTIONS[side]
+                along = float(q @ direction)
+                cp, cn, ep, en = ss.sides[side].components
+                dd += cp * along**2 * AXIS + cn * along * np.array([0.0, *direction])
+                ee += ep * along**2 * AXIS + en * along * np.array([0.0, *direction])
+            c3 = np.array([st.x_m, st.y_m, st.z_m])
+            out += hc * c3 + ss.scale_m * (hd * dd + he * ee)
+            continue
+        g = _arc_angle_fraction(seg, t) if isinstance(seg, sec.Arc) else t
         point, n = seg.point(g), seg.normal(g)
         first, second = (ss.sides[i] for i in p.sides)
+        if ss.is_circle and len(set(ss.sides)) > 1:
+            q, fraction = _quarter_of(point - seg.center)
+            psi = _rational_turn_param(math.pi / 2, fraction)
+            first, second = ss.sides[q], ss.sides[(q + 1) % 4]
+            g = od.corner_spread(min(1.0, max(0.0, psi)))
+            cp, cn, ep, en = (1 - g) * first.components + g * second.components
+            n3 = np.array([0.0, n[0], n[1]])
+            c3 = np.array([st.x_m, point[0] + st.y_m, point[1] + st.z_m])
+            out += hc * c3 + ss.scale_m * (hd * (cp * AXIS + cn * n3) + he * (ep * AXIS + en * n3))
+            continue
         if p.psi is not None:
             local = (t - p.t0) / (p.t1 - p.t0)
             psi = p.psi[0] + (p.psi[1] - p.psi[0]) * local
@@ -998,7 +1225,6 @@ def defining_point(span: Span, piece: int, s: float, f: float) -> Vec:
             spread = 0.0
         cp, cn, ep, en = (1 - spread) * first.components + spread * second.components
         n3 = np.array([0.0, n[0], n[1]])
-        st = ss.station
         c3 = np.array([st.x_m, point[0] + st.y_m, point[1] + st.z_m])
         out += hc * c3 + ss.scale_m * (hd * (cp * AXIS + cn * n3) + he * (ep * AXIS + en * n3))
     return out

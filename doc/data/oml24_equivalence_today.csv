@@ -1,0 +1,11 @@
+# Measured 2026-12-08 against cad/modular_sUAS_nose_tail.vsp3 at U = 1 (oml.md OQ-DES-OML24).
+# chord_sag_mm: largest distance from the midpoint of a facet edge round the body to OpenVSP's surface, 9 sections at u = 0.1..0.9, w evenly spaced.
+# compgeom_volume_mm3: CompGeom on the fuselage alone, the same surface exported with that many points round (201 and 401 are the committed file's own).
+body,points_round,chord_sag_mm,compgeom_volume_mm3,compgeom_area_mm2
+Nose,17,1.4645,876381.49,50384.14
+Nose,68,0.2755,894868.97,51082.14
+Nose,201,0.0312,897707.48,51202.30
+Tail,17,1.4492,577222.57,41240.39
+Tail,68,0.2589,589993.60,41846.97
+Tail,401,0.0074,594462.85,41990.63
+# FreeCAD exact solid: Nose 897621.5 mm3, 51199.42 mm2; Tail 593167.56 mm3, 42071.71 mm2.

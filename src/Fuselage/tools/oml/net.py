@@ -1,0 +1,106 @@
+"""The OML's control net, ready for FreeCAD: every exact patch of the symmetry cell, in mm.
+
+This is the one place lengths cross from the construction's SI to FreeCAD's millimeters (oml.md
+section 2.5). Everything the FreeCAD side needs is plain data, lists of numbers, so that it crosses
+the geometry bridge without any object of this side's: the cell's patches (the loft's and the
+edge, sharp and round end caps'), the mirror planes to repeat the cell by, and where an end that is
+not a point is closed by a planar face (oml.md section 3.3 items 5, 11 and 12). The FreeCAD side
+is `src/Fuselage/freecad/oml_solid.py`.
+"""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+from oml import caps, loft
+from oml import definition as od
+
+MM_PER_M = 1000.0
+
+#: The closures FreeCAD closes with a planar face in the end station's own plane (section 3.3
+#: item 11): an end OpenVSP leaves open is closed too, since the FreeCAD OML must be a solid.
+PLANAR_CLOSURES = (od.ClosureType.OPEN, od.ClosureType.FLAT, od.ClosureType.POINT)
+
+
+def _scaled_section(s: od.Section, u: float) -> od.Section:
+    if isinstance(s, od.Point):
+        return s
+    if isinstance(s, od.Circle):
+        return od.Circle(s.diameter_m * u)
+    if isinstance(s, od.Ellipse):
+        return od.Ellipse(s.width_m * u, s.height_m * u)
+    if isinstance(s, od.RoundedRectangle):
+        return replace(
+            s,
+            width_m=s.width_m * u,
+            height_m=s.height_m * u,
+            corner_radius_m={c: r * u for c, r in s.corner_radius_m.items()},
+        )
+    if isinstance(s, od.SpiralRoundedRectangle):
+        return od.SpiralRoundedRectangle(
+            s.width_m * u,
+            s.height_m * u,
+            {c: r * u for c, r in s.corner_radius_m.items()},
+            {c: t * u for c, t in s.transition_length_m.items()},
+        )
+    return replace(s, width_m=s.width_m * u, height_m=s.height_m * u)
+
+
+def scaled(definition: od.Definition, u: float) -> od.Definition:
+    """The definition at unit size `u`: every length times `u`. Angles, and strengths and
+    curvatures, which are multiples of each station's length scale (section 2.5), are unchanged, so
+    the scaled body is the original scaled exactly."""
+    if u <= 0.0:
+        raise ValueError(f"a unit size must be > 0, not {u!r}")
+    stations = tuple(
+        replace(
+            st,
+            x_m=st.x_m * u,
+            y_m=st.y_m * u,
+            z_m=st.z_m * u,
+            section=_scaled_section(st.section, u),
+        )
+        for st in definition.stations
+    )
+    limits = definition.limits
+    if limits is not None:
+        limits = od.Limits(limits.min_corner_radius_m * u, limits.max_setback_m * u)
+    return replace(definition, stations=stations, limits=limits)
+
+
+def _plain(patch: loft.Patch) -> dict:
+    return {
+        "span": patch.span,
+        "piece": patch.piece,
+        "poles": (patch.poles * MM_PER_M).tolist(),
+        "weights": patch.weights.tolist(),
+    }
+
+
+def cell_patches(definition: od.Definition) -> list[loft.Patch]:
+    """Every patch of the symmetry cell, in m: the loft's, then the end caps'."""
+    out = loft.loft(definition)
+    for end in (caps.FIRST_END, caps.LAST_END):
+        out += caps.cell_cap_patches(definition, end)
+    return out
+
+
+def flat_ends_mm(definition: od.Definition) -> list[float]:
+    """Where each end that is not a point, and not a protruding cap, is closed by a planar face."""
+    out = []
+    for end in (caps.FIRST_END, caps.LAST_END):
+        st = definition.stations[end]
+        if not isinstance(st.section, od.Point) and st.closure.type in PLANAR_CLOSURES:
+            out.append(st.x_m * MM_PER_M)
+    return out
+
+
+def control_net(definition: od.Definition, u: float = 1.0) -> dict:
+    """The OML at unit size `u` as plain data for `oml_solid.build`, in mm."""
+    body = scaled(definition, u)
+    return {
+        "name": body.name,
+        "patches": [_plain(p) for p in cell_patches(body)],
+        "mirror_normals": [list(p.normal) for p in body.mirror_planes],
+        "flat_ends_mm": flat_ends_mm(body),
+    }

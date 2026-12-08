@@ -1,0 +1,229 @@
+"""The OML solid in FreeCAD, built from the control net `oml.net.control_net` writes (oml.md
+section 3; IP-OML-12, IP-OML-23).
+
+Runs in FreeCAD's interpreter, through the geometry bridge or `freecadcmd`, and takes only plain
+data: lists of numbers in mm. Each patch of the symmetry cell becomes a rational B-spline surface
+holding the patch exactly, its poles and weights as given; the cell is repeated by each mirror
+plane in turn; the faces are sewn; and each end that is not a point or a protruding cap is closed by
+the planar face its free edges bound in that end's plane (section 3.3 item 11). A degenerate edge,
+where a span from a point collapses, is OpenCASCADE's own and needs nothing here.
+"""
+
+import math
+import sys
+from pathlib import Path
+
+import FreeCAD as App
+import Part
+
+#: Where the `oml` package lives. Its control net is pure Python and numpy, so FreeCAD's own
+#: interpreter computes it when the solid is built without the geometry bridge, as a cowl build is.
+#: Appended, never prepended, so nothing in it can shadow a module of this directory.
+TOOLS_DIR = str(Path(__file__).resolve().parent.parent / "tools")
+
+#: Where the OML definition files live: `nose.toml`, `tail.toml`.
+OML_DIR = Path(__file__).resolve().parent.parent / "oml"
+
+#: How close a free edge must lie to an end's plane x = constant to belong to it, in mm: far above
+#: the patches' rounding, far below any station spacing.
+END_PLANE_TOL_MM = 1e-6
+
+
+def surface(poles, weights):
+    """One patch as an exact rational B-spline surface: a single Bezier span in each direction."""
+    nu = len(poles) - 1
+    nv = len(poles[0]) - 1
+    s = Part.BSplineSurface()
+    s.buildFromPolesMultsKnots(
+        [[App.Vector(*p) for p in row] for row in poles],
+        [nu + 1, nu + 1],
+        [nv + 1, nv + 1],
+        [0.0, 1.0],
+        [0.0, 1.0],
+        False,
+        False,
+        nu,
+        nv,
+        weights,
+    )
+    return s
+
+
+def _free_edges(shape):
+    return [
+        e
+        for e in shape.Edges
+        if not e.Degenerated and len(shape.ancestorsOfType(e, Part.Face)) == 1
+    ]
+
+
+def _on_plane(edge, x_mm):
+    points = [v.Point for v in edge.Vertexes] + [
+        edge.valueAt(edge.FirstParameter * 0.5 + edge.LastParameter * 0.5)
+    ]
+    return all(abs(p.x - x_mm) < END_PLANE_TOL_MM for p in points)
+
+
+def body_faces(net):
+    """The cell's faces, repeated by each mirror plane in turn into the whole body's."""
+    faces = [surface(p["poles"], p["weights"]).toShape() for p in net["patches"]]
+    shape = Part.Compound(faces)
+    for n in net["mirror_normals"]:
+        shape = Part.Compound([shape, shape.mirror(App.Vector(), App.Vector(*n))])
+    return shape.Faces
+
+
+def build(net):
+    """The OML solid from its control net. Raises ValueError, naming the body, where the faces do
+    not close into a valid solid."""
+    shell = Part.Shell(body_faces(net))
+    shell.sewShape()
+    shell = Part.Shell(shell.Faces)
+    caps = []
+    for x_mm in net["flat_ends_mm"]:
+        rim = [e for e in _free_edges(shell) if _on_plane(e, x_mm)]
+        if not rim:
+            raise ValueError(f"{net['name']}: no free edges at the end x = {x_mm} mm to close")
+        caps.append(Part.Face(Part.Wire(Part.__sortEdges__(rim))))
+    closed = Part.Shell(shell.Faces + caps)
+    closed.sewShape()
+    closed = Part.Shell(closed.Faces)
+    solid = Part.Solid(closed)
+    if solid.Volume < 0:
+        solid.reverse()
+    if not closed.isClosed():
+        raise ValueError(
+            f"{net['name']}: the faces do not close; {len(_free_edges(closed))} free edges"
+        )
+    if not solid.isValid():
+        raise ValueError(f"{net['name']}: the solid is not valid")
+    return solid
+
+
+def from_definition(name, u=1.0):
+    """The OML solid of definition file `oml/<name>.toml` at unit size `u`, in mm, its control net
+    computed in this interpreter (oml.md section 3; IP-OML-18)."""
+    if TOOLS_DIR not in sys.path:
+        sys.path.append(TOOLS_DIR)
+    from oml import definition, net
+
+    return build(net.control_net(definition.read(OML_DIR / (name + ".toml")), u))
+
+
+def summary(solid):
+    """What a test asks of the solid, as plain data."""
+    # The default bounding box encloses each B-spline's poles, not the surface: the optimal one,
+    # computed from the surface, is the body's own extent.
+    box = solid.optimalBoundingBox(False, False)
+    planar = [f for f in solid.Faces if f.Surface.TypeId == "Part::GeomPlane"]
+    return {
+        "valid": solid.isValid(),
+        "closed": solid.Shells[0].isClosed() if solid.Shells else False,
+        "faces": len(solid.Faces),
+        "planar_faces": len(planar),
+        "planar_face_x_mm": sorted(f.CenterOfMass.x for f in planar),
+        "volume_mm3": solid.Volume,
+        "area_mm2": solid.Area,
+        "bound_box_mm": [box.XMin, box.YMin, box.ZMin, box.XMax, box.YMax, box.ZMax],
+    }
+
+
+def asymmetry_mm(solid, normal, samples=12):
+    """The largest distance from a point of the solid's surface, mirrored in the plane through the
+    origin with unit `normal`, back to the solid's surface, over a grid on every lofted face."""
+    n = App.Vector(*normal)
+    worst = 0.0
+    for face in solid.Faces:
+        # A planar end face's parameter range is a rectangle reaching past its rounded corners,
+        # off the solid; its boundary is the B-spline faces' own edges, sampled with them.
+        if face.Surface.TypeId == "Part::GeomPlane":
+            continue
+        u0, u1, v0, v1 = face.ParameterRange
+        for i in range(samples + 1):
+            for j in range(samples + 1):
+                p = face.valueAt(u0 + (u1 - u0) * i / samples, v0 + (v1 - v0) * j / samples)
+                image = p - n * (2 * p.dot(n))
+                worst = max(worst, solid.Shells[0].distToShape(Part.Vertex(image))[0])
+    return worst
+
+
+def seam_angles(solid, samples=9):
+    """For every edge two faces share, the largest angle between their surface normals along it, in
+    degrees, with the edge's midpoint: an edge of the solid is where this is not zero."""
+    out = []
+    shell = solid.Shells[0]
+    for edge in shell.Edges:
+        if edge.Degenerated:
+            continue
+        faces = shell.ancestorsOfType(edge, Part.Face)
+        if len(faces) != 2:
+            continue
+        worst = 0.0
+        for k in range(samples):
+            t = (
+                edge.FirstParameter
+                + (edge.LastParameter - edge.FirstParameter) * (k + 0.5) / samples
+            )
+            p = edge.valueAt(t)
+            normals = []
+            for face in faces:
+                u, v = face.Surface.parameter(p)
+                n = face.normalAt(u, v)
+                normals.append(n)
+            c = max(-1.0, min(1.0, normals[0].dot(normals[1])))
+            worst = max(worst, math.degrees(math.acos(abs(c))))
+        mid = edge.valueAt(0.5 * (edge.FirstParameter + edge.LastParameter))
+        out.append({"x_mm": mid.x, "y_mm": mid.y, "z_mm": mid.z, "angle_deg": worst})
+    return out
+
+
+def station_edge_curvatures(solid, x_mm, samples=11):
+    """The curvature of every edge of the solid lying in the plane x = x_mm, in 1/mm, sampled along
+    each: a station's own section, held exactly by the patches' boundaries."""
+    out = []
+    for edge in solid.Edges:
+        if edge.Degenerated or not _on_plane(edge, x_mm):
+            continue
+        out.append(
+            [
+                edge.curvatureAt(
+                    edge.FirstParameter
+                    + (edge.LastParameter - edge.FirstParameter) * k / (samples - 1)
+                )
+                for k in range(samples)
+            ]
+        )
+    return out
+
+
+def face_point(solid, face_index, u, v):
+    face = solid.Faces[face_index]
+    return list(face.Surface.value(u, v))
+
+
+def section_curvature_max(solid, x_mm, samples=200):
+    """The largest curvature, in 1/mm, of the solid's section by the plane x = x_mm, sampled along
+    each of the section's edges, as OpenCASCADE computes the section."""
+    worst = 0.0
+    edges = [e for wire in solid.slice(App.Vector(1, 0, 0), x_mm) for e in wire.Edges]
+    if not edges:
+        raise ValueError(f"the plane x = {x_mm} mm does not cut the solid")
+    for edge in edges:
+        for k in range(samples + 1):
+            t = edge.FirstParameter + (edge.LastParameter - edge.FirstParameter) * k / samples
+            worst = max(worst, edge.curvatureAt(t))
+    return worst
+
+
+def distances_to_patches_mm(patches, points):
+    """The distance from each point to the nearest of the patches' surfaces, in mm, by
+    OpenCASCADE's exact point-to-shape distance."""
+    shape = Part.Compound([surface(p["poles"], p["weights"]).toShape() for p in patches])
+    return [shape.distToShape(Part.Vertex(App.Vector(*q)))[0] for q in points]
+
+
+def distances_to_solid_mm(solid, points):
+    """The distance from each point to the solid's surface, in mm, by OpenCASCADE's exact
+    point-to-shape distance."""
+    shell = solid.Shells[0]
+    return [shell.distToShape(Part.Vertex(App.Vector(*q)))[0] for q in points]

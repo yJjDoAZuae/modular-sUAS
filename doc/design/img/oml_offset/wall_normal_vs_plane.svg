@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 635" role="img" preserveAspectRatio="xMidYMid meet"><title>the wall thickness along the surface normal against the thickness in the section plane</title><style>
+.axis { stroke:#9fb0ba; stroke-width:1.2; }
+.grid { stroke:#9fb0ba; stroke-width:.8; stroke-dasharray:3 4; }
+.ok   { fill:#0b6e80; fill-opacity:.55; stroke:none; }
+.bad  { stroke:#b8372a; stroke-width:2.4; fill:none; }
+.ink  { stroke:#101619; stroke-width:2; fill:none; }
+.wall { fill:#101619; fill-opacity:.10; stroke:none; }
+.teal { stroke:#0b6e80; stroke-width:2.2; fill:none; }
+.red  { stroke:#b8372a; stroke-width:2.2; fill:none; }
+.dash { stroke:#9fb0ba; stroke-width:1.4; stroke-dasharray:5 4; fill:none; }
+.hteal{ fill:#0b6e80; } .hred{ fill:#b8372a; }
+text { font-family:Helvetica, Arial, sans-serif; fill:#101619; }
+.t  { font-size:18px; }
+.s  { font-size:17px; }
+.h  { font-size:20px; font-weight:bold; }
+.cr { fill:#b8372a; } .ct { fill:#0b6e80; }
+</style><rect x="0" y="0" width="960" height="635" fill="#ffffff"/><text class="h" x="20" y="34">One wall, two thicknesses: 0.6 mm along the normal is 0.6 / cos θ in the section plane</text><polygon class="wall" points="260.0,440.0 478.0,128.7 605.7,218.2 387.8,529.5"/><line class="ink" x1="260.0" y1="440.0" x2="478.0" y2="128.7"/><line class="ink" x1="387.8" y1="529.5" x2="605.7" y2="218.2"/><line class="dash" x1="260.0" y1="440.0" x2="260.0" y2="290.0"/><text class="s" x="250.0" y="436.0" transform="rotate(-90 250.0 436.0)">body axis direction</text><path stroke="#101619" stroke-width="1.6" fill="none" d="M260.0 360.0 A80 80 0 0 1 305.9 374.5"/><text class="t" x="292.0" y="345.0">θ</text><line class="dash" x1="224.7" y1="276.2" x2="685.2" y2="276.2"/><text class="s" x="224.7" y="266.2">section plane</text><line class="teal" x1="374.7" y1="276.2" x2="502.5" y2="365.6"/><line class="red" x1="374.7" y1="276.2" x2="565.2" y2="276.2"/><circle class="hteal" cx="502.5" cy="365.6" r="4"/><circle class="hred" cx="565.2" cy="276.2" r="4"/><text class="t cr" x="617.2" y="232.2">0.6 / cos θ in the section plane</text><text class="s" x="617.2" y="256.2">tail flanks (θ = 35°): 0.733 mm; nose: to 0.815 mm</text><text class="t ct" x="522.5" y="393.6">0.6 mm along the normal: the 3-D offset (alt. 5)</text><text class="t" x="328.0" y="134.7">outer surface</text><text class="t" x="409.8" y="523.5">inner surface</text><text class="s" x="20" y="590">Today’s construction holds 0.6 mm in the section plane, so its wall is 0.6 · cos θ along the normal: 0.49 mm at 35°.</text><text class="s" x="20" y="615">The wall is exaggerated: drawn at 260 px per mm.</text></svg>

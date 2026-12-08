@@ -93,6 +93,82 @@ class EditMode(Enum):
     CUBIC_BEZIER = "cubic_bezier"
 
 
+class ClosureType(Enum):
+    """How OpenVSP closes the body at a first or last station that is not a point: its fuselage
+    end caps (`NO_END_CAP` ... `POINT_END_CAP`, oml.md section 3.8). FreeCAD closes an open, flat or
+    point end with a planar face, and builds edge, sharp and round caps (section 3.3 items 11, 12)."""
+
+    OPEN = "open"
+    FLAT = "flat"
+    ROUND = "round"
+    EDGE = "edge"
+    SHARP = "sharp"
+    POINT = "point"
+
+
+#: Each closure type's value of OpenVSP's `CapUMinOption` / `CapUMaxOption`.
+CLOSURE_OPTION = {
+    ClosureType.OPEN: 0,
+    ClosureType.FLAT: 1,
+    ClosureType.ROUND: 2,
+    ClosureType.EDGE: 3,
+    ClosureType.SHARP: 4,
+    ClosureType.POINT: 5,
+}
+#: OpenVSP's limits on its end-cap parameters (`CapUMinLength`, `...Offset`, `...Strength`).
+CLOSURE_LENGTH_RANGE = (0.0, 20.0)
+CLOSURE_OFFSET_RANGE = (-20.0, 20.0)
+CLOSURE_STRENGTH_RANGE = (0.0, 1.0)
+
+
+@dataclass(frozen=True, slots=True)
+class Closure:
+    """An end's closure as OpenVSP holds it, with OpenVSP's defaults (oml.md section 2.3)."""
+
+    type: ClosureType = ClosureType.OPEN
+    length: float = 1.0
+    offset: float = 0.0
+    strength: float = 0.5
+    sweep: bool = False
+
+
+OPEN = Closure()
+
+#: The parameters each closure type's construction uses (oml.md section 3.8): only the sharp cap
+#: uses its strength, and open, flat and point ends use none. A file that writes a parameter its
+#: type does not use is refused.
+CLOSURE_PARAMETERS: dict[ClosureType, tuple[str, ...]] = {
+    ClosureType.OPEN: (),
+    ClosureType.FLAT: (),
+    ClosureType.POINT: (),
+    ClosureType.EDGE: ("length", "offset", "sweep"),
+    ClosureType.ROUND: ("length", "offset", "sweep"),
+    ClosureType.SHARP: ("length", "offset", "strength", "sweep"),
+}
+#: The strength OpenVSP fixes on a type that does not use it (`Geom::UpdateEndCaps`): 1 on a round
+#: cap, 0 on an edge cap, its default otherwise.
+FIXED_STRENGTH = {ClosureType.ROUND: 1.0, ClosureType.EDGE: 0.0}
+
+
+def closure(
+    type: ClosureType,
+    length: float = OPEN.length,
+    offset: float = OPEN.offset,
+    strength: float = OPEN.strength,
+    sweep: bool = OPEN.sweep,
+) -> Closure:
+    """A closure holding only what its type uses, every other parameter at the value OpenVSP
+    keeps for it, so that a closure equals itself after a trip through a `.vsp3`."""
+    used = CLOSURE_PARAMETERS[type]
+    return Closure(
+        type,
+        length if "length" in used else OPEN.length,
+        offset if "offset" in used else OPEN.offset,
+        strength if "strength" in used else FIXED_STRENGTH.get(type, OPEN.strength),
+        sweep if "sweep" in used else OPEN.sweep,
+    )
+
+
 #: The key a definition file once used to choose a spread per corner. It is refused by name,
 #: since every corner now takes the same spread (oml.md section 2.3) and a file that still writes
 #: it was written for a rule the design no longer has.
@@ -198,6 +274,24 @@ class Station:
     continuity: int
     section: Section
     controls: Controls
+    closure: Closure = OPEN
+
+
+def is_flat_point_end(point: Station, neighbor: Station, toward_neighbor: Direction) -> bool:
+    """Whether `point`, a point station at an end, lies in its neighbor's plane with angles of
+    +-90 degrees and zero curvature toward it on every side, at both stations: a flat end written
+    the way today's `.vsp3` writes it, which a definition writes as the neighbor's flat closure
+    instead (oml.md section 2.3). Lofted, it folds (OQ-DES-OML21)."""
+    if not isinstance(point.section, Point) or point.x_m != neighbor.x_m:
+        return False
+    back = Direction.PREVIOUS if toward_neighbor is Direction.NEXT else Direction.NEXT
+    for st, d in ((point, toward_neighbor), (neighbor, back)):
+        for c in st.controls[d].values():
+            if c.angle_rad is None or abs(abs(c.angle_rad) - math.pi / 2) > 1e-12:
+                return False
+            if c.curvature != 0.0:
+                return False
+    return True
 
 
 @dataclass(frozen=True, slots=True)
@@ -282,6 +376,18 @@ class _Reader:
         stations: list[Station] = []
         for i, entry in enumerate(raw):
             stations.append(self.station_entry(entry, i, len(raw), stations, limits))
+        for point, neighbor, d in (
+            (stations[0], stations[1], Direction.NEXT),
+            (stations[-1], stations[-2], Direction.PREVIOUS),
+        ):
+            if is_flat_point_end(point, neighbor, d):
+                self.station = point.name
+                raise self.fail(
+                    "section.type",
+                    f"a point in the plane of station {neighbor.name!r}, at +-90 degrees with no "
+                    "curvature, is not a way to write a flat end: remove this station and give "
+                    f'{neighbor.name!r} a closure with type = "flat" (oml.md section 2.3)',
+                )
         self.station = None
         return Definition(name, tuple(stations), planes, limits)
 
@@ -339,7 +445,9 @@ class _Reader:
         self.station = name
         if any(s.name == name for s in before):
             raise self.fail("name", "is used by an earlier station")
-        self.keys(t, ("name", "x_m", "y_m", "z_m", "continuity", "section", "controls"), "")
+        self.keys(
+            t, ("name", "x_m", "y_m", "z_m", "continuity", "section", "controls", "closure"), ""
+        )
         x = self.number(self.required(t, "x_m", ""), "x_m")
         if before and x < before[-1].x_m:
             raise self.fail("x_m", f"{x!r} is behind the previous station's {before[-1].x_m!r}")
@@ -353,13 +461,50 @@ class _Reader:
             raise self.fail("continuity", "must be 0 at the first and last station")
         section = self.section(self.required(t, "section", ""), end, limits)
         controls = self.controls(t.get("controls", {}), int(continuity))
+        closure = OPEN
+        if "closure" in t:
+            if not end or isinstance(section, Point):
+                raise self.fail(
+                    "closure",
+                    "is allowed only on the first or last station, and not on a point",
+                )
+            closure = self.closure(t["closure"])
         # An end station has one span, so its controls toward the missing neighbor mean nothing;
         # they are dropped, so that a definition equals itself after a trip through a .vsp3.
         if index == 0:
             controls[Direction.PREVIOUS] = dict.fromkeys(Side, UNSET)
         if index == count - 1:
             controls[Direction.NEXT] = dict.fromkeys(Side, UNSET)
-        return Station(name, x, y, z, int(continuity), section, controls)
+        return Station(name, x, y, z, int(continuity), section, controls, closure)
+
+    def closure(self, value: object) -> Closure:
+        t = self.table(value, "closure")
+        self.keys(t, ("type", "length", "offset", "strength", "sweep"), "closure.")
+        type_name = t.get("type", ClosureType.OPEN.value)
+        names = [c.value for c in ClosureType]
+        if type_name not in names:
+            raise self.fail("closure.type", f"{type_name!r} is not one of {names}")
+        kind = ClosureType(type_name)
+        for key in t:
+            if key != "type" and key not in CLOSURE_PARAMETERS[kind]:
+                raise self.fail(
+                    "closure." + key,
+                    f"a {type_name} closure does not use it (oml.md section 2.3); remove the key",
+                )
+        out = {}
+        for key, (lo, hi), default in (
+            ("length", CLOSURE_LENGTH_RANGE, OPEN.length),
+            ("offset", CLOSURE_OFFSET_RANGE, OPEN.offset),
+            ("strength", CLOSURE_STRENGTH_RANGE, OPEN.strength),
+        ):
+            v = self.number(t.get(key, default), "closure." + key)
+            if not lo <= v <= hi:
+                raise self.fail("closure." + key, f"{v!r} is outside OpenVSP's [{lo}, {hi}]")
+            out[key] = v
+        sweep = t.get("sweep", False)
+        if not isinstance(sweep, bool):
+            raise self.fail("closure.sweep", "must be true or false")
+        return closure(kind, out["length"], out["offset"], out["strength"], sweep)
 
     # ------------------------------------------------------------------------ cross-sections
 
@@ -758,6 +903,14 @@ def dumps(definition: Definition) -> str:
         if st.continuity != 0:
             lines.append(f"continuity = {st.continuity}")
         lines += ["", "[station.section]", *_section_lines(st.section)]
+        if st.closure != OPEN:
+            lines += ["", "[station.closure]", f"type = {_string(st.closure.type.value)}"]
+            used = CLOSURE_PARAMETERS[st.closure.type]
+            for key in ("length", "offset", "strength"):
+                if key in used and getattr(st.closure, key) != getattr(OPEN, key):
+                    lines.append(f"{key} = {_number(getattr(st.closure, key))}")
+            if "sweep" in used and st.closure.sweep:
+                lines.append("sweep = true")
         previous, following = st.controls[Direction.PREVIOUS], st.controls[Direction.NEXT]
         if previous == following:
             lines += _direction_tables("station.controls.both", previous)

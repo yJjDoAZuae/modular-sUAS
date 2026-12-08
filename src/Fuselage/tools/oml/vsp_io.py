@@ -19,6 +19,7 @@ from types import ModuleType
 import numpy as np
 
 from oml import definition as od
+from oml import loft
 from oml import sections as sec
 
 #: The file type each definition section becomes, by the name of OpenVSP's constant.
@@ -53,9 +54,26 @@ SIDE_PREFIX = {
     od.Side.TOP: "Top",
 }
 LR = {od.Direction.PREVIOUS: "L", od.Direction.NEXT: "R"}
+#: The left and right ties OpenVSP turns on, whatever is written, at each continuity: C1 needs the
+#: two sides' angle, slew and strength equal, C2 their curvature too (measured 2026-12-08). The
+#: definition already requires those controls equal there (oml_definition.md), so writing the ties
+#: on loses nothing, and the export's read-back holds.
+TIED_BY_CONTINUITY = {
+    0: (),
+    1: ("AngleEq", "SlewEq", "StrengthEq"),
+    2: ("AngleEq", "SlewEq", "StrengthEq", "CurveEq"),
+}
 
 #: OpenVSP's `SYM_NONE`: the four corner radii are independent.
 RADIUS_SYMMETRY_NONE = 0
+
+#: A fuselage's end-cap parameters, at its first station (`CapUMin...`) and its last
+#: (`CapUMax...`), in OpenVSP's `EndCap` group (oml.md section 2.3).
+CAP_PREFIX = {0: "CapUMin", -1: "CapUMax"}
+#: OpenVSP's round, extended end caps (`ROUND_EXT_END_CAP_NONE` ... `_BOTH`), which the definition
+#: does not hold, since their construction was not characterized (oml.md section 3.8).
+ROUND_EXT_OPTIONS = (6, 7, 8, 9)
+CLOSURE_OF_OPTION = {v: k for k, v in od.CLOSURE_OPTION.items()}
 
 #: How closely a value read back from a reopened file must match the one written. The file stores
 #: doubles as decimal text, so it round-trips them to about 1e-15 relative; this is far above that
@@ -260,7 +278,7 @@ def station_parms(definition: od.Definition) -> list[dict[str, float]]:
         p.update(_section_parms(st))
         for side, name in SIDE_PREFIX.items():
             for tie in ("AngleEq", "SlewEq", "StrengthEq", "CurveEq"):
-                p[f"{name}LR{tie}"] = 0.0
+                p[f"{name}LR{tie}"] = float(tie in TIED_BY_CONTINUITY[st.continuity])
             if i == 0:
                 sides = {"L": st.controls[od.Direction.NEXT][side], "R": od.UNSET}
             elif i == last:
@@ -271,6 +289,30 @@ def station_parms(definition: od.Definition) -> list[dict[str, float]]:
                 p.update(_side_parms(name + lr, controls))
         out.append(p)
     return out
+
+
+def cap_parms(definition: od.Definition) -> dict[str, float]:
+    """The fuselage's end-cap parameters for each end's closure, in OpenVSP's names."""
+    out = {}
+    for index, prefix in CAP_PREFIX.items():
+        c = definition.stations[index].closure
+        out.update(
+            {
+                f"{prefix}Option": float(od.CLOSURE_OPTION[c.type]),
+                f"{prefix}Length": c.length,
+                f"{prefix}Offset": c.offset,
+                f"{prefix}Strength": c.strength,
+                f"{prefix}SweepFlag": float(c.sweep),
+            }
+        )
+    return out
+
+
+def _set_cap(vsp: ModuleType, geom: str, name: str, value: float) -> None:
+    parm = vsp.FindParm(geom, name, "EndCap")
+    if not parm:
+        raise KeyError(f"OpenVSP has no end-cap parameter {name!r}")
+    vsp.SetParmVal(parm, float(value))
 
 
 def _set(vsp: ModuleType, xsec: str, name: str, value: float) -> None:
@@ -330,6 +372,8 @@ def build(vsp: ModuleType, definition: od.Definition) -> str:
         for name, value in p.items():
             if name not in ties:
                 _set(vsp, xs, name, value)
+    for name, value in cap_parms(definition).items():
+        _set_cap(vsp, geom, name, value)
     vsp.Update()
     return str(geom)
 
@@ -345,6 +389,10 @@ def readback_errors(vsp: ModuleType, geom: str, definition: od.Definition) -> li
     """Every parameter of `geom` that differs from what `station_parms` asks for."""
     definition = for_openvsp(definition)
     errors = []
+    for name, value in cap_parms(definition).items():
+        got = vsp.GetParmVal(vsp.FindParm(geom, name, "EndCap"))
+        if abs(got - value) > READBACK_TOL * max(1.0, abs(value)):
+            errors.append(f"{name} reads {got!r}, not {value!r}")
     surf = vsp.GetXSecSurf(geom, 0)
     if vsp.GetNumXSec(surf) != len(definition.stations):
         return [f"{vsp.GetNumXSec(surf)} stations, not {len(definition.stations)}"]
@@ -534,6 +582,9 @@ def read_model(
                 for d in od.Direction:
                     controls[d][side] = _read_side(vsp, xs, prefix + LR[d])
         continuity = 0 if i in (0, count - 1) else int(_get(vsp, xs, "ContinuityTop"))
+        closure = od.OPEN
+        if i in (0, count - 1) and not isinstance(section, od.Point):
+            closure = _read_closure(vsp, geom, CAP_PREFIX[0 if i == 0 else -1], station)
         stations.append(
             od.Station(
                 name=station,
@@ -543,9 +594,79 @@ def read_model(
                 continuity=continuity,
                 section=section,
                 controls=controls,
+                closure=closure,
             )
         )
-    return od.Definition(name, tuple(stations), mirror_planes, None)
+    return od.Definition(name, tuple(_flat_ends(stations)), mirror_planes, None)
+
+
+def _read_closure(vsp: ModuleType, geom: str, prefix: str, station: str) -> od.Closure:
+    def get(name: str) -> float:
+        return float(vsp.GetParmVal(vsp.FindParm(geom, prefix + name, "EndCap")))
+
+    option = int(get("Option"))
+    if option in ROUND_EXT_OPTIONS:
+        raise ModelRefused(
+            f"station {station!r}: {prefix}Option {option} is a round, extended end cap, which "
+            "the definition does not hold (oml.md section 3.8)"
+        )
+    return od.closure(
+        CLOSURE_OF_OPTION[option],
+        get("Length"),
+        get("Offset"),
+        get("Strength"),
+        bool(get("SweepFlag")),
+    )
+
+
+def _rescaled(st: od.Station, ratio: float) -> od.Station:
+    """The station with every strength and curvature times `ratio`. Both are multiples of the
+    station's length scale (oml.md section 2.4, steps 3 and 4), so where that scale changes by
+    1 / `ratio` the derivatives they give are unchanged."""
+
+    def one(c: od.SideControls) -> od.SideControls:
+        return replace(
+            c,
+            strength=None if c.strength is None else c.strength * ratio,
+            curvature=None if c.curvature is None else c.curvature * ratio,
+        )
+
+    return replace(
+        st, controls={d: {q: one(c) for q, c in st.controls[d].items()} for d in st.controls}
+    )
+
+
+def _flat_ends(stations: list[od.Station]) -> list[od.Station]:
+    """Each end point station lying flat in its neighbor's plane, as today's `.vsp3` closes its
+    ends, dropped and written as its neighbor's flat closure (oml.md section 2.3). The neighbor
+    becomes an end station: its continuity is OpenVSP's at an end, 0, and its controls toward the
+    dropped point mean nothing.
+
+    Dropping a station changes its neighbor's length scale, and so possibly its neighbor's
+    neighbor's: the span to the point, the half width or half height in the end plane, is often
+    the shorter one. Every remaining station's strengths and curvatures are rescaled by its old
+    scale over its new one, so that the surface is unchanged (oml.md section 2.4, step 4)."""
+    before = {st.name: loft.stations_length_scale_m(stations, i) for i, st in enumerate(stations)}
+    out = list(stations)
+    for end, inner, toward in ((0, 1, od.Direction.NEXT), (-1, -2, od.Direction.PREVIOUS)):
+        if len(out) > 2 and od.is_flat_point_end(out[end], out[inner], toward):
+            neighbor = out[inner]
+            back = od.Direction.PREVIOUS if toward is od.Direction.NEXT else od.Direction.NEXT
+            controls = {d: dict(neighbor.controls[d]) for d in od.Direction}
+            controls[back] = dict.fromkeys(od.Side, od.UNSET)
+            out[inner] = replace(
+                neighbor,
+                continuity=0,
+                controls=controls,
+                closure=od.closure(od.ClosureType.FLAT),
+            )
+            del out[end]
+    if len(out) == len(stations):
+        return out
+    return [
+        _rescaled(st, before[st.name] / loft.stations_length_scale_m(out, i))
+        for i, st in enumerate(out)
+    ]
 
 
 def mirrored_w(plane: od.MirrorPlane, w: float) -> float:

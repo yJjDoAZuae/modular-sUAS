@@ -1,9 +1,9 @@
 """The decided loft (oml.md section 3.3; IP-OML-11), measured on its exact patches.
 
-Spans with a point station at either end are refused until IP-OML-21 builds them (and
-OQ-DES-OML22 decides flat point stations), so "today's spans" here are the ones between two sections: the
-nose's circle to circle, circle to square and square to square, and the tail's square to its
-30 x 60 mm station.
+Today's bodies close their ends flat, with no point stations (oml.md section 2.3), so "today's
+spans" are the ones between their sections: the nose's circle to circle, circle to square and
+square to square, and the tail's square to its 30 x 60 mm station. Spans from a point are measured
+on bodies of their own (section 3.3 item 10).
 """
 
 import math
@@ -19,7 +19,7 @@ from oml import sections as sec
 NOSE = od.read(oml_export.OML_DIR / "nose.toml")
 TAIL = od.read(oml_export.OML_DIR / "tail.toml")
 #: Today's spans between two sections: (body, span index).
-TODAY = [(NOSE, 1), (NOSE, 2), (NOSE, 3), (TAIL, 1)]
+TODAY = [(NOSE, 0), (NOSE, 1), (NOSE, 2), (TAIL, 0)]
 TODAY_IDS = ["nose circles", "nose circle-square", "nose squares", "tail"]
 
 CONTROLS = """[station.controls.both.all_sides]
@@ -92,7 +92,7 @@ def test_oml_loft_circles_share_one_layout():
     assert loft.circle_layout(none, 1) == [(math.pi / 6, math.pi / 6)] * 4
 
 
-@pytest.mark.parametrize(("body", "i"), [(TAIL, 1), (NOSE, 2)], ids=["tail", "circle-square"])
+@pytest.mark.parametrize(("body", "i"), [(TAIL, 0), (NOSE, 1)], ids=["tail", "circle-square"])
 def test_oml_loft_corners_keep_own_form(body, i):
     span = loft.layout(body, i)
     share = loft.shares(span.a.section, span.b.section)
@@ -132,7 +132,7 @@ def test_oml_loft_corners_keep_own_form(body, i):
 
 
 def test_oml_loft_steep_half_side_degree():
-    span = loft.layout(TAIL, 1)
+    span = loft.layout(TAIL, 0)
     steep = [
         (k, s)
         for ss in (span.a, span.b)
@@ -218,7 +218,7 @@ def test_oml_corner_controls_quintic():
     """Today's tail station 2, whose sides' controls differ: across each corner every component of
     the derivatives follows the quintic smoothstep in the arc's own parameter, and along every side
     it is constant."""
-    span = loft.layout(TAIL, 1)
+    span = loft.layout(TAIL, 0)
     ss = span.b
     for k in range(len(ss.section.segments)):
         terms = loft.piece_terms(ss, k)
@@ -436,3 +436,181 @@ def test_oml_spiral_corner_spread_rate_matched(length):
             assert left == pytest.approx(right, rel=1e-12)
         for p0, p1 in psi:
             assert len(loft.compose(loft.QUINTIC_SPREAD, np.array([p0, p1]))) - 1 == 5
+
+
+# ------------------------------------------------------------------------ point stations (item 10)
+
+
+def _tip_body(
+    tip_angle_deg: float,
+    tip_curvature: float,
+    gap_m: float,
+    body_angle_deg: float,
+    section: str = 'type = "rounded_rectangle", width_m = 0.1, height_m = 0.1, corner_radius_m = 0.01',
+    top_bottom_strength: float = 1.0,
+    aft: bool = False,
+) -> od.Definition:
+    """A point and one station `gap_m` from it: the point first, or last with `aft`. The point's
+    right and left sides have strength 1, its top and bottom `top_bottom_strength`."""
+    angle = math.radians(tip_angle_deg)
+    tip_controls = "\n".join(
+        f"[station.controls.{'previous' if aft else 'next'}.{side}]\nangle_rad = {angle!r}\n"
+        f"strength = {strength!r}\ncurvature = {tip_curvature!r}"
+        for side, strength in (
+            ("right", 1.0),
+            ("left", 1.0),
+            ("top", top_bottom_strength),
+            ("bottom", top_bottom_strength),
+        )
+    )
+    tip = f'[[station]]\nname = "tip"\nx_m = {gap_m if aft else 0.0!r}\nsection = {{ type = "point" }}\n'
+    tip += tip_controls + "\n"
+    body = (
+        f'[[station]]\nname = "body"\nx_m = {0.0 if aft else gap_m!r}\nsection = {{ {section} }}\n'
+        f"[station.controls.{'next' if aft else 'previous'}.all_sides]\n"
+        f"angle_rad = {math.radians(body_angle_deg)!r}\nstrength = 1.0\ncurvature = 0.0\n"
+    )
+    planes = (
+        '[[mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
+        '[[mirror_plane]]\nname = "z0"\nnormal = [0.0, 0.0, 1.0]\n'
+    )
+    stations = body + tip if aft else tip + body
+    return od.parse(f'format = 1\nname = "Tip"\n{planes}{stations}', "tip.toml")
+
+
+POINT_BODIES = {
+    "pointed": _tip_body(30.0, 0.0, 0.1, 10.0),
+    "blunt": _tip_body(90.0, -1.0, 0.05, 0.0),
+    "elliptical": _tip_body(
+        90.0,
+        -1.0,
+        0.05,
+        0.0,
+        'type = "rounded_rectangle", width_m = 0.1, height_m = 0.06, corner_radius_m = 0.01',
+        0.6,
+    ),
+    "aft": _tip_body(-30.0, 0.0, 0.1, -10.0, aft=True),
+    "circle": _tip_body(30.0, 0.0, 0.1, 10.0, 'type = "circle", diameter_m = 0.085'),
+}
+
+
+@pytest.mark.parametrize("name", list(POINT_BODIES))
+def test_oml_loft_point_patches_are_the_defining_formula(name):
+    """Every patch of a span from a point equals the span's definition (oml.md section 3.3 item 10),
+    evaluated independently, within the degree limit (measured on the loft's own layout: 15 on a
+    half side, 6 on a corner)."""
+    body = POINT_BODIES[name]
+    span = loft.layout(body, 0)
+    patches = loft.span_patches(body, 0)
+    assert patches
+    for patch in patches:
+        assert max(patch.degrees) <= loft.MAX_DEGREE
+        lo, hi = patch.v_range
+        for s in np.linspace(0, 1, 7):
+            for f in np.linspace(0, 1, 7):
+                want = loft.defining_point(span, patch.piece, s, lo + (hi - lo) * f)
+                assert np.linalg.norm(loft.patch_point(patch, s, f) - want) < 1e-15
+
+
+def _derivatives(patch: loft.Patch, s: float, f: float) -> tuple[np.ndarray, ...]:
+    """The rational patch's first and second derivatives in s and f, exactly, by the quotient rule
+    on its homogeneous Bernstein form."""
+    hom = np.concatenate([patch.poles * patch.weights[..., None], patch.weights[..., None]], axis=2)
+
+    def basis(n: int, t: float, order: int) -> np.ndarray:
+        def b(i: int, m: int) -> float:
+            return math.comb(m, i) * t**i * (1 - t) ** (m - i) if 0 <= i <= m else 0.0
+
+        if order == 0:
+            return np.array([b(i, n) for i in range(n + 1)])
+        if order == 1:
+            return np.array([n * (b(i - 1, n - 1) - b(i, n - 1)) for i in range(n + 1)])
+        return np.array(
+            [
+                n * (n - 1) * (b(i - 2, n - 2) - 2 * b(i - 1, n - 2) + b(i, n - 2))
+                for i in range(n + 1)
+            ]
+        )
+
+    ns, nf = hom.shape[0] - 1, hom.shape[1] - 1
+    h = {
+        (a, c): np.einsum("i,j,ijk->k", basis(ns, s, a), basis(nf, f, c), hom)
+        for a in range(3)
+        for c in range(3)
+        if a + c <= 2
+    }
+    w = {k: v[3] for k, v in h.items()}
+    x = {k: v[:3] for k, v in h.items()}
+    p = x[0, 0] / w[0, 0]
+    ps = (x[1, 0] - w[1, 0] * p) / w[0, 0]
+    pf = (x[0, 1] - w[0, 1] * p) / w[0, 0]
+    pss = (x[2, 0] - 2 * w[1, 0] * ps - w[2, 0] * p) / w[0, 0]
+    pff = (x[0, 2] - 2 * w[0, 1] * pf - w[0, 2] * p) / w[0, 0]
+    psf = (x[1, 1] - w[1, 0] * pf - w[0, 1] * ps - w[1, 1] * p) / w[0, 0]
+    return ps, pf, pss, psf, pff
+
+
+def test_oml_loft_blunt_tip_one_curvature():
+    """A blunt tip (angle 90 degrees) whose right and left sides have strength 1 and top and bottom
+    0.6, curvature -1 all round, beside a 100 mm by 60 mm station 50 mm aft: close to the point the
+    two principal curvatures are K / (S_y^2 l) and K / (S_z^2 l) at every v (oml.md section 3.3
+    item 10), within 0.3 % at s = 1e-4 (measured 0.1 %)."""
+    body = POINT_BODIES["elliptical"]
+    scale = loft.length_scale_m(body, 0)
+    want = sorted([-1.0 / (0.6**2 * scale), -1.0 / scale])
+    for patch in loft.span_patches(body, 0):
+        for f in (0.1, 0.5, 0.9):
+            ps, pf, pss, psf, pff = _derivatives(patch, 1e-4, f)
+            n = np.cross(ps, pf)
+            n /= np.linalg.norm(n)
+            first = np.array([[ps @ ps, ps @ pf], [ps @ pf, pf @ pf]])
+            second = np.array([[pss @ n, psf @ n], [psf @ n, pff @ n]])
+            got = sorted(np.linalg.eigvals(np.linalg.solve(first, second)).real)
+            assert got == pytest.approx(want, rel=3e-3)
+
+
+# ------------------------------------------------------- a circle whose sides' controls differ
+
+
+def _differing_circle(second: str) -> od.Definition:
+    """An 85 mm circle whose four sides' controls all differ, 50 mm ahead of `second`."""
+    text = (
+        'format = 1\nname = "Circle"\n'
+        "limits = { min_corner_radius_m = 0.001, max_setback_m = 0.05 }\n"
+        '[[mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
+        '[[station]]\nname = "circle"\nx_m = 0.0\n'
+        'section = { type = "circle", diameter_m = 0.085 }\n'
+        "[station.controls.next.right]\nangle_rad = 0.2\nstrength = 1.25\ncurvature = -1.0\n"
+        "[station.controls.next.left]\nangle_rad = 0.2\nstrength = 1.25\ncurvature = -1.0\n"
+        "[station.controls.next.top]\nangle_rad = 0.5\nstrength = 0.8\ncurvature = 0.0\n"
+        "[station.controls.next.bottom]\nangle_rad = -0.1\nstrength = 1.5\ncurvature = 0.5\n"
+        f'[[station]]\nname = "second"\nx_m = 0.05\nsection = {{ {second} }}\n'
+        "[station.controls.previous.all_sides]\nangle_rad = 0.0\nstrength = 1.0\ncurvature = 0.0\n"
+    )
+    return od.parse(text, "circle.toml")
+
+
+@pytest.mark.parametrize(
+    "second",
+    [
+        'type = "rounded_rectangle", width_m = 0.1, height_m = 0.1, corner_radius_m = 0.01',
+        'type = "rounded_rectangle", width_m = 0.03, height_m = 0.06, corner_radius_m = 0.01',
+        'type = "spiral_rounded_rectangle", width_m = 0.1, height_m = 0.1, corner_radius_m = 0.01, '
+        "transition_length_m = 0.01132",
+    ],
+    ids=["square", "30 x 60", "spiral"],
+)
+def test_oml_loft_differing_circle_spread_within_limit(second):
+    """A circle whose sides' controls differ spreads them across each whole quarter in the
+    quarter's own parameter (oml.md section 3.3 item 7): every patch equals the span's definition,
+    which spreads them by the circle point's angle, and is within degree 24 (measured 24 beside a
+    rounded rectangle's half side, as derived)."""
+    body = _differing_circle(second)
+    span = loft.layout(body, 0)
+    for patch in loft.span_patches(body, 0):
+        assert max(patch.degrees) <= 24
+        lo, hi = patch.v_range
+        for s in np.linspace(0, 1, 7):
+            for f in np.linspace(0, 1, 7):
+                want = loft.defining_point(span, patch.piece, s, lo + (hi - lo) * f)
+                assert np.linalg.norm(loft.patch_point(patch, s, f) - want) < 1e-15

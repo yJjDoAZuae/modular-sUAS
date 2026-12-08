@@ -245,6 +245,38 @@ designer's file, so a designer's comments are never lost: an import writes a fre
 file, and the builder and the export only read. Its fields are specified in
 [oml_definition.md](../schemas/oml_definition.md).
 
+**Each end records its OpenVSP closure** (decided 2026-12-07, [OQ-DES-OML22](#open-questions)).
+A first or last station that is not a point may carry a closure, one to one with OpenVSP's
+fuselage end caps (§3.8, "OpenVSP's end caps"): a type, one of open, flat, point, edge, sharp and
+round, and OpenVSP's length factor, offset, strength and sweep flag. Each left out takes
+OpenVSP's default: open, 1, 0, 0.5 and off. The export writes the closure to `CapUMinOption` and
+its parameters at the first station, `CapUMaxOption` and its parameters at the last, and the
+import reads them back. Only the parameters a type uses are written, and a file that writes
+another is refused: the length factor, offset and sweep flag for edge, sharp and round caps, and
+the strength for the sharp cap alone, which is the only one whose construction uses it. OpenVSP
+itself fixes a round cap's strength at 1 and an edge cap's at 0, and resets an open or flat end's
+length, offset and strength (`Geom::UpdateEndCaps`); the definition holds the same values, so a
+closure reads back equal after a trip through a `.vsp3`. OpenVSP's four round, extended options are
+refused by name on import, since their construction was not characterized. In FreeCAD an open, flat or point end is closed by
+the planar face of §3.3 item 11; edge, sharp and round caps are built by §3.3 item 12.
+
+**A point station in its neighbor's plane is not a way to write a flat end.** A definition file
+whose first or last station is a point lying in its neighbor's plane, with angles of ±90° and zero
+curvature toward it on every side, is refused, naming the station and saying to write the
+neighbor's closure instead. The import from OpenVSP, where a `.vsp3` may close an end that way, as
+today's does, converts such a station into a flat closure on its neighbor and drops it.
+
+Dropping the station shortens the list of neighbors that sets each station's length scale (§2.4,
+step 4), and the span to a point in the end plane, the larger of the end station's half width and
+half height, is often the shorter one. So the import multiplies every remaining station's strengths
+and curvatures by its length scale before the drop over its length scale after, which leaves each
+derivative, and so the surface, unchanged. On today's tail both stations' scales change: station 1's
+from 50 mm, its half width to the forward point, to 107.8 mm, its span to station 2, so its strength
+of 1.5 becomes 0.696; and station 2's from 30 mm to the same 107.8 mm, so its strengths of 3.0,
+1.25 and 0.75 become 0.835, 0.348 and 0.209. Without the rescaling the tail's surface lies up to
+9.1 mm from OpenVSP's, and its volume 3.4 % short. Today's nose keeps its scales, since each end
+station's other span is no longer than the one to its point.
+
 **How the controls change across a corner is not a field.** Every corner spreads its sides'
 controls by the same quintic rule (§3.3, decided 2026-12-05), so the definition file carries no
 per-corner rule and a round trip through a `.vsp3` loses nothing of it. OpenVSP itself splines the
@@ -572,7 +604,9 @@ Confirmed later, on stations built through OpenVSP's API for the export study of
 - **Derivatives that are not imposed.** OpenVSP's continuity solve is not a smooth spline: over a
   run of stations with free derivatives it diverges, growing to 10⁷ mm of error at 16 stations.
 - **Two API traps for anyone building stations.** Each side's `LRAngleEq`-style ties default to
-  on and copy the L values over the R ones, so they must be cleared side by side. A station's
+  on and copy the L values over the R ones, so they must be cleared side by side; except that a
+  station of continuity 1 holds its angle, slew and strength ties on whatever is written, and one
+  of continuity 2 its curvature tie too, so the export writes those on. A station's
   position is clamped between its neighbors' last-updated positions, so positions must be set in
   order with an update after each.
 
@@ -781,8 +815,7 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
    Pieces are defined for the point (all at the point), the circle (item 2), the rounded
    rectangle and the spiral-transition rounded rectangle (item 9). A point's derivatives are
    item 10's. A flat end closes the first or last station with a planar face, with no point
-   station (item 11). Until item 10 is built, a span with a point station at either end is
-   refused. A span
+   station (item 11), and a point lying flat in its neighbor's plane is refused, naming the span. A span
    that touches an ellipse
    or an `EDIT_CURVE` is refused, naming the span and the type, until those types' pieces are
    decided, and so is a rounded rectangle whose corner arc reaches past the midpoint of a side it
@@ -855,11 +888,14 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
    station's two spans and crease the surface along it; how the controls change across a corner,
    [OQ-DES-OML11](#open-questions), is therefore written on the station's own geometry (below).
 7. **Two circles in one span whose sides' controls differ are refused.** A circle whose sides
-   carry different controls spreads them across each quarter, in the quarter's own parameter,
-   which brings a denominator of its own into every piece of the quarter. Beside a rounded
-   rectangle's half side such a patch reaches degree 24, and between two such circles 42, over
-   FreeCAD's limit (derived, not built). The second is refused, naming the span. No circle today
-   has controls that differ by side.
+   carry different controls spreads them across each whole quarter, from one side's midpoint to
+   the next, by the quintic smoothstep in the quarter's own parameter ψ, the 90° arc's rational
+   one. Each piece keeps its own arc form, in which ψ is a Möbius map of the piece's own
+   parameter, so the spread brings a denominator, the map's to the fifth power, into every piece
+   of the quarter. Beside a rounded rectangle's half side such a patch reaches degree 24
+   (measured, beside a square, a 30 mm by 60 mm rectangle and a spiral corner), and between two
+   such circles 42, over FreeCAD's limit (derived). The second is refused, naming the span. No
+   circle today has controls that differ by side.
 8. **A spiral corner's transitions are reweighted, not reshaped** (decided 2026-12-06,
    [OQ-DES-OML14](#open-questions)). A spiral corner's transitions and arc keep their own form, as
    a plain corner's arc does, so the field across the corner keeps its degree. At each inner joint,
@@ -963,10 +999,29 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
     the FreeCAD OML must be a solid (§3.4 item 1), so an end open in OpenVSP is closed flat in
     FreeCAD. A point station remains the way to close the body at a tip, pointed or blunt, lofted by
     item 10. OpenVSP also closes an end with caps that stand out ahead of the station, round, edge
-    and sharp (§3.8, "OpenVSP's end caps"). How a definition records an end's OpenVSP closure, and
-    what becomes of a point station lying in its neighbor's plane, as today's four ends are
-    written, is [OQ-DES-OML22](#open-questions); how FreeCAD builds the round, edge and sharp caps
-    is [OQ-DES-OML23](#open-questions).
+    and sharp (§3.8, "OpenVSP's end caps"). A definition records each end's OpenVSP closure, and a
+    point station lying in its neighbor's plane is not a way to write a flat end (§2.3, decided
+    2026-12-07, [OQ-DES-OML22](#open-questions)); FreeCAD builds the round, edge and sharp caps
+    by item 12.
+12. **Edge, sharp and round caps are OpenVSP's construction on the FreeCAD section's own control
+    net** (decided 2026-12-07, [OQ-DES-OML23](#open-questions)). The end section's exact pieces are
+    split where the bottom half's and the top half's joints fall at mirrored places along the
+    section, as OpenVSP splits its own, and each pair of mirrored pieces is raised to a common
+    degree; both are exact. Each column of paired control points is then joined by the cap's
+    profile, built as OpenVSP builds it (§3.8, "OpenVSP's end caps"), from the pair's chord, the
+    body's outward lengthwise direction at each, and the closure's length factor, offset, strength
+    and sweep flag. The round cap's arc is an exact circular arc, a rational quadratic, rather than
+    Code-Eli's two-cubic approximation of one. Every quantity in the recipe is then a number per
+    column, so the cap is an exact rational B-spline surface of the section's degree round the
+    body. Where a pair's two control points carry different weights, as on an arc paired with a
+    line on a section not symmetric top to bottom, a rule for carrying the weights across the
+    profile is not yet set, and such a cap is refused, naming the station, until it is; so is a
+    pair whose top piece does not mirror its bottom one. A cap joins top to bottom, so it is
+    symmetric about the vertical mirror plane, and, with no offset, the horizontal one, and about
+    no other: a cap on a body with a diagonal mirror plane, or with an offset on a body mirrored
+    top to bottom, is refused, naming the station and the plane. Measured against OpenVSP's own
+    caps (§3.8), the construction lies within 0.0005 mm of an edge or sharp cap and 0.010 mm of a
+    round one on a rounded rectangle, and within 0.016 mm on a circle.
 
 What remains: where a rounded rectangle carries a nonzero angle or curvature beside a station whose
 sides are not parallel to its own, an edge remains at its joints, reduced but not removed (3.7°
@@ -2040,6 +2095,43 @@ vertices lay on the recipe's profile to within 10⁻¹⁴ mm for the flat, point
 $S$ = 0.25 to 1 and $O$ = 0 and 0.2. The depths were $L$ × 30 mm, half the 60 mm gap, on every
 protruding cap. Data: [oml22_vsp_cap_profiles.csv](../data/oml22_vsp_cap_profiles.csv).
 
+**Where OpenVSP's flat end converges.** For an analysis run on OpenVSP's own mesh, such as CFD, how
+a flat end is cut into triangles matters; FreeCAD's planar face says nothing about it. Measured on
+OpenVSP 3.50.5's mesh at its default density, on today's 100 mm square and on that square with
+keystone 0.3, by [vsp_end_cap.py](../../src/Fuselage/tools/oml_station_study/vsp_end_cap.py): its
+flat end cap and a point station in the end station's plane both lie in that plane and cover the
+same outline and area, and both fan their triangles in to one vertex, a hub.
+
+- *The hub is the station's origin, not the section's centroid.* On the keystone section, whose
+  centroid lies 6.35 mm below its origin (6.4 % of its height), both hubs stayed at the origin.
+- *The end cap's fan is coarser and has slivers:* 52 triangles, 8 meeting at the hub, 4 of zero
+  area, against the point station's 144, 16 at the hub, none of zero area.
+- *No inverted triangles were seen* on a point station whose neighbor's strength toward it, 1.5,
+  folds the FreeCAD-style loft of the cap (OQ-DES-OML21). Whether OpenVSP's surface folds where its
+  mesh is too coarse to show it was not determined.
+
+Data: [oml22_vsp_end_cap.csv](../data/oml22_vsp_end_cap.csv). An open end has no triangles on its
+end face.
+
+**The construction's caps against OpenVSP's own.** Each body is two stations 100 mm apart, the first
+closed by an edge, sharp or round cap, exported so that OpenVSP builds its own cap from the same
+closure. OpenVSP's mesh of the cap, its 897 vertices ahead of the first station, was measured
+against the construction's cap patches (§3.3 item 12) by OpenCASCADE's exact point-to-shape
+distance, by [cap_vs_openvsp.py](../../src/Fuselage/tools/oml_station_study/cap_vs_openvsp.py):
+
+| Section | Edge | Sharp, S = 0.5 | Round | Round, L = 0.5 |
+| --- | --- | --- | --- | --- |
+| 100 mm by 60 mm rectangle | 0.00048 mm | 0.00051 mm | 0.0059 mm | 0.0051 mm |
+| 100 mm square | 0.00012 mm | 0.00012 mm | 0.0098 mm | 0.0085 mm |
+| 85 mm circle | 0.0082 mm | 0.0083 mm | 0.016 mm | 0.014 mm |
+
+The largest distance is shown. On a rounded rectangle the edge and sharp caps differ only where the
+two sections' control nets do, at the corners. The round caps differ by Code-Eli's two-cubic
+approximation of a circle, about 2 × 10⁻⁴ of its radius, 0.006 mm on the rectangle's 30 mm and
+0.010 mm on the square's 50 mm, which the construction's exact arc does not have. On the circle,
+OpenVSP's re-approximation of the section adds to both. Data:
+[oml23_cap_vs_openvsp.csv](../data/oml23_cap_vs_openvsp.csv).
+
 ---
 
 ## 4. Import from OpenVSP — §4
@@ -2137,15 +2229,56 @@ neighbors' last-updated positions: 78 s at 30 stations, about 2.3 h at 102.
 
 ## 6. Equivalence check — §6
 
-**Not yet implemented.** The check compares a FreeCAD OML solid with OpenVSP's evaluation of a
-`.vsp3`, in either direction, and reports:
+The check (`oml.equivalence.check`) compares a FreeCAD OML solid with OpenVSP's evaluation of a
+`.vsp3`, in either direction, and writes a `.json` report of:
 
-- the largest distance between the two surfaces, measured both ways (each surface's points to
-  the other surface), so that a missing or extra region is caught as well as a displaced one;
+- the largest and root-mean-square distance between the two surfaces, measured both ways (each
+  surface's points to the other surface), so that a missing or extra region is caught as well as
+  a displaced one;
 - the same at each station's cross-section, where the difference is OpenVSP's approximation of
   that cross-section, separately from between stations, where it is the two lofts differing;
-- the enclosed volume and the wetted area, FreeCAD's against OpenVSP's `CompGeom`;
-- for each, pass or fail against the tolerance.
+- the enclosed volume and the wetted area, FreeCAD's against OpenVSP's `CompGeom`, and the
+  tessellation `CompGeom` ran on;
+- for each, pass or fail against the tolerance. **Not yet implemented:** until IP-OML-16 sets the
+  tolerances, the report's verdict is empty. Which tessellation they are set against, and which
+  files the between-stations tolerance judges, is [OQ-DES-OML24](#open-questions).
+
+How each measure is taken:
+
+- **At the stations, FreeCAD to OpenVSP.** Each station's exact section is sampled at 64 points
+  and each point projected onto OpenVSP's surface by OpenVSP's own exact projection.
+- **At the stations, OpenVSP to FreeCAD.** OpenVSP's section is taken at the median of the
+  parameters those projections landed on, sampled at 64 points round, and each point's distance
+  to the solid measured by OpenCASCADE's exact point-to-shape distance.
+- **Between the stations, OpenVSP to FreeCAD.** OpenVSP's surface on a grid of 41 values along by
+  64 round, leaving out any within 0.02 of a station's parameter, measured to the solid the same
+  way.
+- **Between the stations, FreeCAD to OpenVSP.** Every patch of the symmetry cell, the loft's and
+  the end caps', at a 5 by 5 grid of interior points, projected onto OpenVSP's surface.
+- **Volume and wetted area.** `CompGeom` is run on a set holding the checked fuselage alone,
+  since a `.vsp3` may hold several bodies, as today's holds the nose and the tail. It measures
+  OpenVSP's tessellation, not its surface: the same tail measured 2.9 % less volume at the
+  export's default of 17 points round than at the committed file's 401, and 0.8 % less at 68.
+
+Today's nose and tail at `U` = 1, against the committed `.vsp3` (measured 2026-12-08):
+
+| Measure | Nose | Tail |
+| --- | --- | --- |
+| At the stations, largest, FreeCAD to OpenVSP / OpenVSP to FreeCAD | 0.0072 / 0.0072 mm | 0.0005 / 0.0000 mm |
+| Between the stations, largest, FreeCAD to OpenVSP / OpenVSP to FreeCAD | 0.113 / 0.117 mm | 2.27 / 2.30 mm |
+| Between the stations, root mean square, the same two ways | 0.018 / 0.014 mm | 0.65 / 0.36 mm |
+| Volume, OpenVSP relative to FreeCAD | +0.010 % | +0.22 % |
+| Wetted area, OpenVSP relative to FreeCAD | +0.006 % | −0.19 % |
+| `CompGeom` tessellation, along by round | 16 by 201 | 16 by 401 |
+
+The nose's difference at its stations is OpenVSP's circle, which it draws as four cubics whose
+radius departs from the true one by up to 2.7 × 10⁻⁴ of it, 0.0116 mm on the 85 mm circle. The
+tail's difference between its stations peaks at the bottom corners, at 45° below the horizontal
+on each side, midway along the span: the bottom side's controls (an angle of −30° and a strength
+of 0.35) differ from the right and left sides' (−12.5° and 0.83), and the decided loft spreads
+them across each corner by its quintic rule where OpenVSP splines them round the section (§2.3,
+§3.3). That is the difference §5's generated stations exist to close; its constant there, about
+2.5 mm on this span, agrees with it.
 
 **Each of the four measures has its own tolerance** ([OQ-DES-OML3](#open-questions), resolved
 2026-11-30): the two-way distance at the stations, where it bounds OpenVSP's approximation of each
@@ -2167,10 +2300,17 @@ measured difference at a known place, rather than as an offset refused five step
 
 ## 7. Rendered views for the designer — §7
 
-**Not yet implemented.** A designer who writes or edits a definition file confirms the result
-by looking at it (UC-OML-6). The render workflow builds the FreeCAD OML from a definition file
-and writes a fixed set of views of it, with one command and no GUI interaction, so that the
-check is the same every time and costs nothing to repeat.
+A designer who writes or edits a definition file confirms the result by looking at it
+(UC-OML-6). The render workflow builds the FreeCAD OML from a definition file and writes a fixed
+set of views of it, with one command and no GUI interaction, so that the check is the same every
+time and costs nothing to repeat:
+
+```
+uv run python src/Fuselage/tools/oml_render.py src/Fuselage/oml/nose.toml OUT_DIR --u 1.0
+```
+
+It writes each view as a PNG into `OUT_DIR`, with `views.json` listing every file and its caption.
+Today's nose renders in about 20 s.
 
 ### 7.1 The views
 
@@ -2179,13 +2319,17 @@ check is the same every time and costs nothing to repeat.
 - **One section view per station**, the cross-section drawn in its own plane with its width,
   height and corner radii labeled from the definition file, so that a mistyped value shows as a
   wrong label beside the shape it produced.
+- **One section view midway along each span**, where the loft rather than the definition sets
+  the shape.
 - **A curvature comb on each section view** and on sections between stations: lines drawn
   normal to the curve at short spacing, each as long as the curvature there times a stated
-  scale. A comb shows a curvature step, an overshoot or a flat that should be curved at a
+  scale. The scale is one for every view of a run, so that teeth compare across views: the
+  tightest curvature drawn gets a tooth 0.35 of the body's larger half size. A comb shows a curvature step, an overshoot or a flat that should be curved at a
   glance; it is how the §1.1 ridge was first seen, as one tooth 25 mm long on a comb whose
   neighbors are 1.5 mm.
 
-Every view states the file it came from, the `U` it was built at, and the comb scale.
+Every view states the file it came from, the `U` it was built at, and the comb scale. A section
+view is drawn looking forward, along −x, so that y runs to the right and z up.
 
 ### 7.2 Where it runs
 
@@ -2224,7 +2368,10 @@ place the OML are unchanged.
 ## Integration
 
 **Not yet implemented.** The OML solid replaces `oml_blank.surface` as what `cowl_tree.blank`
-scales by `U` and hands to the cowl construction. Nothing downstream of the blank changes its
+scales by `U` and hands to the cowl construction. `oml_solid.from_definition` builds the solid in FreeCAD's own
+interpreter for it. Every cowl part but the tail shell builds on it; how the shell's wall is built
+from it is [OQ-DES-OML25](#open-questions), and until that is settled `cowl_tree.blank` keeps the
+STEP blank. Nothing downstream of the blank changes its
 interface; what changes is that the surface it receives is exact and symmetric by construction.
 
 ```mermaid
@@ -2276,8 +2423,8 @@ The cowls' printability is in [cowl.md §7](cowl.md#7-print-orientation).
 | ID | Summary | Blocking |
 | --- | --- | --- |
 | OQ-DES-OML20 | What the FreeCAD loft does with a slew or an unset control. | Not blocking |
-| OQ-DES-OML22 | How a definition records each end's OpenVSP closure (open, or one of OpenVSP's end caps with its parameters), and what becomes of a point station lying in its neighbor's plane. | Blocking IP-OML-24 |
-| OQ-DES-OML23 | How FreeCAD builds OpenVSP's round, edge and sharp end caps exactly. | Blocking IP-OML-25 |
+| OQ-DES-OML24 | Which tessellation the equivalence tolerances are set against, and whether the between-stations tolerance judges authored `.vsp3` files or only exports. | Blocking IP-OML-13, IP-OML-16 |
+| OQ-DES-OML25 | How the cowl's interior wall is built from the exact OML solid, whose sections OpenCASCADE's 2-D offset fails on at some stations. | Blocking IP-OML-18 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -3887,9 +4034,10 @@ be needed to close a flat cap.
 
 - An end that is open in OpenVSP, as some analysis tasks need, is also closed flat in FreeCAD, since the
   FreeCAD OML must be a solid (stated 2026-12-07, after the decision).
-- How a definition records whether an end is open or capped flat in OpenVSP, and what becomes of
-  a point station lying in its neighbor's plane, as today's four ends are written, are not
-  decided: [OQ-DES-OML22](#open-questions).
+- How a definition records an end's OpenVSP closure, and what becomes of a point station lying
+  in its neighbor's plane, were decided the same day ([OQ-DES-OML22](#open-questions)): a closure
+  key on the end station, and such point stations refused in definition files and converted on
+  import.
 - A point station whose span is nearly flat is still lofted, and can fold.
 
 **Where it is recorded**
@@ -3900,62 +4048,15 @@ be needed to close a flat cap.
   [cap_fold.svg](img/oml_point/cap_fold.svg).
 - The test: Test Strategy, `test_oml_solid_flat_cap_planar`.
 
-### OQ-DES-OML22 — How an end's OpenVSP closure is written, and what becomes of a point station in its neighbor's plane — OPEN
+### OQ-DES-OML22 — How an end's OpenVSP closure is written, and what becomes of a point station in its neighbor's plane — RESOLVED 2026-12-07
 
 **Problem**
 
-The OML is a loft through cross-sections, called stations, placed along the body, which runs along
-the x axis; each station's section lies in a plane x = constant. It was decided on 2026-12-07 that
-the FreeCAD construction closes each end of the body in one of two ways: at a tip, by a point
-station lofted from its neighbor; or, at a first or last station that is not a point, by a planar
-face filling that station's section in its own plane, with no point station
-([OQ-DES-OML21](#open-questions), §3.3 item 11). The FreeCAD OML must be a solid, so an end that is
-not a point is always closed there.
-
-OpenVSP closes the end of a fuselage in more ways, an option on its first and last cross-sections
-(`CapUMinOption`, `CapUMaxOption`) with four parameters: a length factor, an offset, a strength and
-a sweep flag. It can leave the end **open**, which some analysis tasks need, or close it with an
-end cap: **flat**, **point** (the flat region, its triangles meeting at the seam's middle),
-**edge**, **sharp** or **round**, the last three standing out ahead of the station, and four
-**round, extended** variants named for a wing's leading and trailing edges. Each cap joins each
-point of the section's bottom half to its mirror on the top half by a profile; §3.8, "OpenVSP's
-end caps", gives the construction, read from OpenVSP's source and checked against its mesh. Round
-and sharp caps are common on aerodynamic bodies. Only the definition can record which closure the
-`.vsp3` should hold, and with what parameters: an open end and a flat cap are the same FreeCAD
-shape, and the round, edge and sharp caps are shapes the FreeCAD construction must build
-([OQ-DES-OML23](#open-questions)).
-
-*Where OpenVSP's flat end converges.* For an analysis run on OpenVSP's own mesh, such as CFD, how
-the end face is cut into triangles matters, and FreeCAD's planar face says nothing about it.
-Measured on OpenVSP 3.50.5's own triangle mesh at its default density, on today's 100 mm square
-and on that square with keystone 0.3, both of OpenVSP's flat closures, its end cap and a point
-station in the end station's plane, lie in that plane and cover the same outline and area. Both
-cut it into triangles that fan in to one vertex, a hub:
-
-- *The hub is the station's origin, not the section's centroid.* Today's point stations are written
-  at their neighbor's position, which is the section's center because today's sections are
-  symmetric; `FLAT_END_CAP` puts its hub there too. On the keystone section, whose centroid lies
-  6.35 mm below its origin (6.4 % of its height), both hubs stayed at the origin.
-- *The end cap's fan is coarser and has slivers.* `FLAT_END_CAP` gave 52 triangles, 8 meeting at
-  the hub, 4 of them of zero area. The point station gave 144, 16 meeting at the hub, none of zero
-  area.
-- *No inverted triangles were seen.* With the neighbor's strength toward the point at 1.5, where
-  the FreeCAD-style loft of the cap folds over itself (OQ-DES-OML21), OpenVSP's mesh at this
-  density had no triangle facing into the body. Whether its surface folds where the mesh is too
-  coarse to show it, or OpenVSP's field at a point does not fold, was not determined.
-
-The data are in [oml22_vsp_end_cap.csv](../data/oml22_vsp_end_cap.csv), from
-[vsp_end_cap.py](../../src/Fuselage/tools/oml_station_study/vsp_end_cap.py). An open end has no
-triangles on its end face at all.
-
-Two things are not decided:
-
-- *How a definition records an end's closure.* The definition file (§2.3) has no way to say it
-  today.
-- *What becomes of a point station lying in its neighbor's plane.* Today's nose and tail close
-  each of their four ends that way, with angles of ±90° and zero curvature: another OpenVSP way of
-  closing an end flat. Lofted under §3.3 item 10, such a station folds (OQ-DES-OML21). Read as a
-  flat cap, it is a second way of writing one.
+FreeCAD closes every end that is not a point with a planar face (OQ-DES-OML21), but OpenVSP closes
+a fuselage's end in several ways: open, which some analysis tasks need, or with one of its end caps,
+flat, point, edge, sharp or round, each with a length factor, offset, strength and sweep flag. Only
+the definition can record which the `.vsp3` should hold, and it had no way to. Today's definitions
+close their four ends with point stations lying in their neighbor's plane, which fold if lofted.
 
 *Re-posed 2026-12-07: OpenVSP's open ends are needed for some analysis tasks, so an end that is not
 a point must record whether OpenVSP leaves it open or caps it flat. The first posing had an end
@@ -3968,119 +4069,417 @@ end open in OpenVSP, was dropped: it cannot write a round, edge or sharp cap.*
 
 **Alternatives**
 
-1. **An end-closure key mirroring OpenVSP's; a point station in its neighbor's plane refused in a
-   definition file and converted on import.** The first and last stations that are not points may
-   carry a closure: a type, one of open, flat, point, edge, sharp and round, and OpenVSP's length
-   factor, offset, strength and sweep flag, each with OpenVSP's default (open, 1, 0, 0.5, off) when
-   left out. The export writes them to `CapUMinOption` and its parameters (or `CapUMax…`), and
-   the import reads them back. The four round, extended variants, not yet characterized, are
-   refused by name on import. A definition file that closes an end with a point station in its
-   neighbor's plane is refused, naming the station and saying to write the neighbor's closure
-   instead. The import from OpenVSP converts such a station into a flat closure on its neighbor.
-   *Benefits.* Every closure OpenVSP offers a fuselage, but the extended round ones, is written one
-   way, one to one with OpenVSP, and an open end, the default, needs nothing written. Like the
-   refusal of the retired corner rule (§2.3), an old spelling is refused by name rather than
-   reinterpreted.
-   *Drawbacks.* Today's `nose.toml` and `tail.toml` must be rewritten without their four point
-   stations, and the test pinning them to today's model changes with them. A round trip turns
-   today's `.vsp3` point stations into `FLAT_END_CAP`, so its station list changes, and OpenVSP's
-   mesh of those ends becomes the end cap's coarser fan, with its zero-area slivers. Its hub is
-   at the station's origin, wherever the section's centroid is, and cannot be moved.
-   *Prerequisites.* The key added to the schema.
-2. **The same key; a point station in its neighbor's plane kept and built as a flat end.** As
-   alternative 1, but today's flat point stations stay legal. FreeCAD builds them as the planar
-   face, not lofted, and the export writes them back as point stations.
-   *Benefits.* Today's files and `.vsp3` read and write unchanged. A point station's position is
-   written, so its hub, where OpenVSP's end facets converge, can be placed at the section's
-   centroid rather than its origin where an analysis needs it.
-   *Drawbacks.* Two ways of writing a flat end in a definition file, which round-trip to two
-   different `.vsp3`s. The recognition of a flat point station is a sharp boundary: one at 89.9°
-   is lofted, and can fold.
-   *Prerequisites.* As alternative 1.
+1. **An end-closure key mirroring OpenVSP's; a flat point station refused in a definition file and
+   converted on import.** Every closure written one way, one to one with OpenVSP, open by default.
+   It costs a rewrite of today's two definition files, and a round trip turns today's `.vsp3`
+   point stations into `FLAT_END_CAP`, whose mesh is a coarser fan with zero-area slivers, its hub
+   fixed at the station's origin.
+2. **The same key; flat point stations kept and built as a flat end.** Today's files and `.vsp3`
+   unchanged, and a point station's hub can be placed at the centroid; but two ways of writing a
+   flat end, which round-trip differently, and a sharp boundary between a flat point station and a
+   nearly flat one that is lofted.
 
 **Recommendation**
 
-Alternative 1. It writes each of OpenVSP's closures one way, one to one with OpenVSP, with nothing
-written for the open default. Its cost is a one-time rewrite of today's two definition files and
-a change to today's `.vsp3` station list on the round trip.
+Alternative 1: each of OpenVSP's closures written one way, one to one, with nothing written for
+the open default.
 
-### OQ-DES-OML23 — How FreeCAD builds OpenVSP's round, edge and sharp end caps — OPEN
+**Decision**
+
+Alternative 1. A first or last station that is not a point may carry a closure: a type (open,
+flat, point, edge, sharp or round) and OpenVSP's length factor, offset, strength and sweep flag,
+each defaulting to OpenVSP's. The export and import carry it to and from `CapUMinOption`,
+`CapUMaxOption` and their parameters; OpenVSP's round, extended options are refused by name on
+import. A definition file that closes an end with a point station in its neighbor's plane is
+refused, and the import converts such a station into a flat closure on its neighbor.
+
+**Rationale**
+
+The recommended alternative was chosen, without further reasons given; the recommendation's are
+taken as the rationale (inferred): one way to write each of OpenVSP's closures, one to one, with
+nothing written for the open default.
+
+**Caveats**
+
+- Today's `nose.toml` and `tail.toml` are rewritten without their four point stations, with flat
+  closures on their neighbors instead, and the test pinning them to today's model changes with
+  them.
+- A round trip of today's `.vsp3` turns its four flat point stations into `FLAT_END_CAP`. OpenVSP's
+  mesh of those ends becomes the end cap's coarser fan, with zero-area slivers and its hub at the
+  station's origin rather than the section's centroid, which matters to an analysis run on
+  OpenVSP's mesh (§3.8).
+- OpenVSP's four round, extended options are not supported until their construction is
+  characterized.
+
+**Where it is recorded**
+
+- The rule: [§2.3](#23-the-definition-file) and
+  [§3.3](#33-curvature-is-continuous-except-where-the-definition-says-it-steps) item 11.
+- OpenVSP's end caps, and where its flat end converges, with their data:
+  [§3.8](#38-why-the-loft-is-laid-out-this-way-what-was-measured), "OpenVSP's end caps".
+- The work: IP-OML-24 in the implementation plan.
+
+### OQ-DES-OML23 — How FreeCAD builds OpenVSP's round, edge and sharp end caps — RESOLVED 2026-12-07
 
 **Problem**
 
-The OML is a loft through cross-sections, called stations, placed along the body, which runs along
-the x axis; each station's section lies in a plane x = constant. OpenVSP can close the first or
-last station of a fuselage with an end cap that stands out ahead of it, and the FreeCAD
-construction must build those caps exactly, as rational B-spline surfaces, like everything else
-in the OML (§3.1). OpenVSP builds every cap the same way (§3.8, "OpenVSP's end caps"):
-
-1. it splits the end section's closed curve at the middle of its parameter into a bottom half and
-   a top half, and reverses the top half;
-2. it pairs each control point of the bottom half with the top half's at the mirrored parameter;
-   on a section symmetric top to bottom, a point and its mirror image across the horizontal
-   mid-plane;
-3. it joins each pair by a profile made from the pair's chord $c$ (the distance between the two),
-   the body's outward lengthwise direction $\hat{\mathbf{t}}$ at each (a unit vector), a length
-   factor $L$, an offset $O$ and a strength $S$:
-   - **edge**: straight lines to a tip $L c/2$ out along $\hat{\mathbf{t}}$, moved by $O$;
-   - **sharp**: quadratic curves to the same tip, with their middle control points $S L c/2$ out
-     along $\hat{\mathbf{t}}$;
-   - **round**: a circular arc of chord $c$ tangent to $\hat{\mathbf{t}}$ at both ends, made of two
-     cubic Bézier curves (Code-Eli's approximation of a circle, within about 2 × 10⁻⁴ of its radius,
-     derived), stretched by $L$ along $\hat{\mathbf{t}}$.
-
-![OpenVSP's end caps, in profile](img/oml_caps/profiles.svg)
-
-Two things keep the FreeCAD cap from being OpenVSP's cap simply rebuilt:
-
-- *OpenVSP builds it from control points, on its own approximation of the section.* It joins
-  control points, not points of the curve, and the control points are those of OpenVSP's cubic
-  re-approximation of the section (§2.4, step 1), which the FreeCAD section, exact and laid out in
-  matched pieces (§3.3), does not have. Where the section is straight, a control point lies on it;
-  where it curves, the control points lie off it, so the cap between paired control points is not
-  the cap between paired points of the curve.
-- *Some of the recipe is not a ratio of polynomials in the curve's parameter.* Applied to points
-  of the curve rather than control points, the chord $c$ is a distance, which has a square root,
-  and $\hat{\mathbf{t}}$ is a unit vector, which has one wherever the end's controls are blended
-  across a corner. Only on a section symmetric top to bottom, whose pairs lie one above the other,
-  is the chord twice a height, a ratio of polynomials.
-
-Every cap meets the body along the end section. The round and sharp caps leave it along
-$\hat{\mathbf{t}}$, so without a crease; the edge cap does not. None of today's bodies uses one.
+OpenVSP's edge, sharp and round caps stand out ahead of the end station, and FreeCAD must build
+them exactly. OpenVSP builds each by pairing the control points of its own cubic re-approximation
+of the section across the split between its bottom and top halves, and joining each pair by a
+profile. The FreeCAD section is exact and laid out differently, so it has no such control points,
+and applied to points of the curve instead, parts of the recipe (the chord, a distance, and a unit
+direction blended across a corner) are not ratios of polynomials.
 
 **Alternatives**
 
-1. **OpenVSP's recipe on the FreeCAD section's own control net.** The end section's exact pieces
-   are split where the two halves' joints fall at mirrored places, as OpenVSP splits its own, and
-   paired pieces raised to a common degree, both exactly. Each recipe is then applied to each
-   column of paired control points, as OpenVSP applies it, with the round cap's arc made exact, a
-   rational quadratic, rather than Code-Eli's cubic approximation.
-   *Benefits.* Exact for every section, since every quantity in the recipe is a number per column,
-   and it is OpenVSP's own method, step for step. Its degree round the body is the section's.
-   *Drawbacks.* Where the section curves, its control net differs from OpenVSP's, so the cap
-   differs from OpenVSP's there by an amount not yet measured. A column whose two control points
-   carry different weights, as on an arc paired with a line on a section not symmetric top to
-   bottom, needs a rule for carrying the weights across the profile, not yet worked out.
-   *Prerequisites.* The weight rule for unequal pairs, and a measurement of the distance from
-   OpenVSP's cap on today's types.
-2. **The recipe applied to points of the exact curve.** Each point of the bottom half is joined to
-   its mirror image on the top half by the recipe's profile, built from the two points of the curve
-   and the body's direction there; the round cap's arc is exact.
-   *Benefits.* The cap is defined by the section itself, not by any parameterization of it, so it
-   is the same whatever the section's pieces. Where OpenVSP's control points are points of the
-   curve, such as each side's midpoint, it is OpenVSP's cap exactly there (measured on the slice
-   through the side midpoints, §3.8).
-   *Drawbacks.* Exact only where the chord and the direction are ratios of polynomials: a section
-   symmetric top to bottom, with the end's controls the same all round. Any other section's cap
-   would have to be refused, or approximated, which the design does not do.
-   *Prerequisites.* A rule for which sections it accepts.
+1. **OpenVSP's recipe on the FreeCAD section's own control net.** The section's exact pieces split
+   at mirrored joints and raised to a common degree, the recipe applied column by column, the
+   round cap's arc made exact. Exact for every section and OpenVSP's own method, but it differs
+   from OpenVSP's cap where the two control nets differ, by an amount not yet measured, and needs
+   a weight rule for pairs whose control points carry different weights.
+2. **The recipe applied to points of the exact curve.** Defined by the section itself, and equal to
+   OpenVSP's cap wherever OpenVSP's control points lie on the curve, but exact only on sections
+   symmetric top to bottom with the same controls all round; others would be refused.
 
 **Recommendation**
 
-Alternative 1. It is OpenVSP's own construction, exact for every section, and the design follows
-OpenVSP's methods except where it has chosen otherwise. Its open points, the weight rule and the
-distance from OpenVSP's cap, are measurable before it is built, and alternative 2's limit to
-sections symmetric top to bottom would refuse shapes OpenVSP builds.
+Alternative 1: OpenVSP's own construction, exact for every section, with its open points
+measurable before it is built.
+
+**Decision**
+
+Alternative 1, as §3.3 item 12 states.
+
+**Rationale**
+
+The recommended alternative was chosen, without further reasons given; the recommendation's are
+taken as the rationale (inferred): it is OpenVSP's own construction, exact for every section, and
+the design follows OpenVSP's methods except where it has chosen otherwise.
+
+**Caveats**
+
+- The weight rule for a pair whose control points carry different weights is not set. Until it is,
+  a cap on such a section is refused, naming the station; every section symmetric top to bottom,
+  today's included, pairs equal weights.
+- The cap's distance from OpenVSP's own cap, where the two sections' control nets differ, was
+  measured after the decision (§3.8): within 0.0005 mm for edge and sharp caps and 0.010 mm for
+  round ones on a rounded rectangle, and 0.016 mm on a circle. The equivalence check (§6) reports
+  it on a body.
+- The round cap's arc is exact, where Code-Eli's is two cubics within about 2 × 10⁻⁴ of the radius
+  of a circle (derived), a difference of the same kind as the design's other exact constructions.
+
+**Where it is recorded**
+
+- The rule: [§3.3](#33-curvature-is-continuous-except-where-the-definition-says-it-steps) item 12.
+- OpenVSP's construction, read from its source and checked against its mesh:
+  [§3.8](#38-why-the-loft-is-laid-out-this-way-what-was-measured), "OpenVSP's end caps", with
+  [oml22_vsp_cap_profiles.csv](../data/oml22_vsp_cap_profiles.csv).
+- The work and its test: IP-OML-25, `test_oml_solid_end_caps_exact`.
+
+### OQ-DES-OML24 — Which tessellation the equivalence tolerances are set against, and which files the between-stations tolerance judges — OPEN
+
+**Problem**
+
+The project builds each fuselage outer mold line (OML) twice: exactly in FreeCAD, from which parts
+are cut, and in OpenVSP, an aircraft design program whose analysis tools (volume and wetted-area
+estimates, drag build-ups, meshes for flow solvers) run on a faceted copy of its own surface. An
+equivalence check compares the two and reports four measures: the largest distance between the
+surfaces at the cross-section stations, the same between the stations, and the relative
+differences in enclosed volume and in wetted area as OpenVSP's `CompGeom` tool computes them. It
+was decided that each measure gets its own tolerance, set "against the discretization OpenVSP's
+analysis tools use" rather than against the parts' tolerances, with the numbers fixed from a
+measurement of today's nose and tail. That measurement now exists, and it shows the decision does
+not yet determine any number, for two reasons.
+
+*The discretization is a setting, not a property of the shape.* OpenVSP facets its surface with a
+number of points round the body (`Tess_W`) and along it (`Tess_U`), set per body in the `.vsp3`.
+The definition file the project keeps does not record them, and the export writes OpenVSP's
+default. How far a facet departs from the true surface, its chord sag, changes by a factor of 200
+across the values in use today (measured 2026-12-08 on today's bodies at full size, `U` = 1):
+
+| Points round | Largest chord sag, nose | Largest chord sag, tail | `CompGeom` volume, tail, relative to FreeCAD |
+| --- | --- | --- | --- |
+| 17, the export's default | 1.46 mm | 1.45 mm | −2.7 % |
+| 68 | 0.28 mm | 0.26 mm | −0.5 % |
+| 201, the committed nose | 0.031 mm | — | — |
+| 401, the committed tail | — | 0.0074 mm | +0.22 % |
+
+So "a tolerance set against the tessellation" could mean anything from 0.007 mm to 1.5 mm, and the
+volume measure itself moves by 3 % with the setting.
+
+*Two kinds of file are checked, and they differ by design between stations.* A `.vsp3` a designer
+authored has only the definition's own stations. Where a station's sides carry different loft
+controls, OpenVSP spreads them round the section by a spline and the FreeCAD loft by its decided
+corner rule, so the two surfaces differ between stations on purpose: by 2.30 mm on today's tail,
+at its bottom corners, midway along its span. A `.vsp3` the export writes adds stations inside
+such spans until the difference meets the between-stations tolerance, and the number of stations
+it adds falls as one over the tolerance: about 2.5 mm divided by the tolerance on the tail's span.
+A tolerance of 0.03 mm needs about 83 added stations there; 0.3 mm needs about 9. If the same
+tolerance judges an authored file, today's tail fails it, as designed, at any tolerance below
+2.3 mm.
+
+The two blocked items are setting the four numbers (IP-OML-16) and the export's count of added
+stations (IP-OML-13), which is computed from the between-stations tolerance. The checks
+themselves, and everything built from the exact FreeCAD solid, are unaffected: the parts do not
+depend on this choice.
+
+**Alternatives**
+
+1. **The definition records the analysis tessellation; tolerances are its chord sag; the
+   between-stations tolerance judges exports only.** The definition file gains the two
+   tessellation counts, which the export writes and the import reads. The distance tolerances are
+   the largest chord sag of OpenVSP's facets at that tessellation, measured on the body, and the
+   volume and area tolerances are `CompGeom`'s own change between that tessellation and a fine
+   one. An authored file is reported between stations with no verdict there.
+   *Benefits.* The tolerance means what was decided: OpenVSP is equivalent wherever the difference
+   is below what its own facets already miss. The export stops writing OpenVSP's default of 17,
+   which alone loses 2.7 % of the tail's volume.
+   *Drawbacks.* A schema change. At today's committed tessellation the tolerance is 0.007 to
+   0.03 mm, so the export adds 80 or more stations to the tail's span, a heavier `.vsp3`. An
+   authored file is never judged between stations.
+   *Prerequisites.* A schema field and its round trip; a sag measurement in the check.
+2. **The tolerances follow the tessellation of whichever `.vsp3` is checked.** As 1, but the
+   counts are read from the file each time rather than kept in the definition, and the
+   between-stations tolerance judges both kinds of file.
+   *Benefits.* No schema change; the check judges what that file's analysis actually reads.
+   *Drawbacks.* A coarse file is judged coarsely: at the export's default of 17 points the
+   tolerance is about 1.5 mm, so the tail would pass with few added stations and its volume 2.7 %
+   short, which a gross-error measure exists to catch. The count of added stations depends on a
+   setting unrelated to the shape. The authored tail fails between stations below 2.3 mm.
+   *Prerequisites.* The export must choose a tessellation, or keep OpenVSP's default.
+3. **Fixed numbers from today's measurement, independent of the tessellation.** For example
+   0.012 mm at the stations (OpenVSP's cubic circle's own error), 0.15 mm between them (the nose's
+   0.117 mm, rounded up), and 0.5 % on volume and area, judged on exports, with the export writing
+   a fixed tessellation fine enough for its `CompGeom` to meet 0.5 %.
+   *Benefits.* Simple, stable numbers; about 17 added stations on the tail's span.
+   *Drawbacks.* Departs from the decision that the tolerances answer to OpenVSP's discretization
+   (OQ-DES-OML3): the numbers are today's shapes' and would need revisiting for another body.
+   *Prerequisites.* None beyond choosing the export's tessellation.
+
+**Recommendation**
+
+Alternative 1. It is the only one in which the tolerance means what was decided, that OpenVSP
+stands for the exact solid to within what its own facets already miss, for any body; and it makes
+the export write a tessellation on purpose instead of OpenVSP's default, whose 2.7 % volume loss
+is the largest error found in today's comparison. The cost is the station count at fine
+tessellations, which is worth measuring on the tail before deciding: if 80 stations make the
+`.vsp3` too slow for the analysis tools, a coarser recorded tessellation lowers both together.
+
+**Evidence**
+
+*2026-12-08.* Today's nose and tail, from the committed `.vsp3` and from the definition exported
+at three tessellations, measured by the equivalence check and by facet sag (the largest distance
+from the midpoint of a facet edge round the body to OpenVSP's surface, on nine sections). The
+check's full results are in [§6](#6-equivalence-check--6); the sag and `CompGeom` figures are in
+[oml24_equivalence_today.csv](../data/oml24_equivalence_today.csv).
+
+### OQ-DES-OML25 — How the cowl's interior wall is built from the exact OML solid — OPEN
+
+**Problem**
+
+The cowls are cut from a blank: the outer mold line (OML) solid, scaled by the unit size `U`. The
+blank is a STEP file exported from OpenVSP today. The plan is to replace it with the exact FreeCAD
+OML solid (IP-OML-18). The solid parts of each cowl build on the exact blank without change. The
+shells (hollow parts with a wall 0.6 mm thick at `U` = 1) do not all build.
+
+A shell's inner wall is made by the cowl's interior construction (`cowl_interior.cavity`):
+
+1. It cuts the blank into cross-sections along the body, at about 10 to 30 stations (planes
+   square to the body axis).
+2. It takes each section from OpenCASCADE's plane slice (`Shape.slice`).
+3. It replaces each section by a smoothed cubic B-spline fitted to points sampled along it.
+4. It offsets that curve inward by the wall thickness, in the section plane, with OpenCASCADE's
+   2-D offset (`makeOffset2D`).
+5. It fits a surface through the offset curves, cuts it out of the blank, and checks that the
+   finished wall, measured in each section plane, is within 0.05 mm of 0.6 mm.
+
+So today the wall is 0.6 mm *in the section plane*. Along the surface normal it is 0.6 · cos θ,
+where θ is the angle between the surface and the body axis: 0.49 mm on the tail's 35° flanks and
+0.44 mm on the nose's steepest sides (figure 2 below).
+
+On the exact blank at `U` = 1, the tail shell is refused at its first station, 0.0018 mm inside
+the forward end face (the 100 mm square station). The smoothed cubic's offset runs away there: one
+run reached 9.7 GB of memory, and under a 4 GB watchdog the first rung of today's retry ladder is
+stopped after about 140 s. On the STEP blank the same shell builds, valid, in 404 s. The nose shell
+builds on the exact blank in 32 s.
+
+Every section is accurate: every source measured here lies within 7 × 10⁻⁸ mm of the exact
+section. Yet each 2-D source has stations where OpenCASCADE's
+2-D offset returns nothing, or runs away, and which stations fail depends on how the curve is
+represented, not on the shape. Most failures lie within 0.75 mm of an end face, where the section
+is the end station's shape almost exactly; a few lie mid-body. The question is how the wall is to
+be built so that every shell builds on the exact blank at every `U` the sweep uses (0.5 to 4; the
+tail shell is refused below 0.8 for an unrelated reason). At `U` = 4 the tail shell is also refused
+on the exact blank before any wall is offset, by a separate defect in how a section's edges are
+joined; that defect and its repair (IP-OML-26) are described under Evidence and do not depend on
+this question.
+
+The solid cowl parts are not affected. The tail shell is the only part that fails today. The nose
+shell builds, but the unsmoothed slice and alternative 2 below each fail at some of its stations.
+
+*Re-posed 2026-12-08: alternative 2's premise was false. FreeCAD slices a face alone into a polyline,
+which offsets at no station measured, so it is re-posed as each patch's own surface cut by the
+plane. Alternatives 5 and 6 were added after measuring, and every alternative now carries its
+measurements.*
+
+**Alternatives**
+
+1. **Sample the exact surface, then smooth as today.** The section's points are computed on the
+   exact patches (each point moved onto the patch and the plane by Newton's method), so the slice's
+   approximation never enters. The smoothed cubic and its offset stay as they are.
+   *Benefits.* The smallest change to the construction. At the four stations within 0.1 mm of the
+   tail's forward end where today's smoothing fails, it offsets on the first rung in 0.5 to 0.8 s.
+   *Drawbacks.* It still fails: at 0.5 mm from the tail's forward end all three rungs run past
+   180 s (up to 3.0 GB), and at the aft end the first rung does. The failures are runaways, not
+   refusals, so a build that meets one hangs instead of failing.
+   *Prerequisites.* None; measured.
+2. **Each patch's own surface cut by the plane, offset as it is.** Each exterior patch's B-spline
+   surface is intersected with the section plane (`Surface.intersect`, OpenCASCADE's
+   `GeomAPI_IntSS`), the curves trimmed at the cell's planes and joined into one wire, and the
+   wire offset with no smoothing. This follows the project's rule that exact geometry is offset as
+   it is, never sampled and refitted.
+   *Benefits.* Fails least of the 2-D sources: 1 of 447 tail stations (73.75 mm) and 16 of 223
+   nose stations, 15 of those within 0.6 mm of the forward end. A refusal is fast (0.5 s at most)
+   and never runs away. Builds the tail shell at `U` = 1, valid, in 274 s, faster than today's
+   404 s on the STEP blank.
+   *Drawbacks.* Alone it does not build the nose shell, whose first station (0.0027 mm from the
+   end face) it cannot offset. Depends on the patch structure: on the STEP blank the intersection
+   curves miss the slice's ends by 0.0044 mm, so this works on the exact blank only.
+   *Prerequisites.* None; measured.
+3. **Keep the STEP blank for the cowls.** IP-OML-18 waits until the wall is built another way, for
+   example in the port of the cowls to FreeCAD (roadmap Phase 3).
+   *Benefits.* No risk to today's cowls, which build.
+   *Drawbacks.* The cowls keep the STEP blank and the tail's closure repair, which the exact solid
+   was meant to retire. Today's construction is no sounder on the STEP blank; it is only luckier
+   there.
+   *Prerequisites.* None.
+4. **The exact blank for the solid parts, the STEP blank for the shells.**
+   *Benefits.* The solid parts gain the exact blank at once.
+   *Drawbacks.* A cowl and its shell would come from two outer surfaces 0.2 % apart in volume on
+   the tail, which the shell's wall check would see as wall error.
+   *Prerequisites.* None.
+5. **Sections of the exact solid's 3-D inward offset.** OpenCASCADE offsets the whole exact solid
+   inward by 0.6 mm as surfaces (`makeOffsetShape`), and each station's inner curve is that
+   offset solid's section, so no 2-D offset is made at all. The wall becomes 0.6 mm along the
+   surface normal, which is 0.6 / cos θ in the section plane: 0.733 mm on the tail's flanks and up
+   to 0.815 mm on the nose (figure 2).
+   *Benefits.* The 3-D offset is exact and fast: valid in 0.4 s on the tail and 0.2 s on the nose,
+   0.600000 mm from the outer surface at every point checked. Its sections never failed: 445 of
+   445 tail stations and 225 of 225 nose stations, each in under 0.4 s. The wall is the same
+   thickness all round, as printed material, which today's is not.
+   *Drawbacks.* It changes the wall's definition, a cowl design decision. Today's check measures
+   in the section plane, so it refuses these shells: wall error 0.134 mm on the tail and 0.215 mm
+   on the nose, against 0.05 mm. The shells get heavier: where today's wall is 0.49 mm along the
+   normal, this one is 0.6 mm. Near the end faces the plain offset also moves the flat end faces
+   inward, so there is no inner section within 0.6 mm of the tail's ends; the variant that leaves
+   the end faces open (`makeThickness`) is valid on the tail but invalid on the nose.
+   *Prerequisites.* A cowl.md decision to define the wall along the normal; the wall check
+   rewritten to match; a construction for the cavity's ends that is valid on both cowls.
+6. **A ladder of section sources: alternative 2 first, today's construction second.** Each
+   station is offset from alternative 2's curve; only where that offset is refused does the
+   station fall back to today's smoothed slice. The wall keeps today's definition.
+   *Benefits.* Built every shell tried: the tail at `U` = 1, 1.5, 2 and 4 and the nose at
+   0.5, 1, 2 and 4, all valid single solids, every finished wall within the 0.05 mm check, no
+   broken section rings. The fallback was needed at 2 of the 152 stations in those builds (the
+   nose's first at `U` = 1, and one mid-body tail station at `U` = 4), and today's construction
+   offset both at once. At `U` = 1 it is faster than today's construction on the STEP blank: the
+   tail in 287 s against 404 s.
+   *Drawbacks.* Two section sources to keep. The second rung keeps today's runaway: a station where
+   alternative 2 is refused and today's smoothing runs away would hang the build. No such station
+   was met, but nothing rules one out. Keeps today's wall definition, thin along the normal on
+   steep surfaces. The tail at `U` = 4 comes near two limits: 3.5 GB of memory, and a worst wall
+   error of 0.048 mm against 0.05 mm. Today's construction on the STEP blank at the same size
+   takes longer (3306 s against 2596 s) but peaks at 2.7 GB with a worst wall error of 0.037 mm,
+   so both margins are narrower than today's.
+   *Prerequisites.* At `U` = 4 the tail also needs IP-OML-26 (below), as every alternative
+   does.
+
+**Recommendation**
+
+Alternative 6 for IP-OML-18 now. It is the only alternative measured to build every shell on the
+exact blank without changing the wall's definition, and at `U` = 1 it builds faster than today's
+construction on the STEP blank. Its remaining risk, a station that defeats both rungs, is the same
+kind of risk today's construction carries on the STEP blank, and it is guarded by the watchdog in
+testing. Its margins at `U` = 4 are narrower than today's on the STEP blank (3.5 GB against
+2.7 GB; a wall error of 0.048 mm against 0.037 mm, both under the 0.05 mm limit), which is a cost
+to watch rather than a reason against it.
+
+Alternative 5 is the sounder construction: it removes the 2-D offset and its failures altogether,
+and it makes the wall 0.6 mm of material everywhere. It depends on a decision that belongs in
+cowl.md, whether a cowl's wall thickness is measured along the normal, and on a valid construction
+for the nose cavity's ends. If that decision is wanted, it should be filed in cowl.md and
+alternative 5 taken up there; alternative 6 does not stand in its way.
+
+**Evidence**
+
+*2026-12-08.* The tail shell's first station sliced at several distances from the forward end and
+offset, edge by edge and whole, and the whole builds of every cowl part on both blanks:
+[oml25_tail_shell_sections.csv](../data/oml25_tail_shell_sections.csv). At 0.0018 mm from the end
+face, one corner's slice is a degree-4 curve continuous only in slope, with 13 interior knots and
+control points 0.019 mm apart, and offsetting the section returns nothing; the other corner, the
+same exact arc, is a clean degree-6 curve. The distances in that file are measured from where the
+interior construction starts, 0.00076 mm aft of the end face (corrected the same day).
+
+*2026-12-08.* Each section source offset inward by 0.6 mm at `U` = 1, on the tail and nose cowls'
+symmetry cells cut from the exact solid. Each run was one `freecadcmd` process under a watchdog
+that stops it at 4 GB or a time limit.
+
+The dense scans, at every 0.25 mm and on a log scale within 1 mm of each end
+([oml25_section_scans.csv](../data/oml25_section_scans.csv)), and the 3-D offset's sections
+([oml25_inner_sections.csv](../data/oml25_inner_sections.csv)):
+
+| Source | Part | Stations | Refused | Farthest from the exact section | Wall in the plane |
+| --- | --- | --- | --- | --- | --- |
+| Today's slice, unsmoothed | tail | 99 | 19, all within 0.75 mm of the forward end | 6.6 × 10⁻⁸ mm | 0.6000 to 0.6001 mm |
+| Today's slice, unsmoothed | nose | 71 | 11, all within 0.75 mm of the forward end | 6.5 × 10⁻⁸ mm | 0.6000 mm |
+| Alt. 2, patch cut by the plane | tail | 447 | 1, at 73.75 mm | 6.7 × 10⁻⁸ mm | 0.6000 to 0.6001 mm |
+| Alt. 2, patch cut by the plane | nose | 223 | 16, 15 within 0.6 mm of the forward end | 6.6 × 10⁻⁸ mm | 0.6000 mm |
+| Alt. 5, section of the 3-D offset | tail | 445 | 0 | exact | 0.6000 to 0.7334 mm |
+| Alt. 5, section of the 3-D offset | nose | 225 | 0 | exact | 0.6000 to 0.8148 mm |
+
+The smoothed sources, today's construction and alternative 1, at the stations where the others
+fail and at the first, middle and last ([oml25_section_sources.csv](../data/oml25_section_sources.csv)).
+Today's retry ladder offsets with `n0`, then `2 n0`, then `4 n0` control points, each rung tried
+only if the one before failed:
+
+| Source | Tail stations ok | Tail failures | Nose stations ok |
+| --- | --- | --- | --- |
+| Today's construction (smoothed slice) | 4 of 9 (2, 50 and 73.75 mm; the aft end on rung 1) | 5 stations within 0.5 mm of the forward end: rung 0 past 4 GB, rung 1 refused, rung 2 past 180 s | 5 of 5 |
+| Alt. 1 (smoothed exact samples) | 8 of 9 (the aft end on rung 1, rung 0 past 180 s) | 0.5 mm: all three rungs past 180 s | 5 of 5 |
+
+Slicing each face alone, the first posing of alternative 2, gives FreeCAD polylines of degree 1
+with 70 to 9,300 points, and their offset was refused at every station tried, mid-body included.
+
+![Where each source's inward offset is refused along the tail and nose cells](img/oml_offset/offset_failures.svg)
+
+*Figure 1. Each row is one section source; a dot is a station offset, a cross one refused or
+stopped. The axis is logarithmic up to 1 mm from the forward end face and linear after it.
+The 3-D offset's row on the tail starts at 0.6 mm, where its section begins.*
+
+![The wall measured along the normal and in the section plane](img/oml_offset/wall_normal_vs_plane.svg)
+
+*Figure 2. A wall 0.6 mm thick along the normal (alternative 5) is 0.6 / cos θ thick in the
+section plane; today's 0.6 mm in the section plane is 0.6 · cos θ along the normal.*
+
+*2026-12-08.* Whole shells built on the exact blank with the section source swapped
+([oml25_shell_builds.csv](../data/oml25_shell_builds.csv)):
+
+| Construction | Tail shell | Nose shell |
+| --- | --- | --- |
+| Today's | refused at `U` = 1 (runaway at the first station) | valid, 32 s |
+| Today's, on the STEP blank | valid at `U` = 1 (404 s, worst wall error 0.031 mm) and 4 (3306 s, 2.7 GB, 0.037 mm) | — |
+| Alt. 2 alone | valid at `U` = 1, 274 s, worst wall error 0.039 mm | refused at its first station |
+| Alt. 5 (sections of the thick solid) | refused by the wall check, 0.134 mm against 0.05 mm | refused by the wall check, 0.215 mm; thick solid invalid |
+| Alt. 6 (ladder) | valid at `U` = 1 (287 s), 1.5 (431 s), 2 (723 s) and 4 (2596 s, 3.5 GB); 1 fallback, at `U` = 4; worst wall error 0.048 mm | valid at `U` = 0.5, 1, 2 and 4 (26 to 133 s); 1 fallback, at `U` = 1; worst wall error 0.009 mm |
+| Today's, at `U` = 4 | refused at the first station before any offset (`_chain`, below) | not run |
+
+At `U` = 4 the tail shell is refused before any wall is offset, whatever the section source. Its
+first section, 0.0028 mm from the end face, carries a 0.0057 mm edge at a corner, and the edge
+after it runs against the chain. `cowl_interior._chain`, which joins a section's edges into one
+run, appends a reversed copy of such an edge and reads its far end from `Vertexes[-1]`, but
+FreeCAD's `Edge.reversed()` keeps the vertices in their original order (measured), so the chain
+stalls. The alternative 6 build at `U` = 4 was made with `_chain` corrected in the measuring
+script only; the repair is IP-OML-26 in [the plan](../implementation/oml.md).
 
 ## Test Strategy
 
@@ -4091,6 +4490,7 @@ sections symmetric top to bottom would refuse shapes OpenVSP builds.
 | `test_oml_import_definition_round_trips` | A `.vsp3` read to a definition and written back | Every station, cross-section parameter and loft control read back equal |
 | `test_oml_import_drops_generated_stations` | A definition exported with added stations, saved, reloaded and imported | The `oml_generated` attribute is on exactly the added cross-sections after the reload; the import returns the definition's own stations, every value equal, and a station inserted in OpenVSP before importing is kept |
 | `test_oml_committed_definitions_are_today_model` | Today's `cad/modular_sUAS_nose_tail.vsp3`, imported with the mirror planes written in `oml/nose.toml` and `oml/tail.toml` | The import equals each committed definition file in every station, cross-section parameter, loft control and mirror plane, so the committed files are what importing today's model writes |
+| `test_oml_export_of_today_shape_is_the_committed_surface` | Each committed definition, nose and tail, exported and compared with today's `.vsp3` | Each surface's points lie on the other's within 10⁻⁹ m both ways, though the export closes each end with OpenVSP's flat cap where the model has a point station; on the tail this holds only because the import rescales the strengths of the stations whose length scale the dropped points changed (§2.3) |
 | `test_oml_import_unsupported_type_refused` | A `.vsp3` with an unsupported cross-section type | Import refuses, naming the station and type |
 | `test_oml_import_asymmetric_plane_refused` | A `.vsp3` not symmetric about a specified plane | Import refuses, naming the plane and the largest asymmetry |
 | `test_oml_definition_file_round_trips` | A definition file read and written back | Every value reads back equal |
@@ -4108,6 +4508,21 @@ sections symmetric top to bottom would refuse shapes OpenVSP builds.
 | `test_oml_spiral_corner_under_min_radius_refused` | A corner written with R below R_min | Refused, naming the corner, R and R_min |
 | `test_oml_spiral_corner_export_error_stated` | The same sections exported to OpenVSP | OpenVSP's curve matches FreeCAD's on the sides to rounding, and on the arcs and transitions within the stated distance and curvature error |
 | `test_oml_corner_controls_quintic` | A rounded-rectangle station whose sides' controls differ | Across every corner, each of the derivatives' components on the axis and the true normal equals the quintic smoothstep between its sides' values in the arc's own parameter, and every component is constant along every side |
+| `test_oml_closure_reads_with_openvsp_defaults` | An end station with a sharp closure writing two of its parameters | The closure holds those two and OpenVSP's defaults for the rest; a station without one is open |
+| `test_oml_closure_round_trips` | A definition with a closure, written and read back | Reads back equal; a definition with every end open writes no closure table |
+| `test_oml_closure_invalid_value_named` | Closures with a length or strength outside OpenVSP's range, an unknown type, a non-boolean sweep, and a parameter the type does not use | Refused, naming the station and the field |
+| `test_oml_closure_on_wrong_station_refused` | A closure on a station between the ends, and on a point | Refused, naming the station |
+| `test_oml_closure_holds_only_what_its_type_uses` | Closures built with parameters their type does not use | They hold OpenVSP's fixed values: a round cap's strength 1, an edge cap's 0, a flat end's defaults |
+| `test_oml_flat_point_end_refused` | A file closing an end with a point in its neighbor's plane at ±90° with zero curvature | Refused, naming the point and pointing to a flat closure |
+| `test_oml_closure_round_trips_openvsp` | Today's nose with its last station open and closed by each of flat, point, edge, sharp and round, with parameters | Exported and imported back, the definition is equal |
+| `test_oml_round_ext_cap_refused` | A model whose end uses OpenVSP's round, extended cap | The import refuses it, naming the station |
+| `test_oml_cap_profile_is_the_recipe` | Edge, sharp and round caps at several lengths and strengths on a 100 mm by 60 mm rounded rectangle | On the slice through the side midpoints, each cap's profile is the closure's own (§3.8) to rounding |
+| `test_oml_cap_meets_the_section` | A round cap | Each cap patch's edge at the station is the section's own pieces, control point for control point |
+| `test_oml_cap_none_for_planar_ends` | Open, flat and point closures | No cap patches |
+| `test_oml_cap_refused_about_a_diagonal_plane` | A cap on a body with a diagonal mirror plane | Refused, naming the plane |
+| `test_oml_cap_offset_refused_about_the_horizontal_plane` | An edge cap with an offset on a body mirrored top to bottom | Refused |
+| `test_oml_cap_asymmetric_section_refused` | A cap on a keystoned section | Refused, naming the station |
+| `test_oml_cap_cell_holds_the_quarter` | A round cap on a body with the vertical and horizontal planes | The cell's cap patches all lie in the upper right quarter |
 | `test_oml_corner_rule_field_refused` | A definition file that writes a corner rule | Reading refuses it, naming the file, station and field |
 | `test_oml_definition_file_invalid_value_named` | A definition file with each constraint of §2.3 broken in turn | Reading refuses, naming the file, station and field |
 | `test_oml_loft_circle_arcs_in_neighbor_proportions` | The 85 mm circle beside the 100 mm square and beside the trapezoid of §3.8 | Each arc turns a quarter turn times its piece's share of the neighbor's quarter length; the quarter points are joints in both layouts |
@@ -4137,9 +4552,11 @@ sections symmetric top to bottom would refuse shapes OpenVSP builds.
 | `test_oml_loft_no_edge_at_joints` | Ruled lofts from the 100 mm square to keystones 0.4 and 0.3, and from the 85 mm circle to each, built in FreeCAD | The normal from FreeCAD's own first derivatives is continuous across every seam to rounding |
 | `test_oml_loft_station_continuous_across_spans` | A rounded rectangle and a circle each between two spans, under each setting of their controls, built in FreeCAD | At one point the two faces agree in point, first and second derivative and normal to rounding, though they differ at equal $v$; the sewn shell is valid with only its end edges free |
 | `test_oml_loft_keeps_shared_symmetry` | Spans between stations sharing mirror planes or rotations, two circles among them | Each section, mapped by every symmetry both stations share, lies on itself; between two circles, every section is round (§3.4 item 7) |
-| `test_oml_solid_end_caps_exact` | A body closed at each end by OpenVSP's edge, sharp and round caps, built in FreeCAD | Each cap's face equals its construction (OQ-DES-OML23) to rounding at sampled points, meets the body along the end section, and the solid is closed and valid |
+| `test_oml_solid_end_caps_exact` | A body closed at each end by OpenVSP's edge, sharp and round caps, built in FreeCAD | Each cap's face equals its construction (§3.3 item 12) to rounding at sampled points, meets the body along the end section, and the solid is closed and valid |
 | `test_oml_solid_flat_cap_planar` | A body whose first and last stations are rounded rectangles closed flat, built in FreeCAD | Each end is one planar face per symmetry cell, in its station's plane, bounded by the station's section; the solid is closed and valid |
 | `test_oml_point_span_solid_closes` | Spans from a point, pointed and blunt, built in FreeCAD and closed by a planar face at the neighbor | A valid closed solid, its volume equal to the divergence-theorem integral of the defining formula to within 10⁻⁹ of its value |
+| `test_oml_equivalence_today_report_complete` | Today's `.vsp3` and the OML built from each committed definition, nose and tail | The §6 report is written with every measure finite; OpenVSP lies within 0.012 mm of each station's exact section both ways, the cubic circle's own error; volume and wetted area agree to within 1 %, a floor under the 3.4 % the tail's length-scale bug showed, not a tolerance |
+| `test_oml_equivalence_compgeom_measures_one_body` | Today's `.vsp3`, which holds the nose and the tail | `CompGeom` on each body alone gives that body's own volume |
 | `test_oml_equivalence_today_nose_tail` | Today's `.vsp3` and the OML built from it | The §6 report passes the tolerance of OQ-DES-OML3 |
 
 ### Sweep Tests

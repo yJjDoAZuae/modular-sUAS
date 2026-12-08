@@ -1,0 +1,88 @@
+# Measured 2026-12-08 (oml.md OQ-DES-OML25). The tail and nose cowls' symmetry cells cut from the
+# exact OML solid at U = 1; one section at d mm aft of the cell's forward end face ("first" is the
+# interior construction's first station; "mid" and "aft" the middle and last), offset 0.6 mm inward.
+# Each row is one freecadcmd process under a watchdog that stops it at 4 GB or 180 s.
+# source: slice = OpenCASCADE's Shape.slice offset as sliced; slice_smoothed = today's construction
+#   (cowl_interior._smoothed_open: n samples of the slice as a cubic's poles) on ladder rung 0, 1, 2
+#   (n0, 2 n0, 4 n0), each rung tried only if the one before failed; exact_smoothed = alternative 1,
+#   the same smoothing from n points computed on the exact patches; face_slice = each face sliced
+#   alone (FreeCAD returns polylines); patch_plane = alternative 2, each patch's surface intersected
+#   with the plane.
+# moved_mm: how far the smoothed curve lies from the samples it was built from (limit 0.005 mm).
+# status: ok, or the kernel's refusal; "-t"/"+t" say which side was tried and where it landed.
+# The tail rows without a side were offset to -t only, in the order today's construction gives its
+# points; that side is inward for these sources (checked on the dense scan for the slice, and at
+# 73.75 mm for the two smoothed sources).
+part,source,station,d_mm,rung,n,moved_mm,status,offset_s,peak_MB,process_s
+tail,slice,first,0.001763,0,,,FAIL makeOffset2D  result of offsetting is null!,22.05,207,29
+tail,slice,0.002,0.002000,0,,,FAIL makeOffset2D  result of offsetting is null!,0.03,136,6
+tail,slice,0.005,0.005000,0,,,FAIL makeOffset2D  result of offsetting is null!,21.47,211,28
+tail,slice,0.01,0.010000,0,,,FAIL makeOffset2D  result of offsetting is null!,21.59,211,28
+tail,slice,0.02,0.020000,0,,,FAIL makeOffset2D  result of offsetting is null!,17.75,196,24
+tail,slice,0.05,0.050000,0,,,ok,0.05,148,6
+tail,slice,0.1,0.100000,0,,,ok,0.05,131,6
+tail,slice,0.2,0.200000,0,,,FAIL makeOffset2D  result of offsetting is null!,0.02,140,6
+tail,slice,0.5,0.500000,0,,,FAIL makeOffset2D  result of offsetting is null!,20.43,194,26
+tail,slice,1,1.000000,0,,,ok,0.04,136,7
+tail,slice,2,2.000000,0,,,ok,0.04,137,6
+tail,slice,5,5.000000,0,,,ok,0.02,153,6
+tail,slice,mid,50.000000,0,,,ok,0.01,142,7
+tail,slice,aft,99.998237,0,,,ok,0.07,138,7
+tail,slice_smoothed,first,,0,,,stopped by the watchdog (4 GB),,4110,144
+tail,slice_smoothed,first,0.001763,1,1530,2.71e-04,FAIL makeOffset2D  result of offsetting is null!,0.97,,
+tail,slice_smoothed,first,,2,,,stopped by the watchdog (180 s),,627,180
+tail,slice_smoothed,0.002,,0,,,stopped by the watchdog (4 GB),,4097,137
+tail,slice_smoothed,0.002,0.002000,1,1530,2.71e-04,FAIL makeOffset2D  result of offsetting is null!,0.98,179,8
+tail,slice_smoothed,0.002,,2,,,stopped by the watchdog (180 s),,631,180
+tail,slice_smoothed,0.02,,0,,,stopped by the watchdog (4 GB),,4101,146
+tail,slice_smoothed,0.02,0.020000,1,1530,2.71e-04,FAIL makeOffset2D  result of offsetting is null!,0.97,203,8
+tail,slice_smoothed,0.02,,2,,,stopped by the watchdog (180 s),,616,180
+tail,slice_smoothed,0.1,,0,,,stopped by the watchdog (4 GB),,4100,139
+tail,slice_smoothed,0.1,0.100000,1,1530,2.71e-04,FAIL makeOffset2D  result of offsetting is null!,0.98,176,8
+tail,slice_smoothed,0.1,,2,,,stopped by the watchdog (180 s),,616,180
+tail,slice_smoothed,0.5,,0,,,stopped by the watchdog (4 GB),,4098,125
+tail,slice_smoothed,0.5,0.500000,1,1530,2.71e-04,FAIL makeOffset2D  result of offsetting is null!,0.93,,
+tail,slice_smoothed,0.5,,2,,,stopped by the watchdog (180 s),,515,180
+tail,slice_smoothed,2,2.000000,0,765,1.09e-03,ok,0.90,150,7
+tail,slice_smoothed,mid,50.000000,0,588,2.28e-03,ok,0.13,137,6
+tail,slice_smoothed,aft,,0,,,stopped by the watchdog (4 GB),,4094,180
+tail,slice_smoothed,aft,99.998237,1,800,1.79e-04,ok,1.41,180,8
+tail,exact_smoothed,first,0.001763,0,765,1.09e-03,ok,0.50,185,10
+tail,exact_smoothed,0.002,0.002000,0,765,1.09e-03,ok,0.80,203,10
+tail,exact_smoothed,0.02,0.020000,0,765,1.09e-03,ok,0.51,195,10
+tail,exact_smoothed,0.1,0.100000,0,765,1.09e-03,ok,0.53,197,10
+tail,exact_smoothed,0.5,,0,,,stopped by the watchdog (180 s),,2997,180
+tail,exact_smoothed,0.5,,1,,,stopped by the watchdog (180 s),,1273,180
+tail,exact_smoothed,0.5,,2,,,stopped by the watchdog (180 s),,2802,180
+tail,exact_smoothed,2,2.000000,0,765,1.09e-03,ok,0.76,192,10
+tail,exact_smoothed,mid,50.000000,0,588,2.28e-03,ok,0.17,140,9
+tail,exact_smoothed,aft,,0,,,stopped by the watchdog (180 s),,3691,180
+tail,exact_smoothed,aft,99.998237,1,800,1.79e-04,ok,1.77,189,10
+nose,slice,first,0.001671,0,,,ok -t inside,0.04,119,4
+nose,patch_plane,first,0.001671,0,,,ok -t inside,0.05,120,4
+nose,slice_smoothed,first,0.001671,0,400,3.17e-04,ok -t inside,0.23,137,4
+nose,exact_smoothed,first,0.001671,0,400,3.17e-04,ok -t inside,0.63,124,6
+nose,slice,0.1,0.100000,0,,,FAIL -t null +t outside,0.04,,
+nose,patch_plane,0.1,0.100000,0,,,FAIL -t null +t outside,0.04,118,4
+nose,slice_smoothed,0.1,0.100000,0,400,3.17e-04,ok -t inside,0.26,124,5
+nose,exact_smoothed,0.1,0.100000,0,400,3.17e-04,ok -t inside,0.34,121,5
+nose,slice,0.316228,0.316228,0,,,FAIL -t null +t outside,0.04,116,4
+nose,patch_plane,0.316228,0.316228,0,,,FAIL -t null +t outside,0.04,119,4
+nose,slice_smoothed,0.316228,0.316228,0,400,3.17e-04,ok -t inside,0.27,118,4
+nose,exact_smoothed,0.316228,0.316228,0,400,3.17e-04,ok -t inside,0.33,127,6
+nose,slice,0.562341,0.562341,0,,,FAIL -t null +t outside,0.04,124,4
+nose,patch_plane,0.562341,0.562341,0,,,FAIL -t null +t outside,0.06,118,5
+nose,slice_smoothed,0.562341,0.562341,0,400,3.17e-04,ok -t inside,0.28,127,4
+nose,exact_smoothed,0.562341,0.562341,0,400,3.17e-04,ok -t inside,0.72,121,6
+nose,slice,43.95783,43.957830,0,,,ok -t inside,0.03,119,4
+nose,patch_plane,43.95783,43.957830,0,,,FAIL -t null +t outside,0.03,120,5
+nose,slice_smoothed,43.95783,43.957830,0,400,3.63e-05,ok -t inside,0.86,129,5
+nose,exact_smoothed,43.95783,43.957830,0,400,3.63e-05,ok -t inside,1.51,152,7
+tail,slice,73.75,73.750000,0,,,ok -t inside,0.16,134,6
+tail,patch_plane,73.75,73.750000,0,,,FAIL -t outside +t null,0.28,139,7
+tail,slice_smoothed,73.75,73.750000,0,452,3.21e-03,ok -t inside,0.17,138,6
+tail,exact_smoothed,73.75,73.750000,0,452,3.21e-03,ok -t inside,0.21,141,8
+tail,face_slice,first,0.001763,0,,,FAIL -t null +t null,5.18,,
+tail,face_slice,2,2.000000,0,,,FAIL -t null +t null,5.15,,
+tail,face_slice,mid,50.000000,0,,,FAIL -t null +t null,34.49,,
+nose,face_slice,mid,22.000000,0,,,FAIL -t null +t null,0.99,,

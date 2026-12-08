@@ -58,6 +58,8 @@ MODULE_NAMES = (
     ('rib_geometry', 'rib_geometry'),
     # OQ-DES-CW41: the inner offset built in a child process with a time limit.
     ('rib_offset_worker', 'rib_offset_worker'),
+    # IP-OML-12: the OML solid, built from the control net `oml.net` writes.
+    ('oml_solid', 'oml_solid'),
 )
 
 

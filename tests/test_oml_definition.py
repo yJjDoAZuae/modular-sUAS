@@ -407,3 +407,78 @@ def test_oml_definition_angles_in_radians_not_degrees():
     # The nose tip leaves radially: pi/2 rad, which in degrees (90) would be refused.
     tip = _parse(VALID).stations[0]
     assert tip.controls[od.Direction.NEXT][od.Side.RIGHT].angle_rad == pytest.approx(math.pi / 2)
+
+
+# ---------------------------------------------------------------------------------- closures
+
+CLOSED = VALID.replace(
+    'section = { type = "circle", diameter_m = 0.085 }',
+    'section = { type = "circle", diameter_m = 0.085 }\n'
+    'closure = { type = "sharp", length = 0.5, strength = 0.25 }',
+)
+
+
+def test_oml_closure_reads_with_openvsp_defaults():
+    """An end's closure takes OpenVSP's defaults for what it leaves out (oml.md section 2.3)."""
+    d = _parse(CLOSED)
+    assert d.stations[-1].closure == od.Closure(od.ClosureType.SHARP, 0.5, 0.0, 0.25, False)
+    assert d.stations[1].closure == od.OPEN
+
+
+def test_oml_closure_round_trips():
+    d = _parse(CLOSED)
+    assert _parse(od.dumps(d)) == d
+    assert "[station.closure]" in od.dumps(d)
+    assert "[station.closure]" not in od.dumps(_parse(VALID))
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "field"),
+    [
+        ("length = 0.5", "length = 21.0", "closure.length"),
+        ("strength = 0.25", "strength = 1.5", "closure.strength"),
+        ('type = "sharp"', 'type = "round_ext"', "closure.type"),
+        ('type = "sharp"', 'type = "round"', "closure.strength"),
+        ('type = "sharp"', 'type = "flat"', "closure.length"),
+        ("strength = 0.25", "sweep = 1", "closure.sweep"),
+    ],
+)
+def test_oml_closure_invalid_value_named(old, new, field):
+    error = _refused(CLOSED.replace(old, new))
+    assert error.station == "aft" and error.field == field
+
+
+def test_oml_closure_on_wrong_station_refused():
+    """A closure belongs to a first or last station that is not a point."""
+    between = VALID.replace(
+        "corner_radius_m = 0.01\n", 'corner_radius_m = 0.01\n[station.closure]\ntype = "flat"\n'
+    )
+    assert _refused(between).station == "bulkhead"
+    on_point = VALID.replace(
+        'section = { type = "point" }', 'section = { type = "point" }\nclosure = { type = "flat" }'
+    )
+    assert _refused(on_point).station == "tip"
+
+
+def test_oml_flat_point_end_refused():
+    """A point in its neighbor's plane at +-90 degrees with no curvature is a flat end written the
+    old way, and is refused, naming the point and saying to write a flat closure (section 2.3)."""
+    flat = (
+        VALID.replace("x_m = 0.05\ncontinuity = 2", "x_m = 0.0\ncontinuity = 2")
+        .replace(
+            "[station.controls.both.all_sides]\nangle_rad = 0.0",
+            "[station.controls.previous.all_sides]\nangle_rad = 1.5707963267948966\nstrength = 1.0\n"
+            "curvature = 0.0\n[station.controls.next.all_sides]\nangle_rad = 0.0",
+        )
+        .replace("continuity = 2", "continuity = 0")
+    )
+    error = _refused(flat)
+    assert error.station == "tip" and "flat" in str(error)
+
+
+def test_oml_closure_holds_only_what_its_type_uses():
+    """OpenVSP fixes a round cap's strength at 1 and an edge cap's at 0, and the definition holds
+    those values, so that a closure equals itself after a trip through a `.vsp3`."""
+    assert od.closure(od.ClosureType.ROUND, strength=0.3).strength == 1.0
+    assert od.closure(od.ClosureType.EDGE, strength=0.3).strength == 0.0
+    assert od.closure(od.ClosureType.FLAT, length=3.0) == od.Closure(od.ClosureType.FLAT)

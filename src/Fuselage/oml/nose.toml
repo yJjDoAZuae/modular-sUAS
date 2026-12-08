@@ -14,27 +14,17 @@ name = "diagonal"
 normal = [0.0, 0.7071067811865475, -0.7071067811865475]
 
 [[station]]
-name = "station_0"
-x_m = 0.0
-
-[station.section]
-type = "point"
-
-[station.controls.next.all_sides]
-angle_rad = 1.5707963267948966
-strength = 1.0
-curvature = 0.0
-
-[[station]]
 name = "station_1"
 x_m = 0.0
-continuity = 2
 
 [station.section]
 type = "circle"
 diameter_m = 0.06
 
-[station.controls.both.all_sides]
+[station.closure]
+type = "flat"
+
+[station.controls.next.all_sides]
 angle_rad = 1.5707963267948966
 strength = 0.75
 curvature = 0.0
@@ -79,24 +69,10 @@ width_m = 0.1
 height_m = 0.1
 corner_radius_m = 0.01
 
+[station.closure]
+type = "flat"
+
 [station.controls.previous.all_sides]
 angle_rad = 0.0
-strength = 1.0
-curvature = 0.0
-
-[station.controls.next.all_sides]
-angle_rad = -1.5707963267948966
-strength = 1.0
-curvature = 0.0
-
-[[station]]
-name = "station_5"
-x_m = 0.1
-
-[station.section]
-type = "point"
-
-[station.controls.previous.all_sides]
-angle_rad = -1.5707963267948966
 strength = 1.0
 curvature = 0.0

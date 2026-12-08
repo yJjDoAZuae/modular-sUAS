@@ -1,0 +1,26 @@
+# Measured 2026-12-08 (oml.md OQ-DES-OML25). The tail cowl's symmetry cell cut from the exact OML
+# solid at U = 1, sliced by OpenCASCADE (Shape.slice) at a distance aft of where the cowl's interior
+# construction starts (cowl_interior.z_extent), which is 0.00076 mm aft of the forward end face, the
+# 100 mm square station; the open cell arc offset inward by the 0.6 mm wall with makeOffset2D.
+# Corrected 2026-12-08: the first row is 0.0018 mm from the end face; the others are 0.00076 mm
+# farther from it than their label (so "0.002" is 0.0028 mm from the face; at exactly 0.002 mm the
+# offset fails, see oml25_section_scans.csv).
+inset_from_construction_start_mm,most_knots_on_an_edge,raw_arc_offset,seconds
+0.0018,14,null result,21.85
+0.002,14,ok,0.04
+0.020,14,null result,23.31
+0.200,14,null result,0.02
+2.0,13,ok,0.04
+10.0,11,ok,0.01
+50.0,,ok,0.02
+99.998 (aft end),,ok,0.07
+# At inset 0.0018 mm, edge by edge: only edge 4, the top corner (exact 10 mm arc), fails alone.
+# Its slice approximation: degree 4, 41 poles, 13 interior knots of multiplicity 3 (C1), one span
+# 0.0047 of the edge (0.075 mm), poles as close as 0.019 mm. Edge 1, the other corner: degree 6,
+# 22 poles, 3 interior knots. Outward offset of the whole arc: ok.
+# cowl_interior.eroded_arc's smoothed refit at that station (765, 1530, 3060 poles): each offset
+# ran for minutes; the last raised "BRepOffsetAPI_MakeOffset has crashed!", and the shell was
+# refused (P3). One run grew to 9.7 GB of memory before it was stopped.
+# Whole builds on the exact blank at U = 1: nose_cowl, tail_cowl, nose_tip, nose_plate and
+# nose_cowl_shell valid single solids (nose_cowl_shell in 32 s); tail_shell refused as above.
+# The same tail_shell on the STEP blank: valid, 404 s.

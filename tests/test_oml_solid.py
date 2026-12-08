@@ -1,0 +1,243 @@
+"""The OML solid in FreeCAD (oml.md section 3; IP-OML-12, IP-OML-23, IP-OML-25), through the geometry
+bridge.
+
+The control net is computed in this interpreter (`oml.net`, SI, then mm at its boundary) and the
+solid built in FreeCAD's (`freecad/oml_solid.py`). Fixtures are kernel geometry, so millimeters.
+"""
+
+import csv
+import math
+
+import numpy as np
+import oml_export
+import pytest
+from conftest import requires_freecad  # noqa: E402
+from oml import caps, loft, net
+from oml import definition as od
+from test_oml_loft import _derivatives, _tip_body  # noqa: E402
+
+pytestmark = requires_freecad
+
+NOSE = od.read(oml_export.OML_DIR / "nose.toml")
+TAIL = od.read(oml_export.OML_DIR / "tail.toml")
+U_VALUES = sorted(
+    {
+        float(row["U"])
+        for row in csv.DictReader(
+            (oml_export.OML_DIR.parent / "variant_param" / "nose_size_variants.csv").open()
+        )
+    }
+)
+#: The surface evaluates to about 1e-6 degrees; an edge is a larger turn of the normal than this.
+NO_EDGE_DEG = 1e-4
+
+
+@pytest.fixture
+def solid(fc):
+    return fc.module("oml_solid")
+
+
+def _body(stations: str, planes: str = "y0") -> od.Definition:
+    plane_text = {
+        "y0": '[[mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n',
+        "y0z0": '[[mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
+        '[[mirror_plane]]\nname = "z0"\nnormal = [0.0, 0.0, 1.0]\n',
+    }[planes]
+    return od.parse(f'format = 1\nname = "Body"\n{plane_text}{stations}', "body.toml")
+
+
+def _station(name: str, x: float, section: str, controls: str, closure: str = "") -> str:
+    closure_line = f"closure = {{ {closure} }}\n" if closure else ""
+    return (
+        f'[[station]]\nname = "{name}"\nx_m = {x!r}\nsection = {{ {section} }}\n{closure_line}'
+        f"{controls}\n"
+    )
+
+
+def _controls(direction: str, angle_rad: float = 0.0, strength: float = 1.0) -> str:
+    return (
+        f"[station.controls.{direction}.all_sides]\nangle_rad = {angle_rad!r}\n"
+        f"strength = {strength!r}\ncurvature = 0.0\n"
+    )
+
+
+SQUARE = 'type = "rounded_rectangle", width_m = 0.1, height_m = 0.1, corner_radius_m = 0.01'
+CIRCLE = 'type = "circle", diameter_m = 0.085'
+
+
+def _keystone(k: float) -> str:
+    return SQUARE + f", keystone = {k}"
+
+
+@pytest.mark.parametrize("u", U_VALUES)
+@pytest.mark.parametrize("body", [NOSE, TAIL], ids=["nose", "tail"])
+def test_oml_solid_valid_at_each_U(solid, body, u):
+    """Today's nose and tail are closed, valid solids at every unit size the sweep uses, and a
+    body at size U is the body at size 1 scaled exactly: its volume is U^3 times."""
+    at_u = solid.summary(solid.build(net.control_net(body, u)))
+    at_1 = solid.summary(solid.build(net.control_net(body, 1.0)))
+    assert at_u["valid"] and at_u["closed"]
+    assert at_u["volume_mm3"] == pytest.approx(at_1["volume_mm3"] * u**3, rel=1e-9)
+
+
+@pytest.mark.parametrize("body", [NOSE, TAIL], ids=["nose", "tail"])
+def test_oml_solid_mirror_symmetric(solid, body):
+    """Each point of the solid's surface, mirrored in each of its planes, lies on the surface."""
+    built = solid.build(net.control_net(body, 1.0))
+    for plane in body.mirror_planes:
+        assert solid.asymmetry_mm(built, list(plane.normal), 3) < 1e-6
+
+
+@pytest.mark.parametrize("body", [NOSE, TAIL], ids=["nose", "tail"])
+def test_oml_section_square_at_mirror_planes(solid, body):
+    """Where the surface crosses a mirror plane its normal lies in the plane, so the section meets
+    the plane square: the seam between the cell and its mirror image has no edge."""
+    built = solid.build(net.control_net(body, 1.0))
+    seams = solid.seam_angles(built)
+    for plane in body.mirror_planes:
+        n = np.array(plane.normal)
+        on_plane = [s for s in seams if abs(n @ [s["x_mm"], s["y_mm"], s["z_mm"]]) < 1e-6]
+        assert on_plane
+        assert max(s["angle_deg"] for s in on_plane) < NO_EDGE_DEG
+
+
+def test_oml_solid_flat_cap_planar(solid):
+    """Today's nose and tail close each end with one planar face in that end station's plane."""
+    for body in (NOSE, TAIL):
+        s = solid.summary(solid.build(net.control_net(body, 1.0)))
+        ends = [1000 * body.stations[0].x_m, 1000 * body.stations[-1].x_m]
+        assert s["planar_faces"] == 2
+        assert s["planar_face_x_mm"] == pytest.approx(ends, abs=1e-9)
+        assert s["valid"] and s["closed"]
+
+
+def test_oml_rounded_rectangle_corner_exact(solid):
+    """The nose's aft station, a 100 mm square with 10 mm corners, is held exactly by the edges
+    in its plane: every edge's curvature is 1 / 10 mm on a corner and 0 on a side."""
+    built = solid.build(net.control_net(NOSE, 1.0))
+    edges = solid.station_edge_curvatures(built, 1000 * NOSE.stations[-1].x_m)
+    assert edges
+    for curvatures in edges:
+        k = curvatures[0]
+        assert k == pytest.approx(0.0, abs=1e-9) or k == pytest.approx(0.1, rel=1e-9)
+        assert max(curvatures) - min(curvatures) < 1e-9
+
+
+def _volume_from_patches(body: od.Definition, copies: int) -> float:
+    """The solid's volume in mm^3 from the divergence theorem on the exact patches, independent of
+    FreeCAD: (1/3) times the flux of the position through the patches and the planar end faces."""
+    nodes, weights = np.polynomial.legendre.leggauss(16)
+    nodes, weights = (nodes + 1) / 2, weights / 2
+    flux = 0.0
+    for patch in loft.loft(body):
+        for s, ws in zip(nodes, weights, strict=True):
+            for f, wf in zip(nodes, weights, strict=True):
+                ps, pf, *_ = _derivatives(patch, float(s), float(f))
+                flux += ws * wf * float(loft.patch_point(patch, s, f) @ np.cross(ps, pf))
+    end = body.stations[-1]
+    area = end.section.width_m * end.section.height_m - (4 - math.pi) * 0.01**2
+    return (abs(copies * flux) + end.x_m * area) / 3 * 1e9
+
+
+def test_oml_point_span_solid_closes(solid):
+    """A pointed nose and a blunt one, each a span from a point to a 100 mm square closed flat
+    behind, close into valid solids whose volume is the exact patches' own."""
+    for body in (_tip_body(30.0, 0.0, 0.1, 10.0), _tip_body(90.0, -1.0, 0.05, 0.0)):
+        s = solid.summary(solid.build(net.control_net(body, 1.0)))
+        assert s["valid"] and s["closed"]
+        assert s["volume_mm3"] == pytest.approx(_volume_from_patches(body, 4), rel=1e-9)
+
+
+def test_oml_solid_end_caps_exact(solid):
+    """A body closed by a round cap ahead and a sharp one behind: each cap patch, built as a
+    FreeCAD surface, is the construction's own (section 3.3 item 12), and the solid closes."""
+    body = _body(
+        _station(
+            "s0",
+            0.0,
+            'type = "rounded_rectangle", width_m = 0.1, height_m = 0.06, corner_radius_m = 0.01',
+            _controls("next"),
+            'type = "round", length = 0.8',
+        )
+        + _station(
+            "s1",
+            0.1,
+            'type = "rounded_rectangle", width_m = 0.1, height_m = 0.06, corner_radius_m = 0.01',
+            _controls("previous"),
+            'type = "sharp", strength = 0.3',
+        ),
+        "y0z0",
+    )
+    cn = net.control_net(body, 1.0)
+    for end in (caps.FIRST_END, caps.LAST_END):
+        for patch in caps.cell_cap_patches(body, end):
+            surface_proxy = solid.surface((patch.poles * 1000).tolist(), patch.weights.tolist())
+            for s in (0.0, 0.3, 0.7, 1.0):
+                for f in (0.0, 0.5, 1.0):
+                    got = np.array(list(surface_proxy.value(s, f)))
+                    want = 1000 * loft.patch_point(patch, s, f)
+                    assert np.linalg.norm(got - want) < 1e-9
+    s = solid.summary(solid.build(cn))
+    assert s["valid"] and s["closed"] and s["planar_faces"] == 0
+    assert s["bound_box_mm"][0] == pytest.approx(-0.8 * 30.0, abs=1e-6)
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        (SQUARE, _keystone(0.4)),
+        (SQUARE, _keystone(0.3)),
+        (CIRCLE, _keystone(0.4)),
+        (CIRCLE, _keystone(0.3)),
+    ],
+    ids=["square-k0.4", "square-k0.3", "circle-k0.4", "circle-k0.3"],
+)
+def test_oml_loft_no_edge_at_joints(solid, first, second):
+    """Lofts with their controls along the axis, from the 100 mm square and from the 85 mm circle to
+    keystoned rounded rectangles, built in FreeCAD: no edge anywhere between the ends (section 3.3
+    item 4)."""
+    body = _body(
+        _station("a", 0.0, first, _controls("next"), 'type = "flat"')
+        + _station("b", 0.1, second, _controls("previous"), 'type = "flat"')
+    )
+    built = solid.build(net.control_net(body, 1.0))
+    inner = [s for s in solid.seam_angles(built) if 1e-6 < s["x_mm"] < 100.0 - 1e-6]
+    assert inner
+    assert max(s["angle_deg"] for s in inner) < NO_EDGE_DEG
+
+
+@pytest.mark.parametrize("middle", [SQUARE, CIRCLE], ids=["rounded rectangle", "circle"])
+@pytest.mark.parametrize("angle", [0.0, 0.2, -0.3])
+def test_oml_loft_station_continuous_across_spans(solid, middle, angle):
+    """A station between two spans with the same controls toward both is crossed without an edge
+    (section 3.3 item 6), under each setting of its angle."""
+    body = _body(
+        _station("a", 0.0, SQUARE, _controls("next"), 'type = "flat"')
+        + _station("m", 0.06, middle, "continuity = 1\n" + _controls("both", angle))
+        + _station("b", 0.12, SQUARE, _controls("previous"), 'type = "flat"')
+    )
+    built = solid.build(net.control_net(body, 1.0))
+    at_station = [s for s in solid.seam_angles(built) if abs(s["x_mm"] - 60.0) < 1e-6]
+    assert at_station
+    assert max(s["angle_deg"] for s in at_station) < NO_EDGE_DEG
+
+
+def _station_curvature_per_mm(st: od.Station) -> float:
+    """A station's section's largest curvature: a circle's, or a rounded rectangle's tightest
+    corner's."""
+    s = st.section
+    if isinstance(s, od.Circle):
+        return 2.0 / (1000 * s.diameter_m)
+    return 1.0 / (1000 * min(s.corner_radius_m.values()))
+
+
+def test_oml_no_curvature_overshoot(solid):
+    """Today's nose, cut every 1 mm along its length: no section curves more tightly than the
+    tighter of the two stations it lies between (oml.md section 3.4 item 5), within the 1e-4 of its
+    value OpenCASCADE's section approximation allows (measured 1.8e-5)."""
+    built = solid.build(net.control_net(NOSE, 1.0))
+    stations = NOSE.stations
+    for a, b in zip(stations, stations[1:], strict=False):
+        limit = max(_station_curvature_per_mm(a), _station_curvature_per_mm(b))
+        for x in np.arange(math.floor(1000 * a.x_m) + 1, 1000 * b.x_m, 1.0):
+            assert solid.section_curvature_max(built, float(x)) <= limit * (1 + 1e-4)
