@@ -4293,9 +4293,11 @@ A shell's inner wall is made by the cowl's interior construction (`cowl_interior
 5. It fits a surface through the offset curves, cuts it out of the blank, and checks that the
    finished wall, measured in each section plane, is within 0.05 mm of 0.6 mm.
 
-So today the wall is 0.6 mm *in the section plane*. Along the surface normal it is 0.6 · cos θ,
-where θ is the angle between the surface and the body axis: 0.49 mm on the tail's 35° flanks and
-0.44 mm on the nose's steepest sides (figure 2 below).
+What the wall is, is settled and not part of this question. [cowl.md §6.2](cowl.md#62-the-interior-surface-why-it-is-needed-and-what-it-must-be)
+defines the interior as each layer's cross-section eroded in its own plane by the wall thickness,
+because that is the wall the slicer and printer produce (the cowls print with the body axis
+vertical, so the layers are the section planes). The question is only how that wall is
+constructed from the exact blank.
 
 On the exact blank at `U` = 1, the tail shell is refused at its first station, 0.0018 mm inside
 the forward end face (the 100 mm square station). The smoothed cubic's offset runs away there: one
@@ -4303,16 +4305,40 @@ run reached 9.7 GB of memory, and under a 4 GB watchdog the first rung of today'
 stopped after about 140 s. On the STEP blank the same shell builds, valid, in 404 s. The nose shell
 builds on the exact blank in 32 s.
 
-Every section is accurate: every source measured here lies within 7 × 10⁻⁸ mm of the exact
-section. Yet each 2-D source has stations where OpenCASCADE's
-2-D offset returns nothing, or runs away, and which stations fail depends on how the curve is
-represented, not on the shape. Most failures lie within 0.75 mm of an end face, where the section
-is the end station's shape almost exactly; a few lie mid-body. The question is how the wall is to
-be built so that every shell builds on the exact blank at every `U` the sweep uses (0.5 to 4; the
-tail shell is refused below 0.8 for an unrelated reason). At `U` = 4 the tail shell is also refused
-on the exact blank before any wall is offset, by a separate defect in how a section's edges are
-joined; that defect and its repair (IP-OML-26) are described under Evidence and do not depend on
-this question.
+The failures are not caused by the OML. The exact solid is valid, and every section source
+measured lies within 7 × 10⁻⁸ mm of the exact section. They come from OpenCASCADE's 2-D offset
+(`makeOffset2D`), which refuses, or runs away on, some of the curves it is given. Which curves it
+fails on depends on how they are represented, and the clearest case found is a curve OpenCASCADE
+approximated itself:
+
+- A plane cuts a B-spline patch in one of the patch's own parameter lines only if the patch's
+  height along the body is constant across it. That holds for the tail's four side patches and for
+  every nose patch. It does not hold for the tail's two corner patches in its half cell, where the
+  side meets the top and the bottom. At the tail's aft station the sides have loft strength 0.835,
+  the bottom 0.348 and the top 0.209, and the decided rule blends them across each corner, so those
+  corner patches' height varies by 22.2 mm and 26.1 mm across the corner. A section through such a
+  patch has no exact NURBS form, and OpenCASCADE returns an approximation.
+- At the tail's first station, 0.0018 mm from the end face, one corner is a circular arc of radius
+  10 mm. The slice returns it as a degree-4 curve continuous only in slope, with 12 interior
+  knots. `makeOffset2D` returns nothing for the whole section. With that one edge replaced by the
+  exact circle, the whole section offsets; with the edge split at its knots, it still does not.
+- The nose's sections are exact curves, and `makeOffset2D` still refuses some of them within
+  0.6 mm of the forward end. That cause was not isolated further.
+
+So any construction that gives `makeOffset2D` a section curve can be refused, and which stations
+are refused depends on how the curve is represented, not on the shape. Most refusals lie within
+0.75 mm of an end face; a few lie mid-body.
+
+The question is how the wall is to be built so that every shell builds on the exact blank at every
+`U` the sweep uses (0.5 to 4; the tail shell is refused below 0.8 for an unrelated reason). Two
+separate defects also stop shells building on the exact blank. Neither depends on this question,
+and both are described under Evidence:
+
+- At `U` = 4 the tail shell is refused before any wall is offset, by how a section's edges are
+  joined (IP-OML-26).
+- At `U` = 1.5 a correct tail shell is refused by its partition check, which measures volumes with
+  `Shape.Volume`; OQ-DES-CW12 in [cowl.md](cowl.md#open-questions) found that unreliable on
+  freeform surfaces (IP-OML-27).
 
 The solid cowl parts are not affected. The tail shell is the only part that fails today. The nose
 shell builds, but the unsmoothed slice and alternative 2 below each fail at some of its stations.
@@ -4321,6 +4347,16 @@ shell builds, but the unsmoothed slice and alternative 2 below each fail at some
 which offsets at no station measured, so it is re-posed as each patch's own surface cut by the
 plane. Alternatives 5 and 6 were added after measuring, and every alternative now carries its
 measurements.*
+
+*Re-posed 2026-12-08: alternative 5, sections of the exact solid's 3-D inward offset, was
+withdrawn. It changes the wall's geometry, which cowl.md §6.2 has already decided, so it is not a
+way of building the decided wall; its measurements are kept under Evidence. The source ladder,
+alternative 6, is renumbered 5.*
+
+*Re-posed 2026-12-08: the cause of the refusals was found (above). It showed that alternative 5
+avoids the refusals but does not remove their cause. Alternative 6, which erodes each section
+point by point with no offset kernel, was added with its measurements, and the recommendation was
+revised to it.*
 
 **Alternatives**
 
@@ -4358,75 +4394,88 @@ measurements.*
    *Drawbacks.* A cowl and its shell would come from two outer surfaces 0.2 % apart in volume on
    the tail, which the shell's wall check would see as wall error.
    *Prerequisites.* None.
-5. **Sections of the exact solid's 3-D inward offset.** OpenCASCADE offsets the whole exact solid
-   inward by 0.6 mm as surfaces (`makeOffsetShape`), and each station's inner curve is that
-   offset solid's section, so no 2-D offset is made at all. The wall becomes 0.6 mm along the
-   surface normal, which is 0.6 / cos θ in the section plane: 0.733 mm on the tail's flanks and up
-   to 0.815 mm on the nose (figure 2).
-   *Benefits.* The 3-D offset is exact and fast: valid in 0.4 s on the tail and 0.2 s on the nose,
-   0.600000 mm from the outer surface at every point checked. Its sections never failed: 445 of
-   445 tail stations and 225 of 225 nose stations, each in under 0.4 s. The wall is the same
-   thickness all round, as printed material, which today's is not.
-   *Drawbacks.* It changes the wall's definition, a cowl design decision. Today's check measures
-   in the section plane, so it refuses these shells: wall error 0.134 mm on the tail and 0.215 mm
-   on the nose, against 0.05 mm. The shells get heavier: where today's wall is 0.49 mm along the
-   normal, this one is 0.6 mm. Near the end faces the plain offset also moves the flat end faces
-   inward, so there is no inner section within 0.6 mm of the tail's ends; the variant that leaves
-   the end faces open (`makeThickness`) is valid on the tail but invalid on the nose.
-   *Prerequisites.* A cowl.md decision to define the wall along the normal; the wall check
-   rewritten to match; a construction for the cavity's ends that is valid on both cowls.
-6. **A ladder of section sources: alternative 2 first, today's construction second.** Each
+5. **A ladder of section sources: alternative 2 first, today's construction second.** Each
    station is offset from alternative 2's curve; only where that offset is refused does the
-   station fall back to today's smoothed slice. The wall keeps today's definition.
+   station fall back to today's smoothed slice.
    *Benefits.* Built every shell tried: the tail at `U` = 1, 1.5, 2 and 4 and the nose at
    0.5, 1, 2 and 4, all valid single solids, every finished wall within the 0.05 mm check, no
    broken section rings. The fallback was needed at 2 of the 152 stations in those builds (the
    nose's first at `U` = 1, and one mid-body tail station at `U` = 4), and today's construction
    offset both at once. At `U` = 1 it is faster than today's construction on the STEP blank: the
    tail in 287 s against 404 s.
-   *Drawbacks.* Two section sources to keep. The second rung keeps today's runaway: a station where
-   alternative 2 is refused and today's smoothing runs away would hang the build. No such station
-   was met, but nothing rules one out. Keeps today's wall definition, thin along the normal on
-   steep surfaces. The tail at `U` = 4 comes near two limits: 3.5 GB of memory, and a worst wall
-   error of 0.048 mm against 0.05 mm. Today's construction on the STEP blank at the same size
+   *Drawbacks.* Two section sources to keep, and both hand their curves to `makeOffset2D`, which
+   refused every 2-D source measured at some stations. The ladder works because its two sources
+   were never refused at the same station, not because either is free of refusals. The second
+   rung keeps today's runaway: a station where alternative 2 is refused and today's smoothing runs
+   away would hang the build. No such station was met, but nothing rules one out. The tail at
+   `U` = 4 comes near two limits: 3.5 GB of memory, and a worst wall error of 0.048 mm against
+   0.05 mm. Today's construction on the STEP blank at the same size
    takes longer (3306 s against 2596 s) but peaks at 2.7 GB with a worst wall error of 0.037 mm,
    so both margins are narrower than today's.
-   *Prerequisites.* At `U` = 4 the tail also needs IP-OML-26 (below), as every alternative
-   does.
+   *Prerequisites.* At `U` = 4 the tail also needs IP-OML-26 (below), and at `U` = 1.5
+   IP-OML-27, as every alternative does.
+6. **Erode each section point by point, with no offset kernel.** Points are placed along the exact
+   section, 20 per mm, each found on its own patch and in the section plane by Newton's method.
+   Each point is then moved 0.6 mm inward along the section's normal in the plane. That normal is
+   the exact patch normal with its component along the body axis removed, then rescaled to unit
+   length. The construction then fits its surface through the moved points, as in step 5 above;
+   nothing else changes.
+
+   The moved points are exactly the boundary of the eroded section that cowl.md §6.2 defines,
+   provided no point of the section lies nearer to a moved point than 0.6 mm. Two cases break that:
+   a hollow (concave) stretch of the section curving tighter than a 0.6 mm radius, and a neck
+   narrower than 1.2 mm. A tight hollow makes the moved points fold back over each other, and the
+   construction refuses such a station rather than build a wrong wall. No cowl section has either.
+   The scan below measured, both ways, that no section point lies nearer than 0.59998 mm.
+
+   *Benefits.* No 2-D offset is run, so the cause of every measured refusal is absent. Every
+   station scanned is eroded: all 447 tail and 223 nose stations at `U` = 1, including every
+   station where a 2-D source was refused, with the wall 0.59998 to 0.60008 mm in the plane, none
+   slower than 1.6 s. Its work per station is a fixed number of
+   Newton solves, so it cannot run away. It built every shell tried: the tail at `U` = 1, 1.5, 2
+   and 4 and the nose at 0.5, 1, 2 and 4. All are valid single solids, every finished wall is
+   within the 0.05 mm check, and no section ring is broken. One section source, and whole builds
+   take about as long as the ladder's.
+   *Drawbacks.* Its erosion takes longer than the ladder's offsets: 28 s against 3 s in all for
+   the tail at `U` = 1, and 140 s against 7 s at `U` = 4. It needs the blank's exterior patches,
+   so it was measured on the exact blank only. At `U` = 4 the tail peaks at 3.6 GB under the
+   4 GB watchdog, as the ladder does (3.5 GB). A section with a hollow tighter than the wall thickness would be
+   refused and need another rule there; none exists today.
+   *Prerequisites.* The erosion written into `cowl_interior` (it exists only in the measuring
+   script), and IP-OML-26 at `U` = 4 and IP-OML-27 at `U` = 1.5, as for every alternative.
 
 **Recommendation**
 
-Alternative 6 for IP-OML-18 now. It is the only alternative measured to build every shell on the
-exact blank without changing the wall's definition, and at `U` = 1 it builds faster than today's
-construction on the STEP blank. Its remaining risk, a station that defeats both rungs, is the same
-kind of risk today's construction carries on the STEP blank, and it is guarded by the watchdog in
-testing. Its margins at `U` = 4 are narrower than today's on the STEP blank (3.5 GB against
-2.7 GB; a wall error of 0.048 mm against 0.037 mm, both under the 0.05 mm limit), which is a cost
-to watch rather than a reason against it.
-
-Alternative 5 is the sounder construction: it removes the 2-D offset and its failures altogether,
-and it makes the wall 0.6 mm of material everywhere. It depends on a decision that belongs in
-cowl.md, whether a cowl's wall thickness is measured along the normal, and on a valid construction
-for the nose cavity's ends. If that decision is wanted, it should be filed in cowl.md and
-alternative 5 taken up there; alternative 6 does not stand in its way.
+Alternative 6 for IP-OML-18, with IP-OML-26 and IP-OML-27 done first. Alternatives 5 and 6 are
+the only ones measured to build every shell on the exact blank. Alternative 6 is preferred
+because it removes the cause of the refusals instead of avoiding it. It hands no curve to
+`makeOffset2D`, it eroded every one of the 670 stations scanned, and its time per station is
+bounded, so it cannot hang. Its one known limit, a section hollow tighter than the wall, is
+refused at that station instead of being built wrong, and no cowl section has one. Alternative 5
+also built every shell, but both its rungs keep the refusals' cause, so a station that defeats
+both would refuse or hang the build. The cost of alternative 6 is a slower erosion, about
+2 minutes in a 45-minute build at `U` = 4, and the same narrow memory margin there as alternative 5
+(3.6 GB under the 4 GB watchdog).
 
 **Evidence**
 
 *2026-12-08.* The tail shell's first station sliced at several distances from the forward end and
 offset, edge by edge and whole, and the whole builds of every cowl part on both blanks:
 [oml25_tail_shell_sections.csv](../data/oml25_tail_shell_sections.csv). At 0.0018 mm from the end
-face, one corner's slice is a degree-4 curve continuous only in slope, with 13 interior knots and
+face, one corner's slice is a degree-4 curve continuous only in slope, with 12 interior knots and
 control points 0.019 mm apart, and offsetting the section returns nothing; the other corner, the
 same exact arc, is a clean degree-6 curve. The distances in that file are measured from where the
-interior construction starts, 0.00076 mm aft of the end face (corrected the same day).
+interior construction starts, 0.00076 mm aft of the end face (corrected the same day; the knot
+count, first given as 13, was also corrected).
 
 *2026-12-08.* Each section source offset inward by 0.6 mm at `U` = 1, on the tail and nose cowls'
 symmetry cells cut from the exact solid. Each run was one `freecadcmd` process under a watchdog
 that stops it at 4 GB or a time limit.
 
 The dense scans, at every 0.25 mm and on a log scale within 1 mm of each end
-([oml25_section_scans.csv](../data/oml25_section_scans.csv)), and the 3-D offset's sections
-([oml25_inner_sections.csv](../data/oml25_inner_sections.csv)):
+([oml25_section_scans.csv](../data/oml25_section_scans.csv); alternative 6's in
+[oml25_pointwise_scan.csv](../data/oml25_pointwise_scan.csv)), and the sections of the exact
+solid's 3-D offset, for comparison (see the entry on it below; [oml25_inner_sections.csv](../data/oml25_inner_sections.csv)):
 
 | Source | Part | Stations | Refused | Farthest from the exact section | Wall in the plane |
 | --- | --- | --- | --- | --- | --- |
@@ -4434,8 +4483,10 @@ The dense scans, at every 0.25 mm and on a log scale within 1 mm of each end
 | Today's slice, unsmoothed | nose | 71 | 11, all within 0.75 mm of the forward end | 6.5 × 10⁻⁸ mm | 0.6000 mm |
 | Alt. 2, patch cut by the plane | tail | 447 | 1, at 73.75 mm | 6.7 × 10⁻⁸ mm | 0.6000 to 0.6001 mm |
 | Alt. 2, patch cut by the plane | nose | 223 | 16, 15 within 0.6 mm of the forward end | 6.6 × 10⁻⁸ mm | 0.6000 mm |
-| Alt. 5, section of the 3-D offset | tail | 445 | 0 | exact | 0.6000 to 0.7334 mm |
-| Alt. 5, section of the 3-D offset | nose | 225 | 0 | exact | 0.6000 to 0.8148 mm |
+| Alt. 6, eroded point by point | tail | 447 | 0 | exact (points on the patches) | 0.59998 to 0.60008 mm |
+| Alt. 6, eroded point by point | nose | 223 | 0 | exact (points on the patches) | 0.60000 to 0.60003 mm |
+| 3-D offset (not an alternative) | tail | 445 | 0 | exact | 0.6000 to 0.7334 mm |
+| 3-D offset (not an alternative) | nose | 225 | 0 | exact | 0.6000 to 0.8148 mm |
 
 The smoothed sources, today's construction and alternative 1, at the stations where the others
 fail and at the first, middle and last ([oml25_section_sources.csv](../data/oml25_section_sources.csv)).
@@ -4454,12 +4505,9 @@ with 70 to 9,300 points, and their offset was refused at every station tried, mi
 
 *Figure 1. Each row is one section source; a dot is a station offset, a cross one refused or
 stopped. The axis is logarithmic up to 1 mm from the forward end face and linear after it.
-The 3-D offset's row on the tail starts at 0.6 mm, where its section begins.*
-
-![The wall measured along the normal and in the section plane](img/oml_offset/wall_normal_vs_plane.svg)
-
-*Figure 2. A wall 0.6 mm thick along the normal (alternative 5) is 0.6 / cos θ thick in the
-section plane; today's 0.6 mm in the section plane is 0.6 · cos θ along the normal.*
+Alternative 6, eroded point by point, is not refused at any station. The last row, the 3-D
+offset, is not an alternative (see the entry on it below); on the tail it starts at 0.6 mm, where
+its section begins.*
 
 *2026-12-08.* Whole shells built on the exact blank with the section source swapped
 ([oml25_shell_builds.csv](../data/oml25_shell_builds.csv)):
@@ -4469,8 +4517,9 @@ section plane; today's 0.6 mm in the section plane is 0.6 · cos θ along the no
 | Today's | refused at `U` = 1 (runaway at the first station) | valid, 32 s |
 | Today's, on the STEP blank | valid at `U` = 1 (404 s, worst wall error 0.031 mm) and 4 (3306 s, 2.7 GB, 0.037 mm) | — |
 | Alt. 2 alone | valid at `U` = 1, 274 s, worst wall error 0.039 mm | refused at its first station |
-| Alt. 5 (sections of the thick solid) | refused by the wall check, 0.134 mm against 0.05 mm | refused by the wall check, 0.215 mm; thick solid invalid |
-| Alt. 6 (ladder) | valid at `U` = 1 (287 s), 1.5 (431 s), 2 (723 s) and 4 (2596 s, 3.5 GB); 1 fallback, at `U` = 4; worst wall error 0.048 mm | valid at `U` = 0.5, 1, 2 and 4 (26 to 133 s); 1 fallback, at `U` = 1; worst wall error 0.009 mm |
+| 3-D offset, not an alternative (sections of the thick solid) | refused by the wall check, 0.134 mm against 0.05 mm | refused by the wall check, 0.215 mm; thick solid invalid |
+| Alt. 5 (ladder) | valid at `U` = 1 (287 s), 1.5 (431 s), 2 (723 s) and 4 (2596 s, 3.5 GB); 1 fallback, at `U` = 4; worst wall error 0.048 mm | valid at `U` = 0.5, 1, 2 and 4 (26 to 133 s); 1 fallback, at `U` = 1; worst wall error 0.009 mm |
+| Alt. 6 (eroded point by point) | valid at `U` = 1 (285 s), 1.5 (607 s, with the partition check by tessellation, below), 2 (754 s) and 4 (2668 s, 3.6 GB); worst wall error 0.039 mm | valid at `U` = 0.5, 1, 2 and 4 (26 to 145 s); worst wall error 0.009 mm |
 | Today's, at `U` = 4 | refused at the first station before any offset (`_chain`, below) | not run |
 
 At `U` = 4 the tail shell is refused before any wall is offset, whatever the section source. Its
@@ -4478,8 +4527,130 @@ first section, 0.0028 mm from the end face, carries a 0.0057 mm edge at a corner
 after it runs against the chain. `cowl_interior._chain`, which joins a section's edges into one
 run, appends a reversed copy of such an edge and reads its far end from `Vertexes[-1]`, but
 FreeCAD's `Edge.reversed()` keeps the vertices in their original order (measured), so the chain
-stalls. The alternative 6 build at `U` = 4 was made with `_chain` corrected in the measuring
-script only; the repair is IP-OML-26 in [the plan](../implementation/oml.md).
+stalls. The alternative 5 and 6 builds at `U` = 4 were made with `_chain` corrected in the
+measuring script only; the repair is IP-OML-26 in [the plan](../implementation/oml.md).
+
+*2026-12-08.* Why a 3-D offset of the exact solid is not an alternative. Offsetting the exact
+solid inward as surfaces (`makeOffsetShape`) is exact and fast: valid in 0.4 s on the tail and
+0.2 s on the nose, 0.600000 mm from the outer surface at every point checked, and its sections
+never failed (tables above). But it makes the wall 0.6 mm along the surface normal, which is
+0.6 / cos θ in the layer plane, where θ is the surface's angle to the body axis: up to 0.733 mm on
+the tail's 35° flanks and 0.815 mm on the nose. That is a different wall from the decided one, and
+the shells' own wall check refuses it (0.134 mm and 0.215 mm against 0.05 mm).
+
+The slicers confirm that the decided wall, measured in the layer plane, is the one a printer
+lays down. Read in the source of PrusaSlicer (`master`, 2026-11-24) and OrcaSlicer (`main`,
+2026-12-08), which share this code:
+
+- Each layer is the mesh cut by one horizontal plane at the layer's mid-height
+  (`PrintObjectSlice.cpp`), and everything after works on that 2-D outline.
+- The line width comes from the nozzle alone: by default 1.125 times the nozzle diameter for
+  walls and infill (`Flow::auto_extrusion_width`); a width given as a percentage is of the nozzle
+  diameter.
+- The layer height h enters only through the line's cross-section, a rectangle with half-round
+  ends: the spacing of neighboring lines is w − h (1 − π/4), about w − 0.215 h, and the volume per
+  unit length h (w − 0.215 h) (`Flow.cpp`).
+- Walls are 2-D offsets of the layer's outline: the outer wall's centerline half a line width
+  inside it, each further wall one spacing farther in (`PerimeterGenerator.cpp`). The
+  variable-width wall generator (Arachne, `WallToolPaths`) also works from the layer's outline
+  alone.
+- Neighboring layers are used only for overhangs (each wall compared with the layer below) and
+  for solid top and bottom layers ("ensure vertical shell thickness" adds solid infill near
+  sloping surfaces). Neither slicer uses the surface's normal or slope for a wall's width or count.
+
+![The wall measured along the normal and in the section plane](img/oml_offset/wall_normal_vs_plane.svg)
+
+*Figure 2. A wall 0.6 mm thick along the normal, as a 3-D offset makes it, is 0.6 / cos θ thick in
+the layer plane; the decided wall, 0.6 mm in the layer plane, is 0.6 · cos θ along the normal.*
+
+*2026-12-08.* Why the 2-D offsets are refused. Each exterior patch of the two cells at `U` = 1 was
+read for its degrees and for how its height along the body varies across it. A patch whose height
+is constant across it is cut by every section plane along one of its own parameter lines, which is
+an exact NURBS curve; any other patch's section is not.
+
+| Patches | Degree | Height variation across the patch | Section through it |
+| --- | --- | --- | --- |
+| Tail, four sides | 5 × 6 and 5 × 3 | 0 | exact parameter line |
+| Tail, two corners (side to top, side to bottom) | 5 × 9, rational | 22.2 mm and 26.1 mm | approximated |
+| Nose, both | 5 × 9 and 5 × 4 | below 3 × 10⁻¹⁴ mm | exact parameter line |
+
+At the tail's first station, 0.0018 mm from the end face, the section's six edges were offset one
+by one, in pairs, and whole. The slice's second corner edge is approximated as degree 4,
+continuous only in slope, with 12 interior knots. It is refused alone and in either pair that
+holds it; every other edge offsets. The patch intersection of alternative 2 approximates the same
+corner with 125 interior knots, and that section offsets. Replacing the slice's corner edge by the
+exact circle of radius 10 mm makes its whole section offset at 0.0018 mm and at 0.01 mm. Splitting
+the edge at its knots does not. The other corner of the same section, also a 10 mm arc, comes
+back as degree 6 with 3 interior knots and offsets. So which approximation the kernel returns
+decides the refusal, and the shape does not.
+
+*2026-12-08.* Alternative 6 measured: each section eroded point by point. At every station of the
+scans above, 20 points per mm were placed on the exact section and each was moved 0.6 mm along its
+inward normal in the plane ([oml25_pointwise_scan.csv](../data/oml25_pointwise_scan.csv)). Each
+station was checked four ways:
+
+- every moved point tested lies inside the section;
+- no moved segment runs against its section segment (which a fold would produce);
+- the distance between the moved points and the section, measured both ways, is the wall;
+- the moved run's ends lie on the cell planes.
+
+All 447 tail and 223 nose stations pass. The wall is 0.59998 to 0.60008 mm on the tail and 0.60000
+to 0.60003 mm on the nose, and the ends lie on the cell planes within 4 × 10⁻¹⁴ mm. No station took
+more than 1.6 s.
+
+The same erosion was put in place of `cowl_interior.eroded_arc` in the measuring script, with twice
+today's number of points or 400, whichever is more, and whole shells were built with it
+([oml25_shell_builds.csv](../data/oml25_shell_builds.csv), construction `alt6`):
+
+| Shell | `U` | Process time | Peak memory | Worst wall error | Volume against alt. 5 |
+| --- | --- | --- | --- | --- | --- |
+| Tail | 1 | 287 s | 0.6 GB | 0.039 mm | −0.0005 % |
+| Tail | 1.5 | 609 s | 1.0 GB | 0.015 mm | −0.0007 % |
+| Tail | 2 | 756 s | 1.4 GB | 0.020 mm | −0.0008 % |
+| Tail | 4 | 2669 s | 3.6 GB | 0.034 mm | −0.003 % |
+| Nose | 0.5 | 28 s | 0.2 GB | 0.002 mm | −0.002 % |
+| Nose | 1 | 37 s | 0.3 GB | 0.003 mm | +0.0007 % |
+| Nose | 2 | 65 s | 0.4 GB | 0.007 mm | +0.0008 % |
+| Nose | 4 | 147 s | 0.7 GB | 0.009 mm | −0.002 % |
+
+Every shell is a valid single solid with no broken section ring. The tail at `U` = 1.5 was first
+refused by its partition check, measured with `Shape.Volume`; the next entry shows that the
+refusal was false. The row above was built with that check measured by tessellation.
+
+*2026-12-08.* The tail shell's partition check at `U` = 1.5 refused a correct wall. After the
+cavity is closed, `shell_solid` cuts it out of the cell's body and checks that the wall and the
+material removed add back up to the body, within 0.2 %. It measures all three with `Shape.Volume`.
+On alternative 6's build that read 188,645 + 822,615 mm³ against 1,000,277 mm³, 1.1 % over, and the
+shell was refused. Both builds' cut operands were saved and measured three ways
+([oml25_partition_check.csv](../data/oml25_partition_check.csv)):
+
+| Measure | Alt. 6 wall | Alt. 6 kept | Alt. 5 wall | Alt. 5 kept |
+| --- | --- | --- | --- | --- |
+| `Shape.Volume` | 188,666 mm³ | 822,595 mm³ | 26,745 mm³ | 973,507 mm³ |
+| Volume of the shape's own triangles | 27,119.4 mm³ | 973,100.4 mm³ | 27,119.6 mm³ | 973,100.1 mm³ |
+
+By their triangles the two walls are the same to 0.2 mm³, and wall and kept add up to the body's
+own triangulated volume. The wall's sections also match the exact 2-D difference of the operands'
+sections at 398 of 399 planes. (The exception, 45 mm from the aft end, differs by 9.6 mm² and was
+not investigated.)
+
+The error lies in one face. On the kept solid's planar face in the forward end plane,
+`Shape.Area` reads 3,367 mm², but the face's own boundary encloses 10,982 mm². That boundary has
+an edge 232.6 mm long, where the end plane cuts the cavity's B-spline side, which OpenCASCADE
+approximates. On alternative 6's surface that approximation has degree 8, and its parameter speed
+varies 12,700-fold across its spans: one span holds 36.7 mm of curve in a parameter width of
+8.5 × 10⁻⁵. On alternative 5's surface the same edge varies only 7.9-fold, and its face reads
+10,993 mm². OpenCASCADE's area and volume integrals sample each span at a fixed number of
+points, which badly undersamples such a span. OQ-DES-CW12 in [cowl.md](cowl.md#open-questions)
+found `Shape.Volume` unreliable on these surfaces and chose the triangulated volume
+(`oml_blank.volume_m3`) for comparisons, but the partition check was never moved to it.
+
+With only the partition check's three volumes measured by `oml_blank.volume_m3`, the shell built
+valid at `U` = 1.5 (100.000000 %) and at `U` = 4 (100.000000 %). At `U` = 4 the old check had
+passed while misreading the wall as 581,028 mm³; its triangulated volume is 193,123 mm³. So a
+`Shape.Volume` check can pass a wrong reading as well as refuse a right one. The triangulated check
+costs 98 s at `U` = 1.5 and 398 s at `U` = 4, 13 % of that build. That repair is IP-OML-27 in
+[the plan](../implementation/oml.md); it is needed whatever construction is chosen.
 
 ## Test Strategy
 

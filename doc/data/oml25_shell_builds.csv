@@ -3,10 +3,12 @@
 # process under a watchdog that stops it at 4 GB of memory or a time limit (30 to 60 min).
 # blank: exact = oml_solid.from_definition scaled into the cowl's frame; step = today's STEP blank.
 # construction: today = cowl_interior as it stands (smoothed slice, retry ladder); alt2 = each
-#   patch's surface cut by the plane, offset as it is, no fallback; alt5 = each station's inner
+#   patch's surface cut by the plane, offset as it is, no fallback; offset3d = each station's inner
 #   curve from the exact solid offset inward 0.6 mm along the normal (makeThickness, end faces
-#   open); alt6 = alt2 first, today's construction where alt2's offset is refused.
-# stations_from_fallback: alt6 stations built by today's construction.
+#   open), withdrawn as an alternative (cowl.md 6.2 decides the wall in the layer plane); alt5 = alt2 first, today's construction where alt2's offset is refused.
+#   alt6 = each section eroded point by point: points on the exact patches, each moved 0.6 mm along
+#   its inward normal in the section plane, no 2-D offset kernel (oml25_pointwise_scan.csv).
+# stations_from_fallback: alt5 stations built by today's construction.
 # worst_wall_error_mm: the shell's own finished-wall check, in the section plane, limit 0.050 mm.
 # broken_section_rings: the shell's section-ring check (stations whose wall ring is broken).
 # tail_shell at U = 4 on the exact blank is refused before any offset by cowl_interior._chain
@@ -21,15 +23,25 @@ tail_shell,1.0,step,today,valid,23806.441,404,,23,,0.0308,0,
 tail_shell,1.0,exact,alt2,valid,24010.680,275,644,24,0,0.0392,0,
 nose_cowl_shell,1.0,exact,alt2,refused,,8,132,,,,,first station (0.0027 mm from the end face): -t null; +t lands outside
 tail_shell,1.0,step,alt2,refused,,76,2763,,,,,the patch intersection curves miss the slice's ends by 0.0044 mm
-tail_shell,1.0,exact,alt5,refused,,172,262,,,0.1336,,wall check (in the section plane) unconverged: 0.1336 mm against 0.050 mm; thick solid valid
-nose_cowl_shell,1.0,exact,alt5,refused,,,,,,0.2147,,wall check (in the section plane) unconverged: 0.2147 mm against 0.050 mm; thick solid invalid
-nose_cowl_shell,0.5,exact,alt6,valid,2419.974,28,223,10,0,0.0017,0,
-nose_cowl_shell,1.0,exact,alt6,valid,9733.623,36,260,10,1,0.0034,0,fallback at the first station (z = -49.9973 mm)
-nose_cowl_shell,2.0,exact,alt6,valid,39062.736,63,419,10,0,0.0068,0,
-nose_cowl_shell,4.0,exact,alt6,valid,156549.435,136,622,11,0,0.0089,0,
-tail_shell,1.0,exact,alt6,valid,24010.680,289,644,24,0,0.0392,0,
-tail_shell,1.5,exact,alt6,valid,54217.937,433,990,27,0,0.0152,0,
-tail_shell,2.0,exact,alt6,valid,96483.453,725,1405,28,0,0.0201,0,
+tail_shell,1.0,exact,offset3d,refused,,172,262,,,0.1336,,wall check (in the section plane) unconverged: 0.1336 mm against 0.050 mm; thick solid valid
+nose_cowl_shell,1.0,exact,offset3d,refused,,,,,,0.2147,,wall check (in the section plane) unconverged: 0.2147 mm against 0.050 mm; thick solid invalid
+nose_cowl_shell,0.5,exact,alt5,valid,2419.974,28,223,10,0,0.0017,0,
+nose_cowl_shell,1.0,exact,alt5,valid,9733.623,36,260,10,1,0.0034,0,fallback at the first station (z = -49.9973 mm)
+nose_cowl_shell,2.0,exact,alt5,valid,39062.736,63,419,10,0,0.0068,0,
+nose_cowl_shell,4.0,exact,alt5,valid,156549.435,136,622,11,0,0.0089,0,
+tail_shell,1.0,exact,alt5,valid,24010.680,289,644,24,0,0.0392,0,
+tail_shell,1.5,exact,alt5,valid,54217.937,433,990,27,0,0.0152,0,
+tail_shell,2.0,exact,alt5,valid,96483.453,725,1405,28,0,0.0201,0,
 tail_shell,4.0,exact,today,refused,,37,202,,,,,first station (0.0028 mm from the end face): _chain stalls on a reversed edge (before any offset)
-tail_shell,4.0,exact,alt6,valid,386258.562,2596,3501,32,1,0.0475,0,built with _chain corrected; fallback at z = -120.7942 mm
+tail_shell,4.0,exact,alt5,valid,386258.562,2596,3501,32,1,0.0475,0,built with _chain corrected; fallback at z = -120.7942 mm
 tail_shell,4.0,step,today,valid,385182.278,3308,2729,32,,0.0365,0,
+nose_cowl_shell,0.5,exact,alt6,valid,2419.931,28,223,10,,0.0017,0,
+nose_cowl_shell,1.0,exact,alt6,valid,9733.690,37,282,10,,0.0034,0,
+nose_cowl_shell,2.0,exact,alt6,valid,39063.045,65,418,10,,0.0068,0,
+nose_cowl_shell,4.0,exact,alt6,valid,156546.801,147,679,11,,0.0089,0,
+tail_shell,1.0,exact,alt6,valid,24010.561,287,628,24,,0.0392,0,
+tail_shell,1.5,exact,alt6,refused,,806,590,27,,0.0153,,partition check by Shape.Volume: 188644.7654 + 822615.4721 mm3 against 1000276.9759 (1.098 %); false (oml25_partition_check.csv)
+tail_shell,1.5,exact,alt6,valid,54217.536,609,1018,27,,0.0153,0,partition check by tessellated volume (oml_blank.volume_m3): 100.000000 %; check took 98 s
+tail_shell,2.0,exact,alt6,valid,96482.691,756,1398,28,,0.0201,0,
+tail_shell,4.0,exact,alt6,valid,386246.467,2669,3637,32,,0.0340,0,built with _chain corrected
+tail_shell,4.0,exact,alt6,valid,386246.467,3125,,32,,0.0340,0,built with _chain corrected and the partition check by tessellated volume (100.000000 %; Shape.Volume had read the wall as 581027.9210 mm3 against 193123.2338 and passed); check took 398 s; peak not recorded

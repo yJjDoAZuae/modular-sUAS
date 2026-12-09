@@ -44,14 +44,15 @@ rule for its tolerances does not fix their numbers; OQ-DES-OML24, filed 2026-12-
 tessellation they are set against and which files the between-stations tolerance judges, and
 blocks IP-OML-13 and IP-OML-16. Building the cowls on the exact solid (IP-OML-18) found the tail shell's wall
 offset failing in OpenCASCADE; how the wall is built from the exact solid is OQ-DES-OML25, filed
-2026-12-08, which blocks IP-OML-18.
+2026-12-08, which blocks IP-OML-18. Building those shells also found two defects in the shell
+construction that stop it on the exact blank whatever the answer, IP-OML-26 and IP-OML-27.
 
 **Design authority:** [oml.md](../design/oml.md), [oml_loft.md](../algorithms/oml_loft.md),
 [general.md](../guidelines/general.md) (units, test tiers)
 
 **Last updated:** 2026-12-08
 
-**Status 2026-12-08: 21 items done, 1 `todo`, 4 blocked.**
+**Status 2026-12-08: 21 items done, 2 `todo`, 4 blocked.**
 
 ---
 
@@ -84,7 +85,8 @@ offset failing in OpenCASCADE; how the wall is built from the exact solid is OQ-
 | IP-OML-16 | blocked (OQ-DES-OML24) | Measure today's nose and tail with the equivalence check and record the four tolerances in §6, then the edit-curve exception and the arc splitting that depend on them. Test `test_oml_equivalence_today_nose_tail` | IP-OML-14 | [oml.md §6](../design/oml.md#6-equivalence-check--6), [oml.md §5](../design/oml.md#5-export-to-openvsp--5) |
 | IP-OML-17 | done | Add the render workflow under `freecadcmd`: shaded views in VTK, section views and curvature combs in Matplotlib, each labeled with file, `U` and comb scale. Test `test_oml_render_writes_every_view` **Done 2026-12-08** in `tools/oml_render.py` (the one command, run in the venv) and `freecad/oml_views.py` (the views, run by `freecadcmd`), which builds the solid through `oml_solid.from_definition`'s path. Four shaded views with labeled station lines and mirror-plane traces, a section view per station labeled from the definition file, one midway along each span, one comb scale per run, and `views.json`. Matplotlib stands in for VTK where OpenGL fails, and says so in the caption. Also `test_oml_render_refuses_nonpositive_u` | IP-OML-12 | [oml.md §7](../design/oml.md#7-rendered-views-for-the-designer--7) |
 | IP-OML-26 | todo | Make `cowl_interior._chain` carry the run's free end as a point, taken from the matched edge's other vertex, instead of reading `Vertexes[-1]` of a `reversed()` edge, which keeps its vertices in their original order (measured 2026-12-08), so a section with an edge running against the chain stalls it. Found on the exact blank at `U` = 4: the tail shell's first station, 0.0028 mm from the end face, is refused by `open_arc` with today's construction and every other. Regression test `test_cowl_chain_follows_a_reversed_edge`, plus the tail shell's first station on the exact blank at `U` = 4 | — | [oml.md Integration](../design/oml.md#integration), [cowl.md](../design/cowl.md) |
-| IP-OML-18 | blocked (IP-OML-26, OQ-DES-OML25) | Make `cowl_tree.blank` take the OML solid in place of `oml_blank.surface`, verified by single-combination builds. Tests `test_oml_cowl_builds_at_each_U`, `test_oml_cowl_offsets_not_refused` | IP-OML-12, IP-OML-6, IP-OML-26 | [oml.md Integration](../design/oml.md#integration), [cowl.md](../design/cowl.md) |
+| IP-OML-27 | todo | Measure `cowl_interior.shell_solid`'s partition check (wall + kept = the cell's buttress-cut body, within `PARTITION_TOL`) with the tessellated volume `oml_blank.volume_m3`, the measure OQ-DES-CW12 decided, in place of `si.volume_m3`, which is `Shape.Volume`. Found on the exact blank at `U` = 1.5 (2026-12-08): `Shape.Volume` misread a correct tail wall as 188,645 mm³ against 27,119 mm³ by tessellation, because OpenCASCADE's integral undersamples an end-plane intersection edge whose parameter speed varies 12,700-fold, and the check refused the shell. At `U` = 4 the old check passed while misreading that wall as 581,028 mm³ against 193,123 mm³. Measured in the measuring script: the check then passes at 100.000000 % at both sizes and adds 98 s at `U` = 1.5 and 398 s at `U` = 4. Regression test `test_cowl_partition_check_by_tessellated_volume`, plus the tail shell on the exact blank at `U` = 1.5 under IP-OML-18 | — | [oml.md Open questions](../design/oml.md#open-questions) (OQ-DES-OML25, Evidence), [cowl.md](../design/cowl.md#open-questions) (OQ-DES-CW12) |
+| IP-OML-18 | blocked (IP-OML-26, IP-OML-27, OQ-DES-OML25) | Make `cowl_tree.blank` take the OML solid in place of `oml_blank.surface`, verified by single-combination builds. Tests `test_oml_cowl_builds_at_each_U`, `test_oml_cowl_offsets_not_refused` | IP-OML-12, IP-OML-6, IP-OML-26, IP-OML-27 | [oml.md Integration](../design/oml.md#integration), [cowl.md](../design/cowl.md) |
 
 > **IP-OML-13 blocked reason:** Its count of added stations is computed from the between-stations
 > tolerance, and OQ-DES-OML24 (which tessellation the tolerances are set against, and whether that
@@ -98,11 +100,12 @@ offset failing in OpenCASCADE; how the wall is built from the exact solid is OQ-
 > the tessellations in use. Resolve OQ-DES-OML24, then record the four tolerances.
 
 > **IP-OML-18 blocked reason:** Built on the exact blank, every cowl part builds except the tail
-> shell, whose wall offset fails in OpenCASCADE at its first section. Every 2-D section source
-> measured fails at some stations; which construction the wall uses is oml.md OQ-DES-OML25. At
-> `U` = 4 the tail shell is also refused before any offset, by `_chain`'s reading of reversed
-> edges, which IP-OML-26 fixes. `oml_solid.from_definition` is in place for it; `cowl_tree.blank`
-> still takes the STEP blank, so nothing that builds today stops building.
+> shell, whose wall offset fails in OpenCASCADE at its first section. OpenCASCADE's 2-D offset
+> refuses some of the approximated section curves it is given; which construction the wall uses is
+> oml.md OQ-DES-OML25. Two separate defects also stop the tail shell on the exact blank: at `U` = 4
+> `_chain`'s reading of reversed edges, which IP-OML-26 fixes, and at `U` = 1.5 a partition check
+> measured with `Shape.Volume`, which IP-OML-27 fixes. `oml_solid.from_definition` is in place for
+> it; `cowl_tree.blank` still takes the STEP blank, so nothing that builds today stops building.
 
 ---
 

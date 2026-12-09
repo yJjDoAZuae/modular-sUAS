@@ -1,4 +1,4 @@
-# Measured 2026-12-08 (oml.md OQ-DES-OML25, alternative 5). The exact OML solid at U = 1 offset inward
+# Measured 2026-12-08 (oml.md OQ-DES-OML25: the 3-D offset, measured for comparison and withdrawn as an alternative because cowl.md 6.2 decides the wall in the layer plane). The exact OML solid at U = 1 offset inward
 # by the 0.6 mm wall as surfaces (makeOffsetShape), placed in the cowl's frame by the blank node's own
 # scale and placement (checked: the same recipe reproduces the node's shape, bounding boxes equal to
 # 0.0 mm), and sliced whole at d mm aft of the cowl cell's forward end face.

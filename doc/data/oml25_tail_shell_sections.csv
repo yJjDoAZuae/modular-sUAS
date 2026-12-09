@@ -15,9 +15,10 @@ inset_from_construction_start_mm,most_knots_on_an_edge,raw_arc_offset,seconds
 50.0,,ok,0.02
 99.998 (aft end),,ok,0.07
 # At inset 0.0018 mm, edge by edge: only edge 4, the top corner (exact 10 mm arc), fails alone.
-# Its slice approximation: degree 4, 41 poles, 13 interior knots of multiplicity 3 (C1), one span
+# Its slice approximation: degree 4, 41 poles, 12 interior knots of multiplicity 3 (C1), one span
 # 0.0047 of the edge (0.075 mm), poles as close as 0.019 mm. Edge 1, the other corner: degree 6,
-# 22 poles, 3 interior knots. Outward offset of the whole arc: ok.
+# 22 poles, 3 interior knots. Outward offset of the whole arc: ok. (Corrected 2026-12-08: 13 interior
+# knots read 12; 41 poles at degree 4 with interior multiplicity 3 leave 12.)
 # cowl_interior.eroded_arc's smoothed refit at that station (765, 1530, 3060 poles): each offset
 # ran for minutes; the last raised "BRepOffsetAPI_MakeOffset has crashed!", and the shell was
 # refused (P3). One run grew to 9.7 GB of memory before it was stopped.

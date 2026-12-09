@@ -1,0 +1,40 @@
+# Measured 2026-12-08 (oml.md OQ-DES-OML25). The tail shell's cell at U = 1.5 on the exact blank,
+# built with alternative 6 (alt6) and alternative 5 (alt5). The operands of cowl_interior.shell_solid's
+# cell cut were saved from each build: the cell's buttress-cut body (notched) and the closed cavity
+# (inside), extended across the cell planes as shell_solid extends it. wall = notched.cut(inside),
+# kept = notched.common(inside); the partition check requires wall + kept = notched within 0.2 %.
+# quantity: what is measured. method: shape_volume = Shape.Volume / Shape.Area (OpenCASCADE's
+#   integral, BRepGProp); tessellated = the volume the shape's own triangles enclose (Face.tessellate,
+#   deflection 0.02 mm), summed face by face; sliced = section areas integrated along the body,
+#   200 planes, midpoint rule; boundary_polygon = the area a face's boundary encloses, from its 3-D
+#   edges discretized every 0.02 mm of length; speed_ratio = the largest over the smallest |dC/dt|
+#   of a B-spline edge across its knot spans.
+# end_face: the planar face in the forward end plane, z = -150 mm. intersection_edge: that face's
+#   232.577 mm edge, where the end plane cuts the cavity's extended B-spline side.
+construction,quantity,method,value,unit
+alt6,notched volume,shape_volume,1000276.9759,mm3
+alt6,notched volume,tessellated,1000219.7355,mm3
+alt6,wall volume,shape_volume,188666.2458,mm3
+alt6,kept volume,shape_volume,822595.4441,mm3
+alt6,wall volume,tessellated,27119.3763,mm3
+alt6,kept volume,tessellated,973100.3592,mm3
+alt6,wall volume,sliced,33104.6,mm3
+alt6,kept volume,sliced,967196.9,mm3
+alt6,wall end_face area,shape_volume,7817.0512,mm2
+alt6,kept end_face area,shape_volume,3367.1580,mm2
+alt6,kept end_face area,boundary_polygon,10981.7145,mm2
+alt6,intersection_edge degree,-,8,-
+alt6,intersection_edge poles,-,247,-
+alt6,intersection_edge speed_ratio,speed_ratio,12700,-
+alt5,notched volume,shape_volume,1000276.9759,mm3
+alt5,notched volume,tessellated,1000219.7355,mm3
+alt5,wall volume,shape_volume,26744.7179,mm3
+alt5,kept volume,shape_volume,973506.7574,mm3
+alt5,wall volume,tessellated,27119.5992,mm3
+alt5,kept volume,tessellated,973100.1363,mm3
+alt5,wall end_face area,shape_volume,160.1998,mm2
+alt5,kept end_face area,shape_volume,10993.2081,mm2
+alt5,kept end_face area,boundary_polygon,10981.7143,mm2
+alt5,intersection_edge degree,-,7,-
+alt5,intersection_edge poles,-,218,-
+alt5,intersection_edge speed_ratio,speed_ratio,7.93,-
