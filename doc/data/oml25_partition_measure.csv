@@ -1,0 +1,36 @@
+# Measured 2026-12-09 (doc/implementation/oml.md IP-OML-27). What measuring cowl_interior.shell_solid's
+# partition check by tessellation costs, and how its accuracy depends on the deflection. The operands
+# are those of oml25_partition_check.csv: the tail shell's cell at U = 1.5 on the exact blank, built
+# with alternative 6; wall = notched.cut(inside), kept = notched.common(inside).
+# deflection_mm: MeshPart.meshFromShape's LinearDeflection (AngularDeflection 0.2, absolute), as
+#   oml_blank.volume_m3 calls it; 0.002 mm is its decided VOLUME_DEFLECTION_M (cowl.md OQ-DES-CW12).
+# mesh_s: building the mesh. sum_s: oml_blank.volume_m3's Python loop over the triangles.
+# volume_mm3: that loop's sum. mesh_volume_mm3: the mesh's own Mesh.Volume, summed in C++ on the
+#   mesh's single-precision points.
+# Rows with shape = partition: slip = |wall + kept - notched| / notched, each measured by
+#   Mesh.Volume at that deflection; bound_mm3 = deflection x (area of wall + kept + notched), the
+#   most a mesh can be from the surface it approximates, against the check's tolerance
+#   PARTITION_TOL x notched = 2000.5 mm3. Areas by Shape.Area: wall 103969.0, kept 69387.4,
+#   notched 77755.1 mm2. Shape.Volume for comparison: wall 188666.2458 (0.11 s), kept 822595.4441
+#   (0.06 s), notched 1000276.9759 mm3 (0.05 s).
+shape,deflection_mm,facets,mesh_s,sum_s,volume_mm3,mesh_volume_mm3,slip,bound_mm3
+wall,0.002,555902,15.80,1.38,27108.7639,27112.0020,,
+wall,0.005,224196,5.22,0.54,27110.8900,27105.6426,,
+wall,0.010,111038,2.32,0.27,27112.5839,27113.0391,,
+wall,0.020,57698,1.15,0.14,27120.6113,27119.9863,,
+wall,0.050,23572,0.52,0.05,27147.1825,27148.5391,,
+kept,0.002,256624,9.51,0.61,973162.1834,973181.1875,,
+kept,0.005,101960,3.11,0.25,973151.9507,973154.2500,,
+kept,0.010,52996,1.43,0.13,973134.9879,973140.5000,,
+kept,0.020,26616,0.68,0.06,973098.4289,973099.9375,,
+kept,0.050,11554,0.35,0.03,972987.7376,972987.5625,,
+notched,0.002,299274,5.80,0.72,1000270.9472,1000301.0625,,
+notched,0.005,122232,2.06,0.29,1000262.8406,1000264.5625,,
+notched,0.010,58038,0.89,0.14,1000247.5719,1000249.5625,,
+notched,0.020,31078,0.46,0.08,1000219.0402,1000220.5000,,
+notched,0.050,12014,0.19,0.03,1000134.9201,1000136.3125,,
+partition,0.002,,,,,,7.871e-06,502.2
+partition,0.020,,,,,,5.760e-07,5022.2
+partition,0.050,,,,,,2.109e-07,12555.6
+partition,0.100,,,,,,2.143e-06,25111.1
+partition,0.200,,,,,,4.205e-06,50222.3

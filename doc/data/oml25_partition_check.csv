@@ -38,3 +38,17 @@ alt5,kept end_face area,boundary_polygon,10981.7143,mm2
 alt5,intersection_edge degree,-,7,-
 alt5,intersection_edge poles,-,218,-
 alt5,intersection_edge speed_ratio,speed_ratio,7.93,-
+# Added 2026-12-09: the one plane of the 399 at which the wall's section differed from the 2-D
+# difference of the operands' sections, z = -44.999999999999886 mm (lo + (hi - lo) x 280 / 400), and
+# the plane at exactly -45 mm, where two of the cavity's planar rib faces end. section_area is the
+# wall's section there, as a face: shape_volume = Face.Area; boundary_polygon as above, edges every
+# 0.005 mm; tessellated = the face meshed at 0.002 mm. At both planes the 3-D section and the 2-D
+# difference are the same region: each cut from the other leaves an empty face. The face is valid
+# and passes Shape.check.
+alt6,wall section_area z -44.999999999999886,shape_volume,159.0086,mm2
+alt6,wall section_area z -44.999999999999886,boundary_polygon,149.4047,mm2
+alt6,wall section_area z -44.999999999999886,tessellated,149.4043,mm2
+alt6,2-D difference area z -44.999999999999886,shape_volume,149.3665,mm2
+alt6,wall section_area z -45,shape_volume,149.3665,mm2
+alt6,wall section_area z -45,boundary_polygon,149.4048,mm2
+alt6,wall section_area z -45,tessellated,149.4043,mm2

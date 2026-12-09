@@ -1,0 +1,19 @@
+# Measured 2026-12-09 (doc/implementation/oml.md IP-OML-26). cowl_interior._chain, which joins a
+# cell section's arc edges into one open run once its construction edges are removed, given the four
+# edges of one synthetic arc in every order and every orientation: 24 orders x 16 orientations = 384
+# inputs. The arc runs (10, 0) -> (10, 8) -> (9.9943, 8) -> (-10, 8) -> (-10, 0) mm, 36 mm long,
+# with a 0.0057 mm edge as at the tail's first station at U = 4; an edge "against the run" is built
+# from its far end, since Edge.reversed() keeps Vertexes in their original order and so does not
+# turn an edge round for this purpose.
+# version: today = _chain as committed (grows at its tail, reads the tail from Vertexes[-1] of the
+#   last edge, which for an edge it reversed is the wrong end); tail_point = the repair filed as
+#   IP-OML-26 (grows at its tail, carries the tail as a point); both_ends = grows at both ends,
+#   carrying each free end as a point.
+# failed: inputs refused or chained into anything but the 36 mm open run.
+# orders_failed_with_every_edge_along_the_run: of the 24 orders with no edge against the run, how
+#   many fail; all of these fail because the first edge given is not the run's head edge, and a run
+#   grown only at its tail never reaches the edges before it.
+version,inputs,failed,orders_failed_with_every_edge_along_the_run
+today,384,360,18 of 24
+tail_point,384,288,18 of 24
+both_ends,384,0,0 of 24

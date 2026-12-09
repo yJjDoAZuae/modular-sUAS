@@ -52,6 +52,8 @@ ChordLength -- made the same fit sixteen times worse (0.0082 against 0.00049), b
 keyword selects a different overload of the underlying algorithm rather than a parameter of
 the one above.
 """
+import enum
+import itertools
 import math
 import os
 import sys
@@ -1200,6 +1202,243 @@ def eroded_arc(arc, t_m, z_m, p_start, p_end, flip, tol_m=REFIT_TOL_M, record=No
         % (si.mm(si.length_m(arc)), si.mm(z_m), si.mm(t_m), why))
 
 
+class ErosionSource(enum.Enum):
+    """How `cavity` erodes a station's arc: which of two constructions builds the same wall.
+
+    Both erode the section in its own plane by the wall thickness, the wall cowl.md §6.2
+    decided. They differ in how, and so in what can stop them. Which one the cowls use on the
+    exact OML blank is oml.md OQ-DES-OML25; the default stays today's until that is decided.
+    """
+
+    #: `eroded_arc`: the arc sampled, smoothed into a cubic and offset by `makeOffset2D`, on a
+    #: ladder of three sample counts.
+    SMOOTHED_OFFSET = 'smoothed_offset'
+    #: `eroded_arc_exact`: points on the exact patches, each moved inward in the plane. No 2-D
+    #: offset kernel. Needs a body whose faces are the exterior's own surfaces.
+    EXACT_POINTWISE = 'exact_pointwise'
+
+
+#: How densely `eroded_arc_exact` places exact section points before resampling them, per meter
+#: of arc: 20 per millimeter, the density OQ-DES-OML25's scan of 670 stations measured with.
+EXACT_DENSE_PER_M = 2.0e4
+
+#: The fewest dense points taken on one edge of the arc, however short the edge.
+EXACT_DENSE_MIN = 50
+
+#: How far from the section plane a point may be left by the Newton solve that puts it on a
+#: patch: 1e-15 m, a picometer's thousandth. The scan measured every point inside it.
+EXACT_SECTION_TOL_M = 1.0e-15
+
+#: Newton steps allowed per point. The scan's points converged in two to four.
+EXACT_NEWTON_STEPS = 50
+
+#: How many of the eroded points, evenly spaced, are tested to lie inside the section.
+EXACT_INSIDE_PROBES = 40
+
+#: How nearly horizontal a patch may be where the section crosses it before the in-plane normal
+#: is refused as undefined: the sine of 1e-6 rad. A section never crosses a horizontal patch on
+#: these cowls, whose walls are never in the layer plane (P4 says the same of the notches).
+EXACT_LEVEL_TOL = 1.0e-6
+
+_EZ = App.Vector(0.0, 0.0, 1.0)
+
+
+def _patch_of(body, edge):
+    """The face of `body` that a section edge lies on: the one nearest the edge's midpoint.
+
+    A plane section's edge is the plane meeting one face, so its interior points lie on that
+    face and at a positive distance from every other face that does not share the edge.
+    """
+    mid = Part.Vertex(edge.valueAt(0.5 * (edge.FirstParameter + edge.LastParameter)))
+    return min(body.Faces, key=lambda f: f.distToShape(mid)[0])
+
+
+def _onto_section(face, p, z_mm, uv, tol_mm):
+    """`p` moved onto `face`'s own surface and the plane `z = z_mm`, with its (u, v).
+
+    Newton's method on the patch's own parameters: each step is the least move in the tangent
+    plane that cancels the height error, so the point stays on the surface exactly (it is
+    evaluated there) and only its height is solved for. Kernel millimeters throughout, since
+    every value is a kernel evaluation handed back to the kernel; `tol_mm` is converted by the
+    caller.
+    """
+    u, v = uv
+    for _ in range(EXACT_NEWTON_STEPS):
+        q = face.valueAt(u, v)
+        height = q.z - z_mm
+        if abs(height) < tol_mm:
+            return q, (u, v)
+        su, sv = face.derivative1At(u, v)
+        n = su.cross(sv)
+        n.normalize()
+        slope = 1.0 - n.z * n.z
+        if slope < EXACT_LEVEL_TOL:
+            break
+        move = (_EZ - n * n.z) * (-height / slope)
+        a11, a12, a22 = su.dot(su), su.dot(sv), sv.dot(sv)
+        b1, b2 = su.dot(move), sv.dot(move)
+        det = a11 * a22 - a12 * a12
+        u += (a22 * b1 - a12 * b2) / det
+        v += (a11 * b2 - a12 * b1) / det
+    raise PreconditionFailed(
+        'P3: a point of the section at z = %.4f mm could not be put on its patch and plane: '
+        'near (%.4f, %.4f) mm the patch is level with the plane or the solve did not converge '
+        'in %d steps' % (z_mm, p.x, p.y, EXACT_NEWTON_STEPS))
+
+
+def _exact_rows(body, arc, z_mm, flip, tol_mm):
+    """Dense exact section points along `arc`, each with its face and (u, v), starting at the
+    end `_disc(arc, 2, flip)` starts at.
+
+    One run of points per edge, each put on the edge's own patch; the runs are then joined end
+    to end, each turned whichever way meets the run before it, because an edge of a wire may
+    run against the wire. `OrderedEdges` gives the edges in the order they connect.
+    """
+    runs = []
+    for e in arc.OrderedEdges:
+        face = _patch_of(body, e)
+        k = max(EXACT_DENSE_MIN, int(si.length_m(e) * EXACT_DENSE_PER_M))
+        run = []
+        for p in e.discretize(Number=k):
+            run.append((*_onto_section(face, p, z_mm, face.Surface.parameter(p), tol_mm), face))
+        runs.append(run)
+    rows = list(runs[0])
+    for run in runs[1:]:
+        gaps = [(rows[-1][0] - run[0][0]).Length, (rows[-1][0] - run[-1][0]).Length,
+                (rows[0][0] - run[0][0]).Length, (rows[0][0] - run[-1][0]).Length]
+        k = gaps.index(min(gaps))
+        if k in (1, 3):
+            run = run[::-1]
+        if k in (2, 3):
+            rows = rows[::-1]
+        rows.extend(run[1:])
+    start = _disc(arc, 2, flip)[0]
+    if (rows[0][0] - start).Length > (rows[-1][0] - start).Length:
+        rows.reverse()
+    return rows
+
+
+def _exact_resample(rows, n, z_mm, tol_mm):
+    """`n` exact section points evenly spaced by arc length along `rows`, ends kept, each with
+    its face and (u, v): a point between two dense rows is put back on the patch, starting the
+    solve from the two rows' parameters interpolated."""
+    cum = [0.0]
+    for (a, _uva, _fa), (b, _uvb, _fb) in itertools.pairwise(rows):
+        cum.append(cum[-1] + (b - a).Length)
+    total = cum[-1]
+    out = []
+    j = 0
+    for k in range(n):
+        target = total * k / float(n - 1)
+        while j + 2 < len(rows) and cum[j + 1] < target:
+            j += 1
+        span = cum[j + 1] - cum[j]
+        f = 0.0 if span <= 0.0 else (target - cum[j]) / span
+        (p0, uv0, face0), (p1, uv1, face1) = rows[j], rows[j + 1]
+        if face1 is not face0:
+            # The two rows come from different edges, and so perhaps from different patches,
+            # whose parameters do not interpolate: the nearer row's patch and parameters.
+            p0, uv0, face0 = (p1, uv1, face1) if f > 0.5 else (p0, uv0, face0)
+            uv1, f = uv0, 0.0
+        guess = (uv0[0] + f * (uv1[0] - uv0[0]), uv0[1] + f * (uv1[1] - uv0[1]))
+        q, uv = _onto_section(face0, p0 + (rows[j + 1][0] - rows[j][0]) * f, z_mm, guess, tol_mm)
+        out.append((q, uv, face0))
+    return out
+
+
+def eroded_arc_exact(body, arc, t_m, z_m, p_start, p_end, flip, record=None):
+    """The open arc eroded by `t_m` in its own plane, point by point on the exact patches, its
+    two ends snapped onto the cell's planes. Returns `(x_m, y_m)` pairs, as `eroded_arc` does.
+
+    **No 2-D offset kernel, which is the point (oml.md OQ-DES-OML25, alternative 6).**
+    `eroded_arc` hands a curve to `makeOffset2D`, and that kernel refuses, or runs away on, some
+    curves depending on how they are represented, not on their shape: on the exact OML blank it
+    refused an approximated 10 mm corner arc that the exact circle in its place offsets. Here
+    each point is placed on its own patch and in the section plane by Newton's method, then
+    moved `t_m` inward along the patch's normal with its component along the body axis removed
+    and rescaled to unit length -- the section's own normal in the plane. The work per station
+    is a fixed number of solves, so it cannot run away.
+
+    **Exactly the decided wall, with two stated exceptions, each refused.** The moved points are
+    the boundary of the section eroded by a disc of radius `t_m` (cowl.md §6.2) provided no
+    section point lies nearer a moved point than `t_m`. Three things break that. A hollow
+    curving tighter than radius `t_m`, a convex stretch curving tighter than `t_m`, and a neck
+    narrower than `2 t_m` make the moved points fold back over each other. A corner, where the
+    normal turns by an angle `a` at one point, puts the point moved in from one side
+    `t_m (1 - cos a)` nearer the other side than `t_m`; a sharp corner also folds, being the
+    limit of a convex stretch tighter than the wall. A station with either is refused here
+    rather than built wrong: a fold always, and a turn between neighbors whenever that thinning
+    exceeds `REFIT_TOL_M`, the bound the other construction puts on moving the section (a turn
+    of 7.4 degrees at `t` = 0.6 mm; the OML's sections, curvature-continuous, turn about 0.6
+    degrees between neighbors). No cowl section has either; the scan measured every section
+    point at least 0.59998 mm from the moved points at `t` = 0.6 mm.
+
+    **`body` must be the exterior's own faces**, since the normal is read from them: the exact
+    OML cell. The same number of points as `eroded_arc` returns at twice its first rung, or 400,
+    whichever is more -- the count the measured builds used.
+    """
+    z_mm = si.mm(z_m)
+    t_mm = si.mm(t_m)
+    tol_mm = si.mm(EXACT_SECTION_TOL_M)
+    n0 = _steps(si.length_m(arc), SAMPLE_SPACING_M, SAMPLE_MIN, SAMPLE_MAX)
+    n = max(2 * n0, 400)
+    rows = _exact_resample(_exact_rows(body, arc, z_mm, flip, tol_mm), n, z_mm, tol_mm)
+
+    # The in-plane normal at each point, and its inward sense, decided once against the cell's
+    # whole closed section -- which is what "inside" means for a wall.
+    section = Part.Face(_slice_wires(body, z_m)[0])
+    normals = []
+    for q, (u, v), face in rows:
+        m = face.normalAt(u, v)
+        m = App.Vector(m.x, m.y, 0.0)
+        if m.Length < EXACT_LEVEL_TOL:
+            raise PreconditionFailed(
+                'P3: the patch is level with the section plane at (%.4f, %.4f, %.4f) mm, so the '
+                'section has no normal in the plane there' % (q.x, q.y, q.z))
+        m.normalize()
+        normals.append(m)
+    q_mid, m_mid = rows[n // 2][0], normals[n // 2]
+    sense = -1.0 if section.isInside(q_mid - m_mid * t_mm, 1e-7, True) else 1.0
+    pts = [q + m * (sense * t_mm) for (q, _uv, _f), m in zip(rows, normals, strict=True)]
+
+    folds = [k for k in range(n - 1)
+             if (pts[k + 1] - pts[k]).dot(rows[k + 1][0] - rows[k][0]) <= 0.0]
+    if folds:
+        raise PreconditionFailed(
+            'P3: eroding the %.3f mm cell arc at z = %.4f mm by %.4f mm folds back over itself '
+            'at %d of %d segments, first near (%.4f, %.4f) mm: the section curves tighter than '
+            'radius %.4f mm, has a corner, or has a neck narrower than %.4f mm there, where '
+            'moving each point inward is no longer the erosion'
+            % (si.mm(si.length_m(arc)), z_mm, t_mm, len(folds), n - 1,
+               rows[folds[0]][0].x, rows[folds[0]][0].y, t_mm, 2.0 * t_mm))
+    step = max(1, n // EXACT_INSIDE_PROBES)
+    outside = [k for k in range(1, n - 1, step) if not section.isInside(pts[k], 1e-7, False)]
+    if outside:
+        raise PreconditionFailed(
+            'P3: eroding the %.3f mm cell arc at z = %.4f mm by %.4f mm put %d of %d probed '
+            'points outside the section' % (si.mm(si.length_m(arc)), z_mm, t_mm, len(outside),
+                                             len(range(1, n - 1, step))))
+    # A corner too blunt to fold: the largest turn of the normal between neighbors, as the
+    # thinning it would leave.
+    turn = max(math.acos(max(-1.0, min(1.0, a.dot(b)))) for a, b in itertools.pairwise(normals))
+    thinning_m = t_m * (1.0 - math.cos(turn))
+    if thinning_m > REFIT_TOL_M:
+        raise PreconditionFailed(
+            'P3: the %.3f mm cell arc at z = %.4f mm has a corner: its normal turns %.2f degrees '
+            'between neighboring points, so a point eroded from one side would lie %.4f mm '
+            'nearer the other than the %.4f mm wall, over the %.4f mm allowed'
+            % (si.mm(si.length_m(arc)), z_mm, math.degrees(turn), si.mm(thinning_m), t_mm,
+               si.mm(REFIT_TOL_M)))
+
+    for i, plane in ((0, p_start), (-1, p_end)):
+        pts[i] = pts[i] - plane * pts[i].dot(plane)
+    if record is not None:
+        # Rung 0: the construction has no ladder, so no station is ever a retry.
+        record.update({'z_m': z_m, 'rung': 0, 'n': n, 'n0': n0, 'moved_m': 0.0,
+                       'source': ErosionSource.EXACT_POINTWISE.value})
+    return [(si.m(p.x), si.m(p.y)) for p in pts]
+
+
 def _side_caps(surf, planes):
     """The flat face(s) that close a patch across the cell's construction boundary(ies), along
     its whole axial run -- the long edges `_lid` does not reach.
@@ -2232,7 +2471,7 @@ def _probe_ribs(notches, t_m, report):
 
 
 def cavity(body, notched, notches, t_m, overhang_rad, tau_m=TAU_M, budget=64, report=None,
-           exterior_split=None):
+           exterior_split=None, erosion=ErosionSource.SMOOTHED_OFFSET):
     """The solid the wall encloses, entirely within the symmetry cell: sections 4 and 4.5.
 
     `body` is the un-mirrored symmetry cell before any notch reached it (`half` for the tail,
@@ -2318,7 +2557,13 @@ def cavity(body, notched, notches, t_m, overhang_rad, tau_m=TAU_M, budget=64, re
     exclusion rather than sampling. Setting `tau` = `WALL_TOL_M` therefore does not ask for a
     `WALL_TOL_M` wall; which of the two measures should be authoritative is OQ-DES-CW29.
 
+    **`erosion` chooses how each station's arc is eroded** (`ErosionSource`), and nothing else
+    changes with it: the same stations, sample counts, fit, ribs and checks. The default is
+    today's construction; which one the cowls use on the exact OML blank is oml.md
+    OQ-DES-OML25.
     """
+    if not isinstance(erosion, ErosionSource):
+        raise PreconditionFailed('erosion must be an ErosionSource, not %r' % (erosion,))
     planes = cell_boundary_planes(body)
     lo_m, hi_m = z_extent(body)
     z_lo_m, z_hi_m = lo_m + END_INSET_M, hi_m - END_INSET_M
@@ -2382,8 +2627,12 @@ def cavity(body, notched, notches, t_m, overhang_rad, tau_m=TAU_M, budget=64, re
             # gives: it is selected by whether the kernel refused the rung below, so it is the
             # one thing that makes a changed wall volume attributable (OQ-DES-CW36).
             rungs[k] = {}
-            pts = _resample_open(
-                eroded_arc(arc, t_m, z_m, p_start, p_end, flip, record=rungs[k]), n_fit)
+            if erosion is ErosionSource.EXACT_POINTWISE:
+                eroded = eroded_arc_exact(body, arc, t_m, z_m, p_start, p_end, flip,
+                                          record=rungs[k])
+            else:
+                eroded = eroded_arc(arc, t_m, z_m, p_start, p_end, flip, record=rungs[k])
+            pts = _resample_open(eroded, n_fit)
             fits[k] = _probe_contour(z_m, pts)
         return fits[k]
 
@@ -3302,7 +3551,8 @@ def mirror_across_cell(cell_result, normal):
 
 
 def shell_solid(notched, body, notches, t_m, overhang_rad, mirrors, tau_m=TAU_M,
-                 report=None, exterior_split=None, stages=None):
+                 report=None, exterior_split=None, stages=None,
+                 erosion=ErosionSource.SMOOTHED_OFFSET):
     """The wall: `notched` with its cavity removed, mirrored out to the whole part.
 
     Bounded by the exterior, the interior, and an annulus at each open end -- which is what
@@ -3357,6 +3607,8 @@ def shell_solid(notched, body, notches, t_m, overhang_rad, mirrors, tau_m=TAU_M,
     shape`). `_extend_across_cell` continues `inside` a short distance past that cap first, which
     cannot change the result (`notched` has no material past its own cell boundary to begin with)
     but does stop the two operands from sharing an exact face at all.
+
+    `erosion` is handed to `cavity` and chooses how each station is eroded (`ErosionSource`).
     """
     # Nothing about measurement is passed down: the seam is a module-level one that `cavity` reads
     # for itself, so this function neither forwards nor mentions it (OQ-DES-CW34, revised
@@ -3365,7 +3617,7 @@ def shell_solid(notched, body, notches, t_m, overhang_rad, mirrors, tau_m=TAU_M,
     # station positions, and `cavity` hands them out only through its report.
     rec = report if report is not None else {}
     inside = cavity(body, notched, notches, t_m, overhang_rad, tau_m=tau_m,
-                     report=rec, exterior_split=exterior_split)
+                     report=rec, exterior_split=exterior_split, erosion=erosion)
     # **`stages`, opt-in, off by default (IP-WTM-38).** IP-WTM-37 established that the rib cut
     # inside `cavity` only trims -- identical control nets -- so no boundary-value error can enter
     # there. The three booleans *after* it were never covered, and they cannot be checked from a

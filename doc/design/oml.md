@@ -4422,11 +4422,22 @@ revised to it.*
    nothing else changes.
 
    The moved points are exactly the boundary of the eroded section that cowl.md §6.2 defines,
-   provided no point of the section lies nearer to a moved point than 0.6 mm. Two cases break that:
-   a hollow (concave) stretch of the section curving tighter than a 0.6 mm radius, and a neck
-   narrower than 1.2 mm. A tight hollow makes the moved points fold back over each other, and the
-   construction refuses such a station rather than build a wrong wall. No cowl section has either.
-   The scan below measured, both ways, that no section point lies nearer than 0.59998 mm.
+   provided no point of the section lies nearer to a moved point than 0.6 mm. Three cases break
+   that:
+   - a stretch of the section curving tighter than a 0.6 mm radius, whether hollow (concave) or
+     convex;
+   - a corner, where the section's direction jumps;
+   - a neck narrower than 1.2 mm.
+
+   The first and third make the moved points fold back over each other. So does a sharp corner,
+   which is the limit of a convex stretch with no radius at all. A blunt corner, turning by an
+   angle a, instead leaves the point moved in from one side 0.6 (1 − cos a) mm nearer the other
+   side than the wall. The construction refuses any station with a fold, or with a turn between
+   neighboring points that would thin the wall by more than 0.005 mm (7.4°), rather than build a
+   wrong wall. The 0.005 mm is the bound today's construction already puts on moving the section.
+   No cowl section has any of these: the OML's sections are curvature-continuous, and their
+   neighboring points turn about 0.6°. The scan below measured, both ways, that no section point
+   lies nearer than 0.59998 mm.
 
    *Benefits.* No 2-D offset is run, so the cause of every measured refusal is absent. Every
    station scanned is eroded: all 447 tail and 223 nose stations at `U` = 1, including every
@@ -4439,10 +4450,11 @@ revised to it.*
    *Drawbacks.* Its erosion takes longer than the ladder's offsets: 28 s against 3 s in all for
    the tail at `U` = 1, and 140 s against 7 s at `U` = 4. It needs the blank's exterior patches,
    so it was measured on the exact blank only. At `U` = 4 the tail peaks at 3.6 GB under the
-   4 GB watchdog, as the ladder does (3.5 GB). A section with a hollow tighter than the wall thickness would be
-   refused and need another rule there; none exists today.
-   *Prerequisites.* The erosion written into `cowl_interior` (it exists only in the measuring
-   script), and IP-OML-26 at `U` = 4 and IP-OML-27 at `U` = 1.5, as for every alternative.
+   4 GB watchdog, as the ladder does (3.5 GB). A section curving tighter than the wall, or with a
+   corner, would be refused and need another rule there; none exists today.
+   *Prerequisites.* IP-OML-26 at `U` = 4 and IP-OML-27 at `U` = 1.5, as for every alternative.
+   The erosion itself is written: `cowl_interior.eroded_arc_exact`, chosen by
+   `ErosionSource.EXACT_POINTWISE`, with today's construction still the default.
 
 **Recommendation**
 
@@ -4450,8 +4462,8 @@ Alternative 6 for IP-OML-18, with IP-OML-26 and IP-OML-27 done first. Alternativ
 the only ones measured to build every shell on the exact blank. Alternative 6 is preferred
 because it removes the cause of the refusals instead of avoiding it. It hands no curve to
 `makeOffset2D`, it eroded every one of the 670 stations scanned, and its time per station is
-bounded, so it cannot hang. Its one known limit, a section hollow tighter than the wall, is
-refused at that station instead of being built wrong, and no cowl section has one. Alternative 5
+bounded, so it cannot hang. Its known limits, a section curving tighter than the wall or with a
+corner, are refused at that station instead of being built wrong, and no cowl section has either. Alternative 5
 also built every shell, but both its rungs keep the refusals' cause, so a station that defeats
 both would refuse or hang the build. The cost of alternative 6 is a slower erosion, about
 2 minutes in a 45-minute build at `U` = 4, and the same narrow memory margin there as alternative 5
@@ -4631,8 +4643,8 @@ shell was refused. Both builds' cut operands were saved and measured three ways
 
 By their triangles the two walls are the same to 0.2 mm³, and wall and kept add up to the body's
 own triangulated volume. The wall's sections also match the exact 2-D difference of the operands'
-sections at 398 of 399 planes. (The exception, 45 mm from the aft end, differs by 9.6 mm² and was
-not investigated.)
+sections at 398 of 399 planes. (The exception, 45 mm from the aft end, differed by 9.6 mm². It was
+later found to be the same kind of misread, of that section's area; see the 2026-12-09 entry.)
 
 The error lies in one face. On the kept solid's planar face in the forward end plane,
 `Shape.Area` reads 3,367 mm², but the face's own boundary encloses 10,982 mm². That boundary has
