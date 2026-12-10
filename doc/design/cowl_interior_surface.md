@@ -4832,6 +4832,12 @@ Recorded 2026-11-01 under [OQ-DES-CW36](cowl.md), which was resolved to state th
 than remove it. It is first in this list because a reader needs it *before* reading any volume in
 this document.
 
+*2026-12-10: the mechanism below was `eroded_arc`'s `makeOffset2D` retry ladder, which
+[oml.md](oml.md) IP-OML-28 removed. Every shell's wall is now eroded point by point on the exact
+OML (`eroded_arc_exact`, oml.md OQ-DES-OML25), with no offset kernel and no ladder, so a station
+can no longer change rung. Whether wall volumes built that way reproduce exactly has not been
+measured; until it is, the floor stated here is the figure to read volumes against.*
+
 Everything else reproduces exactly. Two builds of one part on one machine give bit-identical
 station sets, scan grids, wall-thickness statistics, THIN flags and verdicts, and the port's other
 constructions are bit-identical in their volumes as well. The exception is this one quantity, and

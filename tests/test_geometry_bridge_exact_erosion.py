@@ -1,10 +1,11 @@
 """`cowl_interior.eroded_arc_exact`: a cell arc eroded point by point on its exact patches.
 
-oml.md OQ-DES-OML25, alternative 6. `eroded_arc` hands a curve to OpenCASCADE's 2-D offset, which
-refuses some curves depending on how they are represented: on the exact OML blank at `U` = 1 it
-refuses the tail's first station, 0.0018 mm inside the forward end face, where the slice returns
-one 10 mm corner arc as a degree-4 curve with 12 interior knots. This construction runs no offset
-kernel. These tests pin what it must do:
+oml.md OQ-DES-OML25, alternative 6, and since IP-OML-28 the only erosion. The `eroded_arc` it
+replaced handed a curve to OpenCASCADE's 2-D offset, which refuses some curves depending on how
+they are represented: on the exact OML blank at `U` = 1 it refused the tail's first station,
+0.0018 mm inside the forward end face, where the slice returns one 10 mm corner arc as a degree-4
+curve with 12 interior knots. This construction runs no offset kernel. These tests pin what it
+must do:
 
 - erode a section whose erosion is known in closed form to that closed form;
 - refuse, by name, the two kinds of section it cannot erode exactly -- a hollow tighter than the
@@ -109,18 +110,9 @@ def test_cowl_exact_erosion_refuses_a_corner(ci, App, Part):
     nearer the other than the wall. A corner this sharp is caught as a fold, being the limit of a
     convex stretch tighter than the wall; a blunter one by the turn between neighbors."""
     body = Part.makeBox(20.0, 10.0, 10.0, App.Vector(-10, 0, -10))
-    # The arc is handed over directly, in order, because `open_arc` cannot yet chain this section:
-    # its slice starts mid-arc, which `_chain` does not handle until IP-OML-26.
-    corners = [
-        App.Vector(10, 0, -5),
-        App.Vector(10, 10, -5),
-        App.Vector(-10, 10, -5),
-        App.Vector(-10, 0, -5),
-    ]
-    arc = Part.Wire([Part.makeLine(a, b) for a, b in zip(corners, corners[1:], strict=False)])
-    plane = App.Vector(0, 1, 0)
+    # This section's slice starts mid-arc, so it also exercises `_chain` growing at its head.
     with pytest.raises(PreconditionFailed, match="folds back over itself|has a corner"):
-        ci.eroded_arc_exact(body, arc, WALL_M, -5.0e-3, plane, plane, False)
+        _erode(ci, body, -5.0e-3)
 
 
 def test_cowl_exact_erosion_refuses_a_blunt_corner(ci, App, Part):
@@ -144,18 +136,11 @@ def test_cowl_exact_erosion_refuses_a_blunt_corner(ci, App, Part):
 
 @pytest.fixture
 def exact_tail_body(fc):
-    """The un-mirrored `tail` cell body at `U` = 1 on the exact OML blank.
-
-    The exact solid is seeded as `OmlSurface`, which `cowl_tree.blank` then scales and pitches as it
-    does the STEP blank; seeding it is all IP-OML-18 changes about the blank.
-    """
+    """The un-mirrored `tail` cell body at `U` = 1 on the exact OML blank, which `cowl_tree.blank`
+    builds from the definition file (oml.md IP-OML-18)."""
     App = fc.module("FreeCAD")
     cowl_tree = fc.module("cowl_tree")
-    oml_solid = fc.module("oml_solid")
     doc = App.newDocument("exact_tail_u1")
-    solid = oml_solid.from_definition("tail")
-    solid.scale(1.0 / cowl_tree.oml_blank.STEP_IMPORT_SCALE)
-    doc.addObject("Part::Feature", "OmlSurface").Shape = solid
     # `cowl_tree.emit`'s steps written out: a function does not cross the bridge as an argument.
     params = cowl_tree.PARAMS_TAIL
     cowl_tree.C._SEEN.clear()
@@ -166,7 +151,7 @@ def exact_tail_body(fc):
 
 
 def test_cowl_exact_erosion_where_the_2d_offset_is_refused(exact_tail_body, ci, Part, App):
-    """The tail's first station on the exact blank, which `makeOffset2D` refuses, erodes; the wall
+    """The tail's first station on the exact blank, which `makeOffset2D` refused, erodes; the wall
     in the plane, from every tenth eroded point to the exterior arc, is `t`."""
     lo_m, _hi_m = ci.z_extent(exact_tail_body)
     z_m = lo_m + ci.END_INSET_M

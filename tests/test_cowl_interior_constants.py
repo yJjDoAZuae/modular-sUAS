@@ -52,11 +52,13 @@ SOURCE = os.path.join(_HERE, '..', 'src', 'Fuselage', 'freecad', 'cowl_interior.
 #: `_outward_normal`'s only caller. A row leaving this set is the expected shape of a removal,
 #: not a loss of coverage: the set is a record of what a driver cannot sweep, and a function
 #: that no longer exists cannot be swept at all.
+#:
+#: **Two more left on 2026-12-10** -- `_smoothed_open` and `eroded_arc`, each with
+#: `tol_m=REFIT_TOL_M` -- when oml.md IP-OML-28 removed the `makeOffset2D` erosion in favor of
+#: `eroded_arc_exact`.
 FROZEN_DEFAULTS = {
     ('smoothed', 'tol_m', 'REFIT_TOL_M'),
     ('eroded_body', 'tol_m', 'REFIT_TOL_M'),
-    ('_smoothed_open', 'tol_m', 'REFIT_TOL_M'),
-    ('eroded_arc', 'tol_m', 'REFIT_TOL_M'),
     ('z_extent', 'tol_m', 'END_INSET_M'),
     ('_finished_wall_gap', 'plane_tol_m', 'FINISHED_PLANE_TOL_M'),
     ('cavity', 'tau_m', 'TAU_M'),

@@ -427,23 +427,21 @@ def rib_gap(body, notches, z_m, t_m, t_cut_m):
 
     Returns `(width, gap)` per notch, so the caller can report both.
 
-    **Eroded by `open_arc`/`eroded_arc`, the same route `cavity()` itself takes -- not
+    **Eroded by `open_arc`/`eroded_arc_exact`, the same route `cavity()` itself takes -- not
     `ci.eroded_body()`.** `body` is the un-mirrored symmetry cell (`tip.Body`, "the same cell
     before any notch reached it"), so its raw section at any `z` is a closed loop only in the
     topological sense: part of it is the cell's own straight construction boundary, not OML.
     `eroded_body()` (superseded 2026-09-21, when `cavity()` moved to the cell/arc method) fits
-    one periodic B-spline through the *whole* raw loop, straight edge included -- exactly the
-    anti-pattern `cell_boundary_planes`'s own comment names ("cannot hold a straight
-    construction edge straight and a curved OML edge curved at the same point, so it rounds the
-    corner"). That is what this function did until this fix, and it is why it raised P3 on
-    essentially every real station regardless of sample count: the corner it was rounding is a
-    real, fixed feature of the section, not a sampling shortfall, so no ladder rung converges on
-    it. Stripping the construction boundary first (`open_arc`) and refitting only the true arc
-    (`eroded_arc`) is what `cavity()` already does and never had this failure, so the eroded
-    interior here is closed the same way: the arc's own two ends, snapped exactly onto the
-    cell's plane(s) by `eroded_arc`, closed with a straight segment (one cell plane) or two
-    straight segments through the axis point (two cell planes, meeting only there) -- which is
-    the cell's own true pie-slice or "D" cross-section, not an approximation of it.
+    one periodic B-spline through the *whole* raw loop, straight edge included, and so rounds
+    the real corner where the construction edge meets the OML. That is what this function did
+    until it was fixed, and it raised P3 on essentially every real station. Stripping the
+    construction boundary first (`open_arc`) and eroding only the true arc is what `cavity()`
+    does, so the eroded interior here is closed the same way: the arc's own two ends, placed
+    exactly on the cell's plane(s) by `eroded_arc_exact`, closed with a straight segment (one
+    cell plane) or two straight segments through the axis point (two cell planes, meeting only
+    there) -- the cell's own pie-slice or "D" cross-section, not an approximation of it. Until
+    oml.md IP-OML-28 the arc was eroded by `eroded_arc`, the `makeOffset2D` construction the
+    exact erosion replaced.
     """
     planes = ci.cell_boundary_planes(body)
     wires = ci._slice_wires(body, z_m)
@@ -452,7 +450,7 @@ def rib_gap(body, notches, z_m, t_m, t_cut_m):
             'P2: the cell body sections into %d loops at z = %.4f mm, not one'
             % (len(wires), si.mm(z_m)))
     arc, p_start, p_end, flip = ci.open_arc(wires[0], planes)
-    xy_m = ci.eroded_arc(arc, t_m, z_m, p_start, p_end, flip)
+    xy_m = ci.eroded_arc_exact(body, arc, t_m, z_m, p_start, p_end, flip)
     pts = [si.vec_m(x, y, z_m) for x, y in xy_m]
     if len(planes) == 1:
         face = Part.Face(Part.makePolygon(pts + [pts[0]]))
@@ -698,7 +696,7 @@ def main():
             body.slice(App.Vector(0, 0, 1), si.mm(mid_m))[0], planes)
         # Ten meters of erosion on a part a tenth of a meter across: it annihilates the
         # section, which is the precondition being exercised.
-        ci.eroded_arc(arc, 10.0, mid_m, p_start, p_end, flip)
+        ci.eroded_arc_exact(body, arc, 10.0, mid_m, p_start, p_end, flip)
         print('  P2 did NOT fire on an erosion that annihilates the section  <-- FAIL')
         bad += 1
     except ci.PreconditionFailed:
@@ -795,42 +793,35 @@ def main():
         print('  _steps clamps to the same count the nested min/max it replaced gave, inside '
               'the band and past both ends')
 
-    # **The offset ladder reports which rung it used** (OQ-DES-CW36). The rung is chosen by
-    # whether `makeOffset2D` refused the one below, so two builds of one part can land on
-    # different rungs and produce contours up to 2.0e-4 mm apart. The log line built from this
-    # record is the only thing that makes a moved wall volume attributable, so the record itself
-    # is checked: a station that needed no retry must report rung 0 at the construction's own
-    # first count, and `n` must be that count rather than whatever the ladder reached.
-    ladder_bad = 0
+    # **The exact erosion reports how many points it placed** (oml.md OQ-DES-OML25). The log
+    # line `cavity()` builds from this record is what makes a moved wall volume attributable to
+    # a sampling change, so the record itself is checked: `n0` must be the construction's own
+    # `_steps` count for the arc, and `n` must be twice that or 400, whichever is larger.
+    record_bad = 0
     probe = {}
     mid_m = si.m(-20.0)
     wires_mid = ci._slice_wires(body, mid_m)
     if len(wires_mid) != 1:
-        print('  the cell body sections into %d loops at z = -20.0000, not one -- ladder case '
-              'skipped' % len(wires_mid))
+        print('  the cell body sections into %d loops at z = -20.0000, not one -- erosion record '
+              'case skipped' % len(wires_mid))
     else:
         arc, p_start, p_end, flip = ci.open_arc(wires_mid[0], ci.cell_boundary_planes(body))
-        ci.eroded_arc(arc, t_m, mid_m, p_start, p_end, flip, record=probe)
+        ci.eroded_arc_exact(body, arc, t_m, mid_m, p_start, p_end, flip, record=probe)
         expect_n0 = ci._steps(si.length_m(arc), ci.SAMPLE_SPACING_M,
                               ci.SAMPLE_MIN, ci.SAMPLE_MAX)
         if probe.get('n0') != expect_n0:
-            print('  the ladder recorded n0 = %r, not the %d `_steps` gives  <-- FAIL'
+            print('  the erosion recorded n0 = %r, not the %d `_steps` gives  <-- FAIL'
                   % (probe.get('n0'), expect_n0))
-            ladder_bad += 1
-        if probe.get('rung') is None or probe.get('n') != expect_n0 * 2 ** probe['rung']:
-            print('  the ladder recorded rung %r with n = %r, which do not agree  <-- FAIL'
-                  % (probe.get('rung'), probe.get('n')))
-            ladder_bad += 1
-        if probe.get('moved_m') is None or probe['moved_m'] > ci.REFIT_TOL_M:
-            print('  the ladder recorded a refit deviation of %r, over REFIT_TOL_M  <-- FAIL'
-                  % (probe.get('moved_m'),))
-            ladder_bad += 1
-        if ladder_bad:
-            bad += ladder_bad
+            record_bad += 1
+        if probe.get('n') != max(2 * expect_n0, 400):
+            print('  the erosion recorded n = %r, not max(2 * %d, 400)  <-- FAIL'
+                  % (probe.get('n'), expect_n0))
+            record_bad += 1
+        if record_bad:
+            bad += record_bad
         else:
-            print('  the offset ladder records its rung: z -20.0000 on rung %d at n = %d '
-                  '(first count %d), refit %.3e mm'
-                  % (probe['rung'], probe['n'], probe['n0'], si.mm(probe['moved_m'])))
+            print('  the exact erosion records its count: z -20.0000 at n = %d (first count %d)'
+                  % (probe['n'], probe['n0']))
 
     print('%s at U = %g: %s'
           % (kind, u, 'OK' if bad == 0 else '%d CHECK(S) FAILED' % bad))

@@ -4,6 +4,11 @@ the rungs of `eroded_arc`'s retry ladder.
     freecadcmd offset_ladder.py --pass --kind=nose_cowl_shell
     freecadcmd offset_ladder.py --pass --kind=nose_cowl_shell --pass --stations=-41.199,-32.400
 
+**A study of a construction that no longer ships.** `eroded_arc` and its ladder were removed by
+oml.md IP-OML-28, when the exact pointwise erosion (`eroded_arc_exact`, OQ-DES-OML25) became the
+only one. This tool is kept as the evidence behind OQ-DES-CW36, CW37 and CW43; it carries its own
+copy of the refit (`smoothed_open`) so that it still runs.
+
 **The question this answers.** `cowl_interior.eroded_arc` samples a cell section's open arc at `n`
 points, builds a cubic B-spline whose **poles** are those samples, and offsets it inward by the
 wall thickness. OpenCASCADE sometimes answers `makeOffset2D: result of offsetting is null!`, and
@@ -193,6 +198,25 @@ def duplicate_points(points, tol_m=DUPLICATE_TOL_M):
     return repeats, worst_m
 
 
+def smoothed_open(wire, n, flip, tol_m):
+    """One open cubic B-spline whose poles are `n` samples of `wire`, and its worst deviation from
+    `wire` in meters: `cowl_interior._smoothed_open` as it shipped until oml.md IP-OML-28.
+
+    **Kept here, not in `cowl_interior`**, because the construction it belongs to is gone from
+    production (oml.md OQ-DES-OML25 decided the exact erosion) while this study, and the evidence
+    in cowl.md OQ-DES-CW36, CW37 and CW43 that cites it, measure that construction. The samples are
+    the curve's poles, not points it passes through; see `cowl_interior.smoothed`.
+    """
+    pts = ci._disc(wire, n, flip)
+    curve = Part.BSplineCurve(pts, None, None, False, 3, None, False)
+    shape = curve.toShape()
+    dense = ci._Polyline([(si.m(p.x), si.m(p.y))
+                          for p in shape.discretize(Number=4 * n)], closed=False)
+    worst_m = float(dense.distances(
+        [(si.m(p.x), si.m(p.y)) for p in ci._disc(wire, 2 * n, flip)]).max())
+    return Part.Wire(shape), worst_m
+
+
 def curve_from(arc, points, n, flip, how):
     """`(wire, worst deviation from `arc` in meters)` for one construction over given samples.
 
@@ -200,13 +224,13 @@ def curve_from(arc, points, n, flip, how):
     sampled once per rung and handed to both, so any difference is the construction's and not the
     sampling's.
 
-    `poles` delegates to the shipped `ci._smoothed_open` rather than reimplementing it, so what is
-    measured is the production path. `interpolate` mirrors that function's own measurement exactly
+    `poles` is `smoothed_open` below, the construction `cowl_interior` shipped until oml.md
+    IP-OML-28 replaced it with the exact erosion. `interpolate` mirrors that function's own measurement exactly
     -- a dense polyline of the new curve against `2n` samples of the source arc -- because a
     deviation measured two ways is not a comparison.
     """
     if how == 'poles':
-        return ci._smoothed_open(arc, n, flip, ci.REFIT_TOL_M)
+        return smoothed_open(arc, n, flip, ci.REFIT_TOL_M)
     curve = Part.BSplineCurve()
     curve.interpolate(Points=points)
     shape = curve.toShape()

@@ -38,16 +38,16 @@ import Part
 
 import corner_tree as C
 import oml_blank
+import oml_solid
 import si
 
 V = App.Vector
 P = 'Params.'
 
-# The OML surface is imported in the STEP's own units and scaled from there. 304.8 is what the
-# exporter's FOOT label makes a reader apply where the project's convention means 1000 mm --
-# see `oml_blank`, which owns that reasoning and the assertion that keeps it honest.
-NATIVE_PER_MODEL_UNIT = oml_blank.NATIVE_PER_MODEL_UNIT
-_SCALE = '(%(p)sU / %(p)soml_scale_m_per_mm / 304.8)' % {'p': P}
+# The OML solid is built in millimeters at unit size 1 and scaled from there, where the STEP blank
+# it replaced was imported in the STEP's own units and divided by 304.8 (oml.md IP-OML-18). The
+# factor is the same placement either way: a model unit is 1000 mm, `oml_blank.MODEL_UNIT_MM`.
+_SCALE = '(%(p)sU / %(p)soml_scale_m_per_mm / %(mm)r)' % {'p': P, 'mm': oml_blank.MODEL_UNIT_MM}
 
 # Where the blank sits after the pitch. The OpenSCAD source translates by `offset_x_m` *before*
 # scaling, in the mesh's own frame, so the offset scales with everything else; a placement
@@ -81,7 +81,7 @@ class _ScaledSurface(object):
 
     def __init__(self, obj, source):
         obj.addProperty('App::PropertyLink', 'Source', 'Blank',
-                        'The imported surface, in the units the STEP file states')
+                        'The OML solid at unit size 1, in mm')
         obj.addProperty('App::PropertyFloat', 'Factor', 'Blank',
                         'Uniform scale from those units into the model')
         obj.Source = source
@@ -410,17 +410,22 @@ def _shape_bool(doc, name, operation, base, tools):
 
 
 def blank(doc, name, oml_name):
-    """The OML surface, scaled and pitched from the sheet.
+    """The OML solid, scaled and pitched from the sheet.
 
-    `oml_blank.surface` does the import and repairs the tail's folded aft closure
-    (OQ-DES-CW13); what is added here is that the result tracks `U` instead of being frozen at
-    the size it was built.
+    **The exact solid built from the OML definition file, not the STEP export (oml.md
+    IP-OML-18).** `oml_solid.from_definition` builds it from `oml/<oml_name>.toml`: every patch
+    an exact rational B-spline and the body symmetric by construction, where the STEP blank was
+    an approximation that needed its folded aft closure repaired (OQ-DES-CW13). The shells' wall
+    is built from it point by point (`cowl_interior.eroded_arc_exact`), because OpenCASCADE's
+    2-D offset refused some of its sections (oml.md OQ-DES-OML25). What is added here is that
+    the result tracks `U` instead of being frozen at the size it was built.
+
+    `oml_name` is a definition file's stem: 'nose' or 'tail'.
     """
     src = doc.getObject('OmlSurface')
     if src is None:
-        solid, _repairs = oml_blank.surface(oml_name)
         src = doc.addObject('Part::Feature', 'OmlSurface')
-        src.Shape = solid
+        src.Shape = oml_solid.from_definition(oml_name)
     node = C._owned(doc, 'Part::FeaturePython', name)
     if getattr(node, 'Proxy', None) is None:
         _ScaledSurface(node, src)
@@ -731,7 +736,7 @@ def nose_cowl(doc):
     never exercised is the one that breaks later, and a difference between them would show up
     as a geometry discrepancy nobody could place.
     """
-    body = blank(doc, 'Blank', 'vsp_nose')
+    body = blank(doc, 'Blank', 'nose')
     lower = _common(doc, 'Lower', body, lower_mask(doc, 'LowerMask'))
     octant = _common(doc, 'Octant', lower, octant_mask(doc, 'OctantMask'))
     tool = side_buttress(doc, 'Butt', 'buttress', '%sbutt_angle' % P, '0', BODY_LEN)
@@ -787,7 +792,7 @@ def tail_cowl(doc):
     afterwards: that makes it a region the cuts may not enter, and reversing it would give a
     different part wherever a cut crosses its boundary.
     """
-    body = blank(doc, 'Blank', 'vsp_tail')
+    body = blank(doc, 'Blank', 'tail')
     lower = _common(doc, 'Lower', body, lower_mask(doc, 'LowerMask'))
     half = _common(doc, 'Half', lower, half_mask(doc, 'HalfMask'))
     # cowl_interior_surface.md section 4.5: `half` is the symmetry cell, and every operation
@@ -865,7 +870,7 @@ def nose_tip(doc):
     from the JSON shape file scaled by `unit_width` in the first place (see
     `cowl_parameters()`'s own comment for what each actually is).
     """
-    body = blank(doc, 'Blank', 'vsp_nose')
+    body = blank(doc, 'Blank', 'nose')
     upper = _common(doc, 'Upper', body, upper_mask(doc, 'UpperMask'))
 
     cut_len_mm = '(%sunit_width * %scut_len)' % (P, P)

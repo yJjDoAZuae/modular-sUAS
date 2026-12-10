@@ -1,0 +1,29 @@
+# Measured 2026-12-10 (oml.md IP-OML-18). Every cowl part built by cowl_tree at U = 1 on the exact
+# OML blank (oml_solid.from_definition), and the outer parts also on the STEP blank (oml_blank.surface,
+# seeded into the document in mm), to check the exact blank's scale and placement.
+# part; blank: exact or step; valid and solids: Shape.isValid() and the solid count; volume_mm3: the
+#   tessellated volume (0.002 mm deflection, double-precision sum); default bbox and optimal bbox:
+#   (xmin ymin zmin xmax ymax zmax) in mm from Shape.BoundBox and Shape.optimalBoundingBox().
+# The default box encloses a B-spline surface's control points, not the surface: on the STEP blank it
+# reaches z = -61.159 mm where the surface ends at -50, which is the whole of the 11.159 mm and
+# 54.159 mm differences the default boxes show for nose_cowl and nose_tip. On the optimal boxes the
+# nose parts agree to 0.000 mm and the tail cowl to 0.040 mm.
+# The two blanks differ in shape, not placement. Sliced every twentieth of their length, the exact
+# nose_cowl's sections lie within 0.191 mm of the STEP one's (largest at z = -21.4 mm, area 0.133 %
+# smaller), and nose_tip's within 0.0095 mm. That is the same order as the definition's departure
+# from OpenVSP's own surface (oml.md section 6: 0.117 mm between the nose's stations); the STEP
+# export's share of it was not separated. Symmetric-difference
+# booleans between the two nose parts failed on the nearly coincident surfaces (154 % and 200 % of
+# the part) and are not used.
+# The shells have no STEP row: the exact erosion is the only one, and it is measured on the exact blank.
+part,blank,valid,solids,volume_mm3,default_bbox,optimal_bbox
+nose_cowl,exact,True,1,372281.481,-50.000 -50.000 -50.000 50.000 50.000 -6.000,-50.000 -50.000 -50.000 50.000 50.000 -6.000
+nose_cowl,step,True,1,372507.773,-50.000 -50.000 -61.159 50.000 50.000 0.000,-50.000 -50.000 -50.000 50.000 50.000 -6.000
+tail_cowl,exact,True,1,592546.121,-50.889 -50.000 -100.000 50.000 50.000 0.000,-50.000 -50.000 -100.000 50.000 50.000 0.000
+tail_cowl,step,True,1,593872.878,-50.085 -50.000 -100.000 50.000 50.000 0.000,-50.040 -50.000 -100.000 50.000 50.000 0.000
+nose_tip,exact,True,1,9474.740,-42.500 -42.500 -7.000 42.500 42.500 0.000,-42.500 -42.500 -7.000 42.500 42.500 0.000
+nose_tip,step,True,1,9477.924,-50.000 -50.000 -61.159 50.000 50.000 0.000,-42.500 -42.500 -7.000 42.500 42.500 0.000
+nose_plate,exact,True,1,2883.510,-31.428 -31.428 0.000 31.428 31.428 2.800,
+nose_plate,step,True,1,2883.510,-31.428 -31.428 0.000 31.428 31.428 2.800,
+nose_cowl_shell,exact,True,1,9733.679,-50.000 -50.000 -50.000 50.000 50.000 -6.000,
+tail_shell,exact,True,1,24010.608,-50.889 -50.000 -100.000 50.000 50.000 0.000,

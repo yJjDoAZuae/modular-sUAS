@@ -306,6 +306,26 @@
   "cowl_interior.END_OVERRUN_M": {
    "unit": "m"
   },
+  "cowl_interior.EXACT_DENSE_MIN": {
+   "unit": "none"
+  },
+  "cowl_interior.EXACT_DENSE_PER_M": {
+   "reason": "a reciprocal length: points placed per meter of arc",
+   "unit": "none"
+  },
+  "cowl_interior.EXACT_INSIDE_PROBES": {
+   "unit": "none"
+  },
+  "cowl_interior.EXACT_LEVEL_TOL": {
+   "reason": "the sine of an angle from the horizontal",
+   "unit": "none"
+  },
+  "cowl_interior.EXACT_NEWTON_STEPS": {
+   "unit": "none"
+  },
+  "cowl_interior.EXACT_SECTION_TOL_M": {
+   "unit": "m"
+  },
   "cowl_interior.FINISHED_PLANE_TOL_M": {
    "unit": "m"
   },
@@ -384,6 +404,10 @@
   },
   "cowl_interior.Z_TOL_M": {
    "unit": "m"
+  },
+  "cowl_interior._EZ": {
+   "reason": "the unit vector along the body axis, a direction",
+   "unit": "none"
   },
   "cowl_tree.PARAMS_NOSE_COWL": {
    "reason": "a parameter-sheet alias table. Most rows are fractions of unit_width, so dimensionless; the rest are absolute millimeters (buttress_cut_thickness, nose_flange_height/inset, plate_thickness/tol, extrusion_width) and the angles are degrees. A Spreadsheet::Sheet evaluates in millimeters, so this is the sheet boundary, not library storage",

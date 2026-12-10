@@ -4939,16 +4939,16 @@ all 21 captured names have to become explicit arguments or a context object.
 
 3. **Delete the seam and let a harness substitute the production functions by name.** No seam is
    needed to reach either decision: `station_floor` is already a module-level function, and the
-   contour the seam intercepts is `_resample_open(eroded_arc(...))`, both also module level. A
+   contour the seam intercepts is `_resample_open(eroded_arc_exact(...))`, both also module level. A
    harness could replace either by name for the duration of a build. *Benefits.* removes every
    inert line from the production module today, at no risk to `cavity`, and the vocabulary stays
    where it already is in `wall_measure.probe`. *Drawbacks.* those functions have callers outside
-   `cavity` — `check_cowl_interior` calls `eroded_arc` twice and `station_floor` once, and
+   `cavity` — `check_cowl_interior` calls `eroded_arc_exact` three times and `station_floor` once, and
    `wall_vanish`, `station_gaps` and `fit_amplification` each call `station_floor` — so a
    substitution applies to every caller in the process, and a measurement meaning "one row"
    becomes "every row through this function" unless the replacement filters by `z` itself. Worse,
    it pins the harness to internal names *and* to where they are called, with nothing left to
-   grep for: if `fit_at` stopped going through `eroded_arc`, the measurement would silently stop
+   grep for: if `fit_at` stopped going through `eroded_arc_exact`, the measurement would silently stop
    happening, which is cost three above with the seam's one advantage removed.
    *Prerequisites.* none.
 

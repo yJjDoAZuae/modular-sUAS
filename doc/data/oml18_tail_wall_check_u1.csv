@@ -1,0 +1,23 @@
+# Measured 2026-12-10 (oml.md IP-OML-18). check_cowl_interior.py --kind=tail_shell at U = 1, three builds:
+#   committed: the code before IP-OML-18 (STEP blank, cowl_interior.eroded_arc's makeOffset2D erosion);
+#   step_exact: the code after IP-OML-28 with the STEP blank seeded (exact pointwise erosion);
+#   exact_exact: the code after IP-OML-28 as it builds (exact OML blank, exact pointwise erosion).
+# Per station: the nearest-point minimum wall thickness in the layer plane, mm, which the check
+# compares with 0.590 mm (0.600 nominal less WALL_TOL 0.010). It does not converge on these sections
+# (IP-FC-151), so it shows that compliance is not demonstrated rather than a settled deviation.
+# All three fail the check at three stations. On one blank the erosion moves the worst reading by
+# 0.0016 mm; the exact blank moves which stations read thin and the worst reading by 0.0064 mm.
+# The rib gap is exact (error 0.0000 mm) and no section ring is broken in all three.
+z_mm,committed,step_exact,exact_exact
+-98.9992,0.5980,0.5980,0.5980
+-90.0903,0.5975,0.5971,0.5967
+-81.1813,0.5999,0.5997,0.5977
+-72.2724,0.5774,0.5772,0.5645
+-63.3634,0.5919,0.5912,0.5827
+-54.4545,0.5976,0.5969,0.5978
+-45.5455,0.5714,0.5698,0.5634
+-36.6366,0.5917,0.5903,0.5916
+-27.7276,0.5969,0.5972,0.5993
+-18.8187,0.5969,0.5979,0.5992
+-9.9097,0.5776,0.5766,0.5914
+-1.0008,0.5963,0.5958,0.5933

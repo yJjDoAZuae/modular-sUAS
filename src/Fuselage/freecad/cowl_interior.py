@@ -52,7 +52,6 @@ ChordLength -- made the same fit sixteen times worse (0.0082 against 0.00049), b
 keyword selects a different overload of the underlying algorithm rather than a parameter of
 the one above.
 """
-import enum
 import itertools
 import math
 import os
@@ -66,6 +65,7 @@ import numpy as np
 import FreeCAD as App
 import Part
 
+import oml_blank
 import rib_geometry
 import rib_offset_worker
 import si
@@ -773,7 +773,7 @@ def smoothed(wire, n, tol_m=REFIT_TOL_M):
     its export, not of the part kind, and it will change as shapes do. **The figures that follow
     are today's tail and do not carry to any other shape.** Measured 2026-11-27: a full tail
     section has 64 such edges, the shortest 0.046 mm at z = -10; a tail cell's arc (what
-    `eroded_arc` offsets) has 32. Today's nose, for contrast: 32 around a full section, the
+    `eroded_arc` offset, before IP-OML-28) has 32. Today's nose, for contrast: 32 around a full section, the
     shortest 0.40 mm at `U` = 3, and 4 in a cell's arc. (OQ-DES-CW37 weighs offsetting the raw
     arc first, with its result checked, on every shape.) On the tail, the smaller
     forward sections bring the shortest under 0.05 mm, and OCC's 2-D offset refuses that input:
@@ -999,23 +999,43 @@ def _chain(edges, tol_m=CHAIN_TOL_M):
     Not assumed of `wire.Edges` order, because what is being reordered here is *the edges left
     after removing some of a closed wire's edges* -- a subset the wire's own traversal order
     was never a promise about once part of it is gone.
+
+    **The run grows at both ends, and each free end is carried as a point, never read back from
+    an edge (oml.md IP-OML-26).** Two defects in the earlier tail-only version stopped shells on
+    the exact OML blank. `Edge.reversed()` keeps its `Vertexes` in their original order
+    (measured), so reading the tail from a reversed edge's `Vertexes[-1]` returned the end
+    already joined and stalled the chain; that refused the tail shell's first station at
+    `U` = 4. And a run grown only at its tail never reaches edges that come before its first
+    edge, which is the case whenever a slice's wire starts mid-arc. Given one four-edge arc in all
+    384 orders and orientations, the tail-only version failed 360 and growing at both ends
+    fails none (doc/data/oml25_chain_orders.csv).
     """
     remaining = list(edges)
-    chain = [remaining.pop(0)]
+    first = remaining.pop(0)
+    chain = [first]
+    head, tail = first.Vertexes[0].Point, first.Vertexes[-1].Point
+    # Kernel points on both sides, so the threshold crosses to millimeters rather than every
+    # vertex crossing to meters -- the points themselves are never stored or computed with,
+    # only compared.
     tol_mm = si.mm(tol_m)
     while remaining:
-        # Kernel points on both sides, so the threshold crosses to millimeters rather than
-        # every vertex crossing to meters -- the points themselves are never stored or
-        # computed with, only compared.
-        tail = chain[-1].Vertexes[-1].Point
         for i, e in enumerate(remaining):
             a, b = e.Vertexes[0].Point, e.Vertexes[-1].Point
             if tail.distanceToPoint(a) < tol_mm:
                 chain.append(remaining.pop(i))
+                tail = b
                 break
             if tail.distanceToPoint(b) < tol_mm:
-                chain.append(e.reversed())
-                remaining.pop(i)
+                chain.append(remaining.pop(i).reversed())
+                tail = a
+                break
+            if head.distanceToPoint(b) < tol_mm:
+                chain.insert(0, remaining.pop(i))
+                head = a
+                break
+            if head.distanceToPoint(a) < tol_mm:
+                chain.insert(0, remaining.pop(i).reversed())
+                head = b
                 break
         else:
             raise PreconditionFailed(
@@ -1040,8 +1060,8 @@ def open_arc(wire, planes, tol_m=CELL_PLANE_TOL_M):
     point regardless of the edge order or orientation handed to the constructor -- so neither
     the edge list going in nor the wire's topological orientation coming out is a reliable
     handle on which end its own `Vertexes`/`discretize` will call first. A plain Python list of
-    points has no such ambiguity, which is why every consumer here (`_smoothed_open`,
-    `open_contour`, `eroded_arc`) discretizes `arc` itself and then reverses the *list*, once,
+    points has no such ambiguity, which is why every consumer here (`open_contour`,
+    `eroded_arc_exact`) discretizes `arc` itself and then reverses the *list*, once,
     using `flip`, rather than asking a wire to have been built facing the other way.
     """
     keep = [e for e in wire.Edges if not _on_plane(e, planes, tol_m)]
@@ -1114,108 +1134,6 @@ def open_contour(wire, n, flip=False):
     dense = [(si.m(p.x), si.m(p.y))
              for p in _disc(wire, max(DENSE_FACTOR * n, 400), flip)]
     return _resample_open(dense, n), _Polyline(dense, closed=False)
-
-
-def _smoothed_open(wire, n, flip, tol_m=REFIT_TOL_M):
-    """`smoothed`'s open counterpart: one open cubic B-spline whose poles are `n` samples of
-    `wire`, verified the same way. The deviation it returns is in meters.
-
-    See `smoothed` on why the samples are not points the curve passes through, and on `n` being
-    a single knob over both the sampling and the fit.
-    """
-    pts = _disc(wire, n, flip)
-    curve = Part.BSplineCurve(pts, None, None, False, 3, None, False)
-    shape = curve.toShape()
-    dense = _Polyline([(si.m(p.x), si.m(p.y))
-                       for p in shape.discretize(Number=4 * n)], closed=False)
-    worst_m = float(dense.distances(
-        [(si.m(p.x), si.m(p.y)) for p in _disc(wire, 2 * n, flip)]).max())
-    return Part.Wire(shape), worst_m
-
-
-def eroded_arc(arc, t_m, z_m, p_start, p_end, flip, tol_m=REFIT_TOL_M, record=None):
-    """The open arc, refit and offset inward by `t_m`, its two ends snapped exactly onto the
-    cell's own planes. Returns `(x_m, y_m)` pairs.
-
-    **"Refit" here means smoothed, not interpolated.** `_smoothed_open` samples `arc` at `n`
-    points and uses those samples as a cubic B-spline's poles, so the curve approximates the arc
-    rather than passing through the observations -- and `REFIT_TOL_M` bounds how far it may sit
-    from the arc, which is the only sense in which it is a fit. `n` therefore sets the sampling
-    and the fit's degrees of freedom at once; see `smoothed` and OQ-DES-CW43.
-
-    **`record`, when given a dict, is filled with which rung of the ladder below succeeded**, and
-    that is not diagnostic decoration -- it is the one thing that makes a changed wall volume
-    attributable (OQ-DES-CW36). The rung is selected by whether `makeOffset2D` happens to refuse
-    the one before it, so two builds of the same part can come out on different rungs and the
-    rungs produce contours up to 2.0e-4 mm apart. Measured 2026-11-01: a station position
-    differing by one unit in the last place, 7.1e-15 mm, is enough to flip one. Without the rung
-    in the log, a wall volume that moves by 4e-6 looks like a mystery; with it, it is one line.
-
-    **Snapped, not trusted.** An inward 2-D offset moves each point along the curve's own local
-    normal, which for a genuinely symmetric exterior crossing its own cell plane head-on is
-    already that plane's direction -- but `body` is not guaranteed exactly symmetric (IP-FC-138
-    is the separate, still-open investigation into why), and the offset has no way to know the
-    plane exists at all. Projecting the two ends onto it exactly is what makes the eventual
-    mirror-fuse exact rather than approximate: both halves' surfaces then meet at bit-identical
-    points, not merely close ones.
-
-    **The refit curve is built by `_smoothed_open` from `arc` in the already-canonical order**
-    (`flip` applied there), so its own start and end need no further reordering here -- only the
-    offset's own start/end get snapped, to `p_start`/`p_end` respectively.
-    """
-    n0 = _steps(si.length_m(arc), SAMPLE_SPACING_M, SAMPLE_MIN, SAMPLE_MAX)
-    why = None
-    for rung, n in enumerate((n0, 2 * n0, 4 * n0)):
-        refit, moved_m = _smoothed_open(arc, n, flip, tol_m)
-        if moved_m > tol_m:
-            why = ('refitting the arc at %d points moved it %.6f mm, over the %.6f mm '
-                   'allowed' % (n, si.mm(moved_m), si.mm(tol_m)))
-            continue
-        try:
-            offset = refit.makeOffset2D(-si.mm(t_m), 0, False, True, True)
-        except Exception as exc:                        # noqa: BLE001 -- reported below
-            why = ('the arc refit at %d points (%.6f mm) would not offset: %s'
-                   % (n, si.mm(moved_m), exc))
-            continue
-        if offset is None or not offset.Edges:
-            why = 'the arc refit at %d points offset to nothing' % n
-            continue
-        # `refit` was built directly from the canonically-ordered points above, so its own
-        # offset's discretization needs no `flip` -- it already starts at the `p_start` end.
-        #
-        # The snap stays in kernel units: `plane` is a unit normal, so subtracting the
-        # projection is exact arithmetic in whatever unit the point carries, and these points
-        # are only ever handed back as the eroded contour. The conversion to meters is the
-        # single pass at the return.
-        pts = [App.Vector(p.x, p.y, si.mm(z_m))
-               for p in offset.discretize(Number=max(2 * n, 400))]
-        for i, plane in ((0, p_start), (-1, p_end)):
-            d = pts[i].dot(plane)
-            pts[i] = pts[i] - plane * d
-        if record is not None:
-            record.update({'z_m': z_m, 'rung': rung, 'n': n, 'n0': n0,
-                           'moved_m': moved_m})
-        return [(si.m(p.x), si.m(p.y)) for p in pts]
-    raise PreconditionFailed(
-        'P3: no refit of the %.3f mm cell arc at z = %.4f mm both reproduced it and eroded by '
-        '%.4f mm. Last: %s.'
-        % (si.mm(si.length_m(arc)), si.mm(z_m), si.mm(t_m), why))
-
-
-class ErosionSource(enum.Enum):
-    """How `cavity` erodes a station's arc: which of two constructions builds the same wall.
-
-    Both erode the section in its own plane by the wall thickness, the wall cowl.md §6.2
-    decided. They differ in how, and so in what can stop them. Which one the cowls use on the
-    exact OML blank is oml.md OQ-DES-OML25; the default stays today's until that is decided.
-    """
-
-    #: `eroded_arc`: the arc sampled, smoothed into a cubic and offset by `makeOffset2D`, on a
-    #: ladder of three sample counts.
-    SMOOTHED_OFFSET = 'smoothed_offset'
-    #: `eroded_arc_exact`: points on the exact patches, each moved inward in the plane. No 2-D
-    #: offset kernel. Needs a body whose faces are the exterior's own surfaces.
-    EXACT_POINTWISE = 'exact_pointwise'
 
 
 #: How densely `eroded_arc_exact` places exact section points before resampling them, per meter
@@ -1348,13 +1266,14 @@ def _exact_resample(rows, n, z_mm, tol_mm):
 
 def eroded_arc_exact(body, arc, t_m, z_m, p_start, p_end, flip, record=None):
     """The open arc eroded by `t_m` in its own plane, point by point on the exact patches, its
-    two ends snapped onto the cell's planes. Returns `(x_m, y_m)` pairs, as `eroded_arc` does.
+    two ends snapped onto the cell's planes. Returns `(x_m, y_m)` pairs.
 
     **No 2-D offset kernel, which is the point (oml.md OQ-DES-OML25, alternative 6).**
-    `eroded_arc` hands a curve to `makeOffset2D`, and that kernel refuses, or runs away on, some
-    curves depending on how they are represented, not on their shape: on the exact OML blank it
-    refused an approximated 10 mm corner arc that the exact circle in its place offsets. Here
-    each point is placed on its own patch and in the section plane by Newton's method, then
+    `eroded_arc`, which this replaced (oml.md IP-OML-28), handed a curve to `makeOffset2D`, and
+    that kernel refuses, or runs away on, some curves depending on how they are represented, not
+    on their shape: on the exact OML blank it refused an approximated 10 mm corner arc that the
+    exact circle in its place offsets. Here each point is placed on its own patch and in the
+    section plane by Newton's method, then
     moved `t_m` inward along the patch's normal with its component along the body axis removed
     and rescaled to unit length -- the section's own normal in the plane. The work per station
     is a fixed number of solves, so it cannot run away.
@@ -1374,7 +1293,7 @@ def eroded_arc_exact(body, arc, t_m, z_m, p_start, p_end, flip, record=None):
     point at least 0.59998 mm from the moved points at `t` = 0.6 mm.
 
     **`body` must be the exterior's own faces**, since the normal is read from them: the exact
-    OML cell. The same number of points as `eroded_arc` returns at twice its first rung, or 400,
+    OML cell. Twice the construction's own sample count for the arc (`_steps`), or 400,
     whichever is more -- the count the measured builds used.
     """
     z_mm = si.mm(z_m)
@@ -1398,7 +1317,7 @@ def eroded_arc_exact(body, arc, t_m, z_m, p_start, p_end, flip, record=None):
         m.normalize()
         normals.append(m)
     q_mid, m_mid = rows[n // 2][0], normals[n // 2]
-    sense = -1.0 if section.isInside(q_mid - m_mid * t_mm, 1e-7, True) else 1.0
+    sense = -1 if section.isInside(q_mid - m_mid * t_mm, 1e-7, True) else 1
     pts = [q + m * (sense * t_mm) for (q, _uv, _f), m in zip(rows, normals, strict=True)]
 
     folds = [k for k in range(n - 1)
@@ -1420,8 +1339,8 @@ def eroded_arc_exact(body, arc, t_m, z_m, p_start, p_end, flip, record=None):
                                              len(range(1, n - 1, step))))
     # A corner too blunt to fold: the largest turn of the normal between neighbors, as the
     # thinning it would leave.
-    turn = max(math.acos(max(-1.0, min(1.0, a.dot(b)))) for a, b in itertools.pairwise(normals))
-    thinning_m = t_m * (1.0 - math.cos(turn))
+    turn = max(math.acos(max(-1, min(1, a.dot(b)))) for a, b in itertools.pairwise(normals))
+    thinning_m = t_m * (1 - math.cos(turn))
     if thinning_m > REFIT_TOL_M:
         raise PreconditionFailed(
             'P3: the %.3f mm cell arc at z = %.4f mm has a corner: its normal turns %.2f degrees '
@@ -1433,9 +1352,7 @@ def eroded_arc_exact(body, arc, t_m, z_m, p_start, p_end, flip, record=None):
     for i, plane in ((0, p_start), (-1, p_end)):
         pts[i] = pts[i] - plane * pts[i].dot(plane)
     if record is not None:
-        # Rung 0: the construction has no ladder, so no station is ever a retry.
-        record.update({'z_m': z_m, 'rung': 0, 'n': n, 'n0': n0, 'moved_m': 0.0,
-                       'source': ErosionSource.EXACT_POINTWISE.value})
+        record.update({'z_m': z_m, 'n': n, 'n0': n0})
     return [(si.m(p.x), si.m(p.y)) for p in pts]
 
 
@@ -1592,7 +1509,7 @@ def dilated_notches(notches, t_m, report=None):
                 'path, so this one would come out malformed rather than as a rib. Horizontal '
                 'ribs are outside the design.'
                 % (si.mm(si.bbox_m(tool).ZMin), si.mm(si.bbox_m(tool).ZMax), flat))
-        angles_rad.append(math.asin(min(1.0, flat)))
+        angles_rad.append(math.asin(min(1, flat)))
 
         # No facet-count floor any more: a planar rib has no copies to fall apart, so a slab of
         # any in-plane thickness dilates to a solid. The 48-gon's floor refused three design
@@ -2090,7 +2007,7 @@ def _fit(rows):
     curves = []
     for z_m, pts in rows:
         curve = Part.BSplineCurve()
-        # `rows` carries meters -- `eroded_arc` returns them -- so this is the crossing into
+        # `rows` carries meters -- `eroded_arc_exact` returns them -- so this is the crossing into
         # the kernel, and the poles, tracks and grid below never leave it.
         curve.interpolate(Points=[si.vec_m(x, y, z_m) for x, y in pts],
                           PeriodicFlag=False, Parameters=vparams)
@@ -2471,7 +2388,7 @@ def _probe_ribs(notches, t_m, report):
 
 
 def cavity(body, notched, notches, t_m, overhang_rad, tau_m=TAU_M, budget=64, report=None,
-           exterior_split=None, erosion=ErosionSource.SMOOTHED_OFFSET):
+           exterior_split=None):
     """The solid the wall encloses, entirely within the symmetry cell: sections 4 and 4.5.
 
     `body` is the un-mirrored symmetry cell before any notch reached it (`half` for the tail,
@@ -2557,13 +2474,11 @@ def cavity(body, notched, notches, t_m, overhang_rad, tau_m=TAU_M, budget=64, re
     exclusion rather than sampling. Setting `tau` = `WALL_TOL_M` therefore does not ask for a
     `WALL_TOL_M` wall; which of the two measures should be authoritative is OQ-DES-CW29.
 
-    **`erosion` chooses how each station's arc is eroded** (`ErosionSource`), and nothing else
-    changes with it: the same stations, sample counts, fit, ribs and checks. The default is
-    today's construction; which one the cowls use on the exact OML blank is oml.md
-    OQ-DES-OML25.
+    **Each station's arc is eroded point by point on the exact patches** (`eroded_arc_exact`,
+    oml.md OQ-DES-OML25), so `body` must be the exact OML cell. The construction it replaced
+    smoothed each arc and offset it with OpenCASCADE's `makeOffset2D`, which refused, or ran away
+    on, some section curves depending on how they were represented (oml.md IP-OML-28).
     """
-    if not isinstance(erosion, ErosionSource):
-        raise PreconditionFailed('erosion must be an ErosionSource, not %r' % (erosion,))
     planes = cell_boundary_planes(body)
     lo_m, hi_m = z_extent(body)
     z_lo_m, z_hi_m = lo_m + END_INSET_M, hi_m - END_INSET_M
@@ -2571,7 +2486,6 @@ def cavity(body, notched, notches, t_m, overhang_rad, tau_m=TAU_M, budget=64, re
     arcs = {}
     outers = {}
     fits = {}
-    rungs = {}
     finished_outers = {}
 
     def key(z_m):
@@ -2623,15 +2537,7 @@ def cavity(body, notched, notches, t_m, overhang_rad, tau_m=TAU_M, budget=64, re
         k = key(z_m)
         if k not in fits:
             arc, p_start, p_end, flip = body_arc(z_m)
-            # The rung is recorded per station, for the reason `eroded_arc`'s own docstring
-            # gives: it is selected by whether the kernel refused the rung below, so it is the
-            # one thing that makes a changed wall volume attributable (OQ-DES-CW36).
-            rungs[k] = {}
-            if erosion is ErosionSource.EXACT_POINTWISE:
-                eroded = eroded_arc_exact(body, arc, t_m, z_m, p_start, p_end, flip,
-                                          record=rungs[k])
-            else:
-                eroded = eroded_arc(arc, t_m, z_m, p_start, p_end, flip, record=rungs[k])
+            eroded = eroded_arc_exact(body, arc, t_m, z_m, p_start, p_end, flip)
             pts = _resample_open(eroded, n_fit)
             fits[k] = _probe_contour(z_m, pts)
         return fits[k]
@@ -2889,25 +2795,6 @@ def cavity(body, notched, notches, t_m, overhang_rad, tau_m=TAU_M, budget=64, re
         # a build that lands elsewhere produces a different surface, different end caps and a
         # different wall while the progress line above reads identically.
         note('    at %s mm' % ' '.join('%.4f' % si.mm(z_m) for z_m, _pts in rows))
-        # **Which rung of the offset ladder each station landed on** (OQ-DES-CW36). The rung is
-        # chosen by whether `makeOffset2D` refused the one below, so it can differ between two
-        # builds of the same part while every stated tolerance still holds -- and the contours the
-        # rungs produce differ by up to 2.0e-4 mm, which is what carries into the wall's volume.
-        # Printed only when some station needed a retry, because the common case is every station
-        # on the first rung and a line saying so every build would be noise.
-        #
-        # **Taken from this patch's own rows rather than from `rungs` as a whole**, which
-        # accumulates across patches: `fit_at` caches by station, so a station shared between two
-        # patches is recorded once, in whichever patch reached it first. Every shipped
-        # configuration is `patch 1/1` and the two readings agree there -- this is correct for the
-        # multi-patch case that does not ship, rather than silently counting the whole part.
-        here = [rungs[key(z_m)] for z_m, _pts in rows if key(z_m) in rungs]
-        retried = sorted((r['z_m'], r['n'], r['n0']) for r in here if r.get('rung'))
-        if retried:
-            note('    offset ladder: %d of %d station(s) retried -- %s'
-                 % (len(retried), len(here),
-                    ', '.join('z %.4f to n=%d (from %d)' % (si.mm(z_m), n, n0)
-                              for z_m, n, n0 in retried)))
 
     def fuse_smooth(entries):
         pieces = []
@@ -3348,6 +3235,26 @@ def cavity(body, notched, notches, t_m, overhang_rad, tau_m=TAU_M, budget=64, re
 PARTITION_TOL = 2.0e-3
 
 
+def partition_volumes_m3(wall, kept, notched):
+    """The volumes `shell_solid`'s partition check compares, `(wall, kept, notched)` in m3.
+
+    **Tessellated (`oml_blank.volume_m3`), not `Shape.Volume` (oml.md IP-OML-27).** On the exact
+    OML blank at `U` = 1.5 `Shape.Volume` read a correct tail wall as 188,645 mm3 against
+    27,119 mm3 by its triangles and refused the shell: OpenCASCADE's integral undersamples an
+    end-plane edge whose parameter speed varies 12,700-fold. It also misreads walls the check
+    passes (10,693 against 12,005 mm3 at `U` = 1), so it is wrong both ways. FreeCAD exposes no
+    accuracy setting for it, and `Shape.fix` does not change the reading. The tessellation's
+    0.002 mm deflection is kept because coarser ones pass here only by the three meshes' errors
+    cancelling (doc/data/oml25_partition_measure.csv). It costs 2 to 6 % of a shell's build.
+
+    A function of its own so the measure can be pinned by a test: no shape cheap enough for one
+    is known on which `Shape.Volume` misreads (the blank itself, and the blank trimmed near its
+    end planes, read within 1.3e-5 of their triangles at `U` = 1 to 4), so the test pins that
+    these readings *are* the tessellated ones.
+    """
+    return oml_blank.volume_m3(wall), oml_blank.volume_m3(kept), oml_blank.volume_m3(notched)
+
+
 def _extend_across_cell(solid, normal, depth_m=2.0e-3, tol_m=CELL_ORIGIN_TOL_M):
     """`solid`, continued a short distance past its own exact flat cap(s) at the cell boundary
     plane(s) through the origin.
@@ -3551,8 +3458,7 @@ def mirror_across_cell(cell_result, normal):
 
 
 def shell_solid(notched, body, notches, t_m, overhang_rad, mirrors, tau_m=TAU_M,
-                 report=None, exterior_split=None, stages=None,
-                 erosion=ErosionSource.SMOOTHED_OFFSET):
+                 report=None, exterior_split=None, stages=None):
     """The wall: `notched` with its cavity removed, mirrored out to the whole part.
 
     Bounded by the exterior, the interior, and an annulus at each open end -- which is what
@@ -3608,7 +3514,6 @@ def shell_solid(notched, body, notches, t_m, overhang_rad, mirrors, tau_m=TAU_M,
     cannot change the result (`notched` has no material past its own cell boundary to begin with)
     but does stop the two operands from sharing an exact face at all.
 
-    `erosion` is handed to `cavity` and chooses how each station is eroded (`ErosionSource`).
     """
     # Nothing about measurement is passed down: the seam is a module-level one that `cavity` reads
     # for itself, so this function neither forwards nor mentions it (OQ-DES-CW34, revised
@@ -3617,7 +3522,7 @@ def shell_solid(notched, body, notches, t_m, overhang_rad, mirrors, tau_m=TAU_M,
     # station positions, and `cavity` hands them out only through its report.
     rec = report if report is not None else {}
     inside = cavity(body, notched, notches, t_m, overhang_rad, tau_m=tau_m,
-                     report=rec, exterior_split=exterior_split, erosion=erosion)
+                     report=rec, exterior_split=exterior_split)
     # **`stages`, opt-in, off by default (IP-WTM-38).** IP-WTM-37 established that the rib cut
     # inside `cavity` only trims -- identical control nets -- so no boundary-value error can enter
     # there. The three booleans *after* it were never covered, and they cannot be checked from a
@@ -3641,8 +3546,10 @@ def shell_solid(notched, body, notches, t_m, overhang_rad, mirrors, tau_m=TAU_M,
             'legitimate: refused here rather than mirrored piece by piece into a part that is '
             'missing a piece.' % len(wall.Solids), shape=wall)
     kept = notched.common(inside)
-    wall_m3, kept_m3 = si.volume_m3(wall), si.volume_m3(kept)
-    notched_m3 = si.volume_m3(notched)
+    # Tessellated, not `Shape.Volume` (oml.md IP-OML-27; see `partition_volumes_m3`). Only these
+    # three are; the readings below that feed the report and the log stay `Shape.Volume`, which
+    # decides nothing.
+    wall_m3, kept_m3, notched_m3 = partition_volumes_m3(wall, kept, notched)
     total_m3 = wall_m3 + kept_m3
     slip = abs(total_m3 - notched_m3) / notched_m3
     if report is not None:

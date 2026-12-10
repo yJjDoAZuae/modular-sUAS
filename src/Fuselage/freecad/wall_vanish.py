@@ -146,7 +146,8 @@ def harness(doc, kind, u):
 
     def fit_at(z_m):
         arc, p_start, p_end, flip = body_arc(z_m)
-        return ci._resample_open(ci.eroded_arc(arc, t_m, z_m, p_start, p_end, flip), n_fit)
+        return ci._resample_open(
+            ci.eroded_arc_exact(body, arc, t_m, z_m, p_start, p_end, flip), n_fit)
 
     def outer_at(z_m):
         arc, _p0, _p1, flip = body_arc(z_m)

@@ -32,7 +32,7 @@ import si
 from corner_common import is_entry_point
 
 #: The probe arc: a quarter of a circle of this radius. A quarter rather than a full circle
-#: because `_smoothed_open` and `curve_from` are the *open* constructions, and a closed loop
+#: because `smoothed_open` and `curve_from` are the *open* constructions, and a closed loop
 #: would exercise a different code path than the one under test.
 PROBE_RADIUS_M = 0.010
 
@@ -100,8 +100,8 @@ def main():
           interp_dev_m > 0.0, '%.3e mm' % si.mm(interp_dev_m))
 
     # `poles` must be the shipped path and not a reimplementation of it.
-    shipped_wire, shipped_dev_m = ci._smoothed_open(arc, n, False, ci.REFIT_TOL_M)
-    check('curve_from(poles) is _smoothed_open exactly',
+    shipped_wire, shipped_dev_m = ol.smoothed_open(arc, n, False, ci.REFIT_TOL_M)
+    check('curve_from(poles) is smoothed_open exactly',
           shipped_dev_m == poles_dev_m,
           '%.17e vs %.17e' % (shipped_dev_m, poles_dev_m))
 

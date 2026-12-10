@@ -59,9 +59,11 @@ whose "driven OpenVSP path" this makes two-way.
 
 ## Geometry Structure
 
-**Not yet implemented.** The decided structure: one OML definition, read from or written to a
-`.vsp3`, from which FreeCAD builds the exact solid. The equivalence check compares the solid
-with OpenVSP's own evaluation of the same `.vsp3`.
+One OML definition, read from or written to a `.vsp3`, from which FreeCAD builds the exact solid
+that the cowls are cut from. The equivalence check compares the solid with OpenVSP's own
+evaluation of the same `.vsp3`. All of it is built except the export's generated stations
+(IP-OML-13 and IP-OML-15) and the equivalence check's tolerances (IP-OML-16), which wait on
+OQ-DES-OML24; until then the check reports its measures without a verdict.
 
 ```mermaid
 flowchart LR
@@ -77,7 +79,7 @@ flowchart LR
     solid --> check
 ```
 
-Today's path, which this replaces:
+The path it replaced for `cowl_tree` (IP-OML-18). `cowl.py`, the earlier direct port, still takes it:
 
 ```mermaid
 flowchart LR
@@ -2367,12 +2369,15 @@ place the OML are unchanged.
 
 ## Integration
 
-**Not yet implemented.** The OML solid replaces `oml_blank.surface` as what `cowl_tree.blank`
-scales by `U` and hands to the cowl construction. `oml_solid.from_definition` builds the solid in FreeCAD's own
-interpreter for it. Every cowl part builds on it, the shells with their wall built as below
-(decided in OQ-DES-OML25). Until IP-OML-18 is done `cowl_tree.blank` keeps the STEP blank.
-Nothing downstream of the blank changes its interface; what changes is that the surface it
-receives is exact and symmetric by construction.
+The OML solid has replaced `oml_blank.surface` as what `cowl_tree.blank` scales by `U` and
+hands to the cowl construction (IP-OML-18). `oml_solid.from_definition` builds the solid, in
+millimeters at `U` = 1, in FreeCAD's own interpreter from `oml/nose.toml` or `oml/tail.toml`, and
+`cowl_tree.blank` scales it by `U` divided by the sheet's `oml_scale_m_per_mm` and 1000. Every
+part `cowl_tree` builds stands on it, the shells with their wall built as below (decided in
+OQ-DES-OML25). Nothing downstream of the blank changed its interface; what changed is that the
+surface it receives is exact and symmetric by construction. `oml_blank`'s STEP reader remains for
+`cowl.py`, the earlier direct port that `check_cowl_nose_parametric.py` compares the document tree
+against, for `oml_blank`'s own check, and for the studies that compare against the STEP blank.
 
 **The shells' wall on the exact blank.** A shell's wall is each section eroded in its own plane by
 the wall thickness t (0.6 mm at `U` = 1), as [cowl.md §6.2](cowl.md#62-the-interior-surface-why-it-is-needed-and-what-it-must-be)
@@ -2399,10 +2404,11 @@ no fallback construction: such a section is refused rather than built with a thi
 sections are curvature-continuous, so none of today's cowl sections is refused; neighboring
 points turn about 0.6°.
 
-This replaces the earlier construction, which fitted a smoothed cubic to each slice and offset it
+This replaced the earlier construction, which fitted a smoothed cubic to each slice and offset it
 with OpenCASCADE's `makeOffset2D`. That kernel refuses, or runs away on, some section curves
-depending on how they are represented, which stopped the tail shell on the exact blank. It is
-removed once the cowls build on the exact blank (IP-OML-28).
+depending on how they are represented, which stopped the tail shell on the exact blank. The
+earlier construction and its retry ladder were removed by IP-OML-28; `offset_ladder.py` keeps a
+copy of its refit for the studies behind cowl.md OQ-DES-CW36 and CW37.
 
 ```mermaid
 flowchart LR
@@ -2417,13 +2423,19 @@ flowchart LR
 
 ## Interface
 
-**Not yet implemented.** No public signature is decided. The interface being replaced:
+The cowls reach the OML through these two functions. The import and export of §4 and §5 are
+`oml/vsp_io.py`'s command line, and the equivalence check of §6 is `oml/equivalence.py`.
 
 ```python
-# src/Fuselage/freecad/oml_blank.py
-def surface(name): ...
-def blank(name, U, scale_m_per_mm, offset_x_m, reversed_): ...
+# src/Fuselage/freecad/oml_solid.py
+def from_definition(name, u=1.0): ...      # the closed OML solid in mm, 'nose' or 'tail'
+
+# src/Fuselage/freecad/cowl_tree.py
+def blank(doc, name, oml_name): ...         # that solid as a document object, scaled by U
 ```
+
+In `cowl_tree` they replaced `oml_blank.surface(name)`, which reads the STEP export;
+`oml_blank.blank(name, U, scale_m_per_mm, offset_x_m, reversed_)` still serves `cowl.py`.
 
 ---
 
