@@ -4439,6 +4439,14 @@ revised to it.*
    neighboring points turn about 0.6°. The scan below measured, both ways, that no section point
    lies nearer than 0.59998 mm.
 
+   Choosing it makes it the only erosion. Today's smoothed offset (`cowl_interior.eroded_arc`) and
+   the `ErosionSource` switch that chooses between the two are removed, so every build and every
+   rebuild of a saved document uses the exact erosion, and nothing needs to record which erosion
+   made a part. The switch exists only so that the code could hold both while this question is
+   open. `check_cowl_interior` uses the smoothed offset as its reference erosion and moves to the
+   exact one at the same time. Saved documents built the old way rebuild the new way, a change of
+   at most 0.003 % in a shell's volume (Evidence, 2026-12-08).
+
    *Benefits.* No 2-D offset is run, so the cause of every measured refusal is absent. Every
    station scanned is eroded: all 447 tail and 223 nose stations at `U` = 1, including every
    station where a 2-D source was refused, with the wall 0.59998 to 0.60008 mm in the plane, none
@@ -4449,12 +4457,16 @@ revised to it.*
    take about as long as the ladder's.
    *Drawbacks.* Its erosion takes longer than the ladder's offsets: 28 s against 3 s in all for
    the tail at `U` = 1, and 140 s against 7 s at `U` = 4. It needs the blank's exterior patches,
-   so it was measured on the exact blank only. At `U` = 4 the tail peaks at 3.6 GB under the
-   4 GB watchdog, as the ladder does (3.5 GB). A section curving tighter than the wall, or with a
-   corner, would be refused and need another rule there; none exists today.
+   so it was measured on the exact blank only. At `U` = 4 the tail peaked at 3.6 GB in the
+   measuring script, as the ladder does (3.5 GB), and at 1.84 GB as written into `cowl_interior`
+   (Evidence, 2026-12-09). With the smoothed offset removed there is no fallback: a section
+   curving tighter than the wall, or with a corner, is refused and would need another rule there;
+   none exists today.
    *Prerequisites.* IP-OML-26 at `U` = 4 and IP-OML-27 at `U` = 1.5, as for every alternative.
    The erosion itself is written: `cowl_interior.eroded_arc_exact`, chosen by
-   `ErosionSource.EXACT_POINTWISE`, with today's construction still the default.
+   `ErosionSource.EXACT_POINTWISE`, with today's construction still the default. Removing the
+   smoothed offset waits for IP-OML-18, which moves the cowls onto the exact blank: until then
+   `cowl_tree` builds from the STEP blank, where the exact erosion has not been measured.
 
 **Recommendation**
 
@@ -4466,8 +4478,10 @@ bounded, so it cannot hang. Its known limits, a section curving tighter than the
 corner, are refused at that station instead of being built wrong, and no cowl section has either. Alternative 5
 also built every shell, but both its rungs keep the refusals' cause, so a station that defeats
 both would refuse or hang the build. The cost of alternative 6 is a slower erosion, about
-2 minutes in a 45-minute build at `U` = 4, and the same narrow memory margin there as alternative 5
-(3.6 GB under the 4 GB watchdog).
+2 minutes in a 45-minute build at `U` = 4. Its memory there was as narrow as alternative 5's in
+the measuring script (3.6 GB under the 4 GB watchdog), but 1.84 GB as written into
+`cowl_interior`. Deciding for it removes today's smoothed offset and the switch between the two,
+so that it is the only erosion.
 
 **Evidence**
 
@@ -4663,6 +4677,58 @@ passed while misreading the wall as 581,028 mm³; its triangulated volume is 193
 `Shape.Volume` check can pass a wrong reading as well as refuse a right one. The triangulated check
 costs 98 s at `U` = 1.5 and 398 s at `U` = 4, 13 % of that build. That repair is IP-OML-27 in
 [the plan](../implementation/oml.md); it is needed whatever construction is chosen.
+
+*2026-12-09.* Alternative 6 written into `cowl_interior` and built from there. The erosion is
+`cowl_interior.eroded_arc_exact`, chosen by passing `ErosionSource.EXACT_POINTWISE` to
+`shell_solid`; today's erosion is still the default. It places points on the exact patches as the
+measuring script did, then refuses three kinds of section it cannot erode exactly, each named in
+its message: one whose moved points fold back over themselves, one whose moved points leave the
+section, and one with a corner sharp enough to thin the wall by more than 0.005 mm. Six tests
+cover it (`tests/test_geometry_bridge_exact_erosion.py`). Against the measuring script, at every
+station of the builds below, the eroded curves agree: on the nose to 10⁻¹⁴ mm, on the tail within
+1.1 × 10⁻⁴ mm at `U` = 1 (the sag of the script's polyline, whose points were spaced less evenly),
+and within 3.4 × 10⁻⁵ mm at all 32 stations at `U` = 4.
+
+Shells built with it on the exact blank, with `_chain` grown at both ends and the partition check
+measured by tessellation (IP-OML-26 and IP-OML-27 as filed, applied by the build script)
+([oml25_shell_builds.csv](../data/oml25_shell_builds.csv), construction `alt6-prod`):
+
+| Shell | `U` | Process time | Peak memory | Worst wall error | Partition check | Its cost |
+| --- | --- | --- | --- | --- | --- | --- |
+| Nose | 1 | 41 s | 0.26 GB | 0.003 mm | 100.000000 % | 2.7 s |
+| Tail | 1 | 303 s | 0.63 GB | 0.039 mm | 100.000000 % | 18.7 s |
+| Tail | 4 | 2742 s | 1.84 GB | 0.034 mm | 99.998843 % | 54.3 s |
+
+Each is a valid single solid with no broken section ring, and the nose's volume equals the measuring
+script's. The tail at `U` = 4 peaks at half the measuring script's memory (3.6 to 3.8 GB in two
+runs), and its partition check costs 54 s against the script's 398 s, because only the three
+volumes the check compares are tessellated.
+
+The tail at `U` = 4 reads 1,354 mm³ more than the measuring script's shell, twice a 677 mm³
+difference in the wall, since the shell is the wall and its mirror. Both builds were repeated with
+their cut operands saved, and the two walls compared
+([oml25_u4_wall_compare.csv](../data/oml25_u4_wall_compare.csv)). They are the same solid:
+
+- cut against each other, both ways, they leave nothing, and the same holds for the two cavities;
+- their plane sections agree within 0.15 mm² at 399 planes along the shell, and within 0.1 mm²
+  every 0.25 mm over the 45 mm at the open end, where their faces differ (the script's wall has
+  three faces 0.003 mm deep at the end plane that production's does not);
+- integrated plane by plane, both walls hold 193,178 mm³.
+
+The difference is the measure. Meshed whole at 0.002 mm, production's wall reads 622 mm³ (0.32 %)
+over its sections and the script's 55 mm³ under. Both meshes report self-intersections, and
+production's is 522 mm³ over the sum of its own 20 slabs. A triangulated volume is therefore not
+held to its deflection bound (deflection times the summed face area, about 460 mm³ here) on
+these walls, though its error is far inside the partition check's tolerance. That tolerance is
+0.2 % of the cell's body, which at `U` = 4 is about 20 % of the wall: the check catches a failed
+boolean, and the wall's accuracy is the finished-wall check's to judge.
+
+The one plane of the `U` = 1.5 wall whose section differed by 9.6 mm² from its operands' 2-D
+difference ([oml25_partition_check.csv](../data/oml25_partition_check.csv)) is a misread too. It lies
+1.1 × 10⁻¹³ mm from the plane of a rib's vertices. There `Face.Area` reads 159.009 mm², while the
+same face meshed at 0.002 mm reads 149.404 mm² and its boundary polygon encloses 149.405 mm². The
+face is valid, and the 3-D section and the 2-D difference cut each other to nothing both ways. So
+the wall matches its operands at all 399 planes.
 
 ## Test Strategy
 

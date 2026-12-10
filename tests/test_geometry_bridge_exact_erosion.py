@@ -15,6 +15,7 @@ Lengths cross the bridge in meters, as `eroded_arc_exact` takes and returns them
 bodies are built in the kernel's millimeters, as every FreeCAD shape is.
 """
 
+import contextlib
 import math
 import sys
 from pathlib import Path
@@ -38,6 +39,18 @@ CLOSED_FORM_TOL_M = 1.0e-12
 #: How far the wall measured in the plane may sit from `t` on the exact blank, in meters: the
 #: scan of 670 stations measured 0.59998 to 0.60008 mm, the spread of its distance sampling.
 WALL_SPREAD_M = 1.0e-7
+
+
+def _literal_rows(params):
+    """The plain-number rows of a `PARAMS` list, as `test_geometry_bridge_eroded_arc` reads them."""
+    out = {}
+    for alias, value in params:
+        text = str(value).strip()
+        if text.startswith("="):
+            continue
+        with contextlib.suppress(ValueError):
+            out[alias] = float(text)
+    return out
 
 
 def _erode(ci, body, z_m):
@@ -96,8 +109,18 @@ def test_cowl_exact_erosion_refuses_a_corner(ci, App, Part):
     nearer the other than the wall. A corner this sharp is caught as a fold, being the limit of a
     convex stretch tighter than the wall; a blunter one by the turn between neighbors."""
     body = Part.makeBox(20.0, 10.0, 10.0, App.Vector(-10, 0, -10))
+    # The arc is handed over directly, in order, because `open_arc` cannot yet chain this section:
+    # its slice starts mid-arc, which `_chain` does not handle until IP-OML-26.
+    corners = [
+        App.Vector(10, 0, -5),
+        App.Vector(10, 10, -5),
+        App.Vector(-10, 10, -5),
+        App.Vector(-10, 0, -5),
+    ]
+    arc = Part.Wire([Part.makeLine(a, b) for a, b in zip(corners, corners[1:], strict=False)])
+    plane = App.Vector(0, 1, 0)
     with pytest.raises(PreconditionFailed, match="folds back over itself|has a corner"):
-        _erode(ci, body, -5.0e-3)
+        ci.eroded_arc_exact(body, arc, WALL_M, -5.0e-3, plane, plane, False)
 
 
 def test_cowl_exact_erosion_refuses_a_blunt_corner(ci, App, Part):
@@ -133,7 +156,12 @@ def exact_tail_body(fc):
     solid = oml_solid.from_definition("tail")
     solid.scale(1.0 / cowl_tree.oml_blank.STEP_IMPORT_SCALE)
     doc.addObject("Part::Feature", "OmlSurface").Shape = solid
-    cowl_tree.emit(doc, None, cowl_tree.PARAMS_TAIL, cowl_tree.tail_cowl)
+    # `cowl_tree.emit`'s steps written out: a function does not cross the bridge as an argument.
+    params = cowl_tree.PARAMS_TAIL
+    cowl_tree.C._SEEN.clear()
+    fc.module("corner_common").build_sheet(doc, params, dict(_literal_rows(params), U=1.0))
+    cowl_tree.tail_cowl(doc)
+    doc.recompute()
     return cowl_tree.pieces(doc)[0].Shape
 
 

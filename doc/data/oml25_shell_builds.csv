@@ -8,6 +8,9 @@
 #   open), withdrawn as an alternative (cowl.md 6.2 decides the wall in the layer plane); alt5 = alt2 first, today's construction where alt2's offset is refused.
 #   alt6 = each section eroded point by point: points on the exact patches, each moved 0.6 mm along
 #   its inward normal in the section plane, no 2-D offset kernel (oml25_pointwise_scan.csv).
+#   alt6-prod = alternative 6 as written into cowl_interior (eroded_arc_exact, ErosionSource.EXACT_POINTWISE),
+#   with _chain grown at both ends and the partition check by tessellated volume (IP-OML-26 and -27
+#   as filed), those two applied by the build script and not yet in cowl_interior; built 2026-12-09.
 # stations_from_fallback: alt5 stations built by today's construction.
 # worst_wall_error_mm: the shell's own finished-wall check, in the section plane, limit 0.050 mm.
 # broken_section_rings: the shell's section-ring check (stations whose wall ring is broken).
@@ -45,3 +48,6 @@ tail_shell,1.5,exact,alt6,valid,54217.536,609,1018,27,,0.0153,0,partition check 
 tail_shell,2.0,exact,alt6,valid,96482.691,756,1398,28,,0.0201,0,
 tail_shell,4.0,exact,alt6,valid,386246.467,2669,3637,32,,0.0340,0,built with _chain corrected
 tail_shell,4.0,exact,alt6,valid,386246.467,3125,,32,,0.0340,0,built with _chain corrected and the partition check by tessellated volume (100.000000 %; Shape.Volume had read the wall as 581027.9210 mm3 against 193123.2338 and passed); check took 398 s; peak not recorded
+nose_cowl_shell,1.0,exact,alt6-prod,valid,9733.690,41,262,10,,0.0034,0,partition 100.000000 %; check took 2.7 s; same volume as alt6
+tail_shell,1.0,exact,alt6-prod,valid,24010.593,303,629,24,,0.0392,0,partition 100.000000 %; check took 18.7 s; Shape.Volume read the wall as 10693.0157 mm3 against 12005.2964 by tessellation
+tail_shell,4.0,exact,alt6-prod,valid,387600.851,2742,1844,32,,0.0340,0,partition 99.998843 %; check took 54.3 s; built twice with the same result (second 2701 s and 1854 MB); the wall is the same solid as alt6's (oml25_u4_wall_compare.csv); the 1354 mm3 difference in shell volume, twice the wall's 677 mm3 (the shell is the wall and its mirror), is the tessellated measure misreading

@@ -1,0 +1,25 @@
+# Measured 2026-12-09 (oml.md OQ-DES-OML25). The tail shell's cell wall at U = 4 on the exact blank,
+# alternative 6 built two ways: production (cowl_interior.eroded_arc_exact, _chain grown at both ends,
+# partition check by tessellated volume) and the measuring script. Both rebuilt with their cut
+# operands saved (the notched cell body and the cavity), and the wall recomputed from them.
+# Their erosions agree within 3.4e-5 mm at all 32 stations.
+# measure: what was measured; prod and rig: the value for each build, mm3 or mm2; note.
+# Tessellated volumes are at 0.002 mm linear deflection, the triangle sum in double precision.
+# section integral: meshed areas of the wall's plane sections, summed by the rectangle rule (0.25 mm
+#   steps from z = -400 to -355 mm, where the two walls' faces differ), the rest from slab volumes
+#   that agree within 0.2 mm3 between the builds.
+measure,prod,rig,note
+wall tessellated volume,193800.299,193123.091,whole wall meshed at once; differs by 677.2 mm3
+wall Shape.Volume,189808.708,856065.570,OpenCASCADE's integral; misreads both
+wall faces,142,145,rig has three faces 0.003 mm deep at the end plane (0.383 / 0.004 / 1.793 mm2) and its end cap differs
+wall mesh self-intersections,True,True,MeshPart mesh of the whole wall at 0.002 mm
+prod minus rig and rig minus prod (boolean cut),0,0,empty both ways; same for the two cavities
+wall section area difference at 399 planes,0.15,0.15,largest absolute difference in mm2; under 0.05 mm2 at 394 of 399 planes
+wall section area difference every 0.25 mm z -400 to -355,0.093,0.093,largest absolute difference in mm2; integrated difference 0.09 mm3
+section integral z -401 to -380.9,9361.1,9361.0,
+section integral z -380.9 to -360.8,11915.0,11915.0,
+slab tessellated volume z -401 to -380.9,9390.983,9296.355,slab = wall common box; prod +29.9 and rig -64.7 against the section integral
+slab tessellated volume z -380.9 to -360.8,11984.066,17138.642,rig's slab common is broken (+5224 against the section integral); prod +69.1
+slab tessellated volumes z -360.8 to 1,171902,171902,18 slabs; each pair agrees within 0.2 mm3
+wall volume by sections,193178,193178,section integral of the end slabs plus the 18 agreeing slabs; the rectangle rule (left points, area rising) reads about 20 mm3 low
+whole-wall tessellated volume against sections,622,-55,mm3; the bound d * sum of face areas (about 460 mm3) does not hold for prod
