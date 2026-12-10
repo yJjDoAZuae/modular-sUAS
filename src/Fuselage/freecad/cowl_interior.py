@@ -3546,9 +3546,7 @@ def shell_solid(notched, body, notches, t_m, overhang_rad, mirrors, tau_m=TAU_M,
             'legitimate: refused here rather than mirrored piece by piece into a part that is '
             'missing a piece.' % len(wall.Solids), shape=wall)
     kept = notched.common(inside)
-    # Tessellated, not `Shape.Volume` (oml.md IP-OML-27; see `partition_volumes_m3`). Only these
-    # three are; the readings below that feed the report and the log stay `Shape.Volume`, which
-    # decides nothing.
+    # Tessellated, not `Shape.Volume` (oml.md IP-OML-27; see `partition_volumes_m3`).
     wall_m3, kept_m3, notched_m3 = partition_volumes_m3(wall, kept, notched)
     total_m3 = wall_m3 + kept_m3
     slip = abs(total_m3 - notched_m3) / notched_m3
@@ -3573,11 +3571,13 @@ def shell_solid(notched, body, notches, t_m, overhang_rad, mirrors, tau_m=TAU_M,
         wall = mirror_across_cell(wall, normal)
         if stages is not None:
             stages.append(('mirror_across_cell', wall))
+    # Tessellated as well: `Shape.Volume` read the mirrored tail wall at `U` = 1.5 as
+    # 375,958 mm3 against 54,218 mm3 by its triangles.
+    whole_m3 = oml_blank.volume_m3(wall)
     if report is not None:
-        report.update(wall_volume_m3=si.volume_m3(wall),
-                      wall_solids=len(wall.Solids))
+        report.update(wall_volume_m3=whole_m3, wall_solids=len(wall.Solids))
     note('wall: %.4f mm3 in %d solid(s) after %d mirror step(s)'
-         % (si.volume_m3(wall) * si.MM3_PER_M3, len(wall.Solids), len(mirrors)))
+         % (whole_m3 * si.MM3_PER_M3, len(wall.Solids), len(mirrors)))
 
     # **The section ring, on the finished wall at the stations `cavity` fitted and checked**
     # (IP-FC-152, cowl.md OQ-DES-CW26 alternative 2). A hole in the wall was once caught only by

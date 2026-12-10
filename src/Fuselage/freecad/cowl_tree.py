@@ -228,8 +228,8 @@ def _add_slip(obj):
     if not hasattr(obj, 'PartitionSlip'):
         obj.addProperty('App::PropertyFloat', 'PartitionSlip', 'Shell',
                         'shell_solid\'s own partition-identity check: |wall + kept - blank| '
-                        '/ blank, by Shape.Volume on both sides so the error mostly cancels '
-                        '(IP-FC-119). A gross-failure detector, not a precision measurement '
+                        '/ blank, by the volume their triangles enclose (oml.md IP-OML-27; '
+                        'Shape.Volume misread a correct wall). A gross-failure detector, not a precision measurement '
                         '-- see PARTITION_TOL. Exposed for IP-FC-117\'s soak, which was the '
                         'first caller that needed it outside the pass/fail guard.')
 

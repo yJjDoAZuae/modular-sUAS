@@ -222,7 +222,8 @@ by its analysis tools rather than by the parts' tolerances ([OQ-DES-OML3](#open-
 
 ### 2.3 The definition file
 
-**Not yet implemented.** The definition has a file encoding a designer reads and edits by hand,
+**Implemented** (IP-OML-1 to IP-OML-3: `tools/oml/definition.py` reads and writes it; schema
+[oml_definition.md](../schemas/oml_definition.md)). The definition has a file encoding a designer reads and edits by hand,
 and it is the primary way to specify a shape: a new nose or tail can be written in it directly,
 without OpenVSP (UC-OML-5). Importing a `.vsp3` (§4) produces one, and exporting (§5) reads one.
 
@@ -744,7 +745,8 @@ $$
 
 ## 3. Exact construction in FreeCAD — §3
 
-**Not yet implemented.**
+**Implemented** (IP-OML-7 to IP-OML-12 and IP-OML-19 to IP-OML-25: the sections and loft in
+`tools/oml/`, the solid in `freecad/oml_solid.py`).
 
 ### 3.1 Cross-sections are built from what they mean
 
@@ -1188,10 +1190,10 @@ a stated tolerance**, kept visibly separate from the exact types of §3.1:
 
 ### 3.6 The spiral-transition rounded rectangle
 
-**Not yet implemented.** A cross-section type of this project's own, for fuselages that need flat
-or flat-wrap sides with corners whose curvature is controlled, to reduce flow separation in
-crossflow. A rounded rectangle's corner jumps from zero curvature on the side to 1/R on the arc;
-this type ramps it.
+**Implemented** (IP-OML-9, IP-OML-10, IP-OML-20). A cross-section type of this project's own,
+for fuselages that need flat or flat-wrap sides with corners whose curvature is controlled, to
+reduce flow separation in crossflow. A rounded rectangle's corner jumps from zero curvature on
+the side to 1/R on the arc; this type ramps it.
 
 **The decided profile.** Going round a corner, the curvature across the section is:
 
@@ -1306,7 +1308,7 @@ two per transition reach 2.7 % of 1/R in curvature at $L_t$ = 2 R, against four'
 
 ### 3.7 The mathematics of the loft
 
-**Not yet implemented.** The derivations are in [oml_loft.md](../algorithms/oml_loft.md); this
+**Implemented** (IP-OML-11). The derivations are in [oml_loft.md](../algorithms/oml_loft.md); this
 section states the results the construction relies on, in the order the construction uses them.
 Lengths are in m and curvature in m⁻¹, as there.
 
@@ -2138,7 +2140,8 @@ OpenVSP's re-approximation of the section adds to both. Data:
 
 ## 4. Import from OpenVSP — §4
 
-**Not yet implemented.** The import reads a `.vsp3` through OpenVSP's Python API, not its XML:
+**Implemented** (IP-OML-5, IP-OML-6), except dropping the cross-sections marked
+`oml_generated`, which waits on the export adding them (IP-OML-15). The import reads a `.vsp3` through OpenVSP's Python API, not its XML:
 the XML's section-type labels are stale and have already produced wrong answers
 ([cowl.md §1.1](cowl.md#11-what-the-model-actually-contains)). It fills the definition (§2) from
 the model, takes the mirror planes as an input, since a `.vsp3` does not record them, and writes
@@ -2160,7 +2163,10 @@ marker and is dropped, and an added station edited in OpenVSP is dropped with it
 
 ## 5. Export to OpenVSP — §5
 
-**Not yet implemented.** The export writes a `.vsp3` from the definition through the same API:
+**Implemented for the definition's own stations** (IP-OML-4, IP-OML-10, IP-OML-24). **Not yet
+implemented:** the added stations and their `oml_generated` mark (IP-OML-13, IP-OML-15), whose
+count depends on the between-stations tolerance that [OQ-DES-OML24](#open-questions) leaves
+unset. The export writes a `.vsp3` from the definition through the same API:
 each station, cross-section type and parameter, and loft control, set to the definition's
 values. A shape that came in through §4 goes back out with the same values it came in with. The
 exported file is then opened again through the API and checked against the definition, so that
@@ -2448,7 +2454,8 @@ The cowls' printability is in [cowl.md §7](cowl.md#7-print-orientation).
 
 ## Output Artifacts
 
-**Not yet implemented.**
+Every artifact below is written today; the equivalence report carries no verdict until the
+tolerances of §6 are set (IP-OML-16).
 
 | Artifact | Extension | Purpose |
 | --- | --- | --- |
