@@ -1,0 +1,42 @@
+# OpenVSP's departure from the exact FreeCAD loft when the export adds stations to today's tail.
+# Measured 2026-12-10 at U = 1 with OpenVSP 3.50.5 by a prototype of the export (OQ-DES-OML27): added
+# stations on planes x = x_k, built through vsp_io.build, every side's controls from the loft's
+# exact derivatives along the curve its quarter point traces. Lengths in mm. OpenVSP sampled at 12
+# points along each gap between stations and 128 around; 3D distance to the exact loft.
+# section: rr = rounded rectangle on the section's frame, corner radii fitted; edit = cubic-Bezier
+#   edit curve, knots at the loft's piece joints, 4 segments per piece.
+# definition_stations: rr = written as their own rounded rectangles; edit = written as edit curves.
+# t_placement: loft = the loft's own parameter within each piece; fixed = arc ends at 3/8 and 5/8
+#   of each quarter; openvsp = OpenVSP's measured rounded-rectangle rule.
+# beside_last_mm: largest in the gap ending on the definition's last station; other_gaps_mm: the
+#   largest in every other gap. Empty where not recorded. build_s: vsp_io.build; open_s: ReadVSPFile.
+# Build times vary about twofold between runs on this machine. open_s: the file opened alone, three times
+# (spread under 2 %), except where the note says otherwise.
+# Rows marked crowded in note used edit curves whose knots came within 3e-6 to 2e-5 of t near the
+# first station, where the right quarter point falls just past a piece joint; OpenVSP 3.50.5 corrupts
+# its heap in SetEditXSecPnts at the closest of these (30 and 40 added, even spacing). Rebuilt with
+# knots kept at least half a step apart, the errors at 8 and 20 added were unchanged.
+section,definition_stations,t_placement,spacing,derivatives,added,stations,max_mm,rms_mm,beside_last_mm,other_gaps_mm,at_added_stations_mm,build_s,open_s,note
+rr,rr,,midspan,set,2,4,1.7142,0.3397,,,0.7060,0.2,,
+rr,rr,,midspan,set,4,6,1.3960,0.2604,,,0.7987,0.6,,
+rr,rr,,midspan,set,8,10,1.1549,0.2252,,,0.8085,2.7,,
+edit,rr,loft,midspan,set,2,4,1.1570,0.2902,,,0.0074,0.3,,crowded
+edit,rr,loft,midspan,set,4,6,0.8934,0.1625,0.893,0.698,0.0092,0.8,,crowded
+edit,rr,loft,midspan,set,8,10,0.6616,0.0832,,,0.0103,2.9,,crowded
+edit,rr,loft,midspan,set,12,14,0.5193,0.0556,0.519,0.196,0.0106,5.9,,crowded
+edit,rr,loft,midspan,set,20,22,0.3498,0.0337,0.350,0.130,0.0105,64.0,,crowded
+edit,rr,loft,midspan,set,40,42,0.3355,0.0177,0.335,0.080,0.0106,283.1,,crowded
+edit,rr,loft,midspan,unset,4,6,33.9856,5.9289,6.445,33.986,0.0092,0.8,,crowded
+edit,rr,loft,even,set,4,6,0.7753,0.1516,0.775,0.540,0.0099,0.7,,crowded
+edit,rr,loft,even,set,8,10,0.4394,0.0775,0.439,0.291,0.0105,3.1,,crowded
+edit,rr,loft,even,set,20,22,0.3371,0.0328,0.337,0.125,0.0105,31.0,,crowded
+edit,rr,fixed,even,set,8,10,0.4741,0.0749,0.474,0.285,0.0177,32.9,,crowded
+edit,rr,fixed,even,set,20,22,0.3032,0.0309,0.303,0.121,0.0178,625.2,,crowded
+edit,rr,openvsp,even,set,8,10,0.4817,0.0799,0.482,0.284,0.0182,51.7,,crowded
+edit,rr,openvsp,even,set,20,22,0.1205,0.0314,0.117,0.120,0.0185,1182.3,64.89,crowded; open_s once
+edit,rr,openvsp,even,set,20,22,0.1205,0.0314,0.117,0.121,0.0185,499.0,33.1,
+edit,edit,loft,even,set,0,2,2.8692,1.0786,2.869,,,0.1,,
+edit,edit,loft,even,set,8,10,0.3114,0.0740,0.311,0.291,0.0105,9.5,,
+edit,edit,loft,even,set,20,22,0.1248,0.0305,0.102,0.125,0.0105,87.8,5.4,the crowded build opened in 2.37 s (once)
+edit,edit,loft,even,set,40,42,0.0658,0.0156,0.047,0.066,0.0106,951.0,23.7,
+edit,edit,loft,midspan,set,20,22,0.2397,0.0308,0.240,0.130,0.0105,95.4,,

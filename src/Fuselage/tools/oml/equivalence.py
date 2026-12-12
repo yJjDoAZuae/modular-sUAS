@@ -32,10 +32,10 @@ from oml import loft, net
 from oml import sections as sec
 
 MM_PER_M = 1000.0
-#: OpenVSP's surface sampled on this grid in its own parameters u (along, 0 to 1) and w (round).
+#: OpenVSP's surface sampled on this grid in its own parameters u (along, 0 to 1) and w (around).
 U_SAMPLES = 41
 W_SAMPLES = 64
-#: Each station's exact section and each patch sampled at this many points round, and patches at
+#: Each station's exact section and each patch sampled at this many points around the circumference, and patches at
 #: this many along.
 SECTION_SAMPLES = 64
 PATCH_SAMPLES = 5

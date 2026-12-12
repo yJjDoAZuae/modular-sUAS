@@ -19,7 +19,7 @@ own parameter psi: an arc's rational parameter on a plain corner, and on a spira
 each piece with its rate matched at the inner joints (section 3.3).
 
 A span is then the quintic Hermite span of section 2.4, step 7, built exactly: for each piece, one
-rational Bezier patch, quintic along the body and, round it, the two stations' rational forms over
+rational Bezier patch, quintic along the body and, around it, the two stations' rational forms over
 the product of their denominators. Only the pieces inside the symmetry cell are built, and a piece
 the cell's boundary crosses is cut there exactly (section 3.2).
 
@@ -549,7 +549,7 @@ def _cut_corner(
 
 
 def span_pieces(a: sec.Section, b: sec.Section) -> tuple[tuple[Piece, ...], tuple[Piece, ...]]:
-    """Both stations' pieces, in order round the section: per quarter its half side, its corner's
+    """Both stations' pieces, in order around the section: per quarter its half side, its corner's
     pieces cut at both corners' joints (item 9), and the next half side."""
     qa, qb = _quarters(a), _quarters(b)
     out_a: list[Piece] = []
@@ -1036,7 +1036,7 @@ class Patch:
 
     @property
     def degrees(self) -> tuple[int, int]:
-        """Its degree along the body and round it."""
+        """Its degree along the body and around it."""
         return self.poles.shape[0] - 1, self.poles.shape[1] - 1
 
 

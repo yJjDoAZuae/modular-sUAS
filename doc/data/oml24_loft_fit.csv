@@ -1,0 +1,41 @@
+# How closely OpenVSP's surface follows the exact FreeCAD loft, by what the added stations carry (oml.md OQ-DES-OML24, OQ-DES-OML30).
+# Measured 2026-12-11 at U = 1, OpenVSP 3.50.5. Tail: every station an edit curve of the loft's plane section, evenly spaced (OQ-DES-OML27).
+# added_controls / end_controls: set = the loft's derivatives on each of the four sides; free = left to OpenVSP. continuity: the added stations' order.
+# max_mm, rms_mm: distance from OpenVSP's surface to the loft. *_deg: angle between the two surfaces' normals at the same points (p99: 99th percentile).
+#   Sampled at 8 points along each gap and 96 around; the older 12 by 128 grid reads up to 5 % higher (oml13_added_station_export.csv).
+# volume_rel, area_rel: CompGeom at 401 points around and about 200 along, end caps closed, relative to the exact solid (593167.56 mm3, 42071.71 mm2).
+#   At 1000 along, the set-control rows at 8 and 20 added change by less than 0.0005 % in volume and 0.002 % in area.
+# build_s: vsp_io.build; open_s: ReadVSPFile, the faster of two. Some ran beside another process. Empty: not measured.
+# Definition-only rows: the body as exported today, ends open. Nose spans: 0 circle to circle, 1 circle to rounded square, 2 rounded square to rounded square.
+# Nose span 1 on a dense grid (49 to 197 along by 51 to 101 around) reaches 0.1608 mm at x = 21.7 mm, w = 0.100 and 0.150, on both the export and the
+#   committed .vsp3; at the equivalence check's 64 points around it reads 0.1166 mm, because the peak is about 0.01 wide in w and falls between samples.
+body,added_controls,end_controls,continuity,added,stations,max_mm,rms_mm,max_deg,rms_deg,p99_deg,x_of_max_deg_mm,volume_rel,area_rel,build_s,open_s
+nose span 0,,definition,,0,4,0.0074,0.0028,0.065,0.034,0.064,5.1,,,,
+nose span 1,,definition,,0,4,0.1465,0.0321,1.818,0.472,1.757,18.7,,,,
+nose span 2,,definition,,0,4,0.0004,0.0001,0.011,0.004,0.011,66.8,,,,
+tail,,definition,,0,2,2.3052,0.6015,22.746,4.958,18.931,226.8,,,,
+tail,set,set,0,4,6,0.6643,0.1453,9.024,2.466,8.027,213.8,,,,
+tail,set,set,0,8,10,0.2965,0.0741,8.878,2.189,7.750,217.4,-0.000086,+0.000346,9.1,
+tail,set,set,0,12,14,0.1935,0.0500,8.878,2.133,7.707,219.7,,,,
+tail,set,set,0,16,18,0.1493,0.0379,8.872,2.113,7.765,221.0,,,,
+tail,set,set,0,20,22,0.1223,0.0305,8.866,2.104,7.684,221.7,-0.000060,+0.000426,85.9,5.4
+tail,set,set,0,40,42,0.0657,0.0156,8.853,2.091,7.712,220.9,-0.000056,+0.000391,852.6,23.7
+tail,free,free,0,2,4,2.7341,0.8076,17.564,4.807,12.543,152.1,-0.017222,-0.006972,0.7,0.16
+tail,free,free,0,4,6,1.1787,0.2917,10.917,2.709,8.058,168.7,-0.006146,-0.002478,2.0,0.24
+tail,free,free,0,8,10,0.3402,0.0871,6.569,1.396,4.515,160.4,-0.001868,-0.000774,8.6,0.44
+tail,free,free,0,12,14,0.1891,0.0418,4.950,0.954,3.376,158.2,-0.000913,-0.000403,24.1,0.75
+tail,free,free,0,16,18,0.1146,0.0246,3.841,0.728,2.584,156.2,-0.000553,-0.000263,53.1,1.68
+tail,free,free,0,20,22,0.0736,0.0162,3.088,0.590,2.069,159.2,-0.000380,-0.000194,121.6,2.10
+tail,free,free,1,8,10,0.4252,0.0853,8.704,1.450,4.369,150.7,+0.000365,+0.000421,8.7,0.51
+tail,free,free,1,20,22,0.0701,0.0128,3.333,0.474,1.936,150.3,-0.000034,-0.000025,88.3,1.56
+tail,free,free,2,2,4,0.8440,0.2442,7.671,1.681,5.844,239.6,-0.003775,-0.001641,0.8,0.17
+tail,free,free,2,3,5,0.5658,0.1047,5.945,0.964,3.461,248.4,-0.000993,-0.000434,1.3,0.23
+tail,free,free,2,4,6,0.3470,0.0395,4.279,0.532,2.107,248.8,-0.000218,-0.000067,2.2,0.28
+tail,free,free,2,6,8,0.1759,0.0169,2.784,0.322,1.491,249.1,+0.000077,+0.000041,4.6,0.42
+tail,free,free,2,8,10,0.1053,0.0130,2.190,0.271,1.307,150.7,+0.000060,+0.000009,8.8,0.59
+tail,free,free,2,10,12,0.0637,0.0096,2.068,0.229,1.106,150.6,+0.000022,-0.000021,15.7,0.81
+tail,free,free,2,12,14,0.0472,0.0070,1.860,0.192,0.793,150.5,-0.000005,-0.000039,23.8,0.96
+tail,free,free,2,16,18,0.0273,0.0039,1.405,0.139,0.546,150.4,-0.000033,-0.000056,50.4,1.49
+tail,free,free,2,20,22,0.0164,0.0027,1.052,0.109,0.482,150.3,-0.000044,-0.000061,108.3,2.08
+tail,free,set,2,4,6,15.7490,3.9109,89.956,26.808,84.552,218.7,-0.021625,+0.080232,2.3,0.33
+tail,free,set,2,8,10,704.2679,118.7386,90.000,51.490,90.000,214.6,+3.900303,+39.450512,8.9,0.90

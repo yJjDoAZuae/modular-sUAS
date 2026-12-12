@@ -1,0 +1,20 @@
+# Measured 2026-12-10 for oml.md OQ-DES-OML26: today's nose and tail at U = 1, by points around the circumference (OpenVSP's Tess_W).
+# chord_sag_mm: largest distance from the midpoint of a chord between neighboring points to OpenVSP's surface, the points evenly spaced in w,
+#   on nine sections at u = 0.1..0.9, by OpenVSP's own projection; the body built from oml/<body>.toml. The 2026-12-08 method.
+# compgeom_*: CompGeom on the body alone in the committed cad/modular_sUAS_nose_tail.vsp3, with its own points along each span, Tess_W set as given.
+# *_vs_401: CompGeom's change from 401 points around (the rule decided by OQ-DES-OML24); *_vs_freecad: against the exact FreeCAD solid.
+# tail_added_stations: ceil(2.5 mm / chord_sag), the tail span's constant from oml.md section 5 (measured on an earlier loft; to be re-measured by IP-OML-13).
+body,points_around,chord_sag_mm,compgeom_volume_mm3,compgeom_area_mm2,volume_vs_401,area_vs_401,volume_vs_freecad,area_vs_freecad,tail_added_stations
+Nose,17,1.4645,878295.52,50450.78,-0.02172,-0.01478,-0.02153,-0.01462,
+Nose,73,0.2367,896804.65,51149.81,-0.00111,-0.00113,-0.00091,-0.00097,
+Nose,97,0.1339,897290.53,51179.49,-0.00057,-0.00055,-0.00037,-0.00039,
+Nose,201,0.0312,897707.48,51202.3,-0.00010,-0.00011,+0.00010,+0.00006,
+Nose,401,0.0079,897798.81,51207.74,+0.00000,+0.00000,+0.00020,+0.00016,
+Tail,17,1.4492,581275.74,41336.93,-0.02218,-0.01557,-0.02005,-0.01746,2
+Tail,73,0.2221,593813.17,41944.6,-0.00109,-0.00110,+0.00109,-0.00302,12
+Tail,97,0.1259,594127.82,41967.97,-0.00056,-0.00054,+0.00162,-0.00247,20
+Tail,201,0.0296,594402.79,41986.36,-0.00010,-0.00010,+0.00208,-0.00203,85
+Tail,401,0.0074,594462.85,41990.63,+0.00000,+0.00000,+0.00218,-0.00193,338
+# Chord sag along the body, measured 2026-12-10 on the committed .vsp3 at its own points along (Nose spans 50, 50, 2 after its two flat point
+# stations' spans of 2; Tail span 100): OpenVSP's own tessellation u values (GetUWTess01), the chord between neighboring u at 16 values of w,
+# its midpoint projected onto the surface. Nose 0.0059 mm (between u = 0.5551 and 0.5592); Tail 0.0024 mm (between u = 0.3872 and 0.3906).

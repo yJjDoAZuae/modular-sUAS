@@ -1,0 +1,34 @@
+# Blank loft controls solved over the whole section or at the four sides only (oml.md OQ-DES-OML31). Measured 2026-12-11 on a prototype of the loft.
+# accuracy rows: every control blank; stations_between evenly spaced rounded rectangles sampled from a smooth body 100 mm long, compared with that body. max_mm = largest distance; max_deg = largest angle between the surfaces' normals, off the stations at the ends.
+#   tail = 100 x 100 mm to 30 x 60 mm, 10 mm corners, center rising 20 mm; wavy = width, height, center and corner radius all varying.
+# solid rows: built as exact patches and sewn in FreeCAD 1.1.3. crease_* = largest angle between faces meeting at a station between the ends, or along a lengthwise joint. Degree along the body is 5 in all. No crease figure: refused, above FreeCAD's degree limit of 25.
+kind,body,method,stations_between,max_mm,max_deg,crease_stations_deg,crease_joints_deg,degree_around
+accuracy,tail,four_sides,2,1.3342,19.071,,,
+accuracy,tail,four_sides,4,0.7259,12.630,,,
+accuracy,tail,four_sides,8,0.3517,10.071,,,
+accuracy,tail,four_sides,16,0.1809,10.092,,,
+accuracy,tail,whole_section,2,0.2756,4.984,,,
+accuracy,tail,whole_section,4,0.3788,6.647,,,
+accuracy,tail,whole_section,8,0.1092,3.176,,,
+accuracy,tail,whole_section,16,0.0203,1.086,,,
+accuracy,wavy,four_sides,2,0.6129,8.036,,,
+accuracy,wavy,four_sides,4,0.3754,6.719,,,
+accuracy,wavy,four_sides,8,0.2102,6.918,,,
+accuracy,wavy,four_sides,16,0.1115,7.002,,,
+accuracy,wavy,whole_section,2,0.1958,1.718,,,
+accuracy,wavy,whole_section,4,0.0421,0.626,,,
+accuracy,wavy,whole_section,8,0.0073,0.197,,,
+accuracy,wavy,whole_section,16,0.0011,0.064,,,
+solid,tail ends as defined; 2 blank C2,whole_section,2,,,1.2e-6,1.2e-6,9
+solid,tail all blank; 2 added C2,whole_section,2,,,1.5e-6,1.5e-6,6
+solid,tail; bottom side's direction set at one of 2 blank stations,whole_section,2,,,1.5e-6,1.2e-6,9
+solid,tail; left and right set and top and bottom blank at one station,whole_section,2,,,1.2e-6,1.5e-6,9
+solid,tail ends as defined; 2 blank C1,whole_section,2,,,1.2e-6,1.2e-6,9
+solid,tail ends as defined; 2 blank C0,whole_section,2,,,10.5,1.5e-6,9
+solid,nose third station blank; run holds a circle,whole_section,2,,,1.5e-6,1.5e-6,15
+solid,tail with 4 spiral-corner stations of one transition proportion; all blank,whole_section,2,,,1.2e-6,1.5e-6,13
+solid,same; ends as defined,whole_section,2,,,1.2e-6,1.5e-6,18
+solid,tail with one spiral-corner station among plain ones; all blank,whole_section,2,,,1.5e-6,1.5e-6,22
+solid,tail with 4 different spiral proportions; all blank,whole_section,2,,,,,67
+solid,blank point ahead of 4 blank rounded rectangles,whole_section,3,,,1.2e-6,1.2e-6,6
+solid,blank point; circle; 3 blank rounded rectangles,whole_section,3,,,1.5e-6,1.2e-6,17

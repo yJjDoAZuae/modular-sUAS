@@ -163,6 +163,22 @@ class TestBrokenRingStations:
         got = ci.broken_ring_stations(wall, [si_m(10.0)])
         assert [(round(z * MM_PER_M, 6), f) for z, f, _w in got] == [(10.0, 2)]
 
+    def test_a_speck_loop_is_not_a_broken_ring(self, ci, tube, Part, App):
+        """The 2026-12-10 false positive: the tail shell at `U` = 0.75 was refused because a
+        slice through a fitted station returned two closed loops 0.001 mm long beside a sound
+        annulus. A speck that size bounds no wall material; the same section without it is the
+        annulus, and with it, unfiltered, is not -- which pins that the filter is what passes it."""
+        ring = _wires_at(tube, HEIGHT / 2.0, App)
+        x = R_OUTER - WALL / 2.0
+        speck = Part.makePolygon([App.Vector(x, 0.0, HEIGHT / 2.0),
+                                  App.Vector(x + 0.0004, 0.0, HEIGHT / 2.0),
+                                  App.Vector(x, 0.0003, HEIGHT / 2.0),
+                                  App.Vector(x, 0.0, HEIGHT / 2.0)])
+        assert speck.isClosed() and speck.Length < 0.0013
+        assert not ci.is_annulus(ring + [speck])
+        kept = ci.ring_loops(ring + [speck])
+        assert len(kept) == 2 and ci.is_annulus(kept)
+
     def test_a_broken_ring_is_refused_at_its_first_station(self, ci, tube, Part, App):
         """The build-time refusal, on by default since the 2026-11-24 survey found no false
         positive across both kinds and the swept `U` range."""

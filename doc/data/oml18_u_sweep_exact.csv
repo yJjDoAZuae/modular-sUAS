@@ -1,0 +1,23 @@
+# check_cowl_u_sweep.py on the exact OML blank (oml.md IP-OML-18), 2026-12-10, under the 4 GB watchdog.
+# Run 1: the whole sweep, stopped by the watchdog's 6000 s limit during the tail at U = 4; the OpenVSP timing for OQ-DES-OML24 ran alongside it.
+# Its tail at U = 0.75 was refused for a broken section ring at z = -71.1401 mm: two 0.001 mm loops from a slice through a fitted station,
+#   beside a sound annulus (0.01 mm either side clean). Filtered by cowl_interior.RING_SPECK_M; run 2 rebuilt it and the rest.
+# wall_mm3: the build log's mirrored-wall volume; run 1's is Shape.Volume (wrong on these walls, e.g. 375958 at U = 1.5), run 2's the triangles'.
+kind,U,ok,wall_mm3,ring_stations_broken,ring_stations,build_s,run,wall_volume_measure
+tail_shell,0.5,True,6005.4692,0,20,152.2,1,Shape.Volume (log line before the change)
+tail_shell,0.75,False,13859.0695,1,21,224.8,1,Shape.Volume (log line before the change)
+tail_shell,1,True,21276.9648,0,24,327.6,1,Shape.Volume (log line before the change)
+tail_shell,1.5,True,375958.5177,0,27,585.3,1,Shape.Volume (log line before the change)
+tail_shell,2,True,102939.4044,0,28,855.8,1,Shape.Volume (log line before the change)
+tail_shell,2.5,True,150338.2705,0,29,1260.5,1,Shape.Volume (log line before the change)
+tail_shell,3,True,214116.0743,0,30,1638.2,1,Shape.Volume (log line before the change)
+tail_shell,0.75,True,13486.2866,0,21,258.2,2,tessellated
+tail_shell,4,True,386364.5910,0,32,3340.0,2,tessellated
+nose_cowl_shell,0.5,True,2419.9269,0,10,29.8,2,tessellated
+nose_cowl_shell,0.75,True,5464.9251,0,10,34.1,2,tessellated
+nose_cowl_shell,1,True,9733.6790,0,10,43.5,2,tessellated
+nose_cowl_shell,1.5,True,21945.5457,0,10,55.3,2,tessellated
+nose_cowl_shell,2,True,39063.1129,0,10,80.2,2,tessellated
+nose_cowl_shell,2.5,True,61086.3190,0,10,89.6,2,tessellated
+nose_cowl_shell,3,True,88026.0932,0,10,116.9,2,tessellated
+nose_cowl_shell,4,True,156547.2341,0,11,183.4,2,tessellated

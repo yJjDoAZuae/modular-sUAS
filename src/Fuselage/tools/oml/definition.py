@@ -25,7 +25,7 @@ FORMAT = 1
 #: axis. Written by hand as decimals, so a tolerance far above rounding and far below a typo.
 NORMAL_TOL = 1e-9
 
-#: A cross-section's section parameter t runs from 0 to this, once round (oml.md section 2.4).
+#: A cross-section's section parameter t runs from 0 to this, once around (oml.md section 2.4).
 T_PERIOD = 4.0
 
 #: The bound on an edit curve's normalized coordinates: points are fractions of width and height.

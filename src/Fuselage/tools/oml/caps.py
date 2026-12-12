@@ -19,7 +19,7 @@ profile. Here the recipe is applied to the FreeCAD section's own exact control n
 
 A cap is two rational Bezier patches per pair of pieces, the top half's (from the top point to the
 tip) and the bottom half's (from the tip to the bottom point), quadratic or linear across the gap
-and of the piece's degree round the body, each column's weights its section weight times the
+and of the piece's degree around the body, each column's weights its section weight times the
 profile's own. A pair whose two pieces carry different weights, or do not mirror each other, has no
 rule yet and is refused, naming the station (oml.md section 3.3 item 12). Every quantity here is SI.
 """

@@ -1,0 +1,13 @@
+# Measured 2026-12-10 for oml.md OQ-DES-OML28, by the methods of oml26_tessellation_choice.csv (which holds 17, 73, 97,
+# 201 and 401): today's nose and tail at U = 1, by points around the circumference (OpenVSP's Tess_W).
+# chord_sag_mm on the body built from oml/<body>.toml; compgeom_* on the body in the committed .vsp3 with its own points along;
+# *_vs_401: CompGeom's change from 401 points around.
+body,points_around,chord_sag_mm,compgeom_volume_mm3,compgeom_area_mm2,volume_vs_401,area_vs_401
+Nose,81,0.1922,897071.93,51164.37,-0.00081,-0.00085
+Nose,105,0.1143,897351.41,51182.50,-0.00050,-0.00049
+Nose,129,0.0757,897535.25,51192.50,-0.00029,-0.00030
+Nose,137,0.0672,897561.04,51194.29,-0.00026,-0.00026
+Tail,81,0.1816,593985.93,41956.60,-0.00080,-0.00081
+Tail,105,0.1075,594169.72,41970.47,-0.00049,-0.00048
+Tail,129,0.0713,594289.02,41978.57,-0.00029,-0.00029
+Tail,137,0.0632,594305.30,41979.88,-0.00027,-0.00026

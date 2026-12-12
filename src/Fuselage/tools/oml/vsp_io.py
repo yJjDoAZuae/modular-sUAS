@@ -445,7 +445,7 @@ def export(vsp: ModuleType, definition: od.Definition, path: Path) -> None:
 SYMMETRY_TOL_M = 1e-5
 
 #: The grid OpenVSP's surface is sampled on to check a mirror plane, in its own dimensionless
-#: parameters u (along the body, 0 to 1) and w (round it, 0 to 1).
+#: parameters u (along the body, 0 to 1) and w (around it, 0 to 1).
 SYMMETRY_U_SAMPLES = 21
 SYMMETRY_W_SAMPLES = 32
 
@@ -670,7 +670,7 @@ def _flat_ends(stations: list[od.Station]) -> list[od.Station]:
 
 
 def mirrored_w(plane: od.MirrorPlane, w: float) -> float:
-    """Where the image of the section point at `w` sits round a section symmetric about `plane`.
+    """Where the image of the section point at `w` sits around a section symmetric about `plane`.
 
     OpenVSP's w = t/4 runs from +y (t = 0) through -z (t = 1). A plane through the axis lies along
     the in-section direction at some w_p, and reflection maps w to 2 w_p - w, exactly for a circle

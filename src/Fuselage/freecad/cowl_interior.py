@@ -2291,6 +2291,22 @@ REFUSE_BROKEN_RING = True
 #: solids and two below the smallest feature height.
 RING_OFF_PLANE_M = 1.0e-6
 
+#: The shortest closed section loop `broken_ring_stations` counts. **A slice exactly through a
+#: fitted station can return specks**: on the tail at `U` = 0.75 the slice at z = -71.1401 mm
+#: returned the ring's two loops and two more 0.001 mm long, enclosing nothing, at y = +/-23.66 mm,
+#: and read as broken; 0.01 mm either side the section was a clean annulus (measured 2026-12-10).
+#: A loop round any wall material crosses the wall twice, so it is at least twice the 0.6 mm wall
+#: long; 10 micrometers is ten times the specks and 120 times below that.
+RING_SPECK_M = 1.0e-5
+
+
+def ring_loops(wires):
+    """The closed loops of a section that can bound wall material: closed, and not shorter than
+    `RING_SPECK_M`. Specks are dropped before the ring is classified, so a slice through a
+    station's edges is not read as a ring broken into arcs."""
+    speck_mm = si.mm(RING_SPECK_M)
+    return [w for w in wires if w.isClosed() and w.Length >= speck_mm]
+
 
 def section_regions(wires):
     """Classify a section's closed wires into material regions, letting the kernel do the nesting.
@@ -2356,7 +2372,7 @@ def broken_ring_stations(wall, zs_m):
             z_mm = si.mm(z_m)
             on = [p for p in planes_mm if abs(p - z_mm) < off_mm]
             for at_mm in ((on[0] - off_mm, on[0] + off_mm) if on else (z_mm,)):
-                loops = [w for w in solid.slice(App.Vector(0, 0, 1), at_mm) if w.isClosed()]
+                loops = ring_loops(solid.slice(App.Vector(0, 0, 1), at_mm))
                 if len(loops) >= 2 and not is_annulus(loops):
                     got = section_regions(loops)
                     broken.append((z_m,) + ((None, None) if got is None else (got[0], got[1])))

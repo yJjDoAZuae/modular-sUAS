@@ -366,6 +366,10 @@
    "reason": "how far off a horizontal face the section-ring scan slices (IP-FC-152)",
    "unit": "m"
   },
+  "cowl_interior.RING_SPECK_M": {
+   "reason": "the shortest closed section loop the section-ring scan counts as bounding wall material",
+   "unit": "m"
+  },
   "cowl_interior.SAMPLE_MAX": {
    "unit": "none"
   },

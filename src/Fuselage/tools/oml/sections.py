@@ -269,7 +269,7 @@ Segment = Line | Arc | EllipseArc | Bezier | PHQuintic
 
 @dataclass(frozen=True, slots=True)
 class Section:
-    """A closed section: its segments in order round it, or none for a point."""
+    """A closed section: its segments in order around it, or none for a point."""
 
     segments: tuple[Segment, ...]
 
@@ -475,7 +475,7 @@ def pchip_slopes(points: list[Vec], t: list[float]) -> list[Vec]:
 
     Not the monotone PCHIP of Fritsch and Carlson: Code-Eli's `set_chip` takes each slope as the
     second-order central difference on the three points about it, with unequal spacing, wrapping
-    round the closed curve (Code-Eli 709ed73, `piecewise_cubic_spline_creator.hpp`, `d1o2.hpp`).
+    around the closed curve (Code-Eli 709ed73, `piecewise_cubic_spline_creator.hpp`, `d1o2.hpp`).
     """
     n = len(points)
     knots = [*t, t[0] + od.T_PERIOD]

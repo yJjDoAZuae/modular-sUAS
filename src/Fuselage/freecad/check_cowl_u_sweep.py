@@ -20,6 +20,11 @@ exactly what each kind module's own `main()` checks: `shape.isValid()` and
 later build hangs or crashes, and continues past any single build's exception rather than
 aborting the whole sweep.
 
+**Result, 2026-12-10, on the exact OML blank (oml.md IP-OML-18): 16/16 OK** once a false broken-ring
+reading was filtered (`cowl_interior.RING_SPECK_M`): the tail at `U` = 0.75 had been refused for two
+0.001 mm loops a slice through a fitted station returned. The tail at `U` = 4 took 56 min of the
+run's 1 h 51 min. Volumes before this date's runs were `Shape.Volume`; they are now tessellated.
+
 **Result, 2026-09-22 (first real run of this file): 16/16 OK.** Every combination valid,
 single-solid, and every rib cut left `0.000000 mm3` inside -- the exact IP-FC-137 defect
 signature, at zero across the full range for both cowl kinds. IP-FC-139/140/141's claim is
@@ -34,6 +39,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import FreeCAD as App
 
 import cowl_tree
+import oml_blank
 import soak_cowl_shell as soak
 from corner_common import is_entry_point
 
@@ -61,7 +67,10 @@ def main():
                 tip = cowl_tree.emit(doc, None, params, builder)
                 shape = tip.Shape
                 ok = bool(shape.isValid()) and len(shape.Solids) == 1
-                row = (kind, u, ok, shape.isValid(), len(shape.Solids), shape.Volume,
+                # The volume its triangles enclose, in mm3; `Shape.Volume` misreads these walls
+                # (375,958 mm3 for a 54,218 mm3 tail wall at U = 1.5; oml.md IP-OML-27).
+                row = (kind, u, ok, shape.isValid(), len(shape.Solids),
+                       oml_blank.volume_m3(shape) * 1.0e9,
                        time.time() - t0, None)
                 App.closeDocument(doc.Name)
             except Exception as exc:

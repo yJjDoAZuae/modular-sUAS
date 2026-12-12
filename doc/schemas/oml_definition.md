@@ -33,6 +33,7 @@ A section's four sides are named as OpenVSP names them: `right` (its $t$ = 0 sid
 | `format` | integer | — | `= 1` | Version of this layout; a reader refuses one it does not know |
 | `name` | string | — | Non-empty | The shape's name; the export names the OpenVSP geometry after it |
 | `limits` | table | — | Optional | Shape-wide limits on spiral corners, below |
+| `tessellation` | table | — | Required | The analysis tessellation OpenVSP facets the body with, below |
 | `mirror_plane` | array of tables | — | At least 0 | The planes the body is symmetric about, below |
 | `station` | array of tables | — | At least 2 | The stations, in order along the body, below |
 
@@ -44,6 +45,24 @@ Read only when a station has a spiral-transition section ([oml.md §3.6](../desi
 | --- | --- | --- | --- | --- |
 | `min_corner_radius_m` | float | m | > 0 | R_min: a spiral corner with a smaller arc radius is refused |
 | `max_setback_m` | float | m | > 0 | T_max: a spiral corner whose setback T(Θ) exceeds it is refused |
+
+### `tessellation`
+
+The number of points OpenVSP's analysis tools facet the body with around it
+([oml.md §2.1](../design/oml.md#21-what-it-holds)). It is not part of the shape: the FreeCAD
+builder ignores it. It sets the equivalence check's tolerances, which are the chord sag of these
+facets, and so how many stations an export adds
+([oml.md §6](../design/oml.md#6-equivalence-check--6)). The points along the body are set span
+by span, by each station's `points_along`.
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `points_round` | integer | — | $8k + 1$ for an integer $k$, from 9 to 1001 | Points around each section (OpenVSP's `Tess_W`). OpenVSP takes only these values and rounds any other up, so another value is refused rather than changed. How today's bodies' values are chosen, and whether the value sets any tolerance, is open ([oml.md §2.1](../design/oml.md#21-what-it-holds)) |
+
+The value sets how far OpenVSP's facets miss its own surface (their chord sag). On today's tail
+that is 1.45 mm at 17 points around the circumference, 0.22 mm at 73 and 0.0074 mm at 401.
+OpenVSP's points along an end cap (`CapUMinTess`, `CapUMaxTess`) are not held; the export leaves
+them at OpenVSP's default.
 
 ### `[[mirror_plane]]`
 
@@ -61,6 +80,7 @@ Read only when a station has a spiral-transition section ([oml.md §3.6](../desi
 | `y_m` | float | m | Optional, default 0 | Section center's offset toward $+y$ |
 | `z_m` | float | m | Optional, default 0 | Section center's offset upward |
 | `continuity` | integer | — | ∈ {0, 1, 2}; 0 at the first and last station; optional, default 0 | Parametric continuity along the body at this station (OpenVSP's `ContinuityTop`) |
+| `points_along` | integer | — | ∈ [2, 1000]; required on every station but the first, refused on the first | Points along the span from the previous station to this one (OpenVSP's `SectTess_U` on this station's cross-section). Where an export adds stations inside the span, it divides these among the span's segments ([oml.md §5](../design/oml.md#5-export-to-openvsp--5)) |
 | `section` | table | — | Required | The cross-section, below |
 | `controls` | table | — | Optional | The loft controls, below |
 | `closure` | table | — | Optional; only on the first or last station, and not on a `point` | How OpenVSP closes the body at this end, below |
@@ -193,13 +213,15 @@ keys:
 | --- | --- | --- | --- | --- |
 | `angle_rad` | float | rad | ∈ [−π/2, π/2] | Angle of the lengthwise tangent from the body axis toward the section's outward normal. Present means set (OpenVSP's `AngleSet`) |
 | `strength` | float | — | > 0; requires `angle_rad` | Speed of the lengthwise curve, as a multiple of the station's length scale |
-| `slew_rad` | float | rad | ∈ [−π/2, π/2]; requires `angle_rad` | Turn of the tangent round the outward normal |
+| `slew_rad` | float | rad | ∈ [−π/2, π/2]; requires `angle_rad` | Turn of the tangent around the outward normal |
 | `curvature` | float | — | Any | Second lengthwise derivative, as a multiple of the length scale. Present means set (OpenVSP's `CurveSet`) |
 
 `strength` defaults to 1 and `slew_rad` to 0 where `angle_rad` is present. A side with no
-`angle_rad` leaves its first derivative to OpenVSP's continuity solve, and one with no `curvature`
-its second; OpenVSP's values for such controls are outputs of the solve, and an import does not
-write them. With `continuity` ≥ 1 the two directions' angle, strength and slew must be equal, and
+`angle_rad` leaves its first derivative blank, and one with no `curvature` its second, to be found
+from the neighboring stations so that `continuity` holds
+([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)).
+OpenVSP's values for such controls are outputs of its own solve, and an import does not write them.
+The FreeCAD loft does not yet build blank controls and refuses them. With `continuity` ≥ 1 the two directions' angle, strength and slew must be equal, and
 with `continuity` = 2 their curvature too.
 
 ---
@@ -230,7 +252,13 @@ problem) and the field. Beyond the per-field constraints:
   taken from `width_m` and `height_m`. With `skew`, `vskew` or `keystone` the sides' lengths
   differ from those, and the check against the actual sides is made when the section is built;
 - a `spiral_rounded_rectangle` needs `limits`;
+- `tessellation.points_round` is $8k + 1$ between 9 and 1001, and every station but the first has
+  `points_along` between 2 and 1000;
 - mirror plane names are unique, as are station names.
+
+**Not yet read: `tessellation` and `points_along`** (oml.md plan IP-OML-30). Until then `read()`
+refuses a file that has them, as it refuses any key it does not know, and the two committed files
+do not have them; nothing enforces their constraints yet.
 
 What the reader does not check, because it needs the construction: a spiral corner's setback
 against `max_setback_m`, and whether the body is symmetric about its mirror planes. The builder
@@ -243,6 +271,9 @@ refuses the first; the import checks the second against OpenVSP's surface.
 ```toml
 format = 1
 name = "nose"
+
+[tessellation]
+points_round = 73  # 8k + 1; OpenVSP's analysis facets around the body
 
 [[mirror_plane]]
 name = "y0"
@@ -261,6 +292,7 @@ curvature = 0.0
 name = "bulkhead"
 x_m = 0.05
 continuity = 2
+points_along = 20  # along the span from "tip"
 [station.section]
 type = "rounded_rectangle"
 width_m = 0.1
@@ -274,6 +306,7 @@ curvature = 0.0
 [[station]]
 name = "aft"
 x_m = 0.08
+points_along = 12
 section = { type = "circle", diameter_m = 0.085 }
 closure = { type = "round", length = 0.5 }  # OpenVSP's round end cap, half as long as wide
 [station.controls.previous.all_sides]

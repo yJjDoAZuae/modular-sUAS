@@ -1,0 +1,16 @@
+# Measured 2026-12-10 for oml.md IP-OML-13: how closely an added station's OpenVSP cross-section can match the decided loft's section.
+# The loft (tools/oml/loft.py span_patches) of oml/tail.toml span 0 and oml/nose.toml span 1 (circle to square), U = 1, cut by the plane x = x0,
+#   x0 the mean x of the span's patches at the lengthwise parameter s and around-parameter 0.5. All mirror planes applied.
+# iso_s_x_spread_mm: how far the curve of constant s departs from a plane (an OpenVSP station is planar), over the cell's patches.
+# rounded_rectangle_mm: largest distance of the exact section from the closest symmetric rounded rectangle (width, height, center z,
+#   top and bottom corner radii; minimax by Nelder-Mead from a least-squares start). keystone_mm: the same with the top and bottom
+#   widths free (OpenVSP's keystone), tail only; fitted on a coarser boundary, so it can read slightly above the plain fit.
+# edit_k_mm: largest distance from a cubic-Bezier edit curve with k segments per loft piece, knots at the piece joints and evenly in
+#   the piece's parameter between, tangents from the exact section. Each segment is a cubic Bezier, as OpenVSP's CUBIC_BEZIER holds.
+body,span,s,x0_mm,iso_s_x_spread_mm,pieces_in_cell,rounded_rectangle_mm,keystone_mm,edit_1_mm,edit_2_mm,edit_4_mm,edit_8_mm
+tail,0,0.25,171.998,2.4895,6,0.1064,0.1276,0.5221,0.0460,0.0034,0.0006
+tail,0,0.5,202.707,10.2135,6,0.4412,0.4464,0.8893,0.1594,0.0125,0.0013
+tail,0,0.75,231.859,12.0647,6,0.5788,0.5589,0.5346,0.2745,0.0223,0.0019
+nose,1,0.25,11.292,0.0000,2,0.3344,,0.0458,0.0041,0.0010,0.0004
+nose,1,0.5,21.736,0.0000,2,0.9907,,0.0259,0.0023,0.0006,0.0003
+nose,1,0.75,35.750,0.0000,2,0.4249,,0.0242,0.0024,0.0004,0.0002
