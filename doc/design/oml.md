@@ -4848,8 +4848,8 @@ is the finest $8k + 1$ whose chord sag is at least the error at $B$ stations.
    measured with 20 added (105 points, 0.108 mm, would need about 24).
    *Benefits.* The 22-station file opens in 5.4 s and builds in 35 to 95 s (both measured).
    `CompGeom` within 0.06 % of 401.
-   *Drawbacks.* The tail's tolerance is about the nose's unaided 0.117 mm, coarser than the
-   committed file's 401 points around.
+   *Drawbacks.* The tail's tolerance is about the nose's unaided 0.117 mm, and its analysis is
+   coarser than at 401 points around, the finest measured.
    *Prerequisites.* None.
 3. **$B$ = 40.** The tail records 129 points around: a tolerance of 0.071 mm against 0.066 mm
    measured with 40 added (137 points, 0.063 mm, would need about 42).
@@ -5203,7 +5203,6 @@ It affects any definition with a blank control. Today's nose and tail have none,
    *Benefits.* The surface is exact: a weighted sum of exact sections is an exact section. It matches
    OpenVSP for C0 and C2 stations wherever OpenVSP's solve is sound, and stays sound where that
    diverges. It approaches a smooth body quickly as stations are added, in position and in direction.
-   A definition with everything set is unchanged.
    *Drawbacks.* A change to one station changes the surface through its whole run. All of a run's
    sections must share one layout of pieces and parameter speeds, rather than one per span, or a
    crease appears along the lengthwise joints where the run includes a circle (0.7° on the nose). A
@@ -5215,8 +5214,9 @@ It affects any definition with a blank control. Today's nose and tail have none,
    *Prerequisites.* None.
 2. **Solve at the middle of each side, and spread across the corners.** The same solve, on four lines
    only. The results are then treated as if the designer had set them.
-   *Benefits.* The smallest change: each span is still built from its own two stations, with today's
-   layouts and degrees. The solved values can be shown to the designer as ordinary controls.
+   *Benefits.* Each span is built from its own two stations, with its own layout and degree, so
+   a run whose sections differ much in kind stays within FreeCAD's degree limit. The solved values
+   can be shown to the designer as ordinary controls.
    *Drawbacks.* The corners do not follow the sections. Between stations whose corners move
    differently from their sides, the surface is up to 1.3 mm off with 2 blank stations between the
    ends, and its direction stays 7° to 10° off however many are added. OpenVSP solves for the whole
@@ -5355,7 +5355,7 @@ Alternative 1. The definition's lofting is meant to be OpenVSP's, and this is th
 keeps an authored model's shape on import. Its cost is real: a designer who spaces blank stations
 unevenly gets a poor surface, and only a fold is refused. Evenly spaced stations or a set direction cure
 it. If uneven blank stations are something the project expects to use, alternative 4 is the better
-choice; it can also be added later without changing any existing definition.
+choice.
 
 **Evidence**
 

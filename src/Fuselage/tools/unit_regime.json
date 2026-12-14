@@ -1396,6 +1396,14 @@
   "preview.VIEWS": {
    "unit": "none"
   },
+  "pushed_tree.NO_COMMIT": {
+   "reason": "git's all-zero object name, forty characters long",
+   "unit": "none"
+  },
+  "pushed_tree.ROOT": {
+   "reason": "a path: the repository root, three levels above the module",
+   "unit": "none"
+  },
   "refused_surface.COARSE_STEP_M": {
    "reason": "the part-wide station step",
    "unit": "m"

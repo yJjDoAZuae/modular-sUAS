@@ -32,6 +32,13 @@
 # the one push where the gate matters most. Observed on the 2026-11-11 history rewrite, where
 # both hooks skipped and only a manual run beforehand had checked anything.
 #
+# **The pre-push hooks check the commit being pushed, not the working tree.** Both checks read
+# files from disk, so run directly they judged whatever sat in the working tree at push time: an
+# uncommitted edit failed a push of clean commits on 2026-12-14. `pushed_tree.py` runs each one
+# inside a temporary clone of the pushed commit instead. One dependence on the working tree is
+# pre-commit's own and remains: it fails a hook if a tracked file changes *while* the hook runs,
+# so do not edit files during a push.
+#
 # Install with:   uv run pre-commit install && uv run pre-commit install --hook-type pre-push
 # Bypass once:    git commit --no-verify        (and then fix what it found)
 # Remove:         uv run pre-commit uninstall
@@ -53,7 +60,7 @@ repos:
       # disagreement is information.
       - id: source-identity-and-spelling
         name: American spellings and no names in source
-        entry: python src/Fuselage/tools/source_spelling.py
+        entry: python src/Fuselage/tools/pushed_tree.py source_spelling.py
         language: python
         pass_filenames: false
         always_run: true
@@ -64,7 +71,7 @@ repos:
       # per-commit run would be the thing people disable.
       - id: doc-invariants
         name: documentation invariants
-        entry: python src/Fuselage/tools/doc_check.py
+        entry: python src/Fuselage/tools/pushed_tree.py doc_check.py
         language: python
         pass_filenames: false
         always_run: true
