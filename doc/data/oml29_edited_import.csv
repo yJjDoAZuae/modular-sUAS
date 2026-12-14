@@ -1,0 +1,18 @@
+# Importing today's tail after an edit in OpenVSP, by what the import keeps (oml.md OQ-DES-OML29). Measured 2026-12-12, OpenVSP 3.50.5, U = 1.
+# The export as decided (OQ-DES-OML27, -30): 8 stations added, evenly spaced, every station an edit curve, added stations blank and C2, the definition's two stations C0 and blank. The file was then edited: the front station (own) or the middle added station (added) widened 5 %, nothing else changed.
+# Each row: the imported definition's exact FreeCAD loft (blank controls found by the whole-section solve, every span one unit) against OpenVSP's surface of the edited file, at 8 points along each of its 9 gaps and 96 around; largest and rms distance, largest and rms angle between the surfaces' normals.
+# The FreeCAD loft cannot yet loft an edit-curve station, so kept sections are written as rounded rectangles: the widened own station fitted with radius 10.250 mm (largest distance 0.043 mm), each added station with fitted top and bottom radii (0.633 mm from its section for the middle one).
+# window w: the added stations within w places of the edited station kept, the rest dropped; the stations kept are then unevenly spaced.
+edit,import,stations,max_mm,rms_mm,max_deg,rms_deg
+none,every station restored from its saved copy; added stations dropped,2,0.1053,0.0130,2.190,0.271
+own,edit ignored: every station restored,2,2.2743,0.2974,17.814,3.205
+own,edited shape (fitted) with the saved controls; added stations dropped,2,2.5072,0.9287,17.810,4.339
+own,as above with window 1,3,4.2382,1.9590,86.944,9.219
+own,as above with window 2,4,4.1942,1.1022,88.714,9.605
+own,as above with window 3,5,1.9150,0.6348,85.148,8.316
+added,edit ignored: every station restored,2,1.6655,0.3748,13.050,3.135
+added,edited added station kept; the rest dropped,3,2.1243,0.5612,20.492,4.072
+added,window 1,5,0.8998,0.2525,68.690,5.406
+added,window 2,7,0.9629,0.2005,20.527,2.943
+added,window 3,9,0.7829,0.1624,16.084,2.656
+added,every added station kept,10,0.7972,0.1674,13.836,2.716

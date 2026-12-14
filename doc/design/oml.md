@@ -41,6 +41,7 @@ flowchart LR
     sweep --> uc4["UC-OML-4 Build a cowl from<br/>the exact OML at any U"]
     designer --> uc5["UC-OML-5 Write or edit a shape<br/>in its definition file"]
     designer --> uc6["UC-OML-6 Render views of the OML<br/>to confirm it visually"]
+    designer --> uc7["UC-OML-7 Edit an exported shape in OpenVSP<br/>and import the edit back"]
 ```
 
 | ID | Use Case | Primary Actor | Mechanism |
@@ -51,6 +52,7 @@ flowchart LR
 | UC-OML-4 | Supply the cowl construction with the OML solid at any `U` | Sweep operator | `cowl_tree`, through the OML builder (§3) |
 | UC-OML-5 | Specify a new shape, or change one, by editing its definition file by hand | Airframe designer | Definition file (§2.3) |
 | UC-OML-6 | Render views of the FreeCAD OML, with its stations, mirror planes and curvature shown, to confirm the shape is what was meant | Airframe designer | Render workflow (§7) |
+| UC-OML-7 | Edit an exported shape in OpenVSP, then import the edited `.vsp3` so that the edit reaches the definition and the FreeCAD OML as it looked in OpenVSP | Airframe designer | Export (§5), then import (§4), which writes the definition from the file alone ([OQ-DES-OML29](#open-questions)) |
 
 These refine UC-9 of the [FreeCAD migration architecture](../architecture/freecad_migration.md),
 whose "driven OpenVSP path" this makes two-way.
@@ -733,7 +735,7 @@ What follows from this:
 along $y$ by $\Delta y$, and its vertical skew $k_v$ shifts its right side along $z$ by
 $\Delta z$, as fractions of its width $w$ and height $h$ (m). Its keystone $k \in (0, 1)$ sets the
 top and bottom widths, 0.5 for a rectangle (§3.8;
-[oml_definition.md](../schemas/oml_definition.md)). An `EDIT_CURVE`'s points $(p_y, p_z)$ are
+[oml_definition.md](../schemas/oml_definition.md)). A free-form section's points $(p_y, p_z)$ are
 fractions of the station's width and height (§3.1). OpenVSP's re-approximation tolerance is
 relative to the section's size (§2.4, step 1):
 
@@ -784,26 +786,36 @@ approximated silently ([OQ-DES-OML1](#open-questions), resolved 2026-11-29).
 - **Exact to the curve**: the type *is* a polynomial curve, so FreeCAD builds the same curve
   OpenVSP holds, and the two agree to rounding.
 
-| OpenVSP type | What it defines | FreeCAD geometry | Exact |
-| --- | --- | --- | --- |
-| `POINT` | A single point, closing the body at an apex | A vertex | To intent |
-| `CIRCLE` | A circle of the station's diameter | A circle | To intent |
-| `ELLIPSE` | An ellipse of the station's width and height | An ellipse | To intent |
-| `ROUNDED_RECTANGLE` | Straight sides joined by circular corner arcs tangent to them, with per-corner radii and the type's skew and keystone parameters | Lines and circular arcs | To intent |
-| `EDIT_CURVE`, linear | A polygon through the designer's points | Lines | To the curve |
-| `EDIT_CURVE`, PCHIP | A piecewise cubic through the designer's points, with OpenVSP's slope rule | A cubic B-spline | To the curve, given OpenVSP's slope rule |
-| `EDIT_CURVE`, cubic Bézier | Cubic Bézier segments from the designer's control points | A cubic B-spline | To the curve |
-| Spiral-transition rounded rectangle (this project's type, not OpenVSP's) | Straight sides, each corner a monotone curvature transition, a constant-curvature arc and a mirrored transition (§3.6) | Lines, Pythagorean-hodograph quintic transitions, circular arcs | To intent in FreeCAD; exported as an `EDIT_CURVE` whose arcs and transitions are approximated (§3.6) |
-| `SUPER_ELLIPSE` | \|x/a\|ⁿ + \|y/b\|ⁿ = 1 and OpenVSP's generalizations of it | None exact; deferred (§3.5) | No exact form: refused until §3.5 is implemented |
-| `FILE_FUSE` | A list of points read from a file | None | No exact form: refused |
+| OpenVSP type | Definition type | What it defines | FreeCAD geometry | Exact |
+| --- | --- | --- | --- | --- |
+| `POINT` | `point` | A single point, closing the body at an apex | A vertex | To intent |
+| `CIRCLE` | `circle` | A circle of the station's diameter | A circle | To intent |
+| `ELLIPSE` | `ellipse` | An ellipse of the station's width and height | An ellipse | To intent |
+| `ROUNDED_RECTANGLE` | `rounded_rectangle` | Straight sides joined by circular corner arcs tangent to them, with per-corner radii and the type's skew and keystone parameters | Lines and circular arcs | To intent |
+| `EDIT_CURVE`, linear | `polygon` | A polygon through the designer's points | Lines | To the curve |
+| `EDIT_CURVE`, PCHIP | `hermite_spline` | A piecewise cubic through the designer's points, its slopes central differences on the points (OpenVSP's rule) | A cubic B-spline | To the curve, given OpenVSP's slope rule |
+| `EDIT_CURVE`, cubic Bézier | `bezier_spline` | Cubic Bézier segments from the designer's control points | A cubic B-spline | To the curve |
+| None: this project's type | `spiral_rounded_rectangle` | Straight sides, each corner a monotone curvature transition, a constant-curvature arc and a mirrored transition (§3.6) | Lines, Pythagorean-hodograph quintic transitions, circular arcs | To intent in FreeCAD; exported as an `EDIT_CURVE` whose arcs and transitions are approximated (§3.6) |
+| `SUPER_ELLIPSE` | None | \|x/a\|ⁿ + \|y/b\|ⁿ = 1 and OpenVSP's generalizations of it | None exact; deferred (§3.5) | No exact form: refused until §3.5 is implemented |
+| `FILE_FUSE` | None | A list of points read from a file | None | No exact form: refused |
 
-`EDIT_CURVE` is the free-form type: the designer places points around the section, scaled by
-the station's width and height, and OpenVSP joins them by straight lines, by a smooth
+`EDIT_CURVE` is OpenVSP's free-form type: the designer places points around the section, scaled
+by the station's width and height, and OpenVSP joins them by straight lines, by a smooth
 interpolating cubic, or by cubic Bézier segments whose handles the designer sets, with a sharp
 or smooth join at each point. It serves sections the parametric types cannot express: a flat
 bottom, a keel or chine line, a canopy bulge, a section that differs top to bottom, or one
 traced from a drawing. It is also the encoding the export (§5) falls back on for a section that
 has no native OpenVSP type.
+
+The definition holds such a section as one of three types, each named for the curve it is:
+`polygon`, `hermite_spline` and `bezier_spline` (decided 2026-12-14,
+[OQ-DES-OML36](#open-questions)). They are not named after OpenVSP's type because they do not
+carry its meaning: their loft controls are measured from the section's own outward direction
+(§3.3), not from OpenVSP's assumed circle, so the same points and controls give a different
+surface in each tool, and OpenVSP's rounding of edit-curve points has no counterpart. The import
+reads an `EDIT_CURVE` as the type its curve type names, and the export writes each type back as
+an `EDIT_CURVE` of that curve type. **Not yet implemented:** the reader and the import and export
+still use a single `edit_curve` type with a `mode` key (IP-OML-36).
 
 Every type not in the table, such as `GENERAL_FUSE` and OpenVSP's airfoil types, is refused
 until its construction is read from OpenVSP's source and classified here.
@@ -842,9 +854,11 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
    item 10's. A flat end closes the first or last station with a planar face, with no point
    station (item 11), and a point lying flat in its neighbor's plane is refused, naming the span. A span
    that touches an ellipse
-   or an `EDIT_CURVE` is refused, naming the span and the type, until those types' pieces are
-   decided, and so is a rounded rectangle whose corner arc reaches past the midpoint of a side it
-   joins.
+   or a free-form section (`polygon`, `hermite_spline` or `bezier_spline`, §3.1) is refused,
+   naming the span and the type, until those types' pieces are
+   decided (for the free-form sections, open: [OQ-DES-OML34](#open-questions) and
+   [OQ-DES-OML35](#open-questions)), and so is a rounded rectangle whose corner arc reaches
+   past the midpoint of a side it joins.
 2. **A circle takes its neighbor's proportions.** A circle has no sides of its own. In each span
    it is divided into arcs: in each quarter, each half side's arc turns a quarter turn times that
    half side's share of the other station's quarter length, and the corner's arc turns the rest.
@@ -2177,8 +2191,8 @@ OpenVSP's re-approximation of the section adds to both. Data:
 ## 4. Import from OpenVSP — §4
 
 **Implemented** (IP-OML-5, IP-OML-6), except reading the analysis tessellation into the
-definition (IP-OML-30) and dropping the cross-sections marked `oml_generated`, which waits on the
-export adding them (IP-OML-15). The import reads a `.vsp3` through OpenVSP's Python API, not its XML:
+definition (IP-OML-30) and importing a file that holds the export's added stations, which waits
+on the export adding them (IP-OML-15). The import reads a `.vsp3` through OpenVSP's Python API, not its XML:
 the XML's section-type labels are stale and have already produced wrong answers
 ([cowl.md §1.1](cowl.md#11-what-the-model-actually-contains)). It fills the definition (§2) from
 the model, takes the mirror planes as an input, since a `.vsp3` does not record them, and writes
@@ -2189,17 +2203,20 @@ by evaluating it at mirrored points, and refuses the shape, naming the plane and
 asymmetry found, if it is not within tolerance. A mirror plane is a claim about the design, and
 the import does not enforce a symmetry the authored shape does not have.
 
-A `.vsp3` the export wrote holds stations it added between the definition's own (§5). The import
-drops every cross-section carrying the `oml_generated` attribute and builds the definition from
-the rest (decided 2026-12-06, [OQ-DES-OML16](#open-questions)), so a round trip keeps the
-definition's stations and does not turn the export's approximation into the shape. A station a
-designer inserts in OpenVSP is unmarked and kept. One copied from an added station carries its
-marker and is dropped, and an added station edited in OpenVSP is dropped with its edits.
-
-In a span the export writes as edit curves (§5), the definition's own stations at the span's ends
-are edit curves in the file too, and where stations were added between them they carry no controls on
-the side facing the span. How the
-import restores them is open ([OQ-DES-OML29](#open-questions)).
+**The file is authoritative** (decided 2026-12-13, [OQ-DES-OML29](#open-questions)). The import
+writes every station the file holds, as the file holds it, and makes no reference to any earlier
+definition. A file the export wrote is read like any other: the stations the export added between
+the definition's own (§5) become stations of the new definition, and a station written as an
+`EDIT_CURVE` comes back as the free-form type its curve type names (§3.1), a `bezier_spline` for
+every station the export writes. So an export followed by an import does not return the definition
+that was exported wherever the export added stations or wrote `EDIT_CURVE`s. On today's tail, the
+span between its two rounded rectangles comes back as 10 `bezier_spline` stations with blank
+controls and C2, and today's nose comes back with its 4 stations as `bezier_spline`s. That is
+intended: a file that was not edited in OpenVSP has no reason to be imported, and one that was comes
+back as the designer saw it there. Lofting the free-form spans such a definition holds is refused
+today
+(§3.3); how it is done is open ([OQ-DES-OML34](#open-questions),
+[OQ-DES-OML35](#open-questions)).
 
 ---
 
@@ -2207,8 +2224,8 @@ import restores them is open ([OQ-DES-OML29](#open-questions)).
 
 **Implemented for the definition's own stations** (IP-OML-4, IP-OML-10, IP-OML-24). **Not yet
 implemented:** writing the definition's analysis tessellation (IP-OML-30), which replaces
-OpenVSP's default of 17 points around the circumference, and the added stations and their `oml_generated` mark
-(IP-OML-13, IP-OML-15), whose count follows from the between-stations tolerance (§6). The export writes a `.vsp3` from the definition through the same API:
+OpenVSP's default of 17 points around the circumference, and the added stations
+(IP-OML-13), whose count follows from the between-stations tolerance (§6). The export writes a `.vsp3` from the definition through the same API:
 each station, cross-section type and parameter, and loft control, set to the definition's
 values. A shape that came in through §4 goes back out with the same values it came in with. The
 exported file is then opened again through the API and checked against the definition, so that
@@ -2263,18 +2280,13 @@ definition's own stations go out with their own values; the added ones are gener
     the export's length scale. Leaving the ends unset is essential: with the definition's controls
     there, which set both a direction and a curvature, the solve diverges (15.7 mm off with 4
     stations added to today's tail, 704 mm with 8). Where no station is added, the definition's
-    own controls are kept on both sides. How the import restores the definition's stations is
-    [OQ-DES-OML29](#open-questions).
+    own controls are kept on both sides. The import keeps all of these stations as the file holds
+    them ([OQ-DES-OML29](#open-questions)).
 
   On today's tail the curves hold the section within 0.011 mm, and OpenVSP's surface is within
   0.176, 0.105, 0.047 and 0.016 mm of the loft, and 2.8°, 2.2°, 1.9° and 1.1° of its direction, with
   6, 8, 12 and 20 stations added. Today's nose needs none: its own stations as edit curves hold
   0.020 mm and 0.33°.
-- **Marked** (decided 2026-12-06, [OQ-DES-OML16](#open-questions)). Each added station's
-  cross-section carries an OpenVSP string attribute named `oml_generated`, whose value names the
-  span it was added to. OpenVSP writes it to the `.vsp3` and keeps it on the same cross-section
-  through a reload and through stations inserted around it, so an import can tell the station
-  apart (§4).
 - **Derivatives, in a rounded-rectangle span.** Every added station sets its angle, slew, strength
   and curvature on every side, equal on its L and R sides, from the FreeCAD OML's exact first and
   second derivatives at that side's midpoint, where OpenVSP's assumed circle and the true normal
@@ -2570,10 +2582,11 @@ tolerances of §6 are set (IP-OML-16).
 | OQ-DES-OML20 | What the FreeCAD loft does with a slew. | Not blocking |
 | OQ-DES-OML24 | What tolerances make a `.vsp3` equivalent to the exact loft, and so how many stations the export adds. | Blocking IP-OML-13, IP-OML-16, IP-OML-30, IP-OML-31, IP-OML-32, OQ-DES-OML28 |
 | OQ-DES-OML28 | What station budget sets each body's analysis tessellation. | Blocking IP-OML-32 |
-| OQ-DES-OML29 | How an import restores a definition station the export wrote as an edit curve. | Blocking IP-OML-13, IP-OML-15 |
 | OQ-DES-OML31 | How the FreeCAD loft finds the direction and curvature a station leaves blank. | Blocking IP-OML-34 |
 | OQ-DES-OML32 | How the lengthwise parameter is shared between spans of unequal length where controls are blank. | Blocking IP-OML-34 |
 | OQ-DES-OML33 | What a curvature means on a side whose direction is blank. | Blocking IP-OML-34 |
+| OQ-DES-OML34 | How the loft divides and joins the stations of a span that touches an edit curve, whether the other station is an edit curve, a rounded rectangle or a circle. | Blocking IP-OML-35 |
+| OQ-DES-OML35 | Which outward direction a set angle and curvature are measured from on a cubic free-form section (`hermite_spline` or `bezier_spline`), and so which surface its controls specify. | Blocking IP-OML-35 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -3652,7 +3665,7 @@ needs them.
   [oml_loft.md §4.1](../algorithms/oml_loft.md#41-common-degree-common-knots-corresponding-features).
 - The measurements it rests on: [§3.8](#38-why-the-loft-is-laid-out-this-way-what-was-measured).
 
-### OQ-DES-OML16 — How an import tells the definition's stations from those the export added — RESOLVED 2026-12-06
+### OQ-DES-OML16 — How an import tells the definition's stations from those the export added — SUPERSEDED 2026-12-13 BY OQ-DES-OML29
 
 **Problem**
 
@@ -3680,35 +3693,22 @@ station count on every round trip.
 Alternative 1 with a user-parameter marker, if OpenVSP keeps it through a save and reload, since
 the file then explains itself to both tools; alternative 2 otherwise.
 
-**Decision**
+**Superseded by**
 
-Alternative 1, as recommended. The export marks each station it adds, and the import drops every
-marked station and builds the definition from the rest. The marker is an OpenVSP attribute named
-`oml_generated` on the added station's cross-section, not a user parameter as the recommendation
-said: OpenVSP 3.50.5 keeps user parameters in one group for the whole model, where a station
-could only be named by its index, which a station inserted in OpenVSP shifts. An attribute is
-attached to the cross-section itself. The recommendation's condition was checked on 2026-12-06 in
-OpenVSP 3.50.5: the attribute is written to the `.vsp3`, comes back on the same cross-section after
-a reload, and stays with it when a station is inserted before it.
-
-**Rationale**
-
-The project owner chose it as recommended. Inferred: the file then explains itself to both tools,
-and OpenVSP stays an authoring tool for an exported shape.
+[OQ-DES-OML29](#open-questions), decided 2026-12-13 for its alternative 4: an imported `.vsp3` is
+authoritative, and the import keeps every station it holds, the added ones included. The import
+no longer needs to tell the definition's stations from the export's, so the question is moot.
+It had been resolved on 2026-12-06 for alternative 1: the export marked each added station with
+an OpenVSP attribute named `oml_generated` on its cross-section, chosen over a user parameter
+because OpenVSP 3.50.5 keeps user parameters for the whole model, where a station can only be
+named by an index that an inserted station shifts. OpenVSP was measured to keep the attribute
+through a save and reload, through stations inserted before it, and onto a copied station. The
+mark existed only so that the import could drop those stations, so the export no longer writes
+it.
 
 **Caveats**
 
-- Copying a marked station onto another in OpenVSP copies its marker too (measured), so the
-  import drops the copy. A station the designer inserts is unmarked and kept.
-- What the import does with a marked station a designer changed in OpenVSP is not decided: it is
-  dropped like any other. Telling it apart would need the marker to carry what the export wrote.
-- Deleting a marker in OpenVSP makes that station part of the definition on import.
-
-**Where it is recorded**
-
-- The marker: [§5](#5-export-to-openvsp--5), "How the added stations are made".
-- The import's handling: [§4](#4-import-from-openvsp--4).
-- The test: Test Strategy, `test_oml_import_drops_generated_stations`.
+None. Nothing implemented the mark.
 
 ---
 
@@ -4766,9 +4766,8 @@ Alternative 3, as recommended. In a span whose loft sections between stations ar
 rectangles, the export writes every station of the span, the stations it adds and the
 definition's own two at the span's ends, as a cubic-Bézier edit curve of the loft's section by a
 plane across the body. The parameter $t$ follows the loft's own parameter, and the added stations
-are evenly spaced along the body. The construction is set out in §5. How an import turns the
-definition's stations back into the definition's is
-[OQ-DES-OML29](#open-questions).
+are evenly spaced along the body. The construction is set out in §5. An import keeps these
+stations as the file holds them ([OQ-DES-OML29](#open-questions)).
 
 **Rationale**
 
@@ -4785,7 +4784,8 @@ assume at the lowest cost, and rests only on the loft and on OpenVSP's documente
   in `SetEditXSecPnts` when two knots came within about 10⁻⁵ of each other in $t$.
 - In such a span the export also replaces the definition's own stations' controls with the loft's
   derivatives along the body (the angles are the definition's; the strengths are not), so the
-  import must restore the controls as well as the sections (OQ-DES-OML29).
+  import must restore the controls as well as the sections. Since 2026-12-13 it does not: it keeps
+  the file's stations as they are (OQ-DES-OML29).
 - **The controls part was replaced on 2026-12-11** by [OQ-DES-OML30](#open-questions)'s decision.
   With the loft's derivatives at the four sides, the surface's direction stays wrong by up to 8.9° at
   the corners at any count. The added stations now carry no controls, and OpenVSP's solve, which this
@@ -4893,41 +4893,18 @@ varied about twofold between runs.
 The nose's sag at the same values is 0.192, 0.114, 0.076 and 0.067 mm at 81, 105, 129 and 137
 points around, and its `CompGeom` changes match the tail's to within 0.01 %.
 
-### OQ-DES-OML29 — How an import restores a definition station the export wrote as an edit curve — OPEN
+### OQ-DES-OML29 — How an import brings back an exported file that was edited in OpenVSP — RESOLVED 2026-12-13
 
 **Problem**
 
-The export writes a body's definition file out as an OpenVSP `.vsp3`, and the import reads a
-`.vsp3` back into a definition file. Between the definition's own cross-sections (stations) the
-export adds stations of its own, so that OpenVSP's surface stays within a tolerance of the exact
-FreeCAD solid, and it marks each added station with an attribute, `oml_generated`, which the
-import uses to drop it (OQ-DES-OML16). Every station the import does not drop becomes a station of
-the definition it writes.
-
-It was decided on 2026-12-10 (OQ-DES-OML27) that in a span whose sections between stations are
-not rounded rectangles, as on today's tail, the export writes every station of the span as an
-OpenVSP edit curve: a closed curve of cubic Bézier segments defined point by point. That includes
-the definition's own stations at the span's ends, which in the definition are rounded rectangles.
-Where it adds stations between them, the export also removes those stations' loft controls, the
-angle, strength and curvature the surface leaves them with, on the side facing the span, and leaves
-OpenVSP to solve for them (OQ-DES-OML30).
-
-An import of such a file, as built today, keeps those two stations as they are in the file. Its
-definition then has edit curves where the original had rounded rectangles: the corner arcs become
-cubic approximations, and the designer's controls are missing. With those controls blank, the
-loft would find them from the neighboring stations (§3.3) and build a different body after a round
-trip (export, then import). The import must restore
-the definition's stations, and must also decide what to do when a designer has edited one of them
-in OpenVSP.
-
-Recognizing the rounded rectangle from the edit curve's points is not enough. The section can be
-recovered: the knots lie on the definition's rectangle to within 2 × 10⁻¹⁷ m, and three corner
-knots give its radius to within 6 × 10⁻¹⁷ relative. But the definition's controls cannot: they
-are not recorded anywhere in the file.
-
-This affects only exported files with such spans, today the tail's. It affects no part. It
-blocks the export writing such spans (IP-OML-13), and the import's handling of exported files
-(IP-OML-15).
+A designer may export a body, edit it in OpenVSP and import the edited file (UC-OML-7). Where the
+loft's sections between two stations are not rounded rectangles, as on today's tail, the export
+writes every station of the span as an edit curve (OpenVSP's free-form cross-section), adds
+stations of its own between them (8 on the tail), and leaves the controls facing the span blank,
+so the file alone does not give back the definition's own stations. Measured on the tail, an edit
+in OpenVSP stays local because the added stations hold the body around it, while the same edit
+carried into the definition alone spreads over the whole span: 2.51 mm and 17.8° from what the
+designer saw, no closer than ignoring the edit (2.27 mm).
 
 *Re-posed 2026-12-11: OQ-DES-OML30 decided that such stations go out with no controls on the side
 facing the span, where the export had been going to write rescaled ones. The controls are now absent
@@ -4936,46 +4913,44 @@ rather than altered, which changes what alternative 2 can return.*
 *Re-posed 2026-12-11: the loft is to accept blank controls (§3.3), so a station imported without its
 controls builds a different shape instead of being refused.*
 
+*Re-posed 2026-12-12: rewritten in plainer terms at the project owner's request. The alternatives and
+the recommendation are unchanged.*
+
+*Re-posed 2026-12-12: widened from restoring the definition's own stations to importing a file the
+designer edited, which the project owner named as the use case: an unedited file has no reason to
+be imported. Refusing an edited station, the earlier recommendation, defeats that use, and is
+withdrawn as an alternative. Keeping an edited station with blank controls is folded into
+alternative 2, which restores the controls from the saved copy instead, since the copy holds them.
+A separate side file in place of the saved copy is not posed again, for the reasons OQ-DES-OML16
+rejected it. Edits to added stations are now covered too.*
+
+*Re-posed 2026-12-13: alternative 4 was added by the project owner on deciding. Alternatives 1 to 3
+all assumed that the export saves a copy of each of the definition's stations, as an attribute on
+its cross-section, for the import to restore from.*
+
 **Alternatives**
 
-1. **Store the definition's station on its cross-section; refuse an edited one.** The export puts
-   the definition's whole station (its section, controls and continuity, as the definition file's
-   own text) in a string attribute on that station's cross-section, for example
-   `oml_definition_station`. The import replaces the station with the stored one. To catch edits,
-   it rebuilds the edit curve and controls the export would write from the stored station and
-   compares them with the file's. If they differ, it refuses the file, naming the station.
-   *Benefits.* A round trip returns the definition exactly. An edit is never silently lost, and
-   never silently becomes part of the definition.
-   *Drawbacks.* A designer cannot edit such a station in OpenVSP and import the result; the edit
-   has to be made in the definition file. The attribute duplicates the definition inside the
-   `.vsp3`.
-   *Prerequisites.* None.
-2. **Store the definition's station on its cross-section; keep an edited one as edited.** As
-   alternative 1, but when the file's curve or controls differ from what the export would write,
-   the import keeps the station as OpenVSP has it, an edit curve with the file's controls, and
-   reports that it did.
-   *Benefits.* A round trip returns the definition exactly, and a designer's edit in OpenVSP comes
-   through.
-   *Drawbacks.* An edited station comes back with its controls blank, so the body takes the shape the
-   loft finds for them, not the one the designer's controls gave, until they are written in again.
-   The definition's section type changes to an edit curve.
-   *Prerequisites.* None.
-3. **Restore from the definition file the export was written from.** The import of an exported
-   file is given that definition file too, and takes each marked definition station from it by
-   name.
-   *Benefits.* Nothing is added to the `.vsp3`.
-   *Drawbacks.* The `.vsp3` no longer explains itself: an import without the right definition
-   file cannot restore the stations, and a stale or mismatched file must be detected. It is the
-   sidecar OQ-DES-OML16 set aside for the same reasons.
-   *Prerequisites.* A way to tell that the given definition file is the one the export used, for
-   example a hash of it stored in the `.vsp3`.
+1. **Keep an edited span as OpenVSP has it.** Spans with no edit are restored from the saved
+   copies; in a span where anything changed, every station is kept as the file has it. It brought
+   the edit back, within 0.80 mm and 13.8° with rounded rectangles standing in for the kept edit
+   curves, most of it the stand-ins, but an edited span became 10 edit-curve stations in place of
+   2 rounded rectangles. It needs the FreeCAD loft to loft edit curves.
+2. **Restore every station, and take the edited station's changes into the definition.** The
+   definition stays small and in its own terms, but the edit spreads over the span: 2.51 mm and
+   17.8° after widening the front station, 2.12 mm and 20.5° after widening an added one.
+3. **As 2, and also keep the added stations nearest the edit.** Closer in distance (0.78 to
+   0.96 mm), but the unevenly spaced stations bent the surface by up to 69°, and 85° to 89° after
+   widening the front station.
+4. **The file is authoritative.** The import builds the definition from the file alone, every
+   station as the file has it, the added ones included, whether or not anything was edited.
+   Nothing is saved for the import, and nothing is compared with an earlier definition. One rule
+   for every file, but an exported span always comes back in the export's terms. On an edited
+   span it builds the same stations as alternative 1, so its measurements are alternative 1's.
 
 **Recommendation**
 
-Alternative 1. The round trip stays exact, and the file explains itself, as OQ-DES-OML16 chose for
-the added stations. An edit to such a station is rare, since the station is the definition's own,
-and it is better refused at the import, with the station named, than imported as a body whose shape
-has changed beyond the edit.
+Alternative 1: of the three then posed, the only one that brought the edit back as the designer saw
+it, while untouched spans came back in the definition's own terms.
 
 **Evidence**
 
@@ -4984,10 +4959,84 @@ station of its span as an edit curve. A string attribute holding a station's tex
 definition file's format, including quotes, `&` and angle brackets, was put on each end station's
 cross-section; after a save and reload it read back exactly. The edit points read back from the
 file matched the export's own, rebuilt from the definition, to within 1.7 × 10⁻¹³ m, which is
-what lets alternatives 1 and 2 tell an edited station from an untouched one. The recovery figures
+what lets the import tell an edited station from an untouched one. The recovery figures
 in the Problem were measured on the same file. That OpenVSP keeps an attribute on the same
 cross-section through stations inserted around it, and copies it with a copied station, was
 measured for OQ-DES-OML16.
+
+*2026-12-12.* Importing an edited file, on today's tail
+([oml29_edited_import.csv](../data/oml29_edited_import.csv)). The export was the decided one, with
+8 stations added. The file was then edited in one of two ways: the front station widened 5%, or the
+middle added station widened 5%. Each candidate import was built as an exact FreeCAD loft, its blank
+controls found by the whole-section solve with every span one unit, and compared with OpenVSP's
+surface of the edited file at 8 points along each of its 9 gaps and 96 around. The FreeCAD loft
+cannot yet loft an edit-curve station, so a kept section was written as a fitted rounded rectangle.
+
+| Import | Front station widened | Added station widened |
+| --- | --- | --- |
+| No edit: every station restored, added stations dropped | 0.105 mm, 2.2° (unedited file) | — |
+| Edit ignored: every station restored | 2.27 mm, 17.8° | 1.67 mm, 13.1° |
+| Alternative 2 | 2.51 mm, 17.8° | 2.12 mm, 20.5° |
+| Alternative 3, one kept on each side | 4.24 mm, 86.9° | 0.90 mm, 68.7° |
+| Alternative 3, two kept on each side | 4.19 mm, 88.7° | 0.96 mm, 20.5° |
+| Alternative 3, three kept on each side | 1.92 mm, 85.1° | 0.78 mm, 16.1° |
+| Alternative 1 | not run | 0.80 mm, 13.8° |
+
+Each cell gives the largest distance and the largest angle between the surfaces' normals. The first
+row is the export's own error, the same as OQ-DES-OML30 recorded. For alternative 1 most of the
+distance is the rounded rectangles standing in for the edit curves: the fitted one misses the middle
+added station's section by 0.633 mm before it is widened. Building each imported definition in
+OpenVSP instead of FreeCAD was tried and set aside: OpenVSP's own loft of the unedited two-station
+definition is already 2.27 mm and 22° from the exported file, which is the bulge the added stations
+exist to remove, so it measures OpenVSP's loft rather than the import.
+
+**Decision**
+
+Alternative 4, which the project owner added on deciding, in place of the recommended alternative
+1. An imported `.vsp3` is authoritative. The import writes a fresh definition file from the file
+and the mirror planes given with it alone, holding every station of the file as the file holds it.
+It makes no reference to any earlier definition: the export saves no copy of the definition's
+stations, and the import does not compare the file with what the export would have written.
+
+**Rationale**
+
+The project owner found it confusing for an edit in OpenVSP to decide which holds authority, the
+earlier definition for untouched spans and the file for edited ones. A file that was not edited in
+OpenVSP has no reason to be imported (stated 2026-12-12), so restoring untouched spans exactly
+buys nothing. Inferred: one rule for every file is simpler to state, build and test, and needs no
+saved copy and no detection of edits.
+
+**Caveats**
+
+- An exported span comes back in the export's terms. On today's tail that is 10 edit-curve
+  stations with blank controls and C2 where the definition had 2 rounded rectangles; the
+  designer's rounded rectangles and the controls facing the span are gone. Today's nose, whose
+  stations the export writes as edit curves with none added, comes back as 4 edit-curve stations.
+  Stations added in a rounded-rectangle span come back as rounded rectangles with their controls
+  set (§5).
+- The FreeCAD loft refuses any span that touches an edit curve (§3.3): OQ-DES-OML15 left those
+  pieces undecided until a shape needed them. An import of an exported tail or nose now produces
+  such spans, so building one waits on that decision, filed as OQ-DES-OML34 and OQ-DES-OML35
+  on 2026-12-13. The exported
+  curves have no straight half sides, which the loft's pieces assume.
+- Accuracy was measured only with rounded rectangles standing in for the edit curves: 0.80 mm and
+  13.8° after widening an added station, most of it the stand-ins (Evidence). The front-station
+  edit was not run this way.
+- How many stations a second export of an imported definition adds has not been measured.
+- OQ-DES-OML16's mark is moot, since the import no longer drops marked stations, and the export
+  no longer writes it ([OQ-DES-OML16](#open-questions), superseded).
+
+**Where it is recorded**
+
+- The import's rule: [§4](#4-import-from-openvsp--4).
+- The export, which no longer marks or saves anything for the import:
+  [§5](#5-export-to-openvsp--5).
+- The use case: UC-OML-7, in the use-case table.
+- The test: Test Strategy, `test_oml_import_keeps_every_station`.
+- The measurements: Evidence above, and
+  [oml29_edited_import.csv](../data/oml29_edited_import.csv).
+
+---
 
 ### OQ-DES-OML30 — What lengthwise controls the export's edit-curve stations carry — RESOLVED 2026-12-11
 
@@ -5095,8 +5144,9 @@ fewest stations.
 - Two neighboring spans that both have added stations would each be solved alone, so the surface
   could have a slight crease at the station between them. Neither of today's bodies has that, and it
   has not been measured.
-- The exported stations no longer hold the definition's controls on the side facing the span, so the
-  import has to restore them ([OQ-DES-OML29](#open-questions)).
+- The exported stations no longer hold the definition's controls on the side facing the span, so an
+  import of the file does not return them; it keeps the file's stations as they are
+  ([OQ-DES-OML29](#open-questions)).
 - Even spacing was chosen with the controls set and has not been compared again with them unset.
 - Measured in OpenVSP 3.50.5 only.
 
@@ -5418,6 +5468,448 @@ combination steadily.
 alternative 1 differs by 0, 0.11 mm and 0.15 mm. The changes on rebuilding are in the Problem; with a
 direction set in place of the curvature, the same steps changed nothing.
 
+### OQ-DES-OML34 — How the loft joins two stations when either is an edit curve — OPEN
+
+**Problem**
+
+Terms used here:
+
+- An **edit curve** is OpenVSP's free-form cross-section: a closed chain of cubic Bézier segments.
+  Each segment end, a **knot**, carries a value of OpenVSP's section parameter $t$, which runs from
+  0 to 4 once around the section (0 at the right side, 1 at the bottom, 2 at the left, 3 at the
+  top), and within a segment $t$ runs evenly with the Bézier parameter.
+- OpenVSP's other section types carry $t$ too, laid out by OpenVSP. On a **rounded rectangle**,
+  measured in OpenVSP 3.50.5, $t$ runs evenly in length along each straight half side at the rate
+  of the rectangle without its rounding (a quarter of $t$ per half width or half height). Each
+  corner takes the rest of its quarter, in two halves that meet at the rectangle's own corner
+  ($t$ = 0.5, 1.5, 2.5, 3.5), each half turning 45° evenly in angle over its own side's remainder.
+  On the tail's 30 mm × 60 mm station with 10 mm corners, the right half side runs from $t$ = 0
+  to 0.333, the corner from 0.333 to 0.833 with its middle at 0.5, and the bottom half side from
+  0.833 to 1. A **circle** is a rounded rectangle whose half sides have no length, so $t$ runs
+  evenly in angle, to within the ±4% by which OpenVSP's own circle departs from a true one.
+- The **loft** is the exact FreeCAD surface built from the definition file (§3.3). Between two
+  stations it joins the point at each value of a common section parameter $v$ on one station to
+  the point at the same $v$ on the next, so which points it joins is set by how $v$ is laid out on
+  each station. For today's other types that layout is §3.3 item 1: both stations are divided into
+  the same 12 **pieces** (in each quarter a half side, the corner and the next half side), each
+  piece gets a **share** of $v$ in proportion to its two stations' lengths averaged, and each
+  station's half sides are reparameterized so that its **speed** (distance moved per unit of $v$)
+  is continuous at every joint, while corners keep their own parameter.
+- A **mixed span** joins an edit curve to a station of another type.
+
+The loft refuses every span that touches an edit curve, naming it, because
+[OQ-DES-OML15](#open-questions) left the edit curve's pieces undecided until a shape needed one. A
+shape now does. Since [OQ-DES-OML29](#open-questions) an import keeps every station as the file
+holds it, and the export writes edit curves wherever the loft's sections are not rounded
+rectangles (§5). Today's tail, exported and imported, comes back as 10 edit-curve stations of 48
+segments each with every control blank, and today's nose as 4 edit-curve stations. Neither can be
+built in FreeCAD until this is decided. Mixed spans arise as soon as one station of a file is an
+edit curve and its neighbor is not: a designer who converts one station in OpenVSP, adds an edit
+curve between two rounded rectangles, or writes an edit curve into the definition by hand.
+
+An edit curve has no sides or corners for the 12-piece layout to find: its knots are wherever the
+designer, or the export, put them. And the two obvious ways to join it to its neighbor pull in
+different directions:
+
+- **OpenVSP joins points of equal $t$**, whatever the two stations' types. The imported file is
+  authoritative (OQ-DES-OML29), so the FreeCAD solid should be the surface the designer saw in
+  OpenVSP.
+- **Joining at equal parameter is what the loft's own layout exists to avoid.** Where two stations'
+  parameters run at different speeds against their shapes, it adds curvature and twist neither
+  station has (§3.7). On an edit curve the speed in $t$ is the designer's choice, and in a mixed
+  span the other station's is OpenVSP's, so the two need not agree. OpenVSP shows that added
+  twist, and a loft that matches OpenVSP builds it too.
+
+```mermaid
+flowchart LR
+    A["Edit curve<br/>knots at t = 0, 0.08, 0.17, ..."]
+    B["Rounded rectangle<br/>corner from t = 0.33 to 0.83"]
+    T["Equal t<br/>joins what OpenVSP joins"]
+    F["Matched features or lengths<br/>joins like shape to like shape"]
+    A --> T --> B
+    A --> F --> B
+```
+
+The question is how the loft divides the stations of a span that touches an edit curve into
+pieces and joins them, both when both stations are edit curves and when one is a rounded rectangle
+or a circle.
+
+It covers spans in which each station's four sides carry the same controls or none, which is
+every span of today's imports. An edit curve whose four sides carry different controls stays
+refused, naming the span, until a shape needs it. So does an edit curve next to a point, an
+ellipse or a spiral rounded rectangle, whose layouts in $t$ have not been measured. Which outward
+direction a set angle or curvature is measured from on an edit curve is
+[OQ-DES-OML35](#open-questions). Nothing printed depends on this today; it decides whether an
+imported file can be built at all (UC-OML-7). Blank controls are found by the whole-section solve
+with every span one unit, as OQ-DES-OML31 and OQ-DES-OML32 recommend.
+
+*Re-posed 2026-12-13: widened from spans between two edit curves to every span touching an edit
+curve, at the project owner's request, since a span from an edit curve to a rounded rectangle or a
+circle has the same question and had been left refused. Alternative 4 was added, and every
+alternative was measured on mixed spans.*
+
+**Alternatives**
+
+1. **OpenVSP's parameter.** Every station of a run (the stations whose blank controls are found
+   together) is laid out in OpenVSP's $t$: an edit curve by its knots, a rounded rectangle or circle
+   as OpenVSP lays it out (above), each exact piece mapped evenly in length or angle onto its
+   interval of $t$. Every station is cut at every boundary any of them has, by exact subdivision,
+   pieces are joined at equal $t$, each piece's share of $v$ is its interval of $t$, and nothing is
+   reparameterized.
+   *Benefits.* The FreeCAD loft is OpenVSP's surface of the same file. Between edit curves it is
+   within 0.0000 mm and 0.000° on today's tail as exported and imported, and again after an added
+   station is widened 5% in OpenVSP; that tail is 0.103 mm and 1.9° from today's exact loft, the
+   export's own error. In mixed spans it is within 0.0016 mm and 0.11° on the tail with its
+   rounded-rectangle ends kept and 8 edit curves between, and 0.020 mm and 0.32° on the nose with
+   its circle and square ends kept. Patches are cubic around the body between edit curves (degree
+   5 × 3), and 5 × 11 at most in the mixed tail. Every case built in FreeCAD as one valid closed
+   solid: the imported tail 593,231.3 mm³, the mixed tail 593,197.3 mm³ (today's exact tail is
+   593,167.6 mm³), the mixed nose 897,585.3 mm³.
+   *Drawbacks.* It joins what OpenVSP joins, including the twist where the two stations' $t$ does
+   not agree. Between two edit curves whose knots are spaced differently (the front station's
+   respaced evenly, the back station's as exported, up to 0.042 apart in $t$), it is 0.042 mm and
+   2.4° from the exact loft of the same shapes. In mixed spans the export's edit curves are spaced
+   in the export's own $t$, which is not OpenVSP's layout of the neighboring rounded rectangle: the
+   mixed tail is 0.28 mm and 10.0° from today's exact tail, against 0.103 mm and 1.9° with every
+   station an edit curve, and the mixed nose 0.027 mm and 1.5° from today's exact nose, worst in
+   the span from an edit curve to its square. A speed step at a joint gives the surface an edge
+   where the two stations' steps differ, as in OpenVSP. Cutting at every boundary of a run
+   multiplies the patches: 1,296 on the imported tail where alternative 3 has 432.
+   *Prerequisites.* The blank-control loft (IP-OML-34) for spans whose controls are blank;
+   OQ-DES-OML35 for a station that sets a nonzero angle or curvature.
+2. **OpenVSP's parameter, with each station's speed made continuous.** As alternative 1, then
+   every piece other than a circular arc is composed with the loft's monotone polynomial (§3.3 item
+   4, as a half side is), so that its station's speed is continuous at every joint. Arcs keep their
+   own parameter, as the loft's corners do; reparameterizing them too reached degree 33 around the
+   mixed tail, above FreeCAD's 25, and was refused.
+   *Benefits.* No edge from a speed step at an edit curve's knot or a half side's end. Between
+   edit curves it is within 0.0009 mm and 0.05° of OpenVSP, unedited or edited, and builds as the
+   same valid closed solid. In mixed spans it is within 0.0052 mm and 0.31° of OpenVSP on the tail
+   and 0.019 mm and 0.33° on the nose.
+   *Drawbacks.* Degree 9 around the body between edit curves instead of 3, and 17 in the mixed
+   tail, 8 below FreeCAD's limit instead of 14. It departs from OpenVSP wherever the speed does
+   step, by 0.003 mm on the mismatched pair. Its joins are still OpenVSP's, so it keeps
+   alternative 1's twist: 0.043 mm and 2.4° on the mismatched pair, 0.28 mm and 9.7° on the mixed
+   tail and 0.027 mm and 1.5° on the mixed nose from the exact shapes. A speed step can remain at
+   an arc's ends, where the arc keeps its own parameter.
+   *Prerequisites.* As alternative 1.
+3. **Segment by segment.** Segment $k$ of one station is joined to segment $k$ of the next, whatever
+   their $t$, with shares by averaged length and each station's speed made continuous, as the loft
+   does for today's types with the segments as its pieces. Stations with different numbers of
+   segments are refused, naming the span.
+   *Benefits.* Joins the designer's points to each other: the mismatched pair is 0.002 mm and
+   0.08° from the exact loft, where alternatives 1 and 2 are 0.042 mm and 2.4°. Fewest patches.
+   *Drawbacks.* It is not what OpenVSP shows: 0.030 mm and 2.7° from OpenVSP on the mismatched pair.
+   Where knots of the same index mark different features, it joins different features. On the
+   imported tail the export's quarter points replace a different knot at each station, so it is
+   0.52 mm and 13.4° from OpenVSP and 0.43 mm and 6.7° from today's exact loft. The tail's mirror
+   plane then crosses its stations at different $v$, so the symmetry cell does not close (62 free
+   edges), though the whole body builds as a valid solid of 593,133.5 mm³. It refuses every mixed
+   span measured, since a rounded rectangle has 12 segments, a circle 4 and the export's edit
+   curves 48, and it refuses any two edit curves whose segment counts differ, which an edit in
+   OpenVSP that adds a point produces. Degree 9 around.
+   *Prerequisites.* As alternative 1.
+4. **Matched length within each quarter.** Each station is divided at its quarter points ($t$ = 0,
+   1, 2, 3). Within each quarter, every station is cut at every fraction of the quarter's length at
+   which any station of the run has a joint (a knot, or a half side's end), by exact subdivision at
+   the parameter where that length is reached. Pieces are joined in order, shares are by averaged
+   length, and each station's speed is made continuous as in alternative 2. This carries the loft's
+   own rule, shares by length rather than by parameter, to stations with no sides or corners to
+   match.
+   *Benefits.* It does not depend on how either station spaces its $t$: respacing a station's knots
+   changes nothing (2.0601 mm from the exact loft whether the two end stations' knots are spaced
+   alike, evenly or mismatched). On the mixed tail it is the closest to today's exact tail, 0.26 mm
+   and 5.5° where alternatives 1 and 2 are 0.28 mm and 10°, because it does not follow the
+   mismatch between the export's $t$ and OpenVSP's layout of the rounded rectangles.
+   *Drawbacks.* Length fractions are not features. Where two stations' corners take different
+   fractions of their quarters, it joins one station's corner to the other's side, so the surface
+   twists: 2.06 mm and 16.7° from the exact loft between the tail's two end stations written as
+   edit curves, where every other alternative is 0.002 mm and 0.08°. On the imported tail it is
+   0.15 mm and 4.8° from OpenVSP and 0.26 mm and 5.5° from today's exact loft, where alternative 1
+   is 0.103 mm and 1.9°. It is never what OpenVSP shows: 0.36 mm and 10.6° from OpenVSP on the
+   mixed tail, and 0.063 mm and 0.80° on the mixed nose, which is 0.055 mm and 0.94° from today's
+   exact nose (alternative 1: 0.027 mm and 1.5°). It cuts at every fraction
+   any station has: 3,996 patches on the imported tail, three times alternative 1's. Degree 9
+   around between edit curves, 17 in the mixed tail with arcs kept in their own parameter (33,
+   refused, without).
+   *Prerequisites.* As alternative 1.
+
+**Recommendation**
+
+Alternative 1. The imported file is authoritative, and this is the only alternative that builds
+what the designer saw in OpenVSP, exactly, on every case measured, mixed spans included. It is
+also the cheapest construction, cubic around the body between edit curves. Its drawback, the twist
+added where two stations' $t$ does not agree, is OpenVSP's own, so the designer sees it in OpenVSP
+before importing and can correct it there. Alternative 3 joins features better only where knots of
+the same index mark the same feature, which the export's own files do not satisfy, and it cannot
+join an edit curve to any other type. Alternative 4 was meant to remove the dependence on $t$, and
+does, but joins unlike parts of the shape wherever the stations' proportions differ. That costs
+more than the twist it removes on every all-edit-curve case, by a factor of 2.5 to 1,000 in
+distance. It gains only on the mixed cases: on the tail by 0.02 mm and 4.5°, and on the nose by
+0.6° in angle while doubling the distance. The mixed cases also show why the export writes
+every station of a span as an edit curve (§5): kept as rounded rectangles, the tail's end stations
+meet the export's edit curves at a twist of 10° in OpenVSP itself.
+
+**Evidence**
+
+*2026-12-13.* Each alternative was built by extending the production loft in scratch, not kept:
+its Bézier pieces are the segments' exact forms, and blank controls are found by the
+whole-section solve with every span one unit. Each loft was compared with OpenVSP 3.50.5's surface
+of the same file and with the exact loft of the definition the stations came from, and its control
+net was built by the production `oml_solid.build` in FreeCAD 1.1.3
+([oml34_edit_curve_layout.csv](../data/oml34_edit_curve_layout.csv)). Each cell is the largest
+distance and the largest angle between the surfaces' normals.
+
+| Case | Against | 1, OpenVSP's $t$ | 2, $t$ with speed continuous | 3, segment by segment | 4, matched length |
+| --- | --- | --- | --- | --- | --- |
+| Today's tail exported (8 added) and imported | OpenVSP | 0.0000 mm, 0.000° | 0.0009 mm, 0.05° | 0.52 mm, 13.4° | 0.15 mm, 4.8° |
+| | Today's exact loft | 0.103 mm, 1.9° | 0.103 mm, 1.8° | 0.43 mm, 6.7° | 0.26 mm, 5.5° |
+| The same, an added station widened 5% | OpenVSP | 0.0000 mm, 0.000° | 0.0009 mm, 0.05° | 0.52 mm, 13.4° | not run |
+| Its two end stations, knots spaced alike | OpenVSP | 0.0000 mm, 0.000° | 0.0001 mm, 0.01° | 0.0001 mm, 0.00° | 2.08 mm, 15.1° |
+| | Exact loft | 0.002 mm, 0.08° | 0.002 mm, 0.08° | 0.002 mm, 0.08° | 2.06 mm, 16.7° |
+| The same, front station's knots respaced | OpenVSP | 0.0000 mm, 0.000° | 0.003 mm, 0.04° | 0.030 mm, 2.7° | 2.04 mm, 14.6° |
+| | Exact loft | 0.042 mm, 2.4° | 0.043 mm, 2.4° | 0.002 mm, 0.08° | 2.06 mm, 16.7° |
+| Mixed tail: rounded-rectangle ends, 8 edit curves | OpenVSP | 0.0016 mm, 0.11° | 0.0052 mm, 0.31° | refused | 0.36 mm, 10.6° |
+| | Today's exact tail | 0.28 mm, 10.0° | 0.28 mm, 9.7° | refused | 0.26 mm, 5.5° |
+| Mixed nose: circle and square ends, 2 edit curves | OpenVSP | 0.020 mm, 0.32° | 0.019 mm, 0.33° | refused | 0.063 mm, 0.80° |
+| | Today's exact nose | 0.027 mm, 1.5° | 0.027 mm, 1.5° | refused | 0.055 mm, 0.94° |
+
+The mixed nose keeps the definition's controls on its edit curves, with their angles measured from
+the normal of OQ-DES-OML35 alternative 2. Its OpenVSP difference, 0.020 mm in the span between the
+two edit curves, is the same with every station an edit curve, so it is OpenVSP's construction of
+that span, not the layout. Its difference from today's exact nose is 0.002 mm with every station
+an edit curve and 0.027 mm here, worst in the span from the second edit curve to the square: the
+export spaces that edit curve's knots in its own $t$, not OpenVSP's layout of the square.
+
+Built in FreeCAD with alternative 1, the imported tail, the mixed tail and the mixed nose each gave
+one valid closed solid: 593,231.3 mm³, 593,197.3 mm³ and 897,585.3 mm³. Alternative 2 gives the
+imported tail as the same valid closed solid. Alternative 3's symmetry cell leaves 62 free edges,
+and its whole body is valid. The layout of a rounded rectangle and a circle in $t$ was measured
+from OpenVSP's own section points; the first layout tried, each corner evenly in angle over its
+whole interval, was 0.34 mm and 10.8° from OpenVSP at the 30 mm × 60 mm station, whose sides
+differ, and within 0.0016 mm and 0.11° once each half of the corner took its own side's
+remainder. A designer's own conversion of a rounded rectangle to an edit curve in OpenVSP (`ConvertXSecToEdit`) could not be
+used as a case: OpenVSP writes its points with corner radii, which the import refuses (§2.3).
+
+### OQ-DES-OML35 — Which outward direction a set angle and curvature are measured from on an edit curve — OPEN
+
+**Problem**
+
+A station's loft controls say how the surface leaves it: on each side an angle θ from the body
+axis, a strength $S$ and a curvature $K$. The definition file holds these three numbers, the same
+three OpenVSP holds. What surface they give depends on a direction: the loft turns them into the
+surface's first and second derivatives along the body,
+
+$$
+\mathbf{D} = \ell S\,(\cos\theta\,\hat{\mathbf{x}} + \sin\theta\,\hat{\mathbf{n}}), \qquad
+\mathbf{E} = \ell K\,(\cos\theta\,\hat{\mathbf{n}} - \sin\theta\,\hat{\mathbf{x}}),
+$$
+
+where $\ell$ is the station's length scale (m), $\hat{\mathbf{x}}$ the unit vector along the body
+and $\hat{\mathbf{n}}$ the outward direction the angle is measured from. So the choice of
+$\hat{\mathbf{n}}$ is part of what the definition means: it decides which surface a station's
+controls specify. The definition specifies exactly one surface, and FreeCAD builds that surface
+exactly, never an approximation of it.
+
+[OQ-DES-OML10](#open-questions) decided $\hat{\mathbf{n}}$ is the section's true outward unit
+normal. That decision was made for sections built of lines and circular arcs. On those, and on the
+spiral section's Pythagorean-hodograph transitions added later, the true normal is a ratio of
+polynomials, so the surface it specifies is one a NURBS patch holds exactly. The definition already
+had free-form sections then (`EDIT_CURVE`, supported since [OQ-DES-OML1](#open-questions); now the
+`polygon`, `hermite_spline` and `bezier_spline` types of [OQ-DES-OML36](#open-questions)), but
+OQ-DES-OML10 did not consider them, and they have since become the case that matters. A
+`polygon` is lines and raises nothing. A `hermite_spline` or `bezier_spline` is made of cubic
+segments $\mathbf{C}(f)$, and a cubic's true unit normal is its derivative turned outward over its
+length, $J\mathbf{C}'(f)/\lvert\mathbf{C}'(f)\rvert$, where $\lvert\mathbf{C}'\rvert$ is the square
+root of a polynomial. That is not a ratio of polynomials, so the surface OQ-DES-OML10's rule would
+specify there is not one any NURBS patch can hold. Read literally, the rule would make the
+definition specify a surface the project cannot build exactly. No decision accepted that; it is a
+case the rule did not cover. Where a cubic section's controls are blank, or set θ = 0 and $K$ = 0,
+$\hat{\mathbf{n}}$ does not enter and the surface is already fully specified.
+
+The question is therefore how OQ-DES-OML10's rule extends to the cubic free-form sections: which
+$\hat{\mathbf{n}}$ the definition means there. Whatever is chosen is the definition's meaning, and
+the surface it gives is the specified surface, built exactly. The true unit normal remains only
+the reference each choice is compared with. The definition file's fields do not change: θ, $S$ and
+$K$ on each side, which the import copies from the file unchanged. OpenVSP's surface of the same
+numbers differs under any choice, as it already does on every non-circular section, because OpenVSP
+measures θ from a circle it assumes around the section (OQ-DES-OML10).
+
+It matters now because an import keeps every station as the file holds it
+([OQ-DES-OML29](#open-questions)), and the export writes today's nose as four cubic free-form
+sections with the definition's controls kept (§5). Its first station leaves at θ = 90° with
+$S$ = 0.75, and its second sets θ = 30°, $S$ = 1.25 and $K$ = −1 on both sides. Its last two set
+θ = 0 and $K$ = 0, where $\hat{\mathbf{n}}$ does not enter. Today's tail comes back with every
+control blank, which is found from the stations' positions alone and needs no $\hat{\mathbf{n}}$.
+The answer applies to every such station, whether it came from an import or was written into the
+definition directly. Nothing printed depends on it. The surfaces it gives do not depend on which
+way [OQ-DES-OML34](#open-questions) joins the stations, and were measured with alternative 1 there;
+what each alternative costs in patch degree does.
+
+Three meanings were tried and are not posed, because none of them can be built:
+
+- **OpenVSP's own direction**, a circle evenly spread in $t$, involves $\cos(\pi t/2)$, which is
+  not rational in $t$; OQ-DES-OML10 also decided against it.
+- **The turned derivative over each segment's length** is rational, but its length differs on the
+  two sides of a knot, so neighboring patches do not meet. The imported nose's symmetry cell left 96
+  free edges in FreeCAD, with gaps up to 5.2 mm behind the 90° station.
+- **The turned derivative over the station's mean speed in $t$** is continuous only where the
+  speed in $t$ is, and it is not at the export's knots: 128 free edges. Its length is also up to
+  41% off.
+
+A direction fitted to the true normal is not offered: it would make the specified surface depend
+on a fitting tolerance, and the project builds the definition's geometry exactly, never by fitting.
+
+*Re-posed 2026-12-14: the problem restated as extending OQ-DES-OML10's rule to the cubic free-form
+sections, so that the chosen direction defines the specified surface, at the project owner's
+question. The earlier posing called it a limit of the FreeCAD construction, which read as if the
+definition specified a surface FreeCAD cannot build. The sections are named as decided by
+OQ-DES-OML36.*
+
+**Alternatives**
+
+1. **Refuse it.** A `hermite_spline` or `bezier_spline` station may leave its controls blank, or
+   set θ = 0 and $K$ = 0; any other value is refused, naming the station and the side.
+   *Benefits.* Every angle the definition allows is measured from the true unit normal, as
+   OQ-DES-OML10 decided, with no second meaning for the cubic sections.
+   *Drawbacks.* Today's nose, exported and imported, is refused at its first two stations, so it
+   cannot come back from OpenVSP at all. So is any OpenVSP model whose edit curves carry angles.
+   *Prerequisites.* None.
+2. **The turned derivative over a speed linear across each segment.** The normal is
+   $J\mathbf{C}'(f)/s(f)$ with $s(f) = (1 - f)\lvert\mathbf{C}'(0)\rvert + f\lvert\mathbf{C}'(1)\rvert$:
+   a ratio of polynomials, exactly the unit normal at every knot, and exactly in the normal's
+   direction everywhere. It is written only at a station that sets a nonzero angle or curvature;
+   every other cubic free-form station keeps its segments' polynomial form. Written at every station,
+   its denominators multiply in the blank-control solve, which combines the stations of a run: the
+   mixed tail of OQ-DES-OML34 reached degree 27, above FreeCAD's 25, where the polynomial form
+   gives 11.
+   *Benefits.* Neighboring patches meet, since the normal is the same unit vector on both sides of
+   a smooth knot. The imported nose builds as one valid closed solid of 897,602.0 mm³. It is within
+   0.020 mm and 0.32° of OpenVSP's surface of the file, and 0.002 mm and 0.09° of today's exact
+   nose. Degree 5 around the body with OQ-DES-OML34 alternative 1, and 15 under a joining rule that
+   makes speed continuous, 10 below FreeCAD's limit of 25.
+   *Drawbacks.* Between knots the normal's length departs from 1, by up to 1.0% on the nose's
+   curves. That changes the built angle slightly: about 0.25° at θ = 30°, and a strength off by up
+   to 1% at θ = 90°.
+   *Prerequisites.* A decision on joining edit curves (OQ-DES-OML34), whichever way it goes.
+3. **The turned derivative over a speed quadratic across each segment.** As alternative 2, with
+   $s(f)$ the quadratic equal to $\lvert\mathbf{C}'\rvert$ at the segment's ends and its middle.
+   *Benefits.* The length departs from 1 by up to 0.08% on the nose's curves, an order of magnitude
+   less than alternative 2. The nose builds as one valid closed solid of 897,601.8 mm³, and measures
+   the same as alternative 2 against OpenVSP and today's exact nose.
+   *Drawbacks.* It raises the patches' degree around the body by 2, which costs size and speed
+   always, and degree headroom under some joining rules, for a difference the surface comparisons
+   do not show. FreeCAD's B-spline surfaces stop at degree 25, and the loft refuses a patch above
+   that, naming it. With OQ-DES-OML34 alternative 1 the cost is size only: degree 7 instead of 5,
+   and 6,912 control points for the imported nose instead of 5,184 (33% more), each evaluated and
+   stored by FreeCAD. A joining rule that makes speed continuous composes each piece with a cubic,
+   which triples the degree: 21 instead of 15, with 17,736 control points instead of 13,008. That
+   is still buildable, but 4 below the limit instead of 10, and the margin is shared with
+   everything else that raises the degree. The nose with its end stations kept as a circle and a
+   square (OQ-DES-OML34's mixed nose) is the same under a speed-continuous rule: 21 with this
+   alternative, 15 with alternative 2. And the mixed tail, whose controls are blank and so use no
+   normal, already reaches 17 under such a rule.
+   *Prerequisites.* A decision on joining edit curves (OQ-DES-OML34), whichever way it goes.
+
+**Recommendation**
+
+Alternative 2. It brings today's nose back from OpenVSP within 0.002 mm of the exact nose, closes as
+a valid solid, and costs the least degree that does. Alternative 3 is closer in the normal's length
+but measures the same on the surface; it is the better choice if a station with a steep angle and a
+long, unevenly parameterized segment is ever found to need it. Refusing the case would leave
+today's nose unable to come back from OpenVSP.
+
+**Evidence**
+
+*2026-12-13.* Today's nose exported as decided, with its four stations as edit curves of 48
+segments and its controls kept, then imported as the file holds it and lofted with alternative 1
+of OQ-DES-OML34 ([oml35_edit_curve_normal.csv](../data/oml35_edit_curve_normal.csv)). Each
+control net was built by the production `oml_solid.build` in FreeCAD 1.1.3. Distances are the
+largest; angles are the largest between the surfaces' normals.
+
+| Normal | Its length departs from 1 by | Against OpenVSP | Against today's exact nose | FreeCAD solid |
+| --- | --- | --- | --- | --- |
+| Over each segment's length | 6.2% | 0.021 mm, 0.36° | 0.005 mm, 0.18° | does not close (96 free edges) |
+| Over the station's mean speed in $t$ | 41% | 0.40 mm, 8.1° | 0.38 mm, 2.8° | does not close (128 free edges) |
+| 2, over a linear speed | 1.0% | 0.020 mm, 0.32° | 0.002 mm, 0.09° | valid, closed, 897,602.0 mm³ |
+| 3, over a quadratic speed | 0.08% | 0.020 mm, 0.31° | 0.002 mm, 0.09° | valid, closed, 897,601.8 mm³ |
+
+The third span, between two stations with θ = 0 and $K$ = 0, matches OpenVSP exactly in every row.
+The 0.020 mm left in the last two rows is in the circle-to-square span. It does not change between
+them, so it is the difference between OpenVSP's construction and the loft's, not the normal.
+
+*2026-12-13.* The patches' degree around the body and their control-point count were measured for
+both normals under three joining rules of OQ-DES-OML34, on the imported nose and on the mixed nose
+(its end stations kept as a circle and a square), with each rounded rectangle's arcs keeping their
+own parameter ([oml35_normal_degree.csv](../data/oml35_normal_degree.csv)). Along the body every
+patch is degree 5. FreeCAD's limit is 25.
+
+| Joining rule (OQ-DES-OML34) | Nose | 2, linear speed | 3, quadratic speed |
+| --- | --- | --- | --- |
+| 1, OpenVSP's $t$ | imported | 5 (5,184 points) | 7 (6,912 points) |
+| | mixed | 6 (5,616 points) | 7 (6,816 points) |
+| 2, $t$ with speed continuous | imported | 15 (13,008 points) | 21 (17,736 points) |
+| | mixed | 15 (12,528 points) | 21 (15,816 points) |
+| 4, matched length | imported | 15 (18,048 points) | 21 (24,816 points) |
+| | mixed | 15 (18,168 points) | 21 (23,424 points) |
+
+In these measurements every edit-curve station of the nose was written over its speed, including
+the two that set θ = 0, which gives the same surface as the polynomial form there.
+
+### OQ-DES-OML36 — What the definition calls its free-form section type — RESOLVED 2026-12-14
+
+**Problem**
+
+The definition's free-form section type was named `edit_curve`, after OpenVSP's `EDIT_CURVE`,
+while the other five types are named for their geometry. The name claimed OpenVSP's meaning for a
+section that is not OpenVSP's object: its loft controls are measured from its own normal rather
+than from OpenVSP's assumed circle (0.020 mm and 0.32° apart on today's nose), its joining to a
+neighbor is decided separately, and it cannot round its points. The one type also held three
+different curves by a `mode` key, and this document used "edit curve" both for it and for the
+`EDIT_CURVE` the export writes. No definition file used the name.
+
+**Alternatives**
+
+1. **Keep `edit_curve`**, documenting how it differs from OpenVSP's. No code changes, and the name
+   maps one-to-one onto the file's, but the name keeps claiming OpenVSP's meaning.
+2. **One type renamed for its geometry, `mode` kept.** A rename only, but one type still holds
+   three curves, `smooth` is ignored in two modes, and a rule that depends on the kind of curve
+   still reads the mode.
+3. **Three types, one per curve, each named for its geometry:** `polygon`, `hermite_spline` and
+   `bezier_spline`. Each name says what the curve is and each type has only its own fields; the
+   import and export map them to and from OpenVSP's one type by its curve type.
+
+**Recommendation**
+
+Alternative 3: the three modes are different curves with different fields, and naming each for its
+geometry matches the other types.
+
+**Decision**
+
+Alternative 3, as recommended. The definition's free-form section is one of three types, each
+named for its geometry: `polygon`, `hermite_spline` and `bezier_spline`. The `edit_curve` type and
+its `mode` key are withdrawn. OpenVSP's `EDIT_CURVE` is named only where the import and export map
+the two files: each definition type to `EDIT_CURVE` with the matching curve type, and back.
+
+**Rationale**
+
+The project owner judged that naming a definition type after an OpenVSP object that has its own
+specific meaning is misleading, since the definition's section does not carry that meaning. That
+three types were chosen over one renamed type for the reasons the recommendation gives is inferred.
+
+**Caveats**
+
+- The rename is not yet implemented. The reader, the import and export, the station study and the
+  tests still use `edit_curve` and `EditCurve` (IP-OML-36), and so does the schema, which
+  describes what the reader accepts and changes with it.
+- Questions filed before this decision keep their titles. Where an open question's text says "edit
+  curve" for the definition's section, it means these three types.
+
+**Where it is recorded**
+
+[§3.1](#31-cross-sections-are-built-from-what-they-mean), the section types;
+[IP-OML-36](../implementation/oml.md), the rename.
+
 ## Test Strategy
 
 ### Unit Tests
@@ -5425,7 +5917,7 @@ direction set in place of the curvature, the same steps changed nothing.
 | Test name | Input | Pass criterion |
 | --- | --- | --- |
 | `test_oml_import_definition_round_trips` | A `.vsp3` read to a definition and written back | Every station, cross-section parameter and loft control read back equal |
-| `test_oml_import_drops_generated_stations` | A definition exported with added stations, saved, reloaded and imported | The `oml_generated` attribute is on exactly the added cross-sections after the reload; the import returns the definition's own stations, every value equal, and a station inserted in OpenVSP before importing is kept |
+| `test_oml_import_keeps_every_station` | A definition exported with added stations in an edit-curve span, saved, reloaded and imported, once as written and once after a station was inserted in OpenVSP | The imported definition holds every station of the file, the added and inserted ones included, each section and loft control equal to the file's |
 | `test_oml_committed_definitions_are_today_model` | Today's `cad/modular_sUAS_nose_tail.vsp3`, imported with the mirror planes written in `oml/nose.toml` and `oml/tail.toml` | The import equals each committed definition file in every station, cross-section parameter, loft control and mirror plane, so the committed files are what importing today's model writes |
 | `test_oml_export_of_today_shape_is_the_committed_surface` | Each committed definition, nose and tail, exported and compared with today's `.vsp3` | Each surface's points lie on the other's within 10⁻⁹ m both ways, though the export closes each end with OpenVSP's flat cap where the model has a point station; on the tail this holds only because the import rescales the strengths of the stations whose length scale the dropped points changed (§2.3) |
 | `test_oml_import_unsupported_type_refused` | A `.vsp3` with an unsupported cross-section type | Import refuses, naming the station and type |

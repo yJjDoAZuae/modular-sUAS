@@ -1,0 +1,11 @@
+# The outward direction a set angle and curvature are measured from on an edit curve (oml.md OQ-DES-OML35). Measured 2026-12-13, OpenVSP 3.50.5, FreeCAD 1.1.3, U = 1.
+# Today's nose exported as decided (its four stations cubic-Bezier edit curves of 48 segments, no station added, the definition's controls kept) and imported as the file holds it. Lofted with points joined at equal OpenVSP parameter t (OQ-DES-OML34 alternative 1).
+# normal: the segment's derivative C'(f) turned outward, divided by: segment = its length; station = the station's mean speed in t times the segment's interval of t; linear = (1 - f)|C'(0)| + f|C'(1)|; quadratic = the quadratic in f equal to |C'| at f = 0, 1/2 and 1.
+# length_error: largest departure of the divided vector's length from 1, sampled at 21 points per segment on all four stations.
+# vs_openvsp: OpenVSP's surface of the file projected onto the FreeCAD loft, 8 points along each gap and 96 around. vs_exact_nose: the FreeCAD loft at 9 points on every seventh patch projected onto today's exact nose. Largest distance and largest angle between normals.
+# solid: the symmetry cell's control net built by the production oml_solid.build and mirrored three times.
+normal,length_error,patch_degrees,vs_openvsp_max_mm,vs_openvsp_rms_mm,vs_openvsp_max_deg,span0_max_mm,span0_max_deg,span1_max_mm,span1_max_deg,span2_max_mm,vs_exact_nose_max_mm,vs_exact_nose_max_deg,solid
+segment,0.0620,5x3,0.0214,0.0033,0.358,0.0039,0.140,0.0214,0.358,0.0000,0.0052,0.178,does not close (96 free edges in the cell; gaps up to 5.2 mm)
+station,0.4089,5x3,0.4036,0.1011,8.057,0.3235,8.057,0.4036,6.676,0.0000,0.3838,2.830,does not close (128 free edges in the cell)
+linear,0.0101,5x5,0.0200,0.0032,0.317,0.0025,0.060,0.0200,0.317,0.0000,0.0021,0.089,valid closed 897602.0 mm3
+quadratic,0.0008,5x7,0.0200,0.0032,0.311,0.0019,0.045,0.0200,0.311,0.0000,0.0021,0.089,valid closed 897601.8 mm3
