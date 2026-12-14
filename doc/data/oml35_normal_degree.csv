@@ -1,6 +1,6 @@
 # Patch degrees of the edit-curve normals (oml.md OQ-DES-OML35). Measured 2026-12-13, U = 1, scratch loft extending the production loft.
 # imported nose: today's nose exported with its four stations as cubic-Bezier edit curves of 48 segments, the definition's controls kept, imported as the file holds it. mixed nose: the same with its first station kept as the definition's circle and its last as its rounded rectangle.
-# joining_rule: OQ-DES-OML34 alternative 1 (t), 2 (t_speed) or 4 (length). normal: OQ-DES-OML35 alternative 2 (linear) or 3 (quadratic).
+# joining_rule: OQ-DES-OML34 alternative 1 (t), 2 (t_speed) or 4 (length). normal: the turned derivative over a linear or a quadratic speed (oml.md OQ-DES-OML35, Evidence).
 # arcs_own_parameter: true = a rounded rectangle's or circle's arcs keep their own parameter under a speed-continuous rule; false = they are reparameterized too.
 # Degrees are the largest over all patches of the whole body (no mirror plane); poles is the total control-point count.
 case,joining_rule,normal,arcs_own_parameter,degree_along,degree_around,patches,poles

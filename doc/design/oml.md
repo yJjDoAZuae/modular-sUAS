@@ -2584,8 +2584,9 @@ tolerances of §6 are set (IP-OML-16).
 | OQ-DES-OML31 | How the FreeCAD loft finds the direction and curvature a station leaves blank. | Blocking IP-OML-34 |
 | OQ-DES-OML32 | How the lengthwise parameter is shared between spans of unequal length where controls are blank. | Blocking IP-OML-34 |
 | OQ-DES-OML33 | What a curvature means on a side whose direction is blank. | Blocking IP-OML-34 |
-| OQ-DES-OML34 | How the loft divides and joins the stations of a span that touches an edit curve, whether the other station is an edit curve, a rounded rectangle or a circle. | Blocking IP-OML-35 |
-| OQ-DES-OML35 | Which outward direction a set angle and curvature are measured from on a cubic free-form section (`hermite_spline` or `bezier_spline`), and so which surface its controls specify. | Blocking IP-OML-35 |
+| OQ-DES-OML34 | How the loft lays out a span that touches a free-form station, from that span's own two stations, whether the other station is free-form, a rounded rectangle or a circle. | Blocking IP-OML-35 |
+| OQ-DES-OML35 | Which buildable rule replaces the true normal that a set angle and curvature are measured from on a cubic free-form section (`hermite_spline` or `bezier_spline`), where that normal cannot be built, and so which surface its controls specify. | Blocking IP-OML-35 |
+| OQ-DES-OML37 | How the loft builds a station with blank controls whose two sides are laid out differently, a span touching a free-form station on one side and an ordinary span on the other. | Blocking IP-OML-35 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -5467,7 +5468,7 @@ combination steadily.
 alternative 1 differs by 0, 0.11 mm and 0.15 mm. The changes on rebuilding are in the Problem; with a
 direction set in place of the curvature, the same steps changed nothing.
 
-### OQ-DES-OML34 — How the loft joins two stations when either is an edit curve — OPEN
+### OQ-DES-OML34 — How the loft lays out a span that touches a free-form station — OPEN
 
 **Problem**
 
@@ -5538,6 +5539,19 @@ The question is how the loft divides the stations of a span that touches a free-
 into pieces and joins them, both when both stations are free-form and when one is a rounded
 rectangle or a circle.
 
+A requirement is settled by the project owner: the loft of a span must not change because a
+station elsewhere in the body is free-form. A span between two rounded rectangles or circles keeps
+§3.3's layout wherever it is, and a span touching a free-form station is laid out from its own two
+stations. A station that is not free-form can therefore be **two-sided**: laid out by this
+question's rule on the side of a free-form neighbor and by §3.3 on the other side, as the nose's
+first square is when its circle before it is made free-form. Where that station's controls are
+set, its direction and curvature are fields over the station's own curve, the same on both sides
+whatever the layout, so the two sides meet without a crease. Where they are blank, the whole-run
+solve recommended by [OQ-DES-OML31](#open-questions) combines the points of every station of the run
+through one layout of the whole run, which a two-sided station does not have. How such a run is
+built is [OQ-DES-OML37](#open-questions); this question decides the layout of a span touching a
+free-form station.
+
 It covers spans in which each station's four sides carry the same controls or none, which is
 every span of today's imports. A free-form station whose four sides carry different controls
 stays refused, naming the span, until a shape needs it. So does a free-form station next to a
@@ -5552,14 +5566,19 @@ curve, at the project owner's request, since a span from an edit curve to a roun
 circle has the same question and had been left refused. Alternative 4 was added, and every
 alternative was measured on mixed spans.*
 
+*Re-posed 2026-12-14: narrowed to the layout of a span touching a free-form station, since the
+project owner requires that a span's loft not change because of a free-form station elsewhere; the
+prototype had laid out in $t$ every span of a run containing one. A run that joins such a span to
+an ordinary one through a blank station moved to OQ-DES-OML37. The two-sided case was measured for
+alternatives 1, 2 and 4.*
+
 **Alternatives**
 
-1. **OpenVSP's parameter.** Every station of a run (the stations whose blank controls are found
-   together) is laid out in OpenVSP's $t$: a free-form station by its knots, a rounded rectangle or circle
-   as OpenVSP lays it out (above), each exact piece mapped evenly in length or angle onto its
-   interval of $t$. Every station is cut at every boundary any of them has, by exact subdivision,
-   pieces are joined at equal $t$, each piece's share of $v$ is its interval of $t$, and nothing is
-   reparameterized.
+1. **OpenVSP's parameter.** Both stations of the span are laid out in OpenVSP's $t$: a free-form
+   station by its knots, a rounded rectangle or circle as OpenVSP lays it out (above), each exact
+   piece mapped evenly in length or angle onto its interval of $t$. Both are cut at every boundary
+   either has, by exact subdivision, pieces are joined at equal $t$, each piece's share of $v$ is
+   its interval of $t$, and nothing is reparameterized.
    *Benefits.* The FreeCAD loft is OpenVSP's surface of the same file. Between free-form stations it is
    within 0.0000 mm and 0.000° on today's tail as exported and imported, and again after an added
    station is widened 5% in OpenVSP; that tail is 0.103 mm and 1.9° from today's exact loft, the
@@ -5569,7 +5588,12 @@ alternative was measured on mixed spans.*
    stations (degree
    5 × 3), and 5 × 11 at most in the mixed tail. Every case built in FreeCAD as one valid closed
    solid: the imported tail 593,231.3 mm³, the mixed tail 593,197.3 mm³ (today's exact tail is
-   593,167.6 mm³), the mixed nose 897,585.3 mm³.
+   593,167.6 mm³), the mixed nose 897,585.3 mm³. A station's $t$ is its own, so cutting it at
+   another span's boundaries does not move its points: a blank station between two spans laid out
+   this way has the same layout on both sides, and a run of them can be solved together with no
+   layout beyond its spans' own. With the nose's 85 mm circle made free-form and every control set,
+   the span beyond its square is unchanged (0.0000 mm), the square is two-sided with no crease
+   across it (0.000°), and the body builds as one valid closed solid.
    *Drawbacks.* It joins what OpenVSP joins, including the twist where the two stations' $t$ does
    not agree. Between two free-form stations whose knots are spaced differently (the front station's
    respaced evenly, the back station's as exported, up to 0.042 apart in $t$), it is 0.042 mm and
@@ -5578,8 +5602,10 @@ alternative was measured on mixed spans.*
    mixed tail is 0.28 mm and 10.0° from today's exact tail, against 0.103 mm and 1.9° with every
    station free-form, and the mixed nose 0.027 mm and 1.5° from today's exact nose, worst in
    the span from a free-form station to its square. A speed step at a joint gives the surface an edge
-   where the two stations' steps differ, as in OpenVSP. Cutting at every boundary of a run
-   multiplies the patches: 1,296 on the imported tail where alternative 3 has 432.
+   where the two stations' steps differ, as in OpenVSP: up to 4.2° along the body in the two-sided
+   nose's span from the free-form circle to the square, which is itself 0.30 mm and 5.7° from
+   today's exact nose there. Cutting at every boundary multiplies the patches: 1,296 on the
+   imported tail where alternative 3 has 432, with every station of the run cut alike.
    *Prerequisites.* The blank-control loft (IP-OML-34) for spans whose controls are blank;
    OQ-DES-OML35 for a station that sets a nonzero angle or curvature.
 2. **OpenVSP's parameter, with each station's speed made continuous.** As alternative 1, then
@@ -5590,13 +5616,18 @@ alternative was measured on mixed spans.*
    *Benefits.* No edge from a speed step at a free-form station's knot or a half side's end.
    Between free-form stations it is within 0.0009 mm and 0.05° of OpenVSP, unedited or edited, and builds as the
    same valid closed solid. In mixed spans it is within 0.0052 mm and 0.31° of OpenVSP on the tail
-   and 0.019 mm and 0.33° on the nose.
+   and 0.019 mm and 0.33° on the nose. On the two-sided nose with every control set, as alternative
+   1: the span beyond the square unchanged, no crease across the square, one valid closed solid, and
+   at most 0.37° along the body where alternative 1 has 4.2°.
    *Drawbacks.* Degree 9 around the body between free-form stations instead of 3, and 17 in the mixed
    tail, 8 below FreeCAD's limit instead of 14. It departs from OpenVSP wherever the speed does
    step, by 0.003 mm on the mismatched pair. Its joins are still OpenVSP's, so it keeps
    alternative 1's twist: 0.043 mm and 2.4° on the mismatched pair, 0.28 mm and 9.7° on the mixed
    tail and 0.027 mm and 1.5° on the mixed nose from the exact shapes. A speed step can remain at
-   an arc's ends, where the arc keeps its own parameter.
+   an arc's ends, where the arc keeps its own parameter. A station's speed is set from its span's
+   shares, so laid out from its own two stations, a blank station between two free-form spans has
+   a different layout on each side, the case of OQ-DES-OML37; the cases above were measured with
+   every station of a run laid out alike.
    *Prerequisites.* As alternative 1.
 3. **Segment by segment.** Segment $k$ of one station is joined to segment $k$ of the next, whatever
    their $t$, with shares by averaged length and each station's speed made continuous, as the loft
@@ -5612,11 +5643,13 @@ alternative was measured on mixed spans.*
    edges), though the whole body builds as a valid solid of 593,133.5 mm³. It refuses every mixed
    span measured, since a rounded rectangle has 12 segments, a circle 4 and the export's
    `bezier_spline`s 48, and it refuses any two free-form stations whose segment counts differ,
-   which an edit in OpenVSP that adds a point produces. Degree 9 around.
+   which an edit in OpenVSP that adds a point produces, so it was not measured on the two-sided
+   nose. Its shares are averaged over the span's stations, so a blank station between two such
+   spans has a different layout on each side (OQ-DES-OML37). Degree 9 around.
    *Prerequisites.* As alternative 1.
 4. **Matched length within each quarter.** Each station is divided at its quarter points ($t$ = 0,
-   1, 2, 3). Within each quarter, every station is cut at every fraction of the quarter's length at
-   which any station of the run has a joint (a knot, or a half side's end), by exact subdivision at
+   1, 2, 3). Within each quarter, both stations are cut at every fraction of the quarter's length at
+   which either has a joint (a knot, or a half side's end), by exact subdivision at
    the parameter where that length is reached. Pieces are joined in order, shares are by averaged
    length, and each station's speed is made continuous as in alternative 2. This carries the loft's
    own rule, shares by length rather than by parameter, to stations with no sides or corners to
@@ -5625,7 +5658,10 @@ alternative was measured on mixed spans.*
    changes nothing (2.0601 mm from the exact loft whether the two end stations' knots are spaced
    alike, evenly or mismatched). On the mixed tail it is the closest to today's exact tail, 0.26 mm
    and 5.5° where alternatives 1 and 2 are 0.28 mm and 10°, because it does not follow the
-   mismatch between the export's $t$ and OpenVSP's layout of the rounded rectangles.
+   mismatch between the export's $t$ and OpenVSP's layout of the rounded rectangles. On the
+   two-sided nose it is the closest to today's exact nose in the span from the free-form circle to
+   the square, 0.055 mm and 0.78° where alternatives 1 and 2 are 0.30 and 0.33 mm and 5.7° and
+   5.8°, and with every control set it leaves the span beyond the square unchanged.
    *Drawbacks.* Length fractions are not features. Where two stations' corners take different
    fractions of their quarters, it joins one station's corner to the other's side, so the surface
    twists: 2.06 mm and 16.7° from the exact loft between the tail's two end stations written as
@@ -5636,7 +5672,10 @@ alternative was measured on mixed spans.*
    exact nose (alternative 1: 0.027 mm and 1.5°). It cuts at every fraction
    any station has: 3,996 patches on the imported tail, three times alternative 1's. Degree 9
    around between free-form stations, 17 in the mixed tail with arcs kept in their own parameter (33,
-   refused, without).
+   refused, without). On the two-sided nose the mirror planes cross its stations at different $v$,
+   so the symmetry cell does not close (44 free edges), though the whole body builds as a valid
+   solid of 897,457.6 mm³. As alternative 2, a blank station between two such spans has a different
+   layout on each side (OQ-DES-OML37).
    *Prerequisites.* As alternative 1.
 
 **Recommendation**
@@ -5654,6 +5693,14 @@ distance. It gains only on the mixed cases: on the tail by 0.02 mm and 4.5°, an
 0.6° in angle while doubling the distance. The mixed cases also show why the export writes
 every station of a span as an `EDIT_CURVE` (§5): kept as rounded rectangles, the tail's end
 stations meet the export's `EDIT_CURVE`s at a twist of 10° in OpenVSP itself.
+
+The requirement that a span's loft not depend on a free-form station elsewhere favors it further.
+Every alternative meets it where controls are set: on the two-sided nose the span beyond the
+square is unchanged under each. Where controls are blank, alternative 1 is the only one whose
+layout of a station is the same on both of its sides between free-form spans, because $t$ is the
+station's own, so the whole-run solve works on a run of free-form spans without any layout wider
+than a span. Alternatives 2 to 4 set a station's speed or shares from its span, so every blank
+station between free-form spans would meet OQ-DES-OML37's question, not only a two-sided one.
 
 **Evidence**
 
@@ -5680,7 +5727,8 @@ distance and the largest angle between the surfaces' normals.
 | | Today's exact nose | 0.027 mm, 1.5° | 0.027 mm, 1.5° | refused | 0.055 mm, 0.94° |
 
 The mixed nose keeps the definition's controls on its `bezier_spline`s, with their angles measured
-from the normal of OQ-DES-OML35 alternative 2. Its OpenVSP difference, 0.020 mm in the span between
+from the normal over a linear speed ([OQ-DES-OML35](#open-questions), within 0.0015 mm of the
+true-normal surface there). Its OpenVSP difference, 0.020 mm in the span between
 the two `bezier_spline`s, is the same with every station a `bezier_spline`, so it is OpenVSP's
 construction of that span, not the layout. Its difference from today's exact nose is 0.002 mm with
 every station a `bezier_spline` and 0.027 mm here, worst in the span from the second
@@ -5697,7 +5745,33 @@ differ, and within 0.0016 mm and 0.11° once each half of the corner took its ow
 remainder. A designer's own conversion of a rounded rectangle to an `EDIT_CURVE` in OpenVSP
 (`ConvertXSecToEdit`) could not be used as a case: OpenVSP writes its points with corner radii, which the import refuses (§2.3).
 
-### OQ-DES-OML35 — Which outward direction a set angle and curvature are measured from on an edit curve — OPEN
+*2026-12-14.* The two-sided case. Today's nose was lofted with its 85 mm circle at x = 6 mm
+replaced by the export's 48-segment `bezier_spline` of it, so that its first 100 mm square, at
+x = 50 mm, has a free-form span before it and an ordinary span after it. Every control was kept as
+set, the free-form station's angles measured from the normal over a linear speed
+([OQ-DES-OML35](#open-questions)). Each alternative's surface was sampled at 81 points per patch,
+projected onto today's exact nose, and its control net built by the production `oml_solid.build`
+in FreeCAD 1.1.3 ([oml34_two_sided.csv](../data/oml34_two_sided.csv)). The spans run 0 to 6 mm, 6
+to 50 mm and 50 to 100 mm.
+
+| From today's exact nose | 1, OpenVSP's $t$ | 2, $t$ with speed continuous | 4, matched length |
+| --- | --- | --- | --- |
+| Circle to free-form circle | 0.0077 mm, 0.16° | 0.0086 mm, 0.15° | 0.0012 mm, 0.04° |
+| Free-form circle to square | 0.30 mm, 5.7° | 0.33 mm, 5.8° | 0.055 mm, 0.78° |
+| Square to square | 0.0000 mm, 0.000° | 0.0000 mm, 0.000° | 0.0000 mm, 0.000° |
+| Crease across the stations at 6 and 50 mm | 0.000° | 0.000° | not measured |
+| Largest angle along the body | 4.2° | 0.37° | not measured |
+| FreeCAD | valid closed solid, 896,701.3 mm³ | valid closed solid, 896,669.3 mm³ | cell: 44 free edges; whole body valid, 897,457.6 mm³ |
+
+The square is laid out differently on its two sides: in $t$, cut at the free-form circle's knots,
+toward the circle, and by §3.3 toward the other square. Its set direction and curvature are fields
+over its own curve, so the faces meet with no crease, and sewing joins their differently divided
+edges into a closed shell. The span ending on the free-form circle is within 0.0012 mm of today's
+under alternative 4, so the free-form circle departs little from the circle it replaces, and the
+0.30 mm of alternatives 1 and 2 in the span after it is their layout, not its section. The ordinary span is untouched.
+The same body with the square's controls left blank is OQ-DES-OML37's case.
+
+### OQ-DES-OML35 — Which rule replaces the true normal for a set angle and curvature on a cubic free-form section — OPEN
 
 **Problem**
 
@@ -5713,33 +5787,52 @@ $$
 
 where $\ell$ is the station's length scale (m), $\hat{\mathbf{x}}$ the unit vector along the body
 and $\hat{\mathbf{n}}$ the outward direction the angle is measured from. So the choice of
-$\hat{\mathbf{n}}$ is part of what the definition means: it decides which surface a station's
-controls specify. The definition specifies exactly one surface, and FreeCAD builds that surface
-exactly, never an approximation of it.
+$\hat{\mathbf{n}}$ is part of what the controls mean.
 
-[OQ-DES-OML10](#open-questions) decided $\hat{\mathbf{n}}$ is the section's true outward unit
-normal. That decision was made for sections built of lines and circular arcs. On those, and on the
-spiral section's Pythagorean-hodograph transitions added later, the true normal is a ratio of
-polynomials, so the surface it specifies is one a NURBS patch holds exactly. The definition already
-had free-form sections then (`EDIT_CURVE`, supported since [OQ-DES-OML1](#open-questions); now the
-`polygon`, `hermite_spline` and `bezier_spline` types of [OQ-DES-OML36](#open-questions)), but
-OQ-DES-OML10 did not consider them, and they have since become the case that matters. A
-`polygon` is lines and raises nothing. A `hermite_spline` or `bezier_spline` is made of cubic
-segments $\mathbf{C}(f)$, and a cubic's true unit normal is its derivative turned outward over its
-length, $J\mathbf{C}'(f)/\lvert\mathbf{C}'(f)\rvert$, where $\lvert\mathbf{C}'\rvert$ is the square
-root of a polynomial. That is not a ratio of polynomials, so the surface OQ-DES-OML10's rule would
-specify there is not one any NURBS patch can hold. Read literally, the rule would make the
-definition specify a surface the project cannot build exactly. No decision accepted that; it is a
-case the rule did not cover. Where a cubic section's controls are blank, or set θ = 0 and $K$ = 0,
-$\hat{\mathbf{n}}$ does not enter and the surface is already fully specified.
+[OQ-DES-OML10](#open-questions) decided that $\hat{\mathbf{n}}$ is the section's true outward unit
+normal, and its caveats require that normal on every section type the definition supports, the
+free-form sections included. On lines, circular arcs and the spiral section's Pythagorean-hodograph
+transitions the true normal is a ratio of polynomials, so the surface it gives is one a NURBS patch
+holds exactly, and FreeCAD builds it. The cubic free-form sections are the exception. A
+`hermite_spline` or `bezier_spline` ([OQ-DES-OML36](#open-questions)) is made of cubic segments
+$\mathbf{C}(f)$, each in its own parameter $f$ from 0 to 1, and its true unit normal is the
+derivative turned outward over its length, $J\mathbf{C}'(f)/\lvert\mathbf{C}'(f)\rvert$, where $J$
+turns a vector a quarter turn outward. The length $\lvert\mathbf{C}'\rvert$, the segment's speed, is
+the square root of a polynomial, so this normal is not a ratio of polynomials, and the surface
+OQ-DES-OML10's rule gives on these sections is one no NURBS patch holds. The rule cannot be built
+there, and the project builds the definition's geometry exactly, never by fitting it. A `polygon`
+is lines and is not affected. Nor is a cubic section whose controls are blank, or set θ = 0 and
+$K$ = 0, where $\hat{\mathbf{n}}$ does not enter.
 
-The question is therefore how OQ-DES-OML10's rule extends to the cubic free-form sections: which
-$\hat{\mathbf{n}}$ the definition means there. Whatever is chosen is the definition's meaning, and
-the surface it gives is the specified surface, built exactly. The true unit normal remains only
-the reference each choice is compared with. The definition file's fields do not change: θ, $S$ and
-$K$ on each side, which the import copies from the file unchanged. OpenVSP's surface of the same
-numbers differs under any choice, as it already does on every non-circular section, because OpenVSP
-measures θ from a circle it assumes around the section (OQ-DES-OML10).
+This question decides the rule that replaces OQ-DES-OML10's on the cubic free-form sections. The
+rule chosen defines the surface: the definition means the surface it gives, and FreeCAD builds that
+surface exactly. The true-normal surface is only the reference each rule is measured against. The
+definition file's fields do not change.
+
+Every rule that can be built has the same form: the turned derivative over a polynomial $s(f)$ that
+stands in for the speed on each segment, $\hat{\mathbf{n}} = J\mathbf{C}'/s$. Its direction is the
+true normal's everywhere; only its length, $\rho = \lvert\mathbf{C}'\rvert/s$, departs from 1. Each
+rule is therefore the true-normal construction with the normal parts of $\mathbf{D}$ and
+$\mathbf{E}$ scaled by $\rho$. The rules differ in how much of the speed $s$ matches at each
+segment's ends, and that decides what happens along each knot line, the line along the body from a
+knot (a joint between two segments) on one station to the next station:
+
+- **$s$ equal to the speed at the ends.** $\hat{\mathbf{n}}$ is the unit normal at every knot, but
+  it changes at a different rate on the two sides, so the surface creases along each knot line
+  between the stations, where the section is smooth.
+- **$s$ also matching the speed's rate of change.** No crease, but the surface's curvature around
+  the body steps along a knot line where the section's curvature does not.
+- **$s$ also matching the speed's second derivative.** Neither.
+
+§3.3 and §3.4 item 5 require that the surface carry no curvature beyond what the sections and
+controls contain, and that its curvature step only where a section's own geometry steps it. Only
+the last meets them.
+
+The price is degree. A speed of degree $k$ raises a patch's degree around the body from 3 to
+$3 + 2k$ where both stations of a span use it, and to $3 + k$ where one does, since each station's
+point is carried over the other's speed. A joining rule of [OQ-DES-OML34](#open-questions) that
+makes each station's speed continuous composes every piece with a cubic, which triples the degree.
+FreeCAD's B-spline surfaces stop at degree 25, and the loft refuses a patch above that, naming it.
 
 It matters now because an import keeps every station as the file holds it
 ([OQ-DES-OML29](#open-questions)), and the export writes today's nose as four cubic free-form
@@ -5748,11 +5841,9 @@ $S$ = 0.75, and its second sets θ = 30°, $S$ = 1.25 and $K$ = −1 on both sid
 θ = 0 and $K$ = 0, where $\hat{\mathbf{n}}$ does not enter. Today's tail comes back with every
 control blank, which is found from the stations' positions alone and needs no $\hat{\mathbf{n}}$.
 The answer applies to every such station, whether it came from an import or was written into the
-definition directly. Nothing printed depends on it. The surfaces it gives do not depend on which
-way [OQ-DES-OML34](#open-questions) joins the stations, and were measured with alternative 1 there;
-what each alternative costs in patch degree does.
+definition directly. Nothing printed depends on it.
 
-Three meanings were tried and are not posed, because none of them can be built:
+These meanings were tried and are not posed:
 
 - **OpenVSP's own direction**, a circle evenly spread in $t$, involves $\cos(\pi t/2)$, which is
   not rational in $t$; OQ-DES-OML10 also decided against it.
@@ -5762,9 +5853,18 @@ Three meanings were tried and are not posed, because none of them can be built:
 - **The turned derivative over the station's mean speed in $t$** is continuous only where the
   speed in $t$ is, and it is not at the export's knots: 128 free edges. Its length is also up to
   41% off.
-
-A direction fitted to the true normal is not offered: it would make the specified surface depend
-on a fitting tolerance, and the project builds the definition's geometry exactly, never by fitting.
+- **A direction fitted to the true normal** would make the specified surface depend on a fitting
+  tolerance.
+- **A linear or quadratic speed equal to $\lvert\mathbf{C}'\rvert$ at the ends** (the earlier
+  posing's alternatives 2 and 3; the quadratic also at the middle). Both build, at degree 5 or 7
+  around the body, 15 or 21 under a speed-continuous joining rule, and both crease the surface
+  along its knot lines: by 0.06° and 0.003° on today's nose, 3.1° and 0.45° with an angle set on a
+  rounded square, and 7.7° and 2.7° on a curvature-continuous section (Evidence). §3.3 does not
+  allow either.
+- **A cubic speed also matching the speed's rate of change.** No crease, at degree 9 around the
+  body (27 under a speed-continuous rule, which is refused), but on a curvature-continuous section
+  it steps the surface's curvature by 0.094 per meter along each knot line, where the section's
+  curvature is continuous at about 25 per meter. §3.3 does not allow that either.
 
 *Re-posed 2026-12-14: the problem restated as extending OQ-DES-OML10's rule to the cubic free-form
 sections, so that the chosen direction defines the specified surface, at the project owner's
@@ -5772,85 +5872,84 @@ question. The earlier posing called it a limit of the FreeCAD construction, whic
 definition specified a surface FreeCAD cannot build. The sections are named as decided by
 OQ-DES-OML36.*
 
+*Re-posed 2026-12-14: restated as replacing OQ-DES-OML10's rule where it cannot be built, rather
+than extending it, at the project owner's direction. Measurement then showed that the two speeds
+posed, linear and quadratic, crease the surface along its knot lines, which §3.3 does not allow;
+they are moved to the meanings not posed, and a speed matched in its first two derivatives is posed
+in their place.*
+
 **Alternatives**
 
 1. **Refuse it.** A `hermite_spline` or `bezier_spline` station may leave its controls blank, or
    set θ = 0 and $K$ = 0; any other value is refused, naming the station and the side.
    *Benefits.* Every angle the definition allows is measured from the true unit normal, as
-   OQ-DES-OML10 decided, with no second meaning for the cubic sections.
+   OQ-DES-OML10 decided, with no second meaning for the cubic sections. Nothing new is built.
    *Drawbacks.* Today's nose, exported and imported, is refused at its first two stations, so it
-   cannot come back from OpenVSP at all. So is any OpenVSP model whose edit curves carry angles.
+   cannot come back from OpenVSP at all. So is any OpenVSP model whose edit curves carry angles. A
+   designer can still write such a station as a circle or another exact type.
    *Prerequisites.* None.
-2. **The turned derivative over a speed linear across each segment.** The normal is
-   $J\mathbf{C}'(f)/s(f)$ with $s(f) = (1 - f)\lvert\mathbf{C}'(0)\rvert + f\lvert\mathbf{C}'(1)\rvert$:
-   a ratio of polynomials, exactly the unit normal at every knot, and exactly in the normal's
-   direction everywhere. It is written only at a station that sets a nonzero angle or curvature;
-   every other cubic free-form station keeps its segments' polynomial form. Written at every station,
-   its denominators multiply in the blank-control solve, which combines the stations of a run: the
-   mixed tail of OQ-DES-OML34 reached degree 27, above FreeCAD's 25, where the polynomial form
-   gives 11.
-   *Benefits.* Neighboring patches meet, since the normal is the same unit vector on both sides of
-   a smooth knot. The imported nose builds as one valid closed solid of 897,602.0 mm³. It is within
-   0.020 mm and 0.32° of OpenVSP's surface of the file, and 0.002 mm and 0.09° of today's exact
-   nose. Degree 5 around the body with OQ-DES-OML34 alternative 1, and 15 under a joining rule that
-   makes speed continuous, 10 below FreeCAD's limit of 25.
-   *Drawbacks.* Between knots the normal's length departs from 1, by up to 1.0% on the nose's
-   curves. That changes the built angle slightly: about 0.25° at θ = 30°, and a strength off by up
-   to 1% at θ = 90°.
-   *Prerequisites.* A decision on joining free-form stations (OQ-DES-OML34), whichever way it goes.
-3. **The turned derivative over a speed quadratic across each segment.** As alternative 2, with
-   $s(f)$ the quadratic equal to $\lvert\mathbf{C}'\rvert$ at the segment's ends and its middle.
-   *Benefits.* The length departs from 1 by up to 0.08% on the nose's curves, an order of magnitude
-   less than alternative 2. The nose builds as one valid closed solid of 897,601.8 mm³, and measures
-   the same as alternative 2 against OpenVSP and today's exact nose.
-   *Drawbacks.* It raises the patches' degree around the body by 2, which costs size and speed
-   always, and degree headroom under some joining rules, for a difference the surface comparisons
-   do not show. FreeCAD's B-spline surfaces stop at degree 25, and the loft refuses a patch above
-   that, naming it. With OQ-DES-OML34 alternative 1 the cost is size only: degree 7 instead of 5,
-   and 6,912 control points for the imported nose instead of 5,184 (33% more), each evaluated and
-   stored by FreeCAD. A joining rule that makes speed continuous composes each piece with a cubic,
-   which triples the degree: 21 instead of 15, with 17,736 control points instead of 13,008. That
-   is still buildable, but 4 below the limit instead of 10, and the margin is shared with
-   everything else that raises the degree. The nose with its end stations kept as a circle and a
-   square (OQ-DES-OML34's mixed nose) is the same under a speed-continuous rule: 21 with this
-   alternative, 15 with alternative 2. And the mixed tail, whose controls are blank and so use no
-   normal, already reaches 17 under such a rule.
-   *Prerequisites.* A decision on joining free-form stations (OQ-DES-OML34), whichever way it goes.
+2. **The turned derivative over a quintic speed matched to the speed's first two derivatives.**
+   $s(f)$ is the quintic equal to $\lvert\mathbf{C}'\rvert$ and to its first and second derivatives
+   at both ends of each segment. It is written only at a station that sets a nonzero angle or
+   curvature; every other cubic free-form station keeps its segments' polynomial form. A segment
+   whose quintic is not positive everywhere would give a patch a weight of zero or less, and is
+   refused, naming the station; no section measured has one.
+   *Benefits.* Along every knot line the surface has the true-normal surface's direction and
+   curvature, so it adds no crease and no curvature step: none was found on today's nose, with an
+   angle set on a rounded square, or on a curvature-continuous section. Its length departs from 1
+   by under 0.00001% on today's nose and 0.0004% on a rounded square, so the surface is within
+   0.00002 mm and 0.003° of the true-normal surface even with an angle set on the square. The
+   imported nose builds as one valid closed solid of 897,601.8 mm³, within 0.2 mm³ of every other
+   rule.
+   *Drawbacks.* Degree 13 around the body where both stations of a span set angles, as the nose's
+   first span does, under OQ-DES-OML34's alternative 1: the nose builds in 1.2 s instead of 0.5 s at
+   degree 5, and its BREP file is 1.29 MB instead of 0.59 MB. Evaluating a point and its normal,
+   which the cowl's point-by-point erosion does, is no slower (38 µs). Under a joining rule of
+   OQ-DES-OML34 that makes speed continuous, the degree is 39 on today's nose and 30 with its end
+   stations kept as a circle and a square, so those spans are refused and today's nose cannot be
+   built.
+   *Prerequisites.* A decision on joining free-form stations (OQ-DES-OML34). It builds today's nose
+   only with alternative 1 there.
 
 **Recommendation**
 
-Alternative 2. It brings today's nose back from OpenVSP within 0.002 mm of the exact nose, closes as
-a valid solid, and costs the least degree that does. Alternative 3 is closer in the normal's length
-but measures the same on the surface; it is the better choice if a station with a steep angle and a
-long, unevenly parameterized segment is ever found to need it. Refusing the case would leave
-today's nose unable to come back from OpenVSP.
+Alternative 2. It is the only rule that can be built and keeps §3.3, and it stays within
+0.00002 mm of OQ-DES-OML10's surface in every case measured. Its cost is degree, which costs about
+twice the build time and file size of the lowest-degree rule and nothing in evaluation. It depends
+on OQ-DES-OML34: under alternative 1 there it builds today's nose; under a speed-continuous joining
+rule it is refused wherever both stations of a span set angles, and those spans then get what
+alternative 1 here gives. The two questions should be decided together. Refusing outright would
+leave today's nose unable to come back from OpenVSP under any joining rule.
 
 **Evidence**
 
 *2026-12-13.* Today's nose exported as decided, with its four stations as `EDIT_CURVE`s of 48
-segments and its controls kept, then imported as the file holds it, as four `bezier_spline`s, and lofted with alternative 1
-of OQ-DES-OML34 ([oml35_edit_curve_normal.csv](../data/oml35_edit_curve_normal.csv)). Each
-control net was built by the production `oml_solid.build` in FreeCAD 1.1.3. Distances are the
-largest; angles are the largest between the surfaces' normals.
+segments and its controls kept, then imported as the file holds it, as four `bezier_spline`s, and
+lofted with alternative 1 of OQ-DES-OML34
+([oml35_edit_curve_normal.csv](../data/oml35_edit_curve_normal.csv)). Each control net was built by
+the production `oml_solid.build` in FreeCAD 1.1.3. Distances are the largest; angles are the
+largest between the surfaces' normals.
 
 | Normal | Its length departs from 1 by | Against OpenVSP | Against today's exact nose | FreeCAD solid |
 | --- | --- | --- | --- | --- |
 | Over each segment's length | 6.2% | 0.021 mm, 0.36° | 0.005 mm, 0.18° | does not close (96 free edges) |
 | Over the station's mean speed in $t$ | 41% | 0.40 mm, 8.1° | 0.38 mm, 2.8° | does not close (128 free edges) |
-| 2, over a linear speed | 1.0% | 0.020 mm, 0.32° | 0.002 mm, 0.09° | valid, closed, 897,602.0 mm³ |
-| 3, over a quadratic speed | 0.08% | 0.020 mm, 0.31° | 0.002 mm, 0.09° | valid, closed, 897,601.8 mm³ |
+| Over a linear speed | 1.0% | 0.020 mm, 0.32° | 0.002 mm, 0.09° | valid, closed, 897,602.0 mm³ |
+| Over a quadratic speed | 0.08% | 0.020 mm, 0.31° | 0.002 mm, 0.09° | valid, closed, 897,601.8 mm³ |
 
 The third span, between two stations with θ = 0 and $K$ = 0, matches OpenVSP exactly in every row.
 The 0.020 mm left in the last two rows is in the circle-to-square span. It does not change between
-them, so it is the difference between OpenVSP's construction and the loft's, not the normal.
+them, so it is the difference between OpenVSP's construction and the loft's, not the normal. The
+length departures are the largest on any station; where the normal is used, they are ten times
+smaller (the next entry).
 
 *2026-12-13.* The patches' degree around the body and their control-point count were measured for
-both normals under three joining rules of OQ-DES-OML34, on the imported nose and on the mixed nose
-(its end stations kept as a circle and a square), with each rounded rectangle's arcs keeping their
-own parameter ([oml35_normal_degree.csv](../data/oml35_normal_degree.csv)). Along the body every
-patch is degree 5. FreeCAD's limit is 25.
+the linear and quadratic speeds under three joining rules of OQ-DES-OML34, on the imported nose and
+on the mixed nose (its end stations kept as a circle and a square), with each rounded rectangle's
+arcs keeping their own parameter ([oml35_normal_degree.csv](../data/oml35_normal_degree.csv)).
+Along the body every patch is degree 5. FreeCAD's limit is 25.
 
-| Joining rule (OQ-DES-OML34) | Nose | 2, linear speed | 3, quadratic speed |
+| Joining rule (OQ-DES-OML34) | Nose | Linear speed | Quadratic speed |
 | --- | --- | --- | --- |
 | 1, OpenVSP's $t$ | imported | 5 (5,184 points) | 7 (6,912 points) |
 | | mixed | 6 (5,616 points) | 7 (6,816 points) |
@@ -5861,6 +5960,54 @@ patch is degree 5. FreeCAD's limit is 25.
 
 In these measurements every `bezier_spline` station of the nose was written over its speed, including
 the two that set θ = 0, which gives the same surface as the polynomial form there.
+
+*2026-12-14.* Each rule's surface was compared with the true-normal surface on the same sections and
+controls, with OQ-DES-OML34's alternative 1
+([oml35_normal_continuity.csv](../data/oml35_normal_continuity.csv)). The normal enters a span's
+derivatives linearly, so the true-normal surface can be evaluated exactly although no patch holds it;
+the same evaluation reproduces each rule's patches to within $10^{-13}$ mm. Three cases were
+measured: today's nose as imported; a stress case, the same with its third station, a rounded
+square, given the second's controls (θ = 30°, $S$ = 1.25, $K$ = −1); and a curvature-continuous
+case, the stress case with its last two stations replaced by a uniform cubic B-spline around a
+90 × 54 mm ellipse, written as its Bézier segments. Creases are the largest angle between the
+surface's normals on the two sides of a knot line; curvature steps are the largest change, across a
+knot line, in the surface's curvature around the body, beyond the true-normal surface's own.
+
+| Speed | Length departure where used, nose / square | Crease added, nose / square / curvature-continuous | Curvature step added, curvature-continuous | Distance, square |
+| --- | --- | --- | --- | --- |
+| Linear | 0.099% / 1.009% | 0.062° / 3.07° / 7.70° | 1.2 per m | 0.049 mm |
+| Quadratic | 0.0021% / 0.082% | 0.003° / 0.45° / 2.68° | 2.4 per m | 0.0039 mm |
+| Cubic, rate matched | 0.0009% / 0.042% | none | 0.094 per m | 0.0021 mm |
+| Quintic, two derivatives matched (alternative 2) | under 0.00001% / 0.0004% | none | none | 0.00002 mm |
+
+On today's nose, where the normal is used only at its two circles, the linear speed's leaving
+direction is 0.025° off and the quadratic's 0.0005°. With the angle on the square the linear speed's
+is 0.25° off. About nine tenths of each distance comes through $\mathbf{D}$, the angle and strength:
+the curvature term enters the span's second pole row with a weight of 1/20, against 2/5 for the
+direction term. The true-normal surface itself creases in some spans, and every rule reproduces it:
+0.39° in today's nose's second span under OQ-DES-OML34's alternative 1 (0.0017° with speed made
+continuous), and 21° in the stress case's second span under either rule. The latter comes from
+OQ-DES-OML10's rule, not from this question: where a station's curvature steps, as a rounded
+square's side meets its corner, an angle set there makes the derivative along the body step in size,
+and between two stations of different shape that becomes a crease part-way along the span.
+
+*2026-12-14.* The cost of each speed's degree, on today's nose built by the production
+`oml_solid.build` in FreeCAD 1.1.3, its symmetry cell mirrored to 146 faces
+([oml35_normal_cost.csv](../data/oml35_normal_cost.csv)). Every solid built is valid and closed.
+
+| Joining rule (OQ-DES-OML34) | Speed | Degree around | Build | BREP file | Triangles at 0.01 mm |
+| --- | --- | --- | --- | --- | --- |
+| 1, OpenVSP's $t$ | linear | 5 | 0.54 s | 589 kB | 58,652 |
+| | quadratic | 7 | 0.63 s | 782 kB | 62,504 |
+| | cubic | 9 | 0.76 s | 948 kB | 66,668 |
+| | quintic | 13 | 1.19 s | 1,287 kB | 66,212 |
+| 2, $t$ with speed continuous | linear | 15 | 1.46 s | 1,310 kB | 76,896 |
+| | quadratic | 21 | 3.19 s | 1,878 kB | 85,200 |
+| | cubic | 27 | refused | | |
+| | quintic | 39 | refused | | |
+
+Evaluating a point and its normal took 33 to 44 µs in every case, with no trend in degree. On the
+mixed nose under a speed-continuous rule the quintic reaches degree 30, also refused.
 
 ### OQ-DES-OML36 — What the definition calls its free-form section type — RESOLVED 2026-12-14
 
@@ -5915,6 +6062,125 @@ three types were chosen over one renamed type for the reasons the recommendation
 
 [§3.1](#31-cross-sections-are-built-from-what-they-mean), the section types;
 [IP-OML-36](../implementation/oml.md), the rename.
+
+### OQ-DES-OML37 — How the loft builds a blank station whose two sides are laid out differently — OPEN
+
+**Problem**
+
+Terms used here:
+
+- A **station** is one cross-section of the body at a position along it. A **span** is the
+  surface between two neighboring stations. At each station the designer may set, per side
+  (right, bottom, left, top) and toward each neighbor, a lengthwise **direction** (an angle from
+  the body axis and a strength) and a **curvature**, or leave them **blank**. A station's
+  **continuity** (0, 1 or 2) says whether the surface's direction and curvature must match across
+  it.
+- In a span the loft is a quintic in the lengthwise parameter $s$ with rows $C$, $C + D/5$ and
+  $C + 2D/5 + E/20$ at each end, where $C$ is the station's curve, $D$ its lengthwise direction
+  vector and $E$ its lengthwise curvature vector, each a field over the station's curve.
+- A **run** is a maximal group of spans joined at stations that have continuity and leave something
+  blank. The **whole-run solve** ([OQ-DES-OML31](#open-questions), recommended alternative) finds every
+  blank $D$ and $E$ in a run as a fixed weighted sum of the run's own station curves plus its set
+  controls. A weighted sum of curves is a curve only once it is known which point of each station
+  is added to which: the solve needs one **layout** for the whole run, a matching of the points of
+  every station of the run.
+- A **free-form station** is one whose section is a `polygon`, `hermite_spline` or `bezier_spline`
+  (§3.1). A span touching one is laid out by the rule [OQ-DES-OML34](#open-questions) decides, from
+  its own two stations; every other span keeps §3.3's layout (12 pieces, shares by averaged length,
+  speed continuous at the joints). The project owner requires that a span's loft not change because
+  a station elsewhere in the body is free-form.
+- A **two-sided station** is a station that is not free-form, with a span touching a free-form
+  station on one side and an ordinary span on the other. It is laid out in OpenVSP's parameter $t$
+  on the first side and by §3.3 on the second, and the two layouts match its points to its
+  neighbors' differently.
+
+Where a two-sided station's controls are set, its $D$ and $E$ are given directly as fields over its
+own curve, the same on both sides, and nothing more is needed. On today's nose with its 85 mm circle
+made free-form, the first 100 mm square is two-sided: with its controls set, the body builds as one
+valid closed solid with no crease across the square, and the span beyond it is unchanged
+([OQ-DES-OML34](#open-questions)). Where its controls are blank, the whole-run solve has no single
+layout to combine the run through, and the loft cannot be built as decided. Nothing printed depends
+on this: today's nose and tail have no free-form station, and their exports import with every
+station free-form. It arises when a designer makes one station free-form beside a run of blank
+rounded rectangles or circles, in OpenVSP or in the definition. The question is how the loft
+builds such a station.
+
+Two ways were considered and are not posed. Laying out the whole run in $t$ (as the prototype did)
+builds a valid closed solid, but the ordinary span then changes because of the free-form station
+two stations away, which the settled requirement forbids. On the nose with the square blank it moves
+the span from the square to the end by 0.143 mm and 1.33°, against the same body with the circle
+exact. Carrying the solve through both layouts, by mapping one layout's parameter onto the other's,
+cannot be built exactly under OQ-DES-OML34's alternative 1: on a corner, $t$ runs evenly in angle,
+and no rational parameter of a circular arc does, so the map is not rational.
+
+**Alternatives**
+
+1. **Refuse it.** A blank or partly blank two-sided station with continuity 1 or 2 is refused,
+   naming the station, its free-form neighbor and the span on each side. The designer sets its
+   controls, or gives it continuity 0, which ends the run there.
+   *Benefits.* Every span keeps its own layout, and nothing is built that the definition does not
+   fully determine. With the controls set the station builds as one valid closed solid with no
+   crease across it (0.000° on the nose). It refuses nothing today's files contain.
+   *Drawbacks.* A designer who adds a free-form station beside blank stations must set the
+   neighbor's controls by hand, where OpenVSP would solve them. The file then differs from the one
+   the designer had.
+   *Prerequisites.* None.
+2. **Solve it at the middle of each side and set the result.** The whole-run solve is applied to
+   the four lengthwise lines through the stations' side midpoints only, which need no layout, and
+   the two-sided station's $D$ and $E$ there become its set angle, strength and curvature on each
+   side. The part of $E$ along $D$, which a set curvature cannot express, is dropped. The run then
+   ends at the station, and the stations on each side are solved as their own runs.
+   *Benefits.* Locality holds exactly: on the nose the square receives the same controls (angle
+   3.901°, strength 1.3601, curvature −0.4214) whether the circle before it is free-form or exact,
+   and the span beyond is unchanged (0.0000 mm). It builds as one valid closed solid with no crease
+   across the square. The solved values are ordinary controls that the export can write.
+   *Drawbacks.* One value per side cannot follow a section that changes shape: the square's corners
+   then do not follow the run. On the nose it is 3.57 mm and 17° from the whole-run solve in the
+   span before the square and 1.77 mm and 11.5° in the span after it, with or without the free-form
+   station. The dropped part of $E$ is 1.23 per length scale against 0.51 across $D$. A designer who
+   leaves the square blank gets this surface, different in kind from blank controls elsewhere.
+   *Prerequisites.* None.
+3. **Solve it at the middle of each side and keep $E$ whole.** As alternative 2, with $E$'s part
+   along $D$ carried as well, spread across the corners as set controls are.
+   *Benefits.* As alternative 2: exact, local (0.0000 mm in the span beyond), one valid closed solid.
+   *Drawbacks.* Further from the whole-run solve than alternative 2: 4.01 mm and 18.5° in the span
+   before the square, 1.85 mm and 11.6° after it. The definition has no control for $E$'s part along
+   $D$, so the solved station cannot be written as set controls.
+   *Prerequisites.* A control for curvature along the direction, in the definition and the export.
+
+**Recommendation**
+
+Alternative 1. Alternatives 2 and 3 meet the locality requirement, but they do so by replacing the
+whole-run solve at that station with one that puts the nose 3.6 mm and 17° away from it. That is a
+change in kind that a designer leaving a station blank would not expect and could not see in
+OpenVSP. Refusing it costs only the case that no file today contains. When it is refused, the
+designer sets the controls, which builds cleanly. If OQ-DES-OML31 decides its alternative 2, the
+side-midpoint solve for every blank station, this question is moot, since that solve needs no
+layout.
+
+**Evidence**
+
+*2026-12-14.* Today's nose was lofted with its 85 mm circle at x = 6 mm replaced by the export's
+48-segment `bezier_spline` of it and its 100 mm square at x = 50 mm left blank with continuity 2,
+in scratch on the production loft. The surfaces were sampled at 81 points per patch and projected
+onto the reference, and each control net was built by the production `oml_solid.build` in FreeCAD
+1.1.3 ([oml34_two_sided.csv](../data/oml34_two_sided.csv)). The reference is the same body with the
+circle exact, built by the whole-run solve through §3.3's layout. Each cell is the largest distance
+and largest angle between the surfaces' normals, in the span from the circle to the square (6 to
+50 mm) and from the square to the end (50 to 100 mm).
+
+| Construction | Span before the square | Span after the square | Span after, circle free-form against exact |
+| --- | --- | --- | --- |
+| Whole run in $t$ (not posed) | 0.32 mm, 6.3° | 0.143 mm, 1.33° | 0.143 mm, 1.33° |
+| 2, side midpoints set, $E$ along $D$ dropped | 3.57 mm, 17.3° | 1.77 mm, 11.5° | 0.0000 mm, 0.000° |
+| 3, side midpoints, $E$ whole | 4.01 mm, 18.5° | 1.85 mm, 11.6° | 0.0000 mm, 0.000° |
+
+Every case built as one valid closed solid, with no crease across the square or the free-form
+circle. The side-midpoint solve's direction at the square's side midpoint equals the whole-run
+solve's to within 10⁻⁸ m, so the distance is the spreading of one value per side around a section
+that turns from circle to square, not the solve. With the circle exact the side-midpoint bodies
+also show a crease of up to 1.8° along the body. That crease comes from a set angle on a section
+whose curvature steps, the set-control rule's own (§3.3), not from this question.
 
 ## Test Strategy
 

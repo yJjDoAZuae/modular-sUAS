@@ -1,0 +1,17 @@
+# Cost of each speed's degree (oml.md OQ-DES-OML35). Measured 2026-12-14, U = 1, FreeCAD 1.1.3, production oml_solid.build, symmetry cell mirrored to 146 faces.
+# case: nose and stress as in oml35_normal_continuity.csv. joining_rule: OQ-DES-OML34 alternative 1 (OpenVSP's t) or 2 (t with speed continuous). eval_us_per_point: one point and its normal on a face's surface, averaged over 49 per face. edges_over_0.1deg: edges across which the surface normals differ by more than 0.1 deg, the flat end caps' included.
+case,joining_rule,normal,degree_around,build_s,brep_kB,triangles_at_0.01mm,eval_us_per_point,edges_over_0.1deg,valid_closed
+nose,1,linear,5,0.54,589,58652,33.1,72,yes
+nose,1,quadratic,7,0.63,782,62504,35.0,72,yes
+nose,1,cubic,9,0.76,948,66668,38.2,72,yes
+nose,1,quintic,13,1.19,1287,66212,37.9,72,yes
+nose,2,linear,15,1.46,1310,76896,38.4,48,yes
+nose,2,quadratic,21,3.19,1878,85200,42.2,48,yes
+nose,2,cubic,27,,,,,,refused above degree 25
+nose,2,quintic,39,,,,,,refused above degree 25
+stress,1,linear,5,0.56,592,101296,39.6,104,yes
+stress,1,quadratic,7,0.63,785,103428,36.1,104,yes
+stress,1,cubic,9,0.75,952,102688,37.6,80,yes
+stress,1,quintic,13,1.19,1292,109468,39.0,80,yes
+stress,2,linear,15,1.48,1314,120620,38.5,88,yes
+stress,2,quadratic,21,3.21,1885,131448,43.8,88,yes

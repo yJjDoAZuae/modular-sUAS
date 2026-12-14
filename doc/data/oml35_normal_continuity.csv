@@ -1,0 +1,25 @@
+# Each rule for the normal on a cubic free-form section against the true-normal surface (oml.md OQ-DES-OML35). Measured 2026-12-14, U = 1, OQ-DES-OML34 alternative 1 (OpenVSP's t), scratch loft extending the production loft; the true-normal surface evaluated in closed form, which reproduces each rule's patches to 1e-13 mm.
+# case nose: today's nose exported with its four stations as cubic-Bezier edit curves of 48 segments, controls kept, imported as the file holds it. stress: the same with its third station (a rounded square) given the second's controls, theta 30 deg, S 1.25, K -1. curvature_continuous: the stress case with its last two stations a uniform cubic B-spline on 8 control points around a 100 x 60 mm ellipse (section 90.2 x 54.1 mm), written as Bezier segments.
+# span: 0-based. normal: the turned derivative over a speed polynomial equal to |C'| at each segment's ends (linear; quadratic also at the middle), also its first derivative (cubic), or its first two (quintic).
+# max_crease_deg: largest angle between surface normals across a knot line; true_normal_crease_deg the true-normal surface's own there. added_curvature_step_per_m: largest change across a knot line in the surface's curvature around the body, beyond the true-normal surface's. Blank: not measured.
+case,span,normal,max_distance_mm,max_normal_angle_deg,leaving_direction_deg,max_crease_deg,true_normal_crease_deg,added_curvature_step_per_m
+nose,0,linear,0.00152,0.0243,0.0246,0.0617,0.0000,0.294
+nose,0,quadratic,0.00003,0.0008,0.0005,0.0028,0.0000,0.022
+nose,0,cubic,0.00001,0.0002,0.0002,0.0000,0.0000,0.005
+nose,0,quintic,0.00000,0.0000,0.0000,0.0000,0.0000,0.000
+nose,1,linear,0.00150,0.0307,0.0246,0.3940,0.3937,0.312
+nose,1,quadratic,0.00003,0.0011,0.0005,0.3940,0.3937,0.041
+nose,1,cubic,0.00001,0.0003,0.0002,0.3937,0.3937,0.005
+nose,1,quintic,0.00000,0.0000,0.0000,0.3937,0.3937,0.000
+stress,1,linear,0.06170,7.6200,0.2490,27.0770,21.0200,338.032
+stress,1,quadratic,0.00487,1.0057,0.0197,22.0756,21.0200,214.224
+stress,1,cubic,0.00260,0.3028,0.0105,21.0200,21.0200,38.017
+stress,1,quintic,0.00002,0.0032,0.0001,21.0200,21.0200,0.004
+stress,2,linear,0.04887,1.4612,0.2490,3.0670,0.0000,18.137
+stress,2,quadratic,0.00385,0.2021,0.0197,0.4514,0.0000,7.980
+stress,2,cubic,0.00206,0.0588,0.0105,0.0000,0.0000,1.684
+stress,2,quintic,0.00002,0.0006,0.0001,0.0000,0.0000,0.000
+curvature_continuous,2,linear,,,,7.6959,0.0000,1.155
+curvature_continuous,2,quadratic,,,,2.6826,0.0000,2.351
+curvature_continuous,2,cubic,,,,0.0000,0.0000,0.094
+curvature_continuous,2,quintic,,,,0.0000,0.0000,0.000
