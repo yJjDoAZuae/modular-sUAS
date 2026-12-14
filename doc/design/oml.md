@@ -814,8 +814,7 @@ carry its meaning: their loft controls are measured from the section's own outwa
 (§3.3), not from OpenVSP's assumed circle, so the same points and controls give a different
 surface in each tool, and OpenVSP's rounding of edit-curve points has no counterpart. The import
 reads an `EDIT_CURVE` as the type its curve type names, and the export writes each type back as
-an `EDIT_CURVE` of that curve type. **Not yet implemented:** the reader and the import and export
-still use a single `edit_curve` type with a `mode` key (IP-OML-36).
+an `EDIT_CURVE` of that curve type.
 
 Every type not in the table, such as `GENERAL_FUSE` and OpenVSP's airfoil types, is refused
 until its construction is read from OpenVSP's source and classified here.
@@ -4025,13 +4024,13 @@ corners; from that square to the tail's 30 mm by 60 mm station 20 mm higher; and
   and returns by mid-span, where the two stations' slides cancel.
 - *Where the outline is straight, the shape does not change.* A point slid along a straight
   stretch of outline stays on its line: the surface is the same, with its points re-spaced. A
-  rounded rectangle's sides, and a straight stretch of an edit curve, are such stretches. The
+  rounded rectangle's sides, and a `polygon`'s sides or any straight stretch of a free-form section, are such stretches. The
   square's side panels stay flat across at every slew and angle measured (curvature across them
   zero), so the slew keeps the flat-wrap requirement (§3.4 item 6).
 - *Where the outline curves, the shape changes.* A point slid by δ along the tangent of an outline
   whose radius of curvature is R leaves it outward by about δ²/(2R) (derived). That is everywhere
   on a circle or an ellipse, on a rounded rectangle's corners, on a spiral transition, and on any
-  curved stretch of an edit curve. Measured, the largest outward move at slews of 5°, 10° and 20°
+  curved stretch of a `hermite_spline` or `bezier_spline`. Measured, the largest outward move at slews of 5°, 10° and 20°
   was 0.08 mm, 0.32 mm and 1.19 mm on the squares (R = 10 mm, against δ²/(2R) = 0.31 mm at 10°),
   and 0.017 mm, 0.065 mm and 0.25 mm on the circles (R = 50 mm, against 0.063 mm). With θ = 10°
   at both stations the squares' was 0.41 mm at 10°, and on the span to the tail's station
@@ -5474,10 +5473,14 @@ direction set in place of the curvature, the same steps changed nothing.
 
 Terms used here:
 
-- An **edit curve** is OpenVSP's free-form cross-section: a closed chain of cubic Bézier segments.
-  Each segment end, a **knot**, carries a value of OpenVSP's section parameter $t$, which runs from
-  0 to 4 once around the section (0 at the right side, 1 at the bottom, 2 at the left, 3 at the
-  top), and within a segment $t$ runs evenly with the Bézier parameter.
+- A **free-form station** is one whose section is a `polygon`, `hermite_spline` or
+  `bezier_spline` (§3.1): a closed chain of segments, straight or cubic, through points the
+  designer places. OpenVSP holds each as its `EDIT_CURVE`. The export writes the stations of a
+  span whose sections are not rounded rectangles as cubic `EDIT_CURVE`s, and the import reads
+  them back as `bezier_spline`s. Each segment end, a **knot**, carries a value of OpenVSP's
+  section parameter $t$, which runs from 0 to 4 once around the section (0 at the right side, 1 at
+  the bottom, 2 at the left, 3 at the top), and within a segment $t$ runs evenly with the
+  segment's own parameter.
 - OpenVSP's other section types carry $t$ too, laid out by OpenVSP. On a **rounded rectangle**,
   measured in OpenVSP 3.50.5, $t$ runs evenly in length along each straight half side at the rate
   of the rectangle without its rounding (a quarter of $t$ per half width or half height). Each
@@ -5495,19 +5498,20 @@ Terms used here:
   piece gets a **share** of $v$ in proportion to its two stations' lengths averaged, and each
   station's half sides are reparameterized so that its **speed** (distance moved per unit of $v$)
   is continuous at every joint, while corners keep their own parameter.
-- A **mixed span** joins an edit curve to a station of another type.
+- A **mixed span** joins a free-form station to a station of another type.
 
-The loft refuses every span that touches an edit curve, naming it, because
-[OQ-DES-OML15](#open-questions) left the edit curve's pieces undecided until a shape needed one. A
-shape now does. Since [OQ-DES-OML29](#open-questions) an import keeps every station as the file
-holds it, and the export writes edit curves wherever the loft's sections are not rounded
-rectangles (§5). Today's tail, exported and imported, comes back as 10 edit-curve stations of 48
-segments each with every control blank, and today's nose as 4 edit-curve stations. Neither can be
-built in FreeCAD until this is decided. Mixed spans arise as soon as one station of a file is an
-edit curve and its neighbor is not: a designer who converts one station in OpenVSP, adds an edit
-curve between two rounded rectangles, or writes an edit curve into the definition by hand.
+The loft refuses every span that touches a free-form station, naming it, because
+[OQ-DES-OML15](#open-questions) left the free-form sections' pieces undecided until a shape needed
+one. A shape now does. Since [OQ-DES-OML29](#open-questions) an import keeps every station as the
+file holds it, and the export writes `EDIT_CURVE`s wherever the loft's sections are not rounded
+rectangles (§5). Today's tail, exported and imported, comes back as 10 `bezier_spline` stations of
+48 segments each with every control blank, and today's nose as 4 `bezier_spline` stations. Neither
+can be built in FreeCAD until this is decided. Mixed spans arise as soon as one station of a file
+is free-form and its neighbor is not: a designer who converts one station to an `EDIT_CURVE` in
+OpenVSP, adds one between two rounded rectangles, or writes a free-form section into the
+definition by hand.
 
-An edit curve has no sides or corners for the 12-piece layout to find: its knots are wherever the
+A free-form station has no sides or corners for the 12-piece layout to find: its knots are wherever the
 designer, or the export, put them. And the two obvious ways to join it to its neighbor pull in
 different directions:
 
@@ -5516,13 +5520,13 @@ different directions:
   OpenVSP.
 - **Joining at equal parameter is what the loft's own layout exists to avoid.** Where two stations'
   parameters run at different speeds against their shapes, it adds curvature and twist neither
-  station has (§3.7). On an edit curve the speed in $t$ is the designer's choice, and in a mixed
+  station has (§3.7). On a free-form station the speed in $t$ is the designer's choice, and in a mixed
   span the other station's is OpenVSP's, so the two need not agree. OpenVSP shows that added
   twist, and a loft that matches OpenVSP builds it too.
 
 ```mermaid
 flowchart LR
-    A["Edit curve<br/>knots at t = 0, 0.08, 0.17, ..."]
+    A["Free-form station<br/>knots at t = 0, 0.08, 0.17, ..."]
     B["Rounded rectangle<br/>corner from t = 0.33 to 0.83"]
     T["Equal t<br/>joins what OpenVSP joins"]
     F["Matched features or lengths<br/>joins like shape to like shape"]
@@ -5530,16 +5534,16 @@ flowchart LR
     A --> F --> B
 ```
 
-The question is how the loft divides the stations of a span that touches an edit curve into
-pieces and joins them, both when both stations are edit curves and when one is a rounded rectangle
-or a circle.
+The question is how the loft divides the stations of a span that touches a free-form station
+into pieces and joins them, both when both stations are free-form and when one is a rounded
+rectangle or a circle.
 
 It covers spans in which each station's four sides carry the same controls or none, which is
-every span of today's imports. An edit curve whose four sides carry different controls stays
-refused, naming the span, until a shape needs it. So does an edit curve next to a point, an
-ellipse or a spiral rounded rectangle, whose layouts in $t$ have not been measured. Which outward
-direction a set angle or curvature is measured from on an edit curve is
-[OQ-DES-OML35](#open-questions). Nothing printed depends on this today; it decides whether an
+every span of today's imports. A free-form station whose four sides carry different controls
+stays refused, naming the span, until a shape needs it. So does a free-form station next to a
+point, an ellipse or a spiral rounded rectangle, whose layouts in $t$ have not been measured. Which
+outward direction a set angle or curvature is measured from on a `hermite_spline` or
+`bezier_spline` is [OQ-DES-OML35](#open-questions). Nothing printed depends on this today; it decides whether an
 imported file can be built at all (UC-OML-7). Blank controls are found by the whole-section solve
 with every span one unit, as OQ-DES-OML31 and OQ-DES-OML32 recommend.
 
@@ -5551,28 +5555,29 @@ alternative was measured on mixed spans.*
 **Alternatives**
 
 1. **OpenVSP's parameter.** Every station of a run (the stations whose blank controls are found
-   together) is laid out in OpenVSP's $t$: an edit curve by its knots, a rounded rectangle or circle
+   together) is laid out in OpenVSP's $t$: a free-form station by its knots, a rounded rectangle or circle
    as OpenVSP lays it out (above), each exact piece mapped evenly in length or angle onto its
    interval of $t$. Every station is cut at every boundary any of them has, by exact subdivision,
    pieces are joined at equal $t$, each piece's share of $v$ is its interval of $t$, and nothing is
    reparameterized.
-   *Benefits.* The FreeCAD loft is OpenVSP's surface of the same file. Between edit curves it is
+   *Benefits.* The FreeCAD loft is OpenVSP's surface of the same file. Between free-form stations it is
    within 0.0000 mm and 0.000° on today's tail as exported and imported, and again after an added
    station is widened 5% in OpenVSP; that tail is 0.103 mm and 1.9° from today's exact loft, the
    export's own error. In mixed spans it is within 0.0016 mm and 0.11° on the tail with its
-   rounded-rectangle ends kept and 8 edit curves between, and 0.020 mm and 0.32° on the nose with
-   its circle and square ends kept. Patches are cubic around the body between edit curves (degree
+   rounded-rectangle ends kept and 8 free-form stations between, and 0.020 mm and 0.32° on the nose
+   with its circle and square ends kept. Patches are cubic around the body between free-form
+   stations (degree
    5 × 3), and 5 × 11 at most in the mixed tail. Every case built in FreeCAD as one valid closed
    solid: the imported tail 593,231.3 mm³, the mixed tail 593,197.3 mm³ (today's exact tail is
    593,167.6 mm³), the mixed nose 897,585.3 mm³.
    *Drawbacks.* It joins what OpenVSP joins, including the twist where the two stations' $t$ does
-   not agree. Between two edit curves whose knots are spaced differently (the front station's
+   not agree. Between two free-form stations whose knots are spaced differently (the front station's
    respaced evenly, the back station's as exported, up to 0.042 apart in $t$), it is 0.042 mm and
-   2.4° from the exact loft of the same shapes. In mixed spans the export's edit curves are spaced
+   2.4° from the exact loft of the same shapes. In mixed spans the export's stations are spaced
    in the export's own $t$, which is not OpenVSP's layout of the neighboring rounded rectangle: the
    mixed tail is 0.28 mm and 10.0° from today's exact tail, against 0.103 mm and 1.9° with every
-   station an edit curve, and the mixed nose 0.027 mm and 1.5° from today's exact nose, worst in
-   the span from an edit curve to its square. A speed step at a joint gives the surface an edge
+   station free-form, and the mixed nose 0.027 mm and 1.5° from today's exact nose, worst in
+   the span from a free-form station to its square. A speed step at a joint gives the surface an edge
    where the two stations' steps differ, as in OpenVSP. Cutting at every boundary of a run
    multiplies the patches: 1,296 on the imported tail where alternative 3 has 432.
    *Prerequisites.* The blank-control loft (IP-OML-34) for spans whose controls are blank;
@@ -5582,11 +5587,11 @@ alternative was measured on mixed spans.*
    4, as a half side is), so that its station's speed is continuous at every joint. Arcs keep their
    own parameter, as the loft's corners do; reparameterizing them too reached degree 33 around the
    mixed tail, above FreeCAD's 25, and was refused.
-   *Benefits.* No edge from a speed step at an edit curve's knot or a half side's end. Between
-   edit curves it is within 0.0009 mm and 0.05° of OpenVSP, unedited or edited, and builds as the
+   *Benefits.* No edge from a speed step at a free-form station's knot or a half side's end.
+   Between free-form stations it is within 0.0009 mm and 0.05° of OpenVSP, unedited or edited, and builds as the
    same valid closed solid. In mixed spans it is within 0.0052 mm and 0.31° of OpenVSP on the tail
    and 0.019 mm and 0.33° on the nose.
-   *Drawbacks.* Degree 9 around the body between edit curves instead of 3, and 17 in the mixed
+   *Drawbacks.* Degree 9 around the body between free-form stations instead of 3, and 17 in the mixed
    tail, 8 below FreeCAD's limit instead of 14. It departs from OpenVSP wherever the speed does
    step, by 0.003 mm on the mismatched pair. Its joins are still OpenVSP's, so it keeps
    alternative 1's twist: 0.043 mm and 2.4° on the mismatched pair, 0.28 mm and 9.7° on the mixed
@@ -5605,9 +5610,9 @@ alternative was measured on mixed spans.*
    0.52 mm and 13.4° from OpenVSP and 0.43 mm and 6.7° from today's exact loft. The tail's mirror
    plane then crosses its stations at different $v$, so the symmetry cell does not close (62 free
    edges), though the whole body builds as a valid solid of 593,133.5 mm³. It refuses every mixed
-   span measured, since a rounded rectangle has 12 segments, a circle 4 and the export's edit
-   curves 48, and it refuses any two edit curves whose segment counts differ, which an edit in
-   OpenVSP that adds a point produces. Degree 9 around.
+   span measured, since a rounded rectangle has 12 segments, a circle 4 and the export's
+   `bezier_spline`s 48, and it refuses any two free-form stations whose segment counts differ,
+   which an edit in OpenVSP that adds a point produces. Degree 9 around.
    *Prerequisites.* As alternative 1.
 4. **Matched length within each quarter.** Each station is divided at its quarter points ($t$ = 0,
    1, 2, 3). Within each quarter, every station is cut at every fraction of the quarter's length at
@@ -5624,13 +5629,13 @@ alternative was measured on mixed spans.*
    *Drawbacks.* Length fractions are not features. Where two stations' corners take different
    fractions of their quarters, it joins one station's corner to the other's side, so the surface
    twists: 2.06 mm and 16.7° from the exact loft between the tail's two end stations written as
-   edit curves, where every other alternative is 0.002 mm and 0.08°. On the imported tail it is
+   `bezier_spline`s, where every other alternative is 0.002 mm and 0.08°. On the imported tail it is
    0.15 mm and 4.8° from OpenVSP and 0.26 mm and 5.5° from today's exact loft, where alternative 1
    is 0.103 mm and 1.9°. It is never what OpenVSP shows: 0.36 mm and 10.6° from OpenVSP on the
    mixed tail, and 0.063 mm and 0.80° on the mixed nose, which is 0.055 mm and 0.94° from today's
    exact nose (alternative 1: 0.027 mm and 1.5°). It cuts at every fraction
    any station has: 3,996 patches on the imported tail, three times alternative 1's. Degree 9
-   around between edit curves, 17 in the mixed tail with arcs kept in their own parameter (33,
+   around between free-form stations, 17 in the mixed tail with arcs kept in their own parameter (33,
    refused, without).
    *Prerequisites.* As alternative 1.
 
@@ -5638,17 +5643,17 @@ alternative was measured on mixed spans.*
 
 Alternative 1. The imported file is authoritative, and this is the only alternative that builds
 what the designer saw in OpenVSP, exactly, on every case measured, mixed spans included. It is
-also the cheapest construction, cubic around the body between edit curves. Its drawback, the twist
+also the cheapest construction, cubic around the body between free-form stations. Its drawback, the twist
 added where two stations' $t$ does not agree, is OpenVSP's own, so the designer sees it in OpenVSP
 before importing and can correct it there. Alternative 3 joins features better only where knots of
 the same index mark the same feature, which the export's own files do not satisfy, and it cannot
-join an edit curve to any other type. Alternative 4 was meant to remove the dependence on $t$, and
+join a free-form station to any other type. Alternative 4 was meant to remove the dependence on $t$, and
 does, but joins unlike parts of the shape wherever the stations' proportions differ. That costs
-more than the twist it removes on every all-edit-curve case, by a factor of 2.5 to 1,000 in
+more than the twist it removes on every all-free-form case, by a factor of 2.5 to 1,000 in
 distance. It gains only on the mixed cases: on the tail by 0.02 mm and 4.5°, and on the nose by
 0.6° in angle while doubling the distance. The mixed cases also show why the export writes
-every station of a span as an edit curve (§5): kept as rounded rectangles, the tail's end stations
-meet the export's edit curves at a twist of 10° in OpenVSP itself.
+every station of a span as an `EDIT_CURVE` (§5): kept as rounded rectangles, the tail's end
+stations meet the export's `EDIT_CURVE`s at a twist of 10° in OpenVSP itself.
 
 **Evidence**
 
@@ -5669,17 +5674,18 @@ distance and the largest angle between the surfaces' normals.
 | | Exact loft | 0.002 mm, 0.08° | 0.002 mm, 0.08° | 0.002 mm, 0.08° | 2.06 mm, 16.7° |
 | The same, front station's knots respaced | OpenVSP | 0.0000 mm, 0.000° | 0.003 mm, 0.04° | 0.030 mm, 2.7° | 2.04 mm, 14.6° |
 | | Exact loft | 0.042 mm, 2.4° | 0.043 mm, 2.4° | 0.002 mm, 0.08° | 2.06 mm, 16.7° |
-| Mixed tail: rounded-rectangle ends, 8 edit curves | OpenVSP | 0.0016 mm, 0.11° | 0.0052 mm, 0.31° | refused | 0.36 mm, 10.6° |
+| Mixed tail: rounded-rectangle ends, 8 `bezier_spline`s | OpenVSP | 0.0016 mm, 0.11° | 0.0052 mm, 0.31° | refused | 0.36 mm, 10.6° |
 | | Today's exact tail | 0.28 mm, 10.0° | 0.28 mm, 9.7° | refused | 0.26 mm, 5.5° |
-| Mixed nose: circle and square ends, 2 edit curves | OpenVSP | 0.020 mm, 0.32° | 0.019 mm, 0.33° | refused | 0.063 mm, 0.80° |
+| Mixed nose: circle and square ends, 2 `bezier_spline`s | OpenVSP | 0.020 mm, 0.32° | 0.019 mm, 0.33° | refused | 0.063 mm, 0.80° |
 | | Today's exact nose | 0.027 mm, 1.5° | 0.027 mm, 1.5° | refused | 0.055 mm, 0.94° |
 
-The mixed nose keeps the definition's controls on its edit curves, with their angles measured from
-the normal of OQ-DES-OML35 alternative 2. Its OpenVSP difference, 0.020 mm in the span between the
-two edit curves, is the same with every station an edit curve, so it is OpenVSP's construction of
-that span, not the layout. Its difference from today's exact nose is 0.002 mm with every station
-an edit curve and 0.027 mm here, worst in the span from the second edit curve to the square: the
-export spaces that edit curve's knots in its own $t$, not OpenVSP's layout of the square.
+The mixed nose keeps the definition's controls on its `bezier_spline`s, with their angles measured
+from the normal of OQ-DES-OML35 alternative 2. Its OpenVSP difference, 0.020 mm in the span between
+the two `bezier_spline`s, is the same with every station a `bezier_spline`, so it is OpenVSP's
+construction of that span, not the layout. Its difference from today's exact nose is 0.002 mm with
+every station a `bezier_spline` and 0.027 mm here, worst in the span from the second
+`bezier_spline` to the square: the export spaces that station's knots in its own $t$, not
+OpenVSP's layout of the square.
 
 Built in FreeCAD with alternative 1, the imported tail, the mixed tail and the mixed nose each gave
 one valid closed solid: 593,231.3 mm³, 593,197.3 mm³ and 897,585.3 mm³. Alternative 2 gives the
@@ -5688,8 +5694,8 @@ and its whole body is valid. The layout of a rounded rectangle and a circle in $
 from OpenVSP's own section points; the first layout tried, each corner evenly in angle over its
 whole interval, was 0.34 mm and 10.8° from OpenVSP at the 30 mm × 60 mm station, whose sides
 differ, and within 0.0016 mm and 0.11° once each half of the corner took its own side's
-remainder. A designer's own conversion of a rounded rectangle to an edit curve in OpenVSP (`ConvertXSecToEdit`) could not be
-used as a case: OpenVSP writes its points with corner radii, which the import refuses (§2.3).
+remainder. A designer's own conversion of a rounded rectangle to an `EDIT_CURVE` in OpenVSP
+(`ConvertXSecToEdit`) could not be used as a case: OpenVSP writes its points with corner radii, which the import refuses (§2.3).
 
 ### OQ-DES-OML35 — Which outward direction a set angle and curvature are measured from on an edit curve — OPEN
 
@@ -5791,7 +5797,7 @@ OQ-DES-OML36.*
    *Drawbacks.* Between knots the normal's length departs from 1, by up to 1.0% on the nose's
    curves. That changes the built angle slightly: about 0.25° at θ = 30°, and a strength off by up
    to 1% at θ = 90°.
-   *Prerequisites.* A decision on joining edit curves (OQ-DES-OML34), whichever way it goes.
+   *Prerequisites.* A decision on joining free-form stations (OQ-DES-OML34), whichever way it goes.
 3. **The turned derivative over a speed quadratic across each segment.** As alternative 2, with
    $s(f)$ the quadratic equal to $\lvert\mathbf{C}'\rvert$ at the segment's ends and its middle.
    *Benefits.* The length departs from 1 by up to 0.08% on the nose's curves, an order of magnitude
@@ -5809,7 +5815,7 @@ OQ-DES-OML36.*
    square (OQ-DES-OML34's mixed nose) is the same under a speed-continuous rule: 21 with this
    alternative, 15 with alternative 2. And the mixed tail, whose controls are blank and so use no
    normal, already reaches 17 under such a rule.
-   *Prerequisites.* A decision on joining edit curves (OQ-DES-OML34), whichever way it goes.
+   *Prerequisites.* A decision on joining free-form stations (OQ-DES-OML34), whichever way it goes.
 
 **Recommendation**
 
@@ -5821,8 +5827,8 @@ today's nose unable to come back from OpenVSP.
 
 **Evidence**
 
-*2026-12-13.* Today's nose exported as decided, with its four stations as edit curves of 48
-segments and its controls kept, then imported as the file holds it and lofted with alternative 1
+*2026-12-13.* Today's nose exported as decided, with its four stations as `EDIT_CURVE`s of 48
+segments and its controls kept, then imported as the file holds it, as four `bezier_spline`s, and lofted with alternative 1
 of OQ-DES-OML34 ([oml35_edit_curve_normal.csv](../data/oml35_edit_curve_normal.csv)). Each
 control net was built by the production `oml_solid.build` in FreeCAD 1.1.3. Distances are the
 largest; angles are the largest between the surfaces' normals.
@@ -5853,7 +5859,7 @@ patch is degree 5. FreeCAD's limit is 25.
 | 4, matched length | imported | 15 (18,048 points) | 21 (24,816 points) |
 | | mixed | 15 (18,168 points) | 21 (23,424 points) |
 
-In these measurements every edit-curve station of the nose was written over its speed, including
+In these measurements every `bezier_spline` station of the nose was written over its speed, including
 the two that set θ = 0, which gives the same surface as the polynomial form there.
 
 ### OQ-DES-OML36 — What the definition calls its free-form section type — RESOLVED 2026-12-14
@@ -5899,9 +5905,9 @@ three types were chosen over one renamed type for the reasons the recommendation
 
 **Caveats**
 
-- The rename is not yet implemented. The reader, the import and export, the station study and the
-  tests still use `edit_curve` and `EditCurve` (IP-OML-36), and so does the schema, which
-  describes what the reader accepts and changes with it.
+- The rename was implemented on 2026-12-14 (IP-OML-36), in the reader, the import and export, the
+  tests and the schema. The station study's `edit_curve` helper keeps its name: it builds
+  OpenVSP's `EDIT_CURVE` directly.
 - Questions filed before this decision keep their titles. Where an open question's text says "edit
   curve" for the definition's section, it means these three types.
 
@@ -5924,7 +5930,10 @@ three types were chosen over one renamed type for the reasons the recommendation
 | `test_oml_import_asymmetric_plane_refused` | A `.vsp3` not symmetric about a specified plane | Import refuses, naming the plane and the largest asymmetry |
 | `test_oml_definition_file_round_trips` | A definition file read and written back | Every value reads back equal |
 | `test_oml_unsupported_types_refused` | A station of each type outside §3.1's table, `SUPER_ELLIPSE` among them | Refused, naming the station and the type |
-| `test_oml_edit_curve_matches_openvsp` | An `EDIT_CURVE` station in each of its three modes | The FreeCAD section and OpenVSP's agree to rounding |
+| `test_oml_free_form_matches_openvsp` | A `polygon`, a `hermite_spline` and a `bezier_spline` station | The FreeCAD section and OpenVSP's agree to rounding for the polygon, and within OpenVSP's re-approximation tolerance for the two splines |
+| `test_oml_definition_free_form_reads_and_round_trips` | A `polygon` and a `hermite_spline` station, read and written back | Each reads as its own type and writes back equal; a decreasing `u` is refused, naming the field |
+| `test_oml_definition_smooth_only_on_bezier_spline` | A `polygon` and a `hermite_spline` with a `smooth` key | Refused, naming the station and the key |
+| `test_oml_free_form_exports_as_edit_curve_and_imports_as_itself` | Each free-form type exported to a `.vsp3` and imported | Written as an `EDIT_CURVE` of its curve type; read back as the same type with its points, parameters and smooth flags unchanged |
 | `test_oml_spiral_corner_curvature_profile` | A spiral-transition rounded rectangle at several radii and transition sizes | Curvature zero on the sides, monotone in each transition, exactly 1/R on the arc, never above 1/R, continuous at every joint |
 | `test_oml_spiral_transition_gentlest_for_length` | Transitions tabulated at several $L_t/R$, and the arc-less case at several turns | Each is a PH quintic with path length $L_t$, monotone curvature and the stated end curvature; no nearby shape of the same length has a lower peak dκ/ds (§3.6) |
 | `test_oml_spiral_transition_normal_rational` | Tabulated transitions with a nonzero angle and curvature written | The transition's speed is a polynomial; the field built from its rational normal equals the field from the true unit normal, evaluated point by point, to rounding |
@@ -5962,7 +5971,7 @@ three types were chosen over one renamed type for the reasons the recommendation
 | `test_oml_loft_two_differing_circles_refused` | A span between two circles whose sides' controls differ | Refused, naming the span |
 | `test_oml_loft_differing_circle_spread_within_limit` | A circle whose sides' controls differ, beside a rounded rectangle | The controls spread across each quarter in the quarter's own parameter; every patch is within FreeCAD's degree limit, at most 24 (§3.3 item 7) |
 | `test_oml_loft_spiral_inner_joint_reweighted` | A span between a spiral-transition rounded rectangle and a plain one whose speed ratios across the inner joints differ, with the controls constant and with the spread | Each transition's weights are its own times $\mu^i$; its shape and field are unchanged to rounding; no edge at the inner joints; every patch within FreeCAD's degree limit |
-| `test_oml_loft_undecided_type_refused` | Spans touching an ellipse, an `EDIT_CURVE`, and a rounded rectangle whose corner arc passes a side's midpoint | Each refused, naming the span and the type |
+| `test_oml_loft_undecided_type_refused` | Spans touching an ellipse, a `polygon`, and a rounded rectangle whose corner arc passes a side's midpoint | Each refused, naming the span and the type |
 | `test_oml_loft_shares_by_averaged_length` | Today's nose and tail spans | Each piece's range of $v$ is its two stations' lengths averaged, over the sum, and equal on both stations |
 | `test_oml_loft_point_patches_are_the_defining_formula` | Spans from a point station to a rounded rectangle and to a circle, pointed and blunt, with the point's sides equal and differing | Every patch equals the span's defining formula of §3.3 item 10, evaluated independently, to rounding, at a degree within FreeCAD's limit |
 | `test_oml_loft_blunt_tip_one_curvature` | Blunt tips (angle ±90°) with the point's sides equal, with their strengths differing, and with their curvatures differing, opposite sides equal | Close to the point the two principal curvatures tend, at every $v$, to $K_y/(S_y^2\ell)$ and $K_z/(S_z^2\ell)$ |

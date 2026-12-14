@@ -148,16 +148,16 @@ def test_oml_ellipse_exact():
         assert (y / 0.05) ** 2 + (z / 0.03) ** 2 == pytest.approx(1.0, rel=1e-14)
 
 
-def test_oml_edit_curve_smooth_point_with_kinked_handles_refused():
-    ec = od.EditCurve(0.1, 0.1, od.EditMode.CUBIC_BEZIER, CUBIC_POINTS, CUBIC_U, (True,) * 4)
-    sec.edit_curve(ec, "c")  # a circle-like curve, smooth everywhere
+def test_oml_bezier_spline_smooth_point_with_kinked_handles_refused():
+    ec = od.BezierSpline(0.1, 0.1, CUBIC_POINTS, CUBIC_U, (True,) * 4)
+    sec.free_form(ec, "c")  # a circle-like curve, smooth everywhere
     kinked = list(CUBIC_POINTS)
     kinked[1] = (0.45, -0.1)  # the handle after point 0 leaves at an angle to the one before
     with pytest.raises(sec.SectionRefused, match="'c'.*point 0"):
-        sec.edit_curve(replace(ec, points=tuple(kinked)), "c")
+        sec.free_form(replace(ec, points=tuple(kinked)), "c")
 
 
-#: A closed cubic Bezier edit curve close to a circle, three poles per quarter.
+#: A closed Bezier spline close to a circle, three poles per quarter.
 _K = 0.5 * 0.5523
 CUBIC_POINTS = (
     (0.5, 0.0),
@@ -236,18 +236,18 @@ CUBIC_QUARTER_ERROR = 2.8e-4
 #: Sections of each type, as their definition file writes them, with their exact form.
 OPENVSP_CASES = {
     "ellipse": 'type = "ellipse"\nwidth_m = 0.1\nheight_m = 0.06\n',
-    "linear": (
-        'type = "edit_curve"\nwidth_m = 0.1\nheight_m = 0.06\nmode = "linear"\n'
+    "polygon": (
+        'type = "polygon"\nwidth_m = 0.1\nheight_m = 0.06\n'
         "points = [[0.5, 0.1], [0.2, -0.5], [-0.4, -0.3], [-0.5, 0.2], [0.1, 0.5]]\n"
         "u = [0.0, 0.9, 1.7, 2.6, 3.3]\n"
     ),
-    "pchip": (
-        'type = "edit_curve"\nwidth_m = 0.1\nheight_m = 0.06\nmode = "pchip"\n'
+    "hermite_spline": (
+        'type = "hermite_spline"\nwidth_m = 0.1\nheight_m = 0.06\n'
         "points = [[0.5, 0.1], [0.2, -0.5], [-0.4, -0.3], [-0.5, 0.2], [0.1, 0.5]]\n"
         "u = [0.0, 0.9, 1.7, 2.6, 3.3]\n"
     ),
-    "cubic_bezier": (
-        'type = "edit_curve"\nwidth_m = 0.1\nheight_m = 0.06\nmode = "cubic_bezier"\n'
+    "bezier_spline": (
+        'type = "bezier_spline"\nwidth_m = 0.1\nheight_m = 0.06\n'
         "points = [[0.5, 0.0], [0.5, -0.3], [0.3, -0.5], [0.0, -0.5], [-0.2, -0.5], "
         "[-0.5, -0.2], [-0.5, 0.0], [-0.5, 0.3], [-0.1, 0.5], [0.0, 0.5], [0.2, 0.5], "
         "[0.5, 0.25]]\nu = [0.0, 1.2, 2.0, 2.9]\nsmooth = [false, true, true, false]\n"
@@ -256,10 +256,10 @@ OPENVSP_CASES = {
 
 
 @pytest.mark.parametrize("case", list(OPENVSP_CASES))
-def test_oml_edit_curve_matches_openvsp(case):
+def test_oml_free_form_matches_openvsp(case):
     """OpenVSP's section is this one, to within what OpenVSP does to it.
 
-    Linear: to rounding. PCHIP and cubic Bezier: within OpenVSP's re-approximation tolerance,
+    Polygon: to rounding. Hermite and Bezier splines: within OpenVSP's re-approximation tolerance,
     1e-6 of the section's diagonal (oml.md section 2.4, step 1); measured 2026-12-02 at 3e-9 m and
     8e-8 m against its 1.2e-7 m, so not to rounding. Ellipse: OpenVSP builds it from four cubic
     quarters, as its circle, and a cubic quarter departs from the arc by up to 2.7e-4 of its
@@ -292,8 +292,8 @@ def test_oml_edit_curve_matches_openvsp(case):
     vsp.ClearVSPModel()
     limits = {
         "ellipse": CUBIC_QUARTER_ERROR * 0.05,
-        "linear": 1e-12,
-        "pchip": 1e-6 * math.hypot(0.1, 0.06),
-        "cubic_bezier": 1e-6 * math.hypot(0.1, 0.06),
+        "polygon": 1e-12,
+        "hermite_spline": 1e-6 * math.hypot(0.1, 0.06),
+        "bezier_spline": 1e-6 * math.hypot(0.1, 0.06),
     }
     assert worst < limits[case]

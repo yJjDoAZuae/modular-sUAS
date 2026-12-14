@@ -28,8 +28,9 @@ NORMAL_TOL = 1e-9
 #: A cross-section's section parameter t runs from 0 to this, once around (oml.md section 2.4).
 T_PERIOD = 4.0
 
-#: The bound on an edit curve's normalized coordinates: points are fractions of width and height.
-EDIT_POINT_LIMIT = 0.5
+#: The bound on a free-form section's normalized coordinates: points are fractions of width and
+#: height.
+FREE_FORM_POINT_LIMIT = 0.5
 
 #: The defaults a designer may leave out: OpenVSP's own, a rectangle's keystone and unit strength.
 DEFAULT_KEYSTONE = 0.5
@@ -83,14 +84,6 @@ class Direction(Enum):
 
     PREVIOUS = "previous"
     NEXT = "next"
-
-
-class EditMode(Enum):
-    """How an edit curve joins its points: OpenVSP's `CurveType`."""
-
-    LINEAR = "linear"
-    PCHIP = "pchip"
-    CUBIC_BEZIER = "cubic_bezier"
 
 
 class ClosureType(Enum):
@@ -241,17 +234,48 @@ class SpiralRoundedRectangle:
     transition_length_m: Mapping[Corner, float]
 
 
+# The free-form sections are named for the curve each is, not after OpenVSP's `EDIT_CURVE`, whose
+# meaning they do not carry: their loft controls are measured from the section's own outward
+# direction (oml.md section 3.1). Each maps to an `EDIT_CURVE` of the matching curve type in the
+# import and export.
+
+
 @dataclass(frozen=True, slots=True)
-class EditCurve:
+class Polygon:
+    """Straight lines through the points, closed back to the first."""
+
     width_m: float
     height_m: float
-    mode: EditMode
+    points: tuple[tuple[float, float], ...]
+    u: tuple[float, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class HermiteSpline:
+    """Cubics through the points, each slope the central difference on the points about it, as
+    OpenVSP's "PCHIP" edit curve builds them (not the monotone PCHIP)."""
+
+    width_m: float
+    height_m: float
+    points: tuple[tuple[float, float], ...]
+    u: tuple[float, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class BezierSpline:
+    """Cubic Bezier segments, three control points each; `smooth` marks the segment ends whose
+    handles are in line, and `u` holds those ends' parameters only."""
+
+    width_m: float
+    height_m: float
     points: tuple[tuple[float, float], ...]
     u: tuple[float, ...]
     smooth: tuple[bool, ...]
 
 
-Section = Point | Circle | Ellipse | RoundedRectangle | SpiralRoundedRectangle | EditCurve
+FreeForm = Polygon | HermiteSpline | BezierSpline
+
+Section = Point | Circle | Ellipse | RoundedRectangle | SpiralRoundedRectangle | FreeForm
 
 #: The file's name for each type. A name outside this table is refused (oml.md section 3.1).
 SECTION_TYPES: dict[str, type] = {
@@ -260,7 +284,9 @@ SECTION_TYPES: dict[str, type] = {
     "ellipse": Ellipse,
     "rounded_rectangle": RoundedRectangle,
     "spiral_rounded_rectangle": SpiralRoundedRectangle,
-    "edit_curve": EditCurve,
+    "polygon": Polygon,
+    "hermite_spline": HermiteSpline,
+    "bezier_spline": BezierSpline,
 }
 TYPE_NAMES = {cls: name for name, cls in SECTION_TYPES.items()}
 
@@ -539,7 +565,7 @@ class _Reader:
             return self.rounded_rectangle(t)
         if type_name == "spiral_rounded_rectangle":
             return self.spiral(t, limits)
-        return self.edit_curve(t)
+        return self.free_form(t, SECTION_TYPES[type_name])
 
     def dimension(self, t: Mapping[str, object], key: str) -> float:
         return self.positive(self.required(t, key, "section."), "section." + key)
@@ -648,14 +674,11 @@ class _Reader:
                 )
         return SpiralRoundedRectangle(w, h, radii, lengths)
 
-    def edit_curve(self, t: Mapping[str, object]) -> EditCurve:
-        self.keys(t, ("type", "width_m", "height_m", "mode", "points", "u", "smooth"), "section.")
+    def free_form(self, t: Mapping[str, object], cls: type) -> FreeForm:
+        bezier = cls is BezierSpline
+        keys = ("type", "width_m", "height_m", "points", "u") + (("smooth",) if bezier else ())
+        self.keys(t, keys, "section.")
         w, h = self.dimension(t, "width_m"), self.dimension(t, "height_m")
-        mode_name = self.required(t, "mode", "section.")
-        modes = [m.value for m in EditMode]
-        if mode_name not in modes:
-            raise self.fail("section.mode", f"{mode_name!r} is not one of {modes}")
-        mode = EditMode(mode_name)
         raw_points = self.required(t, "points", "section.")
         if not isinstance(raw_points, list) or len(raw_points) < 3:
             raise self.fail("section.points", "must be an array of at least three points")
@@ -664,10 +687,10 @@ class _Reader:
             if not isinstance(p, list) or len(p) != 2:
                 raise self.fail("section.points", f"{p!r} is not a pair of numbers")
             xy = (self.number(p[0], "section.points"), self.number(p[1], "section.points"))
-            if any(abs(c) > EDIT_POINT_LIMIT for c in xy):
+            if any(abs(c) > FREE_FORM_POINT_LIMIT for c in xy):
                 raise self.fail("section.points", f"{list(xy)} lies outside [-0.5, 0.5]")
             points.append(xy)
-        if mode is EditMode.CUBIC_BEZIER:
+        if bezier:
             if len(points) % 3:
                 raise self.fail(
                     "section.points", "a closed cubic Bezier curve has three points per segment"
@@ -687,6 +710,12 @@ class _Reader:
             raise self.fail(
                 "section.u", f"must start at 0 and increase strictly below {T_PERIOD}: {list(u)}"
             )
+        if not bezier:
+            return (
+                Polygon(w, h, tuple(points), u)
+                if cls is Polygon
+                else HermiteSpline(w, h, tuple(points), u)
+            )
         raw_smooth = t.get("smooth", [True] * ends)
         if (
             not isinstance(raw_smooth, list)
@@ -694,7 +723,7 @@ class _Reader:
             or not all(isinstance(s, bool) for s in raw_smooth)
         ):
             raise self.fail("section.smooth", f"must be {ends} booleans")
-        return EditCurve(w, h, mode, tuple(points), u, tuple(raw_smooth))
+        return BezierSpline(w, h, tuple(points), u, tuple(raw_smooth))
 
     # --------------------------------------------------------------------------- loft controls
 
@@ -840,16 +869,15 @@ def _section_lines(section: Section) -> list[str]:
             f"corner_radius_m = {_per_corner(section.corner_radius_m)}",
             f"transition_length_m = {_per_corner(section.transition_length_m)}",
         ]
-    elif isinstance(section, EditCurve):
+    elif isinstance(section, FreeForm):
         points = ", ".join(f"[{_number(x)}, {_number(y)}]" for x, y in section.points)
         lines += [
             f"width_m = {_number(section.width_m)}",
             f"height_m = {_number(section.height_m)}",
-            f"mode = {_string(section.mode.value)}",
             f"points = [{points}]",
             "u = [" + ", ".join(_number(v) for v in section.u) + "]",
         ]
-        if not all(section.smooth):
+        if isinstance(section, BezierSpline) and not all(section.smooth):
             lines.append("smooth = [" + ", ".join(str(s).lower() for s in section.smooth) + "]")
     return lines
 

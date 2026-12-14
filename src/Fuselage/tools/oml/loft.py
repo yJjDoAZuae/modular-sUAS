@@ -28,7 +28,7 @@ Everything is SI. Nothing here imports FreeCAD: the patches are poles and weight
 
 A point station's derivatives are the differential ellipse of section 3.3 item 10, on a unit
 circle laid out as a circle station in the same span would be. Refused by name: a point lying flat
-in its neighbor's plane, written as the neighbor's flat closure instead (section 2.3); spans touching an ellipse or an `EDIT_CURVE` (their pieces are undecided); a circle whose
+in its neighbor's plane, written as the neighbor's flat closure instead (section 2.3); spans touching an ellipse or a free-form section (polygon, Hermite spline, Bezier spline; their pieces are undecided); a circle whose
 sides' controls differ (IP-OML-22); a corner of radius zero, which has no corner piece; and
 controls the FreeCAD field does not define, a slew or an unset angle or curvature (OQ-DES-OML20).
 """
@@ -396,7 +396,7 @@ def span_sections(definition: od.Definition, i: int) -> tuple[sec.Section, sec.S
         kind = od.TYPE_NAMES[type(st.section)]
         if isinstance(st.section, od.Point):
             continue
-        if isinstance(st.section, od.Ellipse | od.EditCurve):
+        if isinstance(st.section, od.Ellipse | od.FreeForm):
             raise LoftRefused(f"{label}: a {kind} station's pieces are not decided ({st.name!r})")
         if (
             isinstance(st.section, od.RoundedRectangle)

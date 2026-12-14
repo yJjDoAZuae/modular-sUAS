@@ -28,11 +28,14 @@ VSP_TYPE = {
     od.Circle: "XS_CIRCLE",
     od.Ellipse: "XS_ELLIPSE",
     od.RoundedRectangle: "XS_ROUNDED_RECTANGLE",
-    od.EditCurve: "XS_EDIT_CURVE",
+    od.Polygon: "XS_EDIT_CURVE",
+    od.HermiteSpline: "XS_EDIT_CURVE",
+    od.BezierSpline: "XS_EDIT_CURVE",
 }
 
-#: OpenVSP's `CurveType` for each edit-curve mode: its LINEAR, PCHIP and CEDIT.
-CURVE_TYPE = {od.EditMode.LINEAR: 0, od.EditMode.PCHIP: 1, od.EditMode.CUBIC_BEZIER: 2}
+#: The `CurveType` of the `EDIT_CURVE` each free-form section is written as: OpenVSP's LINEAR,
+#: PCHIP and CEDIT. The import reads an `EDIT_CURVE` back as the type its curve type names.
+CURVE_TYPE = {od.Polygon: 0, od.HermiteSpline: 1, od.BezierSpline: 2}
 
 #: OpenVSP's `SYM_NONE` for an edit curve: every point is the designer's, none mirrored.
 EDIT_SYMMETRY_NONE = 0
@@ -121,25 +124,25 @@ def _section_parms(station: od.Station) -> dict[str, float]:
         }
         out.update({RADIUS_PARM[c]: r for c, r in s.corner_radius_m.items()})
         return out
-    if isinstance(s, od.EditCurve):
+    if isinstance(s, od.FreeForm):
         return {
             "Width": s.width_m,
             "Height": s.height_m,
             "SymType": float(EDIT_SYMMETRY_NONE),
             "CloseFlag": 1.0,
-            "CurveType": float(CURVE_TYPE[s.mode]),
+            "CurveType": float(CURVE_TYPE[type(s)]),
         }
     raise ValueError(
         f"station {station.name!r}: a {od.TYPE_NAMES[type(s)]} section cannot be exported yet"
     )
 
 
-def edit_points(ec: od.EditCurve) -> tuple[list[float], list[tuple[float, float]]]:
-    """An edit curve's points as OpenVSP's API takes them: every point's U = t/4, handles too,
-    and the first point repeated at U = 1 to close the curve. A cubic Bezier's handles are given
-    U a third of the way along their segment, where OpenVSP keeps them."""
+def edit_points(ec: od.FreeForm) -> tuple[list[float], list[tuple[float, float]]]:
+    """A free-form section's points as OpenVSP's `EDIT_CURVE` API takes them: every point's
+    U = t/4, handles too, and the first point repeated at U = 1 to close the curve. A Bezier
+    spline's handles are given U a third of the way along their segment, where OpenVSP keeps them."""
     period = od.T_PERIOD
-    if ec.mode is od.EditMode.CUBIC_BEZIER:
+    if isinstance(ec, od.BezierSpline):
         knots = [*ec.u, period]
         u = []
         for i in range(len(ec.u)):
@@ -178,8 +181,9 @@ def _cubic_count(seg: sec.Segment) -> int:
     return 1
 
 
-def spiral_edit_curve(s: od.SpiralRoundedRectangle, station: str) -> od.EditCurve:
-    """The cubic `EDIT_CURVE` the export writes for a spiral section, which OpenVSP has no type for.
+def spiral_edit_curve(s: od.SpiralRoundedRectangle, station: str) -> od.BezierSpline:
+    """The Bezier spline the export writes, as a cubic `EDIT_CURVE`, for a spiral section, which
+    OpenVSP has no type for.
 
     Each straight half side is one cubic, which holds it exactly. Each transition and arc is split
     into cubics at equal steps of its own parameter, each passing through the exact curve's points
@@ -229,9 +233,7 @@ def spiral_edit_curve(s: od.SpiralRoundedRectangle, station: str) -> od.EditCurv
                 for p in (p0, p1, p2):
                     points.append((float(p[0] / s.width_m), float(p[1] / s.height_m)))
             reached += g.length_m
-    return od.EditCurve(
-        s.width_m, s.height_m, od.EditMode.CUBIC_BEZIER, tuple(points), tuple(u), (True,) * len(u)
-    )
+    return od.BezierSpline(s.width_m, s.height_m, tuple(points), tuple(u), (True,) * len(u))
 
 
 def for_openvsp(definition: od.Definition) -> od.Definition:
@@ -347,7 +349,7 @@ def build(vsp: ModuleType, definition: od.Definition) -> str:
         vsp.ChangeXSecShape(surf, i, getattr(vsp, VSP_TYPE[type(st.section)]))
     vsp.Update()
     for i, st in enumerate(definition.stations):
-        if isinstance(st.section, od.EditCurve):
+        if isinstance(st.section, od.FreeForm):
             xs = vsp.GetXSec(surf, i)
             for name in ("SymType", "CloseFlag", "CurveType", "Width", "Height"):
                 _set(vsp, xs, name, parms[i][name])
@@ -355,7 +357,7 @@ def build(vsp: ModuleType, definition: od.Definition) -> str:
             u, pts = edit_points(st.section)
             vsp.SetEditXSecPnts(xs, u, [vsp.vec3d(x, z, 0.0) for x, z in pts], [0.0] * len(u))
             vsp.Update()
-            if st.section.mode is od.EditMode.CUBIC_BEZIER:
+            if isinstance(st.section, od.BezierSpline):
                 for k, smooth in enumerate(st.section.smooth):
                     _set(vsp, xs, f"G1_{3 * k}", float(smooth))
     vsp.Update()
@@ -406,7 +408,7 @@ def readback_errors(vsp: ModuleType, geom: str, definition: od.Definition) -> li
             got = vsp.GetParmVal(vsp.GetXSecParm(xs, name))
             if abs(got - value) > READBACK_TOL * max(1.0, abs(value)):
                 errors.append(f"station {st.name!r}: {name} reads {got!r}, not {value!r}")
-        if isinstance(st.section, od.EditCurve):
+        if isinstance(st.section, od.FreeForm):
             u, pts = edit_points(st.section)
             got_u = list(vsp.GetEditXSecUVec(xs))
             got_pts = [(v.x(), v.y()) for v in vsp.GetEditXSecCtrlVec(xs, True)]
@@ -513,13 +515,15 @@ def _read_section(vsp: ModuleType, xs: str, station: str) -> od.Section:
     )
 
 
-def _read_edit_curve(vsp: ModuleType, xs: str, station: str) -> od.EditCurve:
-    """An edit curve as the definition holds it: closed, its points without the closing repeat,
-    a cubic Bezier's parameter at its anchors only. Corner rounding of edit-curve points has no
-    field in the definition, so a curve that uses it is refused rather than read without it."""
+def _read_edit_curve(vsp: ModuleType, xs: str, station: str) -> od.FreeForm:
+    """An `EDIT_CURVE` as the free-form type its curve type names: closed, its points without
+    the closing repeat, a Bezier spline's parameter at its anchors only. Corner rounding of
+    edit-curve points has no field in the definition, so a curve that uses it is refused rather
+    than read without it. OpenVSP's G1 flags are read for a Bezier spline only: the other two
+    curve types do not use them."""
     if not _get(vsp, xs, "CloseFlag"):
         raise ModelRefused(f"station {station!r}: an open edit curve is not a closed section")
-    mode = {v: k for k, v in CURVE_TYPE.items()}[int(_get(vsp, xs, "CurveType"))]
+    cls = {v: k for k, v in CURVE_TYPE.items()}[int(_get(vsp, xs, "CurveType"))]
     u = [v * od.T_PERIOD for v in vsp.GetEditXSecUVec(xs)][:-1]
     pts = [(v.x(), v.y()) for v in vsp.GetEditXSecCtrlVec(xs, True)][:-1]
     for i in range(len(pts) + 1):
@@ -528,15 +532,15 @@ def _read_edit_curve(vsp: ModuleType, xs: str, station: str) -> od.EditCurve:
                 f"station {station!r}: edit-curve point {i} has a corner radius, "
                 "which the definition does not hold"
             )
-    if mode is od.EditMode.CUBIC_BEZIER:
+    width, height = _get(vsp, xs, "Width"), _get(vsp, xs, "Height")
+    if cls is od.BezierSpline:
         anchors = range(0, len(pts), 3)
         u = [u[i] for i in anchors]
         smooth = tuple(bool(_get(vsp, xs, f"G1_{i}")) for i in anchors)
-    else:
-        smooth = (True,) * len(pts)
-    return od.EditCurve(
-        _get(vsp, xs, "Width"), _get(vsp, xs, "Height"), mode, tuple(pts), tuple(u), smooth
-    )
+        return od.BezierSpline(width, height, tuple(pts), tuple(u), smooth)
+    if cls is od.Polygon:
+        return od.Polygon(width, height, tuple(pts), tuple(u))
+    return od.HermiteSpline(width, height, tuple(pts), tuple(u))
 
 
 def read_model(

@@ -40,7 +40,7 @@ CORNER_ORDER = (
 #: midpoint before it is refused: rounding only, since a circle's arcs meet exactly there.
 SPLIT_TOL = 1e-12
 
-#: How far a smooth edit-curve point's two handles may be from collinear, as the sine of the
+#: How far a smooth Bezier-spline point's two handles may be from collinear, as the sine of the
 #: angle between them: rounding only, since a smooth point is meant to be exactly G1.
 SMOOTH_TOL = 1e-12
 
@@ -464,14 +464,15 @@ def ellipse(e: od.Ellipse) -> Section:
     return Section(tuple(EllipseArc(np.zeros(2), a, b, q * quarter, quarter) for q in range(4)))
 
 
-def _scaled(ec: od.EditCurve) -> list[Vec]:
-    """An edit curve's points in meters: fractions of width along y and of height along z, as
-    OpenVSP 3.50.5's `EditCurveXSec` scales its non-dimensional points."""
+def _scaled(ec: od.FreeForm) -> list[Vec]:
+    """A free-form section's points in meters: fractions of width along y and of height along z,
+    as OpenVSP 3.50.5's `EditCurveXSec` scales its non-dimensional points."""
     return [np.array([x * ec.width_m, z * ec.height_m]) for x, z in ec.points]
 
 
 def pchip_slopes(points: list[Vec], t: list[float]) -> list[Vec]:
-    """OpenVSP's slopes for a closed "PCHIP" edit curve, d point / d t at each point.
+    """A `hermite_spline`'s slopes, d point / d t at each point: OpenVSP's for its closed "PCHIP"
+    edit curve.
 
     Not the monotone PCHIP of Fritsch and Carlson: Code-Eli's `set_chip` takes each slope as the
     second-order central difference on the three points about it, with unequal spacing, wrapping
@@ -490,27 +491,28 @@ def pchip_slopes(points: list[Vec], t: list[float]) -> list[Vec]:
     return out
 
 
-def edit_curve(ec: od.EditCurve, station: str) -> Section:
-    """An edit curve as the curve OpenVSP builds from its points, closed back to the first.
+def free_form(ec: od.FreeForm, station: str) -> Section:
+    """A free-form section as the curve OpenVSP builds from the same points, closed back to the
+    first.
 
-    Linear: lines between consecutive points. PCHIP: cubic Hermite segments with OpenVSP's slopes,
-    each written as a Bezier with handles a third of the segment's parameter span along them.
-    Cubic Bezier: the points as poles, three per segment; where a point is marked smooth its two
-    handles must be in line with it, and a curve that breaks that is refused.
+    Polygon: lines between consecutive points. Hermite spline: cubic Hermite segments with
+    OpenVSP's slopes, each written as a Bezier with handles a third of the segment's parameter span
+    along them. Bezier spline: the points as poles, three per segment; where a point is marked
+    smooth its two handles must be in line with it, and a curve that breaks that is refused.
     """
     pts = _scaled(ec)
     n = len(pts)
-    if ec.mode is od.EditMode.LINEAR:
+    if isinstance(ec, od.Polygon):
         lines = []
         for i in range(n):
             a, b = pts[i], pts[(i + 1) % n]
             if not np.linalg.norm(b - a):
                 raise SectionRefused(
-                    f"station {station!r}: edit-curve points {i} and {(i + 1) % n} coincide"
+                    f"station {station!r}: polygon points {i} and {(i + 1) % n} coincide"
                 )
             lines.append(Line(a, b, (b - a) / np.linalg.norm(b - a)))
         return Section(tuple(lines))
-    if ec.mode is od.EditMode.PCHIP:
+    if isinstance(ec, od.HermiteSpline):
         m = pchip_slopes(pts, list(ec.u))
         knots = [*ec.u, od.T_PERIOD]
         pchip: list[Segment] = []
@@ -532,7 +534,7 @@ def edit_curve(ec: od.EditCurve, station: str) -> Section:
         la, lb = float(np.linalg.norm(a)), float(np.linalg.norm(b))
         if la and lb and (abs(a[0] * b[1] - a[1] * b[0]) > SMOOTH_TOL * la * lb or a @ b < 0):
             raise SectionRefused(
-                f"station {station!r}: edit-curve point {3 * i} is marked smooth but its "
+                f"station {station!r}: Bezier-spline point {3 * i} is marked smooth but its "
                 "handles are not in line with it"
             )
     return Section(tuple(segs))
@@ -549,8 +551,8 @@ def build(station: od.Station) -> Section:
         return rounded_rectangle(s, station.name)
     if isinstance(s, od.Ellipse):
         return ellipse(s)
-    if isinstance(s, od.EditCurve):
-        return edit_curve(s, station.name)
+    if isinstance(s, od.FreeForm):
+        return free_form(s, station.name)
     if isinstance(s, od.SpiralRoundedRectangle):
         return spiral_rounded_rectangle(s, station.name)
     raise SectionRefused(

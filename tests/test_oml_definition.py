@@ -244,17 +244,33 @@ def test_oml_unsupported_types_refused(type_name):
     assert type_name in str(error)
 
 
-def test_oml_definition_edit_curve_reads():
-    text = VALID.replace(
+def _free_form(type_name: str, extra: str = "") -> str:
+    return VALID.replace(
         'section = { type = "circle", diameter_m = 0.085 }',
-        'section = { type = "edit_curve", width_m = 0.1, height_m = 0.08, mode = "pchip", '
-        "points = [[0.5, 0.0], [0.0, -0.5], [-0.5, 0.0], [0.0, 0.5]], u = [0.0, 1.0, 2.0, 3.0] }",
+        f'section = {{ type = "{type_name}", width_m = 0.1, height_m = 0.08, '
+        "points = [[0.5, 0.0], [0.0, -0.5], [-0.5, 0.0], [0.0, 0.5]], "
+        f"u = [0.0, 1.0, 2.0, 3.0]{extra} }}",
     )
-    ec = _parse(text).stations[2].section
-    assert ec.mode is od.EditMode.PCHIP
-    assert ec.smooth == (True, True, True, True)
-    bad = text.replace("u = [0.0, 1.0, 2.0, 3.0]", "u = [0.0, 2.0, 1.0, 3.0]")
+
+
+@pytest.mark.parametrize(
+    ("type_name", "cls"), [("polygon", od.Polygon), ("hermite_spline", od.HermiteSpline)]
+)
+def test_oml_definition_free_form_reads_and_round_trips(type_name, cls):
+    d = _parse(_free_form(type_name))
+    section = d.stations[2].section
+    assert type(section) is cls
+    assert section.u == (0.0, 1.0, 2.0, 3.0)
+    assert _parse(od.dumps(d)) == d
+    bad = _free_form(type_name).replace("u = [0.0, 1.0, 2.0, 3.0]", "u = [0.0, 2.0, 1.0, 3.0]")
     assert _refused(bad).field == "section.u"
+
+
+@pytest.mark.parametrize("type_name", ["polygon", "hermite_spline"])
+def test_oml_definition_smooth_only_on_bezier_spline(type_name):
+    """`smooth` belongs to the Bezier spline alone; on the other two it is an unknown key."""
+    error = _refused(_free_form(type_name, ", smooth = [true, true, true, true]"))
+    assert (error.station, error.field) == ("aft", "section.smooth")
 
 
 # ------------------------------------------------------------------------------------ writing
@@ -321,10 +337,9 @@ transition_length_m = { bottom_right = 0.004, bottom_left = 0.005, top_left = 0.
 name = "d"
 x_m = 0.07
 [station.section]
-type = "edit_curve"
+type = "bezier_spline"
 width_m = 0.04
 height_m = 0.03
-mode = "cubic_bezier"
 points = [[0.5, 0.0], [0.5, -0.2], [0.2, -0.5], [0.0, -0.5], [-0.2, -0.5], [-0.5, -0.2],
           [-0.5, 0.0], [-0.5, 0.3], [0.0, 0.5], [0.0, 0.5], [0.5, 0.3], [0.5, 0.1]]
 u = [0.0, 1.0, 2.0, 3.0]

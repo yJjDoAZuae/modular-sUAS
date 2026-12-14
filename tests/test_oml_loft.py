@@ -170,11 +170,11 @@ def test_oml_loft_two_differing_circles_refused():
 def test_oml_loft_undecided_type_refused():
     ellipse = 'type = "ellipse"\nwidth_m = 0.1\nheight_m = 0.06\n'
     edit = (
-        'type = "edit_curve"\nwidth_m = 0.1\nheight_m = 0.06\nmode = "linear"\n'
+        'type = "polygon"\nwidth_m = 0.1\nheight_m = 0.06\n'
         "points = [[0.5, 0.1], [0.2, -0.5], [-0.4, -0.3], [-0.5, 0.2], [0.1, 0.5]]\n"
         "u = [0.0, 0.9, 1.7, 2.6, 3.3]\n"
     )
-    for section, kind in ((ellipse, "ellipse"), (edit, "edit_curve")):
+    for section, kind in ((ellipse, "ellipse"), (edit, "polygon")):
         with pytest.raises(loft.LoftRefused, match=f"span 's0' to 's1'.*{kind}"):
             loft.layout(_body(SQUARE, section), 0)
     # A keystone so strong that the top corners' arcs pass the top side's midpoint.

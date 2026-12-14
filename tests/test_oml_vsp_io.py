@@ -122,11 +122,11 @@ def test_oml_export_spiral_as_cubic_edit_curve():
         if isinstance(s.section, od.SpiralRoundedRectangle)
     )
     parms = vsp_io.station_parms(definition)[index]
-    assert parms["CurveType"] == vsp_io.CURVE_TYPE[od.EditMode.CUBIC_BEZIER]
+    assert parms["CurveType"] == vsp_io.CURVE_TYPE[od.BezierSpline]
     assert parms["SymType"] == vsp_io.EDIT_SYMMETRY_NONE
     assert parms["AllSym"] == parms["TBSym"] == parms["RLSym"] == 0.0
     ec = vsp_io.for_openvsp(definition).stations[index].section
-    assert isinstance(ec, od.EditCurve) and all(ec.smooth)
+    assert isinstance(ec, od.BezierSpline) and all(ec.smooth)
     assert {0.0, 1.0, 2.0, 3.0} <= set(ec.u)
 
 
@@ -284,28 +284,33 @@ def test_oml_committed_definitions_are_today_model(vsp, shape):
     assert vsp_io.import_model(vsp, geom, committed.mirror_planes) == committed
 
 
-@pytest.mark.parametrize("mode", ["linear", "pchip", "cubic_bezier"])
-def test_oml_import_edit_curve_round_trips(vsp, tmp_path: Path, mode):
+@pytest.mark.parametrize("type_name", ["polygon", "hermite_spline", "bezier_spline"])
+def test_oml_free_form_exports_as_edit_curve_and_imports_as_itself(vsp, tmp_path: Path, type_name):
+    """Each free-form type goes out as an `EDIT_CURVE` of its own curve type and comes back as
+    the same type, its points, parameters and smooth flags unchanged (oml.md section 3.1)."""
     points = (
         "[[0.5, 0.0], [0.5, -0.3], [0.3, -0.5], [0.0, -0.5], [-0.2, -0.5], [-0.5, -0.2], "
         "[-0.5, 0.0], [-0.5, 0.3], [-0.1, 0.5], [0.0, 0.5], [0.2, 0.5], [0.5, 0.25]]"
     )
     u = (
         "[0.0, 1.2, 2.0, 2.9]"
-        if mode == "cubic_bezier"
+        if type_name == "bezier_spline"
         else ("[0.0, 0.3, 0.7, 1.0, 1.3, 1.7, 2.0, 2.3, 2.7, 3.0, 3.3, 3.7]")
     )
-    smooth = "smooth = [false, true, true, false]\n" if mode == "cubic_bezier" else ""
+    smooth = "smooth = [false, true, true, false]\n" if type_name == "bezier_spline" else ""
     text = NOSE.replace(
         'section = { type = "circle", diameter_m = 0.085 }',
-        f'[station.section]\ntype = "edit_curve"\nwidth_m = 0.085\nheight_m = 0.07\n'
-        f'mode = "{mode}"\npoints = {points}\nu = {u}\n{smooth}',
+        f'[station.section]\ntype = "{type_name}"\nwidth_m = 0.085\nheight_m = 0.07\n'
+        f"points = {points}\nu = {u}\n{smooth}",
     )
     original = od.parse(text, "nose.toml")
+    parms = vsp_io.station_parms(original)[1]
+    assert parms["CurveType"] == vsp_io.CURVE_TYPE[type(original.stations[1].section)]
     vsp_io.export(vsp, original, tmp_path / "edit.vsp3")
     imported = vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Nose"), ())
     got, want = imported.stations[1].section, original.stations[1].section
-    assert got.mode is want.mode and got.smooth == want.smooth
+    assert type(got) is type(want)
+    assert got == replace(want, points=got.points, u=got.u)
     assert np.allclose(got.points, want.points, atol=1e-15)
     assert np.allclose(got.u, want.u, atol=1e-15)
 

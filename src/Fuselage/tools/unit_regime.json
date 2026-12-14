@@ -957,12 +957,12 @@
    "reason": "a loft strength, a multiple of the station's length scale",
    "unit": "none"
   },
-  "oml.definition.EDIT_POINT_LIMIT": {
-   "reason": "a bound on an edit curve's coordinates as fractions of width and height",
-   "unit": "none"
-  },
   "oml.definition.FORMAT": {
    "reason": "the definition file's layout version",
+   "unit": "none"
+  },
+  "oml.definition.FREE_FORM_POINT_LIMIT": {
+   "reason": "a bound on a free-form section's coordinates as fractions of width and height",
    "unit": "none"
   },
   "oml.definition.NORMAL_TOL": {

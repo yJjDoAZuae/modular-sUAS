@@ -248,7 +248,7 @@ def test_oml_spiral_corner_export_error_stated():
     station = definition.stations[1]
     exact = [g for g in sec.build(station).segments if g.length_m > 0.0]
     ec = vsp_io.spiral_edit_curve(station.section, station.name)
-    cubics = list(sec.edit_curve(ec, station.name).segments)
+    cubics = list(sec.free_form(ec, station.name).segments)
     f = np.linspace(0.0, 1.0, 201)
     worst = {sec.Line: [0.0, 0.0], sec.Arc: [0.0, 0.0], sec.PHQuintic: [0.0, 0.0]}
     for g in exact:

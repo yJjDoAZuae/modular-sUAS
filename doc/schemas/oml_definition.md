@@ -126,7 +126,7 @@ to the type is refused.
 
 **`spiral_rounded_rectangle`** — this project's type
 ([oml.md §3.6](../design/oml.md#36-the-spiral-transition-rounded-rectangle)); it has no OpenVSP
-counterpart and is exported as an `EDIT_CURVE`.
+counterpart and is exported as a `bezier_spline`, written as OpenVSP's `EDIT_CURVE`.
 
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
@@ -135,22 +135,27 @@ counterpart and is exported as an `EDIT_CURVE`.
 | `corner_radius_m` | float or table | m | ≥ `limits.min_corner_radius_m` | The arc radius R, for all corners or per corner |
 | `transition_length_m` | float or table | m | > 0 | Each transition's path length $L_t$, for all corners or per corner |
 
-**`edit_curve`**
+**`polygon`, `hermite_spline` and `bezier_spline`** — the free-form sections, each named for the
+curve it is ([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean)). Each is
+exported as OpenVSP's `EDIT_CURVE` with the matching curve type (`LINEAR`, `PCHIP`, `CEDIT`), and an
+imported `EDIT_CURVE` comes back as the type its curve type names. They are not OpenVSP's edit
+curve: their loft controls are measured from the section's own outward direction, not from the
+circle OpenVSP assumes.
 
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
 | `width_m` | float | m | > 0 | Width the points are scaled by |
 | `height_m` | float | m | > 0 | Height the points are scaled by |
-| `mode` | string | — | `linear`, `pchip` or `cubic_bezier` | How the points are joined (OpenVSP's `CurveType`) |
-| `points` | array of [float, float] | — | Each coordinate ∈ [−0.5, 0.5]; at least 3 | Points as fractions of width ($y$) and height ($z$), in the order of increasing `u` |
-| `u` | array of floats | — | Same length as `points`; from 0, strictly increasing, below 4 | Each point's section parameter $t$ |
-| `smooth` | array of booleans | — | Same length as `u`; optional, default all true | For `cubic_bezier`: whether the curve is tangent-continuous at each segment end (OpenVSP's G1 flag), in which case its two handles must be in line with it. Ignored for `linear` and `pchip`, which OpenVSP builds with corners at every point and C1 throughout |
+| `points` | array of [float, float] | — | Each coordinate ∈ [−0.5, 0.5]; at least 3; for `bezier_spline` a multiple of 3 | Points as fractions of width ($y$) and height ($z$), in the order of increasing `u` |
+| `u` | array of floats | — | One per point, or for `bezier_spline` one per segment end; from 0, strictly increasing, below 4 | Each point's section parameter $t$ |
+| `smooth` | array of booleans | — | `bezier_spline` only, where it is optional, default all true; same length as `u` | Whether the curve is tangent-continuous at each segment end (OpenVSP's G1 flag), in which case its two handles must be in line with it |
 
-For `cubic_bezier`, `points` holds every control point, three per segment, and `u` and `smooth`
-apply to the segment ends only, every third point. The curve closes back to the first point, which is not repeated.
-OpenVSP's `pchip` is not the monotone PCHIP: its slopes are central differences on the points
-about each one. OpenVSP's corner rounding of edit-curve points has no field here, and an import
-refuses a curve that uses it.
+A `polygon` joins consecutive points by straight lines. A `hermite_spline` joins them by cubics
+whose slope at each point is the central difference on the points about it, as OpenVSP builds its
+`PCHIP` edit curve; it is not the monotone PCHIP. A `bezier_spline`'s `points` holds every control
+point, three per segment, and its `u` and `smooth` apply to the segment ends only, every third
+point. Each curve closes back to its first point, which is not repeated. OpenVSP's corner rounding
+of edit-curve points has no field here, and an import refuses a curve that uses it.
 
 `super_ellipse`, `file_fuse` and every type not listed here are refused, naming the station and
 the type ([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean)).
