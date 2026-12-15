@@ -249,7 +249,7 @@ def _free_form(type_name: str, extra: str = "") -> str:
         'section = { type = "circle", diameter_m = 0.085 }',
         f'section = {{ type = "{type_name}", width_m = 0.1, height_m = 0.08, '
         "points = [[0.5, 0.0], [0.0, -0.5], [-0.5, 0.0], [0.0, 0.5]], "
-        f"u = [0.0, 1.0, 2.0, 3.0]{extra} }}",
+        f"t = [0.0, 1.0, 2.0, 3.0]{extra} }}",
     )
 
 
@@ -260,10 +260,10 @@ def test_oml_definition_free_form_reads_and_round_trips(type_name, cls):
     d = _parse(_free_form(type_name))
     section = d.stations[2].section
     assert type(section) is cls
-    assert section.u == (0.0, 1.0, 2.0, 3.0)
+    assert section.t == (0.0, 1.0, 2.0, 3.0)
     assert _parse(od.dumps(d)) == d
-    bad = _free_form(type_name).replace("u = [0.0, 1.0, 2.0, 3.0]", "u = [0.0, 2.0, 1.0, 3.0]")
-    assert _refused(bad).field == "section.u"
+    bad = _free_form(type_name).replace("t = [0.0, 1.0, 2.0, 3.0]", "t = [0.0, 2.0, 1.0, 3.0]")
+    assert _refused(bad).field == "section.t"
 
 
 @pytest.mark.parametrize("type_name", ["polygon", "hermite_spline"])
@@ -342,7 +342,7 @@ width_m = 0.04
 height_m = 0.03
 points = [[0.5, 0.0], [0.5, -0.2], [0.2, -0.5], [0.0, -0.5], [-0.2, -0.5], [-0.5, -0.2],
           [-0.5, 0.0], [-0.5, 0.3], [0.0, 0.5], [0.0, 0.5], [0.5, 0.3], [0.5, 0.1]]
-u = [0.0, 1.0, 2.0, 3.0]
+t = [0.0, 1.0, 2.0, 3.0]
 smooth = [true, false, true, true]
 
 [[station]]

@@ -127,7 +127,7 @@ def test_oml_export_spiral_as_cubic_edit_curve():
     assert parms["AllSym"] == parms["TBSym"] == parms["RLSym"] == 0.0
     ec = vsp_io.for_openvsp(definition).stations[index].section
     assert isinstance(ec, od.BezierSpline) and all(ec.smooth)
-    assert {0.0, 1.0, 2.0, 3.0} <= set(ec.u)
+    assert {0.0, 1.0, 2.0, 3.0} <= set(ec.t)
 
 
 # ------------------------------------------------------------------------- against OpenVSP
@@ -292,7 +292,7 @@ def test_oml_free_form_exports_as_edit_curve_and_imports_as_itself(vsp, tmp_path
         "[[0.5, 0.0], [0.5, -0.3], [0.3, -0.5], [0.0, -0.5], [-0.2, -0.5], [-0.5, -0.2], "
         "[-0.5, 0.0], [-0.5, 0.3], [-0.1, 0.5], [0.0, 0.5], [0.2, 0.5], [0.5, 0.25]]"
     )
-    u = (
+    knot_t = (
         "[0.0, 1.2, 2.0, 2.9]"
         if type_name == "bezier_spline"
         else ("[0.0, 0.3, 0.7, 1.0, 1.3, 1.7, 2.0, 2.3, 2.7, 3.0, 3.3, 3.7]")
@@ -301,7 +301,7 @@ def test_oml_free_form_exports_as_edit_curve_and_imports_as_itself(vsp, tmp_path
     text = NOSE.replace(
         'section = { type = "circle", diameter_m = 0.085 }',
         f'[station.section]\ntype = "{type_name}"\nwidth_m = 0.085\nheight_m = 0.07\n'
-        f"points = {points}\nu = {u}\n{smooth}",
+        f"points = {points}\nt = {knot_t}\n{smooth}",
     )
     original = od.parse(text, "nose.toml")
     parms = vsp_io.station_parms(original)[1]
@@ -310,9 +310,9 @@ def test_oml_free_form_exports_as_edit_curve_and_imports_as_itself(vsp, tmp_path
     imported = vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Nose"), ())
     got, want = imported.stations[1].section, original.stations[1].section
     assert type(got) is type(want)
-    assert got == replace(want, points=got.points, u=got.u)
+    assert got == replace(want, points=got.points, t=got.t)
     assert np.allclose(got.points, want.points, atol=1e-15)
-    assert np.allclose(got.u, want.u, atol=1e-15)
+    assert np.allclose(got.t, want.t, atol=1e-15)
 
 
 # ------------------------------------------------------------------------------------ closures

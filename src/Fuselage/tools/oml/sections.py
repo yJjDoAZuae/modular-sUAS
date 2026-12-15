@@ -513,8 +513,8 @@ def free_form(ec: od.FreeForm, station: str) -> Section:
             lines.append(Line(a, b, (b - a) / np.linalg.norm(b - a)))
         return Section(tuple(lines))
     if isinstance(ec, od.HermiteSpline):
-        m = pchip_slopes(pts, list(ec.u))
-        knots = [*ec.u, od.T_PERIOD]
+        m = pchip_slopes(pts, list(ec.t))
+        knots = [*ec.t, od.T_PERIOD]
         pchip: list[Segment] = []
         for i in range(n):
             dt = knots[i + 1] - knots[i]

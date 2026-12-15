@@ -1,0 +1,9 @@
+# Whether rewriting a hermite_spline's t moves its curve (oml.md OQ-DES-OML40). Measured 2026-12-15.
+# A hermite_spline through 16 points of the 100 mm square with 10 mm corners (in each quarter: the side's midpoint, the corner's start, middle and end), its slopes OpenVSP's central differences in t.
+# spacing: even = 1/4 of a quarter per segment; chord = in proportion to the distance between points; vsp = OpenVSP's layout of the square (0, 0.4, 0.5, 0.6 in each quarter), what OQ-DES-OML38's rules write against an identical neighbor; G_tail = rule G against the tail's 30 x 60 mm station (0, 0.333, 0.5, 0.833 in the first quarter).
+# from_exact_mm: largest distance between the curve and the exact rounded square. from_even_mm: largest distance between the curve and the same points with even t. Both two-sided, on 6400 points per curve.
+spacing,from_exact_mm,from_even_mm
+even,0.725,0.000
+chord,1.904,1.690
+vsp,1.389,1.173
+G_tail,3.957,3.865

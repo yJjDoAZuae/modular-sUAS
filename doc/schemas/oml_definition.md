@@ -146,14 +146,14 @@ circle OpenVSP assumes.
 | --- | --- | --- | --- | --- |
 | `width_m` | float | m | > 0 | Width the points are scaled by |
 | `height_m` | float | m | > 0 | Height the points are scaled by |
-| `points` | array of [float, float] | — | Each coordinate ∈ [−0.5, 0.5]; at least 3; for `bezier_spline` a multiple of 3 | Points as fractions of width ($y$) and height ($z$), in the order of increasing `u` |
-| `u` | array of floats | — | One per point, or for `bezier_spline` one per segment end; from 0, strictly increasing, below 4 | Each point's section parameter $t$ |
-| `smooth` | array of booleans | — | `bezier_spline` only, where it is optional, default all true; same length as `u` | Whether the curve is tangent-continuous at each segment end (OpenVSP's G1 flag), in which case its two handles must be in line with it |
+| `points` | array of [float, float] | — | Each coordinate ∈ [−0.5, 0.5]; at least 3; for `bezier_spline` a multiple of 3 | Points as fractions of width ($y$) and height ($z$), in the order of increasing `t` |
+| `t` | array of floats | — | One per point, or for `bezier_spline` one per segment end; from 0, strictly increasing, below 4 | Each point's section parameter $t$ |
+| `smooth` | array of booleans | — | `bezier_spline` only, where it is optional, default all true; same length as `t` | Whether the curve is tangent-continuous at each segment end (OpenVSP's G1 flag), in which case its two handles must be in line with it |
 
 A `polygon` joins consecutive points by straight lines. A `hermite_spline` joins them by cubics
 whose slope at each point is the central difference on the points about it, as OpenVSP builds its
 `PCHIP` edit curve; it is not the monotone PCHIP. A `bezier_spline`'s `points` holds every control
-point, three per segment, and its `u` and `smooth` apply to the segment ends only, every third
+point, three per segment, and its `t` and `smooth` apply to the segment ends only, every third
 point. Each curve closes back to its first point, which is not repeated. OpenVSP's corner rounding
 of edit-curve points has no field here, and an import refuses a curve that uses it.
 

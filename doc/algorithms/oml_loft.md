@@ -5,8 +5,9 @@ that joins points of equal curve parameter can add curvature, or even a sharp ed
 its cross-sections contains, and how a surface built from exact cross-sections is made free of
 that defect and symmetric about given mirror planes. The constraint throughout is that the
 surface's curvature must stay below what its cross-sections and its prescribed lengthwise shape
-imply, because a part with a wall of thickness $t$ is made by offsetting the surface inward by
-$t$, and that offset does not exist where the surface's radius of curvature falls below $t$.
+imply, because a part with a wall of thickness $\eta$ (m) is made by offsetting the surface inward
+by $\eta$, and that offset does not exist where the surface's radius of curvature falls below
+$\eta$.
 
 ---
 
@@ -28,6 +29,13 @@ $$
 $$
 
 where $u \in [0, 1]$ is the lengthwise parameter and $u_i$ its value at cross-section $i$.
+The lengthwise parameter comes first, as the longitudinal axis comes first among an aircraft's
+body axes, and $v$ runs around the body. OpenVSP's surface takes the same order (its $u$ along the
+body and $w$ around), and so do the patches built here. Texts on skinning, and FreeCAD's own loft,
+put the cross-section's direction first instead; the two orders describe the same surface with
+$u$ and $v$ exchanged. A cross-section's own parameter, where it is needed apart from the surface,
+is $t$: for a whole cross-section it is OpenVSP's section parameter, $t \in [0, 4)$, and a single
+piece of a cross-section (§3) has its own $t \in [0, 1]$.
 Between cross-sections the surface's lengthwise shape is prescribed by Hermite data at each
 cross-section: a **tangent field** $\mathbf{D}_i(v) = \partial \mathbf{S} / \partial u\,(u_i, v)$
 (m) and, where curvature continuity is required, a **second-derivative field**
@@ -220,9 +228,9 @@ cross-sections.
 - The bound with $a' = b' = 0$ is unattainable for a circular arc built exactly, whose speed
   cannot be constant (§3.1); its $a'$ is small and known in closed form, so the excess term is
   bounded rather than zero.
-- A wall of thickness $t$ (m) can be offset inward from the surface only where every section's
-  convex curvature satisfies $\kappa_B < 1/t$; at $t$ = 0.6 × 10⁻³ m that is 1667 m⁻¹. A sharp edge
-  violates it at every $t$ > 0.
+- A wall of thickness $\eta$ (m) can be offset inward from the surface only where every section's
+  convex curvature satisfies $\kappa_B < 1/\eta$; at $\eta$ = 0.6 × 10⁻³ m that is 1667 m⁻¹. A sharp edge
+  violates it at every $\eta$ > 0.
 
 ---
 

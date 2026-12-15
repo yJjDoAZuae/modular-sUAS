@@ -143,13 +143,13 @@ def edit_points(ec: od.FreeForm) -> tuple[list[float], list[tuple[float, float]]
     spline's handles are given U a third of the way along their segment, where OpenVSP keeps them."""
     period = od.T_PERIOD
     if isinstance(ec, od.BezierSpline):
-        knots = [*ec.u, period]
+        knots = [*ec.t, period]
         u = []
-        for i in range(len(ec.u)):
+        for i in range(len(ec.t)):
             dt = knots[i + 1] - knots[i]
             u += [knots[i], knots[i] + dt / 3, knots[i] + 2 * dt / 3]
     else:
-        u = list(ec.u)
+        u = list(ec.t)
     return [t / period for t in u] + [1.0], [*ec.points, ec.points[0]]
 
 
@@ -524,7 +524,8 @@ def _read_edit_curve(vsp: ModuleType, xs: str, station: str) -> od.FreeForm:
     if not _get(vsp, xs, "CloseFlag"):
         raise ModelRefused(f"station {station!r}: an open edit curve is not a closed section")
     cls = {v: k for k, v in CURVE_TYPE.items()}[int(_get(vsp, xs, "CurveType"))]
-    u = [v * od.T_PERIOD for v in vsp.GetEditXSecUVec(xs)][:-1]
+    # OpenVSP's edit-curve API calls the parameter U and gives it as a fraction of a turn, t / 4
+    knot_t = [v * od.T_PERIOD for v in vsp.GetEditXSecUVec(xs)][:-1]
     pts = [(v.x(), v.y()) for v in vsp.GetEditXSecCtrlVec(xs, True)][:-1]
     for i in range(len(pts) + 1):
         if _get(vsp, xs, f"R_{i}") != 0.0:
@@ -535,12 +536,12 @@ def _read_edit_curve(vsp: ModuleType, xs: str, station: str) -> od.FreeForm:
     width, height = _get(vsp, xs, "Width"), _get(vsp, xs, "Height")
     if cls is od.BezierSpline:
         anchors = range(0, len(pts), 3)
-        u = [u[i] for i in anchors]
+        knot_t = [knot_t[i] for i in anchors]
         smooth = tuple(bool(_get(vsp, xs, f"G1_{i}")) for i in anchors)
-        return od.BezierSpline(width, height, tuple(pts), tuple(u), smooth)
+        return od.BezierSpline(width, height, tuple(pts), tuple(knot_t), smooth)
     if cls is od.Polygon:
-        return od.Polygon(width, height, tuple(pts), tuple(u))
-    return od.HermiteSpline(width, height, tuple(pts), tuple(u))
+        return od.Polygon(width, height, tuple(pts), tuple(knot_t))
+    return od.HermiteSpline(width, height, tuple(pts), tuple(knot_t))
 
 
 def read_model(

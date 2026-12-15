@@ -247,7 +247,7 @@ class Polygon:
     width_m: float
     height_m: float
     points: tuple[tuple[float, float], ...]
-    u: tuple[float, ...]
+    t: tuple[float, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -258,18 +258,18 @@ class HermiteSpline:
     width_m: float
     height_m: float
     points: tuple[tuple[float, float], ...]
-    u: tuple[float, ...]
+    t: tuple[float, ...]
 
 
 @dataclass(frozen=True, slots=True)
 class BezierSpline:
     """Cubic Bezier segments, three control points each; `smooth` marks the segment ends whose
-    handles are in line, and `u` holds those ends' parameters only."""
+    handles are in line, and `t` holds those ends' parameters only."""
 
     width_m: float
     height_m: float
     points: tuple[tuple[float, float], ...]
-    u: tuple[float, ...]
+    t: tuple[float, ...]
     smooth: tuple[bool, ...]
 
 
@@ -676,7 +676,7 @@ class _Reader:
 
     def free_form(self, t: Mapping[str, object], cls: type) -> FreeForm:
         bezier = cls is BezierSpline
-        keys = ("type", "width_m", "height_m", "points", "u") + (("smooth",) if bezier else ())
+        keys = ("type", "width_m", "height_m", "points", "t") + (("smooth",) if bezier else ())
         self.keys(t, keys, "section.")
         w, h = self.dimension(t, "width_m"), self.dimension(t, "height_m")
         raw_points = self.required(t, "points", "section.")
@@ -698,23 +698,28 @@ class _Reader:
             ends = len(points) // 3
         else:
             ends = len(points)
-        raw_u = self.required(t, "u", "section.")
-        if not isinstance(raw_u, list) or len(raw_u) != ends:
+        raw_t = self.required(t, "t", "section.")
+        if not isinstance(raw_t, list) or len(raw_t) != ends:
             raise self.fail(
-                "section.u",
+                "section.t",
                 f"must hold {ends} values, one per point"
                 + (" ending a segment" if ends != len(points) else ""),
             )
-        u = tuple(self.number(v, "section.u") for v in raw_u)
-        if u[0] != 0.0 or any(b <= a for a, b in zip(u, u[1:], strict=False)) or u[-1] >= T_PERIOD:
+        knot_t = tuple(self.number(v, "section.t") for v in raw_t)
+        if (
+            knot_t[0] != 0.0
+            or any(b <= a for a, b in zip(knot_t, knot_t[1:], strict=False))
+            or knot_t[-1] >= T_PERIOD
+        ):
             raise self.fail(
-                "section.u", f"must start at 0 and increase strictly below {T_PERIOD}: {list(u)}"
+                "section.t",
+                f"must start at 0 and increase strictly below {T_PERIOD}: {list(knot_t)}",
             )
         if not bezier:
             return (
-                Polygon(w, h, tuple(points), u)
+                Polygon(w, h, tuple(points), knot_t)
                 if cls is Polygon
-                else HermiteSpline(w, h, tuple(points), u)
+                else HermiteSpline(w, h, tuple(points), knot_t)
             )
         raw_smooth = t.get("smooth", [True] * ends)
         if (
@@ -723,7 +728,7 @@ class _Reader:
             or not all(isinstance(s, bool) for s in raw_smooth)
         ):
             raise self.fail("section.smooth", f"must be {ends} booleans")
-        return BezierSpline(w, h, tuple(points), u, tuple(raw_smooth))
+        return BezierSpline(w, h, tuple(points), knot_t, tuple(raw_smooth))
 
     # --------------------------------------------------------------------------- loft controls
 
@@ -875,7 +880,7 @@ def _section_lines(section: Section) -> list[str]:
             f"width_m = {_number(section.width_m)}",
             f"height_m = {_number(section.height_m)}",
             f"points = [{points}]",
-            "u = [" + ", ".join(_number(v) for v in section.u) + "]",
+            "t = [" + ", ".join(_number(v) for v in section.t) + "]",
         ]
         if isinstance(section, BezierSpline) and not all(section.smooth):
             lines.append("smooth = [" + ", ".join(str(s).lower() for s in section.smooth) + "]")

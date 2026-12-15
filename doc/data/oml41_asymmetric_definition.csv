@@ -1,0 +1,31 @@
+# A definition that is not symmetric about its own mirror planes (oml.md OQ-DES-OML41). Measured 2026-12-15, U = 1.
+# Body: today's nose (mirror planes y = 0, z = 0 and the diagonal y = z), with one field of its third station, the 100 mm rounded square with 10 mm corners at x = 50 mm, made asymmetric.
+# part=field: the production loft (oml/loft.py) on the changed definition. result: BUILT or REFUSED. built_vs_file_mm: largest distance from the whole-ring loft of the file (what the file says, and what OpenVSP builds from it) to the built surface, the symmetry cell repeated by the mirror planes; sampled on 169 points per patch.
+# part=t: the station written as a hand-authored bezier_spline (as in oml34_hand_authored.csv). mixed = OpenVSP's layout of t on the right half (quarters 0 and 3: 0, 0.4, 0.6 in each quarter) and even spacing on the left (0, 1/3, 2/3), the points exactly mirror-symmetric. Loft: equal t (OQ-DES-OML34 alternative 1).
+# check rows: reflect each knot across the plane, pair it with the knot it lands on, and take the spread of t_i + t_j (mod 4) over all pairs, and the largest point mismatch (m). A symmetric station has spread 0.
+# surface rows: OpenVSP's surface is the whole-ring loft of the mixed station. Each candidate FreeCAD surface against it, largest distance (mm) and normal angle (deg) both ways, per span: span0 = 0 to 6 mm, span1 = 6 to 50 mm (85 mm circle to the square), span2 = 50 to 100 mm (square to the identical rounded square). mixed_asymmetry rows: the mixed surface's +y and -y halves against its own mirror image.
+# fc rows: the candidate's control net built by the production oml_solid.build in FreeCAD 1.1.3, symmetry cell mirrored.
+part,case,plane_or_measure,value1,value2,value3,value4,value5,value6
+field,unchanged,built_vs_file_mm,0.0000,,,,,
+field,one corner 15 mm (any of the four),built_vs_file_mm,2.0711,,,,,
+field,one side's angle 0.1 rad (any of the four),built_vs_file_mm,1.1016,,,,,
+t_check,even,vertical spread / mismatch_m,2.220e-16,0.000e+00,,,,
+t_check,even,horizontal spread / mismatch_m,0.000e+00,0.000e+00,,,,
+t_check,even,diagonal spread / mismatch_m,0.000e+00,1.963e-17,,,,
+t_check,vsp,vertical spread / mismatch_m,0.000e+00,0.000e+00,,,,
+t_check,vsp,horizontal spread / mismatch_m,0.000e+00,0.000e+00,,,,
+t_check,vsp,diagonal spread / mismatch_m,0.000e+00,1.963e-17,,,,
+t_check,mixed,vertical spread / mismatch_m,6.667e-02,0.000e+00,,,,
+t_check,mixed,horizontal spread / mismatch_m,0.000e+00,0.000e+00,,,,
+t_check,mixed,diagonal spread / mismatch_m,6.667e-02,1.963e-17,,,,
+t_surface,mixed_asymmetry,+y half vs mirror (span0 mm/deg span1 mm/deg span2 mm/deg),0.0000,0.000,0.5992,6.852,0.1423,3.132
+t_surface,mixed_asymmetry,-y half vs mirror,0.0000,0.000,0.6014,6.989,0.1483,4.141
+t_surface,keep the OpenVSP-layout half,candidate vs OpenVSP,0.0000,0.000,0.5992,6.852,0.1423,3.132
+t_surface,keep the OpenVSP-layout half,OpenVSP vs candidate,0.0000,0.000,0.6014,6.989,0.1483,4.141
+t_surface,keep the even half,candidate vs OpenVSP,0.0000,0.000,0.6014,6.989,0.1483,4.141
+t_surface,keep the even half,OpenVSP vs candidate,0.0000,0.000,0.5992,6.852,0.1423,3.132
+t_surface,average (0 0.3667 0.6333 per quarter),candidate vs OpenVSP,0.0000,0.000,0.3123,4.412,0.0951,2.673
+t_surface,average (0 0.3667 0.6333 per quarter),OpenVSP vs candidate,0.0000,0.000,0.3229,5.869,0.0937,2.237
+fc,keep the OpenVSP-layout half,valid closed faces volume_mm3 max_deg_along,True,True,50,898164.3,1.004,
+fc,keep the even half,valid closed faces volume_mm3 max_deg_along,True,True,58,899751.2,5.839,
+fc,average,valid closed faces volume_mm3 max_deg_along,True,True,58,899012.7,3.800,
