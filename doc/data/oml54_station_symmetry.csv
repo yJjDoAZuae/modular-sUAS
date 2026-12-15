@@ -1,0 +1,9 @@
+# OpenVSP 3.50.5's station symmetry settings turned on as a body's mirror planes imply (oml.md OQ-DES-OML54). Measured 2026-12-15.
+# Today's nose (mirror planes y = 0, z = 0, diagonal) and tail (y = 0) exported by oml/vsp_io.build, each setting then set on every section in turn; OpenVSP's surface sampled at 81 x 64 points (CompPnt01) before and after. Edit curve: OpenVSP's default edit curve on a new fuselage's third section.
+case,setting,largest_move_m
+nose,RoundedRect_RadiusSymmetryType = SYM_ALL (all four equal),0
+nose,AllSym = 1 (all sides' controls tied),0
+tail,RoundedRect_RadiusSymmetryType = SYM_RL (left mirrors right),0
+tail,RLSym = 1 (right and left sides tied),0
+edit curve with mirror-symmetric points,SymType = SYM_RL,0
+edit curve with one right-side point moved 20% outward,SymType = SYM_RL,0.354

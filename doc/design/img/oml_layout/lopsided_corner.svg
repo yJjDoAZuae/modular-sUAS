@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 330" role="img" preserveAspectRatio="xMidYMid meet"><title>a rounded square whose file gives one corner a larger radius, and the square FreeCAD builds from its symmetry cell</title><style>
+.ink  { stroke:#101619; stroke-width:1.6; fill:none; }
+.miss { stroke:#b8372a; stroke-width:1.6; fill:none; stroke-dasharray:4 3; }
+.plane{ stroke:#9fb0ba; stroke-width:1; stroke-dasharray:6 4; }
+.cell { fill:#dbe7ee; stroke:none; }
+text.lbl { font-family:monospace; font-size:10px; fill:#101619; }
+text.dim { font-family:monospace; font-size:10px; fill:#5b6a72; }
+text.red { font-family:monospace; font-size:10px; fill:#b8372a; }
+text.ttl { font-family:monospace; font-size:12px; font-weight:bold; fill:#101619; }
+</style><rect width="700" height="330" fill="#ffffff"/>
+<text class="ttl" x="40" y="28">What the file says</text>
+<text class="lbl" x="40" y="44">top-left corner 15 mm, the other three 10 mm,</text>
+<text class="lbl" x="40" y="57">mirror planes y = 0, z = 0 and y = z</text>
+<polygon class="cell" points="170,180 250,180 250,116 245.3,104.7"/>
+<line class="plane" x1="170" y1="78" x2="170" y2="282"/>
+<line class="plane" x1="68" y1="180" x2="272" y2="180"/>
+<line class="plane" x1="72" y1="278" x2="272" y2="78"/>
+<path class="ink" d="M 250 180 L 250 244 A 16 16 0 0 1 234 260 L 106 260 A 16 16 0 0 1 90 244 L 90 124 A 24 24 0 0 1 114 100 L 234 100 A 16 16 0 0 1 250 116 Z"/>
+<text class="red" x="62" y="92">15 mm</text>
+<text class="lbl" x="236" y="92">10 mm</text>
+<text class="dim" x="174" y="76">y = 0</text>
+<text class="dim" x="276" y="184">z = 0</text>
+<text class="dim" x="262" y="74">y = z</text>
+<text class="lbl" x="196" y="172">cell</text>
+<text class="ttl" x="390" y="28">What FreeCAD builds</text>
+<text class="lbl" x="390" y="44">the shaded cell, mirrored across the three</text>
+<text class="lbl" x="390" y="57">planes: four 10 mm corners</text>
+<polygon class="cell" points="520,180 600,180 600,116 595.3,104.7"/>
+<line class="plane" x1="520" y1="102" x2="520" y2="282"/>
+<line class="plane" x1="418" y1="180" x2="622" y2="180"/>
+<line class="plane" x1="422" y1="278" x2="622" y2="78"/>
+<path class="ink" d="M 600 180 L 600 244 A 16 16 0 0 1 584 260 L 456 260 A 16 16 0 0 1 440 244 L 440 116 A 16 16 0 0 1 456 100 L 584 100 A 16 16 0 0 1 600 116 Z"/>
+<path class="miss" d="M 440 124 A 24 24 0 0 1 464 100"/>
+<text class="red" x="390" y="84">the file's 15 mm corner:</text>
+<text class="red" x="390" y="96">dropped, 2.07 mm away</text>
+<text class="lbl" x="546" y="172">cell</text>
+<text class="lbl" x="40" y="306">Built with no error. Exported to OpenVSP, the model keeps the 15 mm corner, so OpenVSP's</text>
+<text class="lbl" x="40" y="320">surface and the FreeCAD solid disagree, and importing that model back is refused.</text>
+</svg>

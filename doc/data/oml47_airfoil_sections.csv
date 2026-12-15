@@ -1,0 +1,24 @@
+# Which airfoil sections have an exact form, and how OpenVSP 3.50.5 builds each (oml.md OQ-DES-OML47). Measured and read 2026-12-15.
+# exact/camber/fit: computed from the formulas in numpy, distances to a dense polyline of the true curve. openvsp: its curves read through ComputeXSecPnt on a wing section, scaled by its Chord parameter. source: read from OpenVSP_3.50.5 and Code-Eli 709ed73.
+kind,case,value,note
+exact,"NACA 0012 thickness as a degree-8 Bezier curve in s, x = s^2",7.98e-17,"largest error, fraction of chord"
+camber,NACA 2412 upper surface: thickness laid vertically vs perpendicular to the camber line,1.13e-03,"largest distance, fraction of chord, at x = 0.020"
+fit,"NACA 2412 upper surface, least-squares cubic B-spline in s, 8 poles",1.21e-04,"largest distance, fraction of chord"
+fit,"NACA 2412 upper surface, least-squares cubic B-spline in s, 12 poles",5.19e-05,"largest distance, fraction of chord"
+fit,"NACA 2412 upper surface, least-squares cubic B-spline in s, 16 poles",2.17e-05,"largest distance, fraction of chord"
+fit,"NACA 2412 upper surface, least-squares cubic B-spline in s, 24 poles",7.30e-06,"largest distance, fraction of chord"
+openvsp,"XS_CST_AIRFOIL default, upper side vs +sqrt(x)(1 - x) times its Bernstein sum ['0.171', '0.1573', '0.1623', '0.1436', '0.1492', '0.1372', '0.1407', '0.1411']",3.24e-06,"largest distance, fraction of chord"
+openvsp,"XS_CST_AIRFOIL default, lower side vs +sqrt(x)(1 - x) times its Bernstein sum ['-0.171', '-0.1573', '-0.1623', '-0.1436', '-0.1492', '-0.1372', '-0.1407', '-0.1411']",3.41e-06,"largest distance, fraction of chord"
+openvsp,"XS_FOUR_SERIES 0012, sharp trailing edge (default), upper curve vs the common closed-edge coefficient -0.1036",3.79e-04,"largest vertical gap, fraction of chord, at x = 0.823, the same at fit degree 7 and 11"
+openvsp,"XS_FOUR_SERIES sharp trailing edge, coefficients as OpenVSP re-solves them (Code-Eli four_digit_thickness.hpp)",0.29833405 -0.13245609 -0.32857824 0.24420559 -0.0815053,"zero thickness at x = 1, the blunt edge's slope at 1, its values at 0.1 and 0.3 and slope at 0.3 kept"
+openvsp,"XS_FOUR_SERIES 0012 sharp edge, upper curve vs those coefficients",1.46e-06,"largest vertical gap, fraction of chord: OpenVSP's own curve approximation"
+source,camber in every NACA type (Code-Eli naca_af.hpp),,thickness laid perpendicular to the camber line: cos theta = 1 / sqrt(1 + yc'^2)
+source,XS_CST_AIRFOIL (Code-Eli cst_airfoil.hpp),,class function exponents fixed at 0.5 and 1
+source,XS_SIX_SERIES (OpenVSP Airfoil.cpp),,"coordinates from the sixseries Fortran routine, then interpolated as a table"
+source,XS_VKT_AIRFOIL (OpenVSP Airfoil.cpp),,"101 points from the Karman-Trefftz transform, then interpolated as a table"
+source,XS_BICONVEX (OpenVSP Airfoil.cpp),,"21 points on the parabola y = 2 t x (1 - x), then interpolated"
+source,XS_FILE_AIRFOIL (OpenVSP Airfoil.cpp),,"cubic Hermite through every point (PCHIP), each surface parameterized by its chord length, then split into camber and half-thickness and recomposed"
+source,XS_FOUR_DIGIT_MOD thickness (Code-Eli four_digit_mod_thickness.hpp),,"a0 sqrt(x) + a1 x + a2 x^2 + a3 x^3 ahead of the maximum thickness, d0 + d1 (1 - x) + d2 (1 - x)^2 + d3 (1 - x)^3 behind it: with x = s^2 two polynomial pieces in s, of degree 6, so exact"
+source,XS_FIVE_DIGIT and XS_FIVE_DIGIT_MOD camber (OpenVSP Airfoil.cpp),,"cubic mean line ahead of its turning point, straight behind; thickness the 4-digit or modified 4-digit's, laid perpendicular to the camber line, so not exact when cambered"
+source,XS_ONE_SIX_SERIES (Code-Eli one_six_series.hpp),,"modified 4-digit thickness, so exact when symmetric; camber -k ((1 - x) ln(1 - x) + x ln x), not a polynomial or rational, so not exact when cambered"
+source,XS_WEDGE (OpenVSP Airfoil.cpp),,"straight lines and optional flats, so exact"

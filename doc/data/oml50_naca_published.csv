@@ -1,0 +1,47 @@
+# OpenVSP 3.50.5's NACA airfoils against their published equations (Abbott and von Doenhoff, Theory of Wing Sections, 1959, ch. 6 and app. I-II) (oml.md OQ-DES-OML50). Measured 2026-12-15.
+# OpenVSP's curve read with ComputeXSecPnt on a wing's root section and divided by its Chord parameter, no other normalization. Largest distance from OpenVSP's points with x <= 0.99 chord to the published airfoil's dense polyline, fraction of chord. Blunt edge = SharpTEFlag 0; OpenVSP's default is the sharp edge.
+case,largest_distance_chord,note
+"NACA 0012 (XS_FOUR_SERIES, blunt edge) vs published",8.16e-07,a4 = -0.1015; largest at x = 0.228
+"NACA 2412 (XS_FOUR_SERIES, blunt edge) vs published",3.27e-06,thickness perpendicular to the mean line; largest at x = 0.404
+"NACA 0012 (XS_FOUR_SERIES, sharp edge, OpenVSP's default) vs published",1.25e-03,"published has a blunt edge, 0.00126 chord half thickness; largest at x = 0.990"
+"NACA 0012 (XS_FOUR_SERIES, sharp edge) vs the closed-edge variant a4 = -0.1036",3.76e-04,"a variant in common use, not in the NACA reports; largest at x = 0.823"
+"NACA 0012-62 (XS_FOUR_DIGIT_MOD, blunt edge) vs published",1.82e-05,published d1 = 0.2; largest at x = 0.726
+"NACA 0012-62 (XS_FOUR_DIGIT_MOD, blunt edge) vs published form with Code-Eli's d1",2.42e-06,d1 = 0.20026; largest at x = 0.186
+"NACA 0012-63 (XS_FOUR_DIGIT_MOD, blunt edge) vs published",5.41e-05,published d1 = 0.234; largest at x = 0.768
+"NACA 0012-63 (XS_FOUR_DIGIT_MOD, blunt edge) vs published form with Code-Eli's d1",1.18e-06,d1 = 0.23313; largest at x = 0.296
+"NACA 0012-64 (XS_FOUR_DIGIT_MOD, blunt edge) vs published",5.80e-05,published d1 = 0.315; largest at x = 0.799
+"NACA 0012-64 (XS_FOUR_DIGIT_MOD, blunt edge) vs published form with Code-Eli's d1",5.80e-07,d1 = 0.31610; largest at x = 0.039
+"NACA 0012-65 (XS_FOUR_DIGIT_MOD, blunt edge) vs published",2.70e-05,published d1 = 0.465; largest at x = 0.178
+"NACA 0012-65 (XS_FOUR_DIGIT_MOD, blunt edge) vs published form with Code-Eli's d1",9.48e-07,d1 = 0.46440; largest at x = 0.586
+"NACA 0012-66 (XS_FOUR_DIGIT_MOD, blunt edge) vs published",1.02e-05,published d1 = 0.7; largest at x = 0.205
+"NACA 0012-66 (XS_FOUR_DIGIT_MOD, blunt edge) vs published form with Code-Eli's d1",2.10e-06,d1 = 0.70012; largest at x = 0.620
+"NACA 0012-34 (XS_FOUR_DIGIT_MOD, blunt edge) vs published",5.80e-05,published d1 = 0.315; largest at x = 0.799
+"NACA 0012-34 (XS_FOUR_DIGIT_MOD, blunt edge) vs published form with Code-Eli's d1",8.14e-07,d1 = 0.31610; largest at x = 0.100
+"NACA 0012-94 (XS_FOUR_DIGIT_MOD, blunt edge) vs published",5.80e-05,published d1 = 0.315; largest at x = 0.800
+"NACA 0012-94 (XS_FOUR_DIGIT_MOD, blunt edge) vs published form with Code-Eli's d1",1.56e-06,d1 = 0.31610; largest at x = 0.404
+"NACA 21012 (XS_FIVE_DIGIT, blunt edge) vs published",3.00e-04,"published m = 0.058, k1 = 361.4; largest at x = 0.030"
+"NACA 22012 (XS_FIVE_DIGIT, blunt edge) vs published",1.10e-04,"published m = 0.126, k1 = 51.64; largest at x = 0.118"
+"NACA 23012 (XS_FIVE_DIGIT, blunt edge) vs published",7.50e-06,"published m = 0.2025, k1 = 15.957; largest at x = 0.187"
+"NACA 24012 (XS_FIVE_DIGIT, blunt edge) vs published",8.54e-06,"published m = 0.29, k1 = 6.643; largest at x = 0.064"
+"NACA 25012 (XS_FIVE_DIGIT, blunt edge) vs published",9.32e-06,"published m = 0.391, k1 = 3.23; largest at x = 0.375"
+"NACA 21012 (XS_FIVE_DIGIT, blunt edge) vs published form with m and k1 solved exactly",3.34e-06,"m = 0.05808, k1 = 350.3324; largest at x = 0.058"
+"NACA 22012 (XS_FIVE_DIGIT, blunt edge) vs published form with m and k1 solved exactly",2.08e-06,"m = 0.12574, k1 = 51.5775; largest at x = 0.125"
+"NACA 23012 (XS_FIVE_DIGIT, blunt edge) vs published form with m and k1 solved exactly",1.73e-06,"m = 0.20268, k1 = 15.9197; largest at x = 0.178"
+"NACA 24012 (XS_FIVE_DIGIT, blunt edge) vs published form with m and k1 solved exactly",2.07e-06,"m = 0.29031, k1 = 6.6240; largest at x = 0.295"
+"NACA 25012 (XS_FIVE_DIGIT, blunt edge) vs published form with m and k1 solved exactly",1.56e-06,"m = 0.39134, k1 = 3.2228; largest at x = 0.375"
+"NACA 16-012 (XS_ONE_SIX_SERIES, blunt edge) vs published",2.70e-05,"modified 4-digit thickness, index 4, at 0.5, d1 = 0.465; largest at x = 0.175"
+"NACA 16-212 (XS_ONE_SIX_SERIES, blunt edge) vs published",2.70e-05,a = 1.0 mean line; largest at x = 0.140
+"NACA 0012-6x, m = 0.2: d1 by Riegels' equation (Riegels 1961) vs the NACA table",6.90e-06,"largest vertical gap; d1 table 0.2, Riegels 0.19990"
+"NACA 0012-6x, m = 0.2: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",2.51e-05,"largest vertical gap; d1 Riegels 0.19990, OpenVSP 0.20026"
+"NACA 0012-6x, m = 0.25: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",4.63e-05,"largest vertical gap; d1 Riegels 0.21188, OpenVSP 0.21119"
+"NACA 0012-6x, m = 0.3: d1 by Riegels' equation (Riegels 1961) vs the NACA table",2.23e-05,"largest vertical gap; d1 table 0.234, Riegels 0.23364"
+"NACA 0012-6x, m = 0.3: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",3.19e-05,"largest vertical gap; d1 Riegels 0.23364, OpenVSP 0.23313"
+"NACA 0012-6x, m = 0.35: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",2.83e-05,"largest vertical gap; d1 Riegels 0.26703, OpenVSP 0.26753"
+"NACA 0012-6x, m = 0.4: d1 by Riegels' equation (Riegels 1961) vs the NACA table",3.06e-05,"largest vertical gap; d1 table 0.315, Riegels 0.31443"
+"NACA 0012-6x, m = 0.4: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",8.92e-05,"largest vertical gap; d1 Riegels 0.31443, OpenVSP 0.31610"
+"NACA 0012-6x, m = 0.45: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",9.95e-05,"largest vertical gap; d1 Riegels 0.37886, OpenVSP 0.38090"
+"NACA 0012-6x, m = 0.5: d1 by Riegels' equation (Riegels 1961) vs the NACA table",2.89e-05,"largest vertical gap; d1 table 0.465, Riegels 0.46435"
+"NACA 0012-6x, m = 0.5: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",2.06e-06,"largest vertical gap; d1 Riegels 0.46435, OpenVSP 0.46440"
+"NACA 0012-6x, m = 0.55: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",3.98e-04,"largest vertical gap; d1 Riegels 0.57624, OpenVSP 0.56958"
+"NACA 0012-6x, m = 0.6: d1 by Riegels' equation (Riegels 1961) vs the NACA table",1.75e-03,"largest vertical gap; d1 table 0.7, Riegels 0.72189"
+"NACA 0012-6x, m = 0.6: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",1.74e-03,"largest vertical gap; d1 Riegels 0.72189, OpenVSP 0.70012"

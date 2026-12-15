@@ -1,0 +1,21 @@
+# OpenVSP's component symmetry, which copies a component (oml.md OQ-DES-OML43). Measured 2026-12-15 with OpenVSP 3.50.5 through its API and FreeCAD 1.1.3.
+# vsp rows: the Sym group of a FUSELAGE's parms (value on a new fuselage; range). Sym_Planar_Flag is a bit set: XY = 1, XZ = 2, YZ = 4. Sym_Axial_Flag: rotation about X = 8, Y = 16, Z = 32, with Sym_Rot_N copies. Sym_Ancestor: the parent whose frame the planes are in.
+# copy rows: a fuselage moved to y = 0.3 with Sym_Planar_Flag = XZ: OpenVSP's surfaces, each one's point at u = 0.5, w = 0, and whether the .vsp3 records the flag.
+# import rows: what oml.vsp_io.import_model (no mirror planes given) does with a model that sets the XZ copy flag.
+# fc rows: today's tail with its first station moved to y = +30 mm and its last on the center plane, built by the production loft and oml_solid.build, copied across y = 0 and fused (OpenCASCADE Boolean, splitter removed).
+part,case,value1,value2,value3,value4,value5
+vsp,Sym_Ancestor,1,0 to 1000000,,,
+vsp,Sym_Ancestor_Origin_Flag,1,0 to 1,,,
+vsp,Sym_Planar_Flag,0,0 to 7,,,
+vsp,Sym_Axial_Flag,0,0 to 32,,,
+vsp,Sym_Rot_N,2,2 to 1000,,,
+copy,surface 0 point (x y z),15.000,1.550,0.000,,
+copy,surface 1 point (x y z),15.000,-1.550,0.000,,
+copy,.vsp3 records Sym_Planar_Flag,True,,,,
+import,component moved to y = 0.3 with XZ copy,refused,Y_Rel_Location is 0.3,,,
+import,centered fuselage with XZ copy,accepted,copy dropped without a message,,,
+import,duct converging to the center plane (stations' y 3.0 2.25 1.5 0.75 0) with XZ copy,accepted,copy dropped without a message,,,
+fc,tail (as defined): valid solids faces volume_mm3,True,1,14,593167.6,
+fc,duct: valid solids faces volume_mm3,True,1,14,595028.4,
+fc,duct fused with its copy: valid solids faces volume_mm3,True,1,18,870016.1,
+fc,overlap of duct and copy: volume_mm3; fused minus (2 x duct - overlap),320040.6,6.907e-04,,,

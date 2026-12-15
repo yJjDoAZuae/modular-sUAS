@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" preserveAspectRatio="xMidYMid meet"><title>side view, schematic: one span of the loft built along a straight axis, and the same span with each station's three rows of control points moved by that station's own offset and turn</title><style>
+.ink  { stroke:#101619; stroke-width:1.8; fill:none; }
+.sec  { stroke:#b8372a; stroke-width:2.4; fill:none; }
+.grp  { stroke:#5b6a72; stroke-width:1; fill:none; stroke-dasharray:4 3; }
+.axis { stroke:#5b6a72; stroke-width:1; stroke-dasharray:10 3 2 3; }
+.dim  { stroke:#5b6a72; stroke-width:1; fill:none; }
+.arr  { stroke:#5b6a72; stroke-width:1; fill:none; marker-end:url(#a); }
+.pa   { fill:#101619; }
+.pb   { fill:#2f6f8f; }
+text.lbl { font-family:monospace; font-size:10px; fill:#101619; }
+text.dim { font-family:monospace; font-size:10px; fill:#5b6a72; }
+text.red { font-family:monospace; font-size:10px; fill:#b8372a; }
+text.blu { font-family:monospace; font-size:10px; fill:#2f6f8f; }
+text.ttl { font-family:monospace; font-size:12px; font-weight:bold; fill:#101619; }
+</style><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 8 4 L 0 8 z" fill="#5b6a72"/></marker></defs><rect width="720" height="360" fill="#ffffff"/>
+<text class="ttl" x="20" y="22">A. The loft, built along a straight axis</text>
+<text class="ttl" x="380" y="22">B. Each station's rows moved by its placement</text>
+<line class="dim" x1="360" y1="36" x2="360" y2="340"/>
+<!-- A: straight loft. Stations a and b edge-on (red); the span's top and bottom lengthwise lines -->
+<line class="axis" x1="30" y1="200" x2="340" y2="200"/>
+<path class="ink" d="M 60 140 C 140 141, 220 155, 300 155"/>
+<path class="ink" d="M 60 260 C 140 259, 220 245, 300 245"/>
+<line class="sec" x1="60" y1="140" x2="60" y2="260"/>
+<line class="sec" x1="300" y1="155" x2="300" y2="245"/>
+<text class="red" x="56" y="286">a</text>
+<text class="red" x="296" y="270">b</text>
+<!-- the six rows of control points on each line: rows 0-2 belong to a, rows 3-5 to b -->
+<circle class="pa" cx="60" cy="140" r="3.2"/><circle class="pa" cx="100" cy="140" r="3.2"/><circle class="pa" cx="140" cy="141" r="3.2"/>
+<circle class="pa" cx="60" cy="260" r="3.2"/><circle class="pa" cx="100" cy="260" r="3.2"/><circle class="pa" cx="140" cy="259" r="3.2"/>
+<circle class="pb" cx="220" cy="155" r="3.2"/><circle class="pb" cx="260" cy="155" r="3.2"/><circle class="pb" cx="300" cy="155" r="3.2"/>
+<circle class="pb" cx="220" cy="245" r="3.2"/><circle class="pb" cx="260" cy="245" r="3.2"/><circle class="pb" cx="300" cy="245" r="3.2"/>
+<rect class="grp" x="48" y="128" width="104" height="144" rx="6"/>
+<rect class="grp" x="208" y="143" width="104" height="114" rx="6"/>
+<path class="arr" d="M 64 120 L 98 120"/>
+<text class="dim" x="40" y="112">a's direction</text>
+<text class="lbl" x="30" y="304">rows 0-2: a's point, plus a's</text>
+<text class="lbl" x="30" y="316">direction and curvature vectors</text>
+<text class="blu" x="190" y="134">rows 3-5: b's</text>
+<text class="dim" x="30" y="340">a and b sit at the distance between their centers</text>
+<!-- B: a's rows where a is placed; b's rows turned 30 degrees with b -->
+<path class="ink" d="M 420 140 C 500 141, 548 151, 617.5 111"/>
+<path class="ink" d="M 420 260 C 500 259, 593 229, 662.5 189"/>
+<line class="sec" x1="420" y1="140" x2="420" y2="260"/>
+<line class="sec" x1="617.5" y1="111" x2="662.5" y2="189"/>
+<text class="red" x="416" y="286">a</text>
+<text class="red" x="668" y="204">b</text>
+<circle class="pa" cx="420" cy="140" r="3.2"/><circle class="pa" cx="460" cy="140" r="3.2"/><circle class="pa" cx="500" cy="141" r="3.2"/>
+<circle class="pa" cx="420" cy="260" r="3.2"/><circle class="pa" cx="460" cy="260" r="3.2"/><circle class="pa" cx="500" cy="259" r="3.2"/>
+<circle class="pb" cx="548.2" cy="151" r="3.2"/><circle class="pb" cx="582.9" cy="131" r="3.2"/><circle class="pb" cx="617.5" cy="111" r="3.2"/>
+<circle class="pb" cx="593.2" cy="229" r="3.2"/><circle class="pb" cx="627.9" cy="209" r="3.2"/><circle class="pb" cx="662.5" cy="189" r="3.2"/>
+<rect class="grp" x="408" y="128" width="104" height="144" rx="6"/>
+<polygon class="grp" points="531.8,146.6 620.2,95.6 677.2,194.4 588.8,245.4"/>
+<path class="arr" d="M 625 84 C 650 92, 668 110, 676 132"/>
+<text class="blu" x="566" y="74">b's rows turned with b</text>
+<text class="lbl" x="390" y="304">a's rows: a's offset and turn</text>
+<text class="lbl" x="390" y="316">b's rows: b's, chained from a's</text>
+<text class="dim" x="390" y="340">a rigid motion keeps points, vectors, weights</text>
+</svg>

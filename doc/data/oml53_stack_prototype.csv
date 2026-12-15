@@ -1,0 +1,64 @@
+# OpenVSP's stack against the loft built straight and each span's rows moved by their station's placement (oml.md OQ-DES-OML53). Measured 2026-12-15, OpenVSP 3.50.5, FreeCAD 1.1.3.
+# Every control set: angle 0, strength 1, curvature 0; continuity 1 inside. Circle sizes are diameters (m). Placement M_i = M_(i-1) T(delta) Rx Ry Rz (XSec.cpp StackXSec::Update). Forward: 25 points per moved patch projected onto OpenVSP's stack by ProjPnt01I. Reverse: OpenVSP's points (61 along x 49 around, CompPnt01) projected onto the moved patches by Gauss-Newton from the nearest cloud points (4, or 40 in run 3). Baseline: the same sections as an ordinary fuselage against the unmoved loft.
+# Cases: A circles 0.4, 0.4, 0.35, 0.3, deltas (1,0,0; Ry -15), (1,0,0.1; Ry -20), (0.8,0,0; Ry -10). B rounded rectangles 0.5x0.3, 0.5x0.3, 0.45x0.28, 0.4x0.25 with 0.06 corners, deltas (1,0,0; Rx 10, Ry -15), (1,0.05,0; Rx 10, Ry -10, Rz 5), (0.8,0,0; Rx 10); B1 its bends only; B2 its twists only; B3 A's circles with B2's twists. C 9 circles of 0.3, each step (sin 45, 1 - cos 45, 0; Rz 45), loop policy. D circles 1.0, 1.2, 1.1, 0.9, 0.8, 1.0, XDelta 0.2, 1.5, 0.2, -1.7, -0.2, loop policy.
+run,case,quantity,value,note
+1,A bent duct,"baseline: straight fuselage of the same sections vs the loft, largest distance (m)",3.92e-05,"900 points, OpenVSP's exact projection"
+1,A bent duct,"stack: transformed loft vs OpenVSP's stack, largest distance (m)",3.92e-05,900 points; median 2.03e-05
+1,A bent duct,stack: largest per span (m),3.9e-05 3.9e-05 3.4e-05,span 1 first
+1,A bent duct,stack: where the largest is,"patch 4 of 36, point 2",0 points above 10 x median; 99th percentile 3.92e-05
+1,A bent duct,"stack: OpenVSP's points projected onto the transformed loft, largest (m)",3.92e-05,"2989 points (61 along x 49 around); median 2.38e-05; largest at OpenVSP u = 0.000, w = 0.796"
+1,A bent duct,extent of the body (m),2.701 x 0.400 x 1.166,36 patches; 65 s
+1,B twisted rounded-rectangle duct,"baseline: straight fuselage of the same sections vs the loft, largest distance (m)",9.21e-05,"900 points, OpenVSP's exact projection"
+1,B twisted rounded-rectangle duct,"stack: transformed loft vs OpenVSP's stack, largest distance (m)",3.88e-04,900 points; median 1.25e-07
+1,B twisted rounded-rectangle duct,stack: largest per span (m),3.1e-06 3.9e-04 3.8e-04,span 1 first
+1,B twisted rounded-rectangle duct,stack: where the largest is,"patch 14 of 36, point 11",420 points above 10 x median; 99th percentile 3.53e-04
+1,B twisted rounded-rectangle duct,"stack: OpenVSP's points projected onto the transformed loft, largest (m)",3.87e-04,"2989 points (61 along x 49 around); median 3.94e-06; largest at OpenVSP u = 0.500, w = 0.163"
+1,B twisted rounded-rectangle duct,extent of the body (m),2.764 x 0.537 x 1.001,36 patches; 162 s
+1,"B1 rounded-rectangle duct, bent only","baseline: straight fuselage of the same sections vs the loft, largest distance (m)",9.21e-05,"900 points, OpenVSP's exact projection"
+1,"B1 rounded-rectangle duct, bent only","stack: transformed loft vs OpenVSP's stack, largest distance (m)",9.00e-05,900 points; median 3.78e-13
+1,"B1 rounded-rectangle duct, bent only",stack: largest per span (m),3.1e-06 9.0e-05 6.5e-05,span 1 first
+1,"B1 rounded-rectangle duct, bent only",stack: where the largest is,"patch 16 of 36, point 10",241 points above 10 x median; 99th percentile 5.31e-05
+1,"B1 rounded-rectangle duct, bent only","stack: OpenVSP's points projected onto the transformed loft, largest (m)",8.70e-05,"2989 points (61 along x 49 around); median 4.58e-16; largest at OpenVSP u = 0.517, w = 0.367"
+1,"B1 rounded-rectangle duct, bent only",extent of the body (m),2.744 x 0.525 x 0.907,36 patches; 146 s
+1,"B2 rounded-rectangle duct, twisted only","baseline: straight fuselage of the same sections vs the loft, largest distance (m)",9.21e-05,"900 points, OpenVSP's exact projection"
+1,"B2 rounded-rectangle duct, twisted only","stack: transformed loft vs OpenVSP's stack, largest distance (m)",4.27e-04,900 points; median 1.26e-07
+1,"B2 rounded-rectangle duct, twisted only",stack: largest per span (m),3.1e-06 4.3e-04 3.8e-04,span 1 first
+1,"B2 rounded-rectangle duct, twisted only",stack: where the largest is,"patch 21 of 36, point 13",420 points above 10 x median; 99th percentile 3.80e-04
+1,"B2 rounded-rectangle duct, twisted only","stack: OpenVSP's points projected onto the transformed loft, largest (m)",4.36e-04,"2989 points (61 along x 49 around); median 4.06e-06; largest at OpenVSP u = 0.500, w = 0.347"
+1,"B2 rounded-rectangle duct, twisted only",extent of the body (m),2.800 x 0.554 x 0.383,36 patches; 102 s
+1,"C torus, looped","baseline: straight fuselage of the same sections vs the loft, largest distance (m)",2.94e-05,"2400 points, OpenVSP's exact projection"
+1,"C torus, looped","stack: transformed loft vs OpenVSP's stack, largest distance (m)",2.94e-05,2400 points; median 1.52e-05
+1,"C torus, looped",stack: largest per span (m),2.9e-05 2.9e-05 2.9e-05 2.9e-05 2.9e-05 2.9e-05 2.9e-05 2.9e-05,span 1 first
+1,"C torus, looped",stack: where the largest is,"patch 13 of 96, point 22",0 points above 10 x median; 99th percentile 2.94e-05
+1,"C torus, looped","stack: OpenVSP's points projected onto the transformed loft, largest (m)",2.94e-05,"2989 points (61 along x 49 around); median 1.93e-05; largest at OpenVSP u = 0.750, w = 0.204"
+1,"C torus, looped",extent of the body (m),2.300 x 2.300 x 0.300,96 patches; 107 s
+1,"D nacelle, looped, a negative XDelta","baseline: straight fuselage of the same sections vs the loft, largest distance (m)",1.18e-04,"1500 points, OpenVSP's exact projection"
+1,"D nacelle, looped, a negative XDelta","stack: transformed loft vs OpenVSP's stack, largest distance (m)",1.18e-04,1500 points; median 5.19e-05
+1,"D nacelle, looped, a negative XDelta",stack: largest per span (m),1.2e-04 1.2e-04 1.1e-04 8.8e-05 9.8e-05,span 1 first
+1,"D nacelle, looped, a negative XDelta",stack: where the largest is,"patch 16 of 60, point 2",0 points above 10 x median; 99th percentile 1.15e-04
+1,"D nacelle, looped, a negative XDelta","stack: OpenVSP's points projected onto the transformed loft, largest (m)",4.03e-03,"2989 points (61 along x 49 around); median 5.77e-05; largest at OpenVSP u = 0.633, w = 0.122"
+1,"D nacelle, looped, a negative XDelta",extent of the body (m),1.932 x 1.200 x 1.200,60 patches; 81 s
+2,"B3 circles, twisted only","baseline: straight fuselage of the same sections vs the loft, largest distance (m)",3.92e-05,"900 points, OpenVSP's exact projection"
+2,"B3 circles, twisted only","stack: transformed loft vs OpenVSP's stack, largest distance (m)",3.92e-05,900 points; median 2.02e-05
+2,"B3 circles, twisted only",stack: largest per span (m),3.9e-05 3.9e-05 3.4e-05,span 1 first
+2,"B3 circles, twisted only",stack: where the largest is,"patch 1 of 36, point 2",0 points above 10 x median; 99th percentile 3.92e-05
+2,"B3 circles, twisted only","stack: OpenVSP's points projected onto the transformed loft, largest (m)",3.92e-05,"2989 points (61 along x 49 around); median 2.39e-05; largest at OpenVSP u = 0.000, w = 0.796"
+2,"B3 circles, twisted only",extent of the body (m),2.800 x 0.424 x 0.400,36 patches; 57 s
+3 (40 projection candidates),"D nacelle, looped, a negative XDelta","baseline: straight fuselage of the same sections vs the loft, largest distance (m)",1.18e-04,"1500 points, OpenVSP's exact projection"
+3 (40 projection candidates),"D nacelle, looped, a negative XDelta","stack: transformed loft vs OpenVSP's stack, largest distance (m)",1.18e-04,1500 points; median 5.19e-05
+3 (40 projection candidates),"D nacelle, looped, a negative XDelta",stack: largest per span (m),1.2e-04 1.2e-04 1.1e-04 8.8e-05 9.8e-05,span 1 first
+3 (40 projection candidates),"D nacelle, looped, a negative XDelta",stack: where the largest is,"patch 16 of 60, point 2",0 points above 10 x median; 99th percentile 1.15e-04
+3 (40 projection candidates),"D nacelle, looped, a negative XDelta","stack: OpenVSP's points projected onto the transformed loft, largest (m)",1.18e-04,"2989 points (61 along x 49 around); median 5.68e-05; largest at OpenVSP u = 0.200, w = 0.796"
+3 (40 projection candidates),"D nacelle, looped, a negative XDelta",extent of the body (m),1.932 x 1.200 x 1.200,60 patches; 716 s
+3 (40 projection candidates),"B2 rounded-rectangle duct, twisted only","baseline: straight fuselage of the same sections vs the loft, largest distance (m)",9.21e-05,"900 points, OpenVSP's exact projection"
+3 (40 projection candidates),"B2 rounded-rectangle duct, twisted only","stack: transformed loft vs OpenVSP's stack, largest distance (m)",4.27e-04,900 points; median 1.26e-07
+3 (40 projection candidates),"B2 rounded-rectangle duct, twisted only",stack: largest per span (m),3.1e-06 4.3e-04 3.8e-04,span 1 first
+3 (40 projection candidates),"B2 rounded-rectangle duct, twisted only",stack: where the largest is,"patch 21 of 36, point 13",420 points above 10 x median; 99th percentile 3.80e-04
+3 (40 projection candidates),"B2 rounded-rectangle duct, twisted only","stack: OpenVSP's points projected onto the transformed loft, largest (m)",4.36e-04,"2989 points (61 along x 49 around); median 4.06e-06; largest at OpenVSP u = 0.500, w = 0.347"
+3 (40 projection candidates),"B2 rounded-rectangle duct, twisted only",extent of the body (m),2.800 x 0.554 x 0.383,36 patches; 501 s
+FreeCAD,A bent duct,patches built as rational Bezier faces in mm and sewn,"36 patches, degree 5 x 12; sewn shell valid True, closed False, free edges 24; free edges' total length 2.1991 m",
+FreeCAD,B twisted rounded-rectangle duct,patches built as rational Bezier faces in mm and sewn,"36 patches, degree 5 x 3; sewn shell valid True, closed False, free edges 24; free edges' total length 2.6940 m",
+FreeCAD,"B1 rounded-rectangle duct, bent only",patches built as rational Bezier faces in mm and sewn,"36 patches, degree 5 x 3; sewn shell valid True, closed False, free edges 24; free edges' total length 2.6940 m",
+FreeCAD,"B2 rounded-rectangle duct, twisted only",patches built as rational Bezier faces in mm and sewn,"36 patches, degree 5 x 3; sewn shell valid True, closed False, free edges 24; free edges' total length 2.6940 m",
+FreeCAD,"C torus, looped",patches built as rational Bezier faces in mm and sewn,"96 patches, degree 5 x 12; sewn shell valid True, closed True, free edges 0; solid valid True, volume 0.433060 m3",
+FreeCAD,"D nacelle, looped, a negative XDelta",patches built as rational Bezier faces in mm and sewn,"60 patches, degree 5 x 12; sewn shell valid True, closed True, free edges 0; solid valid True, volume 0.815109 m3",

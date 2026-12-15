@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" preserveAspectRatio="xMidYMid meet"><title>side view, schematic: an OpenVSP stack, its sections each placed from the one before, bent into a duct, and looped into a flow-through nacelle</title><style>
+.ink  { stroke:#101619; stroke-width:1.8; fill:none; }
+.sec  { stroke:#b8372a; stroke-width:2.4; fill:none; }
+.off  { stroke:#9fb0ba; stroke-width:1.4; fill:none; stroke-dasharray:4 3; }
+.axis { stroke:#5b6a72; stroke-width:1; stroke-dasharray:10 3 2 3; }
+.dim  { stroke:#5b6a72; stroke-width:1; fill:none; }
+.arr  { stroke:#5b6a72; stroke-width:1; fill:none; marker-end:url(#a); }
+text.lbl { font-family:monospace; font-size:10px; fill:#101619; }
+text.dim { font-family:monospace; font-size:10px; fill:#5b6a72; }
+text.red { font-family:monospace; font-size:10px; fill:#b8372a; }
+text.ttl { font-family:monospace; font-size:12px; font-weight:bold; fill:#101619; }
+</style><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 8 4 L 0 8 z" fill="#5b6a72"/></marker></defs><rect width="720" height="360" fill="#ffffff"/>
+<text class="ttl" x="20" y="22">A. Each section placed from the one before</text>
+<text class="ttl" x="380" y="22">B. A looped stack: a nacelle and its duct</text>
+<line class="dim" x1="360" y1="36" x2="360" y2="340"/>
+<!-- A: a bent duct. Sections seen edge-on as red bars, each turned from the one before -->
+<path class="ink" d="M 50 250 C 110 250, 170 240, 220 200 C 260 168, 285 120, 300 80"/>
+<path class="ink" d="M 50 300 C 120 300, 190 292, 250 240 C 290 205, 320 150, 336 106"/>
+<line class="sec" x1="50" y1="250" x2="50" y2="300"/>
+<line class="sec" x1="140" y1="247" x2="148" y2="297"/>
+<line class="sec" x1="220" y1="200" x2="250" y2="240"/>
+<line class="sec" x1="300" y1="80" x2="336" y2="106"/>
+<text class="red" x="34" y="318">1</text>
+<text class="red" x="146" y="314">2</text>
+<text class="red" x="254" y="258">3</text>
+<text class="red" x="340" y="122">4</text>
+<path class="arr" d="M 60 330 C 100 340, 130 336, 146 322"/>
+<text class="dim" x="20" y="350">2 is moved by XDelta, ZDelta from 1</text>
+<path class="arr" d="M 180 160 C 200 160, 215 175, 228 198"/>
+<text class="dim" x="66" y="150">3 is moved from 2, and turned</text>
+<text class="dim" x="66" y="162">by YRotate from 2's plane</text>
+<text class="lbl" x="150" y="100">no common axis: the body</text>
+<text class="lbl" x="150" y="112">bends wherever its sections do</text>
+<!-- B: half of a nacelle in side view, above its axis; the sections go round in a loop -->
+<line class="axis" x1="390" y1="300" x2="700" y2="300"/>
+<text class="dim" x="660" y="294">axis</text>
+<path class="ink" d="M 430 170 C 430 130, 460 110, 500 110 L 620 120 C 650 122, 670 150, 680 190"/>
+<path class="ink" d="M 680 190 C 660 196, 640 200, 620 200 L 500 205 C 460 207, 436 200, 430 170"/>
+<circle cx="430" cy="170" r="4" fill="#b8372a"/>
+<circle cx="560" cy="115" r="4" fill="#b8372a"/>
+<circle cx="680" cy="190" r="4" fill="#b8372a"/>
+<circle cx="560" cy="203" r="4" fill="#b8372a"/>
+<text class="red" x="414" y="166">1</text>
+<text class="red" x="556" y="104">2</text>
+<text class="red" x="688" y="186">3</text>
+<text class="red" x="556" y="222">4</text>
+<path class="arr" d="M 600 210 C 520 250, 450 230, 426 182"/>
+<text class="dim" x="520" y="258">4 steps back (negative</text>
+<text class="dim" x="520" y="270">XDelta); the loop joins it to 1</text>
+<text class="lbl" x="470" y="66">outside: inlet lip, cowl, outlet lip</text>
+<text class="lbl" x="480" y="162">nacelle wall (solid)</text>
+<text class="lbl" x="400" y="288">duct: open, air flows through</text>
+<text class="red" x="400" y="320">each dot: the top of a circular section,</text>
+<text class="red" x="400" y="332">centered on the axis; upper half shown</text>
+</svg>

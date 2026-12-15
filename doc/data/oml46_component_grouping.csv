@@ -1,0 +1,14 @@
+# How an OpenVSP model can mark which components form one OML (oml.md OQ-DES-OML46). Measured 2026-12-15 with OpenVSP 3.50.5 through its Python API.
+# today rows: every component of src/Fuselage/cad/modular_sUAS_nose_tail.vsp3, its parent, its children and the sets it is in (sets 0 All, 1 Shown, 2 Not_Shown; user sets Set_0 to Set_19 are 3 to 22).
+# roundtrip rows: a model of three fuselages (duct, tailpipe, other); duct and tailpipe put in user set 3 renamed duct_oml, and tailpipe made a child of duct; written to a .vsp3 and read back.
+case,component,type,parent,children,sets,other
+today,Nose,Fuselage,none,0,0 2,
+today,Midbody,Fuselage,none,0,0 2,
+today,Tail,Fuselage,none,0,0 1,
+today,FuselageGeom,Fuselage,none,0,0 2,
+today,Nose Mesh,Mesh,none,0,0 2,
+today,Tail Mesh,Mesh,none,0,0 2,
+roundtrip,duct,Fuselage,none,1,0 3,set 3 read back named duct_oml
+roundtrip,tailpipe,Fuselage,duct,0,0 3,x of its first station 0.0 m before and after the link was made (duct at x = 0.5 m)
+roundtrip,other,Fuselage,none,0,0,
+roundtrip,set duct_oml,,,,,GetGeomSet returned duct and tailpipe

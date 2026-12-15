@@ -196,10 +196,20 @@ One definition describes a shape, and both tools are derived from it.
 
 ### 2.1 What it holds
 
-The definition holds exactly what an OpenVSP `FuselageGeom` holds, so that a `.vsp3` reads into
-it and writes back from it without loss
+Each segment of the definition holds exactly what an OpenVSP `FuselageGeom` holds, so that a
+`.vsp3` reads into it and writes back from it without loss
 ([cowl.md §1.2](cowl.md#12-the-representation-sections-skinning-loft)):
 
+- **Segments** (decided 2026-12-15, [OQ-DES-OML44](#open-questions)): one or more, each its own
+  loft with everything listed below but the limits, and each one OpenVSP fuselage component.
+  The segments are fused into one solid where they overlap along the body, as twin intake ducts
+  that converge on one engine and the round body behind it are. A definition is always a list of
+  segments; a shape of one loft is a list of one. The import is given the names of the components
+  that are one OML's segments, and the export writes each segment as a component of its name
+  (decided 2026-12-15, [OQ-DES-OML46](#open-questions)). **Not yet implemented**
+  (IP-OML-41 to IP-OML-43). A segment may be a body of revolution, of either of two kinds, a
+  round run of circles or a revolved cross-section, each built the same way whether it is one
+  segment or the whole body (decided 2026-12-15, [OQ-DES-OML45](#open-questions); §3.9).
 - **Stations**: the position of each cross-section along the body axis, in model units.
 - **A cross-section per station**: its type and that type's parameters (for a rounded
   rectangle, width, height and corner radii; for an ellipse, its axes; and so on).
@@ -210,6 +220,16 @@ it and writes back from it without loss
   enforces. They are a field of the definition file, each given by its unit normal; a `.vsp3`
   does not record them, so the import takes them as an input and writes them into the definition
   file it produces ([OQ-DES-OML4](#open-questions), resolved 2026-11-30).
+- **Copies** (decided 2026-12-15, [OQ-DES-OML43](#open-questions)): OpenVSP's component symmetry,
+  copies of the whole body reflected in a plane (`Sym_Planar_Flag`: XY, XZ, YZ) or rotated about
+  an axis (`Sym_Axial_Flag`, with `Sym_Rot_N` copies), held per segment, apart from its mirror
+  planes. A
+  mirror plane states the body's own symmetry and constrains its stations; a copy adds another
+  body, which need not be symmetric about the copy's plane and may overlap the first, as twin
+  intake ducts that converge on one engine do. A `.vsp3` records copies, so the import reads them
+  and the export writes them. Only copies in the model's own frame are held. **Not yet
+  implemented** (IP-OML-38 to IP-OML-40); until then the import refuses a model that sets them
+  (IP-OML-37).
 - **The analysis tessellation**: the number of points around the body (OpenVSP's `Tess_W`) and
   along each span (`SectTess_U`) that OpenVSP's analysis tools facet the surface with. It is not
   part of the shape. The definition records it, the export writes it and the import reads it.
@@ -262,6 +282,23 @@ table of their own. It is read with the standard library's `tomllib`. The tools 
 designer's file, so a designer's comments are never lost: an import writes a fresh definition
 file, and the builder and the export only read. Its fields are specified in
 [oml_definition.md](../schemas/oml_definition.md).
+
+**Under mirror planes a station holds only its symmetry cell's values** (decided 2026-12-15,
+[OQ-DES-OML41](#open-questions)). Where the body has mirror planes, every station is symmetric
+about each of them, so a station gives only the values of its part of the symmetry cell (§3.2),
+and the reader derives the rest by reflection. A value that belongs to one place around the
+section is given only for the places in the cell: under the vertical and horizontal planes, a
+rounded rectangle's one corner radius and the controls of the right and top sides; with the
+diagonal plane as well, the right side's controls alone; a free-form section's points and `t`
+along the cell's stretch, ending square to each plane, which where the diagonal plane cuts a
+corner means half a corner. A value the planes fix from another is not written either: a square
+under the diagonal plane gives its width alone. A file that gives a value outside the cell is
+refused, naming the file, the station, the field and the plane, so a value can never be written
+and then dropped by the build. A body without mirror planes states each station whole. The import
+still refuses a `.vsp3` that is not symmetric about the planes it is given (§4), and writes the
+cell's values; the export reflects them to the full set OpenVSP stores. Whether a station may name
+a symmetry of its own beyond the body's planes is [OQ-DES-OML54](#open-questions). **Not yet
+implemented** (IP-OML-56).
 
 **Each end records its OpenVSP closure** (decided 2026-12-07, [OQ-DES-OML22](#open-questions)).
 A first or last station that is not a point may carry a closure, one to one with OpenVSP's
@@ -829,6 +866,25 @@ with matching tangent and curvature, so tangency and curvature are continuous ac
 mirror plane without further constraint. The rate of change of curvature is continuous there only
 where it is zero at the plane ([oml_loft.md §5.1](../algorithms/oml_loft.md#51-meeting-a-mirror-plane-square)).
 
+**Copies are made from the finished body and fused** (decided 2026-12-15,
+[OQ-DES-OML43](#open-questions)). Each copy is the whole body, built from its cell as above,
+reflected in its plane or rotated about its axis, which is exact; the body and its copies are
+then fused into one solid by OpenCASCADE's Boolean. A copy's plane is a plane of symmetry of the
+fused solid but not a mirror plane in the sense above: where the body meets its copy on the plane
+the surface crosses it along a crease, not square (38.8° off square where two round ducts meet;
+[cw44_fused_oml.csv](../data/cw44_fused_oml.csv)). So a copy's plane is never given as a mirror
+plane, which the loft refuses since it does not hold the stations' centers. **Not yet
+implemented** (IP-OML-40).
+
+**Segments are built each on its own and fused** (decided 2026-12-15,
+[OQ-DES-OML44](#open-questions)). Each segment, with its copies, is built as one body is built
+above, from its own cell and mirror planes; then all the segments are fused into one solid by
+OpenCASCADE's Boolean. Segments may overlap, as OpenVSP's components do; where they meet, the
+surface has creases along their lines of intersection, which no mirror plane may cross. Twin round
+ducts converging on a body of revolution that starts inside their ends fused to one valid solid
+of 55 faces and 1,480,059.5 mm³ ([oml44_segments.csv](../data/oml44_segments.csv)). **Not yet
+implemented** (IP-OML-42).
+
 ### 3.3 Curvature is continuous except where the definition says it steps
 
 Within the cell, curvature across the section steps only where a cross-section's own geometry
@@ -855,7 +911,8 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
    that touches an ellipse
    or a free-form section (`polygon`, `hermite_spline` or `bezier_spline`, §3.1) is refused,
    naming the span and the type, until those types' pieces are
-   decided (for the free-form sections, open: [OQ-DES-OML34](#open-questions) and
+   decided (for the free-form sections, how a span is laid out is open,
+   [OQ-DES-OML34](#open-questions); the outward direction on a cubic one is decided,
    [OQ-DES-OML35](#open-questions)), and so is a rounded rectangle whose corner arc reaches
    past the midpoint of a side it joins.
 2. **A circle takes its neighbor's proportions.** A circle has no sides of its own. In each span
@@ -1098,6 +1155,21 @@ section's own normal, with no sideways lean. Where θ or K is nonzero on a round
 differs from OpenVSP's evaluation of the same definition (0.52 mm on today's tail as authored),
 and the export closes that gap with added stations (§5).
 
+**On a cubic free-form section the true normal is replaced by the turned derivative over a
+quintic speed** (decided 2026-12-15, [OQ-DES-OML35](#open-questions)). A `hermite_spline` or
+`bezier_spline` segment $\mathbf{C}(f)$ has the true unit normal $J\mathbf{C}'/\lvert\mathbf{C}'\rvert$,
+where $J$ turns a vector a quarter turn outward; its length $\lvert\mathbf{C}'\rvert$ is the square
+root of a polynomial, so no NURBS patch holds the surface it gives. At a station of those types that
+sets a nonzero angle or curvature, $\hat{\mathbf{n}} = J\mathbf{C}'(f)/s(f)$ instead, where $s$ is,
+on each segment, the quintic equal to $\lvert\mathbf{C}'\rvert$ and to its first and second
+derivatives at both ends. Its direction is the true normal's everywhere and its length departs from
+1 by under 0.0004% on the cases measured, so the surface adds no crease and no curvature step along
+a knot line and lies within 0.00002 mm of the true-normal surface. A segment whose quintic is not
+positive everywhere is refused, naming the station. Every other cubic free-form station keeps its
+segments' polynomial form. Where both stations of a span use it the patch is degree 13 around the
+body; above FreeCAD's limit of 25 the loft refuses the patch, naming it. **Not yet implemented**
+(IP-OML-35).
+
 **Each control is constant along each straight side.** A station's four values of each control
 apply along the whole straight run of their side, and change only across the corners. OpenVSP
 instead splines the four values around the whole section, which carries a difference between sides
@@ -1206,7 +1278,9 @@ The OML solid must:
 
 ### 3.5 Approximated cross-sections — the superellipse
 
-**Deferred; not supported and not implemented.** No FreeCAD curve type represents a
+**Not implemented.** Required for cambered airfoils and the VKT (§3.10) and for the Cobra
+(§3.11), decided 2026-12-15 (IP-OML-52, IP-OML-55); the superellipse as a fuselage section stays
+deferred. No FreeCAD curve type represents a
 superellipse exactly: for an even exponent above 2 it is not a ratio of polynomials, so no
 NURBS reproduces it. It is carried here so that adding it later is implementation, not design.
 When it is added, it is the first member of a second class of cross-section, **approximated to
@@ -1236,6 +1310,10 @@ a stated tolerance**, kept visibly separate from the exact types of §3.1:
    approximated, with the error achieved.
 6. **Round trip.** The definition file and the export keep the superellipse as its formula's
    parameters, never as the approximation, so OpenVSP receives its native `SUPER_ELLIPSE`.
+
+An airfoil in this class (§3.10) follows items 4 to 6 as written, its definition and export
+keeping the airfoil's own parameters. It has no symmetry cell, and is fitted in s, where
+x = s² along the chord, in which its formula has no singularity at the nose.
 
 ### 3.6 The spiral-transition rounded rectangle
 
@@ -2185,6 +2263,146 @@ approximation of a circle, about 2 × 10⁻⁴ of its radius, 0.006 mm on the re
 OpenVSP's re-approximation of the section adds to both. Data:
 [oml23_cap_vs_openvsp.csv](../data/oml23_cap_vs_openvsp.csv).
 
+### 3.9 Bodies of revolution
+
+**Decided 2026-12-15 ([OQ-DES-OML45](#open-questions)); not yet implemented** (IP-OML-45 to
+IP-OML-48). A segment may be a body of revolution, round about its own axis, of either of two
+kinds. Each kind is built the same way whether it is one segment among several or the whole body,
+which is a definition of one segment. The two kinds differ in what the designer writes to give
+the body's outline along its axis (its *meridian*), and so in which outlines they can give:
+neither builds every shape the other does.
+
+**A round run of circles.** A lofted segment declares itself round. Each station is a circle
+centered on the segment's axis, given by its position along the axis and its diameter, with the
+loft controls every fuselage station has (§2.4): the slope at which the outline leaves the
+station, the strength of that slope, the curvature, and the continuity through the station. The
+reader requires every station to be such a circle with each control the same on all sides, and
+refuses the file otherwise, naming the station. Between stations the loft draws the outline as for
+any fuselage, one polynomial curve per span; the builder takes that outline on one side of the
+axis and revolves it, which gives the same surface as lofting the circles all the way around, in
+far fewer faces (4 against 34 measured). Blank controls are solved round, since every station of
+the run is a circle (IP-OML-34). It is exported as an OpenVSP fuselage of circles, and an imported
+fuselage whose stations are all circles on its axis with equal controls is read as round. Being
+polynomial, its outline only approximates a circular or elliptical arc: 0.245 mm from a 100 mm
+sphere with 2 spans and 0.007 mm with 16. A station may not lie behind the one before it, and each
+circle is filled, so it cannot make an outline that turns back along the axis or a ring with a
+hole through it. Two circles at the same position make a step exactly.
+
+![stations on the axis, each a circle, with the loft's outline between them](img/oml_layout/run_of_circles.svg)
+
+**A revolved cross-section,** one to one with OpenVSP's body-of-revolution component. The segment
+is one cross-section, a mode, and the position of the section's front point on the axis; it has no
+stations and no loft controls. The section lies in a plane through the axis, its width along the
+axis. In the upper mode its horizontal center line lies on the axis and its upper half, swept
+around, is the body, so the section's height above its center line at each point along its width
+is the body's radius there; the lower mode uses the lower half. In the flow-through mode the whole
+section, its center half OpenVSP's `Diameter` off the axis and tilted about its front point by its
+`Angle`, sweeps out a ring. FreeCAD revolves the section's exact outline, so spheres, spheroids,
+rounded shoulders, outlines that turn back along the axis and rings are all exact. It joins a
+lofted segment only by being fused with it (§3.2), along a crease. Besides the definition's own
+section types (§3.1) it takes airfoils (§3.10).
+
+![one section through the axis: its upper half swept around, or all of it swept into a ring](img/oml_layout/revolved_section.svg)
+
+Data: [oml45_revolution.csv](../data/oml45_revolution.csv),
+[oml45_reach.csv](../data/oml45_reach.csv).
+
+### 3.10 Airfoil sections
+
+**Decided 2026-12-15 ([OQ-DES-OML47](#open-questions), [OQ-DES-OML48](#open-questions),
+[OQ-DES-OML50](#open-questions), [OQ-DES-OML51](#open-questions)); not yet implemented** (IP-OML-48 to IP-OML-51). A revolved cross-section (§3.9) may be an airfoil, of any
+type OpenVSP has, cambered or not:
+
+- the NACA 4-digit, modified 4-digit, 5-digit, modified 5-digit, 16-series and 6-series;
+- the biconvex, the wedge, the CST (class-shape transformation) airfoil and the Kármán–Trefftz
+  (VKT) airfoil;
+- an airfoil given as a table of coordinates, in the Selig or Lednicer layouts that airfoil
+  databases publish.
+
+The same sections will serve wings and tail surfaces when the roadmap adds them, so nothing in them
+is particular to bodies of revolution.
+
+**Built from the published definitions.** Each NACA airfoil is built from the NACA reports'
+equations and tables (Abbott and von Doenhoff, *Theory of Wing Sections*, 1959), not from OpenVSP's
+algorithm; OpenVSP's version is checked against them. Where they speak, OpenVSP agrees: its NACA
+0012 and 2412 lie within 8.2 × 10⁻⁷ and 3.3 × 10⁻⁶ of the chord of the published shapes. The 5-digit mean line's
+m and k₁ are solved exactly from the reports' equations for any position of maximum camber, as
+OpenVSP solves them, not taken from the reports' rounded table (up to 3.0 × 10⁻⁴ apart). Where the
+reports are silent the airfoil is OpenVSP's, and the definition records each such choice as
+OpenVSP's extension, not NACA's (decided 2026-12-15, [OQ-DES-OML50](#open-questions)): a sharp
+trailing edge by OpenVSP's re-solve of the five thickness coefficients (OpenVSP's default, 1.25 ×
+10⁻³ of the chord from the published blunt edge); a modified 4-digit's d₁ by OpenVSP's fit
+(Code-Eli's `four_digit_mod_thickness.hpp`) at any position of maximum thickness other than the
+reports' m = 0.2, 0.3, 0.4, 0.5 and 0.6, where the reports' value is used (so d₁ steps there, by
+up to 5.8 × 10⁻⁵); and a leading-edge index between whole numbers, its radius interpolated between
+the two indices either side. The other types are built from their published formulas.
+
+**Exact where the formula allows.** Writing x = s², where x is the position along the chord as a
+fraction of it, turns √x into s, so a thickness form a₀√x + a₁x + a₂x² + … becomes a polynomial in
+s, which FreeCAD holds exactly. That makes exact:
+
+| Exact (polynomial in s) | Built as the approximated class (§3.5) |
+| --- | --- |
+| symmetric NACA 4-digit, modified 4-digit and 16-series; CST; biconvex; wedge | every cambered NACA airfoil; the VKT |
+
+A cambered NACA airfoil lays its thickness perpendicular to the mean line, which divides by
+√(1 + y_c′²), where y_c′ is the mean line's slope, so it is not a polynomial; a cubic B-spline in s
+fits the NACA 2412 within 1.2 × 10⁻⁴ of the chord with 8 poles and 7.3 × 10⁻⁶ with 24.
+
+**The 6-series** is defined by ordinates the NACA computed by conformal mapping, with no closed
+form. Its ordinates come from the published Fortran routine (Ladson, Brooks, Hill and Sproles,
+*Computer Program to Obtain Ordinates for NACA Airfoils*, NASA TM-4741, 1996), adapted, and it is
+built from them as a table.
+
+**A table** is built by the construction the section names, one of four:
+
+| Construction | NACA 0012 table: curvature extrema (exact shape: 1) | Distance from the points |
+| --- | --- | --- |
+| OpenVSP's curve: a cubic through every point matching slope only (C1) | 86 | 0 |
+| A C2 spline through every point | 10 | 0 |
+| A fairing within a stated distance (10⁻⁵, 10⁻⁴, 10⁻³ of the chord) | 9, 3, 1 | up to the distance |
+| A CST fit of a stated degree (6, 10) | 1, 3 | 1.4 × 10⁻⁴, 5.9 × 10⁻⁵ |
+
+A *curvature extremum* is a local maximum or minimum of the curve's curvature; each one beyond the
+shape's own is a ripple that the boundary layer feels. OpenVSP's curve is the one OpenVSP draws,
+and the CST fit is exported as OpenVSP's CST type; OpenVSP draws any other construction's points
+with its own C1 curve. **Every table section names its construction, with no default**, and the
+fairing its distance and the CST fit its degree; a definition file that omits one is refused,
+naming the section (decided 2026-12-15, [OQ-DES-OML51](#open-questions)). The import writes
+OpenVSP's C1 curve for a `.vsp3` file airfoil, since that is what OpenVSP draws. How the fairing
+measures the change of curvature is open ([OQ-DES-OML52](#open-questions)).
+
+Data: [oml47_airfoil_sections.csv](../data/oml47_airfoil_sections.csv),
+[oml48_table_airfoils.csv](../data/oml48_table_airfoils.csv),
+[oml50_naca_published.csv](../data/oml50_naca_published.csv),
+[oml52_fairing_measures.csv](../data/oml52_fairing_measures.csv).
+
+### 3.11 Other OpenVSP bodies
+
+**Decided 2026-12-15 ([OQ-DES-OML49](#open-questions)); not yet implemented** (IP-OML-53 to
+IP-OML-55). Besides the lofted segment and the body of revolution, a segment may be one of three
+more of OpenVSP's body components, each holding OpenVSP's own parameters and read and written as
+that component:
+
+| Kind | Parameters | Built as | Exact? |
+| --- | --- | --- | --- |
+| Pod | length, fineness ratio | its outline, two cubic Bézier spans as OpenVSP defines them, revolved | yes |
+| Ellipsoid | three radii | a sphere scaled by the three radii, a rational B-spline surface | yes (8.9 × 10⁻¹⁶ from its equation) |
+| Cobra | OpenVSP's thirteen exponents and radii | its formula, approximated (§3.5) | no |
+
+**The Cobra is defined by what it means.** No FreeCAD surface represents it exactly. OpenVSP
+defines it as a formula: at each position along the body, a superellipse rib whose half-width and
+half-heights follow superellipse outlines in plan and side view, each joined aft to a tangent
+line, and whose exponent blends from the nose value to the aft value by a cosine; the ribs are
+spaced along the body by a power law. OpenVSP itself only approximates that formula, with cubic patches to a
+tolerance. So the definition holds the formula's parameters, the formula is written out in this
+document when the Cobra is built, and FreeCAD builds an approximation of the formula, not of
+OpenVSP's patches, within the approximated class's tolerances (§3.5).
+
+Whether the definition holds OpenVSP's stack is open ([OQ-DES-OML53](#open-questions)).
+
+Data: [oml49_openvsp_components.csv](../data/oml49_openvsp_components.csv).
+
 ---
 
 ## 4. Import from OpenVSP — §4
@@ -2195,7 +2413,22 @@ on the export adding them (IP-OML-15). The import reads a `.vsp3` through OpenVS
 the XML's section-type labels are stale and have already produced wrong answers
 ([cowl.md §1.1](cowl.md#11-what-the-model-actually-contains)). It fills the definition (§2) from
 the model, takes the mirror planes as an input, since a `.vsp3` does not record them, and writes
-both into a fresh definition file (§2.3).
+both into a fresh definition file (§2.3). OpenVSP's component symmetry becomes the definition's
+copies (§2.1); **not yet implemented** (IP-OML-39), and until then a model that sets it is refused
+(IP-OML-37). Each component of the OML becomes one segment, with the mirror planes given for it;
+the import is given their names, each with its mirror planes, and names each segment after its
+component (decided 2026-12-15, [OQ-DES-OML46](#open-questions)); today it reads the one
+component it is given (IP-OML-43).
+
+The import reads a fuselage, and a body of revolution once §3.9 is built (IP-OML-47). It refuses,
+naming the component and what it found, any other kind of component, a fuselage marked as a
+void (`Negative_Volume_Flag`), and a station that OpenVSP moves, turns or scales off its place
+(`DeltaX`, `DeltaY`, `DeltaZ`, `Theta`, `Scale`) or gives a chevron, since the definition holds
+none of these. **Not yet implemented** (IP-OML-44): today an ellipsoid or a Cobra imports as a
+definition of no stations, a stack fails, a station's `DeltaZ` is dropped, a void imports as a
+solid, and the rest are refused only when they break a mirror plane. The pod, the
+ellipsoid and the Cobra are read once §3.11 is built (IP-OML-53 to IP-OML-55); whether a stack is
+read is open ([OQ-DES-OML53](#open-questions)).
 
 Before building, it checks that OpenVSP's own surface is symmetric about each specified plane,
 by evaluating it at mirrored points, and refuses the shape, naming the plane and the largest
@@ -2214,8 +2447,8 @@ controls and C2, and today's nose comes back with its 4 stations as `bezier_spli
 intended: a file that was not edited in OpenVSP has no reason to be imported, and one that was comes
 back as the designer saw it there. Lofting the free-form spans such a definition holds is refused
 today
-(§3.3); how it is done is open ([OQ-DES-OML34](#open-questions),
-[OQ-DES-OML35](#open-questions)).
+(§3.3); how it is laid out is open ([OQ-DES-OML34](#open-questions)), and the outward direction
+on a cubic one is decided ([OQ-DES-OML35](#open-questions), §3.3).
 
 ---
 
@@ -2226,7 +2459,8 @@ implemented:** writing the definition's analysis tessellation (IP-OML-30), which
 OpenVSP's default of 17 points around the circumference, and the added stations
 (IP-OML-13), whose count follows from the between-stations tolerance (§6). The export writes a `.vsp3` from the definition through the same API:
 each station, cross-section type and parameter, and loft control, set to the definition's
-values. A shape that came in through §4 goes back out with the same values it came in with. The
+values, and the definition's copies as the component's symmetry flags (**not yet implemented**,
+IP-OML-39), each segment as one fuselage component (**not yet implemented**, IP-OML-43). A shape that came in through §4 goes back out with the same values it came in with. The
 exported file is then opened again through the API and checked against the definition, so that
 a value the API silently clamps or ignores is caught.
 
@@ -2585,12 +2819,13 @@ tolerances of §6 are set (IP-OML-16).
 | OQ-DES-OML32 | How the lengthwise parameter is shared between spans of unequal length where controls are blank. | Blocking IP-OML-34 |
 | OQ-DES-OML33 | What a curvature means on a side whose direction is blank. | Blocking IP-OML-34 |
 | OQ-DES-OML34 | How the loft lays out a span that touches a free-form station, from that span's own two stations, whether the other station is free-form, a rounded rectangle or a circle. | Blocking IP-OML-35 |
-| OQ-DES-OML35 | Which buildable rule replaces the true normal that a set angle and curvature are measured from on a cubic free-form section (`hermite_spline` or `bezier_spline`), where that normal cannot be built, and so which surface its controls specify. | Blocking IP-OML-35 |
 | OQ-DES-OML37 | How the loft builds a station with blank controls whose two sides are laid out differently, a span touching a free-form station on one side and an ordinary span on the other. | Blocking IP-OML-35 |
 | OQ-DES-OML38 | Whether a tool writes a free-form station's `t` from its neighbor's layout, and by which correspondence. | Not blocking |
 | OQ-DES-OML39 | Which neighbor such a tool reads when a free-form station's two neighbors are laid out differently. | Not blocking |
-| OQ-DES-OML40 | What such a tool does with a `hermite_spline`, whose shape moves with its `t`. | Not blocking |
-| OQ-DES-OML41 | What the tools do with a definition file that is not symmetric about its own mirror planes: one corner radius, one side's control or one half's `t` that its mirror image does not match. | Blocking IP-OML-35 |
+| OQ-DES-OML42 | Where controls are left blank, which symmetries must a span keep: those every station of its run shares, or those its own two stations share, as §3.4 item 7 now reads? | Blocking IP-OML-34 |
+| OQ-DES-OML52 | How does the fairing of a table section measure the change of curvature it minimizes? | Blocking IP-OML-50 |
+| OQ-DES-OML53 | Should the definition hold OpenVSP's stack, a body whose sections are each placed and turned from the one before, and if so how? | Not blocking |
+| OQ-DES-OML54 | May a station state a symmetry of its own beyond the body's mirror planes, and which of OpenVSP's per-station symmetry settings do the import and the export carry? | Not blocking |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -5197,6 +5432,14 @@ things have to be settled:
 
 It affects any definition with a blank control. Today's nose and tail have none, so no part changes.
 
+Because a blank value depends on its whole run, the surface keeps only the symmetries the whole run
+shares, not every symmetry a span's own two stations share, which §3.4 item 7 requires; a span
+between two circles is then not exactly round when its run carries a square (0.123 mm on the nose
+with every control blank). Every alternative below does this. Whether item 7 is restated to the
+run, or the solve constrained to keep it, is [OQ-DES-OML42](#open-questions).
+
+*Re-posed 2026-12-15: the conflict with §3.4 item 7 is stated, and referred to OQ-DES-OML42.*
+
 **Alternatives**
 
 1. **Solve for every point of the section, over the whole run at once.** Each blank direction and
@@ -5600,7 +5843,8 @@ every span of today's imports and of the hand-authored case measured below. A fr
 stays refused, naming the span, until a shape needs it. So does a free-form station next to a
 point, an ellipse or a spiral rounded rectangle, whose layouts in $t$ have not been measured. Which
 outward direction a set angle or curvature is measured from on a `hermite_spline` or
-`bezier_spline` is [OQ-DES-OML35](#open-questions). Nothing printed depends on this today; it decides whether an
+`bezier_spline` is decided by [OQ-DES-OML35](#open-questions): the turned derivative over a quintic
+speed. Nothing printed depends on this today; it decides whether an
 imported file can be built at all (UC-OML-7). Blank controls are found by the whole-section solve
 with every span one unit, as OQ-DES-OML31 and OQ-DES-OML32 recommend.
 
@@ -5668,7 +5912,7 @@ station was measured for every alternative.*
    today's exact nose there. Cutting at every boundary multiplies the patches: 1,296 on the
    imported tail where alternative 3 has 432, with every station of the run cut alike.
    *Prerequisites.* The blank-control loft (IP-OML-34) for spans whose controls are blank;
-   OQ-DES-OML35 for a station that sets a nonzero angle or curvature.
+   OQ-DES-OML35's quintic speed (decided) for a station that sets a nonzero angle or curvature.
 2. **OpenVSP's parameter, with each station's speed made continuous.** As alternative 1, then
    every piece other than a circular arc is composed with the loft's monotone polynomial (§3.3 item
    4, as a half side is), so that its station's speed is continuous at every joint. Arcs keep their
@@ -5890,100 +6134,19 @@ from the arc. The span from the circle keeps 0.18 mm and 2.2° under alternative
 OpenVSP's layout written: that is the twist of joining a circle and a square at equal $t$
 with both laid out as OpenVSP lays them out.
 
-### OQ-DES-OML35 — Which rule replaces the true normal for a set angle and curvature on a cubic free-form section — OPEN
+### OQ-DES-OML35 — Which rule replaces the true normal for a set angle and curvature on a cubic free-form section — RESOLVED 2026-12-15
 
 **Problem**
 
-A station's loft controls say how the surface leaves it: on each side an angle θ from the body
-axis, a strength $S$ and a curvature $K$. The definition file holds these three numbers, the same
-three OpenVSP holds. What surface they give depends on a direction: the loft turns them into the
-surface's first and second derivatives along the body,
-
-$$
-\mathbf{D} = \ell S\,(\cos\theta\,\hat{\mathbf{x}} + \sin\theta\,\hat{\mathbf{n}}), \qquad
-\mathbf{E} = \ell K\,(\cos\theta\,\hat{\mathbf{n}} - \sin\theta\,\hat{\mathbf{x}}),
-$$
-
-where $\ell$ is the station's length scale (m), $\hat{\mathbf{x}}$ the unit vector along the body
-and $\hat{\mathbf{n}}$ the outward direction the angle is measured from. So the choice of
-$\hat{\mathbf{n}}$ is part of what the controls mean.
-
-[OQ-DES-OML10](#open-questions) decided that $\hat{\mathbf{n}}$ is the section's true outward unit
-normal, and its caveats require that normal on every section type the definition supports, the
-free-form sections included. On lines, circular arcs and the spiral section's Pythagorean-hodograph
-transitions the true normal is a ratio of polynomials, so the surface it gives is one a NURBS patch
-holds exactly, and FreeCAD builds it. The cubic free-form sections are the exception. A
-`hermite_spline` or `bezier_spline` ([OQ-DES-OML36](#open-questions)) is made of cubic segments
-$\mathbf{C}(f)$, each in its own parameter $f$ from 0 to 1, and its true unit normal is the
-derivative turned outward over its length, $J\mathbf{C}'(f)/\lvert\mathbf{C}'(f)\rvert$, where $J$
-turns a vector a quarter turn outward. The length $\lvert\mathbf{C}'\rvert$, the segment's speed, is
-the square root of a polynomial, so this normal is not a ratio of polynomials, and the surface
-OQ-DES-OML10's rule gives on these sections is one no NURBS patch holds. The rule cannot be built
-there, and the project builds the definition's geometry exactly, never by fitting it. A `polygon`
-is lines and is not affected. Nor is a cubic section whose controls are blank, or set θ = 0 and
-$K$ = 0, where $\hat{\mathbf{n}}$ does not enter.
-
-This question decides the rule that replaces OQ-DES-OML10's on the cubic free-form sections. The
-rule chosen defines the surface: the definition means the surface it gives, and FreeCAD builds that
-surface exactly. The true-normal surface is only the reference each rule is measured against. The
-definition file's fields do not change.
-
-Every rule that can be built has the same form: the turned derivative over a polynomial $s(f)$ that
-stands in for the speed on each segment, $\hat{\mathbf{n}} = J\mathbf{C}'/s$. Its direction is the
-true normal's everywhere; only its length, $\rho = \lvert\mathbf{C}'\rvert/s$, departs from 1. Each
-rule is therefore the true-normal construction with the normal parts of $\mathbf{D}$ and
-$\mathbf{E}$ scaled by $\rho$. The rules differ in how much of the speed $s$ matches at each
-segment's ends, and that decides what happens along each knot line, the line along the body from a
-knot (a joint between two segments) on one station to the next station:
-
-- **$s$ equal to the speed at the ends.** $\hat{\mathbf{n}}$ is the unit normal at every knot, but
-  it changes at a different rate on the two sides, so the surface creases along each knot line
-  between the stations, where the section is smooth.
-- **$s$ also matching the speed's rate of change.** No crease, but the surface's curvature around
-  the body steps along a knot line where the section's curvature does not.
-- **$s$ also matching the speed's second derivative.** Neither.
-
-§3.3 and §3.4 item 5 require that the surface carry no curvature beyond what the sections and
-controls contain, and that its curvature step only where a section's own geometry steps it. Only
-the last meets them.
-
-The price is degree. A speed of degree $k$ raises a patch's degree around the body from 3 to
-$3 + 2k$ where both stations of a span use it, and to $3 + k$ where one does, since each station's
-point is carried over the other's speed. A joining rule of [OQ-DES-OML34](#open-questions) that
-makes each station's speed continuous composes every piece with a cubic, which triples the degree.
-FreeCAD's B-spline surfaces stop at degree 25, and the loft refuses a patch above that, naming it.
-
-It matters now because an import keeps every station as the file holds it
-([OQ-DES-OML29](#open-questions)), and the export writes today's nose as four cubic free-form
-sections with the definition's controls kept (§5). Its first station leaves at θ = 90° with
-$S$ = 0.75, and its second sets θ = 30°, $S$ = 1.25 and $K$ = −1 on both sides. Its last two set
-θ = 0 and $K$ = 0, where $\hat{\mathbf{n}}$ does not enter. Today's tail comes back with every
-control blank, which is found from the stations' positions alone and needs no $\hat{\mathbf{n}}$.
-The answer applies to every such station, whether it came from an import or was written into the
-definition directly. Nothing printed depends on it.
-
-These meanings were tried and are not posed:
-
-- **OpenVSP's own direction**, a circle evenly spread in $t$, involves $\cos(\pi t/2)$, which is
-  not rational in $t$; OQ-DES-OML10 also decided against it.
-- **The turned derivative over each segment's length** is rational, but its length differs on the
-  two sides of a knot, so neighboring patches do not meet. The imported nose's symmetry cell left 96
-  free edges in FreeCAD, with gaps up to 5.2 mm behind the 90° station.
-- **The turned derivative over the station's mean speed in $t$** is continuous only where the
-  speed in $t$ is, and it is not at the export's knots: 128 free edges. Its length is also up to
-  41% off.
-- **A direction fitted to the true normal** would make the specified surface depend on a fitting
-  tolerance.
-- **A linear or quadratic speed equal to $\lvert\mathbf{C}'\rvert$ at the ends** (the earlier
-  posing's alternatives 2 and 3; the quadratic also at the middle). Both build, at degree 5 or 7
-  around the body, 15 or 21 under a speed-continuous joining rule, and both crease the surface
-  along its knot lines: by 0.06° and 0.003° on today's nose, 3.1° and 0.45° with an angle set on a
-  rounded square, and 7.7° and 2.7° on a curvature-continuous section (Evidence). §3.3 does not
-  allow either.
-- **A cubic speed also matching the speed's rate of change.** No crease, at degree 9 around the
-  body (27 under a speed-continuous rule, which is refused), but on a curvature-continuous section
-  it steps the surface's curvature by 0.094 per meter along each knot line, where the section's
-  curvature is continuous at about 25 per meter. §3.3 does not allow that either.
+A station's loft controls set an angle θ and a curvature $K$ measured from the section's outward
+direction, which [OQ-DES-OML10](#open-questions) decided is the true unit normal. On a
+`hermite_spline` or `bezier_spline` that normal is each cubic segment's derivative divided by its
+speed, the square root of a polynomial, so no NURBS patch holds the surface it gives, and the
+project builds exactly or not at all. Today's nose, exported and imported, sets angles on two such
+stations, so the rule decides whether it can come back from OpenVSP. Every buildable rule is the
+turned derivative over a polynomial standing in for the speed, and how many of the speed's
+derivatives the polynomial matches at each segment's ends decides whether the surface creases or
+steps its curvature along the knot lines, which §3.3 forbids.
 
 *Re-posed 2026-12-14: the problem restated as extending OQ-DES-OML10's rule to the cubic free-form
 sections, so that the chosen direction defines the specified surface, at the project owner's
@@ -5999,134 +6162,68 @@ in their place.*
 
 **Alternatives**
 
-1. **Refuse it.** A `hermite_spline` or `bezier_spline` station may leave its controls blank, or
-   set θ = 0 and $K$ = 0; any other value is refused, naming the station and the side.
-   *Benefits.* Every angle the definition allows is measured from the true unit normal, as
-   OQ-DES-OML10 decided, with no second meaning for the cubic sections. Nothing new is built.
-   *Drawbacks.* Today's nose, exported and imported, is refused at its first two stations, so it
-   cannot come back from OpenVSP at all. So is any OpenVSP model whose edit curves carry angles. A
-   designer can still write such a station as a circle or another exact type.
-   *Prerequisites.* None.
-2. **The turned derivative over a quintic speed matched to the speed's first two derivatives.**
-   $s(f)$ is the quintic equal to $\lvert\mathbf{C}'\rvert$ and to its first and second derivatives
-   at both ends of each segment. It is written only at a station that sets a nonzero angle or
-   curvature; every other cubic free-form station keeps its segments' polynomial form. A segment
-   whose quintic is not positive everywhere would give a patch a weight of zero or less, and is
-   refused, naming the station; no section measured has one.
-   *Benefits.* Along every knot line the surface has the true-normal surface's direction and
-   curvature, so it adds no crease and no curvature step: none was found on today's nose, with an
-   angle set on a rounded square, or on a curvature-continuous section. Its length departs from 1
-   by under 0.00001% on today's nose and 0.0004% on a rounded square, so the surface is within
-   0.00002 mm and 0.003° of the true-normal surface even with an angle set on the square. The
-   imported nose builds as one valid closed solid of 897,601.8 mm³, within 0.2 mm³ of every other
-   rule.
-   *Drawbacks.* Degree 13 around the body where both stations of a span set angles, as the nose's
-   first span does, under OQ-DES-OML34's alternative 1: the nose builds in 1.2 s instead of 0.5 s at
-   degree 5, and its BREP file is 1.29 MB instead of 0.59 MB. Evaluating a point and its normal,
-   which the cowl's point-by-point erosion does, is no slower (38 µs). Under a joining rule of
-   OQ-DES-OML34 that makes speed continuous, the degree is 39 on today's nose and 30 with its end
-   stations kept as a circle and a square, so those spans are refused and today's nose cannot be
-   built.
-   *Prerequisites.* A decision on joining free-form stations (OQ-DES-OML34). It builds today's nose
-   only with alternative 1 there.
+1. **Refuse it.** A cubic free-form station may leave its controls blank or set θ = 0 and $K$ = 0,
+   and nothing else. Nothing new is built, but today's nose and any OpenVSP model whose edit curves
+   carry angles cannot be imported.
+2. **The turned derivative over a quintic speed matched to the speed's first two derivatives** at
+   both ends of each segment, written only where a nonzero angle or curvature is set. It adds no
+   crease and no curvature step, and lies within 0.00002 mm of the true-normal surface. Its cost is
+   degree: 13 around the body where both stations of a span set angles (the nose builds in 1.2 s
+   instead of 0.5 s), and above FreeCAD's limit of 25, so refused, under a joining rule of
+   OQ-DES-OML34 that makes the speed continuous.
+
+The linear, quadratic and rate-matched cubic speeds, a fitted direction and three non-rational
+meanings were measured and not posed: each creases the surface or steps its curvature along the
+knot lines, or cannot be built.
 
 **Recommendation**
 
-Alternative 2. It is the only rule that can be built and keeps §3.3, and it stays within
-0.00002 mm of OQ-DES-OML10's surface in every case measured. Its cost is degree, which costs about
-twice the build time and file size of the lowest-degree rule and nothing in evaluation. It depends
-on OQ-DES-OML34: under alternative 1 there it builds today's nose; under a speed-continuous joining
-rule it is refused wherever both stations of a span set angles, and those spans then get what
-alternative 1 here gives. The two questions should be decided together. Refusing outright would
-leave today's nose unable to come back from OpenVSP under any joining rule.
+Alternative 2: the only buildable rule that keeps §3.3, at about twice the build time and file
+size of the lowest-degree rule; it builds today's nose only under OQ-DES-OML34's alternative 1.
 
 **Evidence**
 
-*2026-12-13.* Today's nose exported as decided, with its four stations as `EDIT_CURVE`s of 48
-segments and its controls kept, then imported as the file holds it, as four `bezier_spline`s, and
-lofted with alternative 1 of OQ-DES-OML34
-([oml35_edit_curve_normal.csv](../data/oml35_edit_curve_normal.csv)). Each control net was built by
-the production `oml_solid.build` in FreeCAD 1.1.3. Distances are the largest; angles are the
-largest between the surfaces' normals.
+*2026-12-13 and 2026-12-14.* Today's nose exported and imported as four `bezier_spline`s, a rounded
+square given the nose's angles, and a curvature-continuous section were lofted under every rule and
+compared with the true-normal surface, and built by the production `oml_solid.build` in FreeCAD
+1.1.3 ([oml35_edit_curve_normal.csv](../data/oml35_edit_curve_normal.csv),
+[oml35_normal_degree.csv](../data/oml35_normal_degree.csv),
+[oml35_normal_continuity.csv](../data/oml35_normal_continuity.csv),
+[oml35_normal_cost.csv](../data/oml35_normal_cost.csv)).
 
-| Normal | Its length departs from 1 by | Against OpenVSP | Against today's exact nose | FreeCAD solid |
-| --- | --- | --- | --- | --- |
-| Over each segment's length | 6.2% | 0.021 mm, 0.36° | 0.005 mm, 0.18° | does not close (96 free edges) |
-| Over the station's mean speed in $t$ | 41% | 0.40 mm, 8.1° | 0.38 mm, 2.8° | does not close (128 free edges) |
-| Over a linear speed | 1.0% | 0.020 mm, 0.32° | 0.002 mm, 0.09° | valid, closed, 897,602.0 mm³ |
-| Over a quadratic speed | 0.08% | 0.020 mm, 0.31° | 0.002 mm, 0.09° | valid, closed, 897,601.8 mm³ |
-
-The third span, between two stations with θ = 0 and $K$ = 0, matches OpenVSP exactly in every row.
-The 0.020 mm left in the last two rows is in the circle-to-square span. It does not change between
-them, so it is the difference between OpenVSP's construction and the loft's, not the normal. The
-length departures are the largest on any station; where the normal is used, they are ten times
-smaller (the next entry).
-
-*2026-12-13.* The patches' degree around the body and their control-point count were measured for
-the linear and quadratic speeds under three joining rules of OQ-DES-OML34, on the imported nose and
-on the mixed nose (its end stations kept as a circle and a square), with each rounded rectangle's
-arcs keeping their own parameter ([oml35_normal_degree.csv](../data/oml35_normal_degree.csv)).
-Along the body every patch is degree 5. FreeCAD's limit is 25.
-
-| Joining rule (OQ-DES-OML34) | Nose | Linear speed | Quadratic speed |
-| --- | --- | --- | --- |
-| 1, OpenVSP's $t$ | imported | 5 (5,184 points) | 7 (6,912 points) |
-| | mixed | 6 (5,616 points) | 7 (6,816 points) |
-| 2, $t$ with speed continuous | imported | 15 (13,008 points) | 21 (17,736 points) |
-| | mixed | 15 (12,528 points) | 21 (15,816 points) |
-| 4, matched length | imported | 15 (18,048 points) | 21 (24,816 points) |
-| | mixed | 15 (18,168 points) | 21 (23,424 points) |
-
-In these measurements every `bezier_spline` station of the nose was written over its speed, including
-the two that set θ = 0, which gives the same surface as the polynomial form there.
-
-*2026-12-14.* Each rule's surface was compared with the true-normal surface on the same sections and
-controls, with OQ-DES-OML34's alternative 1
-([oml35_normal_continuity.csv](../data/oml35_normal_continuity.csv)). The normal enters a span's
-derivatives linearly, so the true-normal surface can be evaluated exactly although no patch holds it;
-the same evaluation reproduces each rule's patches to within $10^{-13}$ mm. Three cases were
-measured: today's nose as imported; a stress case, the same with its third station, a rounded
-square, given the second's controls (θ = 30°, $S$ = 1.25, $K$ = −1); and a curvature-continuous
-case, the stress case with its last two stations replaced by a uniform cubic B-spline around a
-90 × 54 mm ellipse, written as its Bézier segments. Creases are the largest angle between the
-surface's normals on the two sides of a knot line; curvature steps are the largest change, across a
-knot line, in the surface's curvature around the body, beyond the true-normal surface's own.
-
-| Speed | Length departure where used, nose / square | Crease added, nose / square / curvature-continuous | Curvature step added, curvature-continuous | Distance, square |
-| --- | --- | --- | --- | --- |
-| Linear | 0.099% / 1.009% | 0.062° / 3.07° / 7.70° | 1.2 per m | 0.049 mm |
-| Quadratic | 0.0021% / 0.082% | 0.003° / 0.45° / 2.68° | 2.4 per m | 0.0039 mm |
-| Cubic, rate matched | 0.0009% / 0.042% | none | 0.094 per m | 0.0021 mm |
-| Quintic, two derivatives matched (alternative 2) | under 0.00001% / 0.0004% | none | none | 0.00002 mm |
-
-On today's nose, where the normal is used only at its two circles, the linear speed's leaving
-direction is 0.025° off and the quadratic's 0.0005°. With the angle on the square the linear speed's
-is 0.25° off. About nine tenths of each distance comes through $\mathbf{D}$, the angle and strength:
-the curvature term enters the span's second pole row with a weight of 1/20, against 2/5 for the
-direction term. The true-normal surface itself creases in some spans, and every rule reproduces it:
-0.39° in today's nose's second span under OQ-DES-OML34's alternative 1 (0.0017° with speed made
-continuous), and 21° in the stress case's second span under either rule. The latter comes from
-OQ-DES-OML10's rule, not from this question: where a station's curvature steps, as a rounded
-square's side meets its corner, an angle set there makes the derivative along the body step in size,
-and between two stations of different shape that becomes a crease part-way along the span.
-
-*2026-12-14.* The cost of each speed's degree, on today's nose built by the production
-`oml_solid.build` in FreeCAD 1.1.3, its symmetry cell mirrored to 146 faces
-([oml35_normal_cost.csv](../data/oml35_normal_cost.csv)). Every solid built is valid and closed.
-
-| Joining rule (OQ-DES-OML34) | Speed | Degree around | Build | BREP file | Triangles at 0.01 mm |
+| Speed | Crease added, nose / square / curvature-continuous | Curvature step added | Distance, square | Degree around, nose | Build |
 | --- | --- | --- | --- | --- | --- |
-| 1, OpenVSP's $t$ | linear | 5 | 0.54 s | 589 kB | 58,652 |
-| | quadratic | 7 | 0.63 s | 782 kB | 62,504 |
-| | cubic | 9 | 0.76 s | 948 kB | 66,668 |
-| | quintic | 13 | 1.19 s | 1,287 kB | 66,212 |
-| 2, $t$ with speed continuous | linear | 15 | 1.46 s | 1,310 kB | 76,896 |
-| | quadratic | 21 | 3.19 s | 1,878 kB | 85,200 |
-| | cubic | 27 | refused | | |
-| | quintic | 39 | refused | | |
+| Linear | 0.062° / 3.07° / 7.70° | 1.2 per m | 0.049 mm | 5 | 0.54 s |
+| Quadratic | 0.003° / 0.45° / 2.68° | 2.4 per m | 0.0039 mm | 7 | 0.63 s |
+| Cubic, rate matched | none | 0.094 per m | 0.0021 mm | 9 | 0.76 s |
+| Quintic, two derivatives matched | none | none | 0.00002 mm | 13 | 1.19 s |
 
-Evaluating a point and its normal took 33 to 44 µs in every case, with no trend in degree. On the
-mixed nose under a speed-continuous rule the quintic reaches degree 30, also refused.
+**Decision**
+
+Alternative 2, as recommended. On a `hermite_spline` or `bezier_spline` station that sets a
+nonzero angle or curvature, the outward direction the controls are measured from is the turned
+derivative over the quintic equal to the segment's speed and to its first and second derivatives
+at both ends; a segment whose quintic is not positive everywhere is refused, naming the station.
+Every other cubic free-form station keeps its segments' polynomial form. The definition means the
+surface this gives, and FreeCAD builds it exactly.
+
+**Rationale**
+
+The project owner chose the recommended alternative and gave no other reason; the
+recommendation's reasons are inferred to be theirs.
+
+**Caveats**
+
+- It depends on how [OQ-DES-OML34](#open-questions) joins free-form stations: under a joining rule
+  that makes the speed continuous, a span whose two stations both set angles reaches degree 39 on
+  today's nose (30 with its end stations kept as a circle and a square) and is refused, so today's
+  nose builds only under OQ-DES-OML34's alternative 1.
+- The true-normal surface itself creases where an angle is set on a station whose curvature steps
+  (21° in the stress case); that is OQ-DES-OML10's rule, which this one reproduces.
+
+**Where it is recorded**
+
+§3.3 (the outward direction); the four data files above; plan item IP-OML-35.
 
 ### OQ-DES-OML36 — What the definition calls its free-form section type — RESOLVED 2026-12-14
 
@@ -6337,7 +6434,8 @@ knot's `t` to the neighbor's $t$ at the point that corresponds to that knot, lea
 section's points, and so its shape, unchanged. This question is whether to provide one and which
 correspondence it uses. Which neighbor it reads where the two differ is
 [OQ-DES-OML39](#open-questions), and what it does with a `hermite_spline`, whose shape moves
-with `t`, is [OQ-DES-OML40](#open-questions). The loft itself is unchanged: the tool only writes a
+with `t`, is decided ([OQ-DES-OML40](#open-questions): it converts the section to a `bezier_spline`
+first). The loft itself is unchanged: the tool only writes a
 field of the definition, which the designer can still edit, so every alternative is buildable as
 OQ-DES-OML34's alternative 1 is.
 
@@ -6454,22 +6552,39 @@ side.
 
 **Problem**
 
-A free-form station (`polygon`, `hermite_spline` or `bezier_spline`, §3.1) is a chain of
-segments, and gives each segment end, a knot, a number `t` that says how far around the section
-the knot is, from 0 at the middle of the right side to 4 back at the start. `t` moves no point;
-the loft uses it to decide which point of one station is joined to which point of the next. If OQ-DES-OML34 lays
-spans out at equal $t$, that one `t` serves both spans the station touches. A tool that writes `t`
-from a neighbor's layout ([OQ-DES-OML38](#open-questions)) can match only one neighbor exactly
-where the two are laid out differently, and the other span then twists. This question is which
-neighbor the tool reads.
+**The question:** if the project provides a tool that writes a free-form station's `t` labels for
+the designer ([OQ-DES-OML38](#open-questions), still open), and the station's two neighbors are
+laid out differently, which neighbor should the tool match? This is about the labels a tool
+writes into the definition, not about how the loft is built: the loft always joins the station to
+both of its neighbors, by the same rule.
+
+**Why there is a choice.** A free-form station (`polygon`, `hermite_spline` or `bezier_spline`,
+§3.1) is a chain of segments the designer draws. Each segment end, a knot, carries a number `t`
+saying how far around the section it is: 0 at the middle of the right side, 1 at the bottom, 2 at
+the left, 3 at the top, 4 back at the start. `t` moves no point. If the loft joins stations at
+equal $t$ (the recommendation of [OQ-DES-OML34](#open-questions), still open), the labels decide
+which point of the station is joined to which point of each neighbor, and where they do not mark
+corresponding points the surface twists. A station has one set of labels, and both spans it
+touches use them: the span from the station before it and the span to the station after it. When
+the two neighbors lay out their own $t$ differently, as a circle and a square do, labels that match
+one neighbor do not match the other, and the other span twists slightly. The tool has to pick.
+
+**How it arose.** OQ-DES-OML34's recommendation leaves the designer to write `t` to match the
+neighbor. OQ-DES-OML38 asks whether a tool should write it instead, and by which rule. This
+question and [OQ-DES-OML40](#open-questions) are details of that tool. This one lapses if
+OQ-DES-OML38 decides for no tool, or if OQ-DES-OML34 decides a layout that does not use `t`.
 
 Measured on today's nose with its 100 mm square at x = 50 mm written by hand as a `bezier_spline`,
 between the 85 mm circle before it and an identical square after it, no choice is best in both
 spans. Matching the square leaves 0.18 mm and 2.2° in the span from the circle. Matching the
 circle (rule L, since rule G refuses there) leaves 0.014 mm and 1.35° in the span to the square.
-Nothing printed depends on this today, and it lapses if no tool is provided.
+Nothing printed depends on this today.
 
 *Posed 2026-12-15, with OQ-DES-OML38.*
+
+*Re-posed 2026-12-15: the Problem now opens with the question, says that it concerns the labels a
+tool writes and not the loft, and says how it arose, at the project owner's question; the
+alternatives and the recommendation are unchanged.*
 
 **Alternatives**
 
@@ -6512,197 +6627,1221 @@ so the average is the same for either rule there
 
 Today's exact nose is 897,621.5 mm³.
 
-### OQ-DES-OML40 — What a tool that writes `t` does with a `hermite_spline` — OPEN
+### OQ-DES-OML40 — What a tool that writes `t` does with a `hermite_spline` — RESOLVED 2026-12-15
 
 **Problem**
 
-A free-form section gives each of its knots (the ends of its segments) a number `t` that says how
-far around the section the knot is, from 0 at the middle of the right side to 4 back at the
-start; the loft joins the points of two stations that carry the same number. A tool that rewrites
-a free-form station's `t` to match a neighbor ([OQ-DES-OML38](#open-questions)) is meant to change
-which points the loft joins, not the section's shape. For two of the three free-form types that holds: a `bezier_spline`'s curve is
-fixed by its control points and a `polygon`'s by its points, whatever `t` says. A
-`hermite_spline` is different. It is a cubic through each pair of consecutive points whose slope
-at each point is a central difference on the points around it, taken in `t` (OpenVSP's rule for
-its smooth interpolating edit curve, §3.1), so its curve moves when `t` changes.
-
-Measured on a `hermite_spline` through 16 points of the 100 mm square with 10 mm corners, the
-curve moved by 1.17 mm when `t` was rewritten from even spacing to OpenVSP's layout of the square,
-the `t` every rule writes against an identical neighbor, and by 3.87 mm when rewritten to rule G's
-`t` against the tail's 30 × 60 mm station. Those are far larger than the twists the tool exists
-to remove. This question decides what the tool does with a `hermite_spline`. It lapses if no tool
-is provided.
-
-*Posed 2026-12-15, with OQ-DES-OML38.*
+A tool that rewrites a free-form station's `t` to match a neighbor
+([OQ-DES-OML38](#open-questions)) is meant to change only which points the loft joins. A
+`hermite_spline`'s slope at each point is a central difference taken in `t`, so its curve moves
+when `t` changes: by 1.17 mm and 3.87 mm on a 100 mm square rewritten as the tool would, more than
+the twists the tool exists to remove.
 
 **Alternatives**
 
-1. **Refuse it.** The tool refuses a `hermite_spline`, naming the station.
-   *Benefits.* Nothing changes that the designer did not ask for.
-   *Drawbacks.* A designer who draws with the interpolating type gets no help with `t`.
-   *Prerequisites.* OQ-DES-OML38 deciding for a tool.
-2. **Convert it to a `bezier_spline` first.** The tool writes the section as the `bezier_spline` of
-   the same cubics, each point's two handles where the slopes put them and every point marked
-   smooth, then rewrites `t`.
-   *Benefits.* The shape is kept exactly: a `hermite_spline`'s segments already are cubic Bézier
-   segments (§3.1), so the conversion is a change of type, not a fit. The tool then works on every
-   free-form type.
-   *Drawbacks.* The designer's section changes type. Moving a point afterwards no longer moves its
-   neighbors' slopes with it, which is why the designer chose the type. The tool must say it did
-   this.
-   *Prerequisites.* As alternative 1.
-3. **Rewrite `t` and let the shape move.**
-   *Benefits.* The section keeps its type and its points.
-   *Drawbacks.* The shape moves by 1.2 to 3.9 mm on the case measured, without the designer
-   placing anything, to save a twist that is at most 0.8 mm on the hand-written cases measured.
-   *Prerequisites.* As alternative 1.
+1. **Refuse it.** Nothing changes unasked, but a designer who draws with the interpolating type
+   gets no help with `t`.
+2. **Convert it to a `bezier_spline` first.** A `hermite_spline`'s segments already are cubic Bézier
+   segments, so the shape is kept exactly; the section changes type, and moving a point afterwards
+   no longer moves its neighbors' slopes. The tool must say it did this.
+3. **Rewrite `t` and let the shape move**, by 1.2 to 3.9 mm on the case measured, to save a twist of
+   at most 0.8 mm.
 
 **Recommendation**
 
-Alternative 2. The tool exists to change the join without changing the shape, and the conversion
-keeps the shape exactly, at the cost of a change of type the tool reports. Alternative 3 changes
-the shape by more than the twists it fixes. Alternative 1 is the safe default if a change of type
-made by a tool is unwanted, and it would leave the designer to convert by hand.
+Alternative 2: it changes the join without changing the shape, at the cost of a change of type the
+tool reports.
 
 **Evidence**
 
-*2026-12-15.* A `hermite_spline` was written through 16 points of the 100 mm square (in each
-quarter the side's midpoint and the corner's start, middle and end) with four spacings of `t`,
-and each curve was compared with the same points at even spacing and with the exact rounded
-square, on 6,400 points per curve ([oml40_hermite_t.csv](../data/oml40_hermite_t.csv)).
+*2026-12-15.* A `hermite_spline` through 16 points of the 100 mm square with 10 mm corners, with
+four spacings of `t`, compared on 6,400 points per curve
+([oml40_hermite_t.csv](../data/oml40_hermite_t.csv)).
 
-| `t` written | Moved from even spacing | From the exact square |
-| --- | --- | --- |
-| Even | 0 | 0.73 mm |
-| In proportion to the distance between points | 1.69 mm | 1.90 mm |
-| OpenVSP's layout of the square | 1.17 mm | 1.39 mm |
-| Rule G against the 30 × 60 mm station | 3.87 mm | 3.96 mm |
+**Decision**
 
-### OQ-DES-OML41 — A definition that is not symmetric about its own mirror planes — OPEN
+Alternative 2, as recommended. If a tool that writes `t` is provided, it first writes a
+`hermite_spline` as the `bezier_spline` of the same cubics, each point's two handles where the
+slopes put them and every point marked smooth, says so, naming the station, and then rewrites `t`.
+
+**Rationale**
+
+The project owner chose the recommended alternative and gave no other reason; the
+recommendation's reasons are inferred to be theirs.
+
+**Caveats**
+
+- It applies only if [OQ-DES-OML38](#open-questions) decides for a tool.
+
+**Where it is recorded**
+
+This question, and OQ-DES-OML38's description of the tool; no plan item until OQ-DES-OML38 is
+decided.
+
+### OQ-DES-OML41 — Should a file whose values do not mirror across its own mirror planes be refused, or built? — RESOLVED 2026-12-15
 
 **Problem**
 
-A definition file lists the body's **mirror planes**, the planes through the body's axis that the
-shape is symmetric about; today's nose has three, the vertical plane $y = 0$, the horizontal
-plane $z = 0$ and the diagonal $y = z$. FreeCAD builds only one **symmetry cell**, the part of the
-body between the planes (an eighth of the nose), and repeats it by reflection, so the solid is
-exactly symmetric by construction. The file, though, describes the whole body. Every field that
-names a place around the section can differ from the field at that place's mirror image:
+A definition declares mirror planes, and FreeCAD builds only the symmetry cell between them and
+repeats it by reflection. A file could still give the two sides of a plane different values (one
+corner radius 15 mm, its mirror images 10 mm; one side's angle; lopsided free-form `t`), and the
+build silently dropped the values outside the cell: on today's nose a 15 mm corner was built as
+10 mm, 2.07 mm from the file, with no error. That broke the rule that the file is authoritative,
+and the export then wrote a model the import refuses. A station's own symmetry, as OpenVSP's
+per-station settings hold it, was written nowhere.
 
-- a rounded rectangle's four corner radii, which the file may give one by one;
-- each side's loft controls (angle, strength, slew, curvature), given per side;
-- a free-form section's points, and its section parameter $t$: each knot's number from 0 at the
-  middle of the right side, through 1 at the bottom, 2 at the left and 3 at the top, to 4 back at
-  the start, which says which points the loft joins between stations. Reflection reverses it: a
-  knot at $t$ has its mirror image at $c - t$, with $c$ = 2 for the vertical plane and 0 (that
-  is, 4) for the horizontal one. A file can give mirror-image points different $t$, so that one
-  half twists against its neighbor and the other does not (the twist is drawn in
-  [OQ-DES-OML34](#open-questions)).
+![the file's lopsided square beside the square FreeCAD builds from its cell](img/oml_layout/lopsided_corner.svg)
 
-Nothing checks this for a file written by hand. The reader does not; the builder checks only that
-the mirror planes cross a span's two stations at the same $v$, which a lopsided corner or control
-does not disturb; only the import checks, by refusing a `.vsp3` whose OpenVSP surface is not
-symmetric about the planes it is given (§4). So a lopsided file builds without complaint: FreeCAD
-keeps whatever its cell holds (the cell lies just above the middle of the right side, in the
-top-right quarter) and repeats it, while the file, and OpenVSP's surface when it is exported,
-keeps the lopsided value. Measured on today's nose with one field of its 100 mm rounded square
-changed:
+*Re-posed 2026-12-15: the title and the Problem's opening now state the question itself, with a
+worked example and its figure; the alternatives and the recommendation are unchanged.*
 
-| Field changed | Built | Built surface from what the file says |
-| --- | --- | --- |
-| One corner's radius 15 mm, the others 10 mm (any corner) | Yes, silently | 2.07 mm |
-| One side's angle 0.1 rad, the others 0 (any side) | Yes, silently | 1.10 mm |
-| The square as a `bezier_spline`, $t$ as OpenVSP lays it out on the right half and evenly on the left | Not yet: free-form spans are refused until IP-OML-35 | 0.60 mm and 7.0° (OpenVSP's surface against FreeCAD's, either half kept) |
-
-That breaks the decision that the file is authoritative ([OQ-DES-OML29](#open-questions)): the
-solid the parts are cut from is not the shape the file describes, and the export writes a model
-that the import would then refuse. Every body with mirror planes and per-corner or per-side
-values is affected, and every free-form station once IP-OML-35 lofts them; a body without mirror
-planes, or one that gives a single value for all corners and all sides (as both of today's files
-do), is not. Building the whole body without the planes is not an alternative: the planes are a
-claim the file makes, and the construction must make the solid exactly symmetric about each
-(§3.4 item 2). This question decides what the tools do instead.
-
-*Posed 2026-12-15, found while checking how $t$ behaves under every mirror configuration.*
+*Re-posed 2026-12-15: the two levels of symmetry, the body's and each station's, are now set out,
+and alternative 5, recording a station's own symmetry as OpenVSP does, is added; the
+recommendation changes to it.*
 
 **Alternatives**
 
-1. **Refuse it when it is read.** The reader checks every station against every mirror plane by
-   one general test, the same for every section type: reflect each place the station names (each
-   corner, each side's middle, each knot) across the plane, pair it with the place it lands on,
-   and require the paired values to agree, with $t_i + t_j$ the same for every pair. A station
-   that fails is refused, naming the file, the station, the field and the plane.
-   *Benefits.* The file always says what is built, so the solid, the file and the exported
-   OpenVSP model agree. The error appears when the file is read, not as a 1 to 2 mm difference
-   found later. The test needs no tolerance beyond rounding: symmetric stations pass with a
-   residual of $2 \times 10^{-16}$ in $t$ and $2 \times 10^{-17}$ m in position, and the lopsided
-   $t$ fails by 0.067. It matches what the import already does for a `.vsp3`.
-   *Drawbacks.* The designer must write mirrored values consistently, including $t$ on both
-   halves of a free-form section. A deliberately lopsided draft must lose its mirror planes
-   before it can be read.
-   *Prerequisites.* None.
-2. **Hold only the cell's part.** The file gives values only inside the symmetry cell (one corner
-   radius, the controls of the sides the cell touches, the free-form points and $t$ of the cell's
-   stretch), and the reader derives the rest by reflection; a file that gives more is refused.
-   *Benefits.* A lopsided file cannot be written. It holds nothing that can be derived, as §2.3
-   asks.
-   *Drawbacks.* The meaning of a field depends on the mirror planes: adding or removing a plane
-   means rewriting the stations. Where a plane cuts a corner's middle, as the diagonal does, a
-   free-form designer writes half a corner, ending square to the plane. The writer, the reader
-   and the schema all change, and the import must still refuse a lopsided `.vsp3`, as in
-   alternative 1.
-   *Prerequisites.* A format change: the schema, the reader and the writer.
-3. **Build the cell, as today, and report what was discarded.** The builder keeps the cell's
-   values and repeats them, and reports each field outside the cell that differs from its mirror
-   image.
-   *Benefits.* Nothing is refused; a draft builds.
-   *Drawbacks.* The solid differs from the file by up to the measured 2.07 mm, and the exported
-   model disagrees with the solid by the same amount; which value wins depends on where the cell
-   happens to lie. A report is easy to miss, and the project's rule is not to let a geometry
-   defect pass with a message.
-   *Prerequisites.* None.
-4. **Average each value with its mirror images.** The builder builds from the mean of each field
-   and its images (for $t$, the mean of a knot's own value and its partner's reflected one: 0,
-   0.367, 0.633 per quarter on the measured square).
-   *Benefits.* No half is preferred over the other. The averaged station builds as a valid closed
-   solid.
-   *Drawbacks.* The solid matches neither half: 0.32 mm and 5.9° from OpenVSP's surface on the
-   measured $t$, about half the error of keeping one half, and still not the file. The file and
-   the exported model still disagree with the solid.
-   *Prerequisites.* None.
+1. **Refuse it when it is read**, by one general test: reflect every place a station names across
+   every plane and require the paired values to agree. The file always says what is built, with no
+   tolerance beyond rounding; the designer must write mirrored values consistently.
+2. **Hold only the cell's part.** The file gives values only inside the symmetry cell and the reader
+   derives the rest; a file that gives more is refused. A lopsided file cannot be written, but a
+   field's meaning depends on the mirror planes, so adding or removing a plane rewrites the
+   stations, and where the diagonal plane cuts a corner a free-form designer writes half a corner.
+3. **Build the cell and report what was discarded.** Nothing is refused, but the solid differs from
+   the file by up to 2.07 mm.
+4. **Average each value with its mirror images.** No half is preferred, but the solid matches
+   neither half (0.32 mm and 5.9° on the measured `t`).
+5. **Record each station's own symmetry, as OpenVSP does, and check the rest as in alternative 1.**
+   A station names its symmetry, gives only the values it leaves free, and the import and export
+   carry OpenVSP's settings; a symmetric station could still be spelled out in full and checked.
 
 **Recommendation**
 
-Alternative 1. The file is authoritative, so it must describe the solid that is built, and the
-only way to keep that true for a lopsided file is to refuse it; the test is one general rule,
-needs no tolerance beyond rounding, and puts the error at the field that caused it. Alternative 2
-makes the mistake impossible to write, but at the cost of a format whose fields change meaning
-with the mirror planes, and it still needs alternative 1's test on import. Alternatives 3 and 4
-build a solid the file does not describe, by 0.1 to 2 mm on the cases measured.
+Alternative 5: alternative 1's test keeps the file authoritative, and naming a station's symmetry
+keeps OpenVSP's settings through a round trip. Alternative 2 was set against it because it ties
+each station's fields to the body's planes.
 
 **Evidence**
 
-*2026-12-15.* Today's nose was built by the production loft with one field of its 100 mm rounded
-square made lopsided, and compared with the whole-ring loft of the same file (no cell), which is
-what the file says and what OpenVSP builds. Then the square was written as a hand-authored
-`bezier_spline` (as in OQ-DES-OML34's evidence) with OpenVSP's layout of $t$ on the right half and
-even spacing on the left, the points exactly mirror-symmetric, and lofted by joining equal $t$
-(OQ-DES-OML34 alternative 1). Each candidate FreeCAD surface was compared with OpenVSP's whole-ring
-surface, and each candidate's control net was built by the production `oml_solid.build` in FreeCAD
-1.1.3 ([oml41_asymmetric_definition.csv](../data/oml41_asymmetric_definition.csv)).
+*2026-12-15.* Today's nose built with one field of its square made lopsided, compared with what the
+file says, and OpenVSP 3.50.5's station symmetry settings read through its API
+([oml41_asymmetric_definition.csv](../data/oml41_asymmetric_definition.csv)): 2.07 mm for a
+lopsided corner, 1.10 mm for a lopsided angle, 0.60 mm and 7.0° for lopsided `t` built from either
+half.
 
-| Case | Distance from what the file says | FreeCAD build |
+**Decision**
+
+Alternative 2, hold only the cell's part. This differs from the recommendation, alternative 5. In
+the project owner's words, a station that uses symmetry should only have parameters that specify
+the shape of the symmetry cell, and there should be no dropped corners. Under mirror planes a
+station holds only the values of its symmetry cell, the reader derives the rest by reflection, and
+a file that gives a value outside the cell is refused, naming the file, the station, the field and
+the plane. A value can then never be written and dropped. A body without mirror planes states each
+station whole.
+
+**Rationale**
+
+The project owner's: a station's parameters should be exactly those that specify its symmetry
+cell, so that the file cannot hold a value the build would discard. That rules out alternative 5's
+second way of writing a symmetric station, spelled out in full and checked.
+
+**Caveats**
+
+- A field's meaning depends on the mirror planes: adding or removing a plane means rewriting the
+  stations.
+- Where a plane cuts a corner's middle, as the diagonal does, a free-form station's points and `t`
+  end half-way round the corner, square to the plane.
+- The import must still refuse a `.vsp3` that is not symmetric about the planes it is given (§4),
+  as before.
+- Whether a station may also state a symmetry of its own beyond the body's planes, and which of
+  OpenVSP's per-station symmetry settings the import and the export carry, is
+  [OQ-DES-OML54](#open-questions).
+
+**Where it is recorded**
+
+§2.3 (the definition file); plan item IP-OML-56, which IP-OML-35 now waits on.
+
+### OQ-DES-OML42 — Where controls are blank, does a span keep its run's symmetries or its own two stations'? — OPEN
+
+**Problem**
+
+**The question:** when a station leaves its loft controls blank, its lengthwise direction and
+curvature are found from the stations around it. Which symmetries must the surface between two
+stations then keep: only those shared by every station that shapes it, or those its own two
+stations share, as §3.4 item 7 now requires?
+
+**Background.** The surface is lofted through stations; between two neighboring stations it is a
+**span**. At each station the lengthwise lines have a direction and a curvature, its **controls**.
+A designer may set them or leave them blank (decided 2026-12-11), and each station states its
+**continuity**: C0 (position only), C1 (direction continuous too) or C2 (curvature too). A blank
+control is found so that the stated continuity holds, and that is not a local calculation: a blank
+station's values depend on both neighbors, theirs on the stations beyond, and so on until a station
+that sets every control or is only C0. That group of stations is a **run**
+([OQ-DES-OML31](#open-questions), whose recommended solve makes each blank value a weighted sum of
+every station in the run).
+
+**What item 7 says.** §3.4 item 7 requires every span to keep each symmetry its two stations share,
+"its cross-section and its loft controls alike"; for example, a span between two circles must be a
+surface of revolution. It was written when every control was set, and then a span depends on its two
+stations alone. With blank controls it depends on the whole run, so a symmetry shared by a span's
+two stations but not by the rest of the run is lost: the symmetry is a property of the run, set by
+the continuity constraints, not of the span. Measured on today's nose (a circle at the tip, the
+85 mm circle at 6 mm, then the 100 mm rounded square at 50 mm and again at 100 mm), lofting the
+whole ring with no symmetry imposed:
+
+| Controls | Span between the two circles, out of round |
+| --- | --- |
+| All set (today) | 0 |
+| The 85 mm circle blank, C2 | 0.0035 mm |
+| The 85 mm circle and the 50 mm square blank, C2 | 0.0004 mm |
+| The 85 mm circle blank, the square blank but C0, which ends the run | 0 |
+| Every control blank | 0.123 mm |
+
+The body's mirror planes are not affected. Every station is symmetric about each of them, so every
+run is, and the solve kept all three exactly in every case above (to the last digit sampled). Only a
+symmetry that some stations of a run have and others lack is at stake: in practice a circle, or a
+square, next to stations that are not. It affects every definition with blank controls; today's
+nose and tail set everything, so no part changes.
+
+*Posed 2026-12-15, from the project owner's observation that a sequence of stations can share a
+derived symmetry that depends on their continuity.*
+
+**Alternatives**
+
+1. **The run's symmetries.** Item 7 is restated: a span keeps every symmetry shared by every station
+   whose values reach it, which is its two stations where every control between them is set and its
+   whole run where controls are blank. The blank solve is used as it is.
+   *Benefits.* The surface is the smoothest one the controls allow, and it is OpenVSP's, which also
+   solves over the whole run (OQ-DES-OML31's evidence). A designer who wants a span round can still
+   have it by setting that circle's controls, which then makes the circle the end of the run.
+   *Drawbacks.* A span between two circles is not exactly round when a run carries a square: 0.0035
+   mm with one blank circle, 0.123 mm with every control blank, on the nose.
+   *Prerequisites.* None.
+2. **Each span's own stations' symmetries, as item 7 reads.** The blank solve is constrained: each
+   blank station's derived direction and curvature are made to keep every symmetry the station shares
+   with either neighbor. For a circle next to a circle that is every rotation, so its derived values
+   become the same all the way round: constant in the circle's own lengthwise, outward and
+   around-the-body directions, which is the form a set control takes on a circle, so it is built
+   exactly as today's nose builds its circles.
+   *Benefits.* Item 7 stands as decided, and a span between two circles is always round.
+   *Drawbacks.* The surface is no longer the smoothest the controls allow, and it departs from
+   OpenVSP's. Making the derived values round moved the surface by 0.002 mm in the span between the
+   circles and 0.13 mm in the next span (from the circle to the square) with one blank circle, and by
+   0.073 mm and 0.95 mm with every control blank: up to eight times the out-of-roundness it removes,
+   placed in the span the designer did not ask to be round.
+   *Prerequisites.* The constraint added to OQ-DES-OML31's solve.
+3. **The run's symmetries, unless the station names its own.** As alternative 1, except that a
+   station that names its own symmetry (as [OQ-DES-OML54](#open-questions) alternative 3 would let it)
+   has its derived values constrained to that symmetry, as in alternative 2, for that station only.
+   *Benefits.* The default is the smooth surface OpenVSP builds; the designer can ask for a
+   station's symmetry to be kept through a blank run without setting its controls.
+   *Drawbacks.* OpenVSP's own symmetry settings do not constrain its solve, so a station that names
+   its symmetry lofts differently in the two programs, by up to alternative 2's movement. It
+   depends on how OQ-DES-OML54 is decided.
+   *Prerequisites.* OQ-DES-OML54 deciding for alternative 3, and alternative 2's constraint.
+
+**Recommendation**
+
+Alternative 1. Leaving a control blank asks for the smoothest surface that meets the continuity,
+and through a run that changes from round to square that surface is not round anywhere short of
+the square; alternative 1 builds it, as OpenVSP does, and the departure from round is at most
+0.123 mm on the case measured. Alternative 2 keeps item 7's wording at the cost of moving the
+surface up to 0.95 mm away from both, in the span next to the one it keeps round. A designer who
+needs a round span already has the means: set that station's controls. Alternative 3 is worth
+having only if OQ-DES-OML54 adds named station symmetry, and then only as an option.
+
+**Evidence**
+
+*2026-12-15.* Today's nose was lofted on the whole ring, with no symmetry cell, by OQ-DES-OML31's
+prototype of its recommended solve (the production loft taking its derivatives from the solve), with
+the controls set or blank as in the table above
+([oml42_run_symmetry.csv](../data/oml42_run_symmetry.csv)). The span between the two circles was
+compared with a surface of revolution: each point's distance from the axis against the right side's
+middle line at the same position along the body. The whole surface was compared with its own image
+in each mirror plane. For alternative 2, each blank circle's derived lengthwise derivatives were
+replaced by their average around the circle; since each span is a quintic Hermite in its own
+lengthwise parameter, the surface's movement is exactly the Hermite basis times that change, and it
+was evaluated on 101 points along each span and every sampled point around it.
+
+| Controls | Out of round, alternative 1 | Movement for alternative 2, circle to circle | Circle to square |
+| --- | --- | --- | --- |
+| The 85 mm circle blank | 0.0035 mm | 0.002 mm | 0.13 mm |
+| Every control blank | 0.123 mm | 0.073 mm | 0.95 mm |
+
+### OQ-DES-OML43 — How the definition holds OpenVSP's copies of a body across a plane or around an axis — RESOLVED 2026-12-15
+
+**Problem**
+
+OpenVSP's component symmetry (`Sym_Planar_Flag`; `Sym_Axial_Flag` with `Sym_Rot_N`) adds copies of a
+whole component reflected in a plane or rotated about an axis, with no requirement that the
+component be symmetric itself; it is how twin intake ducts converging on one engine are drawn. The
+definition had no field for copies, unlike its mirror planes, which state the body's own symmetry,
+and the import dropped them without a message, so a duct converging to the center plane with its
+copy imported as one duct, against §2.1's lossless read.
+
+![a duct off the center plane, its copy, and the two meeting at the engine face](img/oml_layout/copy_symmetry.svg)
+
+**Alternatives**
+
+1. **Hold the copies, and build and fuse them.** A field separate from the mirror planes, one to one
+   with OpenVSP's flags; FreeCAD makes each copy exactly from the finished body and fuses them. The
+   definition holds what OpenVSP holds and the solid is the whole shape; the OML is then no longer
+   always one loft, so the cowls must take a fused solid.
+2. **Hold the copies, build only the body.** Round-trips and keeps the OML one loft, but the solid
+   is not the whole shape and a junction such as a shared engine face is not formed.
+3. **Expand the copies into separate definitions on import.** Each file stays one body; the link
+   between copies is lost and nothing fuses them.
+4. **Do not hold copies.** The import refuses them, and twin bodies are drawn by hand.
+
+**Recommendation**
+
+Alternative 1: the only one in which the definition holds what OpenVSP holds and the solid is the
+shape it describes, junction included; how the cowls take a fused OML to be decided in cowl.md.
+
+**Evidence**
+
+*2026-12-15.* OpenVSP 3.50.5's component symmetry was exercised through its API, the import was run
+on models that set it, and fused bodies were built in FreeCAD 1.1.3
+([oml43_copy_symmetry.csv](../data/oml43_copy_symmetry.csv),
+[cw44_fused_oml.csv](../data/cw44_fused_oml.csv)).
+
+| Case | Result |
+| --- | --- |
+| Fuselage with the XZ copy | Two surfaces in OpenVSP; the `.vsp3` records the flag |
+| Centered fuselage, or a duct converging to the center plane, with the XZ copy | Imported with no message; the copy lost |
+| Today's tail as a duct converging to the center plane, fused with its copy | Valid, 1 solid, 18 faces, 870,016 mm³; twice the duct less the overlap to $7 \times 10^{-4}$ mm³ |
+| A round duct fused with its copy | Valid and exactly symmetric about the copy's plane, but crossing it 38.8° off square where the two meet |
+
+**Decision**
+
+Alternative 1, hold the copies, and build and fuse them, as recommended. The definition gains a
+field for copies across planes and around an axis, separate from its mirror planes, which the
+import and the export carry both ways; FreeCAD builds the body from its symmetry cell by its mirror
+planes as before, makes each copy exactly from the finished body, and fuses them. Both
+constructions are kept: mirror planes constrain the stations and let the body be built as a cell,
+and copies are OpenVSP's mirror-and-union.
+
+**Rationale**
+
+The project owner: both are needed, OpenVSP's mirror-and-union construction and the mirroring that
+enforces mirror constraints on the stations and builds symmetry cells. Their example: a duct side
+symmetric up and down within itself (a mirror plane, built as a cell), copied across the center
+plane to make the pair, the two converging on one engine, with a body of revolution from there to
+the tailpipe.
+
+**Caveats**
+
+- A copy's plane is a plane of symmetry of the fused solid but not a mirror plane: the surface
+  crosses it at a crease where body and copy meet (38.8° off square on two round ducts). Given as a
+  mirror plane it is refused by the loft, though with a message that does not name the cause.
+- The example's body of revolution is a separate component fused along the body. A definition
+  holds several such segments, each with its own copies ([OQ-DES-OML44](#open-questions),
+  decided 2026-12-15); a specific body-of-revolution constraint is
+  [OQ-DES-OML45](#open-questions).
+- How the cowls take a fused OML is [OQ-DES-CW44](cowl.md#open-questions).
+- Only copies in the model's own frame are held; one in a parent component's frame
+  (`Sym_Ancestor`) is refused.
+- Until the copies are built, the import refuses a model that sets them (IP-OML-37).
+
+**Where it is recorded**
+
+§2.1 (what the definition holds), §3.2 (how copies are built), §4 and §5 (the import and the
+export); [oml43_copy_symmetry.csv](../data/oml43_copy_symmetry.csv) and
+[cw44_fused_oml.csv](../data/cw44_fused_oml.csv); plan items IP-OML-37 to IP-OML-40.
+
+### OQ-DES-OML44 — Should a definition hold several segments, each its own loft, fused along the body? — RESOLVED 2026-12-15
+
+**Problem**
+
+A definition was one loft, a single sequence of stations, so it could not hold a shape whose
+make-up changes along the body. The project owner's example is twin intake ducts, each symmetric
+up and down and the pair made by copying one across the center plane, which converge on one
+engine, with a body of revolution from there to the tailpipe. OpenVSP draws such a shape as
+several components whose surfaces overlap. FreeCAD was measured to build the example, fused, as
+one valid solid.
+
+*Posed 2026-12-15, at the project owner's request, who expects yes but asked that it be
+investigated before deciding.*
+
+**Alternatives**
+
+1. **One definition file holds several segments, fused where they overlap.** Each segment has its
+   own stations, mirror planes and copies, and is one OpenVSP fuselage component. The whole shape
+   is in one file, but the format grows a level, and the fused solid has creases where segments
+   meet.
+2. **One file per segment, and an assembly file that lists them.** The definition format does not
+   change, but one shape is spread over files that must move together.
+3. **Segments that meet end to end at a shared plane.** Each segment's extent is explicit, but
+   wherever the outlines differ at the plane the joint is a flat step (5,936 mm² on the example),
+   so two ducts cannot blend into one round body.
+4. **No segments.** Nothing changes, and the example cannot be an OML.
+
+**Recommendation**
+
+Alternative 1: one shape in one file, one to one with an OpenVSP model of several components, each
+segment keeping its own construction, and measured to build the example as one valid solid.
+
+**Evidence**
+
+*2026-12-15.* The round duct, its copy and the body of revolution, built by the production loft
+and fused in FreeCAD 1.1.3, made one valid solid of 55 faces and 1,480,059.5 mm³, symmetric about
+y = 0. Cut to abut at x = 40 mm instead, the joint was a 5,936 mm² step
+([oml44_segments.csv](../data/oml44_segments.csv)).
+
+**Decision**
+
+Alternative 1, as recommended. A definition is a list of one or more segments. Each segment holds
+what one OpenVSP fuselage component holds (stations, cross-sections, loft controls, analysis
+tessellation and copies) and its own mirror planes; the definition's name and limits are the
+whole shape's. The builder builds each segment with its copies, as one body is built today, and
+fuses them all. The import reads each component of the OML as a segment, and the export writes
+each segment as one.
+
+**Rationale**
+
+The project owner chose alternative 1 after the investigation, having expected yes before it. No
+other reason was given; the recommendation's reasons are inferred to be theirs.
+
+**Caveats**
+
+- Which components of a `.vsp3` the import reads as one OML's segments is open
+  ([OQ-DES-OML46](#open-questions)). Today's file holds four fuselages, which are separate shapes,
+  not segments of one.
+- Where segments meet, the surface has creases; how the cowls take them is
+  [OQ-DES-CW44](cowl.md#open-questions).
+- Whether a segment may declare itself a body of revolution is [OQ-DES-OML45](#open-questions).
+- The definition file keeps no one-loft form: today's nose and tail become one segment each
+  (IP-OML-41).
+
+**Where it is recorded**
+
+§2.1 (segments), §3.2 (how they are built), §4 and §5 (the import and the export);
+[oml44_segments.csv](../data/oml44_segments.csv); plan items IP-OML-41 to IP-OML-43.
+
+### OQ-DES-OML45 — Which construction builds a body of revolution, whether a segment or the whole body? — RESOLVED 2026-12-15
+
+**Problem**
+
+Rotational symmetry could not be stated: a round body was circles with equal controls, built from
+the cell of its mirror planes, with nothing recording or checking that it was meant to be round,
+and with roundness lost where its controls were blank. OpenVSP also has a body-of-revolution
+component, which sweeps one cross-section around an axis. The project owner decided that a segment
+may be a body of revolution, built the same way whether it is one segment or the whole body; the
+question left was which construction. The two candidates differ in what the designer writes: a run
+of circles gives the outline along the axis as radius values at stations with the loft's curve
+between them, and a revolved cross-section gives it as one curve drawn whole. Neither builds every
+shape the other does.
+
+*Posed 2026-12-15, at the project owner's request, who expects yes but asked that it be
+investigated before deciding.*
+
+*Re-posed 2026-12-15: alternative 3 widened to all three of OpenVSP's modes, alternative 5 (both
+kinds) added, and what each kind can build compared, on the project owner's question whether
+alternative 1 builds every shape alternative 3 does. It does not.*
+
+*Re-posed 2026-12-15: narrowed to the construction. The project owner decided that a segment may
+be a body of revolution, built by the same construction whether it is a segment or the whole
+body; the alternative of no declaration was removed, and the alternative of both kinds
+renumbered from 5 to 4.*
+
+**Alternatives**
+
+1. **A declared run of circles, checked and built by revolving.** Stations of circles on the axis,
+   each with its loft controls, declared round, refused if not, and the loft's outline revolved.
+   It keeps the loft's controls and joins a lofted run smoothly, but only approximates circular and
+   elliptical outlines and cannot make an overhanging outline or a ring.
+2. **Declared and checked, but built as today**, from the cell of its mirror planes: no second
+   build path, but 34 faces where 4 do, and the same shapes as alternative 1.
+3. **A revolved cross-section**, one to one with OpenVSP's body-of-revolution component: one
+   section, a mode and a position. Spheres, spheroids, overhangs and rings exactly, but a second
+   kind of segment that joins a lofted one only along a crease.
+4. **Both alternatives 1 and 3.** Every shape either builds, at the cost of both constructs.
+
+**Recommendation**
+
+Alternative 4, since neither kind covers the other.
+
+**Evidence**
+
+*2026-12-15.* Built in FreeCAD 1.1.3 and probed in OpenVSP 3.50.5
+([oml45_revolution.csv](../data/oml45_revolution.csv), [oml45_reach.csv](../data/oml45_reach.csv)).
+A body of three circles built from cells (34 faces) and by revolving its outline (4 faces) had the
+same volume and no symmetric difference. Every shape OpenVSP's body-of-revolution component makes
+was built exactly by revolving its section. A run of circles came within 0.245 mm of a 100 mm
+sphere with 2 spans and 0.007 mm with 16, built a step exactly, and was refused for an outline that
+turns back.
+
+**Decision**
+
+Alternative 4, as recommended: both kinds, as §3.9 describes. The project owner added a
+requirement for alternative 3: besides the definition's own section types, the revolved
+cross-section takes airfoils, at a minimum NACA airfoils and airfoils given as a table of
+coordinates. A table must become a smooth curve that at least keeps the required continuity and
+has no undulations that would be a problem for the boundary layer, so alternative 3 is a
+substantial task, not a revolve of an existing section.
+
+**Rationale**
+
+The project owner agreed that both kinds are necessary. The airfoil requirement is theirs: the
+bodies a revolved section suits (spinners, pods, nacelles, duct rings) are drawn as airfoils.
+
+**Caveats**
+
+- Which airfoil types the revolved cross-section takes, and how each is built, is
+  [OQ-DES-OML47](#open-questions); how a table becomes a smooth curve is
+  [OQ-DES-OML48](#open-questions).
+- Blank controls in a round run of circles wait for the blank-control loft (IP-OML-34).
+- OpenVSP's other body components (pod, ellipsoid, stack, Cobra) are not covered:
+  [OQ-DES-OML49](#open-questions).
+
+**Where it is recorded**
+
+§2.1 (segments) and §3.9 (the two kinds, with their figures);
+[oml45_revolution.csv](../data/oml45_revolution.csv), [oml45_reach.csv](../data/oml45_reach.csv);
+plan items IP-OML-45 to IP-OML-48.
+
+### OQ-DES-OML46 — Which components of an OpenVSP model the import reads as one OML's segments — RESOLVED 2026-12-15
+
+**Problem**
+
+An OML may be several segments, each one OpenVSP fuselage component, fused along the body. A
+`.vsp3` can hold many components, not all of them one OML's: today's model holds four fuselages,
+of which the nose and the tail are separate OMLs and the other two are not OMLs. The import needed
+a way to know which components are one OML's segments, and the export a way to mark them. Today's
+model groups nothing; OpenVSP's sets and parent links both survive a save and a reload.
+
+*Posed 2026-12-15, found while closing OQ-DES-OML44.*
+
+**Alternatives**
+
+1. **Named at import.** The import takes a list of component names, each with its mirror planes,
+   and writes one segment per component, named after it; the export writes each segment as a
+   component of that name. The smallest change and works on any model, but a re-import needs the
+   names again and OpenVSP shows no grouping.
+2. **An OpenVSP set.** The components in one user set are the segments. The group is visible in
+   OpenVSP, but there are only twenty sets, also used for analysis work.
+3. **A parent and its children.** The link means attachment in OpenVSP and ties the segments'
+   positions together.
+4. **One OML per file.** Today's model would import as one body of four segments.
+
+**Recommendation**
+
+Alternative 1: the import's interface as it is, with one name becoming a list, and the grouping
+recorded in the definition file beside the mirror planes, which are the same kind of fact.
+
+**Evidence**
+
+*2026-12-15.* Today's model was read through OpenVSP 3.50.5's API, and a model of three fuselages
+in a renamed set and a parent link was written and read back
+([oml46_component_grouping.csv](../data/oml46_component_grouping.csv)). Today's model groups
+nothing; the set and the link both survived the file.
+
+**Decision**
+
+Alternative 1, as recommended. The import is given a list of component names, each with its mirror
+planes, and writes one definition with a segment for each, named after its component; the export
+writes each segment as a component of that name. Nothing in the `.vsp3` marks the group.
+
+**Rationale**
+
+The project owner chose the recommended alternative and gave no other reason; the
+recommendation's reasons are inferred to be theirs.
+
+**Caveats**
+
+- Importing a model again after editing it in OpenVSP needs the names again, as it already needs
+  the mirror planes.
+
+**Where it is recorded**
+
+§2.1 (segments) and §4 (the import); [oml46_component_grouping.csv](../data/oml46_component_grouping.csv);
+plan item IP-OML-43.
+
+### OQ-DES-OML47 — Which airfoil sections a revolved cross-section takes, and how each is built — RESOLVED 2026-12-15
+
+**Problem**
+
+A revolved cross-section must take airfoils, at a minimum NACA airfoils and coordinate tables. FreeCAD
+builds exactly only polynomial and rational curves. Writing x = s², where x is the position along
+the chord, makes the symmetric NACA thickness forms, CST, biconvex and wedge exact, while cambered
+NACA airfoils and the VKT are not, and are built as the approximated class (§3.5). OpenVSP 3.50.5
+has eleven airfoil types, some of which it builds from points rather than formulas.
+
+*Posed 2026-12-15, at the project owner's request when deciding OQ-DES-OML45.*
+
+**Alternatives**
+
+1. **Every OpenVSP airfoil type.** Each of the eleven, exact where its formula allows, the
+   approximated class where not, the 6-series from its coordinates as a table. Any OpenVSP airfoil
+   imports, at the most work.
+2. **Every type with a formula, plus tables.** All but the 6-series, which is given as a table and
+   refused on import.
+3. **The NACA 4-digit and tables.** The minimum; every other type refused on import.
+
+**Recommendation**
+
+Alternative 2, leaving out only the 6-series, which has no formula and for which a table can stand
+in.
+
+**Evidence**
+
+*2026-12-15.* The eleven types were read from OpenVSP 3.50.5's source and Code-Eli, and measured
+through OpenVSP's API and in numpy ([oml47_airfoil_sections.csv](../data/oml47_airfoil_sections.csv)).
+The NACA 0012 thickness built in s was within 8 × 10⁻¹⁷ of the chord of its formula; a cubic
+B-spline in s fits the NACA 2412 within 1.2 × 10⁻⁴ of the chord with 8 poles and 7.3 × 10⁻⁶ with
+24.
+
+**Decision**
+
+Alternative 1, which differs from the recommendation in taking the 6-series. Every OpenVSP airfoil
+type, cambered or not: the NACA 4-digit, modified 4-digit, 5-digit, modified 5-digit, 16-series and
+6-series, the biconvex, the wedge, CST and VKT, and coordinate tables. Cambered NACA 4- and 5-digit
+airfoils are required. Each airfoil is built from its published definition, not from OpenVSP's
+algorithm; OpenVSP's version is checked against the publication. The 6-series, which the NACA
+reports give only as ordinates computed by conformal mapping, comes from the published Fortran
+routine (Ladson, Brooks, Hill and Sproles, NASA TM-4741, 1996), adapted, and is built in FreeCAD
+from its points by the table construction (§3.10).
+
+**Rationale**
+
+The project owner's: a table route is decided anyway, so there was no reason to leave the
+6-series out, and it is wanted. The NACA airfoils are standard published equations, which OpenVSP's
+should match, so the project builds from those and need not copy OpenVSP's algorithm. When wings and
+tail surfaces are added later in the roadmap they will need all of these airfoils, and coordinate
+sets read from online airfoil databases, so the airfoil construction serves more than bodies of
+revolution.
+
+**Caveats**
+
+- Where the publications leave a choice (a sharp trailing edge, a modified 4-digit's maximum
+  thickness away from the tabulated positions) or OpenVSP departs from them, which shape is built
+  is [OQ-DES-OML50](#open-questions).
+- OpenVSP builds the biconvex from 21 points and the VKT from 101, not from their formulas; how far
+  those are from the formulas was not measured.
+- OpenVSP closes a 6-series trailing edge by averaging its upper and lower end points; the
+  published routine does not.
+
+**Where it is recorded**
+
+§3.10 (airfoil sections); [oml47_airfoil_sections.csv](../data/oml47_airfoil_sections.csv),
+[oml50_naca_published.csv](../data/oml50_naca_published.csv); plan items IP-OML-48 to IP-OML-51.
+
+### OQ-DES-OML48 — How a table of airfoil coordinates becomes a smooth curve — RESOLVED 2026-12-15
+
+**Problem**
+
+A table's points carry rounding and digitizing noise, and a curve forced through every point
+carries it as waviness: extra curvature extrema, where the pressure along the surface rises and
+falls locally and can trip or separate the boundary layer. The construction had to keep the OML's
+continuity and avoid such undulations. OpenVSP's own curve, C1 through every point, had 37 to 98
+curvature extrema on three of its example tables where the exact NACA 0012 has 1.
+
+*Posed 2026-12-15, at the project owner's request when deciding OQ-DES-OML45.*
+
+**Alternatives**
+
+1. **OpenVSP's curve**, C1 through every point: the same curve as OpenVSP's, but curvature jumps
+   at every point.
+2. **A C2 spline through every point**: keeps every point, 6 to 12 extrema on the examples, the
+   table's waviness kept.
+3. **Faired to a stated tolerance**: the curve that changes its curvature least within a stated
+   distance of every point; within 10⁻³ of the chord the NACA 0012 table returned to one extremum.
+   The tolerance must be chosen, and only a third-derivative penalty was tried.
+4. **A CST fit** of a stated degree: exact in FreeCAD and in OpenVSP, few extrema, but the distance
+   to the points is not controlled (1.5 × 10⁻³ of the chord on Clark Y at degree 6).
+5. **Interpolate and report**: alternative 2, with the curvature extrema reported for the designer
+   to correct.
+
+**Recommendation**
+
+Alternative 3 with alternative 5's report, provisionally, pending a curvature-based fairing and a
+default tolerance measured on more tables.
+
+**Evidence**
+
+*2026-12-15.* Measured on the upper surfaces of OpenVSP 3.50.5's `n0012.dat`, `clarky_Lednicer.dat`
+and `e205_Selig.dat` ([oml48_table_airfoils.csv](../data/oml48_table_airfoils.csv)); §3.10 gives the
+results.
+
+**Decision**
+
+Alternatives 1 to 4, all as options: a table section names its construction, OpenVSP's C1 curve, a
+C2 spline through every point, a fairing within a stated tolerance, or a CST fit of a stated
+degree. This differs from the recommendation, which chose one construction.
+
+**Rationale**
+
+The project owner's decision; no reason was given. Inferred: the constructions trade fidelity to
+the points against smoothness differently, and which trade suits a table depends on the table and
+its use.
+
+**Caveats**
+
+- Whether a table must name its construction or has a default, and the defaults of the fairing's
+  tolerance and the CST fit's degree, are [OQ-DES-OML51](#open-questions).
+- How the fairing is computed, a penalty on the third derivative as measured or one on the change
+  of curvature itself, is [OQ-DES-OML52](#open-questions).
+- Alternative 5's report was not chosen; nothing reports the curvature extrema of a built table.
+- OpenVSP passes its own C1 curve through an exported table, so OpenVSP's surface has curvature
+  jumps whatever construction FreeCAD uses, except a CST fit, which is exported as OpenVSP's CST
+  type.
+
+**Where it is recorded**
+
+§3.10 (airfoil sections); [oml48_table_airfoils.csv](../data/oml48_table_airfoils.csv); plan item
+IP-OML-50.
+
+### OQ-DES-OML49 — Which of OpenVSP's other body components the import and export handle — RESOLVED 2026-12-15
+
+**Problem**
+
+OpenVSP has body components besides the fuselage and the body of revolution: the pod (two cubic
+Bézier spans revolved), the ellipsoid (a sphere scaled by three radii), the stack (a fuselage whose
+sections are each placed relative to the one before) and the Cobra (superellipse ribs whose
+exponents vary along the body, with no exact form). The import, written for fuselages, passed
+several of them without a message or failed for the wrong reason.
+
+*Posed 2026-12-15, found in the survey of OpenVSP's construction options made while deciding
+OQ-DES-OML45.*
+
+**Alternatives**
+
+1. **Refuse them**, naming the component: no new work, but such models must be redrawn.
+2. **Convert where exact**: a pod to a revolved cross-section, a two-radius ellipsoid to a revolved
+   ellipse, an unrotated stack to a fuselage; the export then writes a different kind back.
+3. **Native kinds**: each component its own kind of segment holding OpenVSP's parameters, built
+   exactly (the Cobra as the approximated class) and exported as the same component; four more
+   kinds to build and test.
+4. **Convert where exact, and a native kind where no conversion exists**: alternative 2 plus a
+   native three-radius ellipsoid.
+
+**Recommendation**
+
+Alternative 1 for now, since no model the project uses holds these components, with alternative 2
+when one does.
+
+**Evidence**
+
+*2026-12-15.* OpenVSP 3.50.5's surfaces were compared with their exact forms: a pod within
+1.6 × 10⁻⁴ m of its Béziers revolved, an ellipsoid within 3.5 × 10⁻⁴ of its equation, an unrotated
+stack identical to a fuselage; FreeCAD 1.1.3 built a three-radius ellipsoid as a sphere scaled
+unevenly within 8.9 × 10⁻¹⁶ of its equation; and the import was run on each
+([oml49_openvsp_components.csv](../data/oml49_openvsp_components.csv)).
+
+**Decision**
+
+Alternative 3 for the pod, the ellipsoid and the Cobra, which differs from the recommendation: each
+is a kind of segment of its own, holding OpenVSP's parameters, read and written as the same
+component (§3.11). The pod and the ellipsoid are built exactly. The Cobra, which no FreeCAD curve
+represents exactly, is defined in the definition by what it means, its formula, and built from that
+formula as the approximated class (§3.5). The stack is not decided: the project owner asked what it
+is, and it is re-posed, with that explained, as [OQ-DES-OML53](#open-questions).
+
+**Rationale**
+
+The project owner's: all of these shapes should be supported, and where FreeCAD cannot draw one
+exactly, the definition must say what the shape actually means so that the path from the
+definition file to FreeCAD builds that meaning. Inferred from "define what they actually mean in
+our TOML": the definition holds each component as itself, which is alternative 3, rather than
+converting it to another kind.
+
+**Caveats**
+
+- The stack is [OQ-DES-OML53](#open-questions).
+- The Cobra's tolerances are the approximated class's, set against the same reference as the
+  equivalence tolerances (§3.5), which is open ([OQ-DES-OML24](#open-questions)).
+- Until each kind is built, the import refuses it, naming it (IP-OML-44).
+
+**Where it is recorded**
+
+§3.11 (other OpenVSP bodies), §4 (what the import refuses meanwhile);
+[oml49_openvsp_components.csv](../data/oml49_openvsp_components.csv); plan items IP-OML-44 and
+IP-OML-53 to IP-OML-55.
+
+### OQ-DES-OML50 — Which NACA shape is built where the published definitions leave a choice or OpenVSP departs from them — RESOLVED 2026-12-15
+
+**Problem**
+
+NACA airfoils are built from the NACA reports, but the reports do not define everything OpenVSP
+offers, and OpenVSP fills the gaps with choices of its own: a sharp trailing edge (OpenVSP's
+default, 1.25 × 10⁻³ of the chord from the published blunt edge), a modified 4-digit's d₁ (tabulated
+only at five positions of maximum thickness; OpenVSP uses its own fit everywhere, 1.0 × 10⁻⁵ to
+5.8 × 10⁻⁵ from the table at those five), a leading-edge index between whole numbers, and a 5-digit
+mean line, which OpenVSP solves exactly from the reports' equations where the reports tabulate
+rounded values (up to 3.0 × 10⁻⁴ apart). Where the reports speak, OpenVSP matches them within
+3.3 × 10⁻⁶.
+
+*Posed 2026-12-15, found while measuring OpenVSP's NACA airfoils against the published equations
+for OQ-DES-OML47.*
+
+**Alternatives**
+
+1. **Published values only**, everything else refused: strictly published, but OpenVSP's default
+   sharp edge is refused, and the table's rounded 5-digit values are 3.0 × 10⁻⁴ off their own
+   equations.
+2. **Published equations solved exactly, tables only where there is no equation**, the rest
+   refused: the 5-digit agrees with OpenVSP for any p, but sharp edges and modified 4-digit
+   sections off the five tabulated positions are refused.
+3. **Alternative 2, with OpenVSP's choices where the reports are silent**, each recorded as
+   OpenVSP's extension: every OpenVSP NACA section imports, but d₁ jumps at the five tabulated
+   positions (0.31610 beside m = 0.4, 0.315 at it).
+4. **Alternative 2, with published extensions from outside the NACA reports** (the −0.1036 closed
+   edge, Riegels' d₁): every shape has a published source, but an imported OpenVSP sharp edge
+   changes shape by 3.8 × 10⁻⁴, and Riegels' d₁ is 1.75 × 10⁻³ off the table at m = 0.6.
+
+**Recommendation**
+
+Alternative 3: the reports define the airfoil where they speak, and where they are silent the shape
+the designer made in OpenVSP is kept and labeled as OpenVSP's.
+
+**Evidence**
+
+*2026-12-15.* OpenVSP 3.50.5's NACA curves were compared with the published equations, and
+Riegels' d₁ with the table and OpenVSP's fit
+([oml50_naca_published.csv](../data/oml50_naca_published.csv)).
+
+**Decision**
+
+Alternative 3, as recommended. A NACA airfoil follows the NACA reports wherever they define it:
+the 4- and 5-digit forms with blunt trailing edges, the 5-digit mean line's m and k₁ solved exactly
+from the reports' equations for any position p, and the modified 4-digit with the reports' d₁ at
+m = 0.2, 0.3, 0.4, 0.5 and 0.6 and a whole leading-edge index. Where the reports are silent the
+airfoil is OpenVSP's, and the definition records it as OpenVSP's extension, not NACA's: a sharp
+trailing edge by OpenVSP's re-solve of the five thickness coefficients, d₁ by OpenVSP's fit at any
+other m, and the leading-edge radius interpolated between indices 8 and 9.
+
+**Rationale**
+
+The project owner chose the recommended alternative and gave no other reason; the
+recommendation's reasons are inferred to be theirs.
+
+**Caveats**
+
+- At the five tabulated positions the project's modified 4-digit and 16-series airfoils are the
+  published ones, up to 5.8 × 10⁻⁵ of the chord (0.006 mm on a 100 mm chord) from OpenVSP's, which
+  the equivalence check (§6) will report.
+- OpenVSP's extensions are documented only in its source (Code-Eli's
+  `four_digit_thickness.hpp` and `four_digit_mod_thickness.hpp`); §3.10 records them.
+
+**Where it is recorded**
+
+§3.10 (airfoil sections); [oml50_naca_published.csv](../data/oml50_naca_published.csv); plan items
+IP-OML-48 and IP-OML-52.
+
+### OQ-DES-OML51 — Whether a table section must name its construction, and the constructions' defaults — RESOLVED 2026-12-15
+
+**Problem**
+
+A table section is built by one of four constructions (OpenVSP's C1 curve, a C2 spline through every
+point, a fairing within a stated distance, a CST fit of a stated degree), which give different shapes
+from the same points: on the NACA 0012 table, 86, 10, 1 to 9 and 1 to 3 curvature extrema where the
+exact shape has 1. A default would pick one of these trades silently. The import must write
+OpenVSP's curve whatever the default, since that is what OpenVSP draws.
+
+*Posed 2026-12-15, found while closing OQ-DES-OML48.*
+
+**Alternatives**
+
+1. **No default**: every table section names its construction, and the fairing its distance and
+   the CST fit its degree; one more key or two per section.
+2. **The C2 spline by default**: needs no parameter, but keeps the table's waviness.
+3. **The fairing within 10⁻⁴ of the chord by default**: removes most waviness on a clean table, but
+   moves the designer's points unasked.
+4. **OpenVSP's curve by default**: the default would be the construction that fails the OML's
+   continuity.
+
+**Recommendation**
+
+Alternative 1: each default gives up fidelity to the points or smoothness without saying so.
+
+**Evidence**
+
+*2026-12-15.* From OQ-DES-OML48's measurement
+([oml48_table_airfoils.csv](../data/oml48_table_airfoils.csv)).
+
+**Decision**
+
+Alternative 1, as recommended. A table section names its construction, and the fairing its
+distance and the CST fit its degree; a definition file that omits one is refused, naming the
+section. The import writes OpenVSP's C1 curve for a `.vsp3` file airfoil.
+
+**Rationale**
+
+The project owner chose the recommended alternative and gave no other reason; the
+recommendation's reasons are inferred to be theirs.
+
+**Caveats**
+
+- How the fairing measures the change of curvature is [OQ-DES-OML52](#open-questions).
+
+**Where it is recorded**
+
+§3.10 (airfoil sections); plan item IP-OML-50.
+
+### OQ-DES-OML52 — How a table section is faired — OPEN
+
+**Problem**
+
+**The question:** one construction for an airfoil table is a *fairing*: the curve that changes its
+curvature least while staying within a stated distance of every point (decided 2026-12-15,
+[OQ-DES-OML48](#open-questions)). "Changes its curvature least" can be measured in more than one
+way, and each gives a different curve. Which measure is used?
+
+**Terms.** The *curvature* κ of a curve is the inverse of its local radius of bending. Its rate of
+change along the curve, κ′ = dκ/ds with s the arc length, is what a ripple in the surface shows
+as, and is what the boundary layer responds to: a pressure gradient follows the curvature's
+change. A *curvature extremum* is a local maximum or minimum of κ; the exact NACA 0012 has one,
+at its leading edge, and each one beyond a shape's own is a ripple. The curves are written as
+points $\mathbf{P}(u)$ in a parameter $u$ that runs from 0 to 1 in proportion to the distance from
+point to point along the table (the *chord-length* parameter), which is close to arc length.
+
+**The three measures.** Each minimizes an integral along the curve, weighted against the
+distance to the points, with the weight set as large as keeps every point within the stated
+distance:
+
+- the *third derivative* of the curve in $u$, $\lvert\mathbf{P}'''(u)\rvert^2$. Along arc length the
+  third derivative is $\kappa'\,\hat{\mathbf{N}} - \kappa^2\,\hat{\mathbf{T}}$, with $\hat{\mathbf{T}}$
+  and $\hat{\mathbf{N}}$ the unit tangent and normal, so this is close to the integral of
+  $\kappa'^2 + \kappa^4$: the curvature's change, plus a term that grows only where the curve bends
+  hard, at the nose. It is a penalty on a quantity linear in the curve, so it is a linear
+  least-squares problem, solved directly;
+- the *curvature variation*, κ′² itself along the arc. It is nonlinear in the curve and needs an
+  iteration;
+- the *bending energy*, κ² along the arc, the classic smoothing spline, which penalizes bending
+  rather than its change.
+
+It affects table sections that name the fairing; no OML has one yet.
+
+*Posed 2026-12-15, found while closing OQ-DES-OML48, whose recommendation noted that the curvature
+fairing had not been prototyped.*
+
+*Re-posed 2026-12-15: the measure measured for OQ-DES-OML48, and posed as alternative 1, penalizes
+the curve's third derivative in its chord-length parameter, not the third derivative y‴ of the
+airfoil's ordinate in x as the earlier posing said; along the arc that is close to κ′² + κ⁴. The
+earlier posing's drawback for it, that it measures the wrong quantity at the nose, does not
+hold, and is removed. All three alternatives are now measured.*
+
+**Alternatives**
+
+1. **A third-derivative penalty**: a cubic B-spline with a knot at every point, minimizing the
+   integral of $\lvert\mathbf{P}'''(u)\rvert^2$ within the distance.
+   *Benefits.* Linear and solved directly, in milliseconds. On the three tables measured it leaves
+   no more curvature extrema than alternative 2 at any tolerance, and fewer in four of the nine
+   cases; on the NACA 0012 within 10⁻³ of the chord it returns the table to the exact shape's one
+   extremum, 9.8 × 10⁻⁴ of the chord from it.
+   *Drawbacks.* A cubic's curvature changes slope at every knot, so κ′ itself steps there.
+   *Prerequisites.* None.
+2. **A curvature-variation penalty**: a quintic B-spline with a knot at every point, so that κ′ is
+   continuous, minimizing the integral of κ′² along the arc within the distance, solved by
+   Levenberg–Marquardt iteration from alternative 1's curve.
+   *Benefits.* Penalizes exactly the quantity the boundary layer feels, and κ′ is continuous.
+   *Drawbacks.* Nonlinear: 2 to 15 s per section against milliseconds, and the iteration did not
+   always converge inside the search for the weight, at the two finer tolerances on the NACA 0012
+   and the finest on the Clark Y; the final solve converged in every case. It left more curvature
+   extrema than alternative 1 in four of the nine cases (11 against 9, 3 against 1, 16 against 12
+   and 16 against 10) and the same in the rest.
+   *Prerequisites.* None.
+3. **The bending energy**: a smoothing spline minimizing the integral of κ² within the distance.
+   *Benefits.* The classic spline smoothing, linear in its usual form.
+   *Drawbacks.* Removes the least waviness: 9 extrema on the NACA 0012 within 10⁻⁴ of the chord,
+   against 3 for the other two, and 8 on the E205 within 10⁻³, against 4. On the NACA 0012 it is
+   furthest from the exact shape at the two finer tolerances, by up to 8.6 times.
+   *Prerequisites.* None.
+
+Every measure rounds the leading edge as the distance allowed grows, since the nose is where the
+curvature is largest: on the NACA 0012 the faired curve's largest curvature is 0.96 to 1.20 of the
+exact shape's at 10⁻⁵ of the chord, 0.83 to 0.97 at 10⁻⁴, and 0.46 to 0.53 at 10⁻³, a
+leading-edge radius about doubled. That is a property of the tolerance the section names, not of
+the measure.
+
+**Recommendation**
+
+Alternative 1. It removes as much waviness as the curvature-variation fairing or more on every
+table and tolerance measured, is solved directly in milliseconds, and always gives an answer, where
+alternative 2 is a thousand times slower and its iteration does not always converge. Its measure
+already penalizes the curvature's change, with an added weight where the curve bends hard, which
+on these tables helped rather than hurt. Alternative 3 removes the least waviness. Whichever
+measure is chosen, a fairing within 10⁻³ of the chord about doubles the NACA 0012's leading-edge
+radius, which a designer naming that tolerance should know.
+
+**Evidence**
+
+*2026-12-15.* Alternatives 1 and 3 were measured on three of OpenVSP's tables for
+[OQ-DES-OML48](#open-questions) ([oml48_table_airfoils.csv](../data/oml48_table_airfoils.csv)).
+
+*2026-12-15.* All three were prototyped in scratch, not kept, and run on OpenVSP 3.50.5's
+`n0012.dat`, `clarky_Lednicer.dat` and `e205_Selig.dat` at each tolerance, the ends held, each
+weight found by bisection as the largest that keeps every point within the tolerance. The
+curvature-variation fairing integrates κ′² by four-point Gauss quadrature on every span. Curvature
+extrema were counted for 0.005 ≤ x ≤ 0.99 on 100,001 samples
+([oml52_fairing_measures.csv](../data/oml52_fairing_measures.csv)).
+
+| Table, tolerance (of the chord) | Third derivative | Curvature variation | Bending energy |
+| --- | --- | --- | --- |
+| NACA 0012, 10⁻⁵ | 9 | 11 | 9 |
+| NACA 0012, 10⁻⁴ | 3 | 3 | 9 |
+| NACA 0012, 10⁻³ | 1 | 3 | 3 |
+| Clark Y, 10⁻⁵ | 12 | 16 | 12 |
+| Clark Y, 10⁻⁴ | 10 | 16 | 12 |
+| Clark Y, 10⁻³ | 6 | 6 | 7 |
+| E205, 10⁻⁵ | 6 | 8 | 6 |
+| E205, 10⁻⁴ | 6 | 6 | 6 |
+| E205, 10⁻³ | 4 | 4 | 8 |
+
+On the NACA 0012, against the exact shape:
+
+| Tolerance | Distance: third derivative / curvature variation / bending energy | Largest curvature over the exact shape's |
 | --- | --- | --- |
-| One corner 15 mm, built today | 2.07 mm | (rounded rectangle, built) |
-| One side's angle 0.1 rad, built today | 1.10 mm | (rounded rectangle, built) |
-| Lopsided $t$, keep either half (alternative 3) | 0.60 mm, 7.0° circle to square; 0.15 mm, 4.1° square to square | valid, closed |
-| Lopsided $t$, averaged (alternative 4) | 0.32 mm, 5.9°; 0.095 mm, 2.7° | valid, closed |
-| Lopsided $t$, refused (alternatives 1 and 2) | none: nothing is built | not built |
+| 10⁻⁵ | 7.7 × 10⁻⁶ / 1.1 × 10⁻⁵ / 6.6 × 10⁻⁵ | 0.964 / 0.959 / 1.203 |
+| 10⁻⁴ | 8.0 × 10⁻⁵ / 1.0 × 10⁻⁴ / 1.3 × 10⁻⁴ | 0.854 / 0.831 / 0.973 |
+| 10⁻³ | 9.8 × 10⁻⁴ / 1.0 × 10⁻³ / 1.0 × 10⁻³ | 0.461 / 0.455 / 0.528 |
 
-The general test of alternative 1, run on the three squares against all three planes, passed the
-two symmetric ones with a largest residual of $2.2 \times 10^{-16}$ in $t$ and
-$2.0 \times 10^{-17}$ m in position, and failed the lopsided one against the vertical and diagonal
-planes by 0.067 in $t$, passing it against the horizontal plane, about which it is symmetric.
+### OQ-DES-OML53 — Whether and how the definition holds OpenVSP's stack — OPEN
+
+**Problem**
+
+**The question:** OpenVSP has a body component called a **stack**. Should the definition hold it,
+and if so, how?
+
+**What a stack is.** A fuselage in OpenVSP places every cross-section at a position along one
+straight axis, each in a plane square to that axis. A stack places each section *from the one
+before it* instead: section 2 is moved from section 1 by three offsets (`XDelta`, `YDelta`,
+`ZDelta`) and turned from it by three rotations (`XRotate`, `YRotate`, `ZRotate`), section 3 from
+section 2, and so on. Between sections OpenVSP lofts the surface just as it does a fuselage's, with
+the same loft controls. Three things follow, none of which a fuselage can do:
+
+- **It can bend.** With rotations, the sections do not share an axis or parallel planes, and the
+  body follows them: an S-shaped inlet duct, or a duct that turns toward an engine.
+- **It can turn back.** A negative `XDelta` puts a section behind the one before.
+- **It can close on itself.** Under the *loop* ordering policy, OpenVSP makes the last section a
+  copy of the first, so the surface closes into a ring. OpenVSP's flow-through nacelle presets are
+  built this way: inlet lip, outer cowl, outlet lip, then back up the inner duct to the lip. Under
+  the *free* policy, the default, the ends stay open as a fuselage's do.
+
+![a stack's sections each placed from the one before, bent into a duct; and looped into a nacelle and its duct](img/oml_layout/stack.svg)
+
+A stack whose sections are not rotated, all step forward and are not looped is just a fuselage
+written another way: measured on five such sections, OpenVSP's surface is identical (0 m apart) to
+a fuselage's with the same sections at the summed positions.
+
+**What the definition can hold today.** Stations in parallel planes along one axis (§2.1), so only
+that last kind of stack. A body of revolution in its flow-through mode (§3.9) makes a round
+nacelle-and-duct ring exactly, but not a non-round one or a bent duct.
+
+**What the import does today.** It fails on a stack with a `KeyError`, because a stack's sections
+have no position along an axis; IP-OML-44 makes it refuse the stack by name instead.
+
+It affects any model with a stack; today's model has none. The twin intake ducts of the project
+owner's example for segments (OQ-DES-OML44) are drawn today as straight ducts converging; a duct
+that curved toward the engine would be a stack.
+
+*Posed 2026-12-15, split from OQ-DES-OML49 when the project owner decided that question for the pod,
+the ellipsoid and the Cobra and asked what a stack is.*
+
+**Alternatives**
+
+1. **Refuse stacks.** The import refuses one, naming it.
+   *Benefits.* No new work beyond IP-OML-44.
+   *Drawbacks.* A bent duct or a non-round nacelle with its duct cannot be an OML.
+   *Prerequisites.* IP-OML-44.
+2. **Convert the stacks that are fuselages.** A stack whose sections are unrotated, step forward
+   and do not loop is imported as a fuselage segment, its positions summed; any other is refused,
+   naming the section and the parameter.
+   *Benefits.* Exact (measured identical), and needs no new kind.
+   *Drawbacks.* The cases a stack exists for, bending, turning back and looping, are still refused,
+   and the export writes such a stack back as a fuselage.
+   *Prerequisites.* IP-OML-43 (segments imported).
+3. **A native stack kind.** A segment holding a chain of sections, each placed and turned from the
+   one before by OpenVSP's three offsets and three rotations, with the free or loop policy, and
+   exported as a stack. It is built by the construction in the figure below: the loft is built for
+   the same sections laid along a straight axis, one after another at the distance from each
+   section's center to the next (the length OpenVSP's stack uses to scale its controls), and then
+   each span's surface is moved into place piece by piece. A span's surface is a quintic blend
+   along the body, and its six rows of control points are each a point of one station plus that
+   station's own direction and curvature vectors: the three rows at the start of the span belong
+   to the first station alone, the three at the end to the second. So each group of three is moved
+   by its own station's rigid motion (its offset and turn, chained from the stations before it),
+   which moves points and vectors without distortion and keeps every weight, and the patch stays a
+   rational Bézier patch that FreeCAD holds exactly. OpenVSP measures each station's loft controls
+   in that section's own frame, which is what moving the rows does.
+   *Benefits.* Every stack OpenVSP makes, bent, twisted, turned back or looped, becomes an OML and
+   round-trips as itself, with nothing fitted. Measured against OpenVSP's own stack surface, the
+   construction adds no difference to the one the same sections show as an ordinary fuselage: on a
+   bent round duct, a looped torus, a looped nacelle with a section stepped backward and a twisted
+   round duct, the largest distance in both directions equals the straight fuselage's to the
+   digit, 2.9 × 10⁻⁵ to 1.2 × 10⁻⁴ m. Every case builds in FreeCAD 1.1.3: the open ducts as valid
+   shells whose only free edges are their two end rims, the torus and the nacelle as valid closed
+   solids. It needs no new mathematics in the loft, only the move afterwards, and the same move
+   would let a fuselage's sections be moved and turned, which the import refuses today
+   (`UNSUPPORTED_PLACEMENT`).
+   *Drawbacks.*
+   - Twist magnifies the difference between how the loft and OpenVSP pair the points of two
+     different rounded rectangles (§3.3): 4.3 × 10⁻⁴ m on a twisted duct of 0.5 × 0.3 m rounded
+     rectangles, against 9.2 × 10⁻⁵ m untwisted. That difference is the equivalence check's to
+     report (§6), not the construction's: twisted circles, which both pair alike, match to the
+     baseline.
+   - Blank controls are found from the stations' positions (OQ-DES-OML31), and a stack's positions
+     are the placed ones, not the straight axis's, so the move above is exact only where every
+     control is set. With blank controls the solve must run on the placed stations. The solve is a
+     weighted sum of station positions, and a rigid motion keeps such sums exact, so this stays
+     buildable, but it has not been prototyped or compared with OpenVSP's solve.
+   - A mirror plane holds only where every station's placement maps the plane to itself: a bend in
+     the vertical plane keeps $y = 0$, but any twist or sideways turn removes every plane, so a
+     bent or twisted stack is usually built whole, not as a cell.
+   - The cowl pipeline (`cowl_tree` and the cowls' cuts) assumes a straight body axis and cuts at
+     positions along it, so a stack segment cannot be cut into cowls until cowl.md decides how.
+   - OpenVSP leaves each section along its own axis, so a section stepped backward without a turn
+     is still left forward, and the surface runs on past it and folds back; the measured nacelle
+     does this, as OpenVSP's own surface does. The construction reproduces it; a designer who
+     wants a smooth turn-back turns the section.
+   - Under the loop policy OpenVSP makes the seam, the first and last section, a crease-allowed
+     joint (position only); the construction keeps that.
+   *Prerequisites.* The blank-control solve (IP-OML-34) generalized to placed stations and
+   measured against OpenVSP's stack; segments (IP-OML-41); a decision in cowl.md on cowls for a
+   segment whose axis is not straight.
+
+![a span's six rows of control points: the straight loft's rows near each station moved by that station's own offset and turn](img/oml_layout/stack_construction.svg)
+
+**Recommendation**
+
+Alternative 3. The prototype shows the construction is exact and cheap: it reproduces OpenVSP's
+stack surface as closely as the loft reproduces the same sections as a fuselage, in every case
+measured, including the bend, the twist, the turn-back and the loop that alternative 2 refuses, and
+every case builds as valid FreeCAD geometry. Its open work is the blank-control solve on placed
+stations, which keeps the same exactness, and the cowls' handling of a bent segment, which is
+cowl.md's question; neither changes what the stack means. Alternative 2 loses every case a stack
+exists for, and alternative 1 loses those and the fuselage-shaped ones too.
+
+**Evidence**
+
+*2026-12-15.* The stack was read from OpenVSP 3.50.5's `StackGeom.cpp` (relative placement, the
+free and loop policies, the nacelle presets), and five unrotated sections were compared with a
+fuselage of the same sections through OpenVSP's API
+([oml49_openvsp_components.csv](../data/oml49_openvsp_components.csv)).
+
+*2026-12-15.* Alternative 3's construction was prototyped in scratch, not kept, on the production
+loft (`oml/loft.py`), every control set (angle 0, strength 1, curvature 0). OpenVSP's placement and
+control frames were read from `XSec.cpp` (`StackXSec::Update`, `XSec::GetBasis`,
+`StackXSec::GetScale`). Each body was built as an OpenVSP 3.50.5 stack with the same sections,
+offsets, rotations, controls and policy. Points of the moved patches (25 per patch) were projected
+onto OpenVSP's surface by its exact projection, and OpenVSP's points (61 along by 49 around) onto
+the patches by Gauss–Newton on each patch; the baseline is the same sections as an ordinary
+fuselage, unmoved. The patches were then built by FreeCAD 1.1.3 as rational Bézier faces in
+millimeters and sewn ([oml53_stack_prototype.csv](../data/oml53_stack_prototype.csv)).
+
+| Body | Fuselage baseline | Moved loft to OpenVSP's stack | OpenVSP's stack to moved loft | FreeCAD |
+| --- | --- | --- | --- | --- |
+| Bent round duct (turns of 15°, 20°, 10° about y) | 3.92 × 10⁻⁵ m | 3.92 × 10⁻⁵ m | 3.92 × 10⁻⁵ m | valid shell, free edges the two end rims |
+| Twisted round duct (10° about the axis per station) | 3.92 × 10⁻⁵ m | 3.92 × 10⁻⁵ m | 3.92 × 10⁻⁵ m | (not built) |
+| Rounded-rectangle duct, bent | 9.21 × 10⁻⁵ m | 9.00 × 10⁻⁵ m | 8.70 × 10⁻⁵ m | valid shell, free edges the two end rims |
+| Rounded-rectangle duct, twisted | 9.21 × 10⁻⁵ m | 4.27 × 10⁻⁴ m | 4.36 × 10⁻⁴ m | valid shell, free edges the two end rims |
+| Rounded-rectangle duct, bent and twisted | 9.21 × 10⁻⁵ m | 3.88 × 10⁻⁴ m | 3.87 × 10⁻⁴ m | valid shell, free edges the two end rims |
+| Torus, 8 turns of 45° about z, looped | 2.94 × 10⁻⁵ m | 2.94 × 10⁻⁵ m | 2.94 × 10⁻⁵ m | valid closed solid, 0.4331 m³ |
+| Nacelle, a section stepped back 1.7 m, looped | 1.18 × 10⁻⁴ m | 1.18 × 10⁻⁴ m | 1.18 × 10⁻⁴ m (with 40 starting points; 4 landed on the wrong sheet of the fold) | valid closed solid, 0.8151 m³ |
+
+On the twisted rounded-rectangle duct the difference lies in the two spans whose sections differ in
+size; the span between two identical twisted sections is within 3.1 × 10⁻⁶ m. The baselines are the
+loft's own departures from OpenVSP for these sections (§3.3, §6).
+
+### OQ-DES-OML54 — Whether a station may state a symmetry of its own beyond the body's mirror planes — OPEN
+
+**Problem**
+
+**The question:** a definition's **mirror planes** state that the whole body is symmetric about
+them. FreeCAD builds only the **symmetry cell**, the part of the body between the planes, and
+reflects it, and each station holds only the values of its part of the cell (decided 2026-12-15,
+[OQ-DES-OML41](#open-questions)). Can a single station also state a symmetry of its own that the
+body as a whole does not have, and hold only the values of that smaller cell? And which of
+OpenVSP's per-station symmetry settings do the import and the export carry?
+
+**An example.** Today's tail has one mirror plane, the vertical plane $y = 0$. Its cell is the
+right half, so each rounded-rectangle station gives its two right-hand corner radii, top-right and
+bottom-right, and the controls of its right, top and bottom sides. A station that is also
+symmetric top to bottom, with equal corners and equal top and bottom controls, has no way to say
+so: it writes the equal values twice, and nothing keeps them equal when one is edited. A body can
+only gain that symmetry as a whole, by a horizontal mirror plane, which is wrong when the other
+stations are not symmetric top to bottom.
+
+**What OpenVSP holds.** Three settings on each section, each of which still stores every value
+and mirrors an edit as it is made: a rounded rectangle's radius symmetry (none, left mirrors
+right, bottom mirrors top, or all four equal), an edit curve's right-left symmetry, and ties that
+keep the top and bottom sides' (or the left and right sides', or all four sides') loft controls
+equal. A new rounded rectangle starts with all four radii equal, and a new edit curve with
+right-left symmetry on. None can express the diagonal plane. Today the import drops these settings,
+reading the values, and the export writes every one of them off, so after one round trip OpenVSP
+no longer mirrors a designer's edits.
+
+**What was measured.** On today's nose and tail exported, turning on every setting their mirror
+planes imply moved OpenVSP's surface by exactly 0 m, and so did turning on an edit curve's
+right-left symmetry over mirror-symmetric points. Over a lopsided point the same setting rewrites
+the curve: 0.354 m on OpenVSP's default fuselage, whose dimensions are a few meters.
+
+It affects what the export writes on every station and what the import keeps; no station of
+today's nose or tail relies on it.
+
+*Posed 2026-12-15, while closing OQ-DES-OML41: its decision makes the body's mirror planes decide
+each station's cell, which leaves open whether a station can name a cell of its own.*
+
+**Alternatives**
+
+1. **The body's planes only; the export writes OpenVSP's settings off**, as today.
+   *Benefits.* Nothing to build.
+   *Drawbacks.* After an export, OpenVSP no longer mirrors the designer's edits, so an edit made
+   there can make a station lopsided, which the import then refuses. A station symmetric beyond the
+   body's planes writes its equal values out and nothing keeps them equal.
+   *Prerequisites.* None.
+2. **The body's planes only; the export turns on the settings the planes imply.** The vertical
+   plane turns on the edit curve's right-left symmetry, a rounded rectangle's left-mirrors-right
+   radius symmetry and the right-left side ties; the horizontal plane the bottom-mirrors-top
+   symmetry and the top-bottom ties; both together all four radii equal and both ties; the diagonal
+   as well, all four sides tied. The import reads the values and checks them, ignoring the
+   settings.
+   *Benefits.* OpenVSP keeps mirroring the designer's edits after an export, so a model edited
+   there comes back symmetric. Measured to move nothing on today's nose and tail. Only the export
+   changes.
+   *Drawbacks.* A station symmetric beyond the body's planes still cannot say so.
+   *Prerequisites.* IP-OML-56 (the cell format).
+3. **A station may also name its own symmetry**: left to right, top to bottom, or both, in a key
+   that maps one to one to OpenVSP's settings. The station then holds only the values of the cell
+   its own symmetry and the body's planes leave together, under OQ-DES-OML41's rule; the import
+   reads OpenVSP's settings into the key, and the export writes them, together with those the
+   body's planes imply, as in alternative 2.
+   *Benefits.* A station states its symmetry once and holds only its cell, the rule OQ-DES-OML41
+   chose, applied at the station as well as the body. A station made symmetric in OpenVSP comes
+   back symmetric and goes out symmetric.
+   *Drawbacks.* A format change: a station's fields depend on its own key as well as the body's
+   planes. OpenVSP's defaults turn its settings on for new sections, so an imported station would
+   carry a named symmetry the designer may never have chosen; the import would have to keep it,
+   since the file is read losslessly. The diagonal plane cannot be named at a station, since
+   OpenVSP has no setting for it. Where controls are blank, whether a named symmetry also
+   constrains the solve is [OQ-DES-OML42](#open-questions)'s alternative 3.
+   *Prerequisites.* IP-OML-56, and the format change in the schema, the reader, the writer, the
+   import and the export.
+
+**Recommendation**
+
+Alternative 3. It applies OQ-DES-OML41's decision, that a station using symmetry holds only its
+cell, to a station's own symmetry as well as the body's, and it is the only alternative that keeps
+OpenVSP's settings through a round trip in both directions. Alternative 2 is the part of it that
+needs no format change; it is worth having even if alternative 3 is not chosen, since it keeps
+OpenVSP mirroring the designer's edits at no cost to the surface. Alternative 1 leaves a model
+edited in OpenVSP free to come back lopsided.
+
+**Evidence**
+
+*2026-12-15.* Today's nose and tail were exported by `oml/vsp_io.build` to OpenVSP 3.50.5, each
+setting their mirror planes imply was turned on at every section in turn, and OpenVSP's surface was
+sampled at 81 × 64 points before and after; an edit curve's right-left symmetry was turned on over
+OpenVSP's default edit curve and over the same curve with one point moved
+([oml54_station_symmetry.csv](../data/oml54_station_symmetry.csv)).
+
+| Case | Setting | OpenVSP's surface moved |
+| --- | --- | --- |
+| Nose | All four radii equal; all four sides tied | 0 m |
+| Tail | Left mirrors right; right and left sides tied | 0 m |
+| Edit curve, symmetric points | Right-left symmetry | 0 m |
+| Edit curve, one point moved 20% outward | Right-left symmetry | 0.354 m |
 
 ## Test Strategy
 

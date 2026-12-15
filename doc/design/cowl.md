@@ -1316,6 +1316,7 @@ This affects nobody in the project's own toolchain: the sweep and `build_part.py
 | OQ-DES-CW35 | Should the interior-surface construction carry a test-only seam at all? | Blocking IP-FC-156 |
 | OQ-DES-CW38 | A tail wall's volume moves while every operand the instrument can see is identical. | Not blocking |
 | OQ-DES-CW43 | Should the interior refit stop using its samples as its control points, so the observation count and the fit's freedom are set separately? | Not blocking |
+| OQ-DES-CW44 | How should the cowls take an OML fused from a body and its copies (and, if adopted, from several segments), which is symmetric about each copy's plane but crosses it along a crease? | Not blocking |
 
 ### OQ-DES-CW1 — Unit suffixes on the OML fields — RESOLVED 2026-08-09
 
@@ -6076,6 +6077,83 @@ The smoother's error is one-sided on the noses and inward on average at every st
 parts; the interpolant's is unbiased. The means are two orders below the worst values, so the error
 is concentrated at the tightest bends — consistent with a smoother cutting corners — and the
 tail's outward excursions show it is not purely one-sided where the section is complex.
+
+
+### OQ-DES-CW44 — How the cowls take an OML fused from a body and its copies — OPEN
+
+**Problem**
+
+**The question:** the OML may now be a body fused with copies of itself across planes, as twin
+intake ducts converging on one engine are ([OQ-DES-OML43](oml.md#open-questions), decided
+2026-12-15), and several such segments fused along the body
+([OQ-DES-OML44](oml.md#open-questions), decided the same day). How should the cowls be built from such an OML?
+
+**How the cowls are built today.** `cowl_tree` builds each cowl in one **symmetry cell**, the part
+of the body between the OML's mirror planes (an eighth of the nose, a half of the tail), cuts its
+buttress notches and its cavity there, and reflects the finished cell across the mirror planes to
+make the whole part ([cowl_interior_surface.md §4.5](cowl_interior_surface.md#45-closing-the-solid)). That relies on two
+properties of a mirror plane: the body is its own mirror image in it, and the surface meets it
+square, so the reflected wall continues the cell's smoothly. A shell's wall is each section moved
+inward by the wall thickness point by point, which refuses a section with a corner, since the moved
+points fold.
+
+**What a fused OML is.** A body fused with its copy across a plane is exactly symmetric about that
+plane, and its half on one side is a valid solid, so a cell can be cut from it. But where the body
+meets its copy on the plane, the surface crosses it along a crease, not square, and a section
+through the junction has a corner on the plane. Measured on two fused ducts
+([cw44_fused_oml.csv](../data/cw44_fused_oml.csv)):
+
+| Duct | Symmetric about the copy's plane | Half is a valid solid | Off square at the plane |
+| --- | --- | --- | --- |
+| Today's tail, converging to the center plane | Exactly | Yes, half the volume | 0° (the plane crosses only its flat top and bottom) |
+| An 85 mm round duct, converging | Exactly | Yes, half the volume | 38.8° where the two ducts meet |
+
+It affects only an OML with copies or segments; today's nose and tail have neither, so no part
+changes.
+
+*Posed 2026-12-15, a consequence of OQ-DES-OML43's decision.*
+
+**Alternatives**
+
+1. **Cut the cells from the fused solid, each copy's plane a further cell boundary.** The cowl is
+   built as today on the fused solid, with the copies' planes added to the mirror planes the cell
+   is cut by and the finished part reflected across.
+   *Benefits.* One pipeline for every OML; the fused solid's symmetry about each copy's plane is
+   exact, so the cell is a valid solid (measured).
+   *Drawbacks.* Where body and copy meet on the plane, the wall's sections have a corner, which the
+   shell's erosion refuses today, naming the station; a cowl across such a junction is refused
+   rather than built until erosion at a crease is designed. Where the plane crosses square, as on
+   the tail-shaped duct, nothing changes.
+   *Prerequisites.* `cowl_tree` taking the copies' planes as cell boundaries.
+2. **Cowl the body before fusing, and copy the finished cowl parts.** Each cowl is built on the
+   single body, as today, and its copies are made from the finished part.
+   *Benefits.* The cowl never sees the junction's crease.
+   *Drawbacks.* Where body and copy overlap, so do their cowl parts (the two converging ducts
+   overlap by 320,041 mm³ of OML), and the shared region, such as a common engine face, has no part
+   of its own; the parts must then be cut against each other, which is a junction design of its
+   own.
+   *Prerequisites.* A rule for cutting overlapping parts against each other.
+3. **Refuse an OML with copies or segments in `cowl_tree`.** The cowls are built only for a single
+   body, and refuse a fused OML, naming it, until a junction design is chosen.
+   *Benefits.* Nothing is built wrong in the meantime.
+   *Drawbacks.* A twin-duct design gets an OML but no cowls.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 1. The fused solid has exactly the symmetry the cell pipeline needs about each copy's
+plane, so the cowls come from the same construction as every other OML; where a junction puts a
+corner in the wall, the shell's erosion already refuses it with the station named, so a cowl is
+either built correctly or refused, never built wrong. Alternative 2 moves the junction problem into
+overlapping parts, which is harder, and alternative 3 is alternative 1's behavior at a junction
+applied to the whole OML.
+
+**Evidence**
+
+*2026-12-15.* Today's tail moved to converge on the center plane, and an 85 mm round duct, were each
+built by the production loft and fused with their copies across y = 0 in FreeCAD 1.1.3; each fused
+solid was compared with its own mirror image, cut to its half y ≥ 0, and its faces' normals sampled
+along its section by the plane ([cw44_fused_oml.csv](../data/cw44_fused_oml.csv)).
 
 ## See also
 

@@ -1,0 +1,46 @@
+# Constructions of a smooth curve from an airfoil coordinate table (oml.md OQ-DES-OML48). Measured 2026-12-15 on the upper surfaces of OpenVSP 3.50.5's example tables n0012.dat, clarky_Lednicer.dat and e205_Selig.dat.
+# Curvature extrema: local maxima and minima of the analytic curvature between 0.5 % and 99 % of the chord. Distances as fractions of the chord. smooth: Reinsch smoothing spline (bending penalty); faired: cubic B-spline with a knot at each point and a penalty on the squared third derivative; both with the largest penalty that keeps every point within the stated distance. The exact shape is the NACA 0012 open-edge formula.
+table,construction,upper_points,decimal_places,curvature_extrema_x_0.005_to_0.99,largest_distance_to_table,largest_distance_to_exact_shape,largest_curvature_jump_at_a_point
+n0012.dat,exact shape,66,7,1,,,
+n0012.dat,OpenVSP's: C1 cubic Hermite through every point,66,7,86,0.0e+00,8.7e-05,0.64
+n0012.dat,C2 cubic spline through every point,66,7,10,0.0e+00,6.0e-05,0.00
+n0012.dat,smooth within 5e-08 of the points,66,7,10,4.9e-08,6.0e-05,0.00
+n0012.dat,smooth within 1e-05 of the points,66,7,9,9.9e-06,6.6e-05,0.00
+n0012.dat,smooth within 1e-04 of the points,66,7,9,9.9e-05,1.3e-04,0.00
+n0012.dat,smooth within 1e-03 of the points,66,7,3,1.0e-03,1.0e-03,0.00
+n0012.dat,faired (third-derivative penalty) within 1e-05 of the points,66,7,9,5.6e-06,7.7e-06,0
+n0012.dat,faired (third-derivative penalty) within 1e-04 of the points,66,7,3,8.0e-05,8.0e-05,0
+n0012.dat,faired (third-derivative penalty) within 1e-03 of the points,66,7,1,9.7e-04,9.8e-04,0
+n0012.dat,"least-squares cubic B-spline, 8 poles",66,7,5,5.0e-03,5.0e-03,0
+n0012.dat,"least-squares cubic B-spline, 12 poles",66,7,8,2.5e-03,2.5e-03,0
+n0012.dat,"least-squares cubic B-spline, 16 poles",66,7,7,1.4e-03,1.4e-03,0
+n0012.dat,"CST fit, Bernstein degree 6",66,7,1,1.4e-04,8.2e-05,0
+n0012.dat,"CST fit, Bernstein degree 10",66,7,3,5.9e-05,3.0e-05,0
+clarky_Lednicer.dat,OpenVSP's: C1 cubic Hermite through every point,61,7,98,0.0e+00,,11.35
+clarky_Lednicer.dat,C2 cubic spline through every point,61,7,12,0.0e+00,,0.00
+clarky_Lednicer.dat,smooth within 5e-08 of the points,61,7,12,5.0e-08,,0.00
+clarky_Lednicer.dat,smooth within 1e-05 of the points,61,7,12,1.0e-05,,0.00
+clarky_Lednicer.dat,smooth within 1e-04 of the points,61,7,12,1.0e-04,,0.00
+clarky_Lednicer.dat,smooth within 1e-03 of the points,61,7,7,1.0e-03,,0.00
+clarky_Lednicer.dat,faired (third-derivative penalty) within 1e-05 of the points,61,7,12,9.0e-06,,0
+clarky_Lednicer.dat,faired (third-derivative penalty) within 1e-04 of the points,61,7,10,9.7e-05,,0
+clarky_Lednicer.dat,faired (third-derivative penalty) within 1e-03 of the points,61,7,6,9.9e-04,,0
+clarky_Lednicer.dat,"least-squares cubic B-spline, 8 poles",61,7,1,2.4e-03,,0
+clarky_Lednicer.dat,"least-squares cubic B-spline, 12 poles",61,7,6,1.2e-03,,0
+clarky_Lednicer.dat,"least-squares cubic B-spline, 16 poles",61,7,8,7.9e-04,,0
+clarky_Lednicer.dat,"CST fit, Bernstein degree 6",61,7,4,1.5e-03,,0
+clarky_Lednicer.dat,"CST fit, Bernstein degree 10",61,7,8,7.2e-04,,0
+e205_Selig.dat,OpenVSP's: C1 cubic Hermite through every point,32,5,37,0.0e+00,,3.79
+e205_Selig.dat,C2 cubic spline through every point,32,5,6,0.0e+00,,0.00
+e205_Selig.dat,smooth within 5e-06 of the points,32,5,6,5.0e-06,,0.00
+e205_Selig.dat,smooth within 1e-05 of the points,32,5,6,1.0e-05,,0.00
+e205_Selig.dat,smooth within 1e-04 of the points,32,5,6,1.0e-04,,0.00
+e205_Selig.dat,smooth within 1e-03 of the points,32,5,8,1.0e-03,,0.00
+e205_Selig.dat,faired (third-derivative penalty) within 1e-05 of the points,32,5,6,9.7e-06,,0
+e205_Selig.dat,faired (third-derivative penalty) within 1e-04 of the points,32,5,6,9.7e-05,,0
+e205_Selig.dat,faired (third-derivative penalty) within 1e-03 of the points,32,5,4,9.9e-04,,0
+e205_Selig.dat,"least-squares cubic B-spline, 8 poles",32,5,4,3.3e-03,,0
+e205_Selig.dat,"least-squares cubic B-spline, 12 poles",32,5,4,1.5e-03,,0
+e205_Selig.dat,"least-squares cubic B-spline, 16 poles",32,5,8,9.6e-04,,0
+e205_Selig.dat,"CST fit, Bernstein degree 6",32,5,2,1.2e-03,,0
+e205_Selig.dat,"CST fit, Bernstein degree 10",32,5,6,4.9e-04,,0

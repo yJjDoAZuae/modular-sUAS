@@ -488,6 +488,30 @@ is not available to pull forward today even though nothing in Phases 4–6 block
 
 ---
 
+## After the fuselage — wings and tail surfaces
+
+**A separate major project, begun once the MAUS fuselage development above is complete.** It is
+not a phase of this roadmap and its phases are not yet planned; it is recorded here so that work
+on the fuselage keeps what it will need.
+
+- [ ] **Lifting surfaces — wings and tail surfaces.** Exact FreeCAD solids built from airfoil
+      sections, read from and written to OpenVSP wing components as the OML is for bodies. Every
+      OpenVSP airfoil type is wanted, cambered or not, each from its published definition, the
+      6-series from the published NACA routine (NASA TM-4741). The airfoil sections themselves
+      are part of the fuselage work: designed in [oml.md §3.10](design/oml.md#310-airfoil-sections)
+      for bodies of revolution and planned as IP-OML-48 to IP-OML-52 in
+      [oml.md](implementation/oml.md), with nothing in them particular to bodies. **The surfaces
+      have no design document** — planform, twist, dihedral and how a wing meets the fuselage are
+      undecided.
+- [ ] **Airfoils from online airfoil databases.** Read an arbitrary coordinate set as airfoil
+      databases publish it and build it as a smooth section by the table constructions of
+      [oml.md §3.10](design/oml.md#310-airfoil-sections). The fuselage work reads the Selig and
+      Lednicer layouts (IP-OML-50); what "arbitrary" adds beyond them — other layouts,
+      unnormalized chords, repeated or misordered points, and whether sets are fetched or
+      supplied as files — is undecided.
+
+---
+
 ## Reference documents — from another repository, not this one
 
 Three planning documents from the source repo sit in `src/Fuselage/docs/`. **They are not

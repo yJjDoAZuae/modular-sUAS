@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" preserveAspectRatio="xMidYMid meet"><title>side view, schematic: how OpenVSP's body of revolution places its one cross-section, in its upper mode and in its flow-through mode</title><style>
+.ink  { stroke:#101619; stroke-width:1.8; fill:none; }
+.off  { stroke:#9fb0ba; stroke-width:1.4; fill:none; stroke-dasharray:4 3; }
+.copy { stroke:#b8372a; stroke-width:1.6; fill:none; stroke-dasharray:5 3; }
+.axis { stroke:#5b6a72; stroke-width:1; stroke-dasharray:10 3 2 3; }
+.dim  { stroke:#5b6a72; stroke-width:1; fill:none; }
+text.lbl { font-family:monospace; font-size:10px; fill:#101619; }
+text.dim { font-family:monospace; font-size:10px; fill:#5b6a72; }
+text.red { font-family:monospace; font-size:10px; fill:#b8372a; }
+text.ttl { font-family:monospace; font-size:12px; font-weight:bold; fill:#101619; }
+</style><rect width="720" height="360" fill="#ffffff"/>
+<text class="ttl" x="20" y="22">A. Upper mode: half the section, swept around</text>
+<text class="ttl" x="380" y="22">B. Flow-through mode: all of it</text>
+<line class="dim" x1="360" y1="36" x2="360" y2="340"/>
+<!-- A: an uneven section, its center line on the axis -->
+<line class="axis" x1="30" y1="170" x2="340" y2="170"/>
+<path class="ink" d="M 70 170 C 80 80, 230 90, 290 170"/>
+<path class="off" d="M 70 170 C 120 200, 240 200, 290 170"/>
+<path class="copy" d="M 70 170 C 80 260, 230 250, 290 170"/>
+<line class="dim" x1="160" y1="170" x2="160" y2="110"/>
+<text class="lbl" x="166" y="150">radius</text>
+<text class="lbl" x="120" y="86">upper half: the outline</text>
+<text class="dim" x="196" y="204">lower half: not used</text>
+<text class="red" x="96" y="258">the same outline after half a turn</text>
+<text class="dim" x="296" y="164">axis</text>
+<line class="dim" x1="70" y1="290" x2="290" y2="290"/>
+<line class="dim" x1="70" y1="284" x2="70" y2="296"/>
+<line class="dim" x1="290" y1="284" x2="290" y2="296"/>
+<text class="lbl" x="92" y="306">section width = length along the axis</text>
+<text class="dim" x="30" y="330">Center line on the axis; height above it = radius.</text>
+<text class="dim" x="30" y="342">Lower mode sweeps the lower half instead.</text>
+<!-- B: the whole section, its center D/2 off the axis -->
+<line class="axis" x1="380" y1="290" x2="700" y2="290"/>
+<ellipse class="ink" cx="540" cy="150" rx="100" ry="45"/>
+<line class="dim" x1="540" y1="150" x2="540" y2="290"/>
+<line class="dim" x1="534" y1="150" x2="546" y2="150"/>
+<text class="lbl" x="548" y="236">Diameter / 2:</text>
+<text class="lbl" x="548" y="248">section center</text>
+<text class="lbl" x="548" y="260">to the axis</text>
+<text class="lbl" x="470" y="90">the whole section</text>
+<text class="red" x="386" y="214">swept around the axis,</text>
+<text class="red" x="386" y="226">it makes a ring, and</text>
+<text class="red" x="386" y="238">the gap down to the</text>
+<text class="red" x="386" y="250">axis is its hole</text>
+<text class="dim" x="660" y="284">axis</text>
+<text class="dim" x="380" y="330">Angle tilts the section about its front point.</text>
+<text class="dim" x="380" y="342">Width is still the length along the axis.</text>
+</svg>

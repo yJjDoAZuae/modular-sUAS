@@ -5,6 +5,7 @@
 # check rows: reflect each knot across the plane, pair it with the knot it lands on, and take the spread of t_i + t_j (mod 4) over all pairs, and the largest point mismatch (m). A symmetric station has spread 0.
 # surface rows: OpenVSP's surface is the whole-ring loft of the mixed station. Each candidate FreeCAD surface against it, largest distance (mm) and normal angle (deg) both ways, per span: span0 = 0 to 6 mm, span1 = 6 to 50 mm (85 mm circle to the square), span2 = 50 to 100 mm (square to the identical rounded square). mixed_asymmetry rows: the mixed surface's +y and -y halves against its own mirror image.
 # fc rows: the candidate's control net built by the production oml_solid.build in FreeCAD 1.1.3, symmetry cell mirrored.
+# vsp_setting rows: OpenVSP 3.50.5 station-level symmetry settings, read through its API on a new FUSELAGE. Every one stores the full set of values (four radii; the whole ring of edit-curve points) and enforces the mirror when a value is edited. The export (vsp_io) writes all of them off.
 part,case,plane_or_measure,value1,value2,value3,value4,value5,value6
 field,unchanged,built_vs_file_mm,0.0000,,,,,
 field,one corner 15 mm (any of the four),built_vs_file_mm,2.0711,,,,,
@@ -29,3 +30,10 @@ t_surface,average (0 0.3667 0.6333 per quarter),OpenVSP vs candidate,0.0000,0.00
 fc,keep the OpenVSP-layout half,valid closed faces volume_mm3 max_deg_along,True,True,50,898164.3,1.004,
 fc,keep the even half,valid closed faces volume_mm3 max_deg_along,True,True,58,899751.2,5.839,
 fc,average,valid closed faces volume_mm3 max_deg_along,True,True,58,899012.7,3.800,
+vsp_setting,rounded rectangle RoundedRect_RadiusSymmetryType (default 3),0 none: TR set to 0.2 -> TR BR BL TL,0.2,0.06,0.07,0.08,,
+vsp_setting,rounded rectangle RoundedRect_RadiusSymmetryType,1 left mirrors right,0.2,0.06,0.06,0.2,,
+vsp_setting,rounded rectangle RoundedRect_RadiusSymmetryType,2 bottom mirrors top,0.2,0.2,0.08,0.08,,
+vsp_setting,rounded rectangle RoundedRect_RadiusSymmetryType,3 all equal,0.2,0.2,0.2,0.2,,
+vsp_setting,edit curve SymType (default 1),1 right-left: point 1 (u 0.083) moved to x 0.6 -> its mirror point 5 (u 0.417),0.6,-0.6,,,,
+vsp_setting,edit curve SymType,0 none: point 1 moved to x 0.7 -> point 5,0.7,-0.6,,,,
+vsp_setting,skinning ties (XSec group) AllSym TBSym RLSym,defaults,0,1,1,,,

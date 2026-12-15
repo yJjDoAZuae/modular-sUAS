@@ -1,0 +1,20 @@
+# OpenVSP 3.50.5's body components besides the fuselage, and what the import does with them and with fuselage features the definition does not hold (oml.md OQ-DES-OML49). Measured and read 2026-12-15.
+# component rows: parameters from the API, construction read from OpenVSP_3.50.5's geom_core sources, check measured through the API. import rows: oml/vsp_io.py import_model on the component or on today's nose built by vsp_io.build with one feature set, mirror planes y0 and z0 (or as stated).
+kind,case,parameters,construction,result
+component,POD,"Length, FineRatio",two cubic Bezier spans revolved (PodGeom.cpp),"OpenVSP surface within 1.57e-4 m of the two spans revolved, 4 m pod of fineness 5"
+component,ELLIPSOID,"A_Radius, B_Radius, C_Radius",a unit sphere scaled by the three radii (EllipsoidGeom.cpp),"within 3.45e-4 of the radius of the ellipsoid equation, radii 1, 0.5, 0.3 m"
+component,STACK,per section XDelta YDelta ZDelta XRotate YRotate ZRotate,a fuselage whose sections are placed each relative to the one before,5 unrotated sections: no difference (0 m) from a fuselage of the same sections at the summed positions
+component,COBRA,PowX PowNL PowNU PowAL PowAU XlenA XradN YradA YradN ZradAL ZradAU ZradNL ZradNU,"superellipse ribs whose exponents vary along the body, power-law station spacing (CobraGeom.cpp)","no exact form, as the superellipse"
+component,BODYOFREVOLUTION,"Mode Diameter Angle, one section of any type",one section revolved (oml.md OQ-DES-OML45),
+component,"WING, PROP, GEAR, HUMAN, HINGE, ROUTING, AUXILIARY, BLANK, CONFORMAL",,not bodies an OML holds,
+import,ELLIPSOID,,,"imported without a message, as a definition of 0 stations"
+import,COBRA,,,"imported without a message, as a definition of 0 stations"
+import,STACK,,,KeyError: OpenVSP has no cross-section parameter 'XLocPercent'
+import,POD,,,"refused, but as not symmetric about mirror plane y0 (1.33 m)"
+import,BODYOFREVOLUTION,,,"refused, but as not symmetric about mirror plane y0 (3.0 m)"
+import,"fuselage, station 1 DeltaZ 0.2, mirror plane y0 only",,,"imported without a message; station read as an unshifted 85 mm circle at z = 0 while OpenVSP's top point of it lies at x 0.0019 m, z 0.0387 m"
+import,"fuselage, station 1 Theta 10 deg, DeltaY 0.2, Scale 1.2 or DeltaX 0.2",,,"refused, but only as asymmetric about a mirror plane; the surface moves 0.015 to 0.017 m"
+import,"fuselage, chevron on the last station, amplitudes 0.1",,,"refused, but only as asymmetric about z0 (0.0997 m)"
+import,"fuselage, Negative_Volume_Flag 1",,,imported without a message; OpenVSP treats the component as a void cut from others
+import,"fuselage, TE_Trim_Type, TE_Close_Type or EngineModel inlet set",,,imported without a message; OpenVSP's surface of the fuselage does not move
+freecad,"ELLIPSOID radii 1, 0.5, 0.3 m as a unit sphere scaled by the three radii (Part.makeSphere, transformGeometry), FreeCAD 1.1.3",,"one face, a rational B-spline surface; valid","largest |sqrt(x^2/a^2 + y^2/b^2 + z^2/c^2) - 1| over 3721 surface points 8.9e-16; volume 4.4e-4 relative from the formula, FreeCAD's integration"

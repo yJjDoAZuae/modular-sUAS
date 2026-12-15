@@ -1,0 +1,6 @@
+# An OML fused from a body and its copy, as the cowls would receive it (cowl.md OQ-DES-CW44). Measured 2026-12-15 with FreeCAD 1.1.3.
+# duct: today's tail with its first station 30 mm off the center plane and its last on it. round duct: today's nose's 85 mm circle as a tube from x = 0 to 50 mm, center y = +30 to +20 mm. Each fused with its copy across y = 0 (OpenVSP's XZ copy).
+# symmetric_difference_mm3: the fused solid against its own image in y = 0. cell: the fused solid's half y >= 0. off_square_deg: the largest angle between a face's normal at the plane y = 0 and the plane (0 = the surface meets the plane square, as the cowls' cells require at a mirror plane).
+case,fused_valid,fused_volume_mm3,symmetric_difference_mm3,cell_valid,cell_volume_mm3,off_square_deg
+rounded-rectangle duct,True,870016.1,0,True,435008.1,0.00
+round duct,True,476474.6,0,True,238237.2,38.79

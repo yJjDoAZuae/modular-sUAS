@@ -1,0 +1,31 @@
+# Three fairing measures for airfoil tables (oml.md OQ-DES-OML52). Measured 2026-12-15 on OpenVSP 3.50.5's n0012.dat, clarky_Lednicer.dat and e205_Selig.dat, read as for OQ-DES-OML48 and parameterized by chord length u, the ends held.
+# third derivative: cubic B-spline, knot at every point, minimizing the integral of |d3P/du3|^2. bending energy: Reinsch smoothing spline minimizing the integral of curvature squared. curvature variation: quintic B-spline, knot at every point, minimizing the integral of (dk/ds)^2 along the arc (Gauss 4-point per span), Levenberg-Marquardt from the third-derivative curve. Each fairing's weight set by bisection to the largest that keeps every point within the tolerance.
+# curvature extrema counted for 0.005 <= x <= 0.99 on 100001 samples (the exact NACA 0012 has 1). Distances in fractions of the chord; to the exact shape only for the NACA 0012 (published equation, open trailing edge). peak_curvature_over_exact: the fairing's largest curvature over the exact NACA 0012's leading-edge curvature.
+table,fairing,tolerance_chord,curvature_extrema_x_0.005_to_0.99,largest_distance_to_table,largest_distance_to_exact_shape,largest_distance_to_exact_shape_x_below_0.05,peak_curvature_over_exact,note
+n0012.dat,third derivative,1e-05,9,5.6e-06,7.7e-06,7.7e-06,0.964,1 of 100001 curvature samples undefined (zero speed at an end)
+n0012.dat,bending energy,1e-05,9,9.9e-06,6.6e-05,6.6e-05,1.203,0 of 26000 curvature samples undefined (zero speed at an end)
+n0012.dat,curvature variation,1e-05,11,1.0e-05,1.1e-05,1.1e-05,0.959,"converged True at the final weight (1 iterations); bisection solves converged: False, at most 60 iterations; 11 s; 1 of 100001 curvature samples undefined (zero speed at an end)"
+n0012.dat,third derivative,1e-04,3,8.0e-05,8.0e-05,8.0e-05,0.854,1 of 100001 curvature samples undefined (zero speed at an end)
+n0012.dat,bending energy,1e-04,9,9.9e-05,1.3e-04,1.3e-04,0.973,0 of 26000 curvature samples undefined (zero speed at an end)
+n0012.dat,curvature variation,1e-04,3,1.0e-04,1.0e-04,1.0e-04,0.831,"converged True at the final weight (1 iterations); bisection solves converged: False, at most 60 iterations; 14 s; 1 of 100001 curvature samples undefined (zero speed at an end)"
+n0012.dat,third derivative,1e-03,1,9.7e-04,9.8e-04,9.8e-04,0.461,1 of 100001 curvature samples undefined (zero speed at an end)
+n0012.dat,bending energy,1e-03,3,1.0e-03,1.0e-03,1.0e-03,0.528,0 of 26000 curvature samples undefined (zero speed at an end)
+n0012.dat,curvature variation,1e-03,3,1.0e-03,1.0e-03,1.0e-03,0.455,"converged True at the final weight (1 iterations); bisection solves converged: True, at most 57 iterations; 15 s; 1 of 100001 curvature samples undefined (zero speed at an end)"
+clarky_Lednicer.dat,third derivative,1e-05,12,9.0e-06,,,,
+clarky_Lednicer.dat,bending energy,1e-05,12,1.0e-05,,,,
+clarky_Lednicer.dat,curvature variation,1e-05,16,1.0e-05,,,,"converged True at the final weight (1 iterations); bisection solves converged: False, at most 60 iterations; 11 s"
+clarky_Lednicer.dat,third derivative,1e-04,10,9.7e-05,,,,
+clarky_Lednicer.dat,bending energy,1e-04,12,1.0e-04,,,,
+clarky_Lednicer.dat,curvature variation,1e-04,16,1.0e-04,,,,"converged True at the final weight (1 iterations); bisection solves converged: True, at most 58 iterations; 13 s"
+clarky_Lednicer.dat,third derivative,1e-03,6,9.9e-04,,,,
+clarky_Lednicer.dat,bending energy,1e-03,7,1.0e-03,,,,
+clarky_Lednicer.dat,curvature variation,1e-03,6,1.0e-03,,,,"converged True at the final weight (1 iterations); bisection solves converged: True, at most 32 iterations; 13 s"
+e205_Selig.dat,third derivative,1e-05,6,9.7e-06,,,,
+e205_Selig.dat,bending energy,1e-05,6,1.0e-05,,,,
+e205_Selig.dat,curvature variation,1e-05,8,1.0e-05,,,,"converged True at the final weight (1 iterations); bisection solves converged: True, at most 18 iterations; 2 s"
+e205_Selig.dat,third derivative,1e-04,6,9.7e-05,,,,
+e205_Selig.dat,bending energy,1e-04,6,1.0e-04,,,,
+e205_Selig.dat,curvature variation,1e-04,6,1.0e-04,,,,"converged True at the final weight (1 iterations); bisection solves converged: True, at most 18 iterations; 3 s"
+e205_Selig.dat,third derivative,1e-03,4,9.9e-04,,,,
+e205_Selig.dat,bending energy,1e-03,8,1.0e-03,,,,
+e205_Selig.dat,curvature variation,1e-03,4,1.0e-03,,,,"converged True at the final weight (1 iterations); bisection solves converged: True, at most 13 iterations; 3 s"

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" preserveAspectRatio="xMidYMid meet"><title>side view, schematic: a body of revolution written as a run of circles, stations along the axis with the loft's outline between them</title><style>
+.ink  { stroke:#101619; stroke-width:1.8; fill:none; }
+.stn  { stroke:#7d8f99; stroke-width:1.4; fill:none; }
+.copy { stroke:#b8372a; stroke-width:1.6; fill:none; stroke-dasharray:5 3; }
+.axis { stroke:#5b6a72; stroke-width:1; stroke-dasharray:10 3 2 3; }
+.tan  { stroke:#2f6f9f; stroke-width:1.4; fill:none; }
+.dot  { fill:#7d8f99; stroke:none; }
+text.lbl { font-family:monospace; font-size:10px; fill:#101619; }
+text.dim { font-family:monospace; font-size:10px; fill:#5b6a72; }
+text.blu { font-family:monospace; font-size:10px; fill:#2f6f9f; }
+text.red { font-family:monospace; font-size:10px; fill:#b8372a; }
+text.ttl { font-family:monospace; font-size:12px; font-weight:bold; fill:#101619; }
+</style><rect width="640" height="400" fill="#ffffff"/>
+<text class="ttl" x="20" y="22">A run of circles: stations on the axis, the loft between them</text>
+<line class="axis" x1="40" y1="200" x2="620" y2="200"/>
+<text class="dim" x="586" y="194">axis</text>
+<!-- stations: a radius at a position -->
+<line class="stn" x1="100" y1="140" x2="100" y2="200"/>
+<line class="stn" x1="260" y1="90" x2="260" y2="200"/>
+<line class="stn" x1="420" y1="100" x2="420" y2="200"/>
+<line class="stn" x1="560" y1="160" x2="560" y2="200"/>
+<circle class="dot" cx="100" cy="140" r="3"/>
+<circle class="dot" cx="260" cy="90" r="3"/>
+<circle class="dot" cx="420" cy="100" r="3"/>
+<circle class="dot" cx="560" cy="160" r="3"/>
+<text class="dim" x="84" y="214">x1, d1</text>
+<text class="dim" x="244" y="214">x2, d2</text>
+<text class="dim" x="404" y="214">x3, d3</text>
+<text class="dim" x="544" y="214">x4, d4</text>
+<!-- the loft's outline, and the same after half a turn -->
+<path class="ink" d="M 100 140 C 140 108, 210 90, 260 90 C 310 90, 370 92, 420 100 C 470 108, 530 130, 560 160"/>
+<path class="ink" d="M 100 140 L 100 200 M 560 160 L 560 200"/>
+<path class="copy" d="M 100 260 C 140 292, 210 310, 260 310 C 310 310, 370 308, 420 300 C 470 292, 530 270, 560 240 M 100 200 L 100 260 M 560 200 L 560 240"/>
+<!-- a station's controls: the outline's slope leaving it -->
+<line class="tan" x1="100" y1="140" x2="140" y2="108"/>
+<line class="tan" x1="420" y1="100" x2="470" y2="108"/>
+<text class="blu" x="42" y="112">slope</text>
+<text class="blu" x="474" y="104">slope</text>
+<text class="lbl" x="276" y="80">the loft's outline</text>
+<text class="red" x="200" y="330">the same outline half a turn round</text>
+<text class="dim" x="20" y="356">Gray: stations, each a circle of diameter d at a position x on the axis.</text>
+<text class="dim" x="20" y="368">Black: the outline the loft draws from station to station, shaped at each</text>
+<text class="dim" x="20" y="380">station by its controls: slope (angle), strength, curvature, continuity.</text>
+<text class="dim" x="20" y="392">Every section across the body is a circle; the outline swept around is the body.</text>
+</svg>
