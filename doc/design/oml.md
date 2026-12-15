@@ -2587,6 +2587,9 @@ tolerances of §6 are set (IP-OML-16).
 | OQ-DES-OML34 | How the loft lays out a span that touches a free-form station, from that span's own two stations, whether the other station is free-form, a rounded rectangle or a circle. | Blocking IP-OML-35 |
 | OQ-DES-OML35 | Which buildable rule replaces the true normal that a set angle and curvature are measured from on a cubic free-form section (`hermite_spline` or `bezier_spline`), where that normal cannot be built, and so which surface its controls specify. | Blocking IP-OML-35 |
 | OQ-DES-OML37 | How the loft builds a station with blank controls whose two sides are laid out differently, a span touching a free-form station on one side and an ordinary span on the other. | Blocking IP-OML-35 |
+| OQ-DES-OML38 | Whether a tool writes a free-form station's `u` from its neighbor's layout, and by which correspondence. | Not blocking |
+| OQ-DES-OML39 | Which neighbor such a tool reads when a free-form station's two neighbors are laid out differently. | Not blocking |
+| OQ-DES-OML40 | What such a tool does with a `hermite_spline`, whose shape moves with its `u`. | Not blocking |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -5476,12 +5479,15 @@ Terms used here:
 
 - A **free-form station** is one whose section is a `polygon`, `hermite_spline` or
   `bezier_spline` (§3.1): a closed chain of segments, straight or cubic, through points the
-  designer places. OpenVSP holds each as its `EDIT_CURVE`. The export writes the stations of a
-  span whose sections are not rounded rectangles as cubic `EDIT_CURVE`s, and the import reads
-  them back as `bezier_spline`s. Each segment end, a **knot**, carries a value of OpenVSP's
-  section parameter $t$, which runs from 0 to 4 once around the section (0 at the right side, 1 at
-  the bottom, 2 at the left, 3 at the top), and within a segment $t$ runs evenly with the
-  segment's own parameter.
+  designer places. Such a station comes into a definition in one of three ways: a designer
+  writes it into the definition file directly, a designer draws it in OpenVSP as an `EDIT_CURVE`
+  and the import reads it, or the export writes a station that has no OpenVSP type as an
+  `EDIT_CURVE` and the import reads it back. The loft sees the same type whichever way it came.
+- Each segment end, a **knot**, carries a section parameter, the definition's `u`, which runs from
+  0 to 4 once around the section (0 at the right side, 1 at the bottom, 2 at the left, 3 at the
+  top); within a segment it runs evenly with the segment's own parameter. Whoever writes the
+  section writes `u`. It is OpenVSP's section parameter $t$: the export writes it as the
+  `EDIT_CURVE`'s $t$ and the import reads it back, so this question calls it $t$ throughout.
 - OpenVSP's other section types carry $t$ too, laid out by OpenVSP. On a **rounded rectangle**,
   measured in OpenVSP 3.50.5, $t$ runs evenly in length along each straight half side at the rate
   of the rectangle without its rounding (a quarter of $t$ per half width or half height). Each
@@ -5503,33 +5509,41 @@ Terms used here:
 
 The loft refuses every span that touches a free-form station, naming it, because
 [OQ-DES-OML15](#open-questions) left the free-form sections' pieces undecided until a shape needed
-one. A shape now does. Since [OQ-DES-OML29](#open-questions) an import keeps every station as the
-file holds it, and the export writes `EDIT_CURVE`s wherever the loft's sections are not rounded
-rectangles (§5). Today's tail, exported and imported, comes back as 10 `bezier_spline` stations of
-48 segments each with every control blank, and today's nose as 4 `bezier_spline` stations. Neither
-can be built in FreeCAD until this is decided. Mixed spans arise as soon as one station of a file
-is free-form and its neighbor is not: a designer who converts one station to an `EDIT_CURVE` in
-OpenVSP, adds one between two rounded rectangles, or writes a free-form section into the
-definition by hand.
+one. Until this is decided, no definition with a free-form station can be built in FreeCAD,
+whichever way the station came in. A definition written in FreeCAD cannot use a free-form
+section for a flat bottom, a keel or a canopy bulge. A designer's `EDIT_CURVE` cannot come in
+from OpenVSP. Today's own shapes cannot make the round trip either: since
+[OQ-DES-OML29](#open-questions) an import keeps every station as the file holds it, and the export
+writes `EDIT_CURVE`s wherever the loft's sections are not rounded rectangles (§5), so today's
+tail comes back as 10 `bezier_spline` stations of 48 segments each with every control blank, and
+today's nose as 4 `bezier_spline` stations. Mixed spans arise as soon as one station is free-form
+and its neighbor is not: a designer who writes one free-form section between two rounded
+rectangles in the definition, or converts one station to an `EDIT_CURVE` in OpenVSP.
 
 A free-form station has no sides or corners for the 12-piece layout to find: its knots are wherever the
 designer, or the export, put them. And the two obvious ways to join it to its neighbor pull in
 different directions:
 
-- **OpenVSP joins points of equal $t$**, whatever the two stations' types. The imported file is
-  authoritative (OQ-DES-OML29), so the FreeCAD solid should be the surface the designer saw in
-  OpenVSP.
+- **Join points of equal $t$.** The section's $t$ is the only statement in the definition of
+  which of its points goes with which point of the next station, and whoever wrote the section
+  chose it. OpenVSP joins at equal $t$ whatever the two stations' types, so a FreeCAD loft that
+  does the same is the surface OpenVSP builds from the same stations. That holds whichever tool
+  the stations came from: a definition written in FreeCAD is exported to OpenVSP (§5) and lofted
+  there at equal $t$. It holds where the free-form station's controls are blank, or set with
+  zero angle and curvature. Where they set an angle or curvature, the two tools already build
+  different surfaces, since the definition measures a free-form section's controls from the
+  section's own outward direction, not from OpenVSP's (§3.1).
 - **Joining at equal parameter is what the loft's own layout exists to avoid.** Where two stations'
   parameters run at different speeds against their shapes, it adds curvature and twist neither
-  station has (§3.7). On a free-form station the speed in $t$ is the designer's choice, and in a mixed
-  span the other station's is OpenVSP's, so the two need not agree. OpenVSP shows that added
-  twist, and a loft that matches OpenVSP builds it too.
+  station has (§3.7). On a free-form station the speed in $t$ is set by whoever wrote `u`, and in a
+  mixed span the other station's is OpenVSP's layout of its type (above). A designer writing `u`
+  by hand will not match that layout unless they know it, so the two need not agree.
 
 ```mermaid
 flowchart LR
     A["Free-form station<br/>knots at t = 0, 0.08, 0.17, ..."]
     B["Rounded rectangle<br/>corner from t = 0.33 to 0.83"]
-    T["Equal t<br/>joins what OpenVSP joins"]
+    T["Equal t<br/>joins what the section's u pairs,<br/>as OpenVSP does"]
     F["Matched features or lengths<br/>joins like shape to like shape"]
     A --> T --> B
     A --> F --> B
@@ -5553,7 +5567,7 @@ built is [OQ-DES-OML37](#open-questions); this question decides the layout of a 
 free-form station.
 
 It covers spans in which each station's four sides carry the same controls or none, which is
-every span of today's imports. A free-form station whose four sides carry different controls
+every span of today's imports and of the hand-authored case measured below. A free-form station whose four sides carry different controls
 stays refused, naming the span, until a shape needs it. So does a free-form station next to a
 point, an ellipse or a spiral rounded rectangle, whose layouts in $t$ have not been measured. Which
 outward direction a set angle or curvature is measured from on a `hermite_spline` or
@@ -5572,14 +5586,25 @@ prototype had laid out in $t$ every span of a run containing one. A run that joi
 an ordinary one through a blank station moved to OQ-DES-OML37. The two-sided case was measured for
 alternatives 1, 2 and 4.*
 
+*Re-posed 2026-12-14: made independent of where a free-form station comes from, since a designer
+can write one into the definition directly. The posing had argued from an imported file being
+authoritative. The argument for equal $t$ is now that it builds the surface OpenVSP builds of the
+same stations, whichever tool wrote them, and where that does not hold is stated. A hand-authored
+station was measured for every alternative.*
+
 **Alternatives**
 
 1. **OpenVSP's parameter.** Both stations of the span are laid out in OpenVSP's $t$: a free-form
-   station by its knots, a rounded rectangle or circle as OpenVSP lays it out (above), each exact
-   piece mapped evenly in length or angle onto its interval of $t$. Both are cut at every boundary
-   either has, by exact subdivision, pieces are joined at equal $t$, each piece's share of $v$ is
-   its interval of $t$, and nothing is reparameterized.
-   *Benefits.* The FreeCAD loft is OpenVSP's surface of the same file. Between free-form stations it is
+   station by its knots' `u`, a rounded rectangle or circle as OpenVSP lays it out (above), each
+   exact piece mapped evenly in length or angle onto its interval of $t$. Both are cut at every
+   boundary either has, by exact subdivision, pieces are joined at equal $t$, each piece's share of
+   $v$ is its interval of $t$, and nothing is reparameterized.
+   *Benefits.* Whoever writes a free-form station decides through its `u` which points are joined,
+   and can change it. Written to match its neighbor, the hand-authored square is within 0.0027 mm
+   and 0.07° of today's exact nose in the span to the identical square beyond it. That is the
+   error of the hand-written cubic corners. The FreeCAD loft is OpenVSP's surface of the same
+   stations, whichever tool wrote them, where the free-form station's controls carry no angle or
+   curvature. Between free-form stations it is
    within 0.0000 mm and 0.000° on today's tail as exported and imported, and again after an added
    station is widened 5% in OpenVSP; that tail is 0.103 mm and 1.9° from today's exact loft, the
    export's own error. In mixed spans it is within 0.0016 mm and 0.11° on the tail with its
@@ -5595,7 +5620,14 @@ alternatives 1, 2 and 4.*
    the span beyond its square is unchanged (0.0000 mm), the square is two-sided with no crease
    across it (0.000°), and the body builds as one valid closed solid.
    *Drawbacks.* It joins what OpenVSP joins, including the twist where the two stations' $t$ does
-   not agree. Between two free-form stations whose knots are spaced differently (the front station's
+   not agree, so a designer who writes `u` must write it to match the neighbor. The hand-authored
+   square written evenly, each segment a third of its quarter, is 0.15 mm and 4.1° from the
+   straight prism it should make with the identical square beyond it, and 0.76 mm and 8.1° from
+   today's nose in the span from the circle, with up to 5.8° along the body. Written in proportion
+   to length, the usual default, it is 0.025 mm and 1.8°, and 0.018 mm and 0.95°. Matching a
+   rounded rectangle means writing OpenVSP's layout of it (above), which a designer has to know or
+   be given. Even then the span from the circle is 0.18 mm and 2.2° from today's nose, OpenVSP's own
+   twist between a circle and a square at equal $t$. Between two free-form stations whose knots are spaced differently (the front station's
    respaced evenly, the back station's as exported, up to 0.042 apart in $t$), it is 0.042 mm and
    2.4° from the exact loft of the same shapes. In mixed spans the export's stations are spaced
    in the export's own $t$, which is not OpenVSP's layout of the neighboring rounded rectangle: the
@@ -5618,12 +5650,16 @@ alternatives 1, 2 and 4.*
    same valid closed solid. In mixed spans it is within 0.0052 mm and 0.31° of OpenVSP on the tail
    and 0.019 mm and 0.33° on the nose. On the two-sided nose with every control set, as alternative
    1: the span beyond the square unchanged, no crease across the square, one valid closed solid, and
-   at most 0.37° along the body where alternative 1 has 4.2°.
+   at most 0.37° along the body where alternative 1 has 4.2°. On the hand-authored square, at most
+   0.52° along the body where alternative 1 has up to 5.8°.
    *Drawbacks.* Degree 9 around the body between free-form stations instead of 3, and 17 in the mixed
    tail, 8 below FreeCAD's limit instead of 14. It departs from OpenVSP wherever the speed does
    step, by 0.003 mm on the mismatched pair. Its joins are still OpenVSP's, so it keeps
    alternative 1's twist: 0.043 mm and 2.4° on the mismatched pair, 0.28 mm and 9.7° on the mixed
-   tail and 0.027 mm and 1.5° on the mixed nose from the exact shapes. A speed step can remain at
+   tail and 0.027 mm and 1.5° on the mixed nose from the exact shapes. It keeps alternative 1's
+   dependence on the `u` a designer writes: at each spacing the hand-authored square's departures
+   from today's nose are within 0.03 mm and 0.7° of alternative 1's, 0.14 mm and 4.3° from the
+   straight prism when written evenly. A speed step can remain at
    an arc's ends, where the arc keeps its own parameter. A station's speed is set from its span's
    shares, so laid out from its own two stations, a blank station between two free-form spans has
    a different layout on each side, the case of OQ-DES-OML37; the cases above were measured with
@@ -5643,8 +5679,9 @@ alternatives 1, 2 and 4.*
    edges), though the whole body builds as a valid solid of 593,133.5 mm³. It refuses every mixed
    span measured, since a rounded rectangle has 12 segments, a circle 4 and the export's
    `bezier_spline`s 48, and it refuses any two free-form stations whose segment counts differ,
-   which an edit in OpenVSP that adds a point produces, so it was not measured on the two-sided
-   nose. Its shares are averaged over the span's stations, so a blank station between two such
+   which an edit in OpenVSP or by hand that adds a point produces, so it was not measured on the
+   two-sided nose. It refuses the hand-authored square's body too, whose circle-to-square span
+   joins 8 pieces to 12. Its shares are averaged over the span's stations, so a blank station between two such
    spans has a different layout on each side (OQ-DES-OML37). Degree 9 around.
    *Prerequisites.* As alternative 1.
 4. **Matched length within each quarter.** Each station is divided at its quarter points ($t$ = 0,
@@ -5661,11 +5698,19 @@ alternatives 1, 2 and 4.*
    mismatch between the export's $t$ and OpenVSP's layout of the rounded rectangles. On the
    two-sided nose it is the closest to today's exact nose in the span from the free-form circle to
    the square, 0.055 mm and 0.78° where alternatives 1 and 2 are 0.30 and 0.33 mm and 5.7° and
-   5.8°, and with every control set it leaves the span beyond the square unchanged.
+   5.8°, and with every control set it leaves the span beyond the square unchanged. A designer
+   writing a free-form section by hand need not know any layout: the hand-authored square gives
+   the same surface whichever `u` is written, within 0.0027 mm and 0.07° of today's exact nose in
+   the span to the identical square (the cubic corners' own error) and 0.024 mm and 0.81° in the
+   span from the circle. Its symmetry cell closes and builds as a valid solid of 897,615.6 mm³,
+   with at most 0.51° along the body.
    *Drawbacks.* Length fractions are not features. Where two stations' corners take different
    fractions of their quarters, it joins one station's corner to the other's side, so the surface
    twists: 2.06 mm and 16.7° from the exact loft between the tail's two end stations written as
-   `bezier_spline`s, where every other alternative is 0.002 mm and 0.08°. On the imported tail it is
+   `bezier_spline`s, where every other alternative is 0.002 mm and 0.08°. The designer has no way to
+   correct that within the span, since nothing they write changes which points it joins. The
+   hand-authored square does not show it: its corners take the same fraction of each quarter as
+   its neighbor's. On the imported tail it is
    0.15 mm and 4.8° from OpenVSP and 0.26 mm and 5.5° from today's exact loft, where alternative 1
    is 0.103 mm and 1.9°. It is never what OpenVSP shows: 0.36 mm and 10.6° from OpenVSP on the
    mixed tail, and 0.063 mm and 0.80° on the mixed nose, which is 0.055 mm and 0.94° from today's
@@ -5680,19 +5725,34 @@ alternatives 1, 2 and 4.*
 
 **Recommendation**
 
-Alternative 1. The imported file is authoritative, and this is the only alternative that builds
-what the designer saw in OpenVSP, exactly, on every case measured, mixed spans included. It is
-also the cheapest construction, cubic around the body between free-form stations. Its drawback, the twist
-added where two stations' $t$ does not agree, is OpenVSP's own, so the designer sees it in OpenVSP
-before importing and can correct it there. Alternative 3 joins features better only where knots of
+Alternative 1, though a designer who writes free-form sections by hand pays for it, as the
+hand-authored square shows. Its case does not depend on where a station came from. The section's
+`u` is the one thing in the definition that says which of its points goes with which point of the
+next station, and alternative 1 is the only one that honors it. So whoever writes the section,
+by hand, in OpenVSP or through the export, can see and correct which points are joined. The
+same choice makes the FreeCAD loft the surface OpenVSP builds from the same stations, exactly on
+every case measured, mixed spans included. A definition written in FreeCAD therefore keeps its shape
+when exported, wherever its free-form controls carry no angle or curvature. Alternative 1 is also
+the cheapest construction, cubic around the body between free-form stations.
+
+The cost falls on hand authoring. A `u` written without regard to the neighbor twists the span,
+by 4.1° between two identical squares when written evenly, and matching a rounded rectangle means
+writing OpenVSP's layout of it. The twist is a fault of the definition the designer can see and
+fix, in OpenVSP or in FreeCAD, not a fault of the construction. Alternative 4 removes it on the
+hand-authored square, and that is its real case, but it takes the correction out of the
+designer's hands. Where two stations' corners take different fractions of their quarters it
+joins unlike parts of the shape, by 2.06 mm and 16.7° between the tail's end stations, and
+nothing the designer writes changes that. On every all-free-form case that costs more than the twist
+it removes, by a factor of 2.5 to 1,000 in distance, and it is never what OpenVSP builds. A tool
+that writes a free-form section's `u` to match a neighbor's layout would answer alternative 1's
+cost without changing the construction ([OQ-DES-OML38](#open-questions)): matching normal
+directions, it brings the tail's hand-written station to within 0.072 mm and 1.6° of the exact
+loft, against 2.09 mm and 17.9° under alternative 4. Alternative 3 joins features better only where knots of
 the same index mark the same feature, which the export's own files do not satisfy, and it cannot
-join a free-form station to any other type. Alternative 4 was meant to remove the dependence on $t$, and
-does, but joins unlike parts of the shape wherever the stations' proportions differ. That costs
-more than the twist it removes on every all-free-form case, by a factor of 2.5 to 1,000 in
-distance. It gains only on the mixed cases: on the tail by 0.02 mm and 4.5°, and on the nose by
-0.6° in angle while doubling the distance. The mixed cases also show why the export writes
-every station of a span as an `EDIT_CURVE` (§5): kept as rounded rectangles, the tail's end
-stations meet the export's `EDIT_CURVE`s at a twist of 10° in OpenVSP itself.
+join a free-form station to any other type, so it refuses the hand-authored square's body. The mixed cases also
+show why the export writes every station of a span as an `EDIT_CURVE` (§5): kept as rounded
+rectangles, the tail's end stations meet the export's `EDIT_CURVE`s at a twist of 10° in OpenVSP
+itself.
 
 The requirement that a span's loft not depend on a free-form station elsewhere favors it further.
 Every alternative meets it where controls are set: on the two-sided nose the span beyond the
@@ -5770,6 +5830,36 @@ edges into a closed shell. The span ending on the free-form circle is within 0.0
 under alternative 4, so the free-form circle departs little from the circle it replaces, and the
 0.30 mm of alternatives 1 and 2 in the span after it is their layout, not its section. The ordinary span is untouched.
 The same body with the square's controls left blank is OQ-DES-OML37's case.
+
+*2026-12-14.* A hand-authored free-form station. Today's nose was lofted with its first 100 mm
+square, at x = 50 mm, written as a designer writes a `bezier_spline` by hand: 12 segments, each
+half side a cubic with handles at its thirds, each 10 mm corner one quarter-circle cubic, within
+0.0027 mm of the arc. Its shape is the square's, so today's exact nose is the reference, and the
+span to the identical square at x = 100 mm should be a straight prism. A designer also writes
+`u`, and three spacings were tried: even (each segment a third of its quarter), in proportion to
+arc length, and OpenVSP's layout of the rounded rectangle. Every control was kept as set. The
+method is the two-sided case's
+([oml34_hand_authored.csv](../data/oml34_hand_authored.csv)).
+
+| From today's exact nose | `u` written | 1, OpenVSP's $t$ | 2, $t$ with speed continuous | 4, matched length |
+| --- | --- | --- | --- | --- |
+| Circle to hand square | Even | 0.76 mm, 8.1° | 0.79 mm, 8.8° | 0.024 mm, 0.81° |
+| | By length | 0.018 mm, 0.95° | 0.024 mm, 0.81° | 0.024 mm, 0.81° |
+| | OpenVSP's layout | 0.18 mm, 2.2° | 0.18 mm, 2.3° | 0.024 mm, 0.81° |
+| Hand square to square | Even | 0.15 mm, 4.1° | 0.14 mm, 4.3° | 0.0027 mm, 0.07° |
+| | By length | 0.025 mm, 1.8° | 0.025 mm, 1.8° | 0.0027 mm, 0.07° |
+| | OpenVSP's layout | 0.0027 mm, 0.07° | 0.0027 mm, 0.07° | 0.0027 mm, 0.07° |
+| Largest angle along the body | Even | 5.8° | 0.52° | 0.51° |
+| FreeCAD, valid closed solid | Even | 899,751.2 mm³ | 900,160.0 mm³ | 897,615.6 mm³ |
+
+Today's exact nose is 897,621.5 mm³. Every net of every spacing built as one valid closed solid,
+the symmetry cell closing under alternative 4 too, because the hand square's corners take the
+same fractions of their quarters as its neighbor's. Alternative 4's surface is the same whichever
+`u` is written. Alternative 3 refuses the body, whose circle-to-square span joins 8 pieces to 12.
+The 0.0027 mm and 0.07° left in the square-to-square span is the hand-written corner's departure
+from the arc. The span from the circle keeps 0.18 mm and 2.2° under alternative 1 even with
+OpenVSP's layout written: that is the twist of joining a circle and a square at equal $t$
+with both laid out as OpenVSP lays them out.
 
 ### OQ-DES-OML35 — Which rule replaces the true normal for a set angle and curvature on a cubic free-form section — OPEN
 
@@ -6181,6 +6271,275 @@ solve's to within 10⁻⁸ m, so the distance is the spreading of one value per 
 that turns from circle to square, not the solve. With the circle exact the side-midpoint bodies
 also show a crease of up to 1.8° along the body. That crease comes from a set angle on a section
 whose curvature steps, the set-control rule's own (§3.3), not from this question.
+
+### OQ-DES-OML38 — Whether a tool writes a free-form station's `u` from its neighbor, and by which rule — OPEN
+
+**Problem**
+
+Terms used here:
+
+- A **free-form station** is one whose section is a `polygon`, `hermite_spline` or
+  `bezier_spline` (§3.1): a closed chain of straight or cubic segments through points the
+  designer places. Each segment end, a **knot**, carries a value of the definition's `u`, the
+  section parameter, which runs from 0 to 4 once around the section (0 at the right side, 1 at
+  the bottom, 2 at the left, 3 at the top). It is OpenVSP's section parameter $t$, and whoever
+  writes the section writes it.
+- OpenVSP gives its other section types a $t$ of its own. On a **rounded rectangle** each straight
+  half side runs at the rate of the rectangle without its rounding, and each corner takes the rest
+  of its quarter, its middle at $t$ = 0.5, 1.5, 2.5 or 3.5. On a circle $t$ runs evenly in angle.
+- [OQ-DES-OML34](#open-questions) recommends that the loft join a free-form station to its
+  neighbor at **equal $t$**: the point at each $t$ on one station is joined to the point at the
+  same $t$ on the next. Where the two stations' $t$ do not mark corresponding points, the surface
+  twists.
+
+So under that recommendation a designer who writes a free-form section must also write `u` to
+match the neighbor, and the twist is the price of getting it wrong. Measured on today's nose with
+its 100 mm square at x = 50 mm written by hand as a `bezier_spline` with `u` spaced evenly (each
+segment a third of its quarter), the span to the identical square beyond it is 0.15 mm and 4.1°
+from the straight prism it should be, and the span from the 85 mm circle before it is 0.76 mm
+and 8.1° from today's exact nose. Matching means knowing OpenVSP's layout of the neighbor.
+
+A **tool** could write `u` instead. Given a free-form station and a neighbor, it would set each
+knot's `u` to the neighbor's $t$ at the point that corresponds to that knot, leaving the
+section's points, and so its shape, unchanged. This question is whether to provide one and which
+correspondence it uses. Which neighbor it reads where the two differ is
+[OQ-DES-OML39](#open-questions), and what it does with a `hermite_spline`, whose shape moves
+with `u`, is [OQ-DES-OML40](#open-questions). The loft itself is unchanged: the tool only writes a
+field of the definition, which the designer can still edit, so every alternative is buildable as
+OQ-DES-OML34's alternative 1 is.
+
+The question matters only if OQ-DES-OML34 lays spans out in $t$ (its alternatives 1 and 2); its
+alternative 4 does not use `u`. Nothing printed depends on it today.
+
+```mermaid
+flowchart LR
+    K["Knot of the free-form station"]
+    L["Rule L: same fraction<br/>of the quarter's length"]
+    P["Rule P: same polar angle<br/>about the center"]
+    G["Rule G: same outward<br/>normal direction"]
+    R["Neighbor's t there<br/>becomes the knot's u"]
+    K --> L --> R
+    K --> P --> R
+    K --> G --> R
+```
+
+*Posed 2026-12-15, at the project owner's request to investigate the tool OQ-DES-OML34's
+recommendation names as the answer to its cost for hand authoring.*
+
+**Alternatives**
+
+1. **No tool.** The designer writes `u`, with OpenVSP's layout of each section type documented
+   here (§3.1, OQ-DES-OML34) so that it can be matched by hand.
+   *Benefits.* Nothing to build or maintain. The designer keeps full control of `u`.
+   *Drawbacks.* Matching is arithmetic the designer must do, and the obvious choices twist the
+   surface. Written evenly, the hand square is 0.15 mm and 4.1° from the prism and 0.76 mm and 8.1°
+   from the circle. Written as OpenVSP lays out the station's own shape, it is right against an
+   identical neighbor but not against a different one: on today's tail, its 100 × 100 mm station
+   written that way is 0.54 mm and 9.6° from the exact loft to the 30 × 60 mm station, where
+   written evenly it is 0.30 mm and 6.6°.
+   *Prerequisites.* None.
+2. **Rule L, length fraction.** Each knot's `u` is the neighbor's $t$ at the same fraction of the
+   same quarter's length, the quarters taken from the station's own knots at `u` = 0, 1, 2 and 3.
+   It writes OQ-DES-OML34's alternative 4 correspondence into `u`.
+   *Benefits.* Defined against every neighbor type, the circle included. Against the identical
+   square it writes OpenVSP's layout exactly (0.0027 mm and 0.07°, the cubic corners' own error).
+   Against the circle, 0.048 mm and 0.70° in the span from it.
+   *Drawbacks.* It fails as alternative 4 does wherever the stations' corners take different
+   fractions of their quarters: on the tail, 1.87 mm and 18.9° from the exact loft, with a crease
+   of 11.5° along the body.
+   *Prerequisites.* OQ-DES-OML34 deciding a layout in $t$.
+3. **Rule P, polar angle.** Each knot's `u` is the neighbor's $t$ at the same angle about the
+   section's center.
+   *Benefits.* Simple, and defined against every neighbor that every ray from the center crosses
+   once. Against the identical square it writes OpenVSP's layout exactly.
+   *Drawbacks.* Worst on every case where the stations differ: 3.31 mm and 29.3° on the tail, and
+   against the circle 0.084 mm and 2.4°, then 0.052 mm and 2.6° in the span beyond. It is undefined
+   for a section a ray from the center crosses twice, such as a deep keel; that case was not
+   measured.
+   *Prerequisites.* As alternative 2.
+4. **Rule G, normal direction.** Each knot's `u` is the neighbor's $t$ at the point whose outward
+   normal points the same way. Where both stations have a straight stretch with that normal, the
+   knot goes to the same fraction of the neighbor's stretch. Where the free-form station has a
+   straight stretch and the neighbor has none with its normal, every knot on it would get one
+   $t$, and the rule refuses, naming the station.
+   *Benefits.* It joins side to side and corner to corner whatever the stations' proportions,
+   which no other rule does: on the tail, 0.072 mm and 1.6° from the exact loft and within 117 mm³
+   (0.02%) of its volume, where every other choice is 0.30 mm and 6.6° or worse. Against the
+   identical square it writes OpenVSP's layout exactly.
+   *Drawbacks.* It refuses against a circle wherever the free-form station is straight, which the
+   hand square is. The normal of a section with a concave stretch turns back, so the rule cannot
+   map it one to one and would refuse; not measured. Up to 2.5° along the body on the tail, from
+   the speed steps alternative 1 keeps.
+   *Prerequisites.* As alternative 2.
+5. **Rule G, with rule L where G refuses.** As alternative 4, and where it refuses, rule L for the
+   whole station.
+   *Benefits.* Always gives a `u`. Rule G's result wherever G applies (0.072 mm and 1.6° on the
+   tail), and rule L's against a circle (0.048 mm and 0.70°).
+   *Drawbacks.* Which correspondence the designer gets depends on the neighbor's shape, and the
+   fallback carries rule L's failure on differing proportions to every case where G refuses.
+   *Prerequisites.* As alternative 2.
+
+**Recommendation**
+
+Alternative 5. Rule G is the only correspondence that holds when the two stations' proportions
+differ, by a factor of four in distance over the next best on the tail, and differing proportions
+are the ordinary case between stations of a body. Rule L is the best of the rest against a circle,
+where G cannot work, so falling back to it gives the designer a `u` in every case. The `u` the tool
+writes is a starting point the designer can see and edit, so the fallback's weakness is visible,
+not hidden in the construction. Alternative 1 leaves the designer the arithmetic that produced
+the 4.1° and 9.6° twists measured. If OQ-DES-OML34 chooses its alternative 4, this question
+lapses.
+
+**Evidence**
+
+*2026-12-15.* Each rule was prototyped in scratch, not kept. The free-form station is a rounded
+rectangle written by hand as a 12-segment `bezier_spline`, its shape fixed and its `u` rewritten by
+the rule, and the body lofted under OQ-DES-OML34's alternative 1 and compared with its exact loft:
+today's nose with its x = 50 mm square written so, and today's tail with every control blank and
+its 100 × 100 mm station written so. Each control net was built by the production
+`oml_solid.build` in FreeCAD 1.1.3, and every one gave a valid closed solid
+([oml38_u_tool.csv](../data/oml38_u_tool.csv)).
+
+| `u` written | Tail, 100 × 100 to 30 × 60 mm | Nose, circle to square | Nose, square to square |
+| --- | --- | --- | --- |
+| Evenly | 0.30 mm, 6.6° | 0.76 mm, 8.1° | 0.15 mm, 4.1° |
+| OpenVSP's layout of its own shape | 0.54 mm, 9.6° | 0.18 mm, 2.2° | 0.0027 mm, 0.07° |
+| Rule L | 1.87 mm, 18.9° | against the circle: 0.048 mm, 0.70° | against the circle: 0.014 mm, 1.35° |
+| Rule P | 3.31 mm, 29.3° | against the circle: 0.084 mm, 2.4° | against the circle: 0.052 mm, 2.6° |
+| Rule G | 0.072 mm, 1.6° | against the circle: refused | against the circle: refused |
+| OQ-DES-OML34 alternative 4, no `u` | 2.09 mm, 17.9° | 0.024 mm, 0.81° | 0.0027 mm, 0.07° |
+
+Against the square after it, all three rules write OpenVSP's layout of the square, so the nose's
+rows for that neighbor equal the second row. The 0.18 mm and 2.2° left in the span from the circle
+is then the twist of joining a circle to a square at equal $t$, both laid out as OpenVSP lays them
+out. Rule G's u on the tail puts the 100 mm station's corners exactly where OpenVSP puts the
+30 × 60 mm station's, from $t$ = 0.333 to 0.833 in the first quarter, so the loft joins corner to
+corner. Rules L and P spread the corner over 0.28 to 0.41 and 0.20 to 0.31, inside the neighbor's
+side.
+
+### OQ-DES-OML39 — Which neighbor a tool reads when a free-form station's two neighbors differ — OPEN
+
+**Problem**
+
+A free-form station (`polygon`, `hermite_spline` or `bezier_spline`, §3.1) carries one section
+parameter `u`, one value per knot running from 0 to 4 around the section. If OQ-DES-OML34 lays
+spans out at equal $t$, that one `u` serves both spans the station touches. A tool that writes `u`
+from a neighbor's layout ([OQ-DES-OML38](#open-questions)) can match only one neighbor exactly
+where the two are laid out differently, and the other span then twists. This question is which
+neighbor the tool reads.
+
+Measured on today's nose with its 100 mm square at x = 50 mm written by hand as a `bezier_spline`,
+between the 85 mm circle before it and an identical square after it, no choice is best in both
+spans. Matching the square leaves 0.18 mm and 2.2° in the span from the circle. Matching the
+circle (rule L, since rule G refuses there) leaves 0.014 mm and 1.35° in the span to the square.
+Nothing printed depends on this today, and it lapses if no tool is provided.
+
+*Posed 2026-12-15, with OQ-DES-OML38.*
+
+**Alternatives**
+
+1. **The designer names the neighbor.** The tool takes the neighbor as an argument, with no
+   default.
+   *Benefits.* The designer decides which span matters: against the square, 0.0027 mm and 0.07° in
+   the span to it and 0.18 mm and 2.2° in the span from the circle; against the circle, 0.048 mm
+   and 0.70° and 0.014 mm and 1.35°.
+   *Drawbacks.* The designer must understand the trade to choose, and must choose every time.
+   *Prerequisites.* OQ-DES-OML38 deciding for a tool.
+2. **The average of both.** Each knot's `u` is the mean of what the rule writes against each
+   neighbor (against an end station, its one neighbor).
+   *Benefits.* No choice for the designer, and neither span is left at its worst: 0.11 mm and 1.39°
+   in the span from the circle and 0.0036 mm and 0.67° in the span to the square, with at most 0.31°
+   along the body.
+   *Drawbacks.* Neither span is matched: the span to the square is nine times its best angle, the
+   span from the circle twice its best. The mean of two `u` sequences can come out of order when
+   the neighbors differ greatly, which the tool would then refuse; not seen on this case.
+   *Prerequisites.* As alternative 1.
+
+**Recommendation**
+
+Alternative 1. Which span should be matched depends on what the designer is shaping, and the
+average serves neither: it leaves 1.39° and 0.67° where naming a neighbor gets one span to 0.07°.
+Requiring the argument keeps the trade visible. Alternative 2 would suit a designer who wants no
+decision, and could be added later as an explicit choice.
+
+**Evidence**
+
+*2026-12-15.* Measured as OQ-DES-OML38's nose case, with the station's `u` written by rule L
+against each neighbor, and by their average. Rules G and L write the same `u` against the square,
+so the average is the same for either rule there
+([oml38_u_tool.csv](../data/oml38_u_tool.csv)).
+
+| `u` written against | Circle to square | Square to square | Largest angle along the body | FreeCAD |
+| --- | --- | --- | --- | --- |
+| The square after it | 0.18 mm, 2.2° | 0.0027 mm, 0.07° | 1.0° | valid closed solid, 898,164.3 mm³ |
+| The circle before it | 0.048 mm, 0.70° | 0.014 mm, 1.35° | 0.44° | valid closed solid, 897,779.2 mm³ |
+| The average of both | 0.11 mm, 1.39° | 0.0036 mm, 0.67° | 0.31° | valid closed solid, 897,975.5 mm³ |
+
+Today's exact nose is 897,621.5 mm³.
+
+### OQ-DES-OML40 — What a tool that writes `u` does with a `hermite_spline` — OPEN
+
+**Problem**
+
+A tool that rewrites a free-form station's section parameter `u` to match a neighbor
+([OQ-DES-OML38](#open-questions)) is meant to change which points the loft joins, not the
+section's shape. For two of the three free-form types that holds: a `bezier_spline`'s curve is
+fixed by its control points and a `polygon`'s by its points, whatever `u` says. A
+`hermite_spline` is different. It is a cubic through each pair of consecutive points whose slope
+at each point is a central difference on the points around it, taken in `u` (OpenVSP's rule for
+its smooth interpolating edit curve, §3.1), so its curve moves when `u` changes.
+
+Measured on a `hermite_spline` through 16 points of the 100 mm square with 10 mm corners, the
+curve moved by 1.17 mm when `u` was rewritten from even spacing to OpenVSP's layout of the square,
+the `u` every rule writes against an identical neighbor, and by 3.87 mm when rewritten to rule G's
+`u` against the tail's 30 × 60 mm station. Those are far larger than the twists the tool exists
+to remove. This question decides what the tool does with a `hermite_spline`. It lapses if no tool
+is provided.
+
+*Posed 2026-12-15, with OQ-DES-OML38.*
+
+**Alternatives**
+
+1. **Refuse it.** The tool refuses a `hermite_spline`, naming the station.
+   *Benefits.* Nothing changes that the designer did not ask for.
+   *Drawbacks.* A designer who draws with the interpolating type gets no help with `u`.
+   *Prerequisites.* OQ-DES-OML38 deciding for a tool.
+2. **Convert it to a `bezier_spline` first.** The tool writes the section as the `bezier_spline` of
+   the same cubics, each point's two handles where the slopes put them and every point marked
+   smooth, then rewrites `u`.
+   *Benefits.* The shape is kept exactly: a `hermite_spline`'s segments already are cubic Bézier
+   segments (§3.1), so the conversion is a change of type, not a fit. The tool then works on every
+   free-form type.
+   *Drawbacks.* The designer's section changes type. Moving a point afterwards no longer moves its
+   neighbors' slopes with it, which is why the designer chose the type. The tool must say it did
+   this.
+   *Prerequisites.* As alternative 1.
+3. **Rewrite `u` and let the shape move.**
+   *Benefits.* The section keeps its type and its points.
+   *Drawbacks.* The shape moves by 1.2 to 3.9 mm on the case measured, without the designer
+   placing anything, to save a twist that is at most 0.8 mm on the hand-written cases measured.
+   *Prerequisites.* As alternative 1.
+
+**Recommendation**
+
+Alternative 2. The tool exists to change the join without changing the shape, and the conversion
+keeps the shape exactly, at the cost of a change of type the tool reports. Alternative 3 changes
+the shape by more than the twists it fixes. Alternative 1 is the safe default if a change of type
+made by a tool is unwanted, and it would leave the designer to convert by hand.
+
+**Evidence**
+
+*2026-12-15.* A `hermite_spline` was written through 16 points of the 100 mm square (in each
+quarter the side's midpoint and the corner's start, middle and end) with four spacings of `u`,
+and each curve was compared with the same points at even spacing and with the exact rounded
+square, on 6,400 points per curve ([oml40_hermite_u.csv](../data/oml40_hermite_u.csv)).
+
+| `u` written | Moved from even spacing | From the exact square |
+| --- | --- | --- |
+| Even | 0 | 0.73 mm |
+| In proportion to the distance between points | 1.69 mm | 1.90 mm |
+| OpenVSP's layout of the square | 1.17 mm | 1.39 mm |
+| Rule G against the 30 × 60 mm station | 3.87 mm | 3.96 mm |
 
 ## Test Strategy
 

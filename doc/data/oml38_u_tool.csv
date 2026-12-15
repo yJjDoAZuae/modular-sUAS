@@ -1,0 +1,25 @@
+# Rules a tool could use to write a free-form station's u from a neighbor's layout (oml.md OQ-DES-OML38, OQ-DES-OML39). Measured 2026-12-15, U = 1.
+# The free-form station F is a rounded rectangle written by hand as a 12-segment bezier_spline (each half side a cubic with handles at its thirds, each corner one quarter-circle cubic, within 0.0027 mm of the arc). Its u is rewritten by the rule, its shape unchanged, and lofted under OQ-DES-OML34 alternative 1 (equal t, a rounded rectangle and circle laid out in t as OpenVSP lays them out).
+# case nose: today's nose, F = its 100 mm square at x = 50 mm, every control set as today's nose sets it; reference today's exact nose (897621.5 mm3). Spans 0 to 6, 6 to 50 and 50 to 100 mm; the neighbor before F is the 85 mm circle, the one after it an identical square.
+# case tail: today's tail with every control blank, F = its 100 x 100 mm station at x = 150 mm, its neighbor the 30 x 60 mm station at x = 250 mm (10 mm corners); reference the exact loft of the two rounded rectangles with blank controls (534749.3 mm3). One span.
+# neighbor: next, prev, or avg (u the average of rule L against each neighbor); - for u written without a tool.
+# rule: even = each segment a third of its quarter; own = OpenVSP's layout of F's own rounded rectangle; L = each knot at the neighbor's t at the same fraction of the quarter's length; P = at the same polar angle about the section's center; G = at the same outward normal direction, straight stretches matched by fraction of their length; alt4 = OQ-DES-OML34 alternative 4 (matched length), which does not use u. G against the circle is refused: the square's straight sides have no straight stretch of the same normal on the circle.
+# u_first_quarter: the first four knots' u. spanN_mm/deg: largest distance and normal angle from the reference, 81 points per patch projected onto it.
+# valid..max_deg_along: the control net built by the production oml_solid.build in FreeCAD 1.1.3, symmetry cell mirrored; max_deg_along is the largest angle across a face edge along the body.
+case,neighbor,rule,u_first_quarter,span0_mm,span0_deg,span1_mm,span1_deg,span2_mm,span2_deg,valid,closed,faces,volume_mm3,max_deg_along
+nose,-,even,0 0.3333 0.6667 1,0.0000,0.000,0.7620,8.083,0.1482,4.132,True,True,58,899751.2,5.839
+nose,-,own,0 0.4 0.6 1,0.0000,0.000,0.1782,2.200,0.0027,0.072,True,True,50,898164.3,1.004
+nose,next,L,0 0.4 0.6 1,0.0000,0.000,0.1782,2.201,0.0027,0.072,True,True,58,898164.5,1.005
+nose,next,P,0 0.4 0.6 1,0.0000,0.000,0.1782,2.200,0.0027,0.072,True,True,50,898164.3,1.004
+nose,next,G,0 0.4 0.6 1,0.0000,0.000,0.1782,2.200,0.0027,0.072,True,True,50,898164.3,1.004
+nose,prev,L,0 0.4136 0.5864 1,0.0000,0.000,0.0482,0.697,0.0144,1.354,True,True,58,897779.2,0.436
+nose,prev,P,0 0.4258 0.5742 1,0.0000,0.000,0.0843,2.372,0.0517,2.596,True,True,58,897405.7,1.927
+nose,prev,G,refused,,,,,,,,,,,
+nose,avg,L,0 0.4068 0.5932 1,0.0000,0.000,0.1131,1.388,0.0036,0.674,True,True,58,897975.5,0.311
+nose,-,alt4,-,0.0000,0.000,0.0241,0.809,0.0027,0.072,True,True,58,897615.6,0.508
+tail,-,even,0 0.3333 0.6667 1,0.2964,6.610,,,,,True,True,22,534292.8,4.649
+tail,-,own,0 0.4 0.6 1,0.5445,9.587,,,,,True,True,26,533598.1,0.974
+tail,next,L,0 0.2836 0.4084 1,1.8717,18.946,,,,,True,True,26,528429.2,11.479
+tail,next,P,0 0.2 0.3125 1,3.3083,29.311,,,,,True,True,26,522268.8,25.014
+tail,next,G,0 0.3333 0.8333 1,0.0721,1.616,,,,,True,True,18,534632.5,2.490
+tail,-,alt4,-,2.0927,17.873,,,,,True,True,26,527561.7,1.569
