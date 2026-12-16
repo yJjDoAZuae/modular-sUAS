@@ -120,7 +120,7 @@ to the type is refused.
 | --- | --- | --- | --- | --- |
 | `width_m` | float | m | > 0 | Extent along $y$ |
 | `height_m` | float | m | > 0 | Extent along $z$ |
-| `corner_radius_m` | float or table | m | ≥ 0; each no more than half the shorter side it sits on | One radius for all four corners, or a table keyed by corner name giving each |
+| `corner_radius_m` | float or table | m | ≥ 0; each no more than half the shorter side it sits on | One radius for all four corners, or a table keyed by corner name giving each. A radius of zero is a square corner ([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)), which the loft does not yet build |
 | `skew` | float | — | Optional, default 0 | OpenVSP's `RoundRect_Skew`: the top side's shift along $y$, as a fraction of the width |
 | `vskew` | float | — | Optional, default 0 | OpenVSP's `RoundRect_VSkew`: the right side's shift along $z$, as a fraction of the height |
 | `keystone` | float | — | ∈ (0, 1); optional, default 0.5 | OpenVSP's `RoundRect_Keystone`: how the top's width compares with the bottom's; 0.5 is a rectangle |
@@ -150,7 +150,7 @@ circle OpenVSP assumes.
 | `height_m` | float | m | > 0 | Height the points are scaled by |
 | `points` | array of [float, float] | — | Each coordinate ∈ [−0.5, 0.5]; at least 3; for `bezier_spline` a multiple of 3 | Points as fractions of width ($y$) and height ($z$), in the order of increasing `t` |
 | `t` | array of floats | — | One per point, or for `bezier_spline` one per segment end; from 0, strictly increasing, below 4 | Each point's section parameter $t$ |
-| `smooth` | array of booleans | — | `bezier_spline` only, where it is optional, default all true; same length as `t` | Whether the curve is tangent-continuous at each segment end (OpenVSP's G1 flag), in which case its two handles must be in line with it |
+| `smooth` | array of booleans | — | `bezier_spline` only, where it is optional, default all true; same length as `t` | Whether the curve is tangent-continuous at each segment end (OpenVSP's G1 flag), in which case its two handles must lie on one line with it, on opposite sides; handles on the same side make a cusp, which is not smooth |
 
 A `polygon` joins consecutive points by straight lines. A `hermite_spline` joins them by cubics
 whose slope at each point is the central difference on the points about it, as OpenVSP builds its
@@ -158,6 +158,14 @@ whose slope at each point is the central difference on the points about it, as O
 point, three per segment, and its `t` and `smooth` apply to the segment ends only, every third
 point. Each curve closes back to its first point, which is not repeated. OpenVSP's corner rounding
 of edit-curve points has no field here, and an import refuses a curve that uses it.
+
+`t` moves no point. It decides which points the loft joins: a span touching a free-form station is
+laid out in OpenVSP's parameter $t$ and joined at equal $t$, so labels that do not mark the
+neighbor's corresponding points twist the span
+([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)).
+A tool writes `t` from the neighbors, with a weight between them that the designer gives; the field
+stays the designer's to edit. The FreeCAD loft does not yet build spans touching a free-form
+station, and refuses them.
 
 `super_ellipse`, `file_fuse` and every type not listed here are refused, naming the station and
 the type ([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean)).
@@ -265,6 +273,10 @@ problem) and the field. Beyond the per-field constraints:
 - `tessellation.points_round` is $8k + 1$ between 9 and 1001, and every station but the first has
   `points_along` between 2 and 1000;
 - mirror plane names are unique, as are station names.
+
+The loft refuses a `rounded_rectangle` corner of radius zero that a mirror plane crosses, naming the
+station and the plane, since a square corner cannot meet the plane square
+([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)); it does not build square corners yet.
 
 **Not yet read: `tessellation` and `points_along`** (oml.md plan IP-OML-30). Until then `read()`
 refuses a file that has them, as it refuses any key it does not know, and the two committed files

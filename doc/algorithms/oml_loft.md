@@ -612,6 +612,75 @@ with its field enters §4.2 with $m = \max(9, 4 + q)$ and $d = 4$.
 - **The turn.** $\phi < \pi$ keeps $\sin(\phi/2) > 0$; a transition turning more than the corner
   is not a transition.
 
+### 3.4 A stand-in for the unit normal on a cubic segment
+
+A rational stand-in for a cubic segment's unit normal, exact in direction, so that a lengthwise
+angle measured from the normal gives an exact NURBS surface.
+
+#### Problem Statement
+
+A free-form cross-section's segment is a planar cubic $\mathbf{C}(f)$ (m), $f \in [0, 1]$
+dimensionless. Its unit outward normal is
+
+$$
+\hat{\mathbf{n}}(f) = \frac{J\,\mathbf{C}'(f)}{\sigma(f)}, \qquad \sigma(f) = \lvert \mathbf{C}'(f) \rvert ,
+$$
+
+where $J$ turns a plane vector a quarter turn outward and $\sigma$ (m) is the segment's speed. A
+lengthwise direction set at an angle $\theta$ (rad) from the body axis $\hat{\mathbf{x}}$ with
+strength $S$ and length scale $\ell$ (m) is
+$\mathbf{D} = \ell S(\cos\theta\,\hat{\mathbf{x}} + \sin\theta\,\hat{\mathbf{n}})$. Since
+$\sigma^2$ is a polynomial of degree 4 that is not in general a perfect square, $\sigma$ is not a
+polynomial and $\hat{\mathbf{n}}$ is not rational, so no NURBS surface holds $\mathbf{D}$. The
+problem is to replace $\sigma$ by a polynomial $s(f) > 0$ such that $J\mathbf{C}'/s$ has
+$\hat{\mathbf{n}}$'s direction everywhere, length near 1, and no new discontinuity at the
+segment's ends.
+
+#### Derivation
+
+The direction of $J\mathbf{C}'/s$ is that of $J\mathbf{C}'$ for any $s > 0$, so the direction is
+exact whatever $s$ is. Its length is $\sigma/s$. Where two segments meet with a common tangent, a
+surface edge or curvature step along the joint line appears unless the stand-in and its first two
+derivatives agree from both sides, which holds if $s$ matches $\sigma$, $\sigma'$ and $\sigma''$ at
+each end, because the segments' own derivatives already agree there. Differentiating
+$\sigma^2 = \mathbf{C}'\cdot\mathbf{C}'$ twice:
+
+$$
+\sigma' = \frac{\mathbf{C}'\cdot\mathbf{C}''}{\sigma}, \qquad
+\sigma'' = \frac{\lvert\mathbf{C}''\rvert^{2} + \mathbf{C}'\cdot\mathbf{C}''' - \sigma'^{2}}{\sigma} .
+$$
+
+Six values, three at each end, fix a quintic. With $h_0, \dots, h_5$ the quintic Hermite basis on
+$[0, 1]$ (value, first and second derivative at 0, then second derivative, first derivative and
+value at 1):
+
+$$
+s(f) = h_0\,\sigma(0) + h_1\,\sigma'(0) + h_2\,\sigma''(0) + h_3\,\sigma''(1) + h_4\,\sigma'(1)
+ + h_5\,\sigma(1) .
+$$
+
+$J\mathbf{C}'$ has degree 2, so the stand-in is a rational curve of degree 5 with denominator $s$.
+
+#### Parameterization
+
+The surface leaving a station is formed from the section and its direction and curvature fields,
+all over the common denominator $s$; a span joins two stations, each with its own denominator, so
+its patch carries $s_a s_b$. Around the body a patch between two segments that both set an angle
+has degree $3 + 5 + 5 = 13$: the cubic section raised by both denominators. Where only one station
+sets an angle the degree is $3 + 5 = 8$, and where neither does, 3.
+
+#### Bounds and Degenerate Cases
+
+- **Positivity.** $s$ interpolates a positive function but may dip to zero between the ends on a
+  segment whose speed varies strongly; such a segment has no stand-in and is refused.
+- **Length error.** $\lvert\sigma/s - 1\rvert$ was below $4 \times 10^{-6}$ on the cases measured,
+  which places the surface within $2 \times 10^{-8}$ m of the true-normal surface.
+- **Degree.** 13 is within the limit of 25 on B-spline degree; a reparameterization of the segment
+  that multiplied its degree, as making its speed continuous across joints would, raises it above
+  25 where both stations set angles.
+- **Sharp points.** At a point where two segments meet without a common tangent the two segments'
+  normals differ, and no stand-in joins them.
+
 ---
 
 ## 4. Compatible cross-sections
@@ -789,6 +858,314 @@ transition.
 - A point cross-section is a degenerate compatible curve, all of whose control points coincide and
   whose speed is zero, so §3.2 leaves it unreparameterized; the surface closes there with a normal
   defined only by the limit of its neighbors.
+
+### 4.3 Joining at OpenVSP's section parameter
+
+How two cross-sections are joined at equal values of OpenVSP's section parameter, keeping every
+piece exact.
+
+#### Problem Statement
+
+Each cross-section is a closed chain of exact pieces: lines, circular arcs as rational quadratics
+(§3.1) and cubic Bézier segments. OpenVSP's **section parameter** $t \in [0, 4)$ (dimensionless)
+counts quarters of a turn from the middle of the right side: 1 at the bottom, 2 at the left, 3 at
+the top. Each piece boundary has a value of $t$. The problem is to join two cross-sections so that
+points of equal $t$ correspond, with every patch an exact rational Bézier patch.
+
+#### Derivation
+
+**The rounded rectangle's $t$.** Let a quarter run from the middle of a side of half length $H$
+(m) to the middle of the next side, of half length $W$ (m), through a corner of radius $r$ (m).
+OpenVSP gives the rectangle without its rounding half a unit of $t$ per half side, so its sharp
+corner sits at $t = 0.5$ into the quarter. The straight part of the first half side, of length
+$H - r$, keeps that rate:
+
+$$
+t_1 = \frac{H - r}{2H}, \qquad t_2 = 1 - \frac{W - r}{2W} ,
+$$
+
+so the first straight part runs from 0 to $t_1$ and the second from $t_2$ to 1. The corner takes
+the rest, in two halves that meet at $t = 0.5$: the first turns 45° evenly in angle over
+$[t_1, 0.5]$, the second over $[0.5, t_2]$. A circle is the case $H = W = r$, where
+$t_1 = t_2 = 0.5$ and $t$ runs evenly in angle.
+
+**A free-form section's $t$** is its knots' labels, and $t$ runs evenly with each segment's own
+parameter between them.
+
+**Cutting.** Let $T$ be the union of both sections' boundary values. Each section is cut at every
+value of $T$ inside one of its pieces. On a line or a Bézier segment spanning $[t_a, t_b]$ the cut
+at $t^*$ is at the piece's own parameter $u^* = (t^* - t_a)/(t_b - t_a)$. On an arc of total turn
+$2\alpha$ (rad) spanning $[t_a, t_b]$ evenly in angle, the cut is at the angle
+$\psi^* = 2\alpha\,(t^* - t_a)/(t_b - t_a)$ from its start. The symmetric rational quadratic arc
+with end weights 1 and middle weight $\cos\alpha$ reaches the angle $\psi$ from its start at
+
+$$
+u = \frac{1}{2}\left(1 + \frac{\tan\big((\psi - \alpha)/2\big)}{\tan(\alpha/2)}\right) ,
+$$
+
+which follows from its stereographic form,
+$\tan\big((\psi - \alpha)/2\big) = (2u - 1)\tan(\alpha/2)$. Each cut is made by de Casteljau
+subdivision of the homogeneous control points, which reproduces each part exactly.
+
+**Joining.** After cutting, the two sections have pieces over the same intervals of $t$. Piece $k$
+of one is joined to piece $k$ of the other, each keeping its own parameter, and the common
+parameter $v$ of the surface equals $t$ at the joints: piece $k$'s share of $v$ is its interval
+of $t$. Pieces are raised to a common degree and assembled as in §4.1 and §4.2.
+
+#### Parameterization
+
+The inputs are each section's pieces and their boundary values of $t$: for a rounded rectangle
+$t_1$ and $t_2$ in each quarter from its half sides and radii; for a free-form section the field
+`t` of its definition. Around the body a patch between two cubic segments has degree 3, a line
+being raised to 3 beside a cubic; beside an arc it is the arc's 2 raised to the other piece's
+degree.
+
+#### Bounds and Degenerate Cases
+
+- **Equal $t$ inside an arc.** An arc's rational parameter does not run evenly in angle, so inside
+  an arc piece the points joined at equal $v$ are at equal $t$ only at its ends. The departure in
+  the fraction of the piece is at most 0.0025 on a 45° arc and 0.010 on a 90° arc. Lines and
+  Bézier segments run evenly in $t$, so on them points of equal $t$ are joined throughout.
+- **Labels.** The join is only as good as the labels: where two sections' $t$ do not mark
+  corresponding points, the lines joining them slant across the body and the surface twists.
+- **Patch count.** Every boundary of either section cuts both, so the patches number at most the
+  sum of the two sections' pieces.
+
+### 4.4 Labels by normal direction, and a weighted mean of two labelings
+
+How a free-form section's knot labels are written from a neighbor's layout, and from two.
+
+#### Problem Statement
+
+A free-form section $F$ has knots $p_k$, $k = 0, \dots, m - 1$, in order around it, with the knots
+at $t = 0, 1, 2, 3$ fixed at its quarter points. A neighboring section $R$ has a known $t$ (§4.3).
+The problem is to give each knot of $F$ the label $\tau_k$ (dimensionless) of the point of $R$ that
+corresponds to it, with $\tau_k$ strictly increasing, without moving any point of $F$; and, where
+$F$ has a neighbor on each side, to combine the two labelings with a weight $w \in [0, 1]$.
+
+#### Derivation
+
+**Rule G, by normal direction.** Let $\beta(p)$ (rad) be the angle of the outward normal at a point
+$p$, measured around the section. On a convex section $\beta$ is non-decreasing in $t$, constant
+along a straight stretch and strictly increasing along a curved one. Knot $p_k$ is given the $t$ of
+the point of $R$ with $\beta = \beta(p_k)$. At a sharp knot, where two segments meet without a
+common tangent, the normal has two angles, $\beta^-_k$ on the segment before the knot and
+$\beta^+_k$ on the segment after it, and the knot is given the $t$ of the point of $R$ with
+
+$$
+\beta = \tfrac{1}{2}\left(\beta^-_k + \beta^+_k\right),
+$$
+
+the direction that bisects them. On a convex section $\beta^-_k < \beta^+_k$, so the bisector lies
+between the normals of the two segments, and the order of the labels is kept. Where $R$ has a sharp
+point whose normal turns through that angle, the knot is given that point's $t$.
+
+Where $R$ has a straight stretch with a knot's $\beta$, or with a sharp knot's bisector, and $F$ is
+not straight there, the knot is given the $t$ of the stretch's middle. Where $R$ has a sharp point
+whose normal turns from $\gamma^-$ to $\gamma^+$ (rad), let $p^\ast$ be the point of $F$, a knot or
+not, with
+
+$$
+\beta(p^\ast) = \tfrac{1}{2}\left(\gamma^- + \gamma^+\right),
+$$
+
+or, where $F$ is sharp there, the knot whose two normals bracket that angle. $p^\ast$ is given the
+sharp point's $t$, $t^\ast$. Let $p_a$ and $p_b$ be the nearest knots before and after $p^\ast$
+whose labels $\tau_a$ and $\tau_b$ rule G gives without this case, and let $s(p)$ (m) be arc length
+along $F$. A knot $p_k$ between $p_a$ and $p^\ast$ is given
+
+$$
+\tau_k = \tau_a + \frac{s(p_k) - s(p_a)}{s(p^\ast) - s(p_a)}\,\left(t^\ast - \tau_a\right),
+$$
+
+and one between $p^\ast$ and $p_b$ the same with $p_b$, $\tau_b$ in place of $p_a$, $\tau_a$. Arc length
+increases strictly along $F$, so these labels increase strictly from $\tau_a$ through $t^\ast$ to
+$\tau_b$. Where $F$ and $R$ both have a straight stretch with the
+same $\beta$, the knot at fraction $\lambda$ of $F$'s stretch length is given the $t$ at fraction
+$\lambda$ of $R$'s stretch. Where $F$ has a straight stretch and $R$ none with its normal, every
+knot of the stretch would receive one value, so the labels would not increase strictly and the rule
+fails.
+
+**Rule L, by length fraction.** Within each quarter, the knot at fraction $\lambda$ of $F$'s
+quarter length is given the $t$ of the point at fraction $\lambda$ of $R$'s quarter length. Length
+fraction increases strictly along each quarter on both sections, so the labels do.
+
+**A weighted mean.** Let $\tau^{a}_k$ and $\tau^{b}_k$ be the labelings against the neighbor after
+and before $F$, both strictly increasing and both equal to $0, 1, 2, 3$ at the quarter points. For
+$w \in [0, 1]$,
+
+$$
+\tau_k = w\,\tau^{a}_k + (1 - w)\,\tau^{b}_k
+$$
+
+is strictly increasing, since
+$\tau_{k+1} - \tau_k = w(\tau^{a}_{k+1} - \tau^{a}_k) + (1 - w)(\tau^{b}_{k+1} - \tau^{b}_k)$ is a
+combination with non-negative weights, not both zero, of two positive differences; and it equals
+$0, 1, 2, 3$ at the quarter points.
+
+#### Parameterization
+
+The inputs are $F$'s knots and segments, $R$'s pieces and $t$, and, where $F$ has two neighbors,
+the weight $w$, which the designer gives.
+
+#### Bounds and Degenerate Cases
+
+- **Concave stretches.** Where $F$ is concave, $\beta$ turns back, rule G is not one to one, and it
+  fails.
+- **Sharp knots.** At a knot where two segments meet without a common tangent, $\beta$ has two
+  values, which name two points of $R$; the bisector of the two names one. Against a rounded
+  rectangle it names the middle of the corner, $t = q + \tfrac{1}{2}$ in quarter $q$, whatever the
+  two sections' proportions.
+- **A straight stretch or a sharp point of $R$.** Rule G alone names the whole stretch, or names
+  one point for every knot facing a sharp point, so that the labels would not increase strictly;
+  the middle of the stretch and the point $p^\ast$ name one point each. Where $F$ is straight with
+  $p^\ast$'s normal and $R$ is not, $F$ has a straight stretch without a partner and rule G fails.
+- **A circle.** A circle has no straight stretch, so rule G fails against it wherever $F$ is
+  straight.
+- **The weight.** No $w$ removes a twist present in both labelings; it divides it between the two
+  spans.
+
+### 4.5 A direction shared at a sharp point
+
+How two sides that meet at a sharp point of a section can leave it along one direction without
+either side's tilt changing, and why that leaves parallel sides where they were.
+
+#### Problem Statement
+
+A station's section lies in the plane $x = x_0$ (m), $\hat{\mathbf{x}}$ the unit vector along the
+body. At a sharp point $\mathbf{C}$ two sides meet, A and B, with unit tangents
+$\hat{\mathbf{t}}_A$, $\hat{\mathbf{t}}_B$ along the outline and outward unit normals
+$\hat{\mathbf{n}}_A$, $\hat{\mathbf{n}}_B$, all in the section's plane, the normals turned from each
+other by the point's angle φ (rad), so $\hat{\mathbf{n}}_A\cdot\hat{\mathbf{n}}_B = \cos\varphi$.
+Each side's lengthwise curves leave the station with first derivative
+
+$$
+\mathbf{D}_X = a_X\,\hat{\mathbf{x}} + s_X\,\hat{\mathbf{n}}_X + w_X\,\hat{\mathbf{t}}_X,
+\qquad X \in \{A, B\},
+$$
+
+where $a_X = \ell S_X\cos\theta_X\cos\phi_X$ (m) is the speed along the body, $s_X = \ell S_X\sin\theta_X$
+(m) the part along the normal, $w_X = \ell S_X\cos\theta_X\sin\phi_X$ (m) the part a slew adds along
+the side, $\ell$ (m) the station's length scale, $S_X$ the strength, $\theta_X$ the angle and
+$\phi_X$ the slew (rad). The second derivative is $\mathbf{E}_X = k_X\,\hat{\mathbf{n}}_X$ with
+$k_X = \ell K_X$ (m). Find one $\mathbf{D}$ and one $\mathbf{E}$ that both sides can take at
+$\mathbf{C}$ without changing how either side leaves the station.
+
+#### Derivation
+
+Side X leaves the station along its tangent plane at $\mathbf{C}$, spanned by $\hat{\mathbf{t}}_X$
+and $\mathbf{D}_X$. A vector $\mathbf{D}$ lies in that plane, with the same speed along the body,
+exactly when it differs from $\mathbf{D}_X$ by a multiple of $\hat{\mathbf{t}}_X$:
+
+$$
+\mathbf{D} = \mathbf{D}_X + \tau_X\,\hat{\mathbf{t}}_X .
+$$
+
+Taking the parts along $\hat{\mathbf{x}}$ and $\hat{\mathbf{n}}_X$, this holds for some $\tau_X$ if
+and only if
+
+$$
+\mathbf{D}\cdot\hat{\mathbf{x}} = a_X, \qquad \mathbf{D}\cdot\hat{\mathbf{n}}_X = s_X ,
+$$
+
+since $\hat{\mathbf{t}}_X\cdot\hat{\mathbf{x}} = \hat{\mathbf{t}}_X\cdot\hat{\mathbf{n}}_X = 0$. Both
+sides at once therefore need $a_A = a_B = a$, and then
+$\mathbf{D} = a\,\hat{\mathbf{x}} + \mathbf{p}$ with $\mathbf{p}$ in the section's plane solving
+
+$$
+\mathbf{p}\cdot\hat{\mathbf{n}}_A = s_A, \qquad \mathbf{p}\cdot\hat{\mathbf{n}}_B = s_B .
+$$
+
+Write $\mathbf{p} = \alpha\,\hat{\mathbf{n}}_A + \beta\,\hat{\mathbf{n}}_B$ and $c = \cos\varphi$:
+
+$$
+\alpha + c\,\beta = s_A, \qquad c\,\alpha + \beta = s_B
+\quad\Longrightarrow\quad
+\alpha = \frac{s_A - c\,s_B}{1 - c^2}, \qquad \beta = \frac{s_B - c\,s_A}{1 - c^2}.
+$$
+
+The same equations with $k_A$, $k_B$ in place of $s_A$, $s_B$ give $\mathbf{E}$'s part
+$\mathbf{q}$, whose part along each normal is that side's $k_X$. The parts each side gains along its
+own tangent are
+
+$$
+\tau_X = \mathbf{p}\cdot\hat{\mathbf{t}}_X - w_X, \qquad \kappa_X = \mathbf{q}\cdot\hat{\mathbf{t}}_X .
+$$
+
+With equal parts $s_A = s_B = s$ the solution is
+$\mathbf{p} = s\,(\hat{\mathbf{n}}_A + \hat{\mathbf{n}}_B)/(1 + c)$, along the bisector, of length
+
+$$
+\lVert\mathbf{p}\rVert = \frac{s}{\cos(\varphi/2)} ,
+$$
+
+since $\lVert\hat{\mathbf{n}}_A + \hat{\mathbf{n}}_B\rVert = 2\cos(\varphi/2)$ and
+$1 + c = 2\cos^2(\varphi/2)$.
+
+**Why a parallel side does not move.** Along side X, between its two ends, add
+$\tau(\sigma)\,\hat{\mathbf{t}}_X$ to $\mathbf{D}$ and $\kappa(\sigma)\,\hat{\mathbf{t}}_X$ to
+$\mathbf{E}$, σ the side's parameter. Let the side be straight at both stations and parallel
+between them, with the same controls along it, as a flat wrap's side is. Take coordinates
+$(x, \nu, \lambda)$ along the body, along $\hat{\mathbf{n}}_X$ and along $\hat{\mathbf{t}}_X$. Every
+lengthwise curve over the side starts at the same $(x, \nu)$, ends at the same $(x, \nu)$, and has
+the same $x$ and ν parts of $\mathbf{D}$ and $\mathbf{E}$ at both ends. Its $x$ and ν coordinates
+are a linear combination of those end values with the Hermite basis, so they are the same
+functions of the lengthwise parameter $u$ for every σ, whatever τ and κ are. Only λ depends on τ
+and κ. Every point of the side therefore lies on the surface that the one profile $(x(u), \nu(u))$
+sweeps along $\hat{\mathbf{t}}_X$, which is the side's flat wrap, and τ and κ only choose where
+along it each lengthwise curve runs. At the corner, the two sides' profiles share $x(u)$ because
+$a_A = a_B$; the corner's lengthwise curve has $\nu_A(u)$ from side A's profile and $\nu_B(u)$ from
+B's, so it lies on both wraps: it is where they meet.
+
+**Equal speeds.** Where $a_A \ne a_B$, a station whose sides $X_1, \dots, X_m$ are joined to one
+another through sharp points sets each side's strength to
+
+$$
+S'_X = S_X\,\frac{\bar a}{a_X}, \qquad \bar a = \frac{1}{m}\sum_{j=1}^{m} a_{X_j} ,
+$$
+
+which scales $\mathbf{D}_X$ along the whole side by $\bar a / a_X$. Its direction, and so θ and φ,
+are unchanged, the side keeps a flat wrap, and every $a_X$ becomes $\bar a$.
+
+#### Parameterization
+
+Given the side controls $(S_X, \theta_X, \phi_X, K_X)$, $\ell$, the two normals and tangents at
+$\mathbf{C}$:
+
+$$
+\mathbf{D} = \bar a\,\hat{\mathbf{x}} + \frac{s_A - c\,s_B}{1 - c^2}\,\hat{\mathbf{n}}_A
++ \frac{s_B - c\,s_A}{1 - c^2}\,\hat{\mathbf{n}}_B ,
+\qquad
+\mathbf{E} = \frac{k_A - c\,k_B}{1 - c^2}\,\hat{\mathbf{n}}_A
++ \frac{k_B - c\,k_A}{1 - c^2}\,\hat{\mathbf{n}}_B ,
+$$
+
+with $s_X$ and $k_X$ taken after the strengths are scaled. Along a side the added parts are linear
+in its parameter σ ∈ [0, 1] from its start to its end,
+
+$$
+\tau(\sigma) = (1 - \sigma)\,\tau_0 + \sigma\,\tau_1, \qquad
+\kappa(\sigma) = (1 - \sigma)\,\kappa_0 + \sigma\,\kappa_1 ,
+$$
+
+with $\tau_0, \kappa_0$ and $\tau_1, \kappa_1$ the values at its two ends, zero at an end that is not
+a sharp point. On a straight side and on a circular arc $\hat{\mathbf{t}}_X$ is exact as it stands;
+on a cubic segment it is the derivative over the quintic speed that stands in for the unit normal
+(§3.4), so the added part is rational of the same denominator. A corner of zero length, a point
+whose normal turns from $\hat{\mathbf{n}}_A$ to $\hat{\mathbf{n}}_B$, takes $\mathbf{D}$ and $\mathbf{E}$
+unchanged along it.
+
+#### Bounds and Degenerate Cases
+
+- The solve needs $1 - c^2 > 0$. At a cusp the normals are opposite, $c = -1$, and no direction lies
+  in both tangent planes; the length $s/\cos(\varphi/2)$ grows without bound as φ → π. It is 1.41 s
+  at φ = 90°, 3.9 s at 150°, and 229 s at a tip of 0.5° (φ = 179.5°), where the corner still closes:
+  the corner's curve is where the two sides' surfaces meet, however steeply it leaves.
+- At $c = 1$ the point is not sharp, the two equations coincide, and $\mathbf{p} = s\,\hat{\mathbf{n}}$.
+- Where a side is not parallel between its stations, its $x$ and ν coordinates depend on σ through
+  the end positions, and τ moves the side's surface; the side is then no flat wrap in any case.
+- Scaling strengths changes a side's profile, by a fraction of $\ell$ that grows with how far the
+  sides' $\cos\theta\cos\phi$ differ: 0.022 mm at $\ell$ = 50 mm for angles of 3° and 15°.
 
 ---
 
@@ -1357,6 +1734,57 @@ contributes one class per order, both touching spans 2 and 3: $f = 2$, and the o
   two stations.
 - $d_j$ depends on the second rule chosen, and $d_j = 0$ shows only that the two rules agree.
 
+### 6.7 Blank derivatives as weighted sums of the stations' sections
+
+Why the lengthwise derivatives found for blank controls are exact cross-section curves, and what
+that requires.
+
+#### Problem Statement
+
+Along a run of $N$ spans, for each point of the section at common parameter $v$
+(dimensionless), the lengthwise curve passes through the stations' points $\mathbf{C}_j(v)$ (m),
+takes every set derivative $\mathbf{D}_k(v)$, $\mathbf{E}_k(v)$ (m), and keeps every stated
+continuity; the rule of §6.3 fixes what remains. The problem is to find each blank derivative as a
+function of $v$, exactly, for every $v$ at once.
+
+#### Derivation
+
+By §6.4 every value the rule produces is linear in the conditions' values, with coefficients that
+depend only on which conditions there are and on the spans' lengths, not on the values. For a
+blank derivative at station $i$:
+
+$$
+\mathbf{D}_i(v) = \sum_j a_{ij}\,\mathbf{C}_j(v) + \sum_k b_{ik}\,\mathbf{D}_k(v)
+ + \sum_k c_{ik}\,\mathbf{E}_k(v) ,
+$$
+
+and likewise for $\mathbf{E}_i$, with the same coefficients for every $v$. A fixed linear
+combination of rational curves written over one parameter, with common knots and weights, is the
+rational curve whose control points are that combination of theirs. The blank derivative is
+therefore an exact cross-section curve, found once per run and side by solving for the
+coefficients, provided every station's curve is written over the same parameter $v$ with the same
+pieces.
+
+**The side-midpoint solve.** Where no common parameter exists over the run, the same equations can
+be solved at single values of $v$ where every station's point is known without one: the middles of
+the four sides. The derivative found there is one value per side, not a curve.
+
+#### Parameterization
+
+The coefficients depend on the run's spans' lengths and on which controls are set and which
+stations are C0, C1 or C2; the curves $\mathbf{C}_j$, $\mathbf{D}_k$ and $\mathbf{E}_k$ are the
+stations' sections and set fields in the run's common layout.
+
+#### Bounds and Degenerate Cases
+
+- **One layout per run.** The combination needs every station of the run in one layout; a layout
+  that differs between a station's two spans breaks it at that station.
+- **Degree.** The combination carries every station's pieces and denominators into each one, so the
+  degree grows with the stations of the run whose pieces differ in form; a run whose patches would
+  exceed degree 25 cannot be built.
+- **One value per side.** The side-midpoint solve matches the whole-run solve at the four side
+  midpoints only; spread around a section that changes shape, it departs from it elsewhere.
+
 ---
 
 ## References
@@ -1374,4 +1802,5 @@ contributes one class per order, both touching spans 2 and 3: $f = 2$, and the o
 | I. J. Schoenberg, *Cardinal Spline Interpolation*, SIAM, 1973 | Null splines on equal spans and the Euler–Frobenius polynomials whose roots give their decay (§6.4) |
 | J. R. Gilbert, "Predicting structure in sparse matrix computations", *SIAM Journal on Matrix Analysis and Applications* 15(1), 62–79, 1994 | The nonzero structure of a sparse matrix's inverse as a transitive closure (§6.5) |
 | A. Pothen and C.-J. Fan, "Computing the block triangular form of a sparse matrix", *ACM Transactions on Mathematical Software* 16(4), 303–324, 1990 | The Dulmage–Mendelsohn decomposition used to read that structure (§6.5) |
+| P. J. Davis, *Interpolation and Approximation*, Dover, 1975 | Hermite interpolation of a function and its derivatives at the ends of an interval (§3.4) |
 | D. D. Marshall, Code-Eli, `include/eli/geom/curve/piecewise_general_creator.hpp`, https://github.com/ddmarshall/Code-Eli | The fewest-coefficient charging rule OpenVSP's skinning uses (§6.1) |

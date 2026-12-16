@@ -1,0 +1,36 @@
+case,knot,alternative,y_mm,z_mm,polar_deg,distance_mm,slant_deg
+A1 30x60 polygon vs 30x60 10 mm chamfer,vertex,1 whole station by rule L,10.69,24.31,66.3,7.14,8.12
+A1 30x60 polygon vs 30x60 10 mm chamfer,vertex,2 rule L between nearest placed knots,10.69,24.31,66.3,7.14,8.12
+A1 30x60 polygon vs 30x60 10 mm chamfer,vertex,3 and 4 middle of the stretch,10,25,68.2,7.07,8.05
+A1 30x60 polygon vs 30x60 10 mm chamfer,vertex,for comparison: either end of the stretch,15,20,53.1,10.0,11.31
+A1 30x60 polygon vs 30x60 10 mm chamfer,vertex,for comparison: either end of the stretch,5,30,80.5,10.0,11.31
+A2 30x60 polygon with mid-side knots vs 30x60 10 mm chamfer,vertex,1 whole station by rule L,10.69,24.31,66.3,7.14,8.12
+A2 30x60 polygon with mid-side knots vs 30x60 10 mm chamfer,vertex,2 rule L between nearest placed knots,9.512,25.488,69.5,7.1,8.09
+A2 30x60 polygon with mid-side knots vs 30x60 10 mm chamfer,vertex,3 and 4 middle of the stretch,10,25,68.2,7.07,8.05
+A2 30x60 polygon with mid-side knots vs 30x60 10 mm chamfer,vertex,for comparison: either end of the stretch,15,20,53.1,10.0,11.31
+A2 30x60 polygon with mid-side knots vs 30x60 10 mm chamfer,vertex,for comparison: either end of the stretch,5,30,80.5,10.0,11.31
+A3 100 mm square polygon vs 30x60 10 mm chamfer,vertex,1 whole station by rule L,15.0,19.571,52.5,,
+A3 100 mm square polygon vs 30x60 10 mm chamfer,vertex,2 rule L between nearest placed knots,15.0,19.571,52.5,,
+A3 100 mm square polygon vs 30x60 10 mm chamfer,vertex,3 and 4 middle of the stretch,10,25,68.2,,
+A3 100 mm square polygon vs 30x60 10 mm chamfer,vertex,for comparison: either end of the stretch,15,20,53.1,,
+A3 100 mm square polygon vs 30x60 10 mm chamfer,vertex,for comparison: either end of the stretch,5,30,80.5,,
+"A4 85 mm circle, knot at 45 deg, vs 30x60 10 mm chamfer",knot at 45 deg (polar 45.0),1 and 2 rule L,15.0,19.571,52.5,,
+"A4 85 mm circle, knot at 45 deg, vs 30x60 10 mm chamfer",knot at 45 deg (polar 45.0),3 and 4 middle of the stretch,10,25,68.2,,
+B1 30x60 10 mm corners vs 30x60 polygon,arc start,for comparison: rule G (one point for all),15,30,63.4,10.0,11.31
+B1 30x60 10 mm corners vs 30x60 polygon,arc start,"1, 2 and 3 rule L",15.0,22.109,55.8,2.11,2.42
+B1 30x60 10 mm corners vs 30x60 polygon,arc start,4 bisector point pinned to the vertex,15.0,21.541,55.1,1.54,1.77
+B1 30x60 10 mm corners vs 30x60 polygon,arc middle,for comparison: rule G (one point for all),15,30,63.4,4.14,4.74
+B1 30x60 10 mm corners vs 30x60 polygon,arc middle,"1, 2 and 3 rule L",14.209,30.0,64.7,3.63,4.15
+B1 30x60 10 mm corners vs 30x60 polygon,arc middle,4 bisector point pinned to the vertex,15.0,30.0,63.4,4.14,4.74
+B1 30x60 10 mm corners vs 30x60 polygon,arc end,for comparison: rule G (one point for all),15,30,63.4,10.0,11.31
+B1 30x60 10 mm corners vs 30x60 polygon,arc end,"1, 2 and 3 rule L",5.527,30.0,79.6,0.53,0.6
+B1 30x60 10 mm corners vs 30x60 polygon,arc end,4 bisector point pinned to the vertex,5.835,30.0,79.0,0.83,0.96
+B2 100 mm square 10 mm corners vs 30x60 polygon,arc start,for comparison: rule G (one point for all),15,30,63.4,,
+B2 100 mm square 10 mm corners vs 30x60 polygon,arc start,"1, 2 and 3 rule L",15.0,18.807,51.4,,
+B2 100 mm square 10 mm corners vs 30x60 polygon,arc start,4 bisector point pinned to the vertex,15.0,25.076,59.1,,
+B2 100 mm square 10 mm corners vs 30x60 polygon,arc middle,for comparison: rule G (one point for all),15,30,63.4,,
+B2 100 mm square 10 mm corners vs 30x60 polygon,arc middle,"1, 2 and 3 rule L",15.0,22.5,56.3,,
+B2 100 mm square 10 mm corners vs 30x60 polygon,arc middle,4 bisector point pinned to the vertex,15.0,30.0,63.4,,
+B2 100 mm square 10 mm corners vs 30x60 polygon,arc end,for comparison: rule G (one point for all),15,30,63.4,,
+B2 100 mm square 10 mm corners vs 30x60 polygon,arc end,"1, 2 and 3 rule L",15.0,26.193,60.2,,
+B2 100 mm square 10 mm corners vs 30x60 polygon,arc end,4 bisector point pinned to the vertex,12.538,30.0,67.3,,

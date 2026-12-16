@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="570" viewBox="0 0 900 570" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<rect width="900" height="570" fill="#ffffff"/>
+<text x="20.0" y="26.0" fill="#000000" font-weight="bold" text-anchor="start">A cross with concave corners</text>
+<text x="20.0" y="42.0" fill="#444444" text-anchor="start">θ = −5°, to 0.8 scale</text>
+<text x="120.0" y="70.0" fill="#1f3a5f" font-weight="bold" text-anchor="middle">today's rule</text>
+<rect x="20" y="78" width="200" height="194" fill="none" stroke="#dddddd"/>
+<polyline points="220.00,188.44 187.24,188.44 133.44,188.44" fill="none" stroke="#1f3a5f" stroke-width="2.5"/>
+<polyline points="106.56,161.56 106.56,107.76 106.56,78.00" fill="none" stroke="#1f3a5f" stroke-width="2.5"/>
+<circle cx="133.44" cy="188.44" r="4" fill="#b23a48"/>
+<circle cx="106.56" cy="161.56" r="4" fill="#b23a48"/>
+<text x="120.0" y="287.0" fill="#b23a48" text-anchor="middle">edges 0.90 mm apart, 12 mm on</text>
+<text x="120.0" y="320.0" fill="#2a7f62" font-weight="bold" text-anchor="middle">shared D</text>
+<rect x="20" y="328" width="200" height="194" fill="none" stroke="#dddddd"/>
+<polyline points="220.00,438.44 214.18,438.44 160.37,438.44 106.56,438.44" fill="none" stroke="#2a7f62" stroke-width="2.5"/>
+<polyline points="106.56,438.44 106.56,384.63 106.56,330.82 106.56,328.00" fill="none" stroke="#2a7f62" stroke-width="2.5"/>
+<text x="120.0" y="537.0" fill="#2a7f62" text-anchor="middle">edges meet</text>
+<text x="242.0" y="26.0" fill="#000000" font-weight="bold" text-anchor="start">A thin diamond's 30° tip</text>
+<text x="242.0" y="42.0" fill="#444444" text-anchor="start">θ = −10°, to 0.8 scale</text>
+<text x="342.0" y="70.0" fill="#1f3a5f" font-weight="bold" text-anchor="middle">today's rule</text>
+<rect x="242" y="78" width="200" height="194" fill="none" stroke="#dddddd"/>
+<polyline points="348.87,272.00 344.07,254.02 333.54,214.51 323.00,175.00" fill="none" stroke="#1f3a5f" stroke-width="2.5"/>
+<polyline points="361.00,175.00 350.46,214.51 339.93,254.02 335.13,272.00" fill="none" stroke="#1f3a5f" stroke-width="2.5"/>
+<circle cx="323.00" cy="175.00" r="4" fill="#b23a48"/>
+<circle cx="361.00" cy="175.00" r="4" fill="#b23a48"/>
+<text x="342.0" y="287.0" fill="#b23a48" text-anchor="middle">edges 2.46 mm apart, 12 mm on</text>
+<text x="342.0" y="320.0" fill="#2a7f62" font-weight="bold" text-anchor="middle">shared D</text>
+<rect x="242" y="328" width="200" height="194" fill="none" stroke="#dddddd"/>
+<polyline points="348.87,522.00 342.00,496.25" fill="none" stroke="#2a7f62" stroke-width="2.5"/>
+<polyline points="342.00,496.25 335.13,522.00" fill="none" stroke="#2a7f62" stroke-width="2.5"/>
+<text x="342.0" y="537.0" fill="#2a7f62" text-anchor="middle">edges meet</text>
+<text x="464.0" y="26.0" fill="#000000" font-weight="bold" text-anchor="start">A square to a circle</text>
+<text x="464.0" y="42.0" fill="#444444" text-anchor="start">θ = −5°, 100 mm to 80 mm</text>
+<text x="564.0" y="70.0" fill="#1f3a5f" font-weight="bold" text-anchor="middle">today's rule</text>
+<rect x="464" y="78" width="200" height="194" fill="none" stroke="#dddddd"/>
+<polyline points="562.01,272.00 550.56,161.56" fill="none" stroke="#1f3a5f" stroke-width="2.5"/>
+<polyline points="577.44,188.44 464.00,176.68" fill="none" stroke="#1f3a5f" stroke-width="2.5"/>
+<circle cx="550.56" cy="161.56" r="4" fill="#b23a48"/>
+<circle cx="577.44" cy="188.44" r="4" fill="#b23a48"/>
+<text x="564.0" y="287.0" fill="#b23a48" text-anchor="middle">edges 1.22 mm apart, 17 mm on</text>
+<text x="564.0" y="320.0" fill="#2a7f62" font-weight="bold" text-anchor="middle">shared D</text>
+<rect x="464" y="328" width="200" height="194" fill="none" stroke="#dddddd"/>
+<polyline points="559.40,522.00 550.56,438.44" fill="none" stroke="#2a7f62" stroke-width="2.5"/>
+<polyline points="550.56,438.44 464.00,429.29" fill="none" stroke="#2a7f62" stroke-width="2.5"/>
+<text x="564.0" y="537.0" fill="#2a7f62" text-anchor="middle">edges meet</text>
+<text x="686.0" y="26.0" fill="#000000" font-weight="bold" text-anchor="start">A slew on a square</text>
+<text x="686.0" y="42.0" fill="#444444" text-anchor="start">θ = 0, slew 10°, 100 mm to 80 mm</text>
+<text x="786.0" y="70.0" fill="#1f3a5f" font-weight="bold" text-anchor="middle">today's rule</text>
+<rect x="686" y="78" width="200" height="194" fill="none" stroke="#dddddd"/>
+<polyline points="799.44,272.00 799.44,251.55 799.44,161.56" fill="none" stroke="#1f3a5f" stroke-width="2.5"/>
+<polyline points="772.56,188.44 686.00,188.44" fill="none" stroke="#1f3a5f" stroke-width="2.5"/>
+<circle cx="799.44" cy="161.56" r="4" fill="#b23a48"/>
+<circle cx="772.56" cy="188.44" r="4" fill="#b23a48"/>
+<text x="786.0" y="287.0" fill="#b23a48" text-anchor="middle">edges 1.80 mm apart, 12 mm on</text>
+<text x="786.0" y="320.0" fill="#2a7f62" font-weight="bold" text-anchor="middle">shared D</text>
+<rect x="686" y="328" width="200" height="194" fill="none" stroke="#dddddd"/>
+<polyline points="799.44,522.00 799.44,438.44" fill="none" stroke="#2a7f62" stroke-width="2.5"/>
+<polyline points="799.44,438.44 709.45,438.44 686.00,438.44" fill="none" stroke="#2a7f62" stroke-width="2.5"/>
+<text x="786.0" y="537.0" fill="#2a7f62" text-anchor="middle">edges meet</text>
+</svg>

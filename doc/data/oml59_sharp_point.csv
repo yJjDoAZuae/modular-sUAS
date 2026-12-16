@@ -1,0 +1,17 @@
+# The gap a set angle or curvature opens at a sharp point of a free-form section (oml.md OQ-DES-OML59). Derived 2026-12-16; one case built in FreeCAD 1.1.3.
+# A sharp point turns the section's outward normal by phi between its two segments. The span's lengthwise curves are quintics with rows C, C + D/5 and C + 2D/5 + E/20 at each end (oml.md 3.3), where D = l S (cos(theta) x + sin(theta) n) and E = l K n. Taking each segment's own normal n there gives two curves from the point, which separate by |dD| (B1(s) + 2 B2(s))/5 + |dE| B2(s)/20, with |dD| = l S sin(theta) 2 sin(phi/2) and |dE| = l K 2 sin(phi/2); B1 and B2 are quintic Bernstein polynomials. The first bracket peaks at 4/27 + 1/27 = 0.19753 at s = 1/3, the second at 0.01728 at s = 2/5. One end of the span sets the control; the other end's matching point is smooth.
+# l = 50 mm, S = 1. gap_mm is the largest separation. freecad: the case built as two quintic Bezier curves and the ruled strip between them.
+phi_deg,theta_deg,K,gap_mm,freecad
+90,2,0,0.4875,
+90,5,0,1.2174,"gap measured 1.2173 mm; strip face valid, 4 edges (2 degenerate), area 30.83 mm2; one-face shell valid"
+90,10,0,2.4254,
+60,2,0,0.3447,
+60,5,0,0.8608,
+60,10,0,1.7150,
+30,2,0,0.1784,
+30,5,0,0.4456,
+30,10,0,0.8878,
+90,0,0.1,0.1222,
+90,0,0.3,0.3666,
+60,0,0.1,0.0864,
+60,0,0.3,0.2592,

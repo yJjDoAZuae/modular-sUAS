@@ -1,0 +1,51 @@
+# Sharp points under today's rule and the shared direction (oml.md OQ-DES-OML59), measured 2026-12-16.
+# Each span is 50 mm long with l = 50 mm and S = 1 unless stated. Each side's patch is the quintic Hermite of position, direction D and curvature E at the two stations (oml.md 3.3); the shared rule gives both sides at a sharp point the one D and E whose part along each side's normal is that side's own, spread along each side linearly in its parameter. Evaluated in numpy and sliced by 159 planes across the body.
+# gap_mm: the largest distance between two edges that must coincide. crosses_mm: the stretch of the body over which a slice's outline crosses itself (empty: none). side_move_mm: how far the shared rule moves the middle half of every side from today's surface (corner patches excluded).
+case,description,today_gap_mm,today_crosses_mm,shared_gap_mm,shared_crosses_mm,side_move_mm
+R1,"100 mm square to 80 mm square, theta -5",0.904,0.3 to 24.7,0.000,,0.000
+R2,"100 mm square to 80 mm square, theta +5",0.904,25.3 to 49.7,0.000,,0.000
+R3,"100 x 60 to 60 x 80 rectangle, theta -5",0.904,0.3 to 24.7,0.000,,0.000
+R4,"100 mm square to trapezoid 64/96 wide, 80 high, theta -5",1.011,0.3 to 25.0,0.000,,0.080
+R5,"100 mm square to 80 mm skewed (parallelogram, skew 10 mm), theta -5",1.035,0.3 to 25.0,0.000,,0.104
+R6a,"100 mm square to 80 mm square with 10 mm corners, theta -5",0.000,0.3 to 10.0,0.000,,0.000
+R6b,"the same, theta +5",0.000,,0.000,,0.000
+R6c,"the same, theta -10",0.000,0.3 to 13.1,0.000,,0.000
+R7,"100 mm square with 10 mm corners to 80 mm square, theta -5",0.000,,0.000,,0.000
+R8,"100 mm square, one 10 mm corner (top right) to 80 mm square, theta -5",0.904,0.3 to 24.7,0.000,,0.000
+R9,"100 mm square to 80 mm circle, theta -5",1.217,0.3 to 49.7,0.000,,0.046
+R10,"100 mm circle to 80 mm square, theta -5",1.217,,0.000,,0.066
+R11,"100 to 80 mm square, top and bottom -2, sides -5",0.691,0.3 to 24.7,refused,,
+R11m,"the same with top and bottom strength 0.99680, matching S cos(theta)",0.688,0.3 to 24.7,0.000,,0.000
+R12,"100 x 100 to 80 wide x 100 high, flat top and bottom (theta 0), sides -5",0.645,10.6 to 19.1,0.000,,0.000
+R13,"100 to 80 mm square, theta 0, slew 10 deg on every side",1.802,,0.000,,0.000
+R13n,the same without slew,0.000,,0.000,,0.000
+R14,"100 to 80 mm square, theta 0, K 0.1 at both",0.221,,0.000,,0.000
+R15,"100 to 100 mm square (a prism), theta +5 at the first, -5 at the next",1.926,,0.000,,0.000
+P1,"hexagon (60 deg turns) to the same at 0.8 scale, theta -5",0.639,0.3 to 24.7,0.000,,0.000
+P2,"triangle (120 deg) to the same at 0.8 scale, theta -5",1.108,0.3 to 24.7,0.000,,0.000
+P3,"18-gon (20 deg turns) to the same at 0.8 scale, theta -5",0.222,0.3 to 24.7,0.000,,0.000
+P4a,"thin diamond, 29.9 deg tips (150 deg turn), to 0.8 scale, theta -5",1.236,0.3 to 24.7,0.000,,0.000
+P4b,"the same, theta -10",2.462,0.3 to 24.7,0.000,,0.000
+P4c,"the same to 0.5 scale, theta -10",2.462,0.3 to 24.7,0.000,,0.000
+P4d,"very thin diamond, 10 deg tips (170 deg turn), to 0.8 scale, theta -5",1.274,0.3 to 24.7,0.000,,0.000
+P5a,"cross (plus) shape with four concave corners, to 0.8 scale, theta -5",0.904,0.3 to 49.7,0.000,,0.000
+P5b,"the same, theta +5",0.904,0.3 to 49.7,0.000,,0.000
+P5c,"cross to a thicker cross (arms 20 mm wide, same span), theta -5",0.904,0.3 to 49.7,0.000,,0.000
+P6,"square to octagon, labeled by angle: each corner meets the middle of a side, theta -5",1.217,0.3 to 48.8,0.000,,0.165
+B1,"kinked bezier_spline, points of 148 deg (normals 32 deg apart), to 0.8 scale, theta -5",0.351,0.3 to 24.7,0.000,,0.005
+B2,"the same with points of 90 deg, theta -5",0.904,0.3 to 24.7,0.000,,0.011
+# Alternative 5's equal speeds: the top and bottom at one angle, the sides at another, each side's strength scaled so S cos(theta) is the mean of the four; side_move_mm is measured against today's surface with the strengths as set.
+R11e,"100 to 80 mm square, top and bottom -2, sides -5; equal speeds (strengths 0.9984 top, 1.0016 sides)",0.691,0.3 to 24.7,0.000,,0.002
+R16e,"100 to 80 mm square, top and bottom -3, sides -15; equal speeds (strengths 0.9836 top, 1.0169 sides)",1.976,not recorded,0.000,,0.022
+R17e,"100 to 80 mm square, top and bottom 0, sides -10; equal speeds (strengths 0.9924 top, 1.0077 sides)",1.296,not recorded,0.000,,0.014
+# Where the shared direction fails. T: diamonds 120 mm long to 0.8 scale, tips as stated, at theta -5, -10 and +5 (all three gave the same pattern). C: a heart-shaped bezier_spline with a cusp at its top (both handles at one point above it), the shared rule refused there; the today columns are what a strip would have to close.
+T10,"diamond with 10 deg tip (10.50 mm wide), theta -5",1.274,0.3 to 24.7,0.000,,0.000
+T5,"diamond with 5 deg tip (5.24 mm wide), theta -5",1.278,0.3 to 24.7,0.000,,
+T2,"diamond with 2 deg tip (2.09 mm wide), theta -5",1.279,0.3 to 24.7,0.000,,
+T1,"diamond with 1 deg tip (1.05 mm wide), theta -5",1.279,0.3 to 24.7,0.000,,
+T05,"diamond with 0.5 deg tip (0.52 mm wide), theta -5 (and -10, +5: also closed, no crossing)",1.279,0.3 to 24.7,0.000,,
+C1,"cusp, to 0.8 scale, theta -5",1.279,branches cross in 79 of 159 slices,refused,,
+C2,"cusp, to 0.8 scale, theta +5",1.279,branches cross in 79 of 159 slices,refused,,
+C3,"cusp, one size, theta +5 then -5",2.724,branches cross in all 159 slices,refused,,
+C4,"cusp, one size, theta -5 then +5",2.724,,refused,,
+C5,"cusp, one size, theta +5 at both",1.279,branches cross in 79 of 159 slices,refused,,
