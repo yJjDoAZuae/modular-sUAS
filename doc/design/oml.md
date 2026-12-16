@@ -1337,7 +1337,9 @@ The OML solid must:
    (decided 2026-12-01, [OQ-DES-OML10](#open-questions); the conditions are in §3.3);
 7. keep, in every span, every symmetry its two stations share: a mirror plane through the body
    axis or a rotation about it that maps each station to itself, its cross-section and its loft
-   controls alike, maps the span's surface to itself. A series of stations that all have a symmetry
+   controls alike, maps the span's surface to itself. Reflection turns a slew the other way around
+   the section, so a station whose slew is nonzero where a plane crosses it is not mapped to itself
+   by that plane, whatever symmetry it names (§2.3, §3.3 "The slew"). A series of stations that all have a symmetry
    therefore gives a loft that has it, and a span between two circles is symmetric under every
    rotation about the axis and every mirror plane through it (set 2026-12-04). Item 2 makes the
    specified mirror planes exact by construction (§3.2); this item covers every other symmetry,
@@ -2597,7 +2599,11 @@ once its kind is built (IP-OML-57, [OQ-DES-OML53](#open-questions)).
 Before building, it checks that OpenVSP's own surface is symmetric about each specified plane,
 by evaluating it at mirrored points, and refuses the shape, naming the plane and the largest
 asymmetry found, if it is not within tolerance. A mirror plane is a claim about the design, and
-the import does not enforce a symmetry the authored shape does not have.
+the import does not enforce a symmetry the authored shape does not have. A slew that breaks a given
+plane, nonzero on a side whose middle the plane crosses, is caught exactly from the station's
+values before the surface is evaluated, and refused naming the station, the side and the plane
+(§3.2); OpenVSP's own station ties do not prevent such a slew, so a model with its default ties can
+carry one ([OQ-DES-OML20](#open-questions)). **Not yet implemented** (IP-OML-60).
 
 **The file is authoritative** (decided 2026-12-13, [OQ-DES-OML29](#open-questions)). The import
 writes every station the file holds, as the file holds it, and makes no reference to any earlier
@@ -2642,8 +2648,11 @@ definition's own stations go out with their own values; the added ones are gener
 
 **How the added stations are made** (decided 2026-12-02, [OQ-DES-OML12](#open-questions)):
 
-- **Which spans.** Only spans where OpenVSP departs from the FreeCAD OML: those where an angle or
-  curvature is nonzero on a non-circular section, or where a circle meets a rounded rectangle.
+- **Which spans.** Only spans where OpenVSP departs from the FreeCAD OML: those where an angle,
+  curvature or slew is nonzero on a non-circular section, or where a circle meets a rounded
+  rectangle. A slew counts because OpenVSP turns it about its assumed circle's direction rather
+  than the section's true normal (§2.4, step 2; §3.3 "The slew"), which differ on a non-circular
+  section (derived; not yet measured).
   Spans that close to a point get none; they are exact with the definition's own controls,
   rescaled to the export's length scale. On today's nose, every other span already agrees to
   within 0.006 mm.
@@ -7024,13 +7033,18 @@ allows breaks the rule wherever a run mixes circles with stations that are not r
 rule is restated or the solve is constrained to keep it.
 
 **What is not affected.** The body's mirror planes: every station is symmetric about each of them,
-so every run is, and the solve kept all three planes exactly in every case measured. Set controls:
+since a slew that would break one is not allowed ([OQ-DES-OML20](#open-questions)), so every run
+is, and the solve kept all three planes exactly in every case measured. Set controls:
 a station whose controls are set ends the run, and a span between two such circles is exactly
 round. Today's nose and tail set every control, so no part changes; the question applies to every
 definition with blank controls.
 
 *Posed 2026-12-15, from the project owner's observation that a sequence of stations can share a
 derived symmetry that depends on their continuity.*
+
+*Re-posed 2026-12-16: alternative 3 restated after OQ-DES-OML20 made a station's named symmetry a
+tie on entered values, as in OpenVSP; forcing solved values to it is now a second meaning, which
+the alternative says. The measurements and the recommendation are unchanged.*
 
 *Re-posed 2026-12-15: rewritten at the project owner's request because it was not clearly stated.
 It now opens with the question in plain terms, defines its terms, and works through the nose's
@@ -7072,11 +7086,18 @@ that rule departs from OpenVSP wherever a control is blank.*
    *Prerequisites.* The constraint added to OQ-DES-OML31's solve.
 3. **Accept it, except at a station that names its own symmetry.** As alternative 1, but a station
    that names its own symmetry (decided 2026-12-15, [OQ-DES-OML54](#open-questions)) has its
-   worked-out values forced to that symmetry, as in alternative 2, at that station only.
+   worked-out values forced to that symmetry, as in alternative 2, at that station only. A named
+   symmetry is otherwise a tie on the values entered, as OpenVSP's ties are, and does not make a
+   set slew symmetric (decided 2026-12-16, [OQ-DES-OML20](#open-questions)); this alternative gives
+   it a second meaning for the values the solve works out. A blank direction carries no slew, so
+   the two meanings never apply to the same value.
    *Benefits.* By default the surface is alternative 1's; a designer can still ask for a station's
    symmetry to be kept through a blank run without setting its controls.
    *Drawbacks.* OpenVSP's own symmetry settings do not constrain its solve, so such a station adds
-   up to alternative 2's movement to the difference between the two programs.
+   up to alternative 2's movement to the difference between the two programs. A named symmetry
+   would then constrain the solved values exactly but not a set slew, so a designer reading
+   "top-to-bottom symmetry" on a station cannot tell from the name alone whether its surface is
+   symmetric.
    *Prerequisites.* Named station symmetry (IP-OML-58), and alternative 2's constraint.
 
 **Recommendation**
@@ -8177,6 +8198,9 @@ The report: §3.3. How the free parameters and fixed spans follow from the setti
 | `test_oml_free_form_matches_openvsp` | A `polygon`, a `hermite_spline` and a `bezier_spline` station | The FreeCAD section and OpenVSP's agree to rounding for the polygon, and within OpenVSP's re-approximation tolerance for the two splines |
 | `test_oml_definition_free_form_reads_and_round_trips` | A `polygon` and a `hermite_spline` station, read and written back | Each reads as its own type and writes back equal; a decreasing `t` is refused, naming the field |
 | `test_oml_definition_smooth_only_on_bezier_spline` | A `polygon` and a `hermite_spline` with a `smooth` key | Refused, naming the station and the key |
+| `test_oml_definition_slew_breaking_mirror_plane_refused` | A station with a nonzero right-side `slew_rad` under the mirror plane z = 0, and one with a nonzero top-side slew under y = 0 | Each refused, naming the file, the station, the side and the plane |
+| `test_oml_definition_named_symmetry_holds_crossed_slew` | A station naming top-to-bottom symmetry with a right-side slew, no mirror planes | The slew is held as the right side's own value, and the station builds as the same station written whole |
+| `test_oml_import_slew_breaking_plane_refused` | A `.vsp3` with OpenVSP's default ties and a right-side slew, imported with the plane z = 0 | Import refuses, naming the station, the side and the plane |
 | `test_oml_free_form_exports_as_edit_curve_and_imports_as_itself` | Each free-form type exported to a `.vsp3` and imported | Written as an `EDIT_CURVE` of its curve type; read back as the same type with its points, parameters and smooth flags unchanged |
 | `test_oml_spiral_corner_curvature_profile` | A spiral-transition rounded rectangle at several radii and transition sizes | Curvature zero on the sides, monotone in each transition, exactly 1/R on the arc, never above 1/R, continuous at every joint |
 | `test_oml_spiral_transition_gentlest_for_length` | Transitions tabulated at several $L_t/R$, and the arc-less case at several turns | Each is a PH quintic with path length $L_t$, monotone curvature and the stated end curvature; no nearby shape of the same length has a lower peak dκ/ds (§3.6) |
@@ -8234,6 +8258,9 @@ The report: §3.3. How the free parameters and fixed spans follow from the setti
 | `test_oml_loft_no_edge_at_joints` | Ruled lofts from the 100 mm square to keystones 0.4 and 0.3, and from the 85 mm circle to each, built in FreeCAD | The normal from FreeCAD's own first derivatives is continuous across every seam to rounding |
 | `test_oml_loft_station_continuous_across_spans` | A rounded rectangle and a circle each between two spans, under each setting of their controls, built in FreeCAD | At one point the two faces agree in point, first and second derivative and normal to rounding, though they differ at equal $v$; the sewn shell is valid with only its end edges free |
 | `test_oml_loft_keeps_shared_symmetry` | Spans between stations sharing mirror planes or rotations, two circles among them | Each section, mapped by every symmetry both stations share, lies on itself; between two circles, every section is round (§3.4 item 7) |
+| `test_oml_loft_slew_flat_sides_and_corner_move` | A 10° slew at both stations of a span between two 100 mm squares with 10 mm corners, built in FreeCAD | Side panels flat (curvature across them zero); corners moved outward by 0.32 mm within 0.01 mm ([oml20_slew.csv](../data/oml20_slew.csv)) |
+| `test_oml_loft_slew_parallel_to_plane_keeps_it` | Equal right and left slews of 10° under the mirror plane y = 0, built as one cell and reflected | A closed, valid solid, symmetric about y = 0 to 10⁻¹² m |
+| `test_oml_loft_slewed_body_copy_builds` | A body slewed on its right side only, no mirror planes, its axis 0.2 m from y = 0, with a mirrored copy in y = 0 | The body and its copy build and fuse to one valid solid |
 | `test_oml_solid_end_caps_exact` | A body closed at each end by OpenVSP's edge, sharp and round caps, built in FreeCAD | Each cap's face equals its construction (§3.3 item 12) to rounding at sampled points, meets the body along the end section, and the solid is closed and valid |
 | `test_oml_solid_flat_cap_planar` | A body whose first and last stations are rounded rectangles closed flat, built in FreeCAD | Each end is one planar face per symmetry cell, in its station's plane, bounded by the station's section; the solid is closed and valid |
 | `test_oml_point_span_solid_closes` | Spans from a point, pointed and blunt, built in FreeCAD and closed by a planar face at the neighbor | A valid closed solid, its volume equal to the divergence-theorem integral of the defining formula to within 10⁻⁹ of its value |
