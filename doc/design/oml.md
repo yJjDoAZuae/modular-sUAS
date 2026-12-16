@@ -63,12 +63,11 @@ whose "driven OpenVSP path" this makes two-way.
 
 One OML definition, read from or written to a `.vsp3`, from which FreeCAD builds the exact solid
 that the cowls are cut from. The equivalence check compares the solid with OpenVSP's own
-evaluation of the same `.vsp3`. All of it is built except the recorded analysis tessellation and
-the station budget that chooses it (IP-OML-30, IP-OML-32; its schema, IP-OML-29, is done), the
-equivalence check's tolerances (IP-OML-31, IP-OML-16) and the export's generated stations
-(IP-OML-13, IP-OML-15); until the tolerances exist the check reports its measures without a
-verdict. What the tolerances are, and whether the station budget stays, is open
-([OQ-DES-OML24](#open-questions)).
+evaluation of the same `.vsp3`. All of it is built except the recorded analysis tessellation
+(IP-OML-30; its schema, IP-OML-29, is done), the equivalence check's tolerances and verdicts
+(IP-OML-31, IP-OML-16) and the export's generated stations (IP-OML-13, IP-OML-15); until the
+tolerances exist the check reports its measures without a verdict. The tolerances are decided, in
+proportion to the body (§6, [OQ-DES-OML24](#open-questions)).
 
 ```mermaid
 flowchart LR
@@ -232,14 +231,14 @@ Each segment of the definition holds exactly what an OpenVSP `FuselageGeom` hold
   (IP-OML-37).
 - **The analysis tessellation**: the number of points around the body (OpenVSP's `Tess_W`) and
   along each span (`SectTess_U`) that OpenVSP's analysis tools facet the surface with. It is not
-  part of the shape. The definition records it, the export writes it and the import reads it.
-  Specified in the schema (IP-OML-29); **not yet implemented** in the reader, the import or the
-  export (IP-OML-30). Whether it also sets the equivalence tolerances, and so the number of
-  stations the export adds (§5), is open again: decided so on 2026-12-10, that was reopened on
-  2026-12-11 ([OQ-DES-OML24](#open-questions)), with the project owner's direction that the two be
-  separate. The rule that chose the value by a station budget
-  ([OQ-DES-OML26](#open-questions), [OQ-DES-OML28](#open-questions)) rests on that link and waits
-  on the answer.
+  part of the shape and drives nothing here: the equivalence tolerances and the stations the export
+  adds follow from the body's size (§5, §6), and the facet counts are the analyst's, adjusted in
+  OpenVSP as part of the analysis (decided 2026-12-16, [OQ-DES-OML24](#open-questions), which
+  superseded the station budget of [OQ-DES-OML26](#open-questions) and
+  [OQ-DES-OML28](#open-questions)). The definition records it, the import reads the file's own
+  values and the export writes them back, so an analyst's choice survives a round trip; today's
+  bodies record the committed `.vsp3`'s. Specified in the schema (IP-OML-29); **not yet
+  implemented** in the reader, the import or the export (IP-OML-30).
 
 ### 2.2 The definition, not either tool's surface, is the shape
 
@@ -1373,8 +1372,9 @@ a stated tolerance**, kept visibly separate from the exact types of §3.1:
 4. **A tolerance on shape and on curvature.** The approximation is a cubic or quintic B-spline,
    C2 throughout, with its knots placed by the fit; it must lie within a distance tolerance of
    the formula and match the formula's curvature, which is known in closed form, within a
-   relative tolerance. Both are set when the superellipse is implemented, against the same
-   reference as the equivalence tolerances (§6), OpenVSP's analysis discretization.
+   curvature tolerance. Both are in proportion to the body, as the equivalence tolerances are (§6,
+   decided 2026-12-16). Their values, and how the curvature tolerance applies where the formula's
+   curvature is zero or steps, are open ([OQ-DES-OML58](#open-questions)).
 5. **Verified, and reported.** The section is checked against the formula by dense sampling of
    distance and curvature when it is built, and the equivalence report (§6) lists it as
    approximated, with the error achieved.
@@ -2717,9 +2717,10 @@ definition's own stations go out with their own values; the added ones are gener
   span's stations at $x_a$ and $x_b$: even spacing was
   chosen over mid-span spacing on today's tail, with the controls set (0.125 mm against 0.240 mm with
   20 added, OQ-DES-OML27); the two have not been compared with the controls unset.
-- **Count.** Each span gets the smallest $N$, from zero, that brings OpenVSP's surface within the
-  equivalence tolerance (§6), whose definition and value are open
-  ([OQ-DES-OML24](#open-questions)). In an edit-curve span the error falls faster than $1/N^2$, and
+- **Count.** Each span gets the smallest $N$, from zero, that brings OpenVSP's surface within both
+  between-stations tolerances (§6): 0.1 % of the body's size in distance and 3° in direction
+  (decided 2026-12-16, [OQ-DES-OML24](#open-questions)). On today's bodies that is about 9 stations
+  on the tail and none on the nose. In an edit-curve span the error falls faster than $1/N^2$, and
   the count is found by building the span and measuring it. In a rounded-rectangle span it falls as
   $1/N$, with a constant of about 2.7 mm on the station study's circle-to-square stand-in and 2.5 mm
   on its tail.
@@ -2748,10 +2749,13 @@ The check (`oml.equivalence.check`) compares a FreeCAD OML solid with OpenVSP's 
   a displaced one;
 - the same at each station's cross-section, where the difference is OpenVSP's approximation of
   that cross-section, separately from between stations, where it is the two lofts differing;
+- the largest angle between the two surfaces' normals at the points where the distance between
+  the stations is measured; **not yet implemented** (IP-OML-31);
 - the enclosed volume and the wetted area, FreeCAD's against OpenVSP's `CompGeom`, and the
   tessellation `CompGeom` ran on;
-- for each, pass or fail against the tolerance. **Not yet implemented:** until IP-OML-16 sets the
-  tolerances, the report's verdict is empty. How each tolerance is set is below.
+- for each, pass or fail against the tolerance. **Not yet implemented:** until IP-OML-31 computes
+  the tolerances and IP-OML-16 judges against them, the report's verdict is empty. The tolerances
+  are below.
 
 How each measure is taken:
 
@@ -2769,6 +2773,8 @@ How each measure is taken:
   since a `.vsp3` may hold several bodies, as today's holds the nose and the tail. It measures
   OpenVSP's tessellation, not its surface: the same tail measured 2.9 % less volume at the
   export's default of 17 points around the circumference than at the committed file's 401, and 0.8 % less at 73.
+  So the check runs it at 401 points around, whatever the file holds, and its verdict does not
+  depend on the analyst's setting (decided 2026-12-16); **not yet implemented** (IP-OML-31).
 
 Today's nose and tail at `U` = 1, against the committed `.vsp3` (measured 2026-12-08):
 
@@ -2797,19 +2803,29 @@ them across each corner by its quintic rule where OpenVSP splines them around th
 §3.3). That is the difference §5's generated stations exist to close; its constant there, about
 2.5 mm on this span, agrees with it.
 
-**Each of the four measures has its own tolerance** ([OQ-DES-OML3](#open-questions), resolved
-2026-11-30): the two-way distance at the stations, where it bounds OpenVSP's approximation of each
-cross-section type; the same between the stations, where it bounds the two lofts' difference; and
-the relative differences in volume and wetted area, which catch a gross error such as a missing
-region that sampled distances could miss. Every tolerance is set against the discretization
-OpenVSP's analysis tools use, a tessellation or a panel mesh, not against the parts' tolerances,
-because the parts are cut from the exact FreeCAD solid and equivalence governs only how faithfully
-OpenVSP's representation stands for it.
+**Each measure has its own tolerance** ([OQ-DES-OML3](#open-questions), resolved 2026-11-30): the
+two-way distance at the stations, where it bounds OpenVSP's approximation of each cross-section type;
+the same between the stations, where it bounds the two lofts' difference, with the direction there;
+and the relative differences in volume and wetted area, which catch a gross error such as a missing
+region that sampled distances could miss. They are set for the analysis OpenVSP's representation
+serves, not against the parts' tolerances, because the parts are cut from the exact FreeCAD solid and
+equivalence governs only how faithfully OpenVSP's representation stands for it.
 
-**What the tolerances are is open** ([OQ-DES-OML24](#open-questions)). They were decided on
-2026-12-10 as the error of OpenVSP's facets at the tessellation the definition records. That was
-reopened on 2026-12-11, with the project owner's direction that a tolerance on how well the loft
-fits, not the faceting, set the number of stations the export adds.
+**The tolerances are in proportion to the body's size**, its largest station width or height
+(decided 2026-12-16, [OQ-DES-OML24](#open-questions)):
+
+| Measure | Tolerance | On today's bodies, about 100 mm across |
+| --- | --- | --- |
+| Distance at the stations, both ways | 0.02 % of the size | 0.02 mm |
+| Distance between the stations, both ways | 0.1 % of the size | 0.1 mm |
+| Angle between the two surfaces' normals, where the distance between the stations is measured | 3° | 3° |
+| Volume and wetted area, `CompGeom` at 401 points around | 0.5 % each | 0.5 % each |
+
+The two between-stations limits also set how many stations the export adds (§5). They judge exported
+files only: a `.vsp3` a designer drew has no added stations and differs from the loft between its
+stations by design, so there they are reported without a verdict. The largest difference found at
+the stations is 0.0116 mm, OpenVSP's cubic approximation of the nose's circle. Neither value has been
+tested against an aerodynamic result. **Not yet implemented** (IP-OML-31, IP-OML-16).
 
 Until IP-OML-16 builds this, the check reports its measures without a verdict. The between-stations tolerance must admit the loft of §3.3
 ([OQ-DES-OML2](#open-questions)), since a loft without OpenVSP's ridge differs
@@ -2985,8 +3001,6 @@ tolerances of §6 are set (IP-OML-16).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML24 | What tolerances make a `.vsp3` equivalent to the exact loft, and so how many stations the export adds. | Blocking IP-OML-13, IP-OML-16, IP-OML-30, IP-OML-31, IP-OML-32, OQ-DES-OML28 |
-| OQ-DES-OML28 | What station budget sets each body's analysis tessellation. | Blocking IP-OML-32 |
 | OQ-DES-OML31 | How the FreeCAD loft finds the direction and curvature a station leaves blank. | Blocking IP-OML-34 |
 | OQ-DES-OML32 | How the lengthwise parameter is shared between spans of unequal length where controls are blank. | Blocking IP-OML-34 |
 | OQ-DES-OML33 | What a curvature means on a side whose direction is blank. | Blocking IP-OML-34 |
@@ -2995,6 +3009,7 @@ tolerances of §6 are set (IP-OML-16).
 | OQ-DES-OML38 | Whether a tool writes a free-form station's `t` from its neighbor's layout, and by which correspondence. | Not blocking |
 | OQ-DES-OML39 | Which neighbor such a tool reads when a free-form station's two neighbors are laid out differently. | Not blocking |
 | OQ-DES-OML42 | When a circle's controls are left blank and a square further along the run shapes them, must the span between that circle and the circle before it still be exactly round? | Blocking IP-OML-34 |
+| OQ-DES-OML58 | What distance and curvature tolerances an approximated section is fitted to, and how the curvature tolerance applies where the formula's curvature is zero or steps. | Blocking IP-OML-52, IP-OML-55 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -4664,49 +4679,22 @@ the design follows OpenVSP's methods except where it has chosen otherwise.
   [oml22_vsp_cap_profiles.csv](../data/oml22_vsp_cap_profiles.csv).
 - The work and its test: IP-OML-25, `test_oml_solid_end_caps_exact`.
 
-### OQ-DES-OML24 — What tolerances make a .vsp3 equivalent to the exact loft, and so how many stations the export adds — OPEN
+### OQ-DES-OML24 — What tolerances make a .vsp3 equivalent to the exact loft, and so how many stations the export adds — RESOLVED 2026-12-16
 
 **Problem**
 
-A fuselage body is defined by a few cross-sections (stations) and the directions and curvatures
-the surface leaves them with. FreeCAD builds an exact surface, the loft, from that definition, and
-the parts are cut from it. OpenVSP, the aircraft design program the shapes are exchanged with,
-builds its own surface from the same stations by a different rule, so between stations the two
-differ: by up to 2.31 mm on today's tail and 0.161 mm on today's nose, both about 100 mm across. The
-export, which writes a definition out as a `.vsp3`, closes that gap by adding stations taken from
-the loft. An equivalence check then compares the two surfaces, in four measures: the distance at
-the stations, the distance between them, the enclosed volume and the surface area. None of the
-four has a limit yet, so the export does not know how many stations to add and the check gives no
-verdict.
-
-The limits were decided once, as the error of OpenVSP's facets. For analysis, OpenVSP cuts its
-surface into flat facets, as finely as a setting for the number of points around the body says,
-and each limit was how far those facets miss OpenVSP's own surface. That tied together two things
-that do not depend on each other: how well the added stations make OpenVSP's surface follow the
-loft along the body, and how finely OpenVSP cuts that surface up around the body. Changing the
-facet setting changed the number of stations, from about 12 to about 340 on the tail.
-
-The project owner directed that they be separated, with a tolerance on the loft that drives the
-added stations. Every alternative below therefore shares these points:
-
-- **The loft tolerance sets the station count.** Each span gets the fewest added stations that
-  bring OpenVSP's surface within it. It judges exported files only; a `.vsp3` a designer drew has
-  no added stations and differs from the loft by design, so there it is reported without a
-  verdict.
-- **At the stations**, the distance is limited to 0.02 % of the body's size (its largest station
-  width or height), 0.02 mm on today's bodies. The largest found is 0.0116 mm, OpenVSP's cubic
-  approximation of the nose's circle.
-- **Volume and area** are compared at a fine facet setting the check chooses itself, 401 points
-  around, whatever the file holds, and each is limited to 0.5 %. They catch a gross error, such as
-  a missing region or an open end; the loft tolerance governs the fit.
-- **The facet setting drives nothing.** The definition carries the file's own value from import to
-  export, for the analyst to choose, and no rule computes it.
-
-What remains open is how the loft tolerance is defined, and its value. An aerodynamic analysis reads
-the direction of the surface, not only its position, and the two can disagree: the way the added
-stations were first written kept the distance small while the surface's direction stayed wrong by up
-to 8.9° however many were added. OQ-DES-OML30, decided on 2026-12-11, removed that cause, and both
-errors now fall with every station added.
+OpenVSP builds its own surface from a definition's stations by a different rule from FreeCAD's exact
+loft, so between stations the two differ: by up to 2.31 mm on today's tail and 0.161 mm on its nose,
+both about 100 mm across. The export closes the gap by adding stations taken from the loft, and the
+equivalence check compares the two surfaces, but none of its measures had a limit, so the export did
+not know how many stations to add. The limits had first been set as the error of OpenVSP's facets at
+the definition's recorded tessellation, which tied the station count (from about 12 to about 340 on
+the tail) to a setting that has nothing to do with how well the loft fits. The project owner directed
+that the two be separated. Every alternative shared these points: a tolerance on the loft sets each
+span's count and judges exported files only; the distance at the stations is limited to 0.02 % of the
+body's size (its largest station width or height); volume and area are compared with `CompGeom` at
+401 points around, whatever the file holds, each within 0.5 %; and the facet setting drives nothing.
+What remained was how the loft tolerance is defined, and its value.
 
 *Re-posed 2026-12-11: reopened. It was resolved 2026-12-10 on its former alternative 1, the
 definition's recorded tessellation setting every tolerance. The project owner observed that the
@@ -4719,45 +4707,23 @@ it cheaply and the nose no longer limits it.*
 
 **Alternatives**
 
-The counts are for today's bodies, with the stations written as OQ-DES-OML30 decided.
-
-1. **A fixed distance, the same for every body: 0.1 mm.** OpenVSP's surface is nowhere more than
-   0.1 mm from the loft.
-   *Benefits.* The simplest to state and check. The nose needs no added stations and the tail about 9.
-   *Drawbacks.* The same number is strict on a large body and loose on a small one. A surface whose
-   direction is wrong can pass it.
-   *Prerequisites.* None.
-2. **A distance in proportion to the body: 0.1 % of its size.** The size is the largest width or
-   height of any of its stations, so the limit is 0.1 mm on today's bodies.
-   *Benefits.* The same shape at another scale gets the same stations and the same verdict.
-   Today's counts are those of alternative 1.
-   *Drawbacks.* A surface whose direction is wrong can pass it.
-   *Prerequisites.* None.
-3. **Alternative 2 and a limit on direction: 0.1 % of the body's size and 3°.** The angle between
-   the two surfaces' normals, at the points where the distance is measured, must also be within 3°.
-   *Benefits.* Limits both the position and the direction an analysis reads. It adds no stations
-   today: at the count the distance needs, the tail is within about 2.2°, and the nose, with none
-   added, within 0.33°.
-   *Drawbacks.* A second number to set and measure.
-   *Prerequisites.* None.
+1. **A fixed distance, the same for every body: 0.1 mm.** The simplest to state and check; the nose
+   needs no added stations and the tail about 9. The same number is strict on a large body and loose
+   on a small one, and a surface whose direction is wrong can pass it.
+2. **A distance in proportion to the body: 0.1 % of its size.** The same shape at another scale gets
+   the same stations and verdict; today's counts are alternative 1's. A surface whose direction is
+   wrong can still pass it.
+3. **Alternative 2 and a limit on direction: 0.1 % of the body's size and 3°** between the two
+   surfaces' normals at the points where the distance is measured. Limits both what an analysis
+   reads, and adds no stations today (the tail within about 2.2° at the count the distance needs,
+   the nose within 0.33°); a second number to set and measure.
 
 **Recommendation**
 
-Alternative 3. A limit in proportion to the body carries over to other sizes. The limit on direction
-costs nothing today and catches what distance alone let through once already: ripples that stay steep
-while the distance shrinks. The value of 0.1 % gives the tail about 9 added stations, a file that
-opens in under a second and builds in about 12 s; 0.2 % would save only 3 stations, and 0.05 % would
-take about 13. It is also about nine times the 0.011 mm error of the stations themselves, so the two
-do not mix. Neither value has been tested against an aerodynamic result.
-
-| Distance limit on a 100 mm body | Stations added, tail | Direction there | File opens in | Export builds in |
-| --- | --- | --- | --- | --- |
-| 0.2 mm | 6 | 2.8° | 0.4 s | 5 s |
-| 0.1 mm | about 9 | about 2.1° | about 0.7 s | about 12 s |
-| 0.05 mm | about 13 | about 1.8° | about 1.1 s | about 30 s |
-
-The nose needs no added stations at any of them. Only the first row was built at its exact count;
-the others lie between counts that were.
+Alternative 3: a limit in proportion to the body carries over to other sizes, and the limit on
+direction costs nothing today while catching the ripples that distance alone once let through. At
+0.1 % the tail gets about 9 added stations. Neither value had been tested against an aerodynamic
+result.
 
 **Evidence**
 
@@ -4811,6 +4777,51 @@ of its station count, 0.63 s at 11 stations, 2.1 s at 19 and 22 s at 43 with rou
 *2026-12-08.* How far OpenVSP's facets miss its own surface, on which the earlier decision rested
 ([oml24_equivalence_today.csv](../data/oml24_equivalence_today.csv)): on the tail 1.45 mm at 17
 points around, 0.22 mm at 73 and 0.0074 mm at 401.
+
+**Decision**
+
+Alternative 3, as recommended. The equivalence check's tolerances are in proportion to the body's
+size, its largest station width or height:
+
+- between the stations, OpenVSP's surface within 0.1 % of the size of the loft, both ways, and the
+  angle between the two surfaces' normals within 3° at every point where that distance is measured;
+- at the stations, the distance within 0.02 % of the size, both ways;
+- volume and wetted area within 0.5 % each, `CompGeom` run at 401 points around whatever the file
+  holds.
+
+Each span the export writes gets the fewest added stations that bring it within both
+between-stations limits: on today's bodies, about 9 on the tail and none on the nose. The
+between-stations limits judge exported files only; on a `.vsp3` a designer drew they are reported
+without a verdict. The analysis tessellation drives none of this: the definition carries the file's
+own values from import to export.
+
+**Rationale**
+
+The project owner closed it as recommended. Inferred from the recommendation: a proportional limit
+gives the same shape at another scale the same stations and verdict, and the limit on direction
+holds what an aerodynamic analysis reads at no cost today.
+
+**Caveats**
+
+- Neither value has been tested against an aerodynamic result.
+- The counts were measured on a grid that reads up to 5 % below the true largest distance, so a span
+  close to the limit may need one more station. The export counts by the check's own measurement,
+  which must first find the true largest distance (IP-OML-33).
+- Measured only on today's tail and nose, with the stations written as OQ-DES-OML30 decided.
+- [OQ-DES-OML26](#open-questions)'s decision, a station budget choosing each body's tessellation,
+  no longer applies, and [OQ-DES-OML28](#open-questions), the budget's value, is superseded.
+- The approximated class's tolerances (§3.5) were to be set against the same reference. The decision
+  gives them a distance limit at the stations to share with OpenVSP but no curvature counterpart:
+  [OQ-DES-OML58](#open-questions).
+
+**Where it is recorded**
+
+- The tolerances: [§6](#6-equivalence-check--6). The count: [§5](#5-export-to-openvsp--5). The
+  tessellation: [§2.1](#21-what-it-holds).
+- The work: IP-OML-31 (the tolerances and the direction measure), IP-OML-13 (the count), IP-OML-16
+  (the verdicts) and IP-OML-30 (the tessellation carried through) in
+  [the plan](../implementation/oml.md).
+- The data: the files linked under Evidence.
 
 ### OQ-DES-OML25 — How the cowl's interior wall is built from the exact OML solid — RESOLVED 2026-12-10
 
@@ -5046,11 +5057,12 @@ most expensive body, and lets the nose go as fine as its export allows.
 
 **Caveats**
 
-- **The link this rule rests on was reopened on 2026-12-11.** Every alternative now posed in
-  [OQ-DES-OML24](#open-questions) lets the loft's own tolerance set the added stations and has no
-  rule compute the tessellation. If one of them is chosen, this decision no longer applies.
+- **This decision no longer applies.** The link it rests on was reopened on 2026-12-11, and
+  [OQ-DES-OML24](#open-questions) was decided on 2026-12-16 for its alternative 3: a tolerance on the
+  loft, in proportion to the body, sets the added stations, and no rule computes the tessellation.
+  The definition carries the file's own values instead (§2.1).
 - The nose's 0.117 mm is the equivalence check's reading; a finer search finds 0.161 mm (§6).
-- The budget's value is open ([OQ-DES-OML28](#open-questions)), and so are today's bodies' values.
+- The budget's value was never set: [OQ-DES-OML28](#open-questions) was superseded by OQ-DES-OML24.
 - The values depend on how the export writes and places its added stations, decided the same day
   ([OQ-DES-OML27](#open-questions)). A change to that construction changes the values, which must
   then be computed again.
@@ -5061,11 +5073,12 @@ most expensive body, and lets the nose go as fine as its export allows.
 
 **Where it is recorded**
 
-- The rule: [§2.1](#21-what-it-holds), the analysis tessellation.
+- The rule is no longer in the design; [§2.1](#21-what-it-holds) records what replaced it.
 - The data: [oml26_tessellation_choice.csv](../data/oml26_tessellation_choice.csv) and
   [oml24_station_cost.csv](../data/oml24_station_cost.csv); the budget's own measurements are in
   OQ-DES-OML28's evidence.
-- The work: the implementation plan's IP-OML-32 (the rule) and IP-OML-30 (recording its values).
+- The work: the implementation plan's IP-OML-32 (the rule), superseded on 2026-12-16, and IP-OML-30
+  (recording the tessellation), which now records the file's own values.
 
 ### OQ-DES-OML27 — How the export writes, and where it places, the stations it adds where the loft's sections are not rounded rectangles — RESOLVED 2026-12-10
 
@@ -5179,31 +5192,15 @@ assume at the lowest cost, and rests only on the loft and on OpenVSP's documente
 - The data: [oml13_added_station_export.csv](../data/oml13_added_station_export.csv) and
   [oml13_added_station_sections.csv](../data/oml13_added_station_sections.csv).
 
-### OQ-DES-OML28 — What station budget sets each body's analysis tessellation — OPEN
+### OQ-DES-OML28 — What station budget sets each body's analysis tessellation — SUPERSEDED 2026-12-16 BY OQ-DES-OML24
 
 **Problem**
 
-OpenVSP, the aircraft design program the fuselage shapes are exchanged with, runs its analysis
-tools on a faceted copy of each body. The number of points around the circumference of each
-cross-section (OpenVSP's `Tess_W`, accepted only as $8k + 1$ from 9 to 1001) sets how finely it is
-faceted, and how far a facet departs from the true surface is its chord sag. Each body's
-definition file records this number. The equivalence check, which compares OpenVSP's surface with
-the exact FreeCAD solid the parts are cut from, takes its tolerances from the recorded value: the
-distance tolerances are its chord sag. The export, which writes a definition out as a `.vsp3`,
-adds cross-sections (stations) between the definition's own until OpenVSP's surface is within
-that sag of FreeCAD's, so a finer value means more added stations. A `.vsp3` takes roughly the
-cube of its station count to open, and the export takes longer still to build it.
-
-It was decided on 2026-12-10 (OQ-DES-OML26) that each body records the finest value whose export
-adds no more than a station budget $B$ to the body. $B$ was not set. A larger budget gives finer
-analysis and tighter tolerances; a smaller one gives files that open and build quickly. Today the
-tail decides the trade, since OpenVSP and FreeCAD loft its one 100 mm span differently by up to
-2.30 mm. The nose differs by at most 0.117 mm and needs no added station at a tolerance that
-loose, so whatever the budget, its value is at least 97 points around (sag 0.134 mm). How much
-finer it goes depends on its export's count below 0.117 mm, which is computed with the rule once
-the export can add stations (IP-OML-32), and has not been measured. Nothing about the parts
-depends on $B$: only the exported `.vsp3`, the analysis OpenVSP runs on it, and the check's
-verdicts.
+OQ-DES-OML26 decided on 2026-12-10 that each body records, as the number of points around its
+sections that OpenVSP's analysis tools facet it with (`Tess_W`), the finest value whose export adds
+no more than a station budget $B$, the equivalence check's distance tolerances being that value's
+chord sag. $B$ was not set. A larger budget gave finer analysis and tighter tolerances, a smaller one
+files that open and build quickly, and today's tail decided the trade.
 
 *Re-posed 2026-12-11: the problem notes that the decision it rests on, OQ-DES-OML24, was reopened.
 Every alternative now posed there lets a tolerance on the loft set the added stations, and has no
@@ -5213,43 +5210,17 @@ build times here are for the controls OQ-DES-OML30 replaced, and are now too hig
 
 **Alternatives**
 
-On the tail, with the added stations as decided (OQ-DES-OML27), the error with $N$ added
-measured 0.311, 0.125 and 0.066 mm at 8, 20 and 40, about 2.6 mm/($N$ + 1). Each budget's value
-is the finest $8k + 1$ whose chord sag is at least the error at $B$ stations.
-
-1. **$B$ = 12.** The tail records 73 points around: a tolerance of 0.222 mm against an
-   interpolated 0.20 mm with 12 added (81 points, 0.182 mm, would need about 14).
-   *Benefits.* A 14-station file, opening in about 1.4 s (extrapolated from 5.4 s at 22).
-   *Drawbacks.* The coarsest analysis: `CompGeom` 0.11 % below 401 points around, and a tolerance
-   looser than the 0.117 mm the nose meets with no stations added.
-   *Prerequisites.* None.
-2. **$B$ = 20.** The tail records 97 points around: a tolerance of 0.126 mm against 0.125 mm
-   measured with 20 added (105 points, 0.108 mm, would need about 24).
-   *Benefits.* The 22-station file opens in 5.4 s and builds in 35 to 95 s (both measured).
-   `CompGeom` within 0.06 % of 401.
-   *Drawbacks.* The tail's tolerance is about the nose's unaided 0.117 mm, and its analysis is
-   coarser than at 401 points around, the finest measured.
-   *Prerequisites.* None.
-3. **$B$ = 40.** The tail records 129 points around: a tolerance of 0.071 mm against 0.066 mm
-   measured with 40 added (137 points, 0.063 mm, would need about 42).
-   *Benefits.* Twice as fine a tolerance; `CompGeom` within 0.03 %.
-   *Drawbacks.* The 42-station file opens in 23.7 s and took 951 s to build (both measured), so
-   each export takes about a quarter of an hour.
-   *Prerequisites.* None.
-4. **$B$ = 90.** The tail records 201 points around, the committed nose's value: a tolerance of
-   0.030 mm, needing about 90 added stations (extrapolated).
-   *Benefits.* `CompGeom` within 0.01 % of 401; the finest of the four.
-   *Drawbacks.* A 92-station file would take about 4 minutes to open and about 3 hours to build,
-   both extrapolated by the cube of the count from 42 stations.
-   *Prerequisites.* None.
+1. **$B$ = 12.** The tail records 73 points around, a tolerance of 0.222 mm; a file that opens in
+   about 1.4 s, but the coarsest analysis and a tolerance looser than the nose meets unaided.
+2. **$B$ = 20.** 97 points around, 0.126 mm; the file opens in 5.4 s and builds in 35 to 95 s.
+3. **$B$ = 40.** 129 points around, 0.071 mm; the file opens in 23.7 s but took 951 s to build.
+4. **$B$ = 90.** 201 points around, 0.030 mm; about 4 minutes to open and 3 hours to build,
+   extrapolated.
 
 **Recommendation**
 
-Alternative 2. It keeps the tail's export practical to build and open (seconds to open, about a
-minute to build), and its tolerance of 0.126 mm sits at the 0.117 mm the two lofts already agree
-to on the nose. Going to 40 halves the tolerance but makes every export a quarter of an hour, and
-90 makes it hours. Alternative 1 saves little time over 2, and its analysis is about twice as
-coarse.
+Alternative 2: practical to build and open, with a tolerance at the 0.117 mm the two lofts already
+met on the nose.
 
 **Evidence**
 
@@ -5270,6 +5241,20 @@ varied about twofold between runs.
 
 The nose's sag at the same values is 0.192, 0.114, 0.076 and 0.067 mm at 81, 105, 129 and 137
 points around, and its `CompGeom` changes match the tail's to within 0.01 %.
+
+**Superseded by**
+
+[OQ-DES-OML24](#open-questions), decided 2026-12-16 for its alternative 3: a tolerance on the loft's
+fit, 0.1 % of the body's size and 3°, sets the stations the export adds, and no rule computes the
+points around, so a budget has nothing left to choose. The project owner added that the facet counts
+are not the export's to set in any case: an analyst using OpenVSP adjusts the facet distributions and
+counts as part of that workflow, so they never come directly from these export tools. The definition
+carries the file's own values from import to export (§2.1).
+
+**Caveats**
+
+Until IP-OML-30 is built, the definition holds no tessellation, and the export leaves OpenVSP's
+defaults (17 points around).
 
 ### OQ-DES-OML29 — How an import brings back an exported file that was edited in OpenVSP — RESOLVED 2026-12-13
 
@@ -7613,8 +7598,8 @@ converting it to another kind.
 **Caveats**
 
 - The stack is [OQ-DES-OML53](#open-questions).
-- The Cobra's tolerances are the approximated class's, set against the same reference as the
-  equivalence tolerances (§3.5), which is open ([OQ-DES-OML24](#open-questions)).
+- The Cobra's tolerances are the approximated class's (§3.5), whose values are open
+  ([OQ-DES-OML58](#open-questions)).
 - Until each kind is built, the import refuses it, naming it (IP-OML-44).
 
 **Where it is recorded**
@@ -8172,14 +8157,138 @@ conditions do not fix.
 **Caveats**
 
 The report is information, never a refusal: blank controls are built (decided 2026-12-11). A warning
-threshold waits on OQ-DES-OML24. The second measure is least degree; a zero shows that two measures
-agree, not that every measure would.
+threshold waited on OQ-DES-OML24, decided 2026-12-16, which gives a tolerance one could use (0.1 % of
+the body's size); adding a warning is a new decision. The second measure is least degree; a zero
+shows that two measures agree, not that every measure would.
 
 **Where it is recorded**
 
 The report: §3.3. How the free parameters and fixed spans follow from the settings:
 [oml_loft.md §6.6](../algorithms/oml_loft.md#66-which-spans-the-conditions-fix). The data:
 [oml57_freedom.csv](../data/oml57_freedom.csv). Plan item IP-OML-34 builds it.
+
+### OQ-DES-OML58 — What distance and curvature tolerances an approximated section is fitted to — OPEN
+
+**Problem**
+
+Some cross-sections OpenVSP offers have no exact form FreeCAD can hold. A superellipse,
+$|x/a|^n + |y/b|^n = 1$, is not a ratio of polynomials for most exponents $n$. A cambered NACA
+airfoil lays its thickness perpendicular to a curved mean line (the line midway between its upper
+and lower surfaces), which divides by $\sqrt{1 + y_c'^2}$, where $y_c'$ is the mean line's slope.
+The Kármán–Trefftz airfoil and OpenVSP's Cobra body are likewise defined by formulas no NURBS
+reproduces. The design builds each of these as an approximation: a cubic or quintic B-spline,
+curvature-continuous (C2) throughout, with knots placed by the fit, which must lie within a distance
+tolerance of the formula and match the formula's curvature within a curvature tolerance. The
+definition and the export keep the formula's parameters, so OpenVSP receives its own type, and the
+equivalence report lists the section as approximated, with the error achieved. The values of the
+two tolerances were never set.
+
+They were to be set against the same reference as the equivalence check's tolerances, which compare
+OpenVSP's surface with FreeCAD's. That was decided on 2026-12-16 (OQ-DES-OML24): in proportion to
+the body's size, its largest station width or height. The decision limits the distance at a station
+to 0.02 % of the size, and that limit covers OpenVSP's section and FreeCAD's together, so an
+approximation spends part of it. OpenVSP's own circle already spends 0.0116 % on today's nose; its
+error on a superellipse has not been measured. The decision has no curvature limit; its nearest is
+the 3° limit on the surfaces' direction between stations.
+
+Two properties of the formulas limit how a curvature tolerance can be written:
+
+- **Zero curvature.** A superellipse with $n > 2$ is flat where it crosses its axes: near an axis its
+  curvature grows as $y^{n-2}$, with $y$ the distance from the axis. A tolerance relative to the local
+  curvature cannot be met at a point where that curvature is zero. For $2 < n < 3$ the curvature also
+  rises from that point with infinite slope, which a C2 B-spline follows only with many knots.
+- **A step in curvature.** The cambered NACA 4-digit mean line, which the modified 4-digit also
+  uses, is two parabolas joined at the point of maximum camber with a step in their second
+  derivative, so the airfoil's curvature steps there. On the NACA 2412 it steps by 0.131 per chord on
+  the upper surface and 0.137 on the lower: 0.2 % of the section's largest curvature (64 per chord,
+  at the nose), and 24 % and 70 % of the curvature beside the step. A C2 curve cannot step, so near
+  the step it misses the formula's curvature by at least half the step, whatever its knots. The step
+  grows with the camber $m$ and as its position $p$ moves forward, about
+  $2m\,(1/p^2 - 1/(1 - p)^2)$ per chord; that estimate is within 6 % of the 2412's measured step, and
+  gives about 2.5 % of the largest curvature for 9 % camber at 30 % of the chord at 12 % thickness.
+  The 5-digit mean lines, standard and reflexed, have continuous curvature at their joint.
+
+![The NACA 2412's curvature stepping at maximum camber beside a C2 fit, and a superellipse's curvature from its axis](img/oml_approximated/curvature.svg)
+
+*Figure 1. Left: the NACA 2412's upper-surface curvature near x = 0.4 of the chord, where the formula
+steps, and a C2 cubic B-spline of 24 poles fitted to the surface, which crosses the step on a slant.
+Right: a superellipse's curvature from where it crosses its axis, for n = 2.5 and 4, zero at the
+axis. Drawn by
+[draw_oml_approximated.py](../../src/Fuselage/tools/draw_oml_approximated.py).*
+
+None of today's sections is approximated, so today's nose and tail are not affected. The cambered
+airfoils (IP-OML-52) and the Cobra (IP-OML-55) cannot be built without the values, and the
+superellipse, when it is added, needs them too. The cost of a tighter tolerance is the number of
+poles in each section, which multiplies the size of every surface lofted through it.
+
+**Alternatives**
+
+The pole counts are from fits with uniform knots, or knots graded toward the superellipse's axes
+where uniform knots did not reach the tolerance; the implementation places its knots by the fit and
+should need fewer. "The largest curvature" is the formula's largest anywhere on the section.
+
+1. **A tenth of the station limit, and 1 % of the largest curvature.** The fit lies within 0.002 % of
+   the body's size of the formula, a tenth of the 0.02 % the equivalence check allows at a station.
+   Its curvature is within 1 % of the section's largest curvature of the formula's, everywhere except
+   within the knot span either side of a step in the formula's curvature, where the step's size is
+   reported instead.
+   *Benefits.* Met by every section measured: a superellipse with $n = 4$ by 32 cubic or 24 quintic
+   poles per quarter; with $n = 2.5$ by 64 cubic or 48 quintic with graded knots; the NACA 2412 by
+   24 poles per surface, cubic or quintic, where the distance governs. It leaves nine tenths of the
+   station limit to OpenVSP's own approximation. Measured against the largest curvature, it is
+   defined where the curvature is zero. Half the 2412's step, 0.1 % of the largest curvature, is
+   within it, so the exemption is needed only for strongly cambered sections.
+   *Drawbacks.* Where the curvature is small, 1 % of the largest is a large part of it, so near a
+   superellipse's axes and along an airfoil's flatter aft surfaces the curvature's shape is held only
+   loosely. Uniform knots do not reach it for $n = 2.5$ (3.0 % with 256 cubic poles).
+   *Prerequisites.* None.
+2. **10⁻⁶ of the body's size, and 0.1 % of the largest curvature**, with the step exempted as in
+   alternative 1.
+   *Benefits.* Ten times closer in curvature and twenty in distance. A superellipse with $n = 4$ by
+   96 cubic or 32 quintic poles per quarter; the NACA 2412 by 96 cubic or 64 quintic per surface.
+   *Drawbacks.* Not reached for $n = 2.5$ with 128 poles even with graded knots (0.33 % cubic, 0.21 %
+   quintic). Half the 2412's step already exceeds it, so every cambered 4-digit relies on the
+   exemption. Sections up to four times heavier than alternative 1's.
+   *Prerequisites.* A knot placement that reaches it for $n$ near 2.5, not yet found.
+3. **Distance as alternative 1, and 1 % of the local curvature** where the local curvature is at
+   least 1 % of the largest, and 1 % of the largest elsewhere, with the step exempted as in
+   alternative 1.
+   *Benefits.* Holds the curvature's shape in proportion wherever it is not near zero, including along
+   flatter surfaces. A superellipse with $n = 4$ by 96 cubic or 24 quintic poles per quarter; the
+   NACA 2412 by 32 cubic or 48 quintic per surface.
+   *Drawbacks.* Not reached for $n = 2.5$ with 128 poles even with graded knots (6.6 % cubic, 1.3 %
+   quintic): just off the axis, where the curvature rises steeply from zero, it asks for the most
+   knots. Two thresholds to state and check.
+   *Prerequisites.* As alternative 2.
+
+**Recommendation**
+
+Alternative 1. It is the only one met by every section measured, at 24 to 64 poles, and it leaves most
+of the station limit to OpenVSP. Measuring curvature against the section's largest is defined where
+the curvature is zero, which a local measure is not without a second threshold, and it lets the
+2412's step pass without the exemption. Alternatives 2 and 3 are not reached for $n = 2.5$ by any
+knot placement tried. Neither value has been tested against an aerodynamic result.
+
+**Evidence**
+
+*2026-12-16.* Least-squares B-spline fits of a superellipse quarter, from $(1, 0)$ to $(0, 1)$ with
+$n = 2.5$ and $4$ (size 2), and of the published NACA 2412 in $s$, where $x = s^2$ (size: the chord),
+each with its end points fixed. Distance and curvature were measured at 20,001 points of each fit
+against the formula's curve ([oml58_approximated_fit.csv](../data/oml58_approximated_fit.csv)). The
+2412's curvature step was measured by one-sided differences either side of $x = 0.4$.
+
+| Poles needed | Alternative 1 | Alternative 2 | Alternative 3 |
+| --- | --- | --- | --- |
+| Superellipse, $n = 4$, per quarter (cubic / quintic) | 32 / 24 | 96 / 32 | 96 / 24 |
+| Superellipse, $n = 2.5$, per quarter, graded knots | 64 / 48 | not reached at 128 | not reached at 128 |
+| NACA 2412, per surface | 24 / 24 | 96 / 64 | 32 / 48 |
+
+Two further results. The 2412 fitted as one curve through the nose converged more slowly than each
+surface fitted alone (0.56 % of the largest curvature with 96 cubic poles, against 0.12 %), because in
+$s$ the lower surface's height has a step in its second derivative at the nose, though the curvature
+there is continuous; the per-surface figures agree with §3.10's (1.2 × 10⁻⁴ of the chord with 8
+cubic poles, 7.3 × 10⁻⁶ with 24). And moving a knot onto the 2412's step did not help (the errors were the
+same or slightly larger), since a C2 curve cannot step at a knot either.
 
 ## Test Strategy
 
@@ -8266,7 +8375,10 @@ The report: §3.3. How the free parameters and fixed spans follow from the setti
 | `test_oml_point_span_solid_closes` | Spans from a point, pointed and blunt, built in FreeCAD and closed by a planar face at the neighbor | A valid closed solid, its volume equal to the divergence-theorem integral of the defining formula to within 10⁻⁹ of its value |
 | `test_oml_equivalence_today_report_complete` | Today's `.vsp3` and the OML built from each committed definition, nose and tail | The §6 report is written with every measure finite; OpenVSP lies within 0.012 mm of each station's exact section both ways, the cubic circle's own error; volume and wetted area agree to within 1 %, a floor under the 3.4 % the tail's length-scale bug showed, not a tolerance |
 | `test_oml_equivalence_compgeom_measures_one_body` | Today's `.vsp3`, which holds the nose and the tail | `CompGeom` on each body alone gives that body's own volume |
-| `test_oml_equivalence_today_nose_tail` | Today's `.vsp3` and the OML built from it | The §6 report passes the tolerance of OQ-DES-OML3 |
+| `test_oml_equivalence_today_nose_tail` | Today's `.vsp3` and the OML built from it | Each body passes the §6 tolerances at the stations (0.02 % of its size) and in volume and wetted area (0.5 %); the between-stations distance and angle are reported without a verdict, since the file is authored |
+| `test_oml_equivalence_tolerances_scale_with_body` | Today's tail at `U` = 1 and 2 | Every distance tolerance doubles; the angle and the relative tolerances are unchanged |
+| `test_oml_equivalence_reports_normal_angle` | Today's tail definition exported with no stations added | The largest angle between the normals is 22.7° within 0.5° ([oml24_loft_fit.csv](../data/oml24_loft_fit.csv)) |
+| `test_oml_equivalence_compgeom_ignores_file_tessellation` | Today's `.vsp3` with the tail's points around set to 17, and as committed | The check's volume and wetted area are the same for both, `CompGeom` having run at 401 points around |
 
 ### Sweep Tests
 

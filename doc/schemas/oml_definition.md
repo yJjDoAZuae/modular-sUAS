@@ -50,14 +50,16 @@ Read only when a station has a spiral-transition section ([oml.md §3.6](../desi
 
 The number of points OpenVSP's analysis tools facet the body with around it
 ([oml.md §2.1](../design/oml.md#21-what-it-holds)). It is not part of the shape: the FreeCAD
-builder ignores it. It sets the equivalence check's tolerances, which are the chord sag of these
-facets, and so how many stations an export adds
-([oml.md §6](../design/oml.md#6-equivalence-check--6)). The points along the body are set span
-by span, by each station's `points_along`.
+builder ignores it, and it sets nothing else: the equivalence check's tolerances, and so how many
+stations an export adds, are in proportion to the body's size
+([oml.md §6](../design/oml.md#6-equivalence-check--6)). The facet counts are the analyst's,
+adjusted in OpenVSP as part of the analysis; the import reads the file's own values and the export
+writes them back, so that choice survives a round trip. The points along the body are set span by
+span, by each station's `points_along`.
 
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
-| `points_round` | integer | — | $8k + 1$ for an integer $k$, from 9 to 1001 | Points around each section (OpenVSP's `Tess_W`). OpenVSP takes only these values and rounds any other up, so another value is refused rather than changed. How today's bodies' values are chosen, and whether the value sets any tolerance, is open ([oml.md §2.1](../design/oml.md#21-what-it-holds)) |
+| `points_round` | integer | — | $8k + 1$ for an integer $k$, from 9 to 1001 | Points around each section (OpenVSP's `Tess_W`). OpenVSP takes only these values and rounds any other up, so another value is refused rather than changed. Today's bodies record the committed `.vsp3`'s values, 201 for the nose and 401 for the tail ([oml.md §2.1](../design/oml.md#21-what-it-holds)) |
 
 The value sets how far OpenVSP's facets miss its own surface (their chord sag). On today's tail
 that is 1.45 mm at 17 points around the circumference, 0.22 mm at 73 and 0.0074 mm at 401.
