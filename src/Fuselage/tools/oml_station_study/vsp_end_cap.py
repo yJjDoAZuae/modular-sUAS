@@ -82,13 +82,15 @@ def _controls(direction: str, angle: float, strength: float) -> str:
 
 def definition(keystone: float, end: str, neighbor_strength: float) -> od.Definition:
     half_pi = math.pi / 2
-    text = 'format = 1\nname = "EndCap"\n\n'
+    text = 'format = 1\nname = "EndCap"\n\n[tessellation]\npoints_round = 17\n\n'
     if end == "point":
         text += '[[station]]\nname = "tip"\nx_m = 0.0\n\n[station.section]\ntype = "point"\n\n'
         text += _controls("next", half_pi, 1.0)
     for i, x in enumerate((0.0, 0.1)):
+        # the first station ends no span; behind a point tip, the first rectangle ends one
+        along = "points_along = 6" if i or end == "point" else ""
         text += (
-            f'[[station]]\nname = "s{i}"\nx_m = {x}\n\n[station.section]\n'
+            f'[[station]]\nname = "s{i}"\nx_m = {x}\n{along}\n[station.section]\n'
             'type = "rounded_rectangle"\nwidth_m = 0.1\nheight_m = 0.1\n'
             f"corner_radius_m = 0.01\nkeystone = {keystone}\n\n"
         )
@@ -227,12 +229,13 @@ def profiles(vsp, tmp: Path) -> list[list]:
     rows = []
     for cap, length, strength, offset in PROFILE_CASES:
         vsp.ClearVSPModel()
-        lines = ["format = 1", 'name = "Profile"', ""]
+        lines = ["format = 1", 'name = "Profile"', "", "[tessellation]", "points_round = 17", ""]
         for i, x in enumerate((0.0, 0.1)):
             lines += [
                 "[[station]]",
                 f'name = "s{i}"',
                 f"x_m = {x}",
+                "points_along = 6" if i else "",
                 "",
                 "[station.section]",
                 'type = "rounded_rectangle"',

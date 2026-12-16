@@ -23,6 +23,9 @@ NOSE = """
 format = 1
 name = "Nose"
 
+[tessellation]
+points_round = 201
+
 [[station]]
 name = "cap"
 x_m = 0.0
@@ -36,6 +39,7 @@ curvature = 0.0
 [[station]]
 name = "shoulder"
 x_m = 0.006
+points_along = 50
 section = { type = "circle", diameter_m = 0.085 }
 [station.controls.both.all_sides]
 angle_rad = 0.5235987755982988
@@ -45,6 +49,7 @@ curvature = -1.0
 [[station]]
 name = "square"
 x_m = 0.05
+points_along = 50
 section = { type = "rounded_rectangle", width_m = 0.1, height_m = 0.1, corner_radius_m = 0.01 }
 [station.controls.both.all_sides]
 angle_rad = 0.0
@@ -54,6 +59,7 @@ curvature = 0.0
 [[station]]
 name = "bulkhead"
 x_m = 0.1
+points_along = 2
 section = { type = "rounded_rectangle", width_m = 0.1, height_m = 0.1, corner_radius_m = 0.01 }
 closure = { type = "flat" }
 [station.controls.previous.all_sides]
@@ -428,3 +434,17 @@ def test_oml_import_chevron_refused(vsp, tmp_path: Path):
     vsp.Update()
     with pytest.raises(vsp_io.ModelRefused, match="station 'station_3': it has a chevron"):
         vsp_io.import_model(vsp, geom, ())
+
+
+def test_oml_export_writes_tessellation(vsp, tmp_path: Path):
+    """The definition's points around and along go out in place of OpenVSP's defaults, 17 and 6,
+    and survive the reopened file (oml.md section 5; IP-OML-30)."""
+    vsp_io.export(vsp, _nose(), tmp_path / "nose.vsp3")
+    geom = vsp_io.find_geom(vsp, "Nose")
+    surf = vsp.GetXSecSurf(geom, 0)
+    along = [
+        vsp.GetParmVal(vsp.GetXSecParm(vsp.GetXSec(surf, i), "SectTess_U"))
+        for i in range(1, vsp.GetNumXSec(surf))
+    ]
+    assert vsp.GetParmVal(geom, "Tess_W", "Shape") == 201
+    assert along == [50, 50, 2]

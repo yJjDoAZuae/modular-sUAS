@@ -17,9 +17,11 @@ RECT = 'type = "rounded_rectangle", width_m = 0.1, height_m = 0.06, corner_radiu
 
 
 def _capped(closure: str, section: str = RECT, planes: str = Y0Z0) -> od.Definition:
-    text = f'format = 1\nname = "Capped"\n{planes}'
+    text = f'format = 1\nname = "Capped"\n[tessellation]\npoints_round = 17\n{planes}'
     for i, x in enumerate((0.0, 0.1)):
         text += f'[[station]]\nname = "s{i}"\nx_m = {x}\nsection = {{ {section} }}\n'
+        if i:
+            text += "points_along = 10\n"
         if i == 0:
             text += f"closure = {{ {closure} }}\n"
         text += (

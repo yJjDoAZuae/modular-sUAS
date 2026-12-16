@@ -62,7 +62,7 @@ radius zero, which the loft refuses, and such a corner at a station with some si
 (IP-OML-63, IP-OML-64); spans touching a free-form station and the tool that writes its `t`
 (IP-OML-35, IP-OML-62); a station that holds only its symmetry cell's values, or names its own
 symmetry (IP-OML-56, IP-OML-58); the slew (IP-OML-60); copies, segments, stacks, a station's
-rotations and the other OpenVSP bodies (IP-OML-37 to IP-OML-55, IP-OML-57, IP-OML-59); the recorded analysis tessellation (IP-OML-30), the equivalence check's
+rotations and the other OpenVSP bodies (IP-OML-37 to IP-OML-55, IP-OML-57, IP-OML-59); the equivalence check's
 tolerances and verdicts (IP-OML-31, IP-OML-16, IP-OML-33) and the export's added stations
 (IP-OML-13, IP-OML-15); until the tolerances exist the check reports its measures without a
 verdict.
@@ -241,8 +241,8 @@ Each segment of the definition holds exactly what an OpenVSP `FuselageGeom` hold
   superseded the station budget of [OQ-DES-OML26](#open-questions) and
   [OQ-DES-OML28](#open-questions)). The definition records it, the import reads the file's own
   values and the export writes them back, so an analyst's choice survives a round trip; today's
-  bodies record the committed `.vsp3`'s. Specified in the schema (IP-OML-29); **not yet
-  implemented** in the reader, the import or the export (IP-OML-30).
+  bodies record the committed `.vsp3`'s. Specified in the schema (IP-OML-29); implemented in
+  the reader, the import and the export (IP-OML-30).
 
 ### 2.2 The definition, not either tool's surface, is the shape
 
@@ -2809,8 +2809,8 @@ Data: [oml49_openvsp_components.csv](../data/oml49_openvsp_components.csv).
 
 ## 4. Import from OpenVSP — §4
 
-**Implemented** (IP-OML-5, IP-OML-6), except reading the analysis tessellation into the
-definition (IP-OML-30) and importing a file that holds the export's added stations, which waits
+**Implemented** (IP-OML-5, IP-OML-6, IP-OML-30, which reads the analysis tessellation), except
+importing a file that holds the export's added stations, which waits
 on the export adding them (IP-OML-15). The import reads a `.vsp3` through OpenVSP's Python API, not its XML:
 the XML's section-type labels are stale and have already produced wrong answers
 ([cowl.md §1.1](cowl.md#11-what-the-model-actually-contains)). It fills the definition (§2) from
@@ -2860,9 +2860,9 @@ is done.
 
 ## 5. Export to OpenVSP — §5
 
-**Implemented for the definition's own stations** (IP-OML-4, IP-OML-10, IP-OML-24). **Not yet
-implemented:** writing the definition's analysis tessellation (IP-OML-30), which replaces
-OpenVSP's default of 17 points around the circumference, and the added stations
+**Implemented for the definition's own stations** (IP-OML-4, IP-OML-10, IP-OML-24), with the
+definition's analysis tessellation written in place of OpenVSP's default of 17 points around
+the circumference (IP-OML-30). **Not yet implemented:** the added stations
 (IP-OML-13), whose count follows from the between-stations tolerance (§6). The export writes a `.vsp3` from the definition through the same API:
 each station, cross-section type and parameter, and loft control, set to the definition's
 values, with a side that sets a curvature and leaves its direction blank written with the
@@ -8665,6 +8665,13 @@ still falls back to rule L, as a straight stretch without a partner always has.
 | `test_oml_import_chevron_refused` | A chevron on the last station | Import refuses, naming the station |
 | `test_oml_import_asymmetric_plane_refused` | A `.vsp3` not symmetric about a specified plane | Import refuses, naming the plane and the largest asymmetry |
 | `test_oml_definition_file_round_trips` | A definition file read and written back | Every value reads back equal |
+| `test_oml_definition_tessellation_reads` | A file with `points_round` and each span's `points_along` | Read as written; the first station has none |
+| `test_oml_definition_tessellation_required` | A file without `[tessellation]` | Refused, naming `tessellation` |
+| `test_oml_definition_points_round_not_openvsp_value_refused` | `points_round` of 72, 1, 1009, 73.0 or `true` | Refused, naming `tessellation.points_round` |
+| `test_oml_definition_points_along_on_first_station_refused` | `points_along` on the first station | Refused, naming the station and the field |
+| `test_oml_definition_points_along_required` | A station after the first without `points_along` | Refused, naming the station and the field |
+| `test_oml_definition_points_along_out_of_range_refused` | `points_along` of 1, 1001 or 2.5 | Refused, naming the station and the field |
+| `test_oml_export_writes_tessellation` | A definition of 201 points around and 50, 50 and 2 along, exported | OpenVSP's `Tess_W` and each span's `SectTess_U` read back as the definition's |
 | `test_oml_approximated_section_keeps_curvature_shape` | The NACA 2412's upper and lower surfaces, and a superellipse quarter with $n = 4$, fitted as §3.5 decides | Within 0.002 % of the size and 1 % of the largest curvature; the formula's curvature extrema and inflections, no more and no fewer; across the 2412's step at maximum camber, no extremum the formula lacks |
 | `test_oml_unsupported_types_refused` | A station of each type outside §3.1's table, `SUPER_ELLIPSE` among them | Refused, naming the station and the type |
 | `test_oml_free_form_matches_openvsp` | A `polygon`, a `hermite_spline` and a `bezier_spline` station | The FreeCAD section and OpenVSP's agree to rounding for the polygon, and within OpenVSP's re-approximation tolerance for the two splines |

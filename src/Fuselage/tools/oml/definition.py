@@ -34,6 +34,14 @@ FREE_FORM_POINT_LIMIT = 0.5
 
 #: The defaults a designer may leave out: OpenVSP's own, a rectangle's keystone and unit strength.
 DEFAULT_KEYSTONE = 0.5
+
+#: OpenVSP's points around a section (`Tess_W`): it takes only 8k + 1 in this range and rounds any
+#: other value up, so the reader refuses another value rather than let it change (oml_definition.md).
+POINTS_ROUND_RANGE = (9, 1001)
+POINTS_ROUND_STEP = 8
+
+#: OpenVSP's points along one span (`SectTess_U`), the range the schema allows.
+POINTS_ALONG_RANGE = (2, 1000)
 DEFAULT_STRENGTH = 1.0
 
 
@@ -301,6 +309,9 @@ class Station:
     section: Section
     controls: Controls
     closure: Closure = OPEN
+    #: OpenVSP's analysis facets along the span from the previous station; None on the first
+    #: station, which has no such span. Not part of the shape (oml.md section 2.1).
+    points_along: int | None = None
 
 
 def is_flat_point_end(point: Station, neighbor: Station, toward_neighbor: Direction) -> bool:
@@ -338,6 +349,9 @@ class Definition:
     stations: tuple[Station, ...]
     mirror_planes: tuple[MirrorPlane, ...]
     limits: Limits | None
+    #: OpenVSP's analysis facets around each section. Not part of the shape: the analyst's, kept
+    #: so that it survives a round trip through a `.vsp3` (oml.md section 2.1).
+    points_round: int
 
 
 # ------------------------------------------------------------------------------------- reading
@@ -376,6 +390,13 @@ class _Reader:
             raise self.fail(field, f"must be > 0, not {x!r}")
         return x
 
+    def integer(self, value: object, field: str, bounds: tuple[int, int]) -> int:
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise self.fail(field, f"must be an integer, not {value!r}")
+        if not bounds[0] <= value <= bounds[1]:
+            raise self.fail(field, f"must be from {bounds[0]} to {bounds[1]}, not {value!r}")
+        return value
+
     def string(self, value: object, field: str) -> str:
         if not isinstance(value, str) or not value:
             raise self.fail(field, "must be a non-empty string")
@@ -389,12 +410,13 @@ class _Reader:
     # ------------------------------------------------------------------------- the whole file
 
     def definition(self, data: Mapping[str, object]) -> Definition:
-        self.keys(data, ("format", "name", "limits", "mirror_plane", "station"), "")
+        self.keys(data, ("format", "name", "limits", "tessellation", "mirror_plane", "station"), "")
         fmt = self.required(data, "format", "")
         if isinstance(fmt, bool) or fmt != FORMAT:
             raise self.fail("format", f"is {fmt!r}; this reader knows format {FORMAT}")
         name = self.string(self.required(data, "name", ""), "name")
         limits = self.limits(data["limits"]) if "limits" in data else None
+        points_round = self.tessellation(self.required(data, "tessellation", ""))
         planes = self.mirror_planes(data.get("mirror_plane", []))
         raw = data.get("station", [])
         if not isinstance(raw, list) or len(raw) < 2:
@@ -415,7 +437,21 @@ class _Reader:
                     f'{neighbor.name!r} a closure with type = "flat" (oml.md section 2.3)',
                 )
         self.station = None
-        return Definition(name, tuple(stations), planes, limits)
+        return Definition(name, tuple(stations), planes, limits, points_round)
+
+    def tessellation(self, value: object) -> int:
+        t = self.table(value, "tessellation")
+        self.keys(t, ("points_round",), "tessellation.")
+        field = "tessellation.points_round"
+        n = self.integer(
+            self.required(t, "points_round", "tessellation."), field, POINTS_ROUND_RANGE
+        )
+        if (n - 1) % POINTS_ROUND_STEP:
+            raise self.fail(
+                field,
+                f"is {n}; OpenVSP takes only 8k + 1 points around and would round it up",
+            )
+        return n
 
     def limits(self, value: object) -> Limits:
         t = self.table(value, "limits")
@@ -472,8 +508,30 @@ class _Reader:
         if any(s.name == name for s in before):
             raise self.fail("name", "is used by an earlier station")
         self.keys(
-            t, ("name", "x_m", "y_m", "z_m", "continuity", "section", "controls", "closure"), ""
+            t,
+            (
+                "name",
+                "x_m",
+                "y_m",
+                "z_m",
+                "continuity",
+                "points_along",
+                "section",
+                "controls",
+                "closure",
+            ),
+            "",
         )
+        points_along = None
+        if index == 0:
+            if "points_along" in t:
+                raise self.fail(
+                    "points_along", "is not allowed on the first station: no span ends here"
+                )
+        else:
+            points_along = self.integer(
+                self.required(t, "points_along", ""), "points_along", POINTS_ALONG_RANGE
+            )
         x = self.number(self.required(t, "x_m", ""), "x_m")
         if before and x < before[-1].x_m:
             raise self.fail("x_m", f"{x!r} is behind the previous station's {before[-1].x_m!r}")
@@ -501,7 +559,7 @@ class _Reader:
             controls[Direction.PREVIOUS] = dict.fromkeys(Side, UNSET)
         if index == count - 1:
             controls[Direction.NEXT] = dict.fromkeys(Side, UNSET)
-        return Station(name, x, y, z, int(continuity), section, controls, closure)
+        return Station(name, x, y, z, int(continuity), section, controls, closure, points_along)
 
     def closure(self, value: object) -> Closure:
         t = self.table(value, "closure")
@@ -924,6 +982,7 @@ def dumps(definition: Definition) -> str:
             f"limits = {{ min_corner_radius_m = {_number(lim.min_corner_radius_m)}, "
             f"max_setback_m = {_number(lim.max_setback_m)} }}"
         )
+    lines += ["", "[tessellation]", f"points_round = {definition.points_round}"]
     for plane in definition.mirror_planes:
         normal = ", ".join(_number(c) for c in plane.normal)
         lines += ["", "[[mirror_plane]]", f"name = {_string(plane.name)}", f"normal = [{normal}]"]
@@ -935,6 +994,8 @@ def dumps(definition: Definition) -> str:
             lines.append(f"z_m = {_number(st.z_m)}")
         if st.continuity != 0:
             lines.append(f"continuity = {st.continuity}")
+        if st.points_along is not None:
+            lines.append(f"points_along = {st.points_along}")
         lines += ["", "[station.section]", *_section_lines(st.section)]
         if st.closure != OPEN:
             lines += ["", "[station.closure]", f"type = {_string(st.closure.type.value)}"]

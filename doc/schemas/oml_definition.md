@@ -278,9 +278,8 @@ The loft refuses a `rounded_rectangle` corner of radius zero that a mirror plane
 station and the plane, since a square corner cannot meet the plane square
 ([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)); it does not build square corners yet.
 
-**Not yet read: `tessellation` and `points_along`** (oml.md plan IP-OML-30). Until then `read()`
-refuses a file that has them, as it refuses any key it does not know, and the two committed files
-do not have them; nothing enforces their constraints yet.
+`read()` enforces the `tessellation` and `points_along` constraints above, naming the file, the
+station and the field (oml.md plan IP-OML-30).
 
 What the reader does not check, because it needs the construction: a spiral corner's setback
 against `max_setback_m`, and whether the body is symmetric about its mirror planes. The builder

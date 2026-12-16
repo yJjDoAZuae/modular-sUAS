@@ -1,6 +1,9 @@
 format = 1
 name = "Tail"
 
+[tessellation]
+points_round = 401
+
 [[mirror_plane]]
 name = "y0"
 normal = [0.0, 1.0, 0.0]
@@ -26,6 +29,7 @@ curvature = 0.0
 [[station]]
 name = "station_2"
 x_m = 0.25
+points_along = 100
 z_m = 0.02
 
 [station.section]

@@ -15,6 +15,9 @@ VALID = """
 format = 1
 name = "nose"
 
+[tessellation]
+points_round = 73
+
 [[mirror_plane]]
 name = "y0"
 normal = [0.0, 1.0, 0.0]
@@ -32,6 +35,7 @@ curvature = 0.0
 name = "bulkhead"
 x_m = 0.05
 continuity = 2
+points_along = 20
 [station.section]
 type = "rounded_rectangle"
 width_m = 0.1
@@ -45,6 +49,7 @@ curvature = 0.0
 [[station]]
 name = "aft"
 x_m = 0.08
+points_along = 12
 section = { type = "circle", diameter_m = 0.085 }
 [station.controls.previous.all_sides]
 angle_rad = 0.0
@@ -280,6 +285,9 @@ format = 1
 name = "everything"
 limits = { min_corner_radius_m = 0.002, max_setback_m = 0.04 }
 
+[tessellation]
+points_round = 1001
+
 [[mirror_plane]]
 name = "y0"
 normal = [0.0, 1.0, 0.0]
@@ -304,6 +312,7 @@ curvature = -0.5
 [[station]]
 name = "b"
 x_m = 0.02
+points_along = 2
 continuity = 1
 [station.section]
 type = "rounded_rectangle"
@@ -326,6 +335,7 @@ curvature = -0.3
 [[station]]
 name = "c"
 x_m = 0.05
+points_along = 1000
 [station.section]
 type = "spiral_rounded_rectangle"
 width_m = 0.08
@@ -336,6 +346,7 @@ transition_length_m = { bottom_right = 0.004, bottom_left = 0.005, top_left = 0.
 [[station]]
 name = "d"
 x_m = 0.07
+points_along = 7
 [station.section]
 type = "bezier_spline"
 width_m = 0.04
@@ -348,6 +359,7 @@ smooth = [true, false, true, true]
 [[station]]
 name = "e"
 x_m = 0.1
+points_along = 3
 section = { type = "point" }
 """
 
@@ -497,3 +509,44 @@ def test_oml_closure_holds_only_what_its_type_uses():
     assert od.closure(od.ClosureType.ROUND, strength=0.3).strength == 1.0
     assert od.closure(od.ClosureType.EDGE, strength=0.3).strength == 0.0
     assert od.closure(od.ClosureType.FLAT, length=3.0) == od.Closure(od.ClosureType.FLAT)
+
+
+# ----------------------------------------------------------------- the analysis tessellation
+
+
+def test_oml_definition_tessellation_reads():
+    """The points around and along are read as written; the first station ends no span (IP-OML-30)."""
+    d = _parse(VALID)
+    assert d.points_round == 73
+    assert [s.points_along for s in d.stations] == [None, 20, 12]
+
+
+def test_oml_definition_tessellation_required():
+    error = _refused(VALID.replace("[tessellation]\npoints_round = 73\n", ""))
+    assert error.field == "tessellation"
+
+
+@pytest.mark.parametrize("value", ["72", "1", "1009", "73.0", "true"])
+def test_oml_definition_points_round_not_openvsp_value_refused(value):
+    """OpenVSP takes only 8k + 1 from 9 to 1001 and rounds any other value up, so the reader
+    refuses it rather than let the round trip change it."""
+    error = _refused(VALID.replace("points_round = 73", f"points_round = {value}"))
+    assert error.field == "tessellation.points_round" and error.station is None
+
+
+def test_oml_definition_points_along_on_first_station_refused():
+    error = _refused(
+        VALID.replace('name = "tip"\nx_m = 0.0\n', 'name = "tip"\nx_m = 0.0\npoints_along = 5\n')
+    )
+    assert (error.station, error.field) == ("tip", "points_along")
+
+
+def test_oml_definition_points_along_required():
+    error = _refused(VALID.replace("points_along = 12\n", ""))
+    assert (error.station, error.field) == ("aft", "points_along")
+
+
+@pytest.mark.parametrize("value", ["1", "1001", "2.5"])
+def test_oml_definition_points_along_out_of_range_refused(value):
+    error = _refused(VALID.replace("points_along = 12", f"points_along = {value}"))
+    assert (error.station, error.field) == ("aft", "points_along")

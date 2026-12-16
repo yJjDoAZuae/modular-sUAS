@@ -60,10 +60,10 @@ def definition(case: pt.Case) -> od.Definition:
     """The span as a two-station definition: the point, then the rounded rectangle. Right and
     left take the case's first controls, top and bottom its second."""
     sides = {"right": 0, "left": 0, "top": 1, "bottom": 1}
-    text = 'format = 1\nname = "PointTip"\n\n[[station]]\nname = "tip"\nx_m = 0.0\n\n'
+    text = 'format = 1\nname = "PointTip"\n\n[tessellation]\npoints_round = 17\n\n[[station]]\nname = "tip"\nx_m = 0.0\n\n'
     text += '[station.section]\ntype = "point"\n\n'
     text += "".join(_side_lines("next", s, case.point[i]) for s, i in sides.items())
-    text += f'[[station]]\nname = "neighbor"\nx_m = {case.gap_m!r}\n\n'
+    text += f'[[station]]\nname = "neighbor"\nx_m = {case.gap_m!r}\npoints_along = 6\n\n'
     text += (
         '[station.section]\ntype = "rounded_rectangle"\n'
         f"width_m = {case.width_m!r}\nheight_m = {case.height_m!r}\ncorner_radius_m = 0.01\n\n"

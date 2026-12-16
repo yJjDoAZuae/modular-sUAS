@@ -1085,6 +1085,18 @@
    "reason": "a tolerance on a unit normal's length and direction, dimensionless",
    "unit": "none"
   },
+  "oml.definition.POINTS_ALONG_RANGE": {
+   "reason": "counts of OpenVSP facets along a span",
+   "unit": "none"
+  },
+  "oml.definition.POINTS_ROUND_RANGE": {
+   "reason": "counts of OpenVSP facets around a section",
+   "unit": "none"
+  },
+  "oml.definition.POINTS_ROUND_STEP": {
+   "reason": "the step between counts OpenVSP takes around a section",
+   "unit": "none"
+  },
   "oml.definition.T_PERIOD": {
    "reason": "the range of OpenVSP's dimensionless section parameter t",
    "unit": "none"

@@ -277,6 +277,10 @@ def station_parms(definition: od.Definition) -> list[dict[str, float]]:
             "TBSym": 0.0,
             "RLSym": 0.0,
         }
+        if i > 0:
+            if st.points_along is None:
+                raise ValueError(f"station {st.name!r} has no points_along for its span")
+            p["SectTess_U"] = float(st.points_along)
         p.update(_section_parms(st))
         for side, name in SIDE_PREFIX.items():
             for tie in ("AngleEq", "SlewEq", "StrengthEq", "CurveEq"):
@@ -338,6 +342,7 @@ def build(vsp: ModuleType, definition: od.Definition) -> str:
     vsp.SetGeomName(geom, definition.name)
     vsp.SetParmVal(geom, "Length", "Design", length)
     vsp.SetParmVal(geom, "X_Rel_Location", "XForm", x0)
+    vsp.SetParmVal(geom, "Tess_W", "Shape", float(definition.points_round))
     surf = vsp.GetXSecSurf(geom, 0)
     count = len(definition.stations)
     while vsp.GetNumXSec(surf) < count:
@@ -395,6 +400,9 @@ def readback_errors(vsp: ModuleType, geom: str, definition: od.Definition) -> li
         got = vsp.GetParmVal(vsp.FindParm(geom, name, "EndCap"))
         if abs(got - value) > READBACK_TOL * max(1.0, abs(value)):
             errors.append(f"{name} reads {got!r}, not {value!r}")
+    got_round = vsp.GetParmVal(geom, "Tess_W", "Shape")
+    if got_round != definition.points_round:
+        errors.append(f"Tess_W reads {got_round!r}, not {definition.points_round!r}")
     surf = vsp.GetXSecSurf(geom, 0)
     if vsp.GetNumXSec(surf) != len(definition.stations):
         return [f"{vsp.GetNumXSec(surf)} stations, not {len(definition.stations)}"]
@@ -644,9 +652,11 @@ def read_model(
                 section=section,
                 controls=controls,
                 closure=closure,
+                points_along=None if i == 0 else int(_get(vsp, xs, "SectTess_U")),
             )
         )
-    return od.Definition(name, tuple(_flat_ends(stations)), mirror_planes, None)
+    points_round = int(vsp.GetParmVal(geom, "Tess_W", "Shape"))
+    return od.Definition(name, tuple(_flat_ends(stations)), mirror_planes, None, points_round)
 
 
 def _read_closure(vsp: ModuleType, geom: str, prefix: str, station: str) -> od.Closure:
@@ -708,6 +718,8 @@ def _flat_ends(stations: list[od.Station]) -> list[od.Station]:
                 continuity=0,
                 controls=controls,
                 closure=od.closure(od.ClosureType.FLAT),
+                # a new first station ends no span; a new last one keeps the span it ends
+                points_along=None if end == 0 else neighbor.points_along,
             )
             del out[end]
     if len(out) == len(stations):

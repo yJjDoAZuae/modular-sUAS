@@ -32,9 +32,10 @@ curvature = 0.0
 def _body(*sections: str, planes: str = "") -> od.Definition:
     """A body of the given section tables (without the header), stations 0.05 m apart, every
     control set to leave along the axis."""
-    text = 'format = 1\nname = "Body"\n' + planes
+    text = 'format = 1\nname = "Body"\n[tessellation]\npoints_round = 17\n' + planes
     for i, s in enumerate(sections):
-        text += f'\n[[station]]\nname = "s{i}"\nx_m = {0.05 * i!r}\n[station.section]\n{s}'
+        along = "points_along = 10\n" if i else ""
+        text += f'\n[[station]]\nname = "s{i}"\nx_m = {0.05 * i!r}\n{along}[station.section]\n{s}'
         if "point" not in s:
             text += CONTROLS
     return od.parse(text, "body.toml")
@@ -312,10 +313,14 @@ def _spiral(radius: float, length: float, width: float = 0.1, height: float = 0.
 
 
 def _span(first: str, second: str, controls: str = CONTROLS) -> od.Definition:
-    text = 'format = 1\nname = "Body"\n' + LIMITS
+    text = 'format = 1\nname = "Body"\n' + LIMITS + "[tessellation]\npoints_round = 17\n"
     text += '[[mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
     text += '\n[[station]]\nname = "a"\nx_m = 0.0\n[station.section]\n' + first + controls
-    text += '\n[[station]]\nname = "b"\nx_m = 0.06\n[station.section]\n' + second + controls
+    text += (
+        '\n[[station]]\nname = "b"\nx_m = 0.06\npoints_along = 10\n[station.section]\n'
+        + second
+        + controls
+    )
     return od.parse(text, "body.toml")
 
 
@@ -464,10 +469,12 @@ def _tip_body(
         )
     )
     tip = f'[[station]]\nname = "tip"\nx_m = {gap_m if aft else 0.0!r}\nsection = {{ type = "point" }}\n'
+    tip += "points_along = 10\n" if aft else ""
     tip += tip_controls + "\n"
     body = (
         f'[[station]]\nname = "body"\nx_m = {0.0 if aft else gap_m!r}\nsection = {{ {section} }}\n'
-        f"[station.controls.{'next' if aft else 'previous'}.all_sides]\n"
+        + ("" if aft else "points_along = 10\n")
+        + f"[station.controls.{'next' if aft else 'previous'}.all_sides]\n"
         f"angle_rad = {math.radians(body_angle_deg)!r}\nstrength = 1.0\ncurvature = 0.0\n"
     )
     planes = (
@@ -475,7 +482,10 @@ def _tip_body(
         '[[mirror_plane]]\nname = "z0"\nnormal = [0.0, 0.0, 1.0]\n'
     )
     stations = body + tip if aft else tip + body
-    return od.parse(f'format = 1\nname = "Tip"\n{planes}{stations}', "tip.toml")
+    return od.parse(
+        f'format = 1\nname = "Tip"\n[tessellation]\npoints_round = 17\n{planes}{stations}',
+        "tip.toml",
+    )
 
 
 POINT_BODIES = {
@@ -577,6 +587,7 @@ def _differing_circle(second: str) -> od.Definition:
     text = (
         'format = 1\nname = "Circle"\n'
         "limits = { min_corner_radius_m = 0.001, max_setback_m = 0.05 }\n"
+        "[tessellation]\npoints_round = 17\n"
         '[[mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
         '[[station]]\nname = "circle"\nx_m = 0.0\n'
         'section = { type = "circle", diameter_m = 0.085 }\n'
@@ -584,7 +595,7 @@ def _differing_circle(second: str) -> od.Definition:
         "[station.controls.next.left]\nangle_rad = 0.2\nstrength = 1.25\ncurvature = -1.0\n"
         "[station.controls.next.top]\nangle_rad = 0.5\nstrength = 0.8\ncurvature = 0.0\n"
         "[station.controls.next.bottom]\nangle_rad = -0.1\nstrength = 1.5\ncurvature = 0.5\n"
-        f'[[station]]\nname = "second"\nx_m = 0.05\nsection = {{ {second} }}\n'
+        f'[[station]]\nname = "second"\nx_m = 0.05\npoints_along = 10\nsection = {{ {second} }}\n'
         "[station.controls.previous.all_sides]\nangle_rad = 0.0\nstrength = 1.0\ncurvature = 0.0\n"
     )
     return od.parse(text, "circle.toml")

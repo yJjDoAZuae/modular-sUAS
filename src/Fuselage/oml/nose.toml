@@ -1,6 +1,9 @@
 format = 1
 name = "Nose"
 
+[tessellation]
+points_round = 201
+
 [[mirror_plane]]
 name = "y0"
 normal = [0.0, 1.0, 0.0]
@@ -32,6 +35,7 @@ curvature = 0.0
 [[station]]
 name = "station_2"
 x_m = 0.006
+points_along = 50
 continuity = 2
 
 [station.section]
@@ -46,6 +50,7 @@ curvature = -1.0
 [[station]]
 name = "station_3"
 x_m = 0.05
+points_along = 50
 continuity = 2
 
 [station.section]
@@ -62,6 +67,7 @@ curvature = 0.0
 [[station]]
 name = "station_4"
 x_m = 0.1
+points_along = 2
 
 [station.section]
 type = "rounded_rectangle"

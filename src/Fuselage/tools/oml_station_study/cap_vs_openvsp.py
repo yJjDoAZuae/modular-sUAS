@@ -51,9 +51,11 @@ CLOSURES = {
 
 
 def body(section: str, closure: str) -> od.Definition:
-    text = 'format = 1\nname = "Capped"\n'
+    text = 'format = 1\nname = "Capped"\n[tessellation]\npoints_round = 17\n'
     for i, x in enumerate((0.0, 0.1)):
         text += f'[[station]]\nname = "s{i}"\nx_m = {x}\nsection = {{ {section} }}\n'
+        if i:
+            text += "points_along = 6\n"
         if i == 0:
             text += f"closure = {{ {closure} }}\n"
         text += (

@@ -162,6 +162,9 @@ SPIRAL = """format = 1
 name = "spiral"
 limits = { min_corner_radius_m = 0.004, max_setback_m = 0.03 }
 
+[tessellation]
+points_round = 17
+
 [[station]]
 name = "tip"
 x_m = 0.0
@@ -170,6 +173,7 @@ section = { type = "point" }
 [[station]]
 name = "body"
 x_m = 0.05
+points_along = 10
 [station.section]
 type = "spiral_rounded_rectangle"
 width_m = 0.1
@@ -180,6 +184,7 @@ transition_length_m = 0.01132
 [[station]]
 name = "aft"
 x_m = 0.1
+points_along = 10
 section = { type = "point" }
 """
 
