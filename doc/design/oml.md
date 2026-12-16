@@ -5,26 +5,6 @@ every unit size `U`, built from a parametric definition that OpenVSP can also re
 is the surface every cowl is cut from ([cowl.md](cowl.md)), and it replaces the current import of
 OpenVSP's STEP export.
 
-**Status.** Written 2026-11-29. The definition file, the import and export of today's shapes,
-the exact construction of today's section types and the cowl's use of the solid are implemented;
-what is not is labeled **Not yet implemented** where it is described, with the plan item that
-builds it ([the implementation plan](../implementation/oml.md)). The module it replaces is
-[`oml_blank.py`](../../src/Fuselage/freecad/oml_blank.py), described in §1. The decided design is
-stated as such, and what is not yet decided is an open question.
-
-**Decided 2026-11-30: the OML is built outside OpenVSP, and the STEP export is no longer used.**
-FreeCAD builds the OML from its definition (§2, §3). OpenVSP remains a design and analysis tool,
-reached through the `.vsp3` in both directions (§4, §5), never through its exported surface. The
-reasons are the measured defects of that surface in §1.
-
-**Units.** The OML definition is in OpenVSP model units, which this project fixes as **1 model
-unit = 1 m** ([cowl.md §2.1](cowl.md#21-three-consequences-each-of-which-is-a-trap)). The FreeCAD
-construction works in **millimeters**, the FreeCAD API's unit, and the conversion happens once,
-where the definition is read. Measurements below are in millimeters, at the `U` stated, because
-that is how FreeCAD reports them. Curvature is in mm⁻¹; its reciprocal is the radius in mm. Every
-conversion and every quantity made dimensionless by writing it relative to something else, such
-as the loft's strength and curvature, is listed in §2.5.
-
 ---
 
 ## Use Case Decomposition
@@ -66,13 +46,23 @@ whose "driven OpenVSP path" this makes two-way.
 
 ## Geometry Structure
 
+**Status.** Written 2026-11-29. The definition file, the import and export of today's shapes,
+the exact construction of today's section types and the cowl's use of the solid are implemented;
+what is not is labeled **Not yet implemented** where it is described, with the plan item that
+builds it ([the implementation plan](../implementation/oml.md)). The module it replaces is
+[`oml_blank.py`](../../src/Fuselage/freecad/oml_blank.py), described in §1. The decided design is
+stated as such, and what is not yet decided is an open question.
+
 One OML definition, read from or written to a `.vsp3`, from which FreeCAD builds the exact solid
 that the cowls are cut from. The equivalence check compares the solid with OpenVSP's own
 evaluation of the same `.vsp3`. The path below is built for today's section types with every control set. Not yet built:
-blank controls (IP-OML-34), spans touching a free-form station and the tool that writes its `t`
-(IP-OML-35, IP-OML-62), a rounded rectangle's corner of radius zero, which the loft refuses
-(IP-OML-63), the slew (IP-OML-60), copies, segments and the other OpenVSP bodies
-(IP-OML-37 to IP-OML-55), the recorded analysis tessellation (IP-OML-30), the equivalence check's
+blank controls (IP-OML-34) and the export of a curvature set with its direction left blank
+(IP-OML-61); the direction a sharp point's sides share, including a rounded rectangle's corner of
+radius zero, which the loft refuses, and such a corner at a station with some sides blank
+(IP-OML-63, IP-OML-64); spans touching a free-form station and the tool that writes its `t`
+(IP-OML-35, IP-OML-62); a station that holds only its symmetry cell's values, or names its own
+symmetry (IP-OML-56, IP-OML-58); the slew (IP-OML-60); copies, segments, stacks, a station's
+rotations and the other OpenVSP bodies (IP-OML-37 to IP-OML-55, IP-OML-57, IP-OML-59); the recorded analysis tessellation (IP-OML-30), the equivalence check's
 tolerances and verdicts (IP-OML-31, IP-OML-16, IP-OML-33) and the export's added stations
 (IP-OML-13, IP-OML-15); until the tolerances exist the check reports its measures without a
 verdict.
@@ -92,7 +82,7 @@ flowchart LR
     solid --> check
 ```
 
-The path it replaced for `cowl_tree` (IP-OML-18). `cowl.py`, the earlier direct port, still takes it:
+The path it replaced for `cowl_tree` (IP-OML-18). [`cowl.py`](../../src/Fuselage/freecad/cowl.py), the earlier direct port, still takes it:
 
 ```mermaid
 flowchart LR
@@ -104,6 +94,11 @@ flowchart LR
 ---
 
 ## 1. Why the STEP import is replaced — §1
+
+**Decided 2026-11-30: the OML is built outside OpenVSP, and the STEP export is no longer used.**
+FreeCAD builds the OML from its definition (§2, §3). OpenVSP remains a design and analysis tool,
+reached through the `.vsp3` in both directions (§4, §5), never through its exported surface. The
+reasons are the measured defects of that surface in §1.
 
 The cowl's outer surface reaches FreeCAD today as OpenVSP's STEP export of its own lofted
 surface ([cowl.md §1](cowl.md#1-the-openvsp-shape-representation--where-the-surface-comes-from)).
@@ -265,7 +260,7 @@ by its analysis tools rather than by the parts' tolerances ([OQ-DES-OML3](#open-
 
 ### 2.3 The definition file
 
-**Implemented** (IP-OML-1 to IP-OML-3: `tools/oml/definition.py` reads and writes it; schema
+**Implemented** (IP-OML-1 to IP-OML-3: [`tools/oml/definition.py`](../../src/Fuselage/tools/oml/definition.py) reads and writes it; schema
 [oml_definition.md](../schemas/oml_definition.md)). The definition has a file encoding a designer reads and edits by hand,
 and it is the primary way to specify a shape: a new nose or tail can be written in it directly,
 without OpenVSP (UC-OML-5). Importing a `.vsp3` (§4) produces one, and exporting (§5) reads one.
@@ -714,13 +709,24 @@ Confirmed later, on stations built through OpenVSP's API for the export study of
 
 ### 2.5 Units, scales and normalized parameters
 
+**Units.** The OML definition is in OpenVSP model units, which this project fixes as **1 model
+unit = 1 m** ([cowl.md §2.1](cowl.md#21-three-consequences-each-of-which-is-a-trap)). The
+construction is SI: the sections, the loft and the end caps are computed in meters and radians.
+Lengths cross to millimeters, FreeCAD's own unit, once, where the control net is handed to FreeCAD
+([`net.py`](../../src/Fuselage/tools/oml/net.py)), which is where the project's unit rule puts that
+conversion ([general.md](../guidelines/general.md#the-file-interface--where-conversion-is-allowed)).
+The FreeCAD solid, and the cowls cut from it, are therefore in millimeters. Measurements in this
+document are reported in millimeters, at the `U` stated, because that is how FreeCAD reports them.
+Curvature is in mm⁻¹; its reciprocal is the radius in mm.
+
 The definition mixes lengths, angles and numbers that carry no unit because each is written
 relative to something else. This section lists every conversion and every such normalization that
 defines the surface, and where each is set. A physical curvature always has a unit, m⁻¹ (mm⁻¹ in
 FreeCAD). A quantity named "curvature" without a unit is a multiplier, not a curvature.
 
 **Conversions between unit systems.** A length $x$ written in the definition (m; one OpenVSP model
-unit is 1 m) is built in FreeCAD in millimeters, converted once where FreeCAD reads the definition.
+unit is 1 m) stays in meters through the construction and is converted to millimeters once, where
+the control net is handed to FreeCAD.
 An angle written in the definition (rad) is stored by OpenVSP in degrees, converted by the import
 (§4) and the export (§5). The unit size `U` (dimensionless) then multiplies every length of the
 built OML, in `cowl_tree.blank` (Integration):
@@ -845,7 +851,7 @@ $$
 ## 3. Exact construction in FreeCAD — §3
 
 **Implemented** (IP-OML-7 to IP-OML-12 and IP-OML-19 to IP-OML-25: the sections and loft in
-`tools/oml/`, the solid in `freecad/oml_solid.py`).
+[`tools/oml/`](../../src/Fuselage/tools/oml/), the solid in [`freecad/oml_solid.py`](../../src/Fuselage/freecad/oml_solid.py)).
 
 ### 3.1 Cross-sections are built from what they mean
 
@@ -3131,20 +3137,24 @@ place the OML are unchanged.
 | Mirror planes | The definition file (§2.3); supplied to the import (§4) | unit normal, dimensionless | Planes enforced by construction (§3.2) |
 | All of the above | The definition file (§2.3, [oml_definition.md](../schemas/oml_definition.md)), when the shape is specified there rather than imported | as above | The designer's encoding of the same definition |
 | `U` | Sweep | dimensionless, multiplies every length | Scales the OML with the airframe |
-| `oml_scale_m_per_mm`, `oml_length_m`, `oml_offset_x_m`, `oml_reversed` | Cowl JSON ([cowl.md §2](cowl.md#2-the-oml-transform--exact-algebra)) | m per mm, m, m, flag | Place and orient the OML in the cowl's frame; unchanged |
+| `oml.scale_m_per_mm`, `oml.length_m`, `oml.offset_x_m`, `oml.reversed` | Cowl JSON ([cowl.md §2](cowl.md#2-the-oml-transform--exact-algebra)), carried in the cowl's sheet as `oml_scale_m_per_mm`, `oml_length_m`, `oml_offset_x_m`, `oml_reversed` | m per mm, m, m, flag | Place and orient the OML in the cowl's frame; unchanged |
+| `oml.filename` | Cowl JSON | — | The OML mesh the OpenSCAD path imports; the FreeCAD path builds the OML from its definition instead |
 
 ---
 
 ## Integration
 
 The OML solid has replaced `oml_blank.surface` as what `cowl_tree.blank` scales by `U` and
-hands to the cowl construction (IP-OML-18). `oml_solid.from_definition` builds the solid, in
-millimeters at `U` = 1, in FreeCAD's own interpreter from `oml/nose.toml` or `oml/tail.toml`, and
+hands to the cowl construction (IP-OML-18). `oml_solid.from_definition` builds the solid in
+FreeCAD's own interpreter from [`oml/nose.toml`](../../src/Fuselage/oml/nose.toml) or
+[`oml/tail.toml`](../../src/Fuselage/oml/tail.toml): the control net is computed in meters and converted
+to millimeters as it is handed to FreeCAD (§2.5), so the solid is in millimeters at `U` = 1, and
 `cowl_tree.blank` scales it by `U` divided by the sheet's `oml_scale_m_per_mm` and 1000. Every
 part `cowl_tree` builds stands on it, the shells with their wall built as below (decided 2026-12-10,
 [OQ-DES-OML25](#open-questions)). Nothing downstream of the blank changed its interface; what changed is that the
 surface it receives is exact and symmetric by construction. `oml_blank`'s STEP reader remains for
-`cowl.py`, the earlier direct port that `check_cowl_nose_parametric.py` compares the document tree
+[`cowl.py`](../../src/Fuselage/freecad/cowl.py), the earlier direct port that
+[`check_cowl_nose_parametric.py`](../../src/Fuselage/freecad/check_cowl_nose_parametric.py) compares the document tree
 against, for `oml_blank`'s own check, and for the studies that compare against the STEP blank.
 
 **The shells' wall on the exact blank.** A shell's wall is each section eroded in its own plane by
@@ -3175,7 +3185,7 @@ points turn about 0.6°.
 This replaced the earlier construction, which fitted a smoothed cubic to each slice and offset it
 with OpenCASCADE's `makeOffset2D`. That kernel refuses, or runs away on, some section curves
 depending on how they are represented, which stopped the tail shell on the exact blank. The
-earlier construction and its retry ladder were removed by IP-OML-28; `offset_ladder.py` keeps a
+earlier construction and its retry ladder were removed by IP-OML-28; [`offset_ladder.py`](../../src/Fuselage/freecad/offset_ladder.py) keeps a
 copy of its refit for the studies behind cowl.md OQ-DES-CW36 and CW37.
 
 ```mermaid
@@ -3192,7 +3202,8 @@ flowchart LR
 ## Interface
 
 The cowls reach the OML through these two functions. The import and export of §4 and §5 are
-`oml/vsp_io.py`'s command line, and the equivalence check of §6 is `oml/equivalence.py`.
+[`oml/vsp_io.py`](../../src/Fuselage/tools/oml/vsp_io.py)'s command line, and the equivalence check of §6 is
+[`oml/equivalence.py`](../../src/Fuselage/tools/oml/equivalence.py).
 
 ```python
 # src/Fuselage/freecad/oml_solid.py
@@ -3203,7 +3214,7 @@ def blank(doc, name, oml_name): ...         # that solid as a document object, s
 ```
 
 In `cowl_tree` they replaced `oml_blank.surface(name)`, which reads the STEP export;
-`oml_blank.blank(name, U, scale_m_per_mm, offset_x_m, reversed_)` still serves `cowl.py`.
+`oml_blank.blank(name, U, scale_m_per_mm, offset_x_m, reversed_)` still serves [`cowl.py`](../../src/Fuselage/freecad/cowl.py).
 
 ---
 
@@ -4024,7 +4035,7 @@ measured best of the prescribed spacings on both spans; the predicted spacing di
   are made".
 - The measurements: [oml_export_stations.csv](../data/oml_export_stations.csv), reproduced by
   [measure_export.py](../../src/Fuselage/tools/oml_station_study/measure_export.py), with the
-  spacings in `oml_station_study/target.py`.
+  spacings in [`target.py`](../../src/Fuselage/tools/oml_station_study/target.py).
 - How OpenVSP evaluates the definition, including the slew signs and the diverging continuity
   solve, confirmed by this study: [§2.4](#24-how-openvsp-evaluates-the-definition).
 
@@ -4826,7 +4837,7 @@ nothing written for the open default.
 
 **Caveats**
 
-- Today's `nose.toml` and `tail.toml` are rewritten without their four point stations, with flat
+- Today's [`nose.toml`](../../src/Fuselage/oml/nose.toml) and [`tail.toml`](../../src/Fuselage/oml/tail.toml) are rewritten without their four point stations, with flat
   closures on their neighbors instead, and the test pinning them to today's model changes with
   them.
 - A round trip of today's `.vsp3` turns its four flat point stations into `FLAT_END_CAP`. OpenVSP's
@@ -8643,7 +8654,7 @@ still falls back to rule L, as a straight stretch without a partner always has.
 | --- | --- | --- |
 | `test_oml_import_definition_round_trips` | A `.vsp3` read to a definition and written back | Every station, cross-section parameter and loft control read back equal |
 | `test_oml_import_keeps_every_station` | A definition exported with added stations in an edit-curve span, saved, reloaded and imported, once as written and once after a station was inserted in OpenVSP | The imported definition holds every station of the file, the added and inserted ones included, each section and loft control equal to the file's |
-| `test_oml_committed_definitions_are_today_model` | Today's `cad/modular_sUAS_nose_tail.vsp3`, imported with the mirror planes written in `oml/nose.toml` and `oml/tail.toml` | The import equals each committed definition file in every station, cross-section parameter, loft control and mirror plane, so the committed files are what importing today's model writes |
+| `test_oml_committed_definitions_are_today_model` | Today's [`cad/modular_sUAS_nose_tail.vsp3`](../../src/Fuselage/cad/modular_sUAS_nose_tail.vsp3), imported with the mirror planes written in [`oml/nose.toml`](../../src/Fuselage/oml/nose.toml) and [`oml/tail.toml`](../../src/Fuselage/oml/tail.toml) | The import equals each committed definition file in every station, cross-section parameter, loft control and mirror plane, so the committed files are what importing today's model writes |
 | `test_oml_export_of_today_shape_is_the_committed_surface` | Each committed definition, nose and tail, exported and compared with today's `.vsp3` | Each surface's points lie on the other's within 10⁻⁹ m both ways, though the export closes each end with OpenVSP's flat cap where the model has a point station; on the tail this holds only because the import rescales the strengths of the stations whose length scale the dropped points changed (§2.3) |
 | `test_oml_import_unsupported_type_refused` | A `.vsp3` with an unsupported cross-section type | Import refuses, naming the station and type |
 | `test_oml_import_asymmetric_plane_refused` | A `.vsp3` not symmetric about a specified plane | Import refuses, naming the plane and the largest asymmetry |
@@ -8816,7 +8827,7 @@ still falls back to rule L, as a straight stretch without a partner always has.
 | Test name | Input | Pass criterion |
 | --- | --- | --- |
 | `test_oml_cowl_builds_at_each_U` | One cowl of each kind at each swept `U`, built on the new OML | The cowl builds and passes its existing checks ([cowl.md](cowl.md)) |
-| `test_oml_cowl_offsets_not_refused` | The nose cell's sections at the stations OQ-DES-CW37 records as refused | The raw section's offset by the wall thickness succeeds and passes the offset check |
+| `test_oml_cowl_offsets_not_refused` | Each kind of cowl at each swept `U`, its cell body sectioned at its first, middle and last stations | Each section is one loop, and its exact erosion by the wall thickness (Integration) is not refused and gives at least 400 points |
 
 ---
 

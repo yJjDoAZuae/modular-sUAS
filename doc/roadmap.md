@@ -13,9 +13,10 @@ control and it is the one that cannot be regenerated — see Phase 0.
 Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; Phases 4 through 7
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
-**Status summary, 2026-10-31.** Counted from the implementation plans, which are the accurate
-record: **226 of 272 work items done** across five plans, 40 live and unfinished, 6 superseded or
-withdrawn. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
+**Status summary, 2026-12-16.** Counted from the implementation plans, which are the accurate
+record: **269 of 354 work items done** across the six plans in
+[PLANS.md](implementation/PLANS.md), 75 live and unfinished (10 active, 18 to do, 47 blocked), 10
+superseded or withdrawn. The OML plan alone holds 37 of the 75. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
 questions in [cowl.md](design/cowl.md).
@@ -288,14 +289,23 @@ on one of them — IP-FC-13.**
       `check_cowl_interior` reproduces every wall reading, station position and rib gap on
       both cowl kinds.
 
-      **What remains is 19 constants in seven modules, and one decision.**
-      [OQ-ARCH-24](architecture/freecad_migration.md#open-questions) asks how
-      `tools/wall_measure` — 8 022 lines, 61 constants, 41 inline dimensions — reaches the
-      standard when a committed test asserts it may import nothing outside numpy and the standard
-      library, so that it stays loadable under FreeCAD's embedded interpreter, and `si.py`
-      imports FreeCAD. The seven drivers that pass geometry through it (IP-FC-163) wait on that
-      answer rather than gaining a crossing per call site that the answer would delete.
-      IP-FC-159, the port's own SI parameter layer, is also still open.
+      **The 19 constants in seven modules that remained are converted.**
+      [OQ-ARCH-24](architecture/freecad_migration.md#open-questions) was resolved 2026-11-02 by
+      admitting `freecad/units.py`, which imports only `math`, to `tools/wall_measure`'s import
+      allowlist, and IP-FC-163 converted `wall_measure` and the drivers on it. IP-FC-159, the
+      port's own SI parameter layer, is still open, blocked on
+      [OQ-ARCH-26](architecture/freecad_migration.md#open-questions) (what gates a change that
+      moves the emitted `.scad`'s digits but not its geometry).
+
+      **The gate fails today, measured 2026-12-16.** `unit_regime.py` reports 0 constants stored in
+      millimeters across 224 modules, and exits with a failure: **155 module-level constants are not
+      classified in its manifest**, every one in the OML work — `tools/oml/`, the
+      `oml_station_study` scripts, `oml_views`, the `draw_oml_*` figures, `oml_render` and
+      `oml_solid`. Nothing runs the gate in a test or a hook, so they were added unchecked, and
+      until they are classified the gate cannot say whether any of them is a millimeter value. The
+      OML construction itself converts in one place, where the control net is handed to FreeCAD.
+      Classifying them, and a test that runs the gate, is IP-OML-65 in
+      [oml.md](implementation/oml.md).
 
       The check this item names — a ported part's bounding box in meters equalling the OpenSCAD
       part's in millimeters divided by 1 000 — exists as `units.bbox_m_matches_mm` and goes live
@@ -380,6 +390,30 @@ the cowls quietly excluded.
       `vsp_nose.stl` (12 MB) and `vsp_tail.stl` (24 MB) are still tracked and still imported by
       `nose_cowl.scad` and `tail_cowl.scad` — the OpenSCAD drivers. They come out with the
       OpenSCAD retirement (IP-FC-34), not with this item.
+
+      **The cowls no longer build on this surface.** Since IP-OML-18, `cowl_tree.blank` takes the
+      exact solid that [`oml_solid.from_definition`](../src/Fuselage/freecad/oml_solid.py) builds
+      (next item). The STEP files remain for `cowl.py`, the earlier direct port, for `oml_blank`'s
+      own check, and for the studies that compare against them.
+- [ ] **Exact OML, two-way with OpenVSP — in use by the cowls, not complete.** The nose and tail
+      OML built in FreeCAD as exact solids from a parametric definition, read from and written to
+      OpenVSP's `.vsp3`, with an equivalence check in both directions. Decided 2026-11-30 on the
+      STEP surface's measured defects: a loft that overshoots where it blends unlike sections,
+      radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
+      authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). The design has no
+      open questions.
+
+      **Delivered for today's shapes, 27 of 64 items:** the definition file and its schema, the
+      import and export of today's model, the exact sections and loft for today's section types
+      with every loft control set, the end caps, the FreeCAD solid, the equivalence check's
+      measures, the rendered views, and the cowl construction built on the solid, with each
+      shell's wall built by exact erosion.
+
+      **Not delivered:** blank loft controls; free-form stations (`polygon` and spline sections)
+      and the tool that writes their `t` labels; sharp points, a rectangle's square corner among
+      them; the slew; copies, segments, stacks and OpenVSP's other bodies, the airfoil sections
+      included; the equivalence check's tolerances, without which it reports measures and no
+      verdict; and the export's added stations. 10 items are to do and 26 blocked on other items.
 - [ ] **UC-2 — native FreeCAD solids.** `.FCStd` per part from the sweep.
 - [ ] **UC-3 — STEP export.** Neutral solid geometry for other CAD systems. IP-FC-15,
       **blocked on IP-FC-13.**
@@ -423,9 +457,11 @@ have been compared.
       a large nose fails) and
       [OQ-DES-CW33](design/cowl.md#open-questions) (every measure the gate has is in-plane while
       the wall is inclined 21.5–30.8° to the layer plane, so every figure understates the deficit
-      by 2.9–7.0×). Seven work items in
+      by 2.9–7.0×). Five work items in
       [wall_thickness_measure.md](implementation/wall_thickness_measure.md) are blocked on them,
-      with the evidence gathered and the alternatives priced.
+      with the evidence gathered and the alternatives priced; a sixth, IP-WTM-43, is blocked on
+      [OQ-DES-CW30](design/cowl.md#open-questions) (the cavity's shell is open at one edge and
+      every validity check passes it).
 
       **A cowl is a closed solid today**, so this item does not block UC-4 on geometry — it blocks
       any *claim* that the cowl wall is in tolerance.
