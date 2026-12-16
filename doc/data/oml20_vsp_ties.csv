@@ -1,0 +1,15 @@
+# OpenVSP 3.x: a slew on a fuselage station against OpenVSP's station ties (XSec parms AllSym, TBSym, RLSym), i.e. station symmetry.
+# Default FUSELAGE, station 2 (2.5 x 3.0 model units), every side's angle set, slew 10 deg entered on L and R.
+# Slews are the values OpenVSP holds after its ties act (entered convention; bottom and left are negated internally).
+# Asymmetry: largest distance from a section point mirrored in the plane back to the section, sampled at
+# 1441 points around and 7 stations along the span (u = 0.30 to 0.65); resolution about 0.002.
+# Measured 2026-12-16 with scratch vslew4.py / vslew5.py.
+ties,slew_entered,right,bottom,left,top,asym_about_z,asym_about_y
+none,right 10,10,0,0,0,0.0972,0.0195
+TBSym,right 10,10,0,0,0,0.0972,0.0195
+RLSym,right 10,10,0,10,0,0.1853,0.0017
+TBSym+RLSym (OpenVSP default),right 10,10,0,10,0,0.1853,0.0017
+AllSym,right 10,0,0,0,0,0.0000,0.0017
+AllSym,top 10,10,10,10,10,0.1835,0.1856
+TBSym,top 10,0,10,0,10,0.0000,0.1868
+none,none,0,0,0,0,0.0000,0.0017

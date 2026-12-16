@@ -1,0 +1,867 @@
+"scenario (7 stations, 6 spans)",rule (OQ-DES-OML56 alternative),condition,"spans it affects, exact (x: affects, .: does not)",spans predicted from structure alone
+"blank C2 run, ends set slope and curvature",1,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,slope 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,curvature 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,slope 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",1,curvature 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,slope 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,curvature 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,slope 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",2,curvature 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",3,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",3,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",3,point 2,.xxxxx,.xxxxx
+"blank C2 run, ends set slope and curvature",3,point 3,..xxxx,..xxxx
+"blank C2 run, ends set slope and curvature",3,point 4,...xxx,...xxx
+"blank C2 run, ends set slope and curvature",3,point 5,....xx,....xx
+"blank C2 run, ends set slope and curvature",3,point 6,....xx,....xx
+"blank C2 run, ends set slope and curvature",3,slope 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",3,curvature 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",3,slope continuity 1,.xxxxx,.xxxxx
+"blank C2 run, ends set slope and curvature",3,curvature continuity 1,.xxxxx,.xxxxx
+"blank C2 run, ends set slope and curvature",3,slope continuity 2,..xxxx,..xxxx
+"blank C2 run, ends set slope and curvature",3,curvature continuity 2,..xxxx,..xxxx
+"blank C2 run, ends set slope and curvature",3,slope continuity 3,...xxx,...xxx
+"blank C2 run, ends set slope and curvature",3,curvature continuity 3,...xxx,...xxx
+"blank C2 run, ends set slope and curvature",3,slope continuity 4,....xx,....xx
+"blank C2 run, ends set slope and curvature",3,curvature continuity 4,....xx,....xx
+"blank C2 run, ends set slope and curvature",3,slope continuity 5,....xx,....xx
+"blank C2 run, ends set slope and curvature",3,curvature continuity 5,....xx,....xx
+"blank C2 run, ends set slope and curvature",3,slope 6L,....xx,....xx
+"blank C2 run, ends set slope and curvature",3,curvature 6L,....xx,....xx
+"blank C2 run, ends set slope and curvature",4,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,slope 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,curvature 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,slope 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",4,curvature 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,slope 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,curvature 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,slope 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",5,curvature 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,slope 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,curvature 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,slope 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope and curvature",6,curvature 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,slope 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",1,slope 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,slope 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",2,slope 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,slope 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",3,slope 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,slope 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",4,slope 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,slope 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",5,slope 6L,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,slope 0R,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends set slope only",6,slope 6L,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",1,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,C0 rule 0R,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",2,C0 rule 6L,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",3,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",4,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",5,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,point 0,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,point 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,point 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,point 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,point 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,point 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,point 6,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,curvature continuity 3,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, ends blank",6,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",1,point 0,x.....,x.....
+"blank C2 run, middle station sets slope and curvature, ends blank",1,point 1,xx....,xx....
+"blank C2 run, middle station sets slope and curvature, ends blank",1,point 2,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",1,point 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",1,point 4,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",1,point 5,....xx,....xx
+"blank C2 run, middle station sets slope and curvature, ends blank",1,point 6,.....x,.....x
+"blank C2 run, middle station sets slope and curvature, ends blank",1,slope continuity 1,x.....,x.....
+"blank C2 run, middle station sets slope and curvature, ends blank",1,curvature continuity 1,x.....,x.....
+"blank C2 run, middle station sets slope and curvature, ends blank",1,slope continuity 2,xx....,xx....
+"blank C2 run, middle station sets slope and curvature, ends blank",1,curvature continuity 2,xx....,xx....
+"blank C2 run, middle station sets slope and curvature, ends blank",1,slope 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",1,curvature 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",1,slope continuity 4,....xx,....xx
+"blank C2 run, middle station sets slope and curvature, ends blank",1,curvature continuity 4,....xx,....xx
+"blank C2 run, middle station sets slope and curvature, ends blank",1,slope continuity 5,.....x,.....x
+"blank C2 run, middle station sets slope and curvature, ends blank",1,curvature continuity 5,.....x,.....x
+"blank C2 run, middle station sets slope and curvature, ends blank",2,point 0,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",2,point 1,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",2,point 2,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",2,point 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",2,point 4,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",2,point 5,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",2,point 6,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",2,C0 rule 0R,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",2,slope continuity 1,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",2,curvature continuity 1,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",2,slope continuity 2,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",2,curvature continuity 2,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",2,slope 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",2,curvature 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",2,slope continuity 4,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",2,curvature continuity 4,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",2,slope continuity 5,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",2,curvature continuity 5,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",2,C0 rule 6L,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",3,point 0,xx....,xx....
+"blank C2 run, middle station sets slope and curvature, ends blank",3,point 1,xx....,xx....
+"blank C2 run, middle station sets slope and curvature, ends blank",3,point 2,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",3,point 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",3,point 4,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",3,point 5,....xx,....xx
+"blank C2 run, middle station sets slope and curvature, ends blank",3,point 6,.....x,.....x
+"blank C2 run, middle station sets slope and curvature, ends blank",3,slope continuity 1,xx....,xx....
+"blank C2 run, middle station sets slope and curvature, ends blank",3,curvature continuity 1,xx....,xx....
+"blank C2 run, middle station sets slope and curvature, ends blank",3,slope continuity 2,xx....,xx....
+"blank C2 run, middle station sets slope and curvature, ends blank",3,curvature continuity 2,xx....,xx....
+"blank C2 run, middle station sets slope and curvature, ends blank",3,slope 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",3,curvature 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",3,slope continuity 4,....xx,....xx
+"blank C2 run, middle station sets slope and curvature, ends blank",3,curvature continuity 4,....xx,....xx
+"blank C2 run, middle station sets slope and curvature, ends blank",3,slope continuity 5,.....x,.....x
+"blank C2 run, middle station sets slope and curvature, ends blank",3,curvature continuity 5,.....x,.....x
+"blank C2 run, middle station sets slope and curvature, ends blank",4,point 0,x.....,x.....
+"blank C2 run, middle station sets slope and curvature, ends blank",4,point 1,xx....,xx....
+"blank C2 run, middle station sets slope and curvature, ends blank",4,point 2,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",4,point 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",4,point 4,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",4,point 5,....xx,....xx
+"blank C2 run, middle station sets slope and curvature, ends blank",4,point 6,.....x,.....x
+"blank C2 run, middle station sets slope and curvature, ends blank",4,slope continuity 1,x.....,x.....
+"blank C2 run, middle station sets slope and curvature, ends blank",4,curvature continuity 1,x.....,x.....
+"blank C2 run, middle station sets slope and curvature, ends blank",4,slope continuity 2,xx....,xx....
+"blank C2 run, middle station sets slope and curvature, ends blank",4,curvature continuity 2,xx....,xx....
+"blank C2 run, middle station sets slope and curvature, ends blank",4,slope 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",4,curvature 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",4,slope continuity 4,....xx,....xx
+"blank C2 run, middle station sets slope and curvature, ends blank",4,curvature continuity 4,....xx,....xx
+"blank C2 run, middle station sets slope and curvature, ends blank",4,slope continuity 5,.....x,.....x
+"blank C2 run, middle station sets slope and curvature, ends blank",4,curvature continuity 5,.....x,.....x
+"blank C2 run, middle station sets slope and curvature, ends blank",5,point 0,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",5,point 1,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",5,point 2,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",5,point 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",5,point 4,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",5,point 5,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",5,point 6,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",5,slope continuity 1,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",5,curvature continuity 1,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",5,slope continuity 2,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",5,curvature continuity 2,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",5,slope 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",5,curvature 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",5,slope continuity 4,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",5,curvature continuity 4,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",5,slope continuity 5,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",5,curvature continuity 5,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",6,point 0,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",6,point 1,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",6,point 2,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",6,point 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",6,point 4,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",6,point 5,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",6,point 6,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",6,slope continuity 1,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",6,curvature continuity 1,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",6,slope continuity 2,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",6,curvature continuity 2,xxx...,xxx...
+"blank C2 run, middle station sets slope and curvature, ends blank",6,slope 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",6,curvature 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets slope and curvature, ends blank",6,slope continuity 4,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",6,curvature continuity 4,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",6,slope continuity 5,...xxx,...xxx
+"blank C2 run, middle station sets slope and curvature, ends blank",6,curvature continuity 5,...xxx,...xxx
+"blank C2 run, middle station sets curvature only, ends blank",1,point 0,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,point 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,point 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,point 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,point 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,point 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,point 6,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,curvature 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",1,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,point 0,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,point 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,point 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,point 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,point 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,point 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,point 6,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,C0 rule 0R,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,curvature 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",2,C0 rule 6L,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",3,point 0,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",3,point 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",3,point 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",3,point 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",3,point 4,...xxx,...xxx
+"blank C2 run, middle station sets curvature only, ends blank",3,point 5,....xx,....xx
+"blank C2 run, middle station sets curvature only, ends blank",3,point 6,.....x,.....x
+"blank C2 run, middle station sets curvature only, ends blank",3,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",3,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",3,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",3,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",3,curvature 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",3,slope continuity 3,...xxx,...xxx
+"blank C2 run, middle station sets curvature only, ends blank",3,slope continuity 4,....xx,....xx
+"blank C2 run, middle station sets curvature only, ends blank",3,curvature continuity 4,....xx,....xx
+"blank C2 run, middle station sets curvature only, ends blank",3,slope continuity 5,.....x,.....x
+"blank C2 run, middle station sets curvature only, ends blank",3,curvature continuity 5,.....x,.....x
+"blank C2 run, middle station sets curvature only, ends blank",4,point 0,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,point 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,point 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,point 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,point 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,point 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,point 6,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,curvature 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",4,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,point 0,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,point 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,point 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,point 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,point 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,point 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,point 6,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,curvature 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",5,curvature continuity 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,point 0,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,point 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,point 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,point 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,point 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,point 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,point 6,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,slope continuity 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,curvature continuity 1,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,slope continuity 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,curvature continuity 2,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,curvature 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,slope continuity 3,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,slope continuity 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,curvature continuity 4,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,slope continuity 5,xxxxxx,xxxxxx
+"blank C2 run, middle station sets curvature only, ends blank",6,curvature continuity 5,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",1,point 0,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",1,point 1,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",1,point 2,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",1,point 3,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",1,point 4,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",1,point 5,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",1,point 6,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",1,slope 0R,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",1,slope continuity 1,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",1,slope continuity 2,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",1,slope continuity 3,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",1,slope continuity 4,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",1,slope continuity 5,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",1,slope 6L,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",2,point 0,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",2,point 1,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",2,point 2,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",2,point 3,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",2,point 4,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",2,point 5,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",2,point 6,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",2,slope 0R,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",2,slope continuity 1,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",2,slope continuity 2,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",2,slope continuity 3,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",2,slope continuity 4,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",2,slope continuity 5,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",2,slope 6L,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",3,point 0,xxxxx.,xxxxx.
+"blank C1 run, ends set slope",3,point 1,xxxxx.,xxxxx.
+"blank C1 run, ends set slope",3,point 2,.xxxx.,.xxxx.
+"blank C1 run, ends set slope",3,point 3,..xxx.,..xxx.
+"blank C1 run, ends set slope",3,point 4,...xx.,...xx.
+"blank C1 run, ends set slope",3,point 5,....xx,....xx
+"blank C1 run, ends set slope",3,point 6,....xx,....xx
+"blank C1 run, ends set slope",3,slope 0R,xxxxx.,xxxxx.
+"blank C1 run, ends set slope",3,slope continuity 1,.xxxx.,.xxxx.
+"blank C1 run, ends set slope",3,slope continuity 2,..xxx.,..xxx.
+"blank C1 run, ends set slope",3,slope continuity 3,...xx.,...xx.
+"blank C1 run, ends set slope",3,slope continuity 4,....x.,....x.
+"blank C1 run, ends set slope",3,slope continuity 5,....x.,....x.
+"blank C1 run, ends set slope",3,slope 6L,....xx,....xx
+"blank C1 run, ends set slope",4,point 0,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",4,point 1,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",4,point 2,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",4,point 3,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",4,point 4,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",4,point 5,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",4,point 6,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",4,slope 0R,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",4,slope continuity 1,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",4,slope continuity 2,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",4,slope continuity 3,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",4,slope continuity 4,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",4,slope continuity 5,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",4,slope 6L,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",5,point 0,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",5,point 1,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",5,point 2,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",5,point 3,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",5,point 4,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",5,point 5,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",5,point 6,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",5,slope 0R,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",5,slope continuity 1,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",5,slope continuity 2,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",5,slope continuity 3,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",5,slope continuity 4,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",5,slope continuity 5,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",5,slope 6L,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",6,point 0,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",6,point 1,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",6,point 2,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",6,point 3,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",6,point 4,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",6,point 5,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",6,point 6,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",6,slope 0R,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",6,slope continuity 1,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",6,slope continuity 2,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",6,slope continuity 3,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",6,slope continuity 4,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",6,slope continuity 5,xxxxxx,xxxxxx
+"blank C1 run, ends set slope",6,slope 6L,xxxxxx,xxxxxx
+"a C0 station in the middle of a blank C2 run, ends set slope",1,point 0,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",1,point 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",1,point 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",1,point 3,xxxxxx,xxxxxx
+"a C0 station in the middle of a blank C2 run, ends set slope",1,point 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",1,point 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",1,point 6,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",1,slope 0R,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",1,slope continuity 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",1,curvature continuity 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",1,slope continuity 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",1,curvature continuity 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",1,slope continuity 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",1,curvature continuity 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",1,slope continuity 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",1,curvature continuity 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",1,slope 6L,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",2,point 0,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",2,point 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",2,point 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",2,point 3,xxxxxx,xxxxxx
+"a C0 station in the middle of a blank C2 run, ends set slope",2,point 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",2,point 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",2,point 6,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",2,slope 0R,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",2,slope continuity 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",2,curvature continuity 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",2,slope continuity 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",2,curvature continuity 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",2,C0 rule 3L,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",2,C0 rule 3R,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",2,slope continuity 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",2,curvature continuity 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",2,slope continuity 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",2,curvature continuity 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",2,slope 6L,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",3,point 0,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",3,point 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",3,point 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",3,point 3,xxxxxx,xxxxxx
+"a C0 station in the middle of a blank C2 run, ends set slope",3,point 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",3,point 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",3,point 6,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",3,slope 0R,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",3,slope continuity 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",3,curvature continuity 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",3,slope continuity 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",3,curvature continuity 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",3,slope continuity 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",3,curvature continuity 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",3,slope continuity 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",3,curvature continuity 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",3,slope 6L,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",4,point 0,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",4,point 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",4,point 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",4,point 3,xxxxxx,xxxxxx
+"a C0 station in the middle of a blank C2 run, ends set slope",4,point 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",4,point 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",4,point 6,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",4,slope 0R,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",4,slope continuity 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",4,curvature continuity 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",4,slope continuity 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",4,curvature continuity 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",4,slope continuity 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",4,curvature continuity 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",4,slope continuity 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",4,curvature continuity 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",4,slope 6L,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",5,point 0,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",5,point 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",5,point 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",5,point 3,xxxxxx,xxxxxx
+"a C0 station in the middle of a blank C2 run, ends set slope",5,point 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",5,point 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",5,point 6,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",5,slope 0R,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",5,slope continuity 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",5,curvature continuity 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",5,slope continuity 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",5,curvature continuity 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",5,slope continuity 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",5,curvature continuity 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",5,slope continuity 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",5,curvature continuity 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",5,slope 6L,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",6,point 0,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",6,point 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",6,point 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",6,point 3,xxxxxx,xxxxxx
+"a C0 station in the middle of a blank C2 run, ends set slope",6,point 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",6,point 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",6,point 6,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",6,slope 0R,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",6,slope continuity 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",6,curvature continuity 1,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",6,slope continuity 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",6,curvature continuity 2,xxx...,xxx...
+"a C0 station in the middle of a blank C2 run, ends set slope",6,slope continuity 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",6,curvature continuity 4,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",6,slope continuity 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",6,curvature continuity 5,...xxx,...xxx
+"a C0 station in the middle of a blank C2 run, ends set slope",6,slope 6L,...xxx,...xxx
+every control set,1,point 0,x.....,x.....
+every control set,1,point 1,xx....,xx....
+every control set,1,point 2,.xx...,.xx...
+every control set,1,point 3,..xx..,..xx..
+every control set,1,point 4,...xx.,...xx.
+every control set,1,point 5,....xx,....xx
+every control set,1,point 6,.....x,.....x
+every control set,1,slope 0R,x.....,x.....
+every control set,1,curvature 0R,x.....,x.....
+every control set,1,slope 1,xx....,xx....
+every control set,1,curvature 1,xx....,xx....
+every control set,1,slope 2,.xx...,.xx...
+every control set,1,curvature 2,.xx...,.xx...
+every control set,1,slope 3,..xx..,..xx..
+every control set,1,curvature 3,..xx..,..xx..
+every control set,1,slope 4,...xx.,...xx.
+every control set,1,curvature 4,...xx.,...xx.
+every control set,1,slope 5,....xx,....xx
+every control set,1,curvature 5,....xx,....xx
+every control set,1,slope 6L,.....x,.....x
+every control set,1,curvature 6L,.....x,.....x
+every control set,2,point 0,x.....,x.....
+every control set,2,point 1,xx....,xx....
+every control set,2,point 2,.xx...,.xx...
+every control set,2,point 3,..xx..,..xx..
+every control set,2,point 4,...xx.,...xx.
+every control set,2,point 5,....xx,....xx
+every control set,2,point 6,.....x,.....x
+every control set,2,slope 0R,x.....,x.....
+every control set,2,curvature 0R,x.....,x.....
+every control set,2,slope 1,xx....,xx....
+every control set,2,curvature 1,xx....,xx....
+every control set,2,slope 2,.xx...,.xx...
+every control set,2,curvature 2,.xx...,.xx...
+every control set,2,slope 3,..xx..,..xx..
+every control set,2,curvature 3,..xx..,..xx..
+every control set,2,slope 4,...xx.,...xx.
+every control set,2,curvature 4,...xx.,...xx.
+every control set,2,slope 5,....xx,....xx
+every control set,2,curvature 5,....xx,....xx
+every control set,2,slope 6L,.....x,.....x
+every control set,2,curvature 6L,.....x,.....x
+every control set,3,point 0,x.....,x.....
+every control set,3,point 1,xx....,xx....
+every control set,3,point 2,.xx...,.xx...
+every control set,3,point 3,..xx..,..xx..
+every control set,3,point 4,...xx.,...xx.
+every control set,3,point 5,....xx,....xx
+every control set,3,point 6,.....x,.....x
+every control set,3,slope 0R,x.....,x.....
+every control set,3,curvature 0R,x.....,x.....
+every control set,3,slope 1,xx....,xx....
+every control set,3,curvature 1,xx....,xx....
+every control set,3,slope 2,.xx...,.xx...
+every control set,3,curvature 2,.xx...,.xx...
+every control set,3,slope 3,..xx..,..xx..
+every control set,3,curvature 3,..xx..,..xx..
+every control set,3,slope 4,...xx.,...xx.
+every control set,3,curvature 4,...xx.,...xx.
+every control set,3,slope 5,....xx,....xx
+every control set,3,curvature 5,....xx,....xx
+every control set,3,slope 6L,.....x,.....x
+every control set,3,curvature 6L,.....x,.....x
+every control set,4,point 0,x.....,x.....
+every control set,4,point 1,xx....,xx....
+every control set,4,point 2,.xx...,.xx...
+every control set,4,point 3,..xx..,..xx..
+every control set,4,point 4,...xx.,...xx.
+every control set,4,point 5,....xx,....xx
+every control set,4,point 6,.....x,.....x
+every control set,4,slope 0R,x.....,x.....
+every control set,4,curvature 0R,x.....,x.....
+every control set,4,slope 1,xx....,xx....
+every control set,4,curvature 1,xx....,xx....
+every control set,4,slope 2,.xx...,.xx...
+every control set,4,curvature 2,.xx...,.xx...
+every control set,4,slope 3,..xx..,..xx..
+every control set,4,curvature 3,..xx..,..xx..
+every control set,4,slope 4,...xx.,...xx.
+every control set,4,curvature 4,...xx.,...xx.
+every control set,4,slope 5,....xx,....xx
+every control set,4,curvature 5,....xx,....xx
+every control set,4,slope 6L,.....x,.....x
+every control set,4,curvature 6L,.....x,.....x
+every control set,5,point 0,x.....,x.....
+every control set,5,point 1,xx....,xx....
+every control set,5,point 2,.xx...,.xx...
+every control set,5,point 3,..xx..,..xx..
+every control set,5,point 4,...xx.,...xx.
+every control set,5,point 5,....xx,....xx
+every control set,5,point 6,.....x,.....x
+every control set,5,slope 0R,x.....,x.....
+every control set,5,curvature 0R,x.....,x.....
+every control set,5,slope 1,xx....,xx....
+every control set,5,curvature 1,xx....,xx....
+every control set,5,slope 2,.xx...,.xx...
+every control set,5,curvature 2,.xx...,.xx...
+every control set,5,slope 3,..xx..,..xx..
+every control set,5,curvature 3,..xx..,..xx..
+every control set,5,slope 4,...xx.,...xx.
+every control set,5,curvature 4,...xx.,...xx.
+every control set,5,slope 5,....xx,....xx
+every control set,5,curvature 5,....xx,....xx
+every control set,5,slope 6L,.....x,.....x
+every control set,5,curvature 6L,.....x,.....x
+every control set,6,point 0,x.....,x.....
+every control set,6,point 1,xx....,xx....
+every control set,6,point 2,.xx...,.xx...
+every control set,6,point 3,..xx..,..xx..
+every control set,6,point 4,...xx.,...xx.
+every control set,6,point 5,....xx,....xx
+every control set,6,point 6,.....x,.....x
+every control set,6,slope 0R,x.....,x.....
+every control set,6,curvature 0R,x.....,x.....
+every control set,6,slope 1,xx....,xx....
+every control set,6,curvature 1,xx....,xx....
+every control set,6,slope 2,.xx...,.xx...
+every control set,6,curvature 2,.xx...,.xx...
+every control set,6,slope 3,..xx..,..xx..
+every control set,6,curvature 3,..xx..,..xx..
+every control set,6,slope 4,...xx.,...xx.
+every control set,6,curvature 4,...xx.,...xx.
+every control set,6,slope 5,....xx,....xx
+every control set,6,curvature 5,....xx,....xx
+every control set,6,slope 6L,.....x,.....x
+every control set,6,curvature 6L,.....x,.....x

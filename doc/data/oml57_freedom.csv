@@ -1,0 +1,9 @@
+"setting (7 stations, 6 quintic spans, one coordinate)",conditions,coefficients,free parameters left by the conditions (exact),free parameters touching each span (0: the conditions fix the span),"least degree vs least jerk, largest distance per span, on the line 1 + 0.3 sin(2.5 x)"
+every control set,36,36,0,0 0 0 0 0 0,0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00
+every control set but station 3's,34,36,2,0 0 2 2 0 0,0.0e+00 0.0e+00 8.3e-07 4.7e-07 0.0e+00 0.0e+00
+every control set but station 3's curvature,35,36,1,0 0 1 1 0 0,0.0e+00 0.0e+00 1.9e-07 1.9e-07 0.0e+00 0.0e+00
+"blank C2 run, ends set slope and curvature",26,36,10,2 4 4 4 4 2,2.8e-06 1.7e-05 2.3e-05 1.7e-05 4.0e-05 8.2e-06
+"blank C2 run, ends set slope only",24,36,12,3 4 4 4 4 3,9.6e-05 7.5e-05 6.9e-06 1.5e-05 7.0e-05 6.2e-05
+"blank C2 run, ends blank",22,36,14,4 4 4 4 4 4,3.1e-05 1.5e-05 4.6e-05 2.6e-05 1.7e-05 2.9e-05
+"middle station sets slope and curvature, the rest blank",24,36,12,4 4 2 2 4 4,3.0e-04 7.4e-05 6.9e-06 1.4e-05 1.5e-04 5.2e-04
+"every station C0, every control blank",12,36,24,4 4 4 4 4 4,1.3e-15 3.6e-15 3.3e-15 6.7e-16 2.4e-15 2.2e-16

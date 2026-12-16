@@ -3,7 +3,8 @@
 The mathematics of lofting a body's outer surface through a sequence of cross-sections: why a loft
 that joins points of equal curve parameter can add curvature, or even a sharp edge, that none of
 its cross-sections contains, and how a surface built from exact cross-sections is made free of
-that defect and symmetric about given mirror planes. The constraint throughout is that the
+that defect and symmetric about given mirror planes, and how its lengthwise curves are fixed where
+the stations' conditions leave a choice. The constraint throughout is that the
 surface's curvature must stay below what its cross-sections and its prescribed lengthwise shape
 imply, because a part with a wall of thickness $\eta$ (m) is made by offsetting the surface inward
 by $\eta$, and that offset does not exist where the surface's radius of curvature falls below
@@ -871,6 +872,493 @@ the plane, or a straight side perpendicular to it, meets it.
 
 ---
 
+## 6. Conditions on a lengthwise curve
+
+How many conditions a run of stations puts on one lengthwise curve, how many coefficients a
+piecewise polynomial needs to meet them, and how the curve is chosen when it has more coefficients
+than conditions.
+
+### 6.1 Counting conditions against coefficients
+
+#### Problem Statement
+
+A run of $N$ spans joins stations $0, 1, \dots, N$. At one parameter around the sections, the
+lengthwise curve is a piecewise polynomial: on span $j$ it is $\mathbf{x}_j(s)$ (m) with
+$s \in [0, 1]$, of degree $p_j$. Primes are derivatives in $s$, so $\mathbf{x}'_j$ and
+$\mathbf{x}''_j$ are in m. The stations' points are $\mathbf{C}_i$ (m). Station $i$ has a
+continuity $c_i \in \{0, 1, 2\}$, with $c_0 = c_N = 0$. On each side of a station, toward each
+neighbor, the first derivative $\mathbf{D}$ (m) and the second derivative $\mathbf{E}$ (m) are each
+either imposed or blank. The question is how many coefficients the curve needs to meet these
+conditions, and whether that number decides the curve.
+
+#### Derivation
+
+The conditions are of three kinds, each one linear equation per coordinate:
+
+- **Positions.** $\mathbf{x}_j(0) = \mathbf{C}_j$ and $\mathbf{x}_j(1) = \mathbf{C}_{j+1}$: two on
+  every span.
+- **Imposed derivatives.** Each $\mathbf{D}$ or $\mathbf{E}$ imposed at an end of span $j$ is one
+  condition on that span alone. Where a derivative of order $k \le c_i$ is imposed on one side of
+  station $i$ only, continuity imposes the same value on the other side, so it is counted as
+  imposed on both.
+- **Continuity.** At an interior station with $c_i \ge k$, where the derivative of order $k$
+  ($k = 1$ for $\mathbf{D}$, $k = 2$ for $\mathbf{E}$) is imposed on neither side,
+
+$$
+\mathbf{x}_{i-1}^{(k)}(1) = \mathbf{x}_i^{(k)}(0),
+$$
+
+  one condition joining two spans.
+
+Let $m_j$ be the number of position and imposed conditions on span $j$, and $q$ the number of
+continuity conditions in the run. Since the conditions are linear and, as §6.3 shows, independent,
+a curve meeting all of them has at least
+
+$$
+m = \sum_{j=0}^{N-1} m_j + q
+$$
+
+coefficients per coordinate. Span $j$ has $p_j + 1$. The fewest coefficients are therefore reached
+with
+
+$$
+p_j = m_j - 1 + q_j, \qquad \sum_{j=0}^{N-1} q_j = q,
+$$
+
+where $q_j$ is the number of continuity conditions charged to span $j$: each continuity condition
+joins two spans, and raising the degree of either one by one gives it room. The count fixes the
+total $\sum_j p_j$ but not the charging. There are up to $2^q$ chargings, each with its own square
+system and its own curve, and the settings do not choose among them.
+
+Reversing the run maps span $j$ to span $N - 1 - j$ and $s$ to $1 - s$, and every condition to a
+condition of the same kind. A charging rule that refers to the order of the stations therefore
+gives the reversed run a different charging wherever it has to break a tie, and the curve then
+depends on which end comes first.
+
+Code-Eli's piecewise general creator, which OpenVSP's skinning uses, starts every span at
+$p_j = m_j - 1$, then visits the interior stations in order and charges each blank continuous
+derivative to the neighboring span of lower degree at that moment, the earlier span on a tie.
+
+#### Parameterization
+
+At each end of a span, $\mathbf{D}$ and $\mathbf{E}$ each add at most one condition to it, imposed
+or charged, so
+
+$$
+m_j + q_j \le 6, \qquad p_j \le 5.
+$$
+
+The fewest-coefficient curve is never above quintic in any span. It is quintic exactly where both
+ends of a span carry both derivatives, and a line ($p_j = 1$) where a span carries only its two
+positions.
+
+#### Bounds and Degenerate Cases
+
+- Where the charging never meets a tie, the fewest-coefficient curve is the same in either order.
+- Counting does not exclude a singular square system for some charging and data.
+- The conditions are the same at every parameter around the sections, so one charging serves the
+  whole surface, which is then the tensor product of the sections with these curves.
+
+### 6.2 One-way propagation in the fewest-coefficient curve
+
+#### Problem Statement
+
+A run's first station imposes both $\mathbf{D}$ and $\mathbf{E}$ toward the run, and its interior
+stations are C2 with both derivatives blank. Under the charging of §6.1, span 0 has four conditions
+(two positions, two imposed) and is a cubic. At station 1 both continuity conditions go to span 1,
+whose degree is lower, so span 1 is a cubic carrying its two positions and the two values span 0
+hands it; and so on along the run. The question is how a change in the first station's imposed
+values travels along the run.
+
+#### Derivation
+
+A cubic on span $j$ with left-end values $\mathbf{C}_j$, $\mathbf{D}_j = \mathbf{x}'_j(0)$ and
+$\mathbf{E}_j = \mathbf{x}''_j(0)$ (m), passing through $\mathbf{C}_{j+1}$, is
+
+$$
+\mathbf{x}_j(s) = \mathbf{C}_j + \mathbf{D}_j\,s + \tfrac{1}{2}\mathbf{E}_j\,s^2 + \mathbf{a}_j\,s^3,
+\qquad
+\mathbf{a}_j = \mathbf{C}_{j+1} - \mathbf{C}_j - \mathbf{D}_j - \tfrac{1}{2}\mathbf{E}_j .
+$$
+
+Its right-end derivatives, which continuity hands to span $j + 1$, are
+
+$$
+\mathbf{D}_{j+1} = \mathbf{D}_j + \mathbf{E}_j + 3\mathbf{a}_j
+ = 3(\mathbf{C}_{j+1} - \mathbf{C}_j) - 2\mathbf{D}_j - \tfrac{1}{2}\mathbf{E}_j,
+$$
+
+$$
+\mathbf{E}_{j+1} = \mathbf{E}_j + 6\mathbf{a}_j
+ = 6(\mathbf{C}_{j+1} - \mathbf{C}_j) - 6\mathbf{D}_j - 2\mathbf{E}_j .
+$$
+
+A change $(\delta\mathbf{D}_j, \delta\mathbf{E}_j)$ in the values handed on therefore passes to the
+next span through
+
+$$
+\begin{pmatrix} \delta\mathbf{D}_{j+1} \\ \delta\mathbf{E}_{j+1} \end{pmatrix}
+= \mathbf{T} \begin{pmatrix} \delta\mathbf{D}_j \\ \delta\mathbf{E}_j \end{pmatrix},
+\qquad
+\mathbf{T} = \begin{pmatrix} -2 & -\tfrac{1}{2} \\ -6 & -2 \end{pmatrix}.
+$$
+
+$\mathbf{T}$ has trace $-4$ and determinant $1$, so its eigenvalues solve
+$\lambda^2 + 4\lambda + 1 = 0$:
+
+$$
+\lambda = -2 \pm \sqrt{3}.
+$$
+
+The root $-(2 + \sqrt{3})$ dominates. After $j$ spans a change has grown by about
+$(2 + \sqrt{3})^j$, alternating in sign from span to span. Each span is fixed by the one before it,
+and no station ahead of it can correct it.
+
+#### Parameterization
+
+Over $k$ blank stations the amplification is about $(2 + \sqrt{3})^k$: 3.7, 194, $1.0 \times 10^4$
+and $5.2 \times 10^5$ for $k$ = 1, 4, 7 and 10. The other root, $-(2 - \sqrt{3}) \approx -0.268$, is
+the factor by which the ordinary interpolating cubic spline, solved as a whole with one condition
+at each end, damps a disturbance from station to station.
+
+#### Bounds and Degenerate Cases
+
+- The far end imposes its own values, and the last spans meet them by being raised a degree, so
+  every condition is still met; between the ends the curve carries the amplified disturbance.
+- A run whose ends each impose at most one derivative has no span fixed by its left end alone. It
+  is the ordinary cubic spline, and a disturbance decays.
+- The chain belongs to curves that are cubic wherever the conditions allow, not to the solution
+  method: with spare coefficients these settings are met by no cubic, and escape it, but other
+  settings are met by exactly one cubic, which then carries the same chain (§6.4).
+
+### 6.3 A fixed quintic chosen by an order of smoothness measures
+
+#### Problem Statement
+
+Every span is a quintic in Hermite form,
+
+$$
+\mathbf{x}_j = H_0\,\mathbf{C}_j + H_1\,\mathbf{D}^{R}_j + H_2\,\mathbf{E}^{R}_j
+ + H_3\,\mathbf{E}^{L}_{j+1} + H_4\,\mathbf{D}^{L}_{j+1} + H_5\,\mathbf{C}_{j+1},
+$$
+
+where $H_0, \dots, H_5$ are the quintic Hermite basis polynomials in $s$ (dimensionless), and
+$\mathbf{D}^{L}_i$, $\mathbf{D}^{R}_i$, $\mathbf{E}^{L}_i$, $\mathbf{E}^{R}_i$ (m) are station $i$'s
+derivatives toward its previous and next neighbors. Over a run of $N$ spans there are $4N$ such
+unknowns per coordinate, since each end station has one side. The question is whether the
+conditions of §6.1 can always be met, and how the remaining freedom is fixed.
+
+#### Derivation
+
+**The conditions never conflict.** Positions hold by the form. An imposed derivative fixes one
+unknown. A continuity condition at station $i$ is $\mathbf{D}^{L}_i = \mathbf{D}^{R}_i$ or
+$\mathbf{E}^{L}_i = \mathbf{E}^{R}_i$. Each condition involves the unknowns of one station and one
+order only, and two conditions share an unknown only where a value imposed on one side is carried
+to the other by continuity. The conditions are therefore independent and consistent for every
+setting, and the curves meeting them form an affine space of dimension
+
+$$
+f = 4N - n_{\mathrm{imp}} - n_{\mathrm{cont}} \ge 0,
+$$
+
+where $n_{\mathrm{imp}}$ is the number of imposed values and $n_{\mathrm{cont}}$ the number of
+continuity conditions. A quintic has room for every condition: by §6.1 a span carries at most six.
+
+**The freedom is fixed by an order of measures.** For $k = 2, \dots, 5$ let
+
+$$
+J_k = \sum_{j=0}^{N-1} \int_0^1 \big\lvert \mathbf{x}_j^{(k)}(s) \big\rvert^2 \,\mathrm{d}s
+\qquad (\mathrm{m}^2).
+$$
+
+The curve is found by minimizing the measures in a stated order, each over the curves that
+minimize the ones before. Each $J_k$ is a positive semidefinite quadratic form in the unknowns, so
+each stage leaves an affine subspace, and the result is linear in the points and imposed values.
+
+**Uniqueness.** If the order ends with $J_2$, the curve is unique. Two curves that both minimize
+$J_2$ over an affine set differ by $\boldsymbol{\delta}$ with $J_2(\boldsymbol{\delta}) = 0$, so
+$\boldsymbol{\delta}_j'' \equiv \mathbf{0}$ on every span. Each $\boldsymbol{\delta}_j$ is then
+linear, with $\boldsymbol{\delta}_j(0) = \boldsymbol{\delta}_j(1) = \mathbf{0}$ because both curves
+pass through the stations, and $\boldsymbol{\delta} \equiv \mathbf{0}$.
+
+**No order enters.** Each $J_k$ is unchanged by $s \mapsto 1 - s$ and by reversing the spans, and
+the conditions map to conditions. The curve of the reversed run is the reversed curve.
+
+**Least degree.** On a quintic, $\mathbf{x}_j^{(5)}$ is constant, so $J_5 = 0$ exactly when every
+span is at most quartic. Given that, $J_4 = 0$ exactly when every span is at most cubic, and so on.
+The order $J_5, J_4, J_3, J_2$ therefore keeps, among the curves meeting the conditions, those of
+lowest top degree $p$, and chooses among them by least $J_p$ downward, ending with least bending.
+If exactly one curve meets the conditions with every span of degree at most $p$, it is returned;
+that is the fewest-coefficient curve of §6.1 whenever its charging is the only one of top degree
+$p$ and gives no span below it. Otherwise the measures below $p$ choose, symmetrically.
+
+The order $J_4, J_2$ omits $J_5$. Where some curve meeting the conditions is cubic in every span it
+returns one; where none is, it returns the quintic of least $J_4$, not a curve of lowest degree.
+
+#### Parameterization
+
+Where span $j$ runs over a lengthwise parameter of length $h_j$ instead of 1, its derivatives in
+that parameter are $h_j^{-k}$ times those in $s$, and its contribution to $J_k$ is
+
+$$
+h_j^{\,1 - 2k} \int_0^1 \big\lvert \mathbf{x}_j^{(k)}(s) \big\rvert^2 \,\mathrm{d}s .
+$$
+
+#### Bounds and Degenerate Cases
+
+- An order that does not end with $J_2$ may leave freedom: $J_4$ alone is zero on every cubic.
+- The least-degree order differs from the fewest-coefficient curve where §6.1's charging breaks a
+  tie, and where the fewest-coefficient curve has spans below its top degree. A run whose ends are
+  blank is the common case: the fewest-coefficient curve has quadratic end spans and cubic spans
+  between (degrees 2, 3, …, 3, 2), while the least-degree order makes every span cubic and divides
+  the cubic part by least $J_3$.
+- Among the orders, $J_3, J_2$ (least jerk, then least bending) and $J_2$ alone (least bending)
+  never settle in cubic curves where a station imposes a value; §6.4 gives the consequence.
+
+### 6.4 How far a condition's value moves the curve
+
+#### Problem Statement
+
+Every rule of §6.1 and §6.3 makes the curve linear in the conditions' values. Write every condition
+as a linear equation with a value $v_c$: a station's point, a set $\mathbf{D}$ or $\mathbf{E}$ (one
+value on both sides where continuity ties them), a continuity condition (its value is the jump in
+the derivative, zero as built), and any condition a rule adds. Then
+
+$$
+\mathbf{x}_j(s) = \sum_c \mathbf{w}_{j,c}(s)\, v_c ,
+$$
+
+where the **influence** $\mathbf{w}_{j,c}(s)$ (dimensionless, m of curve per m of value) is the
+curve built with $v_c = 1$ and every other value zero. A condition the curve could do without, one
+whose value barely changes the curve from what it would be with that condition removed, may still
+have a large influence. The question is how large the influence is, and how it changes with the
+distance from the condition.
+
+#### Derivation
+
+**Influence travels through the null curves.** Away from the conditions that carry a value, the
+influence on a stretch of spans is a curve that passes through zero at every station and meets
+every condition there with value zero: a null curve of the family the rule settles in.
+
+*Cubic C2 curves.* On unit spans, a cubic C2 curve through zero at every station has second
+derivatives $M_j$ at the stations with
+
+$$
+M_{j-1} + 4M_j + M_{j+1} = 0,
+$$
+
+so $M_j \propto \lambda^j$ with $\lambda^2 + 4\lambda + 1 = 0$, $\lambda = -2 \pm \sqrt{3}$. A
+stretch has exactly two null curves: one that decays by $2 - \sqrt{3} \approx 0.268$ per span in
+each direction, which is the other one read the other way.
+
+*Quintic C4 curves.* On unit spans, a quintic C4 curve through zero at every station is fixed by
+its values at the stations of $\mathbf{x}''$ and $\mathbf{x}''''$, which satisfy a recurrence whose
+characteristic polynomial is the Euler–Frobenius polynomial of degree 4,
+
+$$
+z^4 + 26z^3 + 66z^2 + 26z + 1 = 0,
+$$
+
+with roots $-0.0431$, $-0.4306$ and their reciprocals. A stretch has two null curves decaying in
+each direction, by 0.4306 and 0.0431 per span.
+
+**Counting decaying modes.** At a station, the influence of a value must meet that station's
+conditions using null curves that decay away from it on both sides. Each side offers as many
+decaying modes as the family has: one for cubic C2 curves, two for quintic C4 curves.
+
+- A station that imposes a value inside a run, or two values at an end, asks for more than one
+  mode on a side. Where the rule settles in cubic C2 curves, the second can only come from the
+  growing mode, $(2 + \sqrt{3})^j$, which is the chain of §6.2 seen from the station outward.
+- Where the curve is cubic because every stage of least degree found a cubic meeting the
+  conditions (§6.3), that cubic is the only curve meeting them together with the stage conditions
+  $\mathbf{x}^{(4)} = \mathbf{x}^{(5)} = \mathbf{0}$, so the growing mode cannot be avoided by
+  solving the run as a whole.
+
+**Least jerk is the natural quintic spline.** Minimizing $J_3$ over quintics through the stations,
+the first variation on span $j$ is, by parts,
+
+$$
+\int_0^1 \mathbf{x}_j''' \cdot \boldsymbol{\eta}'''\,\mathrm{d}s
+ = \Big[\mathbf{x}_j''' \cdot \boldsymbol{\eta}'' - \mathbf{x}_j'''' \cdot \boldsymbol{\eta}'
+ + \mathbf{x}_j^{(5)} \cdot \boldsymbol{\eta}\Big]_0^1
+ - \int_0^1 \mathbf{x}_j^{(6)} \cdot \boldsymbol{\eta}\,\mathrm{d}s ,
+$$
+
+with $\mathbf{x}_j^{(6)} = \mathbf{0}$ on a quintic and $\boldsymbol{\eta} = \mathbf{0}$ at the
+stations. Where a station leaves $\mathbf{D}$ blank and continuous, $\boldsymbol{\eta}'$ there is
+free and shared by both spans, so $\mathbf{x}''''$ must be continuous; where it leaves $\mathbf{E}$
+blank and continuous, likewise $\mathbf{x}'''$. Through blank C2 stations the least-jerk curve is
+therefore C4: the quintic C4 family, with two decaying modes on each side. A station may impose
+both $\mathbf{D}$ and $\mathbf{E}$, and the influence of each decays on both sides.
+
+**Least bending.** The same argument for $J_2$ makes $\mathbf{x}'''$ continuous where $\mathbf{D}$
+is blank, so away from imposed values the least-bending curve is the natural cubic spline, which
+decays by $2 - \sqrt{3}$. An imposed $\mathbf{E}$ is met within the spare degrees of the quintic
+spans next to it, and its influence stays there.
+
+#### Parameterization
+
+Influence a distance of $j$ spans from a condition, away from the run's ends:
+
+| Family the rule settles in | Decaying modes per side | Decay per span | Growth per span where modes run short |
+| --- | --- | --- | --- |
+| Cubic C2 | 1 | $2 - \sqrt{3} \approx 0.268$ | $2 + \sqrt{3} \approx 3.73$ |
+| Quintic C4 (least jerk) | 2 | 0.4306 | none, for the values a station can impose |
+
+#### Bounds and Degenerate Cases
+
+- The decay rates hold on runs of equal spans away from their ends; near an end, and with unequal
+  spans, the rates differ, but the count of modes does not.
+- A rule that settles in cubic curves is well conditioned where every station inside a run imposes
+  nothing and each end imposes at most one value toward the run, and passes values one way, growing,
+  where a station inside a run imposes a slope or a curvature.
+- A station that imposes both $\mathbf{D}$ and $\mathbf{E}$, or is C0, ends the coupling (§6.5),
+  so the counting applies on each side of it separately.
+
+### 6.5 Which conditions reach which spans
+
+#### Problem Statement
+
+With the influence $\mathbf{w}_{j,c}$ of §6.4, condition $c$ **reaches** span $j$ when
+$\mathbf{w}_{j,c}$ is not identically zero. This is a binary property of the settings, not of the
+values: it holds or fails exactly, whatever the points and the set values are. The question is how
+to determine it from the settings alone.
+
+#### Derivation
+
+**Cuts.** At a C0 station, and at a station that fixes both $\mathbf{D}$ and $\mathbf{E}$ on both
+sides, no unknown is shared by the spans on its two sides, no condition involves both, and every
+measure $J_k$ is a sum over spans. The problem separates there, and no condition on one side
+reaches a span on the other, exactly. A station's own point and imposed values are data to both
+sides and reach both.
+
+**A curve fixed by its conditions.** Where a rule fixes the curve by conditions alone, the
+fewest-coefficient curve of §6.1, or a least-degree stage that leaves one curve (§6.3), the curve
+solves a square linear system $\mathbf{A}\mathbf{a} = \mathbf{v}$ in the spans' coefficients
+$\mathbf{a}$, each row a condition with its value. Pair each row with a coefficient by a perfect
+matching of the nonzero pattern of $\mathbf{A}$, and draw an arc from coefficient $a$ to every
+coefficient in the row paired with $a$. Then, by Gilbert's theorem on the structure of the inverse,
+coefficient $a$ depends on the value of row $r$ exactly when a directed path leads from $a$ to the
+coefficient paired with $r$, unless the numbers cancel. The pattern is the transitive closure of
+that graph, obtained without numbers from the Dulmage–Mendelsohn block-triangular form of
+$\mathbf{A}$. Where the blocks are single spans in the order of the run, the pattern is triangular:
+each span is reached by the conditions on one side of it and not the other.
+
+**A curve chosen by a measure.** Where a stage of nonzero minimum chooses the curve, the curve
+solves the stationarity system of that stage,
+
+$$
+\begin{pmatrix} \mathbf{Q}_k & \mathbf{A}^{\mathsf{T}} \\ \mathbf{A} & \mathbf{0} \end{pmatrix}
+\begin{pmatrix} \mathbf{a} \\ \boldsymbol{\mu} \end{pmatrix}
+= \begin{pmatrix} \mathbf{0} \\ \mathbf{v} \end{pmatrix},
+$$
+
+with $\mathbf{Q}_k$ the matrix of $J_k$ (it couples every coefficient of a span of order $k$ or
+more) and $\boldsymbol{\mu}$ the multipliers. The same closure applies to this square system. The
+measure couples every span of the stretch between two cuts, so within it every condition reaches
+every span.
+
+**Direction and magnitude.** A triangular pattern within a stretch means each span is fixed by its
+neighbor on one side: that is the chain of §6.2 and §6.4, and the influence grows along it by
+$2 + \sqrt{3}$. A full pattern means the spans are chosen together, and the influence decays. The
+binary pattern thus shows, before any number is computed, where a rule passes information one way.
+
+#### Parameterization
+
+For each rule and setting, the pattern is computed by:
+
+1. adding, for each stage of least degree in turn, the conditions $a_{j,i} = 0$ for $i \ge k$ on
+   every span, while the conditions stay independent (full structural rank of a bipartite
+   matching);
+2. if the conditions then number the coefficients, taking the closure of the square system;
+   otherwise taking the closure of the stationarity system of the remaining stages;
+3. reading, for each span, which conditions' values reach any of its coefficients.
+
+#### Bounds and Degenerate Cases
+
+- The closure gives the pattern for generic numbers. An entry it marks may still vanish by exact
+  cancellation for particular settings, never the reverse, so the closure can only over-report a
+  reach.
+- A stage's minimum is taken as zero by structural rank, which can misjudge settings whose
+  conditions are dependent only for particular numbers.
+- With every control set, every station cuts, and each span is reached only by its own two
+  stations.
+- Solving the run as a whole does not by itself make the curve well conditioned: where a stage
+  leaves a single curve, that curve is the same however it is computed (§6.4, §6.5).
+
+### 6.6 Which spans the conditions fix
+
+#### Problem Statement
+
+Under the Hermite form of §6.3, a run of $N$ spans has $4N$ derivative unknowns per coordinate:
+$\mathbf{D}^{R}_j$, $\mathbf{E}^{R}_j$, $\mathbf{E}^{L}_{j+1}$ and $\mathbf{D}^{L}_{j+1}$ (m) for each
+span $j$. A span is **fixed by the conditions** when every curve that meets them agrees on it, so
+that no measure can change it; otherwise it is **free**. The question is how many free parameters
+the conditions leave, which spans they touch, and how to tell from the settings alone.
+
+#### Derivation
+
+**Free parameters are classes of unknowns.** By §6.3 each condition involves one station and one
+order: an imposed value fixes one unknown, and a continuity condition makes the two sides' unknowns
+of one order equal. Group the unknowns into classes, joining the two sides of a station of one
+order where the station is continuous in that order. A class is fixed if any of its unknowns is
+imposed, and is otherwise one free parameter, since an imposed value carries across continuity. The
+curves that meet the conditions are then
+
+$$
+\mathbf{x} = \mathbf{x}_0 + \sum_{q=1}^{f} z_q\,\boldsymbol{\phi}_q ,
+$$
+
+where $\mathbf{x}_0$ is any one of them, $z_q$ (m) are free, and $\boldsymbol{\phi}_q$ is the curve
+with the unknowns of free class $q$ equal to one and every other value zero. The count $f$ is the
+number of free classes, the dimension of §6.3.
+
+**A span is fixed exactly when its four unknowns are.** Span $j$ is determined by its two points and
+its four derivative unknowns through the Hermite basis, which is a basis of the quintics. So two
+curves agree on span $j$ exactly when they agree on those four unknowns, and span $j$ is fixed
+exactly when none of them lies in a free class. The number of free parameters touching span $j$ is
+the number of distinct free classes among its four unknowns.
+
+**Measure dependence.** Two rules that both meet the conditions give curves $\mathbf{x}_a$ and
+$\mathbf{x}_b$ whose difference lies in the span of the $\boldsymbol{\phi}_q$. On a fixed span every
+$\boldsymbol{\phi}_q$ vanishes, so the difference is exactly zero there; on a free span its largest
+value,
+
+$$
+d_j = \max_{s \in [0,1]} \big\lvert \mathbf{x}_{a,j}(s) - \mathbf{x}_{b,j}(s) \big\rvert
+\qquad (\mathrm{m}),
+$$
+
+measures how much of that span's shape the choice of rule decides.
+
+#### Parameterization
+
+For one order (the slope $\mathbf{D}$ or the curvature $\mathbf{E}$) at a station $i$ inside a run,
+let $a_{\mathrm{L}}, a_{\mathrm{R}} \in \{0, 1\}$ be one where that side imposes the value, and
+$c \in \{0, 1\}$ one where the station is continuous in that order (C1 for the slope, C2 for both).
+The free classes it contributes are
+
+$$
+f_i = c\,\big(1 - \max(a_{\mathrm{L}}, a_{\mathrm{R}})\big)
+ + (1 - c)\,\big(2 - a_{\mathrm{L}} - a_{\mathrm{R}}\big),
+$$
+
+and an end station, with one side, contributes $1 - a$ per order. Then $f$ is the sum over both
+orders and every station, and the free parameters touching span $j$ are the free classes among its
+four unknowns. On seven stations with every control set except station 3's, at C2, station 3
+contributes one class per order, both touching spans 2 and 3: $f = 2$, and the other spans are fixed.
+
+#### Bounds and Degenerate Cases
+
+- The count and the fixed spans are exact and depend only on the settings; no tolerance enters.
+- Freedom is not dependence: where every station is C0 and blank, every class is free, yet every
+  rule of §6.3 returns the same straight lines, and $d_j = 0$ on every span.
+- With every control set, $f = 0$ and every span is fixed: each is the quintic Hermite curve of its
+  two stations.
+- $d_j$ depends on the second rule chosen, and $d_j = 0$ shows only that the two rules agree.
+
+---
+
 ## References
 
 | Reference | Relevance |
@@ -882,3 +1370,8 @@ the plane, or a straight side perpendicular to it, meets it.
 | R. T. Farouki, *Pythagorean-Hodograph Curves: Algebra and Geometry Inseparable*, Springer, 2008 | Planar PH curves in complex form, their polynomial speed and rational normal (§3.3) |
 | D. J. Walton and D. S. Meek, "G2 curve design with a pair of Pythagorean Hodograph quintic spiral segments", *Computer Aided Geometric Design* 24(5), 2007 | PH quintic spirals with monotone curvature between a line and a circle (§3.3) |
 | F. N. Fritsch and R. E. Carlson, "Monotone Piecewise Cubic Interpolation", *SIAM Journal on Numerical Analysis* 17(2), 238–246, 1980 | The sufficient condition for a cubic's monotonicity used in §3.2 |
+| C. de Boor, *A Practical Guide to Splines*, rev. ed., Springer, 2001 | Cubic spline end conditions and the recurrence whose roots are $-2 \pm \sqrt{3}$ (§6.2) |
+| I. J. Schoenberg, *Cardinal Spline Interpolation*, SIAM, 1973 | Null splines on equal spans and the Euler–Frobenius polynomials whose roots give their decay (§6.4) |
+| J. R. Gilbert, "Predicting structure in sparse matrix computations", *SIAM Journal on Matrix Analysis and Applications* 15(1), 62–79, 1994 | The nonzero structure of a sparse matrix's inverse as a transitive closure (§6.5) |
+| A. Pothen and C.-J. Fan, "Computing the block triangular form of a sparse matrix", *ACM Transactions on Mathematical Software* 16(4), 303–324, 1990 | The Dulmage–Mendelsohn decomposition used to read that structure (§6.5) |
+| D. D. Marshall, Code-Eli, `include/eli/geom/curve/piecewise_general_creator.hpp`, https://github.com/ddmarshall/Code-Eli | The fewest-coefficient charging rule OpenVSP's skinning uses (§6.1) |

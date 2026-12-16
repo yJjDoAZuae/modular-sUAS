@@ -1,0 +1,613 @@
+"scenario (9 stations, unit parameter per span)",rule,value,station,largest movement per unit change,largest two or more spans away,decay per span,"change from leaving the value blank, on the line 1 + 0.3 sin(2.5 x)"
+"blank C2 run, ends set slope and curvature",1 least fourth,point,0,1,0.0962,0.279,
+"blank C2 run, ends set slope and curvature",1 least fourth,point,1,1.07,0.0678,0.251,
+"blank C2 run, ends set slope and curvature",1 least fourth,point,2,1,0.0394,0.222,
+"blank C2 run, ends set slope and curvature",1 least fourth,point,3,1,0.0365,0.205,
+"blank C2 run, ends set slope and curvature",1 least fourth,point,4,1,0.0334,0.18,
+"blank C2 run, ends set slope and curvature",1 least fourth,point,5,1,0.0365,0.205,
+"blank C2 run, ends set slope and curvature",1 least fourth,point,6,1,0.0394,0.222,
+"blank C2 run, ends set slope and curvature",1 least fourth,point,7,1.07,0.0678,0.251,
+"blank C2 run, ends set slope and curvature",1 least fourth,point,8,1,0.0962,0.279,
+"blank C2 run, ends set slope and curvature",1 least fourth,slope,0,0.289,0.0592,0.29,1.46e-06
+"blank C2 run, ends set slope and curvature",1 least fourth,slope,8,0.289,0.0592,0.29,1.31e-05
+"blank C2 run, ends set slope and curvature",1 least fourth,curvature,0,0.0382,0.0136,0.303,6.70e-07
+"blank C2 run, ends set slope and curvature",1 least fourth,curvature,8,0.0382,0.0136,0.303,6.01e-06
+"blank C2 run, ends set slope and curvature",2 with C0 rule,point,0,1,0.0962,0.279,
+"blank C2 run, ends set slope and curvature",2 with C0 rule,point,1,1.07,0.0678,0.251,
+"blank C2 run, ends set slope and curvature",2 with C0 rule,point,2,1,0.0394,0.222,
+"blank C2 run, ends set slope and curvature",2 with C0 rule,point,3,1,0.0365,0.205,
+"blank C2 run, ends set slope and curvature",2 with C0 rule,point,4,1,0.0334,0.18,
+"blank C2 run, ends set slope and curvature",2 with C0 rule,point,5,1,0.0365,0.205,
+"blank C2 run, ends set slope and curvature",2 with C0 rule,point,6,1,0.0394,0.222,
+"blank C2 run, ends set slope and curvature",2 with C0 rule,point,7,1.07,0.0678,0.251,
+"blank C2 run, ends set slope and curvature",2 with C0 rule,point,8,1,0.0962,0.279,
+"blank C2 run, ends set slope and curvature",2 with C0 rule,slope,0,0.289,0.0592,0.29,1.46e-06
+"blank C2 run, ends set slope and curvature",2 with C0 rule,slope,8,0.289,0.0592,0.29,1.31e-05
+"blank C2 run, ends set slope and curvature",2 with C0 rule,curvature,0,0.0382,0.0136,0.303,6.70e-07
+"blank C2 run, ends set slope and curvature",2 with C0 rule,curvature,8,0.0382,0.0136,0.303,6.01e-06
+"blank C2 run, ends set slope and curvature",3 OpenVSP,point,0,698,698,2.12,
+"blank C2 run, ends set slope and curvature",3 OpenVSP,point,1,885,885,1.9,
+"blank C2 run, ends set slope and curvature",3 OpenVSP,point,2,237,237,1.61,
+"blank C2 run, ends set slope and curvature",3 OpenVSP,point,3,63.6,63.6,1.22,
+"blank C2 run, ends set slope and curvature",3 OpenVSP,point,4,17.1,17.1,0.695,
+"blank C2 run, ends set slope and curvature",3 OpenVSP,point,5,4.69,0.949,1.41e-06,
+"blank C2 run, ends set slope and curvature",3 OpenVSP,point,6,1.89,4.67e-17,4.31e-05,
+"blank C2 run, ends set slope and curvature",3 OpenVSP,point,7,1,1.87e-16,0.279,
+"blank C2 run, ends set slope and curvature",3 OpenVSP,point,8,1,3.92e-16,0.00136,
+"blank C2 run, ends set slope and curvature",3 OpenVSP,slope,0,551,551,2.13,2.80e-03
+"blank C2 run, ends set slope and curvature",3 OpenVSP,slope,8,0.284,1.74e-16,0.00133,1.03e-03
+"blank C2 run, ends set slope and curvature",3 OpenVSP,curvature,0,159,159,2.14,2.80e-03
+"blank C2 run, ends set slope and curvature",3 OpenVSP,curvature,8,0.0369,1.04e-16,0.00164,4.80e-04
+"blank C2 run, ends set slope and curvature",4 least degree,point,0,1,0.101,0.277,
+"blank C2 run, ends set slope and curvature",4 least degree,point,1,1.08,0.0701,0.249,
+"blank C2 run, ends set slope and curvature",4 least degree,point,2,1,0.0396,0.219,
+"blank C2 run, ends set slope and curvature",4 least degree,point,3,1,0.0365,0.201,
+"blank C2 run, ends set slope and curvature",4 least degree,point,4,1,0.0332,0.175,
+"blank C2 run, ends set slope and curvature",4 least degree,point,5,1,0.0365,0.201,
+"blank C2 run, ends set slope and curvature",4 least degree,point,6,1,0.0396,0.219,
+"blank C2 run, ends set slope and curvature",4 least degree,point,7,1.08,0.0701,0.249,
+"blank C2 run, ends set slope and curvature",4 least degree,point,8,1,0.101,0.277,
+"blank C2 run, ends set slope and curvature",4 least degree,slope,0,0.296,0.0629,0.288,1.50e-06
+"blank C2 run, ends set slope and curvature",4 least degree,slope,8,0.296,0.0629,0.288,1.34e-05
+"blank C2 run, ends set slope and curvature",4 least degree,curvature,0,0.0407,0.0147,0.3,7.13e-07
+"blank C2 run, ends set slope and curvature",4 least degree,curvature,8,0.0407,0.0147,0.3,6.39e-06
+"blank C2 run, ends set slope and curvature",5 least jerk,point,0,1,0.102,0.377,
+"blank C2 run, ends set slope and curvature",5 least jerk,point,1,1.05,0.101,0.366,
+"blank C2 run, ends set slope and curvature",5 least jerk,point,2,1,0.0751,0.35,
+"blank C2 run, ends set slope and curvature",5 least jerk,point,3,1,0.0703,0.327,
+"blank C2 run, ends set slope and curvature",5 least jerk,point,4,1,0.0629,0.287,
+"blank C2 run, ends set slope and curvature",5 least jerk,point,5,1,0.0703,0.327,
+"blank C2 run, ends set slope and curvature",5 least jerk,point,6,1,0.0751,0.35,
+"blank C2 run, ends set slope and curvature",5 least jerk,point,7,1.05,0.101,0.366,
+"blank C2 run, ends set slope and curvature",5 least jerk,point,8,1,0.102,0.377,
+"blank C2 run, ends set slope and curvature",5 least jerk,slope,0,0.265,0.0548,0.38,4.74e-09
+"blank C2 run, ends set slope and curvature",5 least jerk,slope,8,0.265,0.0548,0.38,6.28e-06
+"blank C2 run, ends set slope and curvature",5 least jerk,curvature,0,0.0305,0.00863,0.382,4.18e-05
+"blank C2 run, ends set slope and curvature",5 least jerk,curvature,8,0.0305,0.00863,0.382,3.35e-05
+"blank C2 run, ends set slope and curvature",6 least bending,point,0,1,0.0413,0.253,
+"blank C2 run, ends set slope and curvature",6 least bending,point,1,1.01,0.0408,0.251,
+"blank C2 run, ends set slope and curvature",6 least bending,point,2,1,0.0369,0.247,
+"blank C2 run, ends set slope and curvature",6 least bending,point,3,1,0.0366,0.24,
+"blank C2 run, ends set slope and curvature",6 least bending,point,4,1,0.0358,0.228,
+"blank C2 run, ends set slope and curvature",6 least bending,point,5,1,0.0366,0.24,
+"blank C2 run, ends set slope and curvature",6 least bending,point,6,1,0.0369,0.247,
+"blank C2 run, ends set slope and curvature",6 least bending,point,7,1.01,0.0408,0.251,
+"blank C2 run, ends set slope and curvature",6 least bending,point,8,1,0.0413,0.253,
+"blank C2 run, ends set slope and curvature",6 least bending,slope,0,0.23,0.0159,0.253,1.16e-06
+"blank C2 run, ends set slope and curvature",6 least bending,slope,8,0.23,0.0159,0.253,9.16e-04
+"blank C2 run, ends set slope and curvature",6 least bending,curvature,0,0.0175,0.00107,0.249,3.05e-07
+"blank C2 run, ends set slope and curvature",6 least bending,curvature,8,0.0175,0.00107,0.249,2.76e-06
+"blank C2 run, ends set slope only",1 least fourth,point,0,1,0.0366,0.259,
+"blank C2 run, ends set slope only",1 least fourth,point,1,1,0.0393,0.257,
+"blank C2 run, ends set slope only",1 least fourth,point,2,1,0.0368,0.254,
+"blank C2 run, ends set slope only",1 least fourth,point,3,1,0.0366,0.25,
+"blank C2 run, ends set slope only",1 least fourth,point,4,1,0.0361,0.241,
+"blank C2 run, ends set slope only",1 least fourth,point,5,1,0.0366,0.25,
+"blank C2 run, ends set slope only",1 least fourth,point,6,1,0.0368,0.254,
+"blank C2 run, ends set slope only",1 least fourth,point,7,1,0.0393,0.257,
+"blank C2 run, ends set slope only",1 least fourth,point,8,1,0.0366,0.259,
+"blank C2 run, ends set slope only",1 least fourth,slope,0,0.17,0.0122,0.259,8.54e-07
+"blank C2 run, ends set slope only",1 least fourth,slope,8,0.17,0.0122,0.259,8.68e-04
+"blank C2 run, ends set slope only",2 with C0 rule,point,0,1,0.0366,0.259,
+"blank C2 run, ends set slope only",2 with C0 rule,point,1,1,0.0393,0.257,
+"blank C2 run, ends set slope only",2 with C0 rule,point,2,1,0.0368,0.254,
+"blank C2 run, ends set slope only",2 with C0 rule,point,3,1,0.0366,0.25,
+"blank C2 run, ends set slope only",2 with C0 rule,point,4,1,0.0361,0.241,
+"blank C2 run, ends set slope only",2 with C0 rule,point,5,1,0.0366,0.25,
+"blank C2 run, ends set slope only",2 with C0 rule,point,6,1,0.0368,0.254,
+"blank C2 run, ends set slope only",2 with C0 rule,point,7,1,0.0393,0.257,
+"blank C2 run, ends set slope only",2 with C0 rule,point,8,1,0.0366,0.259,
+"blank C2 run, ends set slope only",2 with C0 rule,slope,0,0.17,0.0122,0.259,3.51e-04
+"blank C2 run, ends set slope only",2 with C0 rule,slope,8,0.17,0.0122,0.259,2.48e-04
+"blank C2 run, ends set slope only",3 OpenVSP,point,0,1,0.0366,0.259,
+"blank C2 run, ends set slope only",3 OpenVSP,point,1,1,0.0393,0.257,
+"blank C2 run, ends set slope only",3 OpenVSP,point,2,1,0.0368,0.254,
+"blank C2 run, ends set slope only",3 OpenVSP,point,3,1,0.0366,0.25,
+"blank C2 run, ends set slope only",3 OpenVSP,point,4,1,0.0361,0.241,
+"blank C2 run, ends set slope only",3 OpenVSP,point,5,1,0.0366,0.25,
+"blank C2 run, ends set slope only",3 OpenVSP,point,6,1,0.0368,0.254,
+"blank C2 run, ends set slope only",3 OpenVSP,point,7,1,0.0393,0.257,
+"blank C2 run, ends set slope only",3 OpenVSP,point,8,1,0.0366,0.259,
+"blank C2 run, ends set slope only",3 OpenVSP,slope,0,0.17,0.0122,0.259,3.51e-04
+"blank C2 run, ends set slope only",3 OpenVSP,slope,8,0.17,0.0122,0.259,2.48e-04
+"blank C2 run, ends set slope only",4 least degree,point,0,1,0.0366,0.259,
+"blank C2 run, ends set slope only",4 least degree,point,1,1,0.0393,0.257,
+"blank C2 run, ends set slope only",4 least degree,point,2,1,0.0368,0.254,
+"blank C2 run, ends set slope only",4 least degree,point,3,1,0.0366,0.25,
+"blank C2 run, ends set slope only",4 least degree,point,4,1,0.0361,0.241,
+"blank C2 run, ends set slope only",4 least degree,point,5,1,0.0366,0.25,
+"blank C2 run, ends set slope only",4 least degree,point,6,1,0.0368,0.254,
+"blank C2 run, ends set slope only",4 least degree,point,7,1,0.0393,0.257,
+"blank C2 run, ends set slope only",4 least degree,point,8,1,0.0366,0.259,
+"blank C2 run, ends set slope only",4 least degree,slope,0,0.17,0.0122,0.259,2.61e-04
+"blank C2 run, ends set slope only",4 least degree,slope,8,0.17,0.0122,0.259,1.95e-04
+"blank C2 run, ends set slope only",5 least jerk,point,0,1,0.0711,0.396,
+"blank C2 run, ends set slope only",5 least jerk,point,1,1.01,0.0841,0.39,
+"blank C2 run, ends set slope only",5 least jerk,point,2,1,0.0733,0.38,
+"blank C2 run, ends set slope only",5 least jerk,point,3,1,0.0706,0.364,
+"blank C2 run, ends set slope only",5 least jerk,point,4,1,0.0663,0.337,
+"blank C2 run, ends set slope only",5 least jerk,point,5,1,0.0706,0.364,
+"blank C2 run, ends set slope only",5 least jerk,point,6,1,0.0733,0.38,
+"blank C2 run, ends set slope only",5 least jerk,point,7,1.01,0.0841,0.39,
+"blank C2 run, ends set slope only",5 least jerk,point,8,1,0.0711,0.396,
+"blank C2 run, ends set slope only",5 least jerk,slope,0,0.183,0.0297,0.4,2.92e-04
+"blank C2 run, ends set slope only",5 least jerk,slope,8,0.183,0.0297,0.4,2.15e-04
+"blank C2 run, ends set slope only",6 least bending,point,0,1,0.0366,0.259,
+"blank C2 run, ends set slope only",6 least bending,point,1,1,0.0393,0.257,
+"blank C2 run, ends set slope only",6 least bending,point,2,1,0.0368,0.254,
+"blank C2 run, ends set slope only",6 least bending,point,3,1,0.0366,0.25,
+"blank C2 run, ends set slope only",6 least bending,point,4,1,0.0361,0.241,
+"blank C2 run, ends set slope only",6 least bending,point,5,1,0.0366,0.25,
+"blank C2 run, ends set slope only",6 least bending,point,6,1,0.0368,0.254,
+"blank C2 run, ends set slope only",6 least bending,point,7,1,0.0393,0.257,
+"blank C2 run, ends set slope only",6 least bending,point,8,1,0.0366,0.259,
+"blank C2 run, ends set slope only",6 least bending,slope,0,0.17,0.0122,0.259,8.54e-07
+"blank C2 run, ends set slope only",6 least bending,slope,8,0.17,0.0122,0.259,8.68e-04
+"blank C2 run, ends blank",1 least fourth,point,0,1,0.0211,0.277,
+"blank C2 run, ends blank",1 least fourth,point,1,1.01,0.034,0.279,
+"blank C2 run, ends blank",1 least fourth,point,2,1,0.0364,0.268,
+"blank C2 run, ends blank",1 least fourth,point,3,1,0.0444,0.284,
+"blank C2 run, ends blank",1 least fourth,point,4,1,0.0371,0.295,
+"blank C2 run, ends blank",1 least fourth,point,5,1,0.0444,0.284,
+"blank C2 run, ends blank",1 least fourth,point,6,1,0.0364,0.268,
+"blank C2 run, ends blank",1 least fourth,point,7,1.01,0.034,0.279,
+"blank C2 run, ends blank",1 least fourth,point,8,1,0.0211,0.277,
+"blank C2 run, ends blank",2 with C0 rule,point,0,1,0.0167,0.297,
+"blank C2 run, ends blank",2 with C0 rule,point,1,1.03,0.0313,0.303,
+"blank C2 run, ends blank",2 with C0 rule,point,2,1,0.0359,0.267,
+"blank C2 run, ends blank",2 with C0 rule,point,3,1,0.0683,0.324,
+"blank C2 run, ends blank",2 with C0 rule,point,4,1,0.0386,0.365,
+"blank C2 run, ends blank",2 with C0 rule,point,5,1,0.0683,0.324,
+"blank C2 run, ends blank",2 with C0 rule,point,6,1,0.0359,0.267,
+"blank C2 run, ends blank",2 with C0 rule,point,7,1.03,0.0313,0.303,
+"blank C2 run, ends blank",2 with C0 rule,point,8,1,0.0167,0.297,
+"blank C2 run, ends blank",3 OpenVSP,point,0,1,0.0167,0.297,
+"blank C2 run, ends blank",3 OpenVSP,point,1,1.03,0.0313,0.303,
+"blank C2 run, ends blank",3 OpenVSP,point,2,1,0.0359,0.267,
+"blank C2 run, ends blank",3 OpenVSP,point,3,1,0.0683,0.324,
+"blank C2 run, ends blank",3 OpenVSP,point,4,1,0.0386,0.365,
+"blank C2 run, ends blank",3 OpenVSP,point,5,1,0.0683,0.324,
+"blank C2 run, ends blank",3 OpenVSP,point,6,1,0.0359,0.267,
+"blank C2 run, ends blank",3 OpenVSP,point,7,1.03,0.0313,0.303,
+"blank C2 run, ends blank",3 OpenVSP,point,8,1,0.0167,0.297,
+"blank C2 run, ends blank",4 least degree,point,0,1,0.0155,0.372,
+"blank C2 run, ends blank",4 least degree,point,1,1.05,0.0301,0.392,
+"blank C2 run, ends blank",4 least degree,point,2,1,0.0356,0.334,
+"blank C2 run, ends blank",4 least degree,point,3,1,0.122,0.442,
+"blank C2 run, ends blank",4 least degree,point,4,1,0.0438,0.548,
+"blank C2 run, ends blank",4 least degree,point,5,1,0.122,0.442,
+"blank C2 run, ends blank",4 least degree,point,6,1,0.0356,0.334,
+"blank C2 run, ends blank",4 least degree,point,7,1.05,0.0301,0.392,
+"blank C2 run, ends blank",4 least degree,point,8,1,0.0155,0.372,
+"blank C2 run, ends blank",5 least jerk,point,0,1,0.0197,0.474,
+"blank C2 run, ends blank",5 least jerk,point,1,1.06,0.0487,0.494,
+"blank C2 run, ends blank",5 least jerk,point,2,1,0.0655,0.421,
+"blank C2 run, ends blank",5 least jerk,point,3,1,0.155,0.517,
+"blank C2 run, ends blank",5 least jerk,point,4,1,0.0837,0.607,
+"blank C2 run, ends blank",5 least jerk,point,5,1,0.155,0.517,
+"blank C2 run, ends blank",5 least jerk,point,6,1,0.0655,0.421,
+"blank C2 run, ends blank",5 least jerk,point,7,1.06,0.0487,0.494,
+"blank C2 run, ends blank",5 least jerk,point,8,1,0.0197,0.474,
+"blank C2 run, ends blank",6 least bending,point,0,1,0.0211,0.277,
+"blank C2 run, ends blank",6 least bending,point,1,1.01,0.034,0.279,
+"blank C2 run, ends blank",6 least bending,point,2,1,0.0364,0.268,
+"blank C2 run, ends blank",6 least bending,point,3,1,0.0444,0.284,
+"blank C2 run, ends blank",6 least bending,point,4,1,0.0371,0.295,
+"blank C2 run, ends blank",6 least bending,point,5,1,0.0444,0.284,
+"blank C2 run, ends blank",6 least bending,point,6,1,0.0364,0.268,
+"blank C2 run, ends blank",6 least bending,point,7,1.01,0.034,0.279,
+"blank C2 run, ends blank",6 least bending,point,8,1,0.0211,0.277,
+"blank C2 run, middle station sets slope and curvature, ends blank",1 least fourth,point,0,1,4.18e-12,0.768,
+"blank C2 run, middle station sets slope and curvature, ends blank",1 least fourth,point,1,2.39,1.18e-11,0.925,
+"blank C2 run, middle station sets slope and curvature, ends blank",1 least fourth,point,2,7.21,4.64e-11,0.00159,
+"blank C2 run, middle station sets slope and curvature, ends blank",1 least fourth,point,3,26.5,26.5,0.000286,
+"blank C2 run, middle station sets slope and curvature, ends blank",1 least fourth,point,4,20.9,20.9,3.63,
+"blank C2 run, middle station sets slope and curvature, ends blank",1 least fourth,point,5,26.5,26.5,0.000268,
+"blank C2 run, middle station sets slope and curvature, ends blank",1 least fourth,point,6,7.21,3.4e-11,0.00147,
+"blank C2 run, middle station sets slope and curvature, ends blank",1 least fourth,point,7,2.39,2.4e-11,1.59,
+"blank C2 run, middle station sets slope and curvature, ends blank",1 least fourth,point,8,1,2.18e-11,1.52,
+"blank C2 run, middle station sets slope and curvature, ends blank",1 least fourth,slope,4,16.5,16.5,3.71,4.08e-04
+"blank C2 run, middle station sets slope and curvature, ends blank",1 least fourth,curvature,4,4.76,4.76,3.76,6.47e-04
+"blank C2 run, middle station sets slope and curvature, ends blank",2 with C0 rule,point,0,1,0.0151,0.00706,
+"blank C2 run, middle station sets slope and curvature, ends blank",2 with C0 rule,point,1,1.04,0.0139,0.00282,
+"blank C2 run, middle station sets slope and curvature, ends blank",2 with C0 rule,point,2,1,3.9e-15,0.000341,
+"blank C2 run, middle station sets slope and curvature, ends blank",2 with C0 rule,point,3,1.07,0.194,5.38e-05,
+"blank C2 run, middle station sets slope and curvature, ends blank",2 with C0 rule,point,4,1,0.117,0.648,
+"blank C2 run, middle station sets slope and curvature, ends blank",2 with C0 rule,point,5,1.07,0.194,8.27e-05,
+"blank C2 run, middle station sets slope and curvature, ends blank",2 with C0 rule,point,6,1,4.59e-14,0.000632,
+"blank C2 run, middle station sets slope and curvature, ends blank",2 with C0 rule,point,7,1.04,0.0139,0.00326,
+"blank C2 run, middle station sets slope and curvature, ends blank",2 with C0 rule,point,8,1,0.0151,0.0057,
+"blank C2 run, middle station sets slope and curvature, ends blank",2 with C0 rule,slope,4,0.29,0.0819,0.732,4.46e-07
+"blank C2 run, middle station sets slope and curvature, ends blank",2 with C0 rule,curvature,4,0.0384,0.0219,0.839,1.11e-05
+"blank C2 run, middle station sets slope and curvature, ends blank",3 OpenVSP,point,0,1,0.00753,nan,
+"blank C2 run, middle station sets slope and curvature, ends blank",3 OpenVSP,point,1,1.04,0,nan,
+"blank C2 run, middle station sets slope and curvature, ends blank",3 OpenVSP,point,2,1.06,0,nan,
+"blank C2 run, middle station sets slope and curvature, ends blank",3 OpenVSP,point,3,1.92,0.321,nan,
+"blank C2 run, middle station sets slope and curvature, ends blank",3 OpenVSP,point,4,20.9,20.9,3.63,
+"blank C2 run, middle station sets slope and curvature, ends blank",3 OpenVSP,point,5,26.5,26.5,nan,
+"blank C2 run, middle station sets slope and curvature, ends blank",3 OpenVSP,point,6,7.21,0,nan,
+"blank C2 run, middle station sets slope and curvature, ends blank",3 OpenVSP,point,7,2.39,0,nan,
+"blank C2 run, middle station sets slope and curvature, ends blank",3 OpenVSP,point,8,1,0,nan,
+"blank C2 run, middle station sets slope and curvature, ends blank",3 OpenVSP,slope,4,16.5,16.5,3.71,1.41e-03
+"blank C2 run, middle station sets slope and curvature, ends blank",3 OpenVSP,curvature,4,4.76,4.76,3.76,1.41e-03
+"blank C2 run, middle station sets slope and curvature, ends blank",4 least degree,point,0,1,5.84e-13,1,
+"blank C2 run, middle station sets slope and curvature, ends blank",4 least degree,point,1,2.39,5.5e-12,1.29,
+"blank C2 run, middle station sets slope and curvature, ends blank",4 least degree,point,2,7.21,2.47e-11,0.00136,
+"blank C2 run, middle station sets slope and curvature, ends blank",4 least degree,point,3,26.5,26.5,0.000234,
+"blank C2 run, middle station sets slope and curvature, ends blank",4 least degree,point,4,20.9,20.9,3.63,
+"blank C2 run, middle station sets slope and curvature, ends blank",4 least degree,point,5,26.5,26.5,0.000232,
+"blank C2 run, middle station sets slope and curvature, ends blank",4 least degree,point,6,7.21,2.34e-11,0.00134,
+"blank C2 run, middle station sets slope and curvature, ends blank",4 least degree,point,7,2.39,5.46e-12,1.6,
+"blank C2 run, middle station sets slope and curvature, ends blank",4 least degree,point,8,1,7.58e-13,0.925,
+"blank C2 run, middle station sets slope and curvature, ends blank",4 least degree,slope,4,16.5,16.5,3.71,7.02e-06
+"blank C2 run, middle station sets slope and curvature, ends blank",4 least degree,curvature,4,4.76,4.76,3.76,1.31e-03
+"blank C2 run, middle station sets slope and curvature, ends blank",5 least jerk,point,0,1,0.0174,0.00349,
+"blank C2 run, middle station sets slope and curvature, ends blank",5 least jerk,point,1,1.07,0.0229,0.00146,
+"blank C2 run, middle station sets slope and curvature, ends blank",5 least jerk,point,2,1.01,8.23e-16,0.000215,
+"blank C2 run, middle station sets slope and curvature, ends blank",5 least jerk,point,3,1.06,0.219,6.01e-06,
+"blank C2 run, middle station sets slope and curvature, ends blank",5 least jerk,point,4,1,0.119,0.616,
+"blank C2 run, middle station sets slope and curvature, ends blank",5 least jerk,point,5,1.06,0.219,1.83e-05,
+"blank C2 run, middle station sets slope and curvature, ends blank",5 least jerk,point,6,1.01,3.35e-15,0.000306,
+"blank C2 run, middle station sets slope and curvature, ends blank",5 least jerk,point,7,1.07,0.0229,0.00153,
+"blank C2 run, middle station sets slope and curvature, ends blank",5 least jerk,point,8,1,0.0174,0.00331,
+"blank C2 run, middle station sets slope and curvature, ends blank",5 least jerk,slope,4,0.266,0.0646,0.631,2.33e-06
+"blank C2 run, middle station sets slope and curvature, ends blank",5 least jerk,curvature,4,0.0306,0.0102,0.64,2.78e-06
+"blank C2 run, middle station sets slope and curvature, ends blank",6 least bending,point,0,1,0.0207,0.00375,
+"blank C2 run, middle station sets slope and curvature, ends blank",6 least bending,point,1,1.01,0.0245,0.00108,
+"blank C2 run, middle station sets slope and curvature, ends blank",6 least bending,point,2,1,3.54e-16,0.000196,
+"blank C2 run, middle station sets slope and curvature, ends blank",6 least bending,point,3,1.01,0.0495,1.47e-05,
+"blank C2 run, middle station sets slope and curvature, ends blank",6 least bending,point,4,1,0.0419,0.294,
+"blank C2 run, middle station sets slope and curvature, ends blank",6 least bending,point,5,1.01,0.0495,7.53e-06,
+"blank C2 run, middle station sets slope and curvature, ends blank",6 least bending,point,6,1,6.64e-16,0.000236,
+"blank C2 run, middle station sets slope and curvature, ends blank",6 least bending,point,7,1.01,0.0245,0.00116,
+"blank C2 run, middle station sets slope and curvature, ends blank",6 least bending,point,8,1,0.0207,0.00367,
+"blank C2 run, middle station sets slope and curvature, ends blank",6 least bending,slope,4,0.231,0.0161,0.292,5.70e-06
+"blank C2 run, middle station sets slope and curvature, ends blank",6 least bending,curvature,4,0.0175,0.00108,0.282,2.38e-06
+"blank C2 run, middle station sets curvature only, ends blank",1 least fourth,point,0,1,0.147,1.25,
+"blank C2 run, middle station sets curvature only, ends blank",1 least fourth,point,1,1.55,0.884,1.69,
+"blank C2 run, middle station sets curvature only, ends blank",1 least fourth,point,2,3.67,3.53,0.99,
+"blank C2 run, middle station sets curvature only, ends blank",1 least fourth,point,3,13.3,13.3,1.54,
+"blank C2 run, middle station sets curvature only, ends blank",1 least fourth,point,4,20.9,20.9,3.63,
+"blank C2 run, middle station sets curvature only, ends blank",1 least fourth,point,5,13.3,13.3,1.54,
+"blank C2 run, middle station sets curvature only, ends blank",1 least fourth,point,6,3.67,3.53,0.99,
+"blank C2 run, middle station sets curvature only, ends blank",1 least fourth,point,7,1.55,0.884,1.69,
+"blank C2 run, middle station sets curvature only, ends blank",1 least fourth,point,8,1,0.147,1.25,
+"blank C2 run, middle station sets curvature only, ends blank",1 least fourth,curvature,4,4.76,4.76,3.76,6.47e-04
+"blank C2 run, middle station sets curvature only, ends blank",2 with C0 rule,point,0,1,0.016,0.459,
+"blank C2 run, middle station sets curvature only, ends blank",2 with C0 rule,point,1,1.03,0.0249,0.514,
+"blank C2 run, middle station sets curvature only, ends blank",2 with C0 rule,point,2,1,0.0612,0.503,
+"blank C2 run, middle station sets curvature only, ends blank",2 with C0 rule,point,3,1.01,0.129,0.656,
+"blank C2 run, middle station sets curvature only, ends blank",2 with C0 rule,point,4,1,0.117,0.648,
+"blank C2 run, middle station sets curvature only, ends blank",2 with C0 rule,point,5,1.01,0.129,0.656,
+"blank C2 run, middle station sets curvature only, ends blank",2 with C0 rule,point,6,1,0.0612,0.503,
+"blank C2 run, middle station sets curvature only, ends blank",2 with C0 rule,point,7,1.03,0.0249,0.514,
+"blank C2 run, middle station sets curvature only, ends blank",2 with C0 rule,point,8,1,0.016,0.459,
+"blank C2 run, middle station sets curvature only, ends blank",2 with C0 rule,curvature,4,0.0384,0.0219,0.839,1.11e-05
+"blank C2 run, middle station sets curvature only, ends blank",3 OpenVSP,point,0,1,0.232,1.25,
+"blank C2 run, middle station sets curvature only, ends blank",3 OpenVSP,point,1,1.63,1.63,1.69,
+"blank C2 run, middle station sets curvature only, ends blank",3 OpenVSP,point,2,6.97,6.97,2.29,
+"blank C2 run, middle station sets curvature only, ends blank",3 OpenVSP,point,3,26.5,26.5,3.5,
+"blank C2 run, middle station sets curvature only, ends blank",3 OpenVSP,point,4,41.8,41.8,3.67,
+"blank C2 run, middle station sets curvature only, ends blank",3 OpenVSP,point,5,26.5,26.5,nan,
+"blank C2 run, middle station sets curvature only, ends blank",3 OpenVSP,point,6,7.21,0,nan,
+"blank C2 run, middle station sets curvature only, ends blank",3 OpenVSP,point,7,2.39,1.65e-17,nan,
+"blank C2 run, middle station sets curvature only, ends blank",3 OpenVSP,point,8,1,0,nan,
+"blank C2 run, middle station sets curvature only, ends blank",3 OpenVSP,curvature,4,9.52,9.52,3.73,2.76e-03
+"blank C2 run, middle station sets curvature only, ends blank",4 least degree,point,0,1,0.108,1.25,
+"blank C2 run, middle station sets curvature only, ends blank",4 least degree,point,1,1.64,0.784,1.69,
+"blank C2 run, middle station sets curvature only, ends blank",4 least degree,point,2,3.76,3.45,0.978,
+"blank C2 run, middle station sets curvature only, ends blank",4 least degree,point,3,13.3,13.3,1.53,
+"blank C2 run, middle station sets curvature only, ends blank",4 least degree,point,4,20.9,20.9,3.63,
+"blank C2 run, middle station sets curvature only, ends blank",4 least degree,point,5,13.3,13.3,1.53,
+"blank C2 run, middle station sets curvature only, ends blank",4 least degree,point,6,3.76,3.45,0.978,
+"blank C2 run, middle station sets curvature only, ends blank",4 least degree,point,7,1.64,0.784,1.69,
+"blank C2 run, middle station sets curvature only, ends blank",4 least degree,point,8,1,0.108,1.25,
+"blank C2 run, middle station sets curvature only, ends blank",4 least degree,curvature,4,4.76,4.76,3.76,1.31e-03
+"blank C2 run, middle station sets curvature only, ends blank",5 least jerk,point,0,1,0.0192,0.5,
+"blank C2 run, middle station sets curvature only, ends blank",5 least jerk,point,1,1.07,0.0437,0.529,
+"blank C2 run, middle station sets curvature only, ends blank",5 least jerk,point,2,1,0.0816,0.456,
+"blank C2 run, middle station sets curvature only, ends blank",5 least jerk,point,3,1.01,0.173,0.579,
+"blank C2 run, middle station sets curvature only, ends blank",5 least jerk,point,4,1,0.119,0.616,
+"blank C2 run, middle station sets curvature only, ends blank",5 least jerk,point,5,1.01,0.173,0.579,
+"blank C2 run, middle station sets curvature only, ends blank",5 least jerk,point,6,1,0.0816,0.456,
+"blank C2 run, middle station sets curvature only, ends blank",5 least jerk,point,7,1.07,0.0437,0.529,
+"blank C2 run, middle station sets curvature only, ends blank",5 least jerk,point,8,1,0.0192,0.5,
+"blank C2 run, middle station sets curvature only, ends blank",5 least jerk,curvature,4,0.0306,0.0102,0.64,2.78e-06
+"blank C2 run, middle station sets curvature only, ends blank",6 least bending,point,0,1,0.0211,0.289,
+"blank C2 run, middle station sets curvature only, ends blank",6 least bending,point,1,1.01,0.032,0.293,
+"blank C2 run, middle station sets curvature only, ends blank",6 least bending,point,2,1,0.0494,0.285,
+"blank C2 run, middle station sets curvature only, ends blank",6 least bending,point,3,1,0.0484,0.281,
+"blank C2 run, middle station sets curvature only, ends blank",6 least bending,point,4,1,0.0419,0.294,
+"blank C2 run, middle station sets curvature only, ends blank",6 least bending,point,5,1,0.0484,0.281,
+"blank C2 run, middle station sets curvature only, ends blank",6 least bending,point,6,1,0.0494,0.285,
+"blank C2 run, middle station sets curvature only, ends blank",6 least bending,point,7,1.01,0.032,0.293,
+"blank C2 run, middle station sets curvature only, ends blank",6 least bending,point,8,1,0.0211,0.289,
+"blank C2 run, middle station sets curvature only, ends blank",6 least bending,curvature,4,0.0175,0.00108,0.282,2.38e-06
+"blank C2 run, middle station sets slope only, ends blank",1 least fourth,point,0,1,0.147,1.25,
+"blank C2 run, middle station sets slope only, ends blank",1 least fourth,point,1,1.55,0.883,1.7,
+"blank C2 run, middle station sets slope only, ends blank",1 least fourth,point,2,3.67,3.53,0.99,
+"blank C2 run, middle station sets slope only, ends blank",1 least fourth,point,3,13.3,13.3,1.54,
+"blank C2 run, middle station sets slope only, ends blank",1 least fourth,point,4,1,0.0371,0.295,
+"blank C2 run, middle station sets slope only, ends blank",1 least fourth,point,5,13.3,13.3,1.54,
+"blank C2 run, middle station sets slope only, ends blank",1 least fourth,point,6,3.67,3.53,0.99,
+"blank C2 run, middle station sets slope only, ends blank",1 least fourth,point,7,1.55,0.883,1.7,
+"blank C2 run, middle station sets slope only, ends blank",1 least fourth,point,8,1,0.147,1.25,
+"blank C2 run, middle station sets slope only, ends blank",1 least fourth,slope,4,16.5,16.5,3.71,4.08e-04
+"blank C2 run, middle station sets slope only, ends blank",2 with C0 rule,point,0,1,0.0158,0.453,
+"blank C2 run, middle station sets slope only, ends blank",2 with C0 rule,point,1,1.03,0.0194,0.508,
+"blank C2 run, middle station sets slope only, ends blank",2 with C0 rule,point,2,1,0.0281,0.493,
+"blank C2 run, middle station sets slope only, ends blank",2 with C0 rule,point,3,1.03,0.134,0.669,
+"blank C2 run, middle station sets slope only, ends blank",2 with C0 rule,point,4,1,0.0386,0.365,
+"blank C2 run, middle station sets slope only, ends blank",2 with C0 rule,point,5,1.03,0.134,0.669,
+"blank C2 run, middle station sets slope only, ends blank",2 with C0 rule,point,6,1,0.0281,0.493,
+"blank C2 run, middle station sets slope only, ends blank",2 with C0 rule,point,7,1.03,0.0194,0.508,
+"blank C2 run, middle station sets slope only, ends blank",2 with C0 rule,point,8,1,0.0158,0.453,
+"blank C2 run, middle station sets slope only, ends blank",2 with C0 rule,slope,4,0.29,0.0819,0.732,4.46e-07
+"blank C2 run, middle station sets slope only, ends blank",3 OpenVSP,point,0,1,0.232,1.25,
+"blank C2 run, middle station sets slope only, ends blank",3 OpenVSP,point,1,1.63,1.63,1.7,
+"blank C2 run, middle station sets slope only, ends blank",3 OpenVSP,point,2,6.97,6.97,2.28,
+"blank C2 run, middle station sets slope only, ends blank",3 OpenVSP,point,3,26.5,26.5,4.01,
+"blank C2 run, middle station sets slope only, ends blank",3 OpenVSP,point,4,1,0.0386,0.365,
+"blank C2 run, middle station sets slope only, ends blank",3 OpenVSP,point,5,26.5,26.5,1.46e-06,
+"blank C2 run, middle station sets slope only, ends blank",3 OpenVSP,point,6,7.21,0,nan,
+"blank C2 run, middle station sets slope only, ends blank",3 OpenVSP,point,7,2.39,0,nan,
+"blank C2 run, middle station sets slope only, ends blank",3 OpenVSP,point,8,1,0,nan,
+"blank C2 run, middle station sets slope only, ends blank",3 OpenVSP,slope,4,33,33,3.73,5.08e-05
+"blank C2 run, middle station sets slope only, ends blank",4 least degree,point,0,1,0.108,1.25,
+"blank C2 run, middle station sets slope only, ends blank",4 least degree,point,1,1.65,0.783,1.7,
+"blank C2 run, middle station sets slope only, ends blank",4 least degree,point,2,3.77,3.44,0.978,
+"blank C2 run, middle station sets slope only, ends blank",4 least degree,point,3,13.3,13.3,1.53,
+"blank C2 run, middle station sets slope only, ends blank",4 least degree,point,4,1,0.0438,0.548,
+"blank C2 run, middle station sets slope only, ends blank",4 least degree,point,5,13.3,13.3,1.53,
+"blank C2 run, middle station sets slope only, ends blank",4 least degree,point,6,3.77,3.44,0.978,
+"blank C2 run, middle station sets slope only, ends blank",4 least degree,point,7,1.65,0.783,1.7,
+"blank C2 run, middle station sets slope only, ends blank",4 least degree,point,8,1,0.108,1.25,
+"blank C2 run, middle station sets slope only, ends blank",4 least degree,slope,4,16.5,16.5,3.71,7.02e-06
+"blank C2 run, middle station sets slope only, ends blank",5 least jerk,point,0,1,0.0179,0.403,
+"blank C2 run, middle station sets slope only, ends blank",5 least jerk,point,1,1.07,0.0272,0.413,
+"blank C2 run, middle station sets slope only, ends blank",5 least jerk,point,2,1.01,0.017,0.331,
+"blank C2 run, middle station sets slope only, ends blank",5 least jerk,point,3,1.03,0.201,0.407,
+"blank C2 run, middle station sets slope only, ends blank",5 least jerk,point,4,1,0.0837,0.607,
+"blank C2 run, middle station sets slope only, ends blank",5 least jerk,point,5,1.03,0.201,0.407,
+"blank C2 run, middle station sets slope only, ends blank",5 least jerk,point,6,1.01,0.017,0.331,
+"blank C2 run, middle station sets slope only, ends blank",5 least jerk,point,7,1.07,0.0272,0.413,
+"blank C2 run, middle station sets slope only, ends blank",5 least jerk,point,8,1,0.0179,0.403,
+"blank C2 run, middle station sets slope only, ends blank",5 least jerk,slope,4,0.266,0.0646,0.631,2.33e-06
+"blank C2 run, middle station sets slope only, ends blank",6 least bending,point,0,1,0.0208,0.226,
+"blank C2 run, middle station sets slope only, ends blank",6 least bending,point,1,1.01,0.0259,0.219,
+"blank C2 run, middle station sets slope only, ends blank",6 least bending,point,2,1,0.013,0.197,
+"blank C2 run, middle station sets slope only, ends blank",6 least bending,point,3,1.01,0.0486,0.184,
+"blank C2 run, middle station sets slope only, ends blank",6 least bending,point,4,1,0.0371,0.295,
+"blank C2 run, middle station sets slope only, ends blank",6 least bending,point,5,1.01,0.0486,0.184,
+"blank C2 run, middle station sets slope only, ends blank",6 least bending,point,6,1,0.013,0.197,
+"blank C2 run, middle station sets slope only, ends blank",6 least bending,point,7,1.01,0.0259,0.219,
+"blank C2 run, middle station sets slope only, ends blank",6 least bending,point,8,1,0.0208,0.226,
+"blank C2 run, middle station sets slope only, ends blank",6 least bending,slope,4,0.231,0.0161,0.292,5.70e-06
+"blank C1 run, ends set slope",1 least fourth,point,0,1,0.0366,0.259,
+"blank C1 run, ends set slope",1 least fourth,point,1,1,0.0393,0.257,
+"blank C1 run, ends set slope",1 least fourth,point,2,1,0.0368,0.254,
+"blank C1 run, ends set slope",1 least fourth,point,3,1,0.0366,0.25,
+"blank C1 run, ends set slope",1 least fourth,point,4,1,0.0361,0.241,
+"blank C1 run, ends set slope",1 least fourth,point,5,1,0.0366,0.25,
+"blank C1 run, ends set slope",1 least fourth,point,6,1,0.0368,0.254,
+"blank C1 run, ends set slope",1 least fourth,point,7,1,0.0393,0.257,
+"blank C1 run, ends set slope",1 least fourth,point,8,1,0.0366,0.259,
+"blank C1 run, ends set slope",1 least fourth,slope,0,0.17,0.0122,0.259,8.54e-07
+"blank C1 run, ends set slope",1 least fourth,slope,8,0.17,0.0122,0.259,8.68e-04
+"blank C1 run, ends set slope",2 with C0 rule,point,0,1,0.0366,0.259,
+"blank C1 run, ends set slope",2 with C0 rule,point,1,1,0.0393,0.257,
+"blank C1 run, ends set slope",2 with C0 rule,point,2,1,0.0368,0.254,
+"blank C1 run, ends set slope",2 with C0 rule,point,3,1,0.0366,0.25,
+"blank C1 run, ends set slope",2 with C0 rule,point,4,1,0.0361,0.241,
+"blank C1 run, ends set slope",2 with C0 rule,point,5,1,0.0366,0.25,
+"blank C1 run, ends set slope",2 with C0 rule,point,6,1,0.0368,0.254,
+"blank C1 run, ends set slope",2 with C0 rule,point,7,1,0.0393,0.257,
+"blank C1 run, ends set slope",2 with C0 rule,point,8,1,0.0366,0.259,
+"blank C1 run, ends set slope",2 with C0 rule,slope,0,0.17,0.0122,0.259,1.37e-04
+"blank C1 run, ends set slope",2 with C0 rule,slope,8,0.17,0.0122,0.259,5.39e-04
+"blank C1 run, ends set slope",3 OpenVSP,point,0,1,0.5,nan,
+"blank C1 run, ends set slope",3 OpenVSP,point,1,1.33,1,nan,
+"blank C1 run, ends set slope",3 OpenVSP,point,2,1.33,1,nan,
+"blank C1 run, ends set slope",3 OpenVSP,point,3,1.33,1,nan,
+"blank C1 run, ends set slope",3 OpenVSP,point,4,1.33,0.592,nan,
+"blank C1 run, ends set slope",3 OpenVSP,point,5,1.33,0,nan,
+"blank C1 run, ends set slope",3 OpenVSP,point,6,1.16,0,nan,
+"blank C1 run, ends set slope",3 OpenVSP,point,7,1.16,0,nan,
+"blank C1 run, ends set slope",3 OpenVSP,point,8,1,0,nan,
+"blank C1 run, ends set slope",3 OpenVSP,slope,0,0.25,0.25,nan,3.47e-04
+"blank C1 run, ends set slope",3 OpenVSP,slope,8,0.25,0,nan,3.47e-04
+"blank C1 run, ends set slope",4 least degree,point,0,1,0.344,0.671,
+"blank C1 run, ends set slope",4 least degree,point,1,1.2,0.564,0.64,
+"blank C1 run, ends set slope",4 least degree,point,2,1.1,0.44,0.602,
+"blank C1 run, ends set slope",4 least degree,point,3,1.03,0.316,0.552,
+"blank C1 run, ends set slope",4 least degree,point,4,1,0.192,0.484,
+"blank C1 run, ends set slope",4 least degree,point,5,1.03,0.316,0.552,
+"blank C1 run, ends set slope",4 least degree,point,6,1.1,0.44,0.602,
+"blank C1 run, ends set slope",4 least degree,point,7,1.2,0.564,0.64,
+"blank C1 run, ends set slope",4 least degree,point,8,1,0.344,0.671,
+"blank C1 run, ends set slope",4 least degree,slope,0,0.235,0.172,0.671,3.26e-04
+"blank C1 run, ends set slope",4 least degree,slope,8,0.235,0.172,0.671,3.26e-04
+"blank C1 run, ends set slope",5 least jerk,point,0,1,0.345,0.674,
+"blank C1 run, ends set slope",5 least jerk,point,1,1.2,0.565,0.644,
+"blank C1 run, ends set slope",5 least jerk,point,2,1.11,0.44,0.606,
+"blank C1 run, ends set slope",5 least jerk,point,3,1.03,0.316,0.557,
+"blank C1 run, ends set slope",5 least jerk,point,4,1,0.194,0.491,
+"blank C1 run, ends set slope",5 least jerk,point,5,1.03,0.316,0.557,
+"blank C1 run, ends set slope",5 least jerk,point,6,1.11,0.44,0.606,
+"blank C1 run, ends set slope",5 least jerk,point,7,1.2,0.565,0.644,
+"blank C1 run, ends set slope",5 least jerk,point,8,1,0.345,0.674,
+"blank C1 run, ends set slope",5 least jerk,slope,0,0.235,0.172,0.674,3.26e-04
+"blank C1 run, ends set slope",5 least jerk,slope,8,0.235,0.172,0.674,3.26e-04
+"blank C1 run, ends set slope",6 least bending,point,0,1,0.0366,0.259,
+"blank C1 run, ends set slope",6 least bending,point,1,1,0.0393,0.257,
+"blank C1 run, ends set slope",6 least bending,point,2,1,0.0368,0.254,
+"blank C1 run, ends set slope",6 least bending,point,3,1,0.0366,0.25,
+"blank C1 run, ends set slope",6 least bending,point,4,1,0.0361,0.241,
+"blank C1 run, ends set slope",6 least bending,point,5,1,0.0366,0.25,
+"blank C1 run, ends set slope",6 least bending,point,6,1,0.0368,0.254,
+"blank C1 run, ends set slope",6 least bending,point,7,1,0.0393,0.257,
+"blank C1 run, ends set slope",6 least bending,point,8,1,0.0366,0.259,
+"blank C1 run, ends set slope",6 least bending,slope,0,0.17,0.0122,0.259,8.54e-07
+"blank C1 run, ends set slope",6 least bending,slope,8,0.17,0.0122,0.259,8.68e-04
+every control set,1 least fourth,point,0,1,0,nan,
+every control set,1 least fourth,point,1,1,0,nan,
+every control set,1 least fourth,point,2,1,0,nan,
+every control set,1 least fourth,point,3,1,0,nan,
+every control set,1 least fourth,point,4,1,0,nan,
+every control set,1 least fourth,point,5,1,0,nan,
+every control set,1 least fourth,point,6,1,0,nan,
+every control set,1 least fourth,point,7,1,0,nan,
+every control set,1 least fourth,point,8,1,0,nan,
+every control set,1 least fourth,slope,0,0.197,0,nan,3.81e-07
+every control set,1 least fourth,slope,1,0.197,0,nan,3.63e-07
+every control set,1 least fourth,slope,2,0.197,0,nan,3.09e-07
+every control set,1 least fourth,slope,3,0.197,0,nan,2.25e-07
+every control set,1 least fourth,slope,4,0.197,0,nan,1.20e-07
+every control set,1 least fourth,slope,5,0.197,0,nan,3.16e-09
+every control set,1 least fourth,slope,6,0.197,0,nan,1.14e-07
+every control set,1 least fourth,slope,7,0.197,0,nan,2.20e-07
+every control set,1 least fourth,slope,8,0.197,0,nan,1.05e-07
+every control set,1 least fourth,curvature,0,0.0173,0,nan,8.97e-08
+every control set,1 least fourth,curvature,1,0.0173,0,nan,2.78e-07
+every control set,1 least fourth,curvature,2,0.0173,0,nan,5.30e-07
+every control set,1 least fourth,curvature,3,0.0173,0,nan,7.30e-07
+every control set,1 least fourth,curvature,4,0.0173,0,nan,8.59e-07
+every control set,1 least fourth,curvature,5,0.0173,0,nan,9.06e-07
+every control set,1 least fourth,curvature,6,0.0173,0,nan,8.64e-07
+every control set,1 least fourth,curvature,7,0.0173,0,nan,7.39e-07
+every control set,1 least fourth,curvature,8,0.0173,0,nan,4.70e-07
+every control set,2 with C0 rule,point,0,1,0,nan,
+every control set,2 with C0 rule,point,1,1,0,nan,
+every control set,2 with C0 rule,point,2,1,0,nan,
+every control set,2 with C0 rule,point,3,1,0,nan,
+every control set,2 with C0 rule,point,4,1,0,nan,
+every control set,2 with C0 rule,point,5,1,0,nan,
+every control set,2 with C0 rule,point,6,1,0,nan,
+every control set,2 with C0 rule,point,7,1,0,nan,
+every control set,2 with C0 rule,point,8,1,0,nan,
+every control set,2 with C0 rule,slope,0,0.197,0,nan,3.81e-07
+every control set,2 with C0 rule,slope,1,0.197,0,nan,3.63e-07
+every control set,2 with C0 rule,slope,2,0.197,0,nan,3.09e-07
+every control set,2 with C0 rule,slope,3,0.197,0,nan,2.25e-07
+every control set,2 with C0 rule,slope,4,0.197,0,nan,1.20e-07
+every control set,2 with C0 rule,slope,5,0.197,0,nan,3.16e-09
+every control set,2 with C0 rule,slope,6,0.197,0,nan,1.14e-07
+every control set,2 with C0 rule,slope,7,0.197,0,nan,2.20e-07
+every control set,2 with C0 rule,slope,8,0.197,0,nan,1.05e-07
+every control set,2 with C0 rule,curvature,0,0.0173,0,nan,8.97e-08
+every control set,2 with C0 rule,curvature,1,0.0173,0,nan,2.78e-07
+every control set,2 with C0 rule,curvature,2,0.0173,0,nan,5.30e-07
+every control set,2 with C0 rule,curvature,3,0.0173,0,nan,7.30e-07
+every control set,2 with C0 rule,curvature,4,0.0173,0,nan,8.59e-07
+every control set,2 with C0 rule,curvature,5,0.0173,0,nan,9.06e-07
+every control set,2 with C0 rule,curvature,6,0.0173,0,nan,8.64e-07
+every control set,2 with C0 rule,curvature,7,0.0173,0,nan,7.39e-07
+every control set,2 with C0 rule,curvature,8,0.0173,0,nan,4.70e-07
+every control set,3 OpenVSP,point,0,1,0,nan,
+every control set,3 OpenVSP,point,1,1,0,nan,
+every control set,3 OpenVSP,point,2,1,0,nan,
+every control set,3 OpenVSP,point,3,1,0,nan,
+every control set,3 OpenVSP,point,4,1,0,nan,
+every control set,3 OpenVSP,point,5,1,0,nan,
+every control set,3 OpenVSP,point,6,1,0,nan,
+every control set,3 OpenVSP,point,7,1,0,nan,
+every control set,3 OpenVSP,point,8,1,0,nan,
+every control set,3 OpenVSP,slope,0,0.197,0,nan,4.83e-07
+every control set,3 OpenVSP,slope,1,0.197,0,nan,4.37e-07
+every control set,3 OpenVSP,slope,2,0.197,0,nan,3.47e-07
+every control set,3 OpenVSP,slope,3,0.197,0,nan,2.25e-07
+every control set,3 OpenVSP,slope,4,0.197,0,nan,8.02e-08
+every control set,3 OpenVSP,slope,5,0.197,0,nan,7.21e-08
+every control set,3 OpenVSP,slope,6,0.197,0,nan,2.17e-07
+every control set,3 OpenVSP,slope,7,0.197,0,nan,3.42e-07
+every control set,3 OpenVSP,slope,8,0.197,0,nan,3.42e-07
+every control set,3 OpenVSP,curvature,0,0.0173,0,nan,2.54e-07
+every control set,3 OpenVSP,curvature,1,0.0173,0,nan,2.29e-07
+every control set,3 OpenVSP,curvature,2,0.0173,0,nan,1.83e-07
+every control set,3 OpenVSP,curvature,3,0.0173,0,nan,1.18e-07
+every control set,3 OpenVSP,curvature,4,0.0173,0,nan,4.21e-08
+every control set,3 OpenVSP,curvature,5,0.0173,0,nan,3.79e-08
+every control set,3 OpenVSP,curvature,6,0.0173,0,nan,1.14e-07
+every control set,3 OpenVSP,curvature,7,0.0173,0,nan,1.79e-07
+every control set,3 OpenVSP,curvature,8,0.0173,0,nan,1.79e-07
+every control set,4 least degree,point,0,1,0,nan,
+every control set,4 least degree,point,1,1,0,nan,
+every control set,4 least degree,point,2,1,0,nan,
+every control set,4 least degree,point,3,1,0,nan,
+every control set,4 least degree,point,4,1,0,nan,
+every control set,4 least degree,point,5,1,0,nan,
+every control set,4 least degree,point,6,1,0,nan,
+every control set,4 least degree,point,7,1,0,nan,
+every control set,4 least degree,point,8,1,0,nan,
+every control set,4 least degree,slope,0,0.197,0,nan,4.83e-07
+every control set,4 least degree,slope,1,0.197,0,nan,4.60e-07
+every control set,4 least degree,slope,2,0.197,0,nan,3.92e-07
+every control set,4 least degree,slope,3,0.197,0,nan,2.86e-07
+every control set,4 least degree,slope,4,0.197,0,nan,1.52e-07
+every control set,4 least degree,slope,5,0.197,0,nan,4.01e-09
+every control set,4 least degree,slope,6,0.197,0,nan,1.45e-07
+every control set,4 least degree,slope,7,0.197,0,nan,2.80e-07
+every control set,4 least degree,slope,8,0.197,0,nan,3.42e-07
+every control set,4 least degree,curvature,0,0.0173,0,nan,2.54e-07
+every control set,4 least degree,curvature,1,0.0173,0,nan,1.23e-08
+every control set,4 least degree,curvature,2,0.0173,0,nan,2.34e-08
+every control set,4 least degree,curvature,3,0.0173,0,nan,3.22e-08
+every control set,4 least degree,curvature,4,0.0173,0,nan,3.80e-08
+every control set,4 least degree,curvature,5,0.0173,0,nan,4.00e-08
+every control set,4 least degree,curvature,6,0.0173,0,nan,3.82e-08
+every control set,4 least degree,curvature,7,0.0173,0,nan,3.26e-08
+every control set,4 least degree,curvature,8,0.0173,0,nan,1.79e-07
+every control set,5 least jerk,point,0,1,0,nan,
+every control set,5 least jerk,point,1,1,0,nan,
+every control set,5 least jerk,point,2,1,0,nan,
+every control set,5 least jerk,point,3,1,0,nan,
+every control set,5 least jerk,point,4,1,0,nan,
+every control set,5 least jerk,point,5,1,0,nan,
+every control set,5 least jerk,point,6,1,0,nan,
+every control set,5 least jerk,point,7,1,0,nan,
+every control set,5 least jerk,point,8,1,0,nan,
+every control set,5 least jerk,slope,0,0.197,0,nan,3.41e-09
+every control set,5 least jerk,slope,1,0.197,0,nan,3.24e-09
+every control set,5 least jerk,slope,2,0.197,0,nan,2.76e-09
+every control set,5 least jerk,slope,3,0.197,0,nan,2.02e-09
+every control set,5 least jerk,slope,4,0.197,0,nan,1.07e-09
+every control set,5 least jerk,slope,5,0.197,0,nan,2.83e-11
+every control set,5 least jerk,slope,6,0.197,0,nan,1.02e-09
+every control set,5 least jerk,slope,7,0.197,0,nan,1.97e-09
+every control set,5 least jerk,slope,8,0.197,0,nan,1.78e-06
+every control set,5 least jerk,curvature,0,0.0173,0,nan,1.76e-05
+every control set,5 least jerk,curvature,1,0.0173,0,nan,1.36e-09
+every control set,5 least jerk,curvature,2,0.0173,0,nan,2.59e-09
+every control set,5 least jerk,curvature,3,0.0173,0,nan,3.57e-09
+every control set,5 least jerk,curvature,4,0.0173,0,nan,4.20e-09
+every control set,5 least jerk,curvature,5,0.0173,0,nan,4.42e-09
+every control set,5 least jerk,curvature,6,0.0173,0,nan,4.22e-09
+every control set,5 least jerk,curvature,7,0.0173,0,nan,3.61e-09
+every control set,5 least jerk,curvature,8,0.0173,0,nan,1.41e-05
+every control set,6 least bending,point,0,1,0,nan,
+every control set,6 least bending,point,1,1,0,nan,
+every control set,6 least bending,point,2,1,0,nan,
+every control set,6 least bending,point,3,1,0,nan,
+every control set,6 least bending,point,4,1,0,nan,
+every control set,6 least bending,point,5,1,0,nan,
+every control set,6 least bending,point,6,1,0,nan,
+every control set,6 least bending,point,7,1,0,nan,
+every control set,6 least bending,point,8,1,0,nan,
+every control set,6 least bending,slope,0,0.197,0,nan,1.22e-06
+every control set,6 least bending,slope,1,0.197,0,nan,1.16e-06
+every control set,6 least bending,slope,2,0.197,0,nan,9.90e-07
+every control set,6 least bending,slope,3,0.197,0,nan,7.22e-07
+every control set,6 least bending,slope,4,0.197,0,nan,3.85e-07
+every control set,6 least bending,slope,5,0.197,0,nan,1.01e-08
+every control set,6 least bending,slope,6,0.197,0,nan,3.66e-07
+every control set,6 least bending,slope,7,0.197,0,nan,7.06e-07
+every control set,6 least bending,slope,8,0.197,0,nan,6.38e-04
+every control set,6 least bending,curvature,0,0.0173,0,nan,6.40e-07
+every control set,6 least bending,curvature,1,0.0173,0,nan,1.46e-06
+every control set,6 least bending,curvature,2,0.0173,0,nan,2.78e-06
+every control set,6 least bending,curvature,3,0.0173,0,nan,3.83e-06
+every control set,6 least bending,curvature,4,0.0173,0,nan,4.51e-06
+every control set,6 least bending,curvature,5,0.0173,0,nan,4.75e-06
+every control set,6 least bending,curvature,6,0.0173,0,nan,4.53e-06
+every control set,6 least bending,curvature,7,0.0173,0,nan,3.88e-06
+every control set,6 least bending,curvature,8,0.0173,0,nan,3.36e-06

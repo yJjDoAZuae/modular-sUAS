@@ -218,7 +218,7 @@ keys:
 | --- | --- | --- | --- | --- |
 | `angle_rad` | float | rad | ∈ [−π/2, π/2] | Angle of the lengthwise tangent from the body axis toward the section's outward normal. Present means set (OpenVSP's `AngleSet`) |
 | `strength` | float | — | > 0; requires `angle_rad` | Speed of the lengthwise curve, as a multiple of the station's length scale |
-| `slew_rad` | float | rad | ∈ [−π/2, π/2]; requires `angle_rad` | Turn of the tangent around the outward normal |
+| `slew_rad` | float | rad | ∈ [−π/2, π/2]; requires `angle_rad`; 0 on a side whose middle a mirror plane crosses | Turn of the tangent around the outward normal |
 | `curvature` | float | — | Any | Second lengthwise derivative, as a multiple of the length scale. Present means set (OpenVSP's `CurveSet`) |
 
 `strength` defaults to 1 and `slew_rad` to 0 where `angle_rad` is present. A side with no
@@ -226,7 +226,10 @@ keys:
 from the neighboring stations so that `continuity` holds
 ([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)).
 OpenVSP's values for such controls are outputs of its own solve, and an import does not write them.
-The FreeCAD loft does not yet build blank controls and refuses them. With `continuity` ≥ 1 the two directions' angle, strength and slew must be equal, and
+The FreeCAD loft does not yet build blank controls or a slew, and refuses them. Under a mirror plane a
+nonzero `slew_rad` on a side whose middle the plane crosses is not allowed, since the slew would
+break the body's symmetry about the plane; a station's own named symmetry sets no such limit
+([oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored)). With `continuity` ≥ 1 the two directions' angle, strength and slew must be equal, and
 with `continuity` = 2 their curvature too.
 
 ---

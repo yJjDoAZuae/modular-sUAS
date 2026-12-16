@@ -1,0 +1,18 @@
+"every setting of a run of four stations (three spans), one scalar line, random points and set values: count",value
+every combination,12544
+OpenVSP's system singular,0
+OpenVSP's curve changes when the station order is reversed,1881
+"fixed quintic, least fourth derivative then least bending: conditions conflict",0
+the same: agrees with OpenVSP to 1e-9,1684
+the same with the prototype's C0 rule: agrees with OpenVSP to 1e-9,2212
+least degree then least bending: conditions conflict,0
+least degree: agrees with OpenVSP to 1e-9,10454
+least degree: curve changes when the station order is reversed,0
+"least degree: agrees, among combinations where OpenVSP does not depend on order",10450 of 10663
+least degree differs where OpenVSP does not depend on order: a curvature set on a side whose direction is blank,186
+a C1 station with a curvature set (overlaps the line above),132
+neither (runs with blank ends: OpenVSP's parabolic end spans),27
+least jerk then least bending: agrees with OpenVSP to 1e-9,565
+least jerk: curve changes when the station order is reversed,0
+least bending: agrees with OpenVSP to 1e-9,81
+least bending: curve changes when the station order is reversed,0

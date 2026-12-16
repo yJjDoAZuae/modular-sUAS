@@ -1,21 +1,21 @@
-# The two-sided case of oml.md OQ-DES-OML34 and OQ-DES-OML37: a station that is not free-form with a span touching a free-form station on one side and an ordinary span on the other. Measured 2026-12-14, U = 1.
+# The two-sided case of oml.md OQ-DES-OML34 and OQ-DES-OML37: a station that is not free-form with a span touching a free-form station on one side and an ordinary span on the other. Measured 2026-12-14 under the prototype's lengthwise rule; re-measured 2026-12-15 under the decided rule (least jerk, then least bending; OQ-DES-OML56), which this file now holds. U = 1.
 # Body: today's nose (60 mm circle at x = 0, 85 mm circle at 6 mm, 100 x 100 mm rounded squares with 10 mm corners at 50 and 100 mm), with the 85 mm circle replaced by the export's cubic-Bezier free-form curve of it (48 segments). Span 0 runs 0-6 mm, span 1 6-50 mm, span 2 50-100 mm; span 2 touches no free-form station.
 #   A: every station's controls as today's nose (all set): every span is its own run. Reference N: today's nose.
 #   B: A with the 50 mm station's controls left blank (continuity 2): spans 1 and 2 are one run, solved together by the whole-section solve (OQ-DES-OML31 alternative 1) through one layout of the run. Reference Bp: B with the 85 mm station the exact circle again, so that no station of the run is free-form and the run takes the loft's own layout (section 3.3).
 # rule: t = OQ-DES-OML34 alternative 1; t_speed = alternative 2 (arcs keep their own parameter); length = alternative 4 (arcs keep their own parameter). In the prototype a run that touches a free-form station is laid out by the rule throughout, its ordinary spans included. Set angles and curvatures on the free-form station are measured from the normal over a linear speed (OQ-DES-OML35).
 # spanN_mm, spanN_deg: the case's surface sampled at 9 x 9 interior points of every patch of the symmetry cell and projected onto the reference by Newton's method; largest distance and largest angle between normals, per span.
-# FreeCAD 1.1.3, production oml_solid.build of the symmetry cell: valid, closed, faces, volume; the largest angle across any edge at the 6 mm and 50 mm stations; the largest across an edge along the body. Today's nose is 897621.5 mm3, Bp 886825.3 mm3. length_cell: the cell leaves free edges where the mirror planes cross its stations at different points; built as the whole body instead (no mirror planes) it is one valid closed solid.
-# Side-midpoint cases (OQ-DES-OML37 alternative 2), rule t: the 50 mm station's blank controls found by the same whole-run solve applied to the four lines through the side midpoints only, then given to the station as set controls (angle 3.901 deg, strength 1.3601, curvature -0.4214 on every side, the same with the 85 mm station free-form or exact). Bm/Bpm: E's part along D, which a set curvature cannot carry (1.23 per length scale against 0.51 across it), dropped; Bf/Bpf: E carried whole. Bm, Bf: B so solved; Bpm, Bpf: Bp so solved. At the side midpoint, Bp's own D equals the solved D to 1e-8 m.
+# FreeCAD 1.1.3, production oml_solid.build of the symmetry cell: valid, closed, faces, volume; the largest angle across any edge at the 6 mm and 50 mm stations; the largest across an edge along the body. Today's nose is 897621.5 mm3, Bp 890358.0 mm3. length_cell: the cell leaves free edges where the mirror planes cross its stations at different points; built as the whole body instead (no mirror planes) it is one valid closed solid.
+# Side-midpoint cases (OQ-DES-OML37 alternative 2), rule t: the 50 mm station's blank controls found by the same whole-run solve applied to the four lines through the side midpoints only, then given to the station as set controls (angle 3.853 deg, strength 1.3305, curvature -0.3069 on every side, the same with the 85 mm station free-form or exact). Bm/Bpm: E's part along D, which a set curvature cannot carry (0.59 per length scale against 0.35 across it), dropped; Bf/Bpf: E carried whole. Bm, Bf: B so solved; Bpm, Bpf: Bp so solved. At the side midpoint, Bp's own D equals the solved D to 1e-8 m.
 case,rule,against,span0_mm,span0_deg,span1_mm,span1_deg,span2_mm,span2_deg,valid,closed,faces,volume_mm3,deg_at_6mm,deg_at_50mm,max_deg_along,note
 A,t,N,0.0077,0.162,0.2981,5.739,0.0000,0.000,True,True,122,896701.3,0.000,0.000,4.199,
+B,t,Bp,0.0077,0.162,0.3211,6.225,0.1709,1.568,True,True,162,889852.2,0.000,0.000,4.609,
 A,t_speed,N,0.0086,0.154,0.3262,5.845,0.0000,0.000,True,True,122,896669.3,0.000,0.000,0.371,
+B,t_speed,Bp,0.0086,0.154,0.3495,6.322,0.1837,1.755,True,True,162,889834.6,0.000,0.000,0.409,
 A,length,N,0.0012,0.037,0.0550,0.782,0.0000,0.000,True,True,,897457.6,,,,length_cell: 44 free edges; whole body built
-B,t,Bp,0.0077,0.162,0.3172,6.333,0.1433,1.330,True,True,162,886197.0,0.000,0.000,4.714,
-B,t_speed,Bp,0.0086,0.154,0.3457,6.163,0.1540,1.490,True,True,162,886175.1,0.000,0.000,0.414,
-B,length,Bp,0.0012,0.037,0.0574,0.836,0.0249,0.295,True,True,,886715.2,,,,length_cell: 40 free edges; whole body built
-Bm,t,Bpm,0.0077,0.162,0.3009,7.608,0.0000,0.000,True,True,122,893836.4,0.000,0.000,4.257,
-Bm,t,Bp,0.0077,0.162,3.5684,17.343,1.7732,11.483,,,,,,,,
-Bpm,t,Bp,0.0000,0.000,3.5692,15.913,1.7732,11.483,True,True,50,894720.3,0.000,0.000,1.756,
-Bf,t,Bpf,0.0077,0.162,0.2982,7.686,0.0000,0.000,True,True,122,895063.4,0.000,0.000,4.255,
-Bf,t,Bp,0.0077,0.162,4.0084,18.528,1.8466,11.619,,,,,,,,
-Bpf,t,Bp,0.0000,0.000,4.0092,16.267,1.8466,11.619,True,True,50,895929.9,0.000,0.000,1.866,
+B,length,Bp,0.0012,0.037,0.0579,0.839,0.0298,0.349,,,,,,,,length_cell: 40 free edges; whole body not rebuilt under the decided rule
+Bm,t,Bpm,0.0077,0.162,0.3012,7.399,0.0000,0.000,True,True,122,894690.7,0.000,0.000,4.258,
+Bm,t,Bp,0.0077,0.162,3.1765,16.078,2.1568,12.112,,,,,,,,
+Bpm,t,Bp,0.0000,0.000,3.1772,14.917,2.1568,12.112,True,True,50,895582.4,0.000,0.000,1.548,
+Bf,t,Bpf,0.0077,0.162,0.3000,7.435,0.0000,0.000,True,True,122,895275.1,0.000,0.000,4.244,
+Bf,t,Bp,0.0077,0.162,3.3817,16.659,2.1769,12.160,,,,,,,,
+Bpf,t,Bp,0.0000,0.000,3.3825,14.979,2.1769,12.160,True,True,50,896158.6,0.000,0.000,1.599,

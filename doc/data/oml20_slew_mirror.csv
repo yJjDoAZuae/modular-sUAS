@@ -1,0 +1,41 @@
+# A slew per side against mirror planes (oml.md OQ-DES-OML20, re-posed 2026-12-15). Measured 2026-12-15 in scratch on the method of src/Fuselage/tools/oml_station_study/slew.py (its three spans, each 100 mm long, both stations alike).
+# The slew turns each lofting line's direction about the section's true normal (slew.py's formula), held per side as an angle toward increasing v; OpenVSP enters the bottom and left negated, so equal OpenVSP values on the right and left turn both sides toward the bottom. Across each corner the angle goes linearly in the corner's angle fraction from one side's value to the next.
+# case pair: right and left slewed by slew_deg in OpenVSP's sense (both toward the bottom), top and bottom 0. case right: the right side alone slewed by slew_deg; the plane z = 0 crosses the right side at its midpoint.
+# asym_y0_mm, asym_z0_mm: largest distance from the surface's section at 39 planes across the body, mirrored in y = 0 (resp. z = 0, through the span's axis), back to the section itself; zero for a symmetric surface. right_mid_line_off_z0_mm: the largest distance from the plane z = 0 of the lofting line that starts at the right side's midpoint, which lies on that plane; a symmetry cell bounded by that line does not lie against the plane. nan: not measured (square to tail is not symmetric about z = 0).
+span,angle_deg,case,slew_deg,asym_y0_mm,asym_z0_mm,right_mid_line_off_z0_mm
+square to square,0.0,pair,5.0,2.776e-14,0.06906,1.279
+square to square,0.0,right,5.0,0.08285,0.06906,1.279
+square to square,0.0,pair,10.0,2.194e-14,0.2383,2.548
+square to square,0.0,right,10.0,0.3193,0.2383,2.548
+square to square,0.0,pair,20.0,2.502e-14,0.8285,5.019
+square to square,0.0,right,20.0,1.188,0.8285,5.019
+square to square,10.0,pair,5.0,2.861e-14,0.08519,1.26
+square to square,10.0,right,5.0,0.1069,0.08519,1.26
+square to square,10.0,pair,10.0,2.502e-14,0.2863,2.51
+square to square,10.0,right,10.0,0.4118,0.2863,2.51
+square to square,10.0,pair,20.0,3.737e-14,1.154,4.943
+square to square,10.0,right,20.0,1.482,1.154,4.943
+square to tail,0.0,pair,5.0,2.11e-14,nan,nan
+square to tail,0.0,right,5.0,0.1176,nan,nan
+square to tail,0.0,pair,10.0,2.861e-14,nan,nan
+square to tail,0.0,right,10.0,0.4541,nan,nan
+square to tail,0.0,pair,20.0,3.925e-14,nan,nan
+square to tail,0.0,right,20.0,1.669,nan,nan
+square to tail,10.0,pair,5.0,2.502e-14,nan,nan
+square to tail,10.0,right,5.0,0.1473,nan,nan
+square to tail,10.0,pair,10.0,2.194e-14,nan,nan
+square to tail,10.0,right,10.0,0.5684,nan,nan
+square to tail,10.0,pair,20.0,3.469e-14,nan,nan
+square to tail,10.0,right,20.0,2.022,nan,nan
+circle to circle,0.0,pair,5.0,2.797e-14,0.003817,1.279
+circle to circle,0.0,right,5.0,0.01654,0.003817,1.279
+circle to circle,0.0,pair,10.0,2.908e-14,0.02128,2.548
+circle to circle,0.0,right,10.0,0.06507,0.02128,2.548
+circle to circle,0.0,pair,20.0,2.797e-14,0.1339,5.019
+circle to circle,0.0,right,20.0,0.2519,0.1339,5.019
+circle to circle,10.0,pair,5.0,2.788e-14,0.004015,1.26
+circle to circle,10.0,right,5.0,0.01788,0.004015,1.26
+circle to circle,10.0,pair,10.0,2.908e-14,0.02386,2.51
+circle to circle,10.0,right,10.0,0.07058,0.02386,2.51
+circle to circle,10.0,pair,20.0,2.824e-14,0.1454,4.943
+circle to circle,10.0,right,20.0,0.2706,0.1454,4.943

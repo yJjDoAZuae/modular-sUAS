@@ -6155,6 +6155,31 @@ built by the production loft and fused with their copies across y = 0 in FreeCAD
 solid was compared with its own mirror image, cut to its half y ≥ 0, and its faces' normals sampled
 along its section by the plane ([cw44_fused_oml.csv](../data/cw44_fused_oml.csv)).
 
+### OQ-DES-CW45 — How the cowls are cut from a segment whose axis is not straight — WITHDRAWN 2026-12-15
+
+**Problem**
+
+An OML segment may now be an OpenVSP stack, which can bend or close on itself
+([OQ-DES-OML53](oml.md#open-questions)). The question assumed that the cowl interior is built from
+sections cut square to the body's own straight axis, so that a bent body would be cut obliquely.
+
+**Alternatives**
+
+1. **Refuse cowls on a stack segment.**
+2. **Cut along the stack's own sections.**
+3. **Cut at heights along one axis anyway, for stacks bent less than a limit.**
+
+**Recommendation**
+
+None was made; alternatives 2 and 3 awaited measurements on a bent duct.
+
+**Why withdrawn**
+
+Its premise was false. The interior's slices are layers in the cowl's print orientation, not cuts
+square to the axis of the body the OML was generated from; the project owner: "the interior slices
+are aligned with print orientation of the cowl. The interior does not care how the cowl OML was
+generated." A stack segment is sliced like any other OML, so there is no question to decide.
+
 ## See also
 
 - [cowl_interior_surface.md](cowl_interior_surface.md) — the interior-surface algorithm §6.2

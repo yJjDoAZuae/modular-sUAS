@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" preserveAspectRatio="xMidYMid meet"><title>schematic, not to scale: on today's nose with the 85 mm circle's controls blank, the lengthwise line through a corner leaves that circle steeper than the line through a side's middle, so the span before it is not exactly round</title><style>
+.ink  { stroke:#101619; stroke-width:1.8; fill:none; }
+.cor  { stroke:#2f6f8f; stroke-width:1.8; fill:none; }
+.sec  { stroke:#b8372a; stroke-width:2.4; fill:none; }
+.off  { stroke:#9fb0ba; stroke-width:1.4; fill:none; stroke-dasharray:4 3; }
+.axis { stroke:#5b6a72; stroke-width:1; stroke-dasharray:10 3 2 3; }
+.dim  { stroke:#5b6a72; stroke-width:1; fill:none; }
+.arr  { stroke:#101619; stroke-width:1.4; fill:none; marker-end:url(#k); }
+.arc  { stroke:#2f6f8f; stroke-width:1.4; fill:none; marker-end:url(#b); }
+text.lbl { font-family:monospace; font-size:10px; fill:#101619; }
+text.dim { font-family:monospace; font-size:10px; fill:#5b6a72; }
+text.red { font-family:monospace; font-size:10px; fill:#b8372a; }
+text.blu { font-family:monospace; font-size:10px; fill:#2f6f8f; }
+text.ttl { font-family:monospace; font-size:12px; font-weight:bold; fill:#101619; }
+</style><defs><marker id="k" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 8 4 L 0 8 z" fill="#101619"/></marker><marker id="b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 8 4 L 0 8 z" fill="#2f6f8f"/></marker></defs><rect width="720" height="360" fill="#ffffff"/>
+<text class="ttl" x="20" y="20">A. Side view: two lengthwise lines</text>
+<text class="ttl" x="380" y="20">B. The blank circle, end on</text>
+<line class="dim" x1="360" y1="36" x2="360" y2="340"/>
+<!-- A: upper half profile; axis at y = 300. Stations edge-on in red. -->
+<line class="axis" x1="40" y1="300" x2="345" y2="300"/>
+<line class="sec" x1="60" y1="300" x2="60" y2="255"/>
+<line class="sec" x1="76" y1="300" x2="76" y2="172"/>
+<line class="sec" x1="195" y1="300" x2="195" y2="100"/>
+<line class="sec" x1="330" y1="300" x2="330" y2="100"/>
+<path class="ink" d="M 60 255 C 63 215, 69 180, 76 172 C 110 160, 160 150, 195 150 L 330 150"/>
+<path class="cor" d="M 60 255 C 64 213, 70 178, 76 172 C 100 145, 160 102, 195 100 L 330 100"/>
+<path class="arr" d="M 76 172 L 104 163"/>
+<path class="arc" d="M 76 172 L 100 150"/>
+<text class="red" x="20" y="344">tip circle (at left)</text>
+<text class="red" x="80" y="318">85 mm circle,</text>
+<text class="red" x="80" y="330">controls blank</text>
+<text class="red" x="200" y="318">100 mm square, twice</text>
+<text class="lbl" x="205" y="144">through a side's middle</text>
+<text class="blu" x="205" y="94">through a corner</text>
+<text class="dim" x="86" y="42">between the two circles both lines</text>
+<text class="dim" x="86" y="54">should be the same (a round span);</text>
+<text class="dim" x="86" y="66">the corner line leaves the 85 mm</text>
+<text class="dim" x="86" y="78">circle steeper, so they differ</text>
+<path class="dim" d="M 84 82 L 70 200"/>
+<!-- B: end view of the 85 mm circle; the next station's square dashed behind it -->
+<rect class="off" x="458" y="108" width="164" height="164" rx="16.5"/>
+<circle class="ink" cx="540" cy="190" r="70"/>
+<path class="arr" d="M 610 190 L 628 190"/>
+<path class="arr" d="M 540 260 L 540 278"/>
+<path class="arr" d="M 470 190 L 452 190"/>
+<path class="arr" d="M 540 120 L 540 102"/>
+<path class="arc" d="M 589.5 140.5 L 613.5 116.5"/>
+<path class="arc" d="M 490.5 140.5 L 466.5 116.5"/>
+<path class="arc" d="M 490.5 239.5 L 466.5 263.5"/>
+<path class="arc" d="M 589.5 239.5 L 613.5 263.5"/>
+<text class="dim" x="626" y="120">next station,</text>
+<text class="dim" x="626" y="132">the square</text>
+<text class="lbl" x="380" y="306">arrows: how far the solved direction</text>
+<text class="lbl" x="380" y="318">leans outward, larger toward the</text>
+<text class="lbl" x="380" y="330">square's corners (exaggerated)</text>
+</svg>

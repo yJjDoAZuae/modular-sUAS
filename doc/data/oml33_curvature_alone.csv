@@ -1,6 +1,7 @@
 # What OpenVSP 3.50.5 builds where a curvature is set and the angle is not (oml.md OQ-DES-OML33). Measured 2026-12-11: five circles 20 mm apart, curvature 0.2 at both ends, the rest blank, C2.
 # stored rows: stored_angle_deg is the value in the unset angle's parameter before the build; theta_matched_deg the angle at which the project's formula for E reproduces OpenVSP's curve, missing by miss_mm.
 # rebuild rows: change of the curve from the first build, the definition unchanged, after changing the middle circle's diameter and changing it back, and after saving and reopening.
+# decided_rule rows (2026-12-15): OpenVSP's surface against ours with the decided lengthwise rule (oml.md OQ-DES-OML56), the stored angle written into the ends' blank angle fields; miss_mm is the largest distance.
 test,stored_angle_deg,theta_matched_deg,miss_mm,change_mm
 stored,0,0,2.0e-8,
 stored,30,30,2.1e-8,
@@ -9,3 +10,9 @@ rebuild: edit and undo once,,,,0.256
 rebuild: edit and undo three times,,,,0.256
 rebuild: save and reopen,,,,0.187
 rebuild: the same with a direction set instead,,,,0.000
+decided_rule: alternative 1 (theta 0),0,,0.244,
+decided_rule: alternative 1 (theta 0),30,,0.269,
+decided_rule: alternative 1 (theta 0),45,,0.298,
+decided_rule: alternative 2 (theta stored),0,0,0.244,
+decided_rule: alternative 2 (theta stored),30,30,0.250,
+decided_rule: alternative 2 (theta stored),45,45,0.256,
