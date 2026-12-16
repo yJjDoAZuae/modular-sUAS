@@ -22,7 +22,7 @@ def test_oml_render_writes_every_view(tmp_path: Path):
     manifest = oml_render.render(path, tmp_path, 1.0)
     views = {v["file"]: v for v in manifest["views"]}
 
-    names = [st.name for st in nose.stations]
+    names = [st.name for st in od.only_segment(nose).stations]
     expected = {f"nose_shaded_{v}.png" for v in SHADED}
     expected |= {f"nose_section_{n}.png" for n in names}
     expected |= {

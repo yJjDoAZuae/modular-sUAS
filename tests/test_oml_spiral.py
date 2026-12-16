@@ -162,26 +162,29 @@ SPIRAL = """format = 1
 name = "spiral"
 limits = { min_corner_radius_m = 0.004, max_setback_m = 0.03 }
 
-[tessellation]
+[[segment]]
+name = "spiral"
+
+[segment.tessellation]
 points_round = 17
 
-[[station]]
+[[segment.station]]
 name = "tip"
 x_m = 0.0
 section = { type = "point" }
 
-[[station]]
+[[segment.station]]
 name = "body"
 x_m = 0.05
 points_along = 10
-[station.section]
+[segment.station.section]
 type = "spiral_rounded_rectangle"
 width_m = 0.1
 height_m = 0.08
 corner_radius_m = 0.01
 transition_length_m = 0.01132
 
-[[station]]
+[[segment.station]]
 name = "aft"
 x_m = 0.1
 points_along = 10
@@ -193,7 +196,7 @@ def _section(radius: float, length: float) -> sec.Section:
     text = SPIRAL.replace("corner_radius_m = 0.01\n", f"corner_radius_m = {radius!r}\n").replace(
         "transition_length_m = 0.01132", f"transition_length_m = {length!r}"
     )
-    return sec.build(od.parse(text, "spiral.toml").stations[1])
+    return sec.build(od.only_segment(od.parse(text, "spiral.toml")).stations[1])
 
 
 @pytest.mark.parametrize(("radius", "length"), [(0.01, 0.01132), (0.006, 0.003), (0.012, 0.024)])
@@ -222,7 +225,7 @@ def test_oml_spiral_corner_curvature_profile(radius, length):
 def test_oml_spiral_corner_over_setback_refused():
     text = SPIRAL.replace("max_setback_m = 0.03", "max_setback_m = 0.01")
     with pytest.raises(od.DefinitionError) as e:
-        od.parse(text, "spiral.toml")
+        od.only_segment(od.parse(text, "spiral.toml"))
     message = str(e.value)
     assert e.value.station == "body"
     assert "bottom_right" in message and "T = " in message and "T_max = 0.01" in message
@@ -231,7 +234,7 @@ def test_oml_spiral_corner_over_setback_refused():
 def test_oml_spiral_corner_under_min_radius_refused():
     text = SPIRAL.replace("corner_radius_m = 0.01\n", "corner_radius_m = 0.003\n")
     with pytest.raises(od.DefinitionError) as e:
-        od.parse(text, "spiral.toml")
+        od.only_segment(od.parse(text, "spiral.toml"))
     message = str(e.value)
     assert e.value.field == "section.corner_radius_m"
     assert "bottom_right" in message and "R = 0.003" in message and "R_min = 0.004" in message
@@ -249,7 +252,7 @@ def test_oml_spiral_corner_export_error_stated():
     stated errors; OpenVSP's own surface adds only its re-approximation tolerance, 1e-6 of the
     section's diagonal (oml.md section 2.4, step 1)."""
     radius = 0.01
-    definition = od.parse(SPIRAL, "spiral.toml")
+    definition = od.only_segment(od.parse(SPIRAL, "spiral.toml"))
     station = definition.stations[1]
     exact = [g for g in sec.build(station).segments if g.length_m > 0.0]
     ec = vsp_io.spiral_edit_curve(station.section, station.name)

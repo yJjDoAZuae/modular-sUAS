@@ -38,7 +38,7 @@ def vsp():
 
 @pytest.mark.parametrize("shape", ["nose", "tail"])
 def test_oml_equivalence_today_report_complete(vsp, fc, tmp_path: Path, shape):
-    definition = od.read(oml_export.OML_DIR / f"{shape}.toml")
+    definition = od.only_segment(od.read(oml_export.OML_DIR / f"{shape}.toml"))
     vsp.ClearVSPModel()
     vsp.ReadVSPFile(str(oml_export.VSP3))
     vsp.Update()
@@ -83,7 +83,7 @@ def test_oml_equivalence_tolerances_scale_with_body():
     """Each distance tolerance is a fixed fraction of the body's largest station width or height,
     so today's tail at U = 2 gets twice the tolerance it has at U = 1; the angle and the totals do
     not scale (oml.md section 6, OQ-DES-OML24)."""
-    tail = od.read(oml_export.OML_DIR / "tail.toml")
+    tail = od.only_segment(od.read(oml_export.OML_DIR / "tail.toml"))
     one, two = equivalence.tolerances(tail, 1.0), equivalence.tolerances(tail, 2.0)
     assert one["size_m"] == pytest.approx(0.1)
     assert one["at_stations_mm"] == pytest.approx(0.02)
@@ -107,7 +107,7 @@ def test_oml_equivalence_reports_normal_angle(vsp, fc, tmp_path: Path):
     end cap; such points are counted as skipped, not measured."""
     tail = od.read(oml_export.OML_DIR / "tail.toml")
     vsp_io.export(vsp, tail, tmp_path / "tail.vsp3")
-    report = equivalence.check(vsp, vsp_io.find_geom(vsp, "Tail"), tail, fc)
+    report = equivalence.check(vsp, vsp_io.find_geom(vsp, "Tail"), od.only_segment(tail), fc)
     angles = report["normal_angle"]
     largest = max(a["max_rad"] for a in angles.values())
     assert math.degrees(largest) == pytest.approx(TAIL_EXPORT_ANGLE_DEG, abs=0.5)
@@ -137,7 +137,7 @@ def test_oml_equivalence_finds_peak_between_samples(vsp, fc):
     wide in OpenVSP's parameter around the body, so the check's 64 points around fall on either side
     of it and read 0.117 mm. The search between the grid points finds it (oml.md section 6;
     IP-OML-33; the dense grid of oml24_loft_fit.csv reads 0.1608 mm)."""
-    nose = od.read(oml_export.OML_DIR / "nose.toml")
+    nose = od.only_segment(od.read(oml_export.OML_DIR / "nose.toml"))
     vsp.ClearVSPModel()
     vsp.ReadVSPFile(str(oml_export.VSP3))
     vsp.Update()

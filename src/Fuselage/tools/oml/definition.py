@@ -46,13 +46,24 @@ DEFAULT_STRENGTH = 1.0
 
 
 class DefinitionError(ValueError):
-    """A definition file that breaks a constraint, with where: file, station and field."""
+    """A definition file that breaks a constraint, with where: file, segment, station and field.
+    A field inside a segment is named relative to its `[[segment]]` table."""
 
-    def __init__(self, source: str, station: str | None, field: str | None, message: str):
+    def __init__(
+        self,
+        source: str,
+        station: str | None,
+        field: str | None,
+        message: str,
+        segment: str | None = None,
+    ):
         self.source = source
+        self.segment = segment
         self.station = station
         self.field = field
         where = [source]
+        if segment is not None:
+            where.append(f"segment {segment!r}")
         if station is not None:
             where.append(f"station {station!r}")
         if field is not None:
@@ -344,7 +355,11 @@ class Limits:
 
 
 @dataclass(frozen=True, slots=True)
-class Definition:
+class Segment:
+    """One loft of the definition, and one OpenVSP fuselage component (oml.md section 2.1). It
+    carries the definition's limits, which the file holds once for every segment, so that it
+    builds on its own."""
+
     name: str
     stations: tuple[Station, ...]
     mirror_planes: tuple[MirrorPlane, ...]
@@ -352,6 +367,27 @@ class Definition:
     #: OpenVSP's analysis facets around each section. Not part of the shape: the analyst's, kept
     #: so that it survives a round trip through a `.vsp3` (oml.md section 2.1).
     points_round: int
+
+
+@dataclass(frozen=True, slots=True)
+class Definition:
+    """A shape: always a list of segments, one for a shape of one loft (oml.md section 2.1)."""
+
+    name: str
+    segments: tuple[Segment, ...]
+    limits: Limits | None
+
+
+def only_segment(definition: Definition) -> Segment:
+    """The definition's one segment. Every consumer builds one segment: fusing several into one
+    solid (IP-OML-42) and reading and writing several components (IP-OML-43) are not built, so a
+    definition of more than one is refused rather than built in part (oml.md section 2.1)."""
+    if len(definition.segments) != 1:
+        raise ValueError(
+            f"{definition.name!r} holds {len(definition.segments)} segments; only a definition of "
+            "one segment is built yet (oml.md section 2.1)"
+        )
+    return definition.segments[0]
 
 
 # ------------------------------------------------------------------------------------- reading
@@ -362,10 +398,11 @@ class _Reader:
 
     def __init__(self, source: str):
         self.source = source
+        self.segment: str | None = None
         self.station: str | None = None
 
     def fail(self, field: str | None, message: str) -> DefinitionError:
-        return DefinitionError(self.source, self.station, field, message)
+        return DefinitionError(self.source, self.station, field, message, self.segment)
 
     def keys(self, table: Mapping[str, object], allowed: Sequence[str], prefix: str) -> None:
         for key in table:
@@ -410,15 +447,34 @@ class _Reader:
     # ------------------------------------------------------------------------- the whole file
 
     def definition(self, data: Mapping[str, object]) -> Definition:
-        self.keys(data, ("format", "name", "limits", "tessellation", "mirror_plane", "station"), "")
+        self.keys(data, ("format", "name", "limits", "segment"), "")
         fmt = self.required(data, "format", "")
         if isinstance(fmt, bool) or fmt != FORMAT:
             raise self.fail("format", f"is {fmt!r}; this reader knows format {FORMAT}")
         name = self.string(self.required(data, "name", ""), "name")
         limits = self.limits(data["limits"]) if "limits" in data else None
-        points_round = self.tessellation(self.required(data, "tessellation", ""))
-        planes = self.mirror_planes(data.get("mirror_plane", []))
-        raw = data.get("station", [])
+        raw = self.required(data, "segment", "")
+        if not isinstance(raw, list) or not raw:
+            raise self.fail("segment", "must be an array of at least one segment")
+        segments: list[Segment] = []
+        for i, entry in enumerate(raw):
+            segments.append(self.segment_entry(entry, i, segments, limits))
+        self.segment = None
+        return Definition(name, tuple(segments), limits)
+
+    def segment_entry(
+        self, entry: object, index: int, before: Sequence[Segment], limits: Limits | None
+    ) -> Segment:
+        self.segment = f"#{index}"
+        t = self.table(entry, "segment")
+        name = self.string(self.required(t, "name", ""), "name")
+        self.segment = name
+        if any(sg.name == name for sg in before):
+            raise self.fail("name", "is used by an earlier segment")
+        self.keys(t, ("name", "tessellation", "mirror_plane", "station"), "")
+        points_round = self.tessellation(self.required(t, "tessellation", ""))
+        planes = self.mirror_planes(t.get("mirror_plane", []))
+        raw = t.get("station", [])
         if not isinstance(raw, list) or len(raw) < 2:
             raise self.fail("station", "must be an array of at least two stations")
         stations: list[Station] = []
@@ -437,7 +493,7 @@ class _Reader:
                     f'{neighbor.name!r} a closure with type = "flat" (oml.md section 2.3)',
                 )
         self.station = None
-        return Definition(name, tuple(stations), planes, limits, points_round)
+        return Segment(name, tuple(stations), planes, limits, points_round)
 
     def tessellation(self, value: object) -> int:
         t = self.table(value, "tessellation")
@@ -982,12 +1038,29 @@ def dumps(definition: Definition) -> str:
             f"limits = {{ min_corner_radius_m = {_number(lim.min_corner_radius_m)}, "
             f"max_setback_m = {_number(lim.max_setback_m)} }}"
         )
-    lines += ["", "[tessellation]", f"points_round = {definition.points_round}"]
-    for plane in definition.mirror_planes:
+    for segment in definition.segments:
+        lines += _segment_lines(segment)
+    return "\n".join(lines) + "\n"
+
+
+def _segment_lines(segment: Segment) -> list[str]:
+    lines = ["", "[[segment]]", f"name = {_string(segment.name)}"]
+    lines += ["", "[segment.tessellation]", f"points_round = {segment.points_round}"]
+    for plane in segment.mirror_planes:
         normal = ", ".join(_number(c) for c in plane.normal)
-        lines += ["", "[[mirror_plane]]", f"name = {_string(plane.name)}", f"normal = [{normal}]"]
-    for st in definition.stations:
-        lines += ["", "[[station]]", f"name = {_string(st.name)}", f"x_m = {_number(st.x_m)}"]
+        lines += [
+            "",
+            "[[segment.mirror_plane]]",
+            f"name = {_string(plane.name)}",
+            f"normal = [{normal}]",
+        ]
+    for st in segment.stations:
+        lines += [
+            "",
+            "[[segment.station]]",
+            f"name = {_string(st.name)}",
+            f"x_m = {_number(st.x_m)}",
+        ]
         if st.y_m != 0.0:
             lines.append(f"y_m = {_number(st.y_m)}")
         if st.z_m != 0.0:
@@ -996,9 +1069,9 @@ def dumps(definition: Definition) -> str:
             lines.append(f"continuity = {st.continuity}")
         if st.points_along is not None:
             lines.append(f"points_along = {st.points_along}")
-        lines += ["", "[station.section]", *_section_lines(st.section)]
+        lines += ["", "[segment.station.section]", *_section_lines(st.section)]
         if st.closure != OPEN:
-            lines += ["", "[station.closure]", f"type = {_string(st.closure.type.value)}"]
+            lines += ["", "[segment.station.closure]", f"type = {_string(st.closure.type.value)}"]
             used = CLOSURE_PARAMETERS[st.closure.type]
             for key in ("length", "offset", "strength"):
                 if key in used and getattr(st.closure, key) != getattr(OPEN, key):
@@ -1007,11 +1080,11 @@ def dumps(definition: Definition) -> str:
                 lines.append("sweep = true")
         previous, following = st.controls[Direction.PREVIOUS], st.controls[Direction.NEXT]
         if previous == following:
-            lines += _direction_tables("station.controls.both", previous)
+            lines += _direction_tables("segment.station.controls.both", previous)
         else:
-            lines += _direction_tables("station.controls.previous", previous)
-            lines += _direction_tables("station.controls.next", following)
-    return "\n".join(lines) + "\n"
+            lines += _direction_tables("segment.station.controls.previous", previous)
+            lines += _direction_tables("segment.station.controls.next", following)
+    return lines
 
 
 def write(definition: Definition, path: Path) -> None:

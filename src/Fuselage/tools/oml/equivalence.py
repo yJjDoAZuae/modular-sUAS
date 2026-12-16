@@ -78,13 +78,13 @@ def _section_extent_m(section: od.Section) -> float:
     return max(section.width_m, section.height_m)
 
 
-def body_size_m(definition: od.Definition, unit_size: float) -> float:
+def body_size_m(definition: od.Segment, unit_size: float) -> float:
     """The body's size at unit size `unit_size`: its largest station width or height (oml.md
     section 6), which the unit size multiplies."""
     return unit_size * max(_section_extent_m(st.section) for st in definition.stations)
 
 
-def tolerances(definition: od.Definition, unit_size: float) -> dict:
+def tolerances(definition: od.Segment, unit_size: float) -> dict:
     """Each measure's tolerance for this body at unit size `unit_size`: distances in mm, the angle
     in radians, the totals as fractions."""
     size_m = body_size_m(definition, unit_size)
@@ -266,7 +266,7 @@ def compgeom(vsp: ModuleType, geom: str) -> dict:
         vsp.Update()
 
 
-def check(vsp: ModuleType, geom: str, definition: od.Definition, fc) -> dict:
+def check(vsp: ModuleType, geom: str, definition: od.Segment, fc) -> dict:
     """The measures for fuselage `geom` in the open OpenVSP model against the FreeCAD solid of
     `definition` at unit size `CHECK_UNIT_SIZE`, built through the bridge session `fc`, with each
     measure's tolerance."""

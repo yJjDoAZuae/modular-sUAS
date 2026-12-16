@@ -50,26 +50,26 @@ TIP_FRACTION = 0.1
 
 def _side_lines(prefix: str, side: str, c: pt.Controls) -> str:
     return (
-        f"[station.controls.{prefix}.{side}]\n"
+        f"[segment.station.controls.{prefix}.{side}]\n"
         f"angle_rad = {c.angle_rad!r}\n"
         f"strength = {c.strength!r}\ncurvature = {c.curvature!r}\n\n"
     )
 
 
-def definition(case: pt.Case) -> od.Definition:
+def definition(case: pt.Case) -> od.Segment:
     """The span as a two-station definition: the point, then the rounded rectangle. Right and
     left take the case's first controls, top and bottom its second."""
     sides = {"right": 0, "left": 0, "top": 1, "bottom": 1}
-    text = 'format = 1\nname = "PointTip"\n\n[tessellation]\npoints_round = 17\n\n[[station]]\nname = "tip"\nx_m = 0.0\n\n'
-    text += '[station.section]\ntype = "point"\n\n'
+    text = 'format = 1\nname = "PointTip"\n\n[[segment]]\nname = "PointTip"\n\n[segment.tessellation]\npoints_round = 17\n\n[[segment.station]]\nname = "tip"\nx_m = 0.0\n\n'
+    text += '[segment.station.section]\ntype = "point"\n\n'
     text += "".join(_side_lines("next", s, case.point[i]) for s, i in sides.items())
-    text += f'[[station]]\nname = "neighbor"\nx_m = {case.gap_m!r}\npoints_along = 6\n\n'
+    text += f'[[segment.station]]\nname = "neighbor"\nx_m = {case.gap_m!r}\npoints_along = 6\n\n'
     text += (
-        '[station.section]\ntype = "rounded_rectangle"\n'
+        '[segment.station.section]\ntype = "rounded_rectangle"\n'
         f"width_m = {case.width_m!r}\nheight_m = {case.height_m!r}\ncorner_radius_m = 0.01\n\n"
     )
     text += "".join(_side_lines("previous", s, case.neighbor[i]) for s, i in sides.items())
-    return od.parse(text, f"point_tip_vsp {case.name}")
+    return od.only_segment(od.parse(text, f"point_tip_vsp {case.name}"))
 
 
 class Cutter:

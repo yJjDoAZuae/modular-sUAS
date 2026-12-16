@@ -75,22 +75,22 @@ CASES = (
 
 def _controls(direction: str, angle: float, strength: float) -> str:
     return (
-        f"[station.controls.{direction}.all_sides]\nangle_rad = {angle!r}\n"
+        f"[segment.station.controls.{direction}.all_sides]\nangle_rad = {angle!r}\n"
         f"strength = {strength!r}\ncurvature = 0.0\n\n"
     )
 
 
-def definition(keystone: float, end: str, neighbor_strength: float) -> od.Definition:
+def definition(keystone: float, end: str, neighbor_strength: float) -> od.Segment:
     half_pi = math.pi / 2
-    text = 'format = 1\nname = "EndCap"\n\n[tessellation]\npoints_round = 17\n\n'
+    text = 'format = 1\nname = "EndCap"\n\n[[segment]]\nname = "EndCap"\n\n[segment.tessellation]\npoints_round = 17\n\n'
     if end == "point":
-        text += '[[station]]\nname = "tip"\nx_m = 0.0\n\n[station.section]\ntype = "point"\n\n'
+        text += '[[segment.station]]\nname = "tip"\nx_m = 0.0\n\n[segment.station.section]\ntype = "point"\n\n'
         text += _controls("next", half_pi, 1.0)
     for i, x in enumerate((0.0, 0.1)):
         # the first station ends no span; behind a point tip, the first rectangle ends one
         along = "points_along = 6" if i or end == "point" else ""
         text += (
-            f'[[station]]\nname = "s{i}"\nx_m = {x}\n{along}\n[station.section]\n'
+            f'[[segment.station]]\nname = "s{i}"\nx_m = {x}\n{along}\n[segment.station.section]\n'
             'type = "rounded_rectangle"\nwidth_m = 0.1\nheight_m = 0.1\n'
             f"corner_radius_m = 0.01\nkeystone = {keystone}\n\n"
         )
@@ -99,7 +99,7 @@ def definition(keystone: float, end: str, neighbor_strength: float) -> od.Defini
             text += _controls("next", 0.0, 1.0)
         else:
             text += _controls("next" if i == 0 else "previous", 0.0, 1.0)
-    return od.parse(text, f"vsp_end_cap {end}")
+    return od.only_segment(od.parse(text, f"vsp_end_cap {end}"))
 
 
 def read_stl(path: Path) -> np.ndarray:
@@ -229,15 +229,25 @@ def profiles(vsp, tmp: Path) -> list[list]:
     rows = []
     for cap, length, strength, offset in PROFILE_CASES:
         vsp.ClearVSPModel()
-        lines = ["format = 1", 'name = "Profile"', "", "[tessellation]", "points_round = 17", ""]
+        lines = [
+            "format = 1",
+            'name = "Profile"',
+            "",
+            "[[segment]]",
+            'name = "Profile"',
+            "",
+            "[segment.tessellation]",
+            "points_round = 17",
+            "",
+        ]
         for i, x in enumerate((0.0, 0.1)):
             lines += [
-                "[[station]]",
+                "[[segment.station]]",
                 f'name = "s{i}"',
                 f"x_m = {x}",
                 "points_along = 6" if i else "",
                 "",
-                "[station.section]",
+                "[segment.station.section]",
                 'type = "rounded_rectangle"',
                 "width_m = 0.1",
                 "height_m = 0.06",
@@ -245,7 +255,7 @@ def profiles(vsp, tmp: Path) -> list[list]:
                 "",
                 _controls("next" if i == 0 else "previous", 0.0, 1.0),
             ]
-        geom = vsp_io.build(vsp, od.parse("\n".join(lines), "profile"))
+        geom = vsp_io.build(vsp, od.only_segment(od.parse("\n".join(lines), "profile")))
         for name, value in (
             ("CapUMinOption", CAP_OPTION[cap]),
             ("CapUMinLength", length),

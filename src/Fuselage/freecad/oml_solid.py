@@ -107,7 +107,8 @@ def from_definition(name, u=1.0):
         sys.path.append(TOOLS_DIR)
     from oml import definition, net
 
-    return build(net.control_net(definition.read(OML_DIR / (name + ".toml")), u))
+    source = definition.read(OML_DIR / (name + ".toml"))
+    return build(net.control_net(definition.only_segment(source), u))
 
 
 def summary(solid):

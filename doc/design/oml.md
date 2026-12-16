@@ -209,8 +209,11 @@ Each segment of the definition holds exactly what an OpenVSP `FuselageGeom` hold
   that converge on one engine and the round body behind it are. A definition is always a list of
   segments; a shape of one loft is a list of one. The import is given the names of the components
   that are one OML's segments, and the export writes each segment as a component of its name
-  (decided 2026-12-15, [OQ-DES-OML46](#open-questions)). **Not yet implemented**
-  (IP-OML-41 to IP-OML-43). A segment may be a body of revolution, of either of two kinds, a
+  (decided 2026-12-15, [OQ-DES-OML46](#open-questions)). The definition file is a list of
+  segments, `[[segment]]` ([oml_definition.md](../schemas/oml_definition.md)), and every consumer
+  takes one segment, refusing a definition of more than one (IP-OML-41). Fusing several segments
+  into one solid, and importing and exporting several components, are **not yet implemented**
+  (IP-OML-42, IP-OML-43). A segment may be a body of revolution, of either of two kinds, a
   round run of circles or a revolved cross-section, each built the same way whether it is one
   segment or the whole body (decided 2026-12-15, [OQ-DES-OML45](#open-questions); §3.9).
 - **Stations**: the position of each cross-section along the body axis, in model units.
@@ -8758,11 +8761,17 @@ around the best found. Data: [oml62_angle_peak.csv](../data/oml62_angle_peak.csv
 | `test_oml_import_asymmetric_plane_refused` | A `.vsp3` not symmetric about a specified plane | Import refuses, naming the plane and the largest asymmetry |
 | `test_oml_definition_file_round_trips` | A definition file read and written back | Every value reads back equal |
 | `test_oml_definition_tessellation_reads` | A file with `points_round` and each span's `points_along` | Read as written; the first station has none |
-| `test_oml_definition_tessellation_required` | A file without `[tessellation]` | Refused, naming `tessellation` |
+| `test_oml_definition_tessellation_required` | A segment without `[segment.tessellation]` | Refused, naming the segment and `tessellation` |
 | `test_oml_definition_points_round_not_openvsp_value_refused` | `points_round` of 72, 1, 1009, 73.0 or `true` | Refused, naming `tessellation.points_round` |
 | `test_oml_definition_points_along_on_first_station_refused` | `points_along` on the first station | Refused, naming the station and the field |
 | `test_oml_definition_points_along_required` | A station after the first without `points_along` | Refused, naming the station and the field |
 | `test_oml_definition_points_along_out_of_range_refused` | `points_along` of 1, 1001 or 2.5 | Refused, naming the station and the field |
+| `test_oml_definition_two_segments_read_and_round_trip` | A definition of two segments | Both read in file order, each with its own stations and tessellation, and write back equal |
+| `test_oml_definition_station_outside_segment_refused` | A station written at the top of the file, outside every segment | Refused, naming the key `station`; no one-loft form is read |
+| `test_oml_definition_no_segment_refused` | A file with no `[[segment]]` | Refused, naming `segment` |
+| `test_oml_definition_segment_name_repeated_refused` | Two segments of one name | Refused, naming the segment and the field `name` |
+| `test_oml_definition_refusal_names_the_segment` | An invalid value in the second segment | Refused, naming the segment, the station and the field |
+| `test_oml_definition_only_segment_refuses_several` | A definition of one segment, and one of two, given to a consumer | The one is built; the two are refused, since fusing segments is not yet built (IP-OML-42) |
 | `test_oml_export_writes_tessellation` | A definition of 201 points around and 50, 50 and 2 along, exported | OpenVSP's `Tess_W` and each span's `SectTess_U` read back as the definition's |
 | `test_oml_approximated_section_keeps_curvature_shape` | The NACA 2412's upper and lower surfaces, and a superellipse quarter with $n = 4$, fitted as §3.5 decides | Within 0.002 % of the size and 1 % of the largest curvature; the formula's curvature extrema and inflections, no more and no fewer; across the 2412's step at maximum camber, no extremum the formula lacks |
 | `test_oml_unsupported_types_refused` | A station of each type outside §3.1's table, `SUPER_ELLIPSE` among them | Refused, naming the station and the type |

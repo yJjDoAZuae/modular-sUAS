@@ -46,8 +46,8 @@ def _scaled_section(s: od.Section, u: float) -> od.Section:
     return replace(s, width_m=s.width_m * u, height_m=s.height_m * u)
 
 
-def scaled(definition: od.Definition, u: float) -> od.Definition:
-    """The definition at unit size `u`: every length times `u`. Angles, and strengths and
+def scaled(definition: od.Segment, u: float) -> od.Segment:
+    """The segment at unit size `u`: every length times `u`. Angles, and strengths and
     curvatures, which are multiples of each station's length scale (section 2.5), are unchanged, so
     the scaled body is the original scaled exactly."""
     if u <= 0.0:
@@ -77,7 +77,7 @@ def _plain(patch: loft.Patch) -> dict:
     }
 
 
-def cell_patches(definition: od.Definition) -> list[loft.Patch]:
+def cell_patches(definition: od.Segment) -> list[loft.Patch]:
     """Every patch of the symmetry cell, in m: the loft's, then the end caps'."""
     out = loft.loft(definition)
     for end in (caps.FIRST_END, caps.LAST_END):
@@ -85,7 +85,7 @@ def cell_patches(definition: od.Definition) -> list[loft.Patch]:
     return out
 
 
-def flat_ends_mm(definition: od.Definition) -> list[float]:
+def flat_ends_mm(definition: od.Segment) -> list[float]:
     """Where each end that is not a point, and not a protruding cap, is closed by a planar face."""
     out = []
     for end in (caps.FIRST_END, caps.LAST_END):
@@ -95,7 +95,7 @@ def flat_ends_mm(definition: od.Definition) -> list[float]:
     return out
 
 
-def control_net(definition: od.Definition, u: float = 1.0) -> dict:
+def control_net(definition: od.Segment, u: float = 1.0) -> dict:
     """The OML at unit size `u` as plain data for `oml_solid.build`, in mm."""
     body = scaled(definition, u)
     return {

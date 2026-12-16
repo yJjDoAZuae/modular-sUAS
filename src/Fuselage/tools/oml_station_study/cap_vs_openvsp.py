@@ -50,22 +50,22 @@ CLOSURES = {
 }
 
 
-def body(section: str, closure: str) -> od.Definition:
-    text = 'format = 1\nname = "Capped"\n[tessellation]\npoints_round = 17\n'
+def body(section: str, closure: str) -> od.Segment:
+    text = 'format = 1\nname = "Capped"\n[[segment]]\nname = "Capped"\n\n[segment.tessellation]\npoints_round = 17\n'
     for i, x in enumerate((0.0, 0.1)):
-        text += f'[[station]]\nname = "s{i}"\nx_m = {x}\nsection = {{ {section} }}\n'
+        text += f'[[segment.station]]\nname = "s{i}"\nx_m = {x}\nsection = {{ {section} }}\n'
         if i:
             text += "points_along = 6\n"
         if i == 0:
             text += f"closure = {{ {closure} }}\n"
         text += (
-            f"[station.controls.{'next' if i == 0 else 'previous'}.all_sides]\n"
+            f"[segment.station.controls.{'next' if i == 0 else 'previous'}.all_sides]\n"
             "angle_rad = 0.0\nstrength = 1.0\ncurvature = 0.0\n"
         )
-    return od.parse(text, "capped.toml")
+    return od.only_segment(od.parse(text, "capped.toml"))
 
 
-def openvsp_cap_points(vsp, definition: od.Definition, tmp: Path) -> np.ndarray:
+def openvsp_cap_points(vsp, definition: od.Segment, tmp: Path) -> np.ndarray:
     vsp.ClearVSPModel()
     geom = vsp_io.build(vsp, definition)
     vsp.SetParmVal(vsp.FindParm(geom, "CapUMinTess", "EndCap"), 21)

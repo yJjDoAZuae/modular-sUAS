@@ -348,7 +348,7 @@ def render(definition_path, out_dir, u):
 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    source = od.read(Path(definition_path))
+    source = od.only_segment(od.read(Path(definition_path)))
     body = net.scaled(source, u)
     solid = oml_solid.build(net.control_net(source, u))
     stem = source.name.lower()

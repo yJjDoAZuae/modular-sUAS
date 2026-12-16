@@ -198,15 +198,15 @@ def test_oml_skewed_section_matches_openvsp():
     approximation of an arc (about 3e-4 R for a 90 degree corner in two halves) on the corners."""
     vsp, _ = oml_export.import_vsp()
     text = (
-        'format = 1\nname = "Skewed"\n[tessellation]\npoints_round = 17\n'
-        '[[station]]\nname = "a"\nx_m = 0.0\nsection = { type = "point" }\n'
-        '[[station]]\nname = "b"\nx_m = 0.05\npoints_along = 10\n'
-        '[station.section]\ntype = "rounded_rectangle"\nwidth_m = 0.1\nheight_m = 0.06\n'
+        'format = 1\nname = "Skewed"\n[[segment]]\nname = "Skewed"\n\n[segment.tessellation]\npoints_round = 17\n'
+        '[[segment.station]]\nname = "a"\nx_m = 0.0\nsection = { type = "point" }\n'
+        '[[segment.station]]\nname = "b"\nx_m = 0.05\npoints_along = 10\n'
+        '[segment.station.section]\ntype = "rounded_rectangle"\nwidth_m = 0.1\nheight_m = 0.06\n'
         "corner_radius_m = { bottom_right = 0.008, bottom_left = 0.004, top_left = 0.006, "
         "top_right = 0.012 }\nskew = 0.1\nvskew = -0.15\nkeystone = 0.4\n"
-        '[[station]]\nname = "c"\nx_m = 0.1\npoints_along = 10\nsection = { type = "point" }\n'
+        '[[segment.station]]\nname = "c"\nx_m = 0.1\npoints_along = 10\nsection = { type = "point" }\n'
     )
-    definition = od.parse(text, "skewed.toml")
+    definition = od.only_segment(od.parse(text, "skewed.toml"))
     vsp.ClearVSPModel()
     geom = vsp_io.build(vsp, definition)
     section = sec.rounded_rectangle(SKEWED, "b")
@@ -267,13 +267,13 @@ def test_oml_free_form_matches_openvsp(case):
     """
     vsp, _ = oml_export.import_vsp()
     text = (
-        'format = 1\nname = "Case"\n[tessellation]\npoints_round = 17\n'
-        '[[station]]\nname = "a"\nx_m = 0.0\nsection = { type = "point" }\n'
-        '[[station]]\nname = "b"\nx_m = 0.05\npoints_along = 10\n[station.section]\n'
+        'format = 1\nname = "Case"\n[[segment]]\nname = "Case"\n\n[segment.tessellation]\npoints_round = 17\n'
+        '[[segment.station]]\nname = "a"\nx_m = 0.0\nsection = { type = "point" }\n'
+        '[[segment.station]]\nname = "b"\nx_m = 0.05\npoints_along = 10\n[segment.station.section]\n'
         + OPENVSP_CASES[case]
-        + '[[station]]\nname = "c"\nx_m = 0.1\npoints_along = 10\nsection = { type = "point" }\n'
+        + '[[segment.station]]\nname = "c"\nx_m = 0.1\npoints_along = 10\nsection = { type = "point" }\n'
     )
-    definition = od.parse(text, f"{case}.toml")
+    definition = od.only_segment(od.parse(text, f"{case}.toml"))
     vsp.ClearVSPModel()
     geom = vsp_io.build(vsp, definition)
     assert not vsp_io.readback_errors(vsp, geom, definition)

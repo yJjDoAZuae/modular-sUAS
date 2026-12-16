@@ -54,7 +54,7 @@ class CapRefused(ValueError):
 
 
 def _end_station_terms(
-    definition: od.Definition, end: int
+    definition: od.Segment, end: int
 ) -> tuple[od.Station, list[loft.PieceTerms], sec.Section]:
     """The end station's pieces with its field, in each piece's own parameter."""
     st = definition.stations[end]
@@ -133,7 +133,7 @@ def _profile(
     return [pup, cup, tip], [tip, cdn, pdn], [1.0, 1.0, 1.0]
 
 
-def cap_patches(definition: od.Definition, end: int) -> list[loft.Patch]:
+def cap_patches(definition: od.Segment, end: int) -> list[loft.Patch]:
     """The end cap at the first (`end` = 0) or last (`end` = -1) station, whole: two exact patches
     per pair of pieces. Empty for an open, flat or point end, which FreeCAD closes with a planar
     face (oml.md section 3.3 item 11)."""
@@ -207,7 +207,7 @@ def _plane_values(
     return np.array([float(n[1:] @ p[1:]) for n in normals])
 
 
-def cell_cap_patches(definition: od.Definition, end: int) -> list[loft.Patch]:
+def cell_cap_patches(definition: od.Segment, end: int) -> list[loft.Patch]:
     """The end cap's patches inside the symmetry cell, each cut exactly where a mirror plane
     crosses it, as the loft cuts its own (oml.md section 3.3 item 5)."""
     normals = loft.mirror_normals(definition)

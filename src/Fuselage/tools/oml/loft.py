@@ -249,7 +249,7 @@ def extent(st: od.Station) -> tuple[float, float]:
     return s.width_m / 2, s.height_m / 2
 
 
-def length_scale_m(definition: od.Definition, i: int) -> float:
+def length_scale_m(definition: od.Segment, i: int) -> float:
     """Station i's length scale (section 2.4, step 4): the shorter of its distances to its
     neighbors, each counting the move of the center and the larger change in half width or half
     height, floored at 1e-4 m. Confirmed against OpenVSP's surface by the replica it comes from
@@ -337,7 +337,7 @@ def divided_circle(diameter_m: float, side_turns: Sequence[tuple[float, float]])
     return sec.Section(tuple(out))
 
 
-def circle_layout(definition: od.Definition, i: int) -> list[tuple[float, float]]:
+def circle_layout(definition: od.Segment, i: int) -> list[tuple[float, float]]:
     """The half-side turns both circles of span i take where neither of its stations is a rounded
     rectangle (item 3): the layout of the rounded rectangle nearest the span along the body, the
     forward one where two are equally near, or three equal arcs per quarter where the body has
@@ -377,7 +377,7 @@ def _quarters(section: sec.Section) -> list[list[sec.Segment]]:
     return quarters
 
 
-def span_sections(definition: od.Definition, i: int) -> tuple[sec.Section, sec.Section]:
+def span_sections(definition: od.Segment, i: int) -> tuple[sec.Section, sec.Section]:
     """Both stations of span i, built, with each circle divided as the span requires."""
     a, b = definition.stations[i], definition.stations[i + 1]
     label = _span_label(a, b)
@@ -429,7 +429,7 @@ def span_sections(definition: od.Definition, i: int) -> tuple[sec.Section, sec.S
 
 
 def _point_span_sections(
-    definition: od.Definition, i: int, k: int, label: str
+    definition: od.Segment, i: int, k: int, label: str
 ) -> tuple[sec.Section, sec.Section]:
     """A span from a point: the neighbor built as in any span (a circle divided as item 3 lays a
     circle out beside a point), and the point's unit circle divided into the neighbor's pieces in
@@ -1051,7 +1051,7 @@ class Span:
     label: str
 
 
-def layout(definition: od.Definition, i: int) -> Span:
+def layout(definition: od.Segment, i: int) -> Span:
     """Span i of the definition, laid out by the decided rules, or refused naming it."""
     a, b = definition.stations[i], definition.stations[i + 1]
     label = _span_label(a, b)
@@ -1104,11 +1104,11 @@ def layout(definition: od.Definition, i: int) -> Span:
     )
 
 
-def mirror_normals(definition: od.Definition) -> list[Vec]:
+def mirror_normals(definition: od.Segment) -> list[Vec]:
     return [np.array(p.normal) for p in definition.mirror_planes]
 
 
-def span_patches(definition: od.Definition, i: int) -> list[Patch]:
+def span_patches(definition: od.Segment, i: int) -> list[Patch]:
     """Every patch of span i inside the symmetry cell, each piece cut exactly where the cell's
     boundary crosses it. Refused, naming the span, where a patch would exceed FreeCAD's degree."""
     span = layout(definition, i)
@@ -1131,7 +1131,7 @@ def span_patches(definition: od.Definition, i: int) -> list[Patch]:
     return out
 
 
-def loft(definition: od.Definition) -> list[Patch]:
+def loft(definition: od.Segment) -> list[Patch]:
     """Every patch of every span inside the symmetry cell."""
     return [p for i in range(len(definition.stations) - 1) for p in span_patches(definition, i)]
 

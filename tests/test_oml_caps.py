@@ -10,25 +10,25 @@ from oml import caps, loft
 from oml import definition as od
 
 Y0Z0 = (
-    '[[mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
-    '[[mirror_plane]]\nname = "z0"\nnormal = [0.0, 0.0, 1.0]\n'
+    '[[segment.mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
+    '[[segment.mirror_plane]]\nname = "z0"\nnormal = [0.0, 0.0, 1.0]\n'
 )
 RECT = 'type = "rounded_rectangle", width_m = 0.1, height_m = 0.06, corner_radius_m = 0.01'
 
 
-def _capped(closure: str, section: str = RECT, planes: str = Y0Z0) -> od.Definition:
-    text = f'format = 1\nname = "Capped"\n[tessellation]\npoints_round = 17\n{planes}'
+def _capped(closure: str, section: str = RECT, planes: str = Y0Z0) -> od.Segment:
+    text = f'format = 1\nname = "Capped"\n[[segment]]\nname = "Capped"\n\n[segment.tessellation]\npoints_round = 17\n{planes}'
     for i, x in enumerate((0.0, 0.1)):
-        text += f'[[station]]\nname = "s{i}"\nx_m = {x}\nsection = {{ {section} }}\n'
+        text += f'[[segment.station]]\nname = "s{i}"\nx_m = {x}\nsection = {{ {section} }}\n'
         if i:
             text += "points_along = 10\n"
         if i == 0:
             text += f"closure = {{ {closure} }}\n"
         text += (
-            f"[station.controls.{'next' if i == 0 else 'previous'}.all_sides]\n"
+            f"[segment.station.controls.{'next' if i == 0 else 'previous'}.all_sides]\n"
             "angle_rad = 0.0\nstrength = 1.0\ncurvature = 0.0\n"
         )
-    return od.parse(text, "capped.toml")
+    return od.only_segment(od.parse(text, "capped.toml"))
 
 
 def _recipe_x(kind: str, z: float, length: float, strength: float, half: float = 0.03) -> float:
@@ -99,7 +99,7 @@ def test_oml_cap_none_for_planar_ends(closure):
 
 
 def test_oml_cap_refused_about_a_diagonal_plane():
-    planes = '[[mirror_plane]]\nname = "diagonal"\nnormal = [0.0, 0.7071067811865475, -0.7071067811865475]\n'
+    planes = '[[segment.mirror_plane]]\nname = "diagonal"\nnormal = [0.0, 0.7071067811865475, -0.7071067811865475]\n'
     with pytest.raises(caps.CapRefused, match="diagonal"):
         caps.cap_patches(_capped('type = "round"', planes=planes), caps.FIRST_END)
 

@@ -15,43 +15,46 @@ VALID = """
 format = 1
 name = "nose"
 
-[tessellation]
+[[segment]]
+name = "nose"
+
+[segment.tessellation]
 points_round = 73
 
-[[mirror_plane]]
+[[segment.mirror_plane]]
 name = "y0"
 normal = [0.0, 1.0, 0.0]
 
-[[station]]
+[[segment.station]]
 name = "tip"
 x_m = 0.0
 section = { type = "point" }
-[station.controls.next.all_sides]
+[segment.station.controls.next.all_sides]
 angle_rad = 1.5707963267948966
 strength = 0.75
 curvature = 0.0
 
-[[station]]
+[[segment.station]]
 name = "bulkhead"
 x_m = 0.05
 continuity = 2
 points_along = 20
-[station.section]
+[segment.station.section]
 type = "rounded_rectangle"
 width_m = 0.1
 height_m = 0.1
 corner_radius_m = 0.01
-[station.controls.both.all_sides]
+[segment.station.controls.both.all_sides]
 angle_rad = 0.0
 strength = 1.0
 curvature = 0.0
 
-[[station]]
+[[segment.station]]
 name = "aft"
 x_m = 0.08
 points_along = 12
 section = { type = "circle", diameter_m = 0.085 }
-[station.controls.previous.all_sides]
+[segment.station.controls.previous.all_sides]
 angle_rad = 0.0
 curvature = 0.0
 """
@@ -59,6 +62,10 @@ curvature = 0.0
 
 def _parse(text: str) -> od.Definition:
     return od.parse(text, "shape.toml")
+
+
+def _seg(text: str) -> od.Segment:
+    return od.only_segment(_parse(text))
 
 
 def _refused(text: str) -> od.DefinitionError:
@@ -73,8 +80,8 @@ def _refused(text: str) -> od.DefinitionError:
 def test_oml_definition_valid_file_reads():
     d = _parse(VALID)
     assert d.name == "nose"
-    assert [s.name for s in d.stations] == ["tip", "bulkhead", "aft"]
-    assert d.stations[1].section == od.RoundedRectangle(
+    assert [s.name for s in od.only_segment(d).stations] == ["tip", "bulkhead", "aft"]
+    assert od.only_segment(d).stations[1].section == od.RoundedRectangle(
         width_m=0.1,
         height_m=0.1,
         corner_radius_m=dict.fromkeys(od.Corner, 0.01),
@@ -83,11 +90,11 @@ def test_oml_definition_valid_file_reads():
         keystone=0.5,
         key_corner=True,
     )
-    assert d.mirror_planes == (od.MirrorPlane("y0", (0.0, 1.0, 0.0)),)
+    assert od.only_segment(d).mirror_planes == (od.MirrorPlane("y0", (0.0, 1.0, 0.0)),)
 
 
 def test_oml_definition_controls_both_and_all_sides_expand():
-    bulkhead = _parse(VALID).stations[1]
+    bulkhead = _seg(VALID).stations[1]
     expected = od.SideControls(angle_rad=0.0, strength=1.0, slew_rad=0.0, curvature=0.0)
     for direction in od.Direction:
         for side in od.Side:
@@ -95,24 +102,24 @@ def test_oml_definition_controls_both_and_all_sides_expand():
 
 
 def test_oml_definition_strength_and_slew_default_where_angle_set():
-    aft = _parse(VALID).stations[2]
+    aft = _seg(VALID).stations[2]
     assert aft.controls[od.Direction.PREVIOUS][od.Side.TOP] == od.SideControls(
         angle_rad=0.0, strength=1.0, slew_rad=0.0, curvature=0.0
     )
 
 
 def test_oml_definition_absent_controls_are_unset():
-    tip = _parse(VALID).stations[0]
+    tip = _seg(VALID).stations[0]
     assert tip.controls[od.Direction.PREVIOUS][od.Side.RIGHT] == od.UNSET
 
 
 def test_oml_definition_side_table_overrides_all_sides_key_by_key():
     text = VALID.replace(
-        "[station.controls.both.all_sides]\nangle_rad = 0.0\nstrength = 1.0\ncurvature = 0.0\n",
-        "[station.controls.both.all_sides]\nangle_rad = 0.0\nstrength = 1.0\ncurvature = 0.0\n"
-        "[station.controls.both.top]\nstrength = 2.0\n",
+        "[segment.station.controls.both.all_sides]\nangle_rad = 0.0\nstrength = 1.0\ncurvature = 0.0\n",
+        "[segment.station.controls.both.all_sides]\nangle_rad = 0.0\nstrength = 1.0\ncurvature = 0.0\n"
+        "[segment.station.controls.both.top]\nstrength = 2.0\n",
     )
-    bulkhead = _parse(text).stations[1]
+    bulkhead = _seg(text).stations[1]
     assert bulkhead.controls[od.Direction.NEXT][od.Side.TOP].strength == 2.0
     assert bulkhead.controls[od.Direction.NEXT][od.Side.TOP].angle_rad == 0.0
     assert bulkhead.controls[od.Direction.NEXT][od.Side.RIGHT].strength == 1.0
@@ -124,7 +131,7 @@ def test_oml_definition_corner_values_per_corner():
         "corner_radius_m = { bottom_right = 0.01, bottom_left = 0.02, top_left = 0.03, "
         "top_right = 0.04 }",
     )
-    rr = _parse(text).stations[1].section
+    rr = _seg(text).stations[1].section
     assert rr.corner_radius_m[od.Corner.TOP_RIGHT] == 0.04
     assert rr.corner_radius_m[od.Corner.BOTTOM_LEFT] == 0.02
 
@@ -168,8 +175,8 @@ def test_oml_definition_read_names_the_file(tmp_path: Path):
             "controls.both.all_sides.angle_rad",
         ),
         (
-            "[station.controls.previous.all_sides]\nangle_rad = 0.0\n",
-            "[station.controls.previous.all_sides]\nstrength = 2.0\n",
+            "[segment.station.controls.previous.all_sides]\nangle_rad = 0.0\n",
+            "[segment.station.controls.previous.all_sides]\nstrength = 2.0\n",
             "aft",
             "controls.previous.all_sides.strength",
         ),
@@ -189,8 +196,8 @@ def test_oml_definition_read_names_the_file(tmp_path: Path):
             "section.corner_radius_m",
         ),
         (
-            "[station.controls.both.all_sides]",
-            "[station.controls.next.all_sides]\nangle_rad = 0.0\n[station.controls.both.all_sides]",
+            "[segment.station.controls.both.all_sides]",
+            "[segment.station.controls.next.all_sides]\nangle_rad = 0.0\n[segment.station.controls.both.all_sides]",
             "bulkhead",
             "controls.both",
         ),
@@ -235,8 +242,9 @@ def test_oml_definition_spiral_needs_limits():
     with_limits = text.replace(
         'name = "nose"\n',
         'name = "nose"\nlimits = { min_corner_radius_m = 0.005, max_setback_m = 0.03 }\n',
+        1,
     )
-    assert isinstance(_parse(with_limits).stations[1].section, od.SpiralRoundedRectangle)
+    assert isinstance(_seg(with_limits).stations[1].section, od.SpiralRoundedRectangle)
     under = with_limits.replace("min_corner_radius_m = 0.005", "min_corner_radius_m = 0.02")
     error = _refused(under)
     assert (error.station, error.field) == ("bulkhead", "section.corner_radius_m")
@@ -263,7 +271,7 @@ def _free_form(type_name: str, extra: str = "") -> str:
 )
 def test_oml_definition_free_form_reads_and_round_trips(type_name, cls):
     d = _parse(_free_form(type_name))
-    section = d.stations[2].section
+    section = od.only_segment(d).stations[2].section
     assert type(section) is cls
     assert section.t == (0.0, 1.0, 2.0, 3.0)
     assert _parse(od.dumps(d)) == d
@@ -285,36 +293,39 @@ format = 1
 name = "everything"
 limits = { min_corner_radius_m = 0.002, max_setback_m = 0.04 }
 
-[tessellation]
+[[segment]]
+name = "everything"
+
+[segment.tessellation]
 points_round = 1001
 
-[[mirror_plane]]
+[[segment.mirror_plane]]
 name = "y0"
 normal = [0.0, 1.0, 0.0]
 
-[[mirror_plane]]
+[[segment.mirror_plane]]
 name = "z0"
 normal = [0.0, 0.0, 1.0]
 
-[[station]]
+[[segment.station]]
 name = "a"
 x_m = -0.01
 y_m = 0.001
 z_m = -0.002
 section = { type = "ellipse", width_m = 0.03, height_m = 0.02 }
-[station.controls.next.right]
+[segment.station.controls.next.right]
 angle_rad = 0.1
 strength = 1.5
 slew_rad = -0.05
-[station.controls.next.top]
+[segment.station.controls.next.top]
 curvature = -0.5
 
-[[station]]
+[[segment.station]]
 name = "b"
 x_m = 0.02
 points_along = 2
 continuity = 1
-[station.section]
+[segment.station.section]
 type = "rounded_rectangle"
 width_m = 0.1
 height_m = 0.06
@@ -323,31 +334,31 @@ skew = 0.1
 vskew = -0.05
 keystone = 0.4
 key_corner = false
-[station.controls.previous.all_sides]
+[segment.station.controls.previous.all_sides]
 angle_rad = -0.2
 strength = 2.0
 curvature = 0.3
-[station.controls.next.all_sides]
+[segment.station.controls.next.all_sides]
 angle_rad = -0.2
 strength = 2.0
 curvature = -0.3
 
-[[station]]
+[[segment.station]]
 name = "c"
 x_m = 0.05
 points_along = 1000
-[station.section]
+[segment.station.section]
 type = "spiral_rounded_rectangle"
 width_m = 0.08
 height_m = 0.05
 corner_radius_m = 0.006
 transition_length_m = { bottom_right = 0.004, bottom_left = 0.005, top_left = 0.004, top_right = 0.004 }
 
-[[station]]
+[[segment.station]]
 name = "d"
 x_m = 0.07
 points_along = 7
-[station.section]
+[segment.station.section]
 type = "bezier_spline"
 width_m = 0.04
 height_m = 0.03
@@ -356,7 +367,7 @@ points = [[0.5, 0.0], [0.5, -0.2], [0.2, -0.5], [0.0, -0.5], [-0.2, -0.5], [-0.5
 t = [0.0, 1.0, 2.0, 3.0]
 smooth = [true, false, true, true]
 
-[[station]]
+[[segment.station]]
 name = "e"
 x_m = 0.1
 points_along = 3
@@ -373,7 +384,7 @@ def test_oml_definition_file_round_trips(text):
 def test_oml_definition_written_compactly():
     written = od.dumps(_parse(VALID))
     # Equal directions collapse to `both`, equal sides to `all_sides`, and defaults are omitted.
-    assert "[station.controls.both.all_sides]" in written
+    assert "[segment.station.controls.both.all_sides]" in written
     assert "continuity = 0" not in written
     assert "keystone" not in written
     assert "corner_rule" not in written
@@ -432,7 +443,7 @@ def test_oml_corner_spread_outside_unit_interval_refused():
 
 def test_oml_definition_angles_in_radians_not_degrees():
     # The nose tip leaves radially: pi/2 rad, which in degrees (90) would be refused.
-    tip = _parse(VALID).stations[0]
+    tip = _seg(VALID).stations[0]
     assert tip.controls[od.Direction.NEXT][od.Side.RIGHT].angle_rad == pytest.approx(math.pi / 2)
 
 
@@ -448,15 +459,17 @@ CLOSED = VALID.replace(
 def test_oml_closure_reads_with_openvsp_defaults():
     """An end's closure takes OpenVSP's defaults for what it leaves out (oml.md section 2.3)."""
     d = _parse(CLOSED)
-    assert d.stations[-1].closure == od.Closure(od.ClosureType.SHARP, 0.5, 0.0, 0.25, False)
-    assert d.stations[1].closure == od.OPEN
+    assert od.only_segment(d).stations[-1].closure == od.Closure(
+        od.ClosureType.SHARP, 0.5, 0.0, 0.25, False
+    )
+    assert od.only_segment(d).stations[1].closure == od.OPEN
 
 
 def test_oml_closure_round_trips():
     d = _parse(CLOSED)
     assert _parse(od.dumps(d)) == d
-    assert "[station.closure]" in od.dumps(d)
-    assert "[station.closure]" not in od.dumps(_parse(VALID))
+    assert "[segment.station.closure]" in od.dumps(d)
+    assert "[segment.station.closure]" not in od.dumps(_parse(VALID))
 
 
 @pytest.mark.parametrize(
@@ -478,7 +491,8 @@ def test_oml_closure_invalid_value_named(old, new, field):
 def test_oml_closure_on_wrong_station_refused():
     """A closure belongs to a first or last station that is not a point."""
     between = VALID.replace(
-        "corner_radius_m = 0.01\n", 'corner_radius_m = 0.01\n[station.closure]\ntype = "flat"\n'
+        "corner_radius_m = 0.01\n",
+        'corner_radius_m = 0.01\n[segment.station.closure]\ntype = "flat"\n',
     )
     assert _refused(between).station == "bulkhead"
     on_point = VALID.replace(
@@ -493,9 +507,9 @@ def test_oml_flat_point_end_refused():
     flat = (
         VALID.replace("x_m = 0.05\ncontinuity = 2", "x_m = 0.0\ncontinuity = 2")
         .replace(
-            "[station.controls.both.all_sides]\nangle_rad = 0.0",
-            "[station.controls.previous.all_sides]\nangle_rad = 1.5707963267948966\nstrength = 1.0\n"
-            "curvature = 0.0\n[station.controls.next.all_sides]\nangle_rad = 0.0",
+            "[segment.station.controls.both.all_sides]\nangle_rad = 0.0",
+            "[segment.station.controls.previous.all_sides]\nangle_rad = 1.5707963267948966\nstrength = 1.0\n"
+            "curvature = 0.0\n[segment.station.controls.next.all_sides]\nangle_rad = 0.0",
         )
         .replace("continuity = 2", "continuity = 0")
     )
@@ -517,12 +531,12 @@ def test_oml_closure_holds_only_what_its_type_uses():
 def test_oml_definition_tessellation_reads():
     """The points around and along are read as written; the first station ends no span (IP-OML-30)."""
     d = _parse(VALID)
-    assert d.points_round == 73
-    assert [s.points_along for s in d.stations] == [None, 20, 12]
+    assert od.only_segment(d).points_round == 73
+    assert [s.points_along for s in od.only_segment(d).stations] == [None, 20, 12]
 
 
 def test_oml_definition_tessellation_required():
-    error = _refused(VALID.replace("[tessellation]\npoints_round = 73\n", ""))
+    error = _refused(VALID.replace("[segment.tessellation]\npoints_round = 73\n", ""))
     assert error.field == "tessellation"
 
 
@@ -550,3 +564,53 @@ def test_oml_definition_points_along_required():
 def test_oml_definition_points_along_out_of_range_refused(value):
     error = _refused(VALID.replace("points_along = 12", f"points_along = {value}"))
     assert (error.station, error.field) == ("aft", "points_along")
+
+
+# ------------------------------------------------------------------------------------ segments
+
+#: VALID with a second segment, a copy of the first under another name (IP-OML-41).
+TWO = VALID + VALID[VALID.index("[[segment]]") :].replace('name = "nose"', 'name = "duct"', 1)
+
+
+def test_oml_definition_two_segments_read_and_round_trip():
+    """A definition is a list of segments, each with its own stations, mirror planes and
+    tessellation, read in file order and written back to an equal definition (oml.md 2.1)."""
+    d = _parse(TWO)
+    assert [sg.name for sg in d.segments] == ["nose", "duct"]
+    assert d.segments[0].stations == d.segments[1].stations
+    assert d.segments[1].points_round == 73
+    assert _parse(od.dumps(d)) == d
+
+
+def test_oml_definition_station_outside_segment_refused():
+    """A station belongs to a segment: one written at the top of the file is refused, naming
+    the key, with no one-loft form read in its place."""
+    text = VALID.replace("[[segment]]", '[[station]]\nname = "loose"\nx_m = 0.0\n\n[[segment]]', 1)
+    error = _refused(text)
+    assert error.field == "station" and error.segment is None
+
+
+def test_oml_definition_no_segment_refused():
+    head = VALID[: VALID.index("[[segment]]")]
+    assert _refused(head).field == "segment"
+
+
+def test_oml_definition_segment_name_repeated_refused():
+    error = _refused(TWO.replace('name = "duct"', 'name = "nose"'))
+    assert (error.segment, error.field) == ("nose", "name")
+
+
+def test_oml_definition_refusal_names_the_segment():
+    error = _refused(
+        TWO.replace("width_m = 0.1", "width_m = -0.1").replace("width_m = -0.1", "width_m = 0.1", 1)
+    )
+    assert (error.segment, error.station, error.field) == ("duct", "bulkhead", "section.width_m")
+    assert "segment 'duct'" in str(error)
+
+
+def test_oml_definition_only_segment_refuses_several():
+    """Every consumer builds one segment until fusing several is built (IP-OML-42, IP-OML-43),
+    so a definition of two is refused rather than built in part."""
+    assert od.only_segment(_parse(VALID)).name == "nose"
+    with pytest.raises(ValueError, match="holds 2 segments"):
+        od.only_segment(_parse(TWO))

@@ -16,29 +16,32 @@ from oml import definition as od
 from oml import loft
 from oml import sections as sec
 
-NOSE = od.read(oml_export.OML_DIR / "nose.toml")
-TAIL = od.read(oml_export.OML_DIR / "tail.toml")
+NOSE = od.only_segment(od.read(oml_export.OML_DIR / "nose.toml"))
+TAIL = od.only_segment(od.read(oml_export.OML_DIR / "tail.toml"))
 #: Today's spans between two sections: (body, span index).
 TODAY = [(NOSE, 0), (NOSE, 1), (NOSE, 2), (TAIL, 0)]
 TODAY_IDS = ["nose circles", "nose circle-square", "nose squares", "tail"]
 
-CONTROLS = """[station.controls.both.all_sides]
+CONTROLS = """[segment.station.controls.both.all_sides]
 angle_rad = 0.0
 strength = 1.0
 curvature = 0.0
 """
 
 
-def _body(*sections: str, planes: str = "") -> od.Definition:
+def _body(*sections: str, planes: str = "") -> od.Segment:
     """A body of the given section tables (without the header), stations 0.05 m apart, every
     control set to leave along the axis."""
-    text = 'format = 1\nname = "Body"\n[tessellation]\npoints_round = 17\n' + planes
+    text = (
+        'format = 1\nname = "Body"\n[[segment]]\nname = "Body"\n\n[segment.tessellation]\npoints_round = 17\n'
+        + planes
+    )
     for i, s in enumerate(sections):
         along = "points_along = 10\n" if i else ""
-        text += f'\n[[station]]\nname = "s{i}"\nx_m = {0.05 * i!r}\n{along}[station.section]\n{s}'
+        text += f'\n[[segment.station]]\nname = "s{i}"\nx_m = {0.05 * i!r}\n{along}[segment.station.section]\n{s}'
         if "point" not in s:
             text += CONTROLS
-    return od.parse(text, "body.toml")
+    return od.only_segment(od.parse(text, "body.toml"))
 
 
 SQUARE = 'type = "rounded_rectangle"\nwidth_m = 0.1\nheight_m = 0.1\ncorner_radius_m = 0.01\n'
@@ -286,19 +289,19 @@ def test_oml_loft_keeps_shared_symmetry(body, i):
 
 LIMITS = "limits = { min_corner_radius_m = 0.002, max_setback_m = 0.04 }\n"
 RECT = 'type = "rounded_rectangle"\nwidth_m = 0.1\nheight_m = 0.08\ncorner_radius_m = 0.01\n'
-DIFFERING = """[station.controls.both.right]
+DIFFERING = """[segment.station.controls.both.right]
 angle_rad = 0.2
 strength = 1.5
 curvature = 0.0
-[station.controls.both.bottom]
+[segment.station.controls.both.bottom]
 angle_rad = -0.1
 strength = 1.0
 curvature = 0.3
-[station.controls.both.left]
+[segment.station.controls.both.left]
 angle_rad = 0.2
 strength = 1.5
 curvature = 0.0
-[station.controls.both.top]
+[segment.station.controls.both.top]
 angle_rad = 0.0
 strength = 0.8
 curvature = 0.0
@@ -312,16 +315,24 @@ def _spiral(radius: float, length: float, width: float = 0.1, height: float = 0.
     )
 
 
-def _span(first: str, second: str, controls: str = CONTROLS) -> od.Definition:
-    text = 'format = 1\nname = "Body"\n' + LIMITS + "[tessellation]\npoints_round = 17\n"
-    text += '[[mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
-    text += '\n[[station]]\nname = "a"\nx_m = 0.0\n[station.section]\n' + first + controls
+def _span(first: str, second: str, controls: str = CONTROLS) -> od.Segment:
+    text = (
+        'format = 1\nname = "Body"\n'
+        + LIMITS
+        + '[[segment]]\nname = "Body"\n[segment.tessellation]\npoints_round = 17\n'
+    )
+    text += '[[segment.mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
     text += (
-        '\n[[station]]\nname = "b"\nx_m = 0.06\npoints_along = 10\n[station.section]\n'
+        '\n[[segment.station]]\nname = "a"\nx_m = 0.0\n[segment.station.section]\n'
+        + first
+        + controls
+    )
+    text += (
+        '\n[[segment.station]]\nname = "b"\nx_m = 0.06\npoints_along = 10\n[segment.station.section]\n'
         + second
         + controls
     )
-    return od.parse(text, "body.toml")
+    return od.only_segment(od.parse(text, "body.toml"))
 
 
 DECIDED = _spiral(0.01, 0.01132)
@@ -454,12 +465,12 @@ def _tip_body(
     section: str = 'type = "rounded_rectangle", width_m = 0.1, height_m = 0.1, corner_radius_m = 0.01',
     top_bottom_strength: float = 1.0,
     aft: bool = False,
-) -> od.Definition:
+) -> od.Segment:
     """A point and one station `gap_m` from it: the point first, or last with `aft`. The point's
     right and left sides have strength 1, its top and bottom `top_bottom_strength`."""
     angle = math.radians(tip_angle_deg)
     tip_controls = "\n".join(
-        f"[station.controls.{'previous' if aft else 'next'}.{side}]\nangle_rad = {angle!r}\n"
+        f"[segment.station.controls.{'previous' if aft else 'next'}.{side}]\nangle_rad = {angle!r}\n"
         f"strength = {strength!r}\ncurvature = {tip_curvature!r}"
         for side, strength in (
             ("right", 1.0),
@@ -468,23 +479,25 @@ def _tip_body(
             ("bottom", top_bottom_strength),
         )
     )
-    tip = f'[[station]]\nname = "tip"\nx_m = {gap_m if aft else 0.0!r}\nsection = {{ type = "point" }}\n'
+    tip = f'[[segment.station]]\nname = "tip"\nx_m = {gap_m if aft else 0.0!r}\nsection = {{ type = "point" }}\n'
     tip += "points_along = 10\n" if aft else ""
     tip += tip_controls + "\n"
     body = (
-        f'[[station]]\nname = "body"\nx_m = {0.0 if aft else gap_m!r}\nsection = {{ {section} }}\n'
+        f'[[segment.station]]\nname = "body"\nx_m = {0.0 if aft else gap_m!r}\nsection = {{ {section} }}\n'
         + ("" if aft else "points_along = 10\n")
-        + f"[station.controls.{'next' if aft else 'previous'}.all_sides]\n"
+        + f"[segment.station.controls.{'next' if aft else 'previous'}.all_sides]\n"
         f"angle_rad = {math.radians(body_angle_deg)!r}\nstrength = 1.0\ncurvature = 0.0\n"
     )
     planes = (
-        '[[mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
-        '[[mirror_plane]]\nname = "z0"\nnormal = [0.0, 0.0, 1.0]\n'
+        '[[segment.mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
+        '[[segment.mirror_plane]]\nname = "z0"\nnormal = [0.0, 0.0, 1.0]\n'
     )
     stations = body + tip if aft else tip + body
-    return od.parse(
-        f'format = 1\nname = "Tip"\n[tessellation]\npoints_round = 17\n{planes}{stations}',
-        "tip.toml",
+    return od.only_segment(
+        od.parse(
+            f'format = 1\nname = "Tip"\n[[segment]]\nname = "Tip"\n\n[segment.tessellation]\npoints_round = 17\n{planes}{stations}',
+            "tip.toml",
+        )
     )
 
 
@@ -582,23 +595,23 @@ def test_oml_loft_blunt_tip_one_curvature():
 # ------------------------------------------------------- a circle whose sides' controls differ
 
 
-def _differing_circle(second: str) -> od.Definition:
+def _differing_circle(second: str) -> od.Segment:
     """An 85 mm circle whose four sides' controls all differ, 50 mm ahead of `second`."""
     text = (
         'format = 1\nname = "Circle"\n'
         "limits = { min_corner_radius_m = 0.001, max_setback_m = 0.05 }\n"
-        "[tessellation]\npoints_round = 17\n"
-        '[[mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
-        '[[station]]\nname = "circle"\nx_m = 0.0\n'
+        '[[segment]]\nname = "Circle"\n[segment.tessellation]\npoints_round = 17\n'
+        '[[segment.mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
+        '[[segment.station]]\nname = "circle"\nx_m = 0.0\n'
         'section = { type = "circle", diameter_m = 0.085 }\n'
-        "[station.controls.next.right]\nangle_rad = 0.2\nstrength = 1.25\ncurvature = -1.0\n"
-        "[station.controls.next.left]\nangle_rad = 0.2\nstrength = 1.25\ncurvature = -1.0\n"
-        "[station.controls.next.top]\nangle_rad = 0.5\nstrength = 0.8\ncurvature = 0.0\n"
-        "[station.controls.next.bottom]\nangle_rad = -0.1\nstrength = 1.5\ncurvature = 0.5\n"
-        f'[[station]]\nname = "second"\nx_m = 0.05\npoints_along = 10\nsection = {{ {second} }}\n'
-        "[station.controls.previous.all_sides]\nangle_rad = 0.0\nstrength = 1.0\ncurvature = 0.0\n"
+        "[segment.station.controls.next.right]\nangle_rad = 0.2\nstrength = 1.25\ncurvature = -1.0\n"
+        "[segment.station.controls.next.left]\nangle_rad = 0.2\nstrength = 1.25\ncurvature = -1.0\n"
+        "[segment.station.controls.next.top]\nangle_rad = 0.5\nstrength = 0.8\ncurvature = 0.0\n"
+        "[segment.station.controls.next.bottom]\nangle_rad = -0.1\nstrength = 1.5\ncurvature = 0.5\n"
+        f'[[segment.station]]\nname = "second"\nx_m = 0.05\npoints_along = 10\nsection = {{ {second} }}\n'
+        "[segment.station.controls.previous.all_sides]\nangle_rad = 0.0\nstrength = 1.0\ncurvature = 0.0\n"
     )
-    return od.parse(text, "circle.toml")
+    return od.only_segment(od.parse(text, "circle.toml"))
 
 
 @pytest.mark.parametrize(
@@ -630,7 +643,7 @@ def test_oml_loft_differing_circle_spread_within_limit(second):
 def test_oml_loft_patch_normal_is_exact():
     """`loft.patch_normal` is the unit cross product of the patch's exact first derivatives, at
     interior points of every patch of today's nose (IP-OML-31)."""
-    nose = od.read(oml_export.OML_DIR / "nose.toml")
+    nose = od.only_segment(od.read(oml_export.OML_DIR / "nose.toml"))
     for patch in loft.loft(nose):
         for s, f in ((0.3, 0.4), (0.7, 0.9)):
             ds, df = _derivatives(patch, s, f)[:2]

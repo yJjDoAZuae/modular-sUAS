@@ -5,8 +5,9 @@
 importing today's model ([oml.md §4](../design/oml.md#4-import-from-openvsp--4)).
 **Read by:** `read()` in [`oml/definition.py`](../../src/Fuselage/tools/oml/definition.py)
 
-One file defines one body: its stations, each station's cross-section and loft controls, and the
-planes the body is symmetric about. It is the shape's primary encoding, written by hand or by an
+One file defines one shape as a list of segments, each one loft: its stations, each station's
+cross-section and loft controls, and the planes it is symmetric about. A shape of one loft, as
+today's nose and tail are, is a list of one. It is the shape's primary encoding, written by hand or by an
 import, and read by the FreeCAD builder and the export
 ([oml.md §2.3](../design/oml.md#23-the-definition-file)). It is TOML, read with the standard
 library's `tomllib`.
@@ -31,11 +32,28 @@ A section's four sides are named as OpenVSP names them: `right` (its $t$ = 0 sid
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
 | `format` | integer | — | `= 1` | Version of this layout; a reader refuses one it does not know |
-| `name` | string | — | Non-empty | The shape's name; the export names the OpenVSP geometry after it |
+| `name` | string | — | Non-empty | The shape's name |
 | `limits` | table | — | Optional | Shape-wide limits on spiral corners, below |
-| `tessellation` | table | — | Required | The analysis tessellation OpenVSP facets the body with, below |
-| `mirror_plane` | array of tables | — | At least 0 | The planes the body is symmetric about, below |
-| `station` | array of tables | — | At least 2 | The stations, in order along the body, below |
+| `segment` | array of tables | — | At least 1 | The segments, below |
+
+No other key is read at the top of the file: a station, a mirror plane or a tessellation belongs to
+a segment, and one written outside a segment is refused, naming the key. There is no one-loft form
+without a `[[segment]]`.
+
+### `[[segment]]`
+
+One loft, and one OpenVSP fuselage component
+([oml.md §2.1](../design/oml.md#21-what-it-holds)). Several segments are fused into one solid
+where they overlap along the body; that build, and the import and export of several components,
+are not yet implemented, and every consumer today refuses a definition of more than one segment
+(oml.md plan IP-OML-42 and IP-OML-43).
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `name` | string | — | Non-empty; unique among segments | How errors refer to the segment; the export names the OpenVSP fuselage component after it |
+| `tessellation` | table | — | Required | The analysis tessellation OpenVSP facets the segment with, below |
+| `mirror_plane` | array of tables | — | At least 0 | The planes the segment is symmetric about, below |
+| `station` | array of tables | — | At least 2 | The stations, in order along the segment, below |
 
 ### `limits`
 
@@ -46,7 +64,7 @@ Read only when a station has a spiral-transition section ([oml.md §3.6](../desi
 | `min_corner_radius_m` | float | m | > 0 | R_min: a spiral corner with a smaller arc radius is refused |
 | `max_setback_m` | float | m | > 0 | T_max: a spiral corner whose setback T(Θ) exceeds it is refused |
 
-### `tessellation`
+### `[segment.tessellation]`
 
 The number of points OpenVSP's analysis tools facet the body with around it
 ([oml.md §2.1](../design/oml.md#21-what-it-holds)). It is not part of the shape: the FreeCAD
@@ -66,18 +84,18 @@ that is 1.45 mm at 17 points around the circumference, 0.22 mm at 73 and 0.0074 
 OpenVSP's points along an end cap (`CapUMinTess`, `CapUMaxTess`) are not held; the export leaves
 them at OpenVSP's default.
 
-### `[[mirror_plane]]`
+### `[[segment.mirror_plane]]`
 
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
-| `name` | string | — | Unique among planes | How errors and rendered views refer to the plane |
+| `name` | string | — | Unique among the segment's planes | How errors and rendered views refer to the plane |
 | `normal` | array of 3 floats | — | Unit length within 10⁻⁹; $x$ component 0 within 10⁻⁹ | The plane's unit normal. The plane passes through the body axis, so its normal is perpendicular to $x$ |
 
-### `[[station]]`
+### `[[segment.station]]`
 
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
-| `name` | string | — | Unique among stations | How errors refer to the station |
+| `name` | string | — | Unique among the segment's stations | How errors refer to the station |
 | `x_m` | float | m | Not less than the previous station's | Position along the body axis. Two stations may share it |
 | `y_m` | float | m | Optional, default 0 | Section center's offset toward $+y$ |
 | `z_m` | float | m | Optional, default 0 | Section center's offset upward |
@@ -90,7 +108,7 @@ them at OpenVSP's default.
 A station rotated out of the body's plane is not representable. OpenVSP's rotations of a
 cross-section are not part of this layout, and the import refuses a model that uses them.
 
-### `[station.section]`
+### `[segment.station.section]`
 
 `type` selects the cross-section, and the other keys are that type's. A key that does not belong
 to the type is refused.
@@ -177,7 +195,7 @@ A file written for the earlier layout, which had a per-corner `corner_rule` key,
 it is read, naming the file, the station and the field `section.corner_rule`, even when the rule it
 names is the quintic.
 
-### `[station.closure]`
+### `[segment.station.closure]`
 
 How OpenVSP closes the body at a first or last station that is not a point: one to one with
 OpenVSP's fuselage end caps (`CapUMinOption` at the first station, `CapUMaxOption` at the last, and
@@ -207,7 +225,7 @@ other on every side at both stations, is refused, naming the point and saying to
 neighbor's `closure` with `type = "flat"` instead. The import from OpenVSP converts such a station,
 as today's `.vsp3` writes its ends, into that closure.
 
-### `[station.controls]`
+### `[segment.station.controls]`
 
 The loft controls ([oml.md §2.4](../design/oml.md#24-how-openvsp-evaluates-the-definition)).
 `previous` holds the controls toward the previous station and `next` those toward the next
@@ -257,8 +275,8 @@ None within the file: a definition names no other file.
 ## Constraints and Validation
 
 `read()` checks every constraint above when the file is read, and refuses the file on the first
-violation with a message naming the file, the station (by `name`, or by index if the name is the
-problem) and the field. Beyond the per-field constraints:
+violation with a message naming the file, the segment and the station (each by `name`, or by
+index if the name is the problem) and the field. Beyond the per-field constraints:
 
 - the stations' `x_m` never decrease;
 - a `point` station is first or last;
@@ -272,7 +290,9 @@ problem) and the field. Beyond the per-field constraints:
 - a `spiral_rounded_rectangle` needs `limits`;
 - `tessellation.points_round` is $8k + 1$ between 9 and 1001, and every station but the first has
   `points_along` between 2 and 1000;
-- mirror plane names are unique, as are station names.
+- segment names are unique; within a segment, mirror plane names are unique, as are station
+  names;
+- a station, mirror plane or tessellation is inside a segment, never at the top of the file.
 
 The loft refuses a `rounded_rectangle` corner of radius zero that a mirror plane crosses, naming the
 station and the plane, since a square corner cannot meet the plane square
@@ -293,44 +313,47 @@ refuses the first; the import checks the second against OpenVSP's surface.
 format = 1
 name = "nose"
 
-[tessellation]
+[[segment]]
+name = "nose"  # a shape of one loft: one segment
+
+[segment.tessellation]
 points_round = 73  # 8k + 1; OpenVSP's analysis facets around the body
 
-[[mirror_plane]]
+[[segment.mirror_plane]]
 name = "y0"
 normal = [0.0, 1.0, 0.0]
 
-[[station]]
+[[segment.station]]
 name = "tip"
 x_m = 0.0
 section = { type = "point" }
-[station.controls.next.all_sides]
+[segment.station.controls.next.all_sides]
 angle_rad = 1.5707963267948966  # leaves radially: a rounded tip
 strength = 0.75
 curvature = 0.0
 
-[[station]]
+[[segment.station]]
 name = "bulkhead"
 x_m = 0.05
 continuity = 2
 points_along = 20  # along the span from "tip"
-[station.section]
+[segment.station.section]
 type = "rounded_rectangle"
 width_m = 0.1
 height_m = 0.1
 corner_radius_m = 0.01
-[station.controls.both.all_sides]
+[segment.station.controls.both.all_sides]
 angle_rad = 0.0
 strength = 1.0
 curvature = 0.0
 
-[[station]]
+[[segment.station]]
 name = "aft"
 x_m = 0.08
 points_along = 12
 section = { type = "circle", diameter_m = 0.085 }
 closure = { type = "round", length = 0.5 }  # OpenVSP's round end cap, half as long as wide
-[station.controls.previous.all_sides]
+[segment.station.controls.previous.all_sides]
 angle_rad = 0.0
 curvature = 0.0
 ```

@@ -68,7 +68,7 @@ def vsp_peak_by_density(vsp: ModuleType, s: float, densities: list[int]) -> list
     from oml import definition as od
     from oml import vsp_io
 
-    definition = od.read(NOSE)
+    definition = od.only_segment(od.read(NOSE))
     vsp.VSPRenew()
     geom = vsp_io.build(vsp, definition)
     vsp.Update()

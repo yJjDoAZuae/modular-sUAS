@@ -18,8 +18,8 @@ from test_oml_loft import _derivatives, _tip_body  # noqa: E402
 
 pytestmark = requires_freecad
 
-NOSE = od.read(oml_export.OML_DIR / "nose.toml")
-TAIL = od.read(oml_export.OML_DIR / "tail.toml")
+NOSE = od.only_segment(od.read(oml_export.OML_DIR / "nose.toml"))
+TAIL = od.only_segment(od.read(oml_export.OML_DIR / "tail.toml"))
 U_VALUES = sorted(
     {
         float(row["U"])
@@ -37,15 +37,17 @@ def solid(fc):
     return fc.module("oml_solid")
 
 
-def _body(stations: str, planes: str = "y0") -> od.Definition:
+def _body(stations: str, planes: str = "y0") -> od.Segment:
     plane_text = {
-        "y0": '[[mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n',
-        "y0z0": '[[mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
-        '[[mirror_plane]]\nname = "z0"\nnormal = [0.0, 0.0, 1.0]\n',
+        "y0": '[[segment.mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n',
+        "y0z0": '[[segment.mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n'
+        '[[segment.mirror_plane]]\nname = "z0"\nnormal = [0.0, 0.0, 1.0]\n',
     }[planes]
-    return od.parse(
-        f'format = 1\nname = "Body"\n[tessellation]\npoints_round = 17\n{plane_text}{stations}',
-        "body.toml",
+    return od.only_segment(
+        od.parse(
+            f'format = 1\nname = "Body"\n[[segment]]\nname = "Body"\n\n[segment.tessellation]\npoints_round = 17\n{plane_text}{stations}',
+            "body.toml",
+        )
     )
 
 
@@ -54,14 +56,14 @@ def _station(name: str, x: float, section: str, controls: str, closure: str = ""
     # every body here starts at x = 0, and its first station ends no span
     along = "" if x == 0.0 else "points_along = 10\n"
     return (
-        f'[[station]]\nname = "{name}"\nx_m = {x!r}\n{along}section = {{ {section} }}\n{closure_line}'
+        f'[[segment.station]]\nname = "{name}"\nx_m = {x!r}\n{along}section = {{ {section} }}\n{closure_line}'
         f"{controls}\n"
     )
 
 
 def _controls(direction: str, angle_rad: float = 0.0, strength: float = 1.0) -> str:
     return (
-        f"[station.controls.{direction}.all_sides]\nangle_rad = {angle_rad!r}\n"
+        f"[segment.station.controls.{direction}.all_sides]\nangle_rad = {angle_rad!r}\n"
         f"strength = {strength!r}\ncurvature = 0.0\n"
     )
 
@@ -128,7 +130,7 @@ def test_oml_rounded_rectangle_corner_exact(solid):
         assert max(curvatures) - min(curvatures) < 1e-9
 
 
-def _volume_from_patches(body: od.Definition, copies: int) -> float:
+def _volume_from_patches(body: od.Segment, copies: int) -> float:
     """The solid's volume in mm^3 from the divergence theorem on the exact patches, independent of
     FreeCAD: (1/3) times the flux of the position through the patches and the planar end faces."""
     nodes, weights = np.polynomial.legendre.leggauss(16)

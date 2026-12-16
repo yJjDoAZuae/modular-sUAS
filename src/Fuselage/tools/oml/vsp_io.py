@@ -236,7 +236,7 @@ def spiral_edit_curve(s: od.SpiralRoundedRectangle, station: str) -> od.BezierSp
     return od.BezierSpline(s.width_m, s.height_m, tuple(points), tuple(u), (True,) * len(u))
 
 
-def for_openvsp(definition: od.Definition) -> od.Definition:
+def for_openvsp(definition: od.Segment) -> od.Segment:
     """The definition as OpenVSP receives it: each spiral section replaced by its cubic edit curve."""
     stations = tuple(
         replace(st, section=spiral_edit_curve(st.section, st.name))
@@ -247,7 +247,7 @@ def for_openvsp(definition: od.Definition) -> od.Definition:
     return replace(definition, stations=stations)
 
 
-def body_extent_m(definition: od.Definition) -> tuple[float, float]:
+def body_extent_m(definition: od.Segment) -> tuple[float, float]:
     """Where the body starts along x and its length; OpenVSP places stations as fractions of it."""
     x0 = definition.stations[0].x_m
     length = definition.stations[-1].x_m - x0
@@ -256,7 +256,7 @@ def body_extent_m(definition: od.Definition) -> tuple[float, float]:
     return x0, length
 
 
-def station_parms(definition: od.Definition) -> list[dict[str, float]]:
+def station_parms(definition: od.Segment) -> list[dict[str, float]]:
     """Every cross-section parameter the export sets, per station, in OpenVSP's names and units.
 
     OpenVSP's first station lofts its one span from its L controls (oml.md section 2.4, step 6),
@@ -297,7 +297,7 @@ def station_parms(definition: od.Definition) -> list[dict[str, float]]:
     return out
 
 
-def cap_parms(definition: od.Definition) -> dict[str, float]:
+def cap_parms(definition: od.Segment) -> dict[str, float]:
     """The fuselage's end-cap parameters for each end's closure, in OpenVSP's names."""
     out = {}
     for index, prefix in CAP_PREFIX.items():
@@ -328,7 +328,7 @@ def _set(vsp: ModuleType, xsec: str, name: str, value: float) -> None:
     vsp.SetParmVal(parm, float(value))
 
 
-def build(vsp: ModuleType, definition: od.Definition) -> str:
+def build(vsp: ModuleType, definition: od.Segment) -> str:
     """Add the definition to the open model as one fuselage, and return its geometry id.
 
     A station's position is clamped between its neighbors' last-updated positions, so positions
@@ -392,7 +392,7 @@ def find_geom(vsp: ModuleType, name: str) -> str:
     return str(found[0])
 
 
-def readback_errors(vsp: ModuleType, geom: str, definition: od.Definition) -> list[str]:
+def readback_errors(vsp: ModuleType, geom: str, definition: od.Segment) -> list[str]:
     """Every parameter of `geom` that differs from what `station_parms` asks for."""
     definition = for_openvsp(definition)
     errors = []
@@ -435,13 +435,14 @@ def export(vsp: ModuleType, definition: od.Definition, path: Path) -> None:
     The model open in `vsp` is cleared. Raises RuntimeError naming every parameter that did not
     survive the write; the file is left in place so that it can be inspected.
     """
+    segment = od.only_segment(definition)
     vsp.ClearVSPModel()
-    build(vsp, definition)
+    build(vsp, segment)
     vsp.WriteVSPFile(str(path))
     vsp.ClearVSPModel()
     vsp.ReadVSPFile(str(path))
     vsp.Update()
-    errors = readback_errors(vsp, find_geom(vsp, definition.name), definition)
+    errors = readback_errors(vsp, find_geom(vsp, segment.name), segment)
     if errors:
         raise RuntimeError(f"{path}: the export did not hold its values:\n  " + "\n  ".join(errors))
 
@@ -656,7 +657,8 @@ def read_model(
             )
         )
     points_round = int(vsp.GetParmVal(geom, "Tess_W", "Shape"))
-    return od.Definition(name, tuple(_flat_ends(stations)), mirror_planes, None, points_round)
+    segment = od.Segment(name, tuple(_flat_ends(stations)), mirror_planes, None, points_round)
+    return od.Definition(name, (segment,), None)
 
 
 def _read_closure(vsp: ModuleType, geom: str, prefix: str, station: str) -> od.Closure:
