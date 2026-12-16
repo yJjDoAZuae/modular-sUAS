@@ -14,9 +14,9 @@ Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; 
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
 **Status summary, 2026-12-16.** Counted from the implementation plans, which are the accurate
-record: **271 of 354 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 73 live and unfinished (10 active, 16 to do, 47 blocked), 10
-superseded or withdrawn. The OML plan alone holds 35 of the 73. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
+record: **272 of 354 work items done** across the six plans in
+[PLANS.md](implementation/PLANS.md), 72 live and unfinished (10 active, 15 to do, 47 blocked), 10
+superseded or withdrawn. The OML plan alone holds 34 of the 72. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
 questions in [cowl.md](design/cowl.md).

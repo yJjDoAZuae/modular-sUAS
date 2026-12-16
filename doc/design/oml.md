@@ -2825,10 +2825,10 @@ component it is given (IP-OML-43).
 The import reads a fuselage, and a body of revolution once §3.9 is built (IP-OML-47). It refuses,
 naming the component and what it found, any other kind of component, a fuselage marked as a
 void (`Negative_Volume_Flag`), and a station that OpenVSP moves, turns or scales off its place
-(`DeltaX`, `DeltaY`, `DeltaZ`, `Theta`, `Scale`) or gives a chevron, since the definition holds
-none of these. **Not yet implemented** (IP-OML-44): today an ellipsoid or a Cobra imports as a
-definition of no stations, a stack fails, a station's `DeltaZ` is dropped, a void imports as a
-solid, and the rest are refused only when they break a mirror plane. The pod, the
+(`DeltaX`, `DeltaY`, `Theta`, `Scale`, `ShiftLE`) or gives a chevron, since the definition holds
+none of these. **Implemented** (IP-OML-44). Each of the five moves OpenVSP's surface of today's nose
+by 0.014 to 0.021 m when set at one station; OpenVSP 3.50.5's fuselage section has no `DeltaZ`. A
+body of revolution is refused as its kind until §3.9 is built. The pod, the
 ellipsoid and the Cobra are read once §3.11 is built (IP-OML-53 to IP-OML-55); the stack is read
 once its kind is built (IP-OML-57, [OQ-DES-OML53](#open-questions)).
 
@@ -8657,6 +8657,12 @@ still falls back to rule L, as a straight stretch without a partner always has.
 | `test_oml_committed_definitions_are_today_model` | Today's [`cad/modular_sUAS_nose_tail.vsp3`](../../src/Fuselage/cad/modular_sUAS_nose_tail.vsp3), imported with the mirror planes written in [`oml/nose.toml`](../../src/Fuselage/oml/nose.toml) and [`oml/tail.toml`](../../src/Fuselage/oml/tail.toml) | The import equals each committed definition file in every station, cross-section parameter, loft control and mirror plane, so the committed files are what importing today's model writes |
 | `test_oml_export_of_today_shape_is_the_committed_surface` | Each committed definition, nose and tail, exported and compared with today's `.vsp3` | Each surface's points lie on the other's within 10⁻⁹ m both ways, though the export closes each end with OpenVSP's flat cap where the model has a point station; on the tail this holds only because the import rescales the strengths of the stations whose length scale the dropped points changed (§2.3) |
 | `test_oml_import_unsupported_type_refused` | A `.vsp3` with an unsupported cross-section type | Import refuses, naming the station and type |
+| `test_oml_import_copy_refused` | A fuselage with OpenVSP's planar (XZ) or axial copy set | Import refuses, naming the component and the flag |
+| `test_oml_import_converging_copy_refused` | A fuselage whose stations lie off the center plane, with the XZ copy | Import refuses, naming the flag |
+| `test_oml_import_other_kind_refused` | An ellipsoid, a Cobra, a stack, a pod and a body of revolution | Import refuses each, naming its kind |
+| `test_oml_import_void_refused` | A fuselage with `Negative_Volume_Flag` set | Import refuses, naming the component and the flag |
+| `test_oml_import_moved_station_refused` | A station with `DeltaX`, `DeltaY`, `Theta`, `Scale` or `ShiftLE` off OpenVSP's default, no mirror plane given | Import refuses, naming the station and the parameter |
+| `test_oml_import_chevron_refused` | A chevron on the last station | Import refuses, naming the station |
 | `test_oml_import_asymmetric_plane_refused` | A `.vsp3` not symmetric about a specified plane | Import refuses, naming the plane and the largest asymmetry |
 | `test_oml_definition_file_round_trips` | A definition file read and written back | Every value reads back equal |
 | `test_oml_approximated_section_keeps_curvature_shape` | The NACA 2412's upper and lower surfaces, and a superellipse quarter with $n = 4$, fitted as §3.5 decides | Within 0.002 % of the size and 1 % of the largest curvature; the formula's curvature extrema and inflections, no more and no fewer; across the 2412's step at maximum camber, no extremum the formula lacks |

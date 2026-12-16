@@ -454,6 +454,15 @@ SYMMETRY_W_SAMPLES = 32
 #: Cross-section placement OpenVSP allows and the definition does not hold (oml_definition.md).
 UNSUPPORTED_PLACEMENT = ("XRotate", "YRotate", "ZRotate", "Spin")
 
+#: A station's own move, turn and scale of its curve in the section's plane, at OpenVSP's defaults.
+#: Each moves OpenVSP's surface (by 0.014 to 0.021 m on today's nose, 2026-12-16) and the definition
+#: holds none of them (oml.md section 4), so a station that sets one is refused. OpenVSP 3.50.5's
+#: fuselage section has no `DeltaZ`.
+STATION_CURVE_DEFAULTS = {"DeltaX": 0.0, "DeltaY": 0.0, "Theta": 0.0, "Scale": 1.0, "ShiftLE": 0.0}
+
+#: The kind of component the import reads, as OpenVSP's `GetGeomTypeName` gives it.
+FUSELAGE_KIND = "Fuselage"
+
 #: The geometry's own transform, which must be the identity apart from its position along x.
 UNSUPPORTED_XFORM = (
     "Y_Rel_Location",
@@ -560,6 +569,16 @@ def read_model(
     station lofts from its L controls, so they become its controls toward the next station.
     """
     name = vsp.GetGeomName(geom)
+    kind = vsp.GetGeomTypeName(geom)
+    if kind != FUSELAGE_KIND:
+        raise ModelRefused(
+            f"{name!r} is a {kind}; the import reads a fuselage only (oml.md section 4)"
+        )
+    if vsp.GetParmVal(geom, "Negative_Volume_Flag", "Negative_Volume_Props") != 0.0:
+        raise ModelRefused(
+            f"{name!r}: Negative_Volume_Flag is set; OpenVSP cuts it from other components as a "
+            "void, and the definition holds a solid (oml.md section 4)"
+        )
     for parm in UNSUPPORTED_XFORM:
         value = vsp.GetParmVal(geom, parm, "XForm")
         if value != 0.0:
@@ -589,6 +608,18 @@ def read_model(
                     f"station {station!r}: {parm} is not 0; a rotated cross-section is not "
                     "supported"
                 )
+        for parm, default in STATION_CURVE_DEFAULTS.items():
+            value = _get(vsp, xs, parm)
+            if value != default:
+                raise ModelRefused(
+                    f"station {station!r}: {parm} is {value!r}, not OpenVSP's {default!r}; "
+                    "the definition holds no move, turn or scale of a section (oml.md section 4)"
+                )
+        if _get(vsp, xs, "Chevron_Type") != 0.0:
+            raise ModelRefused(
+                f"station {station!r}: it has a chevron, which the definition does not hold "
+                "(oml.md section 4)"
+            )
         section = _read_section(vsp, xs, station)
         controls = {d: dict.fromkeys(od.Side, od.UNSET) for d in od.Direction}
         for side, prefix in SIDE_PREFIX.items():

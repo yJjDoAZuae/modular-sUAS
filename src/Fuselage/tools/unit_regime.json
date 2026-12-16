@@ -1249,6 +1249,10 @@
    "reason": "OpenVSP's enum values",
    "unit": "none"
   },
+  "oml.vsp_io.STATION_CURVE_DEFAULTS": {
+   "reason": "OpenVSP parameter names with their defaults: no move, no turn and a unit scale, the same in any unit",
+   "unit": "none"
+  },
   "oml.vsp_io.SYMMETRY_TOL_M": {
    "reason": "a distance in OpenVSP model units, fixed at 1 m",
    "unit": "m"

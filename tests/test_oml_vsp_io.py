@@ -373,3 +373,58 @@ def test_oml_import_converging_copy_refused(vsp, tmp_path: Path):
     vsp.Update()
     with pytest.raises(vsp_io.ModelRefused, match="Sym_Planar_Flag"):
         vsp_io.import_model(vsp, geom, ())
+
+
+@pytest.mark.parametrize(
+    ("kind", "name"),
+    [
+        ("ELLIPSOID", "Ellipsoid"),
+        ("COBRA", "Cobra"),
+        ("STACK", "Stack"),
+        ("POD", "Pod"),
+        ("BODYOFREVOLUTION", "BodyOfRevolution"),
+    ],
+)
+def test_oml_import_other_kind_refused(vsp, kind, name):
+    """A component that is not a fuselage is refused naming its kind, where an ellipsoid or a
+    Cobra imported as no stations and a stack raised `KeyError` (oml.md section 4; IP-OML-44)."""
+    vsp.ClearVSPModel()
+    geom = vsp.AddGeom(kind)
+    vsp.Update()
+    with pytest.raises(vsp_io.ModelRefused, match=f"is a {name};"):
+        vsp_io.import_model(vsp, geom, ())
+
+
+def test_oml_import_void_refused(vsp, tmp_path: Path):
+    """A fuselage OpenVSP cuts from others as a void is refused, where it imported as a solid."""
+    vsp_io.export(vsp, _nose(), tmp_path / "nose.vsp3")
+    geom = vsp_io.find_geom(vsp, "Nose")
+    vsp.SetParmVal(vsp.FindParm(geom, "Negative_Volume_Flag", "Negative_Volume_Props"), 1.0)
+    vsp.Update()
+    with pytest.raises(vsp_io.ModelRefused, match="'Nose': Negative_Volume_Flag"):
+        vsp_io.import_model(vsp, geom, ())
+
+
+@pytest.mark.parametrize("parm", vsp_io.STATION_CURVE_DEFAULTS)
+def test_oml_import_moved_station_refused(vsp, tmp_path: Path, parm):
+    """A station whose curve OpenVSP moves, turns or scales is refused naming the station and the
+    parameter, with no mirror plane given, so the refusal is not the symmetry check's."""
+    vsp_io.export(vsp, _nose(), tmp_path / "nose.vsp3")
+    geom = vsp_io.find_geom(vsp, "Nose")
+    xs = vsp.GetXSec(vsp.GetXSecSurf(geom, 0), 1)
+    vsp.SetParmVal(vsp.GetXSecParm(xs, parm), vsp_io.STATION_CURVE_DEFAULTS[parm] + 0.2)
+    vsp.Update()
+    with pytest.raises(vsp_io.ModelRefused, match=f"station 'station_1': {parm} is"):
+        vsp_io.import_model(vsp, geom, ())
+
+
+def test_oml_import_chevron_refused(vsp, tmp_path: Path):
+    """A chevron on the last station is refused naming the station, where it was caught only as
+    an asymmetry about z0."""
+    vsp_io.export(vsp, _nose(), tmp_path / "nose.vsp3")
+    geom = vsp_io.find_geom(vsp, "Nose")
+    xs = vsp.GetXSec(vsp.GetXSecSurf(geom, 0), 3)
+    vsp.SetParmVal(vsp.GetXSecParm(xs, "Chevron_Type"), 1.0)
+    vsp.Update()
+    with pytest.raises(vsp_io.ModelRefused, match="station 'station_3': it has a chevron"):
+        vsp_io.import_model(vsp, geom, ())

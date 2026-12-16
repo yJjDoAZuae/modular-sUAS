@@ -12,7 +12,8 @@ import,COBRA,,,"imported without a message, as a definition of 0 stations"
 import,STACK,,,KeyError: OpenVSP has no cross-section parameter 'XLocPercent'
 import,POD,,,"refused, but as not symmetric about mirror plane y0 (1.33 m)"
 import,BODYOFREVOLUTION,,,"refused, but as not symmetric about mirror plane y0 (3.0 m)"
-import,"fuselage, station 1 DeltaZ 0.2, mirror plane y0 only",,,"imported without a message; station read as an unshifted 85 mm circle at z = 0 while OpenVSP's top point of it lies at x 0.0019 m, z 0.0387 m"
+import,"fuselage, station 1 DeltaZ",,,"no such parameter: OpenVSP 3.50.5's fuselage section has DeltaX, DeltaY, Theta, Scale and ShiftLE only. Corrected 2026-12-16: this row reported DeltaZ 0.2 as imported without a message, from a probe whose setting found no parameter and changed nothing"
+import,"fuselage, station 1 ShiftLE 0.2, no mirror plane",,,"OpenVSP's surface moves by up to 0.0135 m (0.0199 m at station 2), measured 2026-12-16; refused since IP-OML-44"
 import,"fuselage, station 1 Theta 10 deg, DeltaY 0.2, Scale 1.2 or DeltaX 0.2",,,"refused, but only as asymmetric about a mirror plane; the surface moves 0.015 to 0.017 m"
 import,"fuselage, chevron on the last station, amplitudes 0.1",,,"refused, but only as asymmetric about z0 (0.0997 m)"
 import,"fuselage, Negative_Volume_Flag 1",,,imported without a message; OpenVSP treats the component as a void cut from others
