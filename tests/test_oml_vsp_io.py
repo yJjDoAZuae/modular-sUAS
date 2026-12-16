@@ -348,3 +348,28 @@ def test_oml_round_ext_cap_refused(vsp, tmp_path: Path):
     vsp.Update()
     with pytest.raises(vsp_io.ModelRefused, match="station_3.*round, extended"):
         vsp_io.import_model(vsp, geom, ())
+
+
+@pytest.mark.parametrize("parm", vsp_io.COPY_FLAGS)
+def test_oml_import_copy_refused(vsp, tmp_path: Path, parm):
+    """A copy of the body (OpenVSP's component symmetry) is refused, naming the component and the
+    flag, since the definition cannot hold it (oml.md section 2.1; IP-OML-37)."""
+    vsp_io.export(vsp, _nose(), tmp_path / "nose.vsp3")
+    geom = vsp_io.find_geom(vsp, "Nose")
+    flag = vsp.SYM_XZ if parm == "Sym_Planar_Flag" else vsp.SYM_ROT_X
+    vsp.SetParmVal(vsp.FindParm(geom, parm, "Sym"), flag)
+    vsp.Update()
+    with pytest.raises(vsp_io.ModelRefused, match=f"'Nose'.*{parm}"):
+        vsp_io.import_model(vsp, geom, ())
+
+
+def test_oml_import_converging_copy_refused(vsp, tmp_path: Path):
+    """Stations that converge on the center plane with the XZ copy, as twin ducts meeting one
+    engine (oml.md OQ-DES-OML43), are refused too: the copy is what is refused, not its shape."""
+    text = NOSE.replace("x_m = 0.006\n", "x_m = 0.006\ny_m = 0.03\n")
+    vsp_io.export(vsp, od.parse(text, "nose.toml"), tmp_path / "duct.vsp3")
+    geom = vsp_io.find_geom(vsp, "Nose")
+    vsp.SetParmVal(vsp.FindParm(geom, "Sym_Planar_Flag", "Sym"), vsp.SYM_XZ)
+    vsp.Update()
+    with pytest.raises(vsp_io.ModelRefused, match="Sym_Planar_Flag"):
+        vsp_io.import_model(vsp, geom, ())

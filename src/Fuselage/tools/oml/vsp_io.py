@@ -544,6 +544,12 @@ def _read_edit_curve(vsp: ModuleType, xs: str, station: str) -> od.FreeForm:
     return od.HermiteSpline(width, height, tuple(pts), tuple(knot_t))
 
 
+#: OpenVSP's component symmetry, which adds copies of the whole body: reflected in a plane
+#: (`Sym_Planar_Flag`) or rotated about an axis (`Sym_Axial_Flag`). The definition holds no copy
+#: (oml.md section 2.1), so the import refuses one rather than drop it without a word.
+COPY_FLAGS = ("Sym_Planar_Flag", "Sym_Axial_Flag")
+
+
 def read_model(
     vsp: ModuleType, geom: str, mirror_planes: tuple[od.MirrorPlane, ...]
 ) -> od.Definition:
@@ -562,6 +568,13 @@ def read_model(
             )
     if vsp.GetParmVal(geom, "Scale", "XForm") != 1.0:
         raise ModelRefused(f"{name!r}: its scale is not 1")
+    for parm in COPY_FLAGS:
+        value = vsp.GetParmVal(geom, parm, "Sym")
+        if value != 0.0:
+            raise ModelRefused(
+                f"{name!r}: {parm} is {int(value)}; OpenVSP copies the body, and the definition "
+                "holds no copy (oml.md section 2.1)"
+            )
     x0 = vsp.GetParmVal(geom, "X_Rel_Location", "XForm")
     length = vsp.GetParmVal(geom, "Length", "Design")
     surf = vsp.GetXSecSurf(geom, 0)
