@@ -43,7 +43,7 @@ import numpy as np
 import spiral_transition as st
 
 #: The corner's turn and the decided transition's length, in units of R.
-CORNER_TURN = math.radians(90.0)
+CORNER_TURN_RAD = math.radians(90.0)
 L_T = 1.132
 #: Spans along the body, in units of R: the tail's proportions, and half of it.
 SPANS = (7.0, 3.5)
@@ -154,7 +154,7 @@ def corner(rule: Rule, w: np.ndarray) -> tuple[list[Track], list[float]]:
     """The corner's pieces, in order, and the arc lengths of its inner joints."""
     if rule is Rule.PLAIN_CORNER:
         tau = np.linspace(0.0, 1.0, SAMPLES)
-        alpha, sp, sp_t = arc_speed(tau, 0.5 * CORNER_TURN)
+        alpha, sp, sp_t = arc_speed(tau, 0.5 * CORNER_TURN_RAD)
         one = np.ones_like(tau)
         ps, pss = _psi_rates(one, 0 * tau, sp, sp_t)
         return [Track(alpha, alpha, one, 0 * tau, tau, ps, pss)], []
@@ -162,7 +162,7 @@ def corner(rule: Rule, w: np.ndarray) -> tuple[list[Track], list[float]]:
     t = np.linspace(0.0, 1.0, SAMPLES)
     tr = transition(w, t)
     phi = float(tr["angle"][-1])
-    arc_turn = CORNER_TURN - 2.0 * phi
+    arc_turn = CORNER_TURN_RAD - 2.0 * phi
     assert arc_turn > 0.0, "a 90 deg corner has an arc at L_t = 1.132 R"
     half = 0.5 * arc_turn
     tau = np.linspace(0.0, 1.0, SAMPLES)
@@ -202,7 +202,7 @@ def corner(rule: Rule, w: np.ndarray) -> tuple[list[Track], list[float]]:
     r = slice(None, None, -1)
     piece3 = Track(
         L_T + arc_turn + (L_T - tr["s"][r]),
-        CORNER_TURN - tr["angle"][r],
+        CORNER_TURN_RAD - tr["angle"][r],
         tr["kappa"][r],
         -tr["kappa_s"][r],
         1.0 - t_psi[r],

@@ -14,9 +14,9 @@ Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; 
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
 **Status summary, 2026-12-16.** Counted from the implementation plans, which are the accurate
-record: **269 of 354 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 75 live and unfinished (10 active, 18 to do, 47 blocked), 10
-superseded or withdrawn. The OML plan alone holds 37 of the 75. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
+record: **270 of 354 work items done** across the six plans in
+[PLANS.md](implementation/PLANS.md), 74 live and unfinished (10 active, 17 to do, 47 blocked), 10
+superseded or withdrawn. The OML plan alone holds 36 of the 74. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
 questions in [cowl.md](design/cowl.md).
@@ -297,15 +297,14 @@ on one of them — IP-FC-13.**
       [OQ-ARCH-26](architecture/freecad_migration.md#open-questions) (what gates a change that
       moves the emitted `.scad`'s digits but not its geometry).
 
-      **The gate fails today, measured 2026-12-16.** `unit_regime.py` reports 0 constants stored in
-      millimeters across 224 modules, and exits with a failure: **155 module-level constants are not
-      classified in its manifest**, every one in the OML work — `tools/oml/`, the
-      `oml_station_study` scripts, `oml_views`, the `draw_oml_*` figures, `oml_render` and
-      `oml_solid`. Nothing runs the gate in a test or a hook, so they were added unchecked, and
-      until they are classified the gate cannot say whether any of them is a millimeter value. The
-      OML construction itself converts in one place, where the control net is handed to FreeCAD.
-      Classifying them, and a test that runs the gate, is IP-OML-65 in
-      [oml.md](implementation/oml.md).
+      **The gate failed and was repaired, 2026-12-16.** `unit_regime.py` exited with a failure:
+      **155 module-level constants were not classified in its manifest**, every one in the OML work,
+      and its regression file `tests/test_unit_regime.py` had five failing tests that nothing had
+      acted on. IP-OML-65 in [oml.md](implementation/oml.md) classified them, converted the degrees
+      five study modules stored to radians, renamed the angles and lengths that lacked their unit's
+      suffix, and showed every affected data file and figure unchanged; the test file passes and
+      the gate exits 0. The OML construction converts in one place, where the control net is handed
+      to FreeCAD.
 
       The check this item names — a ported part's bounding box in meters equalling the OpenSCAD
       part's in millimeters divided by 1 000 — exists as `units.bbox_m_matches_mm` and goes live

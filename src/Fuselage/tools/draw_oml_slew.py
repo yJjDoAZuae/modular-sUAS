@@ -46,7 +46,7 @@ EXPORT_DATA = _HERE.parents[2] / "doc" / "data" / "oml_export_stations.csv"
 dl.CSS = dl.CSS.replace("font-size:10px", "font-size:15px").replace(
     "font-size:11px", "font-size:16px"
 )
-SLEW_DEG = 20.0
+SLEW_RAD = math.radians(20.0)
 LINE = 21  # px between lines of text
 
 
@@ -59,7 +59,7 @@ def fig_frame(out: Path) -> Path:
     W, H = 1280, 720
     svg = dl.Svg(W, H, "the slew turns each lofting line about the section's outward normal")
     a, b = sl.SPANS["square to square"]
-    plain, slewed = sl.SlewSpan(a, b, 0, 0), sl.SlewSpan(a, b, 0, SLEW_DEG)
+    plain, slewed = sl.SlewSpan(a, b, 0.0, 0.0), sl.SlewSpan(a, b, 0.0, SLEW_RAD)
     s, ox, oy = 3.3, 600, 290
     ex, ey, ez = np.array([0.95, 0.26]), np.array([-0.62, 0.42]), np.array([0.0, -1.0])
 
@@ -90,7 +90,7 @@ def fig_frame(out: Path) -> Path:
     svg.path([to(mm(slewed.point(0, 0.5, float(u)))) for u in us], "red")
     P = mm(plain.point(0, 0.5, 0.0))
     n, t, xa = np.array([0, 1.0, 0]), np.array([0, 0, -1.0]), np.array([1.0, 0, 0])
-    phi = math.radians(SLEW_DEG)
+    phi = SLEW_RAD
     d1 = math.cos(phi) * xa + math.sin(phi) * t
     svg.arrow(to(P), to(P + 45 * n), "teal", head=11)
     tip = to(P + 45 * n)
@@ -125,7 +125,7 @@ def fig_frame(out: Path) -> Path:
         svg,
         H - 2 * LINE - 10,
         [
-            f"Gray: lofting lines without a slew. Red: the lofting line from P with a slew of {SLEW_DEG:.0f} degrees at both",
+            f"Gray: lofting lines without a slew. Red: the lofting line from P with a slew of {math.degrees(SLEW_RAD):.0f} degrees at both",
             "stations. The stations do not move; only the direction each lofting line leaves them in turns.",
         ],
     )
@@ -136,7 +136,7 @@ def fig_curves(out: Path) -> Path:
     W, H = 1100, 720
     svg = dl.Svg(W, H, "a slew's effect on the span between two 100 mm squares")
     a, b = sl.SPANS["square to square"]
-    plain, slewed = sl.SlewSpan(a, b, 0, 0), sl.SlewSpan(a, b, 0, SLEW_DEG)
+    plain, slewed = sl.SlewSpan(a, b, 0.0, 0.0), sl.SlewSpan(a, b, 0.0, SLEW_RAD)
 
     # Left: the right side, face on: x to the right, z up.
     ox, oy, s = 80, 300, 3.6
@@ -161,7 +161,7 @@ def fig_curves(out: Path) -> Path:
     svg.text((o[0] + 6, o[1] - 52), "z, up", "klbl")
     p0 = side(plain.point(0, 0.5, 0.0))
     arc = []
-    for g in np.linspace(0, math.radians(SLEW_DEG), 12):
+    for g in np.linspace(0, SLEW_RAD, 12):
         arc.append((p0[0] + 70 * math.cos(g), p0[1] + 70 * math.sin(g)))
     svg.path(arc, "ink")
     svg.text((arc[-1][0] + 6, arc[-1][1] + 14), "slew", "klbl")
@@ -192,7 +192,7 @@ def fig_curves(out: Path) -> Path:
 
     legend = (
         ("join", "without a slew"),
-        ("red", f"with a slew of {SLEW_DEG:.0f} degrees at both stations"),
+        ("red", f"with a slew of {math.degrees(SLEW_RAD):.0f} degrees at both stations"),
         ("ghost", "the section without a slew"),
         ("purple", "the top right corner's section with the slew, mirrored in z = 0"),
         ("dot", "the center of the corner's arc"),

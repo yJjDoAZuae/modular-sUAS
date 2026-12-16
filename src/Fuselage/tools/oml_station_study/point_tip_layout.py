@@ -54,7 +54,7 @@ _DATA = _HERE.parents[3] / "doc" / "data"
 POINTED_AXIAL = replace(
     pt.CASES[0],
     name="pointed square, neighbor along the axis",
-    neighbor=(pt.Controls(0.0, 1.0, 0.0),) * 2,
+    neighbor=(pt.Controls(math.radians(0.0), 1.0, 0.0),) * 2,
 )
 CASES = (pt.CASES[0], POINTED_AXIAL, pt.CASES[1], pt.CASES[3])
 #: Pieces of the first quarter: half side, corner, half side.
@@ -96,8 +96,7 @@ class PointSpan:
         self.l = pt.length_scale(case)
         nr, nb = case.neighbor
         sides = tuple(
-            loft.SideControl(math.radians(c.angle_deg), c.strength, c.curvature)
-            for c in (nr, nb, nr, nb)
+            loft.SideControl(c.angle_rad, c.strength, c.curvature) for c in (nr, nb, nr, nb)
         )
         station = SimpleNamespace(x_m=case.gap_m, y_m=0.0, z_m=0.0)
         self.b = loft.SpanStation(

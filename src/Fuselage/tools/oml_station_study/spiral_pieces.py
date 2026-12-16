@@ -53,7 +53,7 @@ SAMPLES = 2001
 H = np.linspace(0.05, 0.95, 19)
 #: Plain radii beside the spiral, in units of R; the radius matching the spiral's setback is added.
 PLAIN_RADII = (0.5, 1.0, 3.0)
-TURNS_DEG = (90.0, 120.0)
+TURNS_RAD = tuple(math.radians(d) for d in (90.0, 120.0))
 #: Second spiral corners: (arc radius, transition length), in units of R. The last is the first
 #: scaled, as a check that a similar pair is joined exactly.
 SECOND_SPIRALS = ((1.0, 0.6), (0.6, 0.3), (1.5, 1.125), (2.0, 2.0 * 1.132))
@@ -319,8 +319,8 @@ def row(
 
 def main() -> None:
     rows: list[dict[str, object]] = []
-    for turn_deg in TURNS_DEG:
-        turn = math.radians(turn_deg)
+    for turn in TURNS_RAD:
+        turn_deg = round(math.degrees(turn), 9)
         a = spiral(1.0, L_T, turn)
         rows.append(row("A", turn_deg, "itself", "piece", a, a, float("nan")))
         # The plain radius whose setback equals the spiral's, so their sides agree.

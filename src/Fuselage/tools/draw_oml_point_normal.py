@@ -51,7 +51,7 @@ def _direction(span: pt.Span, k: int, f: float) -> np.ndarray:
     if span.field != "ellipse":
         return span.direction(k, f)
     c = pt.at(span.circle[k], f)[0]
-    right, bottom = (x.strength * np.sin(np.radians(x.angle_deg)) for x in span.case.point)
+    right, bottom = (x.strength * np.sin(x.angle_rad) for x in span.case.point)
     return np.array([c[0], c[1] * bottom / right])
 
 

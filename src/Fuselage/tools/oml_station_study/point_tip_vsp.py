@@ -51,7 +51,7 @@ TIP_FRACTION = 0.1
 def _side_lines(prefix: str, side: str, c: pt.Controls) -> str:
     return (
         f"[station.controls.{prefix}.{side}]\n"
-        f"angle_rad = {math.radians(c.angle_deg)!r}\n"
+        f"angle_rad = {c.angle_rad!r}\n"
         f"strength = {c.strength!r}\ncurvature = {c.curvature!r}\n\n"
     )
 

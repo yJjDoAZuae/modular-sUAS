@@ -987,6 +987,11 @@ COUNT_ALLOWED = {
         'int(ds.table_band_depth_mm() // real_pitch)':
             'mirrors the presentation module it tests, millimeters on both sides',
     },
+    'draw_oml_stations': {
+        'math.ceil(lim / step)':
+            'a figure axis rounded up to whole ticks, both operands in the plotted millimeters; '
+            'a last-bit flip lengthens the axis by one tick and moves no geometry',
+    },
 }
 
 

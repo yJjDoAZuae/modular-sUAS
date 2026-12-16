@@ -59,7 +59,7 @@ QUINTIC_SPREAD = np.array([0.0, 0.0, 0.0, 1.0, 1.0, 1.0])
 #: Pieces per quarter in a span without a spiral corner, and the quarter's middle piece there.
 PIECES_PER_QUARTER = 3
 #: Where no rounded rectangle is near, each half side of a circle turns this: three equal arcs.
-EQUAL_SIDE_TURN = math.pi / 6
+EQUAL_SIDE_TURN_RAD = math.pi / 6
 #: Joints of two corners this close, as a fraction of their length, are one joint.
 SAME_JOINT = 1e-12
 #: A point this close to a mirror plane, in m, lies on it.
@@ -351,7 +351,7 @@ def circle_layout(definition: od.Definition, i: int) -> list[tuple[float, float]
             if best is None or distance < best[0]:
                 best = (distance, j)
     if best is None:
-        return [(EQUAL_SIDE_TURN, EQUAL_SIDE_TURN)] * 4
+        return [(EQUAL_SIDE_TURN_RAD, EQUAL_SIDE_TURN_RAD)] * 4
     return proportional_side_turns(sec.build(st[best[1]]))
 
 
@@ -808,7 +808,7 @@ def _reparameterized(
 
 #: The angle in (y, z) of each side's midpoint direction, in the order of `od.Side`. A section's
 #: quarter q runs from side q's midpoint to side q + 1's, the way the section parameter increases.
-SIDE_ANGLES = np.arctan2(SIDE_DIRECTIONS[:, 1], SIDE_DIRECTIONS[:, 0])
+SIDE_ANGLES_RAD = np.arctan2(SIDE_DIRECTIONS[:, 1], SIDE_DIRECTIONS[:, 0])
 
 
 def _quarter_of(direction: Vec) -> tuple[int, float]:
@@ -816,7 +816,8 @@ def _quarter_of(direction: Vec) -> tuple[int, float]:
     turn it has made (0 at side q's midpoint, 1 at side q + 1's)."""
     angle = math.atan2(direction[1], direction[0])
     for q in range(4):
-        turned = (SIDE_ANGLES[q] - angle) % (2 * math.pi)  # the section runs clockwise in (y, z)
+        # The section runs clockwise in (y, z).
+        turned = (SIDE_ANGLES_RAD[q] - angle) % (2 * math.pi)
         if turned < math.pi / 2 + 1e-12:
             return q, min(1.0, turned / (math.pi / 2))
     raise AssertionError("a direction in no quarter")
@@ -842,7 +843,7 @@ def _differing_circle_terms(
 
     def psi_at(t: float) -> float:
         d = direction(t)
-        turned = (SIDE_ANGLES[q] - math.atan2(d[1], d[0])) % (2 * math.pi)
+        turned = (SIDE_ANGLES_RAD[q] - math.atan2(d[1], d[0])) % (2 * math.pi)
         if turned > 1.5 * math.pi:  # just short of the quarter's start, by rounding
             turned -= 2 * math.pi
         fraction = min(1.0, max(0.0, turned / (math.pi / 2)))

@@ -38,7 +38,7 @@ import spiral_pieces as sp  # noqa: E402
 
 IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "oml_spiral_pieces"
 #: The corner drawn: 90 degrees, the decided transition at R = 1, a plain arc of the same radius.
-TURN = math.radians(90.0)
+TURN_RAD = math.radians(90.0)
 PLAIN_R = 1.0
 #: The second spiral of `two_spirals.svg`: same radius, shorter transition.
 SECOND = (1.0, 0.6)
@@ -108,8 +108,8 @@ def _label_lines(svg: dl.Svg, x: float, y: float, lines: list[str]) -> None:
 def fig_corners(out: Path) -> Path:
     W, H = 780, 470
     svg = dl.Svg(W, H, "a spiral corner and a plain corner of the same turn")
-    a = sp.spiral(1.0, sp.L_T, TURN)
-    b = sp.plain(PLAIN_R, TURN)
+    a = sp.spiral(1.0, sp.L_T, TURN_RAD)
+    b = sp.plain(PLAIN_R, TURN_RAD)
     left, right = Frame(330, 300, 130), Frame(700, 300, 130)
     svg.text((40, 28), "a spiral corner (left) and a plain corner (right), both turning 90°", "ttl")
     _sides(svg, left, 2.2)
@@ -171,8 +171,8 @@ SHIFT = np.array([0.45, -0.45])
 
 
 def _rule_panel(svg: dl.Svg, to: Frame, rule: str) -> None:
-    a = sp.spiral(1.0, sp.L_T, TURN)
-    b = sp.plain(PLAIN_R, TURN)
+    a = sp.spiral(1.0, sp.L_T, TURN_RAD)
+    b = sp.plain(PLAIN_R, TURN_RAD)
     pa, pb = _matched(a, b, rule)
     _sides(svg, to, 2.0)
     svg.path([to(np.array([-2.0, 0.0]) + SHIFT), to(SHIFT)], "ghost")
@@ -195,7 +195,7 @@ def _rule_panel(svg: dl.Svg, to: Frame, rule: str) -> None:
 def fig_rules(out: Path) -> Path:
     W, H = 780, 560
     svg = dl.Svg(W, H, "the plain corner's arc cut at equal turn and at equal fractions of length")
-    sp_corner = sp.spiral(1.0, sp.L_T, TURN)
+    sp_corner = sp.spiral(1.0, sp.L_T, TURN_RAD)
     fr_turn = sp.joints(sp_corner, "turn")[0]
     fr_len = sp.joints(sp_corner, "length")[0]
     _rule_panel(svg, Frame(320, 300, 110), "turn")
@@ -273,8 +273,8 @@ def _with_sides(s: np.ndarray, k: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 def fig_curvature(out: Path) -> Path:
     W, H = 780, 380
     svg = dl.Svg(W, H, "curvature along the corner of both stations and the section halfway")
-    a = sp.spiral(1.0, sp.L_T, TURN)
-    b = sp.plain(PLAIN_R, TURN)
+    a = sp.spiral(1.0, sp.L_T, TURN_RAD)
+    b = sp.plain(PLAIN_R, TURN_RAD)
     sa, ka = _with_sides(*_profile(a.pieces))
     sb, kb = _with_sides(*_profile(b.pieces))
     for i, (rule, title) in enumerate(
@@ -307,8 +307,8 @@ def fig_curvature(out: Path) -> Path:
 def fig_two_spirals(out: Path) -> Path:
     W, H = 780, 380
     svg = dl.Svg(W, H, "two spiral corners joined piece to piece and at equal fractions of length")
-    a = sp.spiral(1.0, sp.L_T, TURN)
-    b = sp.spiral(*SECOND, TURN)
+    a = sp.spiral(1.0, sp.L_T, TURN_RAD)
+    b = sp.spiral(*SECOND, TURN_RAD)
     sa, ka = _with_sides(*_profile(a.pieces))
     sb, kb = _with_sides(*_profile(b.pieces))
     for i, (rule, title) in enumerate(

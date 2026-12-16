@@ -54,8 +54,8 @@ from oml import loft  # noqa: E402
 from oml import sections as sec  # noqa: E402
 
 _DATA = _HERE.parents[3] / "doc" / "data"
-SLEWS_DEG = (0.0, 5.0, 10.0, 20.0)
-ANGLES_DEG = (0.0, 10.0)
+SLEWS_RAD = tuple(math.radians(d) for d in (0.0, 5.0, 10.0, 20.0))
+ANGLES_RAD = tuple(math.radians(d) for d in (0.0, 10.0))
 PER_PIECE = 41
 DV = 1e-5
 
@@ -98,11 +98,11 @@ def tangent(seg: sec.Segment, t: float) -> np.ndarray:
 
 
 class SlewSpan:
-    def __init__(self, a: Station, b: Station, angle_deg: float, slew_deg: float) -> None:
+    def __init__(self, a: Station, b: Station, angle_rad: float, slew_rad: float) -> None:
         self.st = (a, b)
         self.secs = tuple(s.segments() for s in (a, b))
         self.l = _scale(a, b)
-        th, ph = math.radians(angle_deg), math.radians(slew_deg)
+        th, ph = angle_rad, slew_rad
         self.th, self.ph = th, ph
 
     def _end(self, i: int, k: int, f: float) -> tuple[np.ndarray, np.ndarray]:
@@ -176,9 +176,9 @@ def across_curvature(span: SlewSpan, u: float) -> float:
 def measure() -> list[list]:
     rows = []
     for name, (a, b) in SPANS.items():
-        for angle in ANGLES_DEG:
+        for angle in ANGLES_RAD:
             base = SlewSpan(a, b, angle, 0.0).columns()
-            for slew in SLEWS_DEG:
+            for slew in SLEWS_RAD:
                 span = SlewSpan(a, b, angle, slew)
                 cols = span.columns()
                 xs = np.linspace(a.x_m, b.x_m, 41)[1:-1]
@@ -191,7 +191,7 @@ def measure() -> list[list]:
                         own = closed(s_slew)
                         mirrored = s_slew * np.array([1.0, -1.0])
                         asym = max(asym, max(polyline_distance(own, q) for q in mirrored))
-                label = [name, angle, slew]
+                label = [name, round(math.degrees(angle), 9), round(math.degrees(slew), 9)]
                 rows.append([*label, "shape_moved_mm", f"{1000 * moved:.4g}"])
                 if name in SYMMETRIC:
                     rows.append([*label, "asymmetry_mm", f"{1000 * asym:.4g}"])

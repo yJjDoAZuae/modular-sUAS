@@ -41,14 +41,24 @@ import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 import spiral_transition as st
 
 #: Station b's distance along the body, in units of station a's R.
 SPAN = 1.0
-#: Lengthwise controls: (strength, angle) at stations a and b.
-CONTROLS = ((1.0, math.radians(12.0)), (1.2, math.radians(-8.0)))
+
+
+class Control(NamedTuple):
+    """A station's lengthwise control: its strength and its angle."""
+
+    strength: float
+    angle_rad: float
+
+
+#: Lengthwise controls at stations a and b.
+CONTROLS = (Control(1.0, math.radians(12.0)), Control(1.2, math.radians(-8.0)))
 #: Quintic smoothstep's Bernstein coefficients (OQ-DES-OML11).
 SPREAD = np.array([0.0, 0.0, 0.0, 1.0, 1.0, 1.0])
 

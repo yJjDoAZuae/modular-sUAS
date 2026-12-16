@@ -523,9 +523,85 @@
    "reason": "a page distance standing in for \"off the sheet\" in a schematic figure",
    "unit": "mm"
   },
+  "draw_oml_approximated.FIT_POLES": {
+   "reason": "a count of poles",
+   "unit": "none"
+  },
+  "draw_oml_approximated.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_approximated.THICKNESS_COEFFS": {
+   "reason": "the NACA four-digit thickness polynomial's coefficients, thickness over chord (Abbott and von Doenhoff)",
+   "unit": "none"
+  },
+  "draw_oml_end_caps.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_end_caps.LINE": {
+   "reason": "pixels between lines of text",
+   "unit": "none"
+  },
+  "draw_oml_end_caps.PANELS": {
+   "reason": "each panel's cap type, OpenVSP's dimensionless length, strength and offset multipliers, a color and a label",
+   "unit": "none"
+  },
   "draw_oml_loft.IMG_DIR": {
    "reason": "a path; the number the inventory saw is a parent-directory index",
    "unit": "none"
+  },
+  "draw_oml_point_normal.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_point_normal.SQUARE": {
+   "reason": "a  point_tip.Case(name, width_m, height_m, gap_m, point, neighbor), each control point_tip.Controls(angle_rad, strength, curvature), strength and curvature dimensionless",
+   "unit": "record"
+  },
+  "draw_oml_slew.EXPORT_DATA": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_slew.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_slew.LINE": {
+   "reason": "pixels between lines of text",
+   "unit": "none"
+  },
+  "draw_oml_slew.SLEW_RAD": {
+   "reason": "the slew drawn",
+   "unit": "rad"
+  },
+  "draw_oml_spiral_pieces.HALF": {
+   "reason": "a blend weight",
+   "unit": "none"
+  },
+  "draw_oml_spiral_pieces.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_spiral_pieces.JOINS": {
+   "reason": "a count of lines",
+   "unit": "none"
+  },
+  "draw_oml_spiral_pieces.PLAIN_R": {
+   "reason": "a radius in units of the spiral corner's R",
+   "unit": "none"
+  },
+  "draw_oml_spiral_pieces.SECOND": {
+   "reason": "(arc radius, transition length), in units of R",
+   "unit": "none"
+  },
+  "draw_oml_spiral_pieces.SHIFT": {
+   "reason": "an offset in the drawing's plane, in units of R",
+   "unit": "none"
+  },
+  "draw_oml_spiral_pieces.TURN_RAD": {
+   "reason": "the corner's turn",
+   "unit": "rad"
   },
   "draw_oml_stations.CIRCLE_SPAN_PITCH_M": {
    "unit": "m"
@@ -949,12 +1025,52 @@
    "reason": "multipliers on the construction's own first sample count, so nondimensional by construction",
    "unit": "none"
   },
+  "oml.caps.CAP_PLANES": {
+   "reason": "unit normals",
+   "unit": "none"
+  },
+  "oml.caps.FIRST_END": {
+   "reason": "a station index",
+   "unit": "none"
+  },
+  "oml.caps.LAST_END": {
+   "reason": "a station index",
+   "unit": "none"
+  },
+  "oml.caps.MIRROR_TOL_M": {
+   "reason": "how far a cap's mirrored halves may lie apart",
+   "unit": "m"
+  },
+  "oml.caps.MIRROR_WEIGHT_TOL": {
+   "reason": "how far their weights may differ, as a ratio",
+   "unit": "none"
+  },
+  "oml.definition.CLOSURE_LENGTH_RANGE": {
+   "reason": "OpenVSP's limits on its end cap's length multiplier, which is dimensionless",
+   "unit": "none"
+  },
+  "oml.definition.CLOSURE_OFFSET_RANGE": {
+   "reason": "OpenVSP's limits on its end cap's offset multiplier, which is dimensionless",
+   "unit": "none"
+  },
+  "oml.definition.CLOSURE_OPTION": {
+   "reason": "OpenVSP's enum values",
+   "unit": "none"
+  },
+  "oml.definition.CLOSURE_STRENGTH_RANGE": {
+   "reason": "OpenVSP's limits on its end cap's strength",
+   "unit": "none"
+  },
   "oml.definition.DEFAULT_KEYSTONE": {
    "reason": "OpenVSP's keystone fraction for a rectangle, dimensionless",
    "unit": "none"
   },
   "oml.definition.DEFAULT_STRENGTH": {
    "reason": "a loft strength, a multiple of the station's length scale",
+   "unit": "none"
+  },
+  "oml.definition.FIXED_STRENGTH": {
+   "reason": "the strength OpenVSP fixes per closure type",
    "unit": "none"
   },
   "oml.definition.FORMAT": {
@@ -973,6 +1089,90 @@
    "reason": "the range of OpenVSP's dimensionless section parameter t",
    "unit": "none"
   },
+  "oml.equivalence.MM_PER_M": {
+   "reason": "the report's conversion: FreeCAD measures in millimeters and OpenVSP in meters, and the report states distances in millimeters",
+   "unit": "none"
+  },
+  "oml.equivalence.PATCH_SAMPLES": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml.equivalence.SECTION_SAMPLES": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml.equivalence.STATION_U_BAND": {
+   "reason": "a span of OpenVSP's own surface parameter u",
+   "unit": "none"
+  },
+  "oml.equivalence.U_SAMPLES": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml.equivalence.W_SAMPLES": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml.loft.AXIS": {
+   "reason": "a unit vector",
+   "unit": "none"
+  },
+  "oml.loft.BISECTION_STEPS": {
+   "reason": "a count of steps",
+   "unit": "none"
+  },
+  "oml.loft.CELL_REFERENCE": {
+   "reason": "a unit direction",
+   "unit": "none"
+  },
+  "oml.loft.CROSSING_SAMPLES": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml.loft.CUBIC_SLOPE_LIMIT": {
+   "reason": "a slope of a reparameterization, parameter over parameter",
+   "unit": "none"
+  },
+  "oml.loft.EQUAL_SIDE_TURN_RAD": {
+   "reason": "the turn of each of a circle's equal arcs",
+   "unit": "rad"
+  },
+  "oml.loft.LOFT_SCALE_MIN_M": {
+   "reason": "OpenVSP's floor on a station's length scale",
+   "unit": "m"
+  },
+  "oml.loft.MAX_DEGREE": {
+   "reason": "a polynomial degree",
+   "unit": "none"
+  },
+  "oml.loft.ON_PLANE_M": {
+   "reason": "a distance from a mirror plane",
+   "unit": "m"
+  },
+  "oml.loft.PIECES_PER_QUARTER": {
+   "reason": "a count of pieces",
+   "unit": "none"
+  },
+  "oml.loft.QUINTIC_SPREAD": {
+   "reason": "Bernstein coefficients of a blend",
+   "unit": "none"
+  },
+  "oml.loft.SAME_JOINT": {
+   "reason": "a fraction of a length",
+   "unit": "none"
+  },
+  "oml.loft.SIDE_ANGLES_RAD": {
+   "reason": "each side's midpoint direction",
+   "unit": "rad"
+  },
+  "oml.loft.SIDE_DIRECTIONS": {
+   "reason": "unit vectors",
+   "unit": "none"
+  },
+  "oml.net.MM_PER_M": {
+   "reason": "the one conversion from the construction's SI to FreeCAD's millimeters, where the control net is handed to FreeCAD (oml.md section 2.5)",
+   "unit": "none"
+  },
   "oml.sections.ON_PLANE_TOL": {
    "reason": "a fraction of a section's size",
    "unit": "none"
@@ -987,6 +1187,46 @@
   },
   "oml.sections.SPLIT_TOL": {
    "reason": "a fraction of a section's size",
+   "unit": "none"
+  },
+  "oml.spiral.END_CURVATURE_TOL": {
+   "reason": "a curvature in units of 1/R",
+   "unit": "none"
+  },
+  "oml.spiral.INFEASIBLE": {
+   "reason": "a penalty on a dimensionless ratio",
+   "unit": "none"
+  },
+  "oml.spiral.MONOTONE_TOL": {
+   "reason": "a rate of curvature in units of 1/R^2",
+   "unit": "none"
+  },
+  "oml.spiral.SAMPLES_REPORT": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml.spiral.SAMPLES_SEARCH": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml.spiral.T_REPORT": {
+   "reason": "parameter samples",
+   "unit": "none"
+  },
+  "oml.spiral.T_SEARCH": {
+   "reason": "parameter samples",
+   "unit": "none"
+  },
+  "oml.vsp_io.CAP_PREFIX": {
+   "reason": "OpenVSP parameter-name prefixes per end",
+   "unit": "none"
+  },
+  "oml.vsp_io.CUBICS_PER_QUARTER_ARC": {
+   "reason": "a count of cubics",
+   "unit": "none"
+  },
+  "oml.vsp_io.CUBICS_PER_TRANSITION": {
+   "reason": "a count of cubics",
    "unit": "none"
   },
   "oml.vsp_io.CURVE_TYPE": {
@@ -1005,6 +1245,10 @@
    "reason": "a relative tolerance on values read back from a file",
    "unit": "none"
   },
+  "oml.vsp_io.ROUND_EXT_OPTIONS": {
+   "reason": "OpenVSP's enum values",
+   "unit": "none"
+  },
   "oml.vsp_io.SYMMETRY_TOL_M": {
    "reason": "a distance in OpenVSP model units, fixed at 1 m",
    "unit": "m"
@@ -1015,6 +1259,10 @@
   },
   "oml.vsp_io.SYMMETRY_W_SAMPLES": {
    "reason": "a count",
+   "unit": "none"
+  },
+  "oml.vsp_io.TIED_BY_CONTINUITY": {
+   "reason": "OpenVSP parameter names per continuity",
    "unit": "none"
   },
   "oml_blank.MAX_SPANS": {
@@ -1064,6 +1312,15 @@
    "reason": "what the header's FOOT label makes a consumer apply; a property of the file format, not of the part",
    "unit": "mm"
   },
+  "oml_render.TIMEOUT_S": {
+   "reason": "a time limit",
+   "unit": "s"
+  },
+  "oml_solid.END_PLANE_TOL_MM": {
+   "reason": "compares the coordinates of FreeCAD's free edges, which are in FreeCAD's millimeters: this module is the FreeCAD side of net.py's conversion, and holds nothing in the construction's SI",
+   "unit": "mm",
+   "regime": "boundary"
+  },
   "oml_station_figures.BACKGROUND_RGB": {
    "reason": "a color",
    "unit": "none"
@@ -1091,6 +1348,10 @@
   "oml_station_figures.SEW_TOLERANCE_MM": {
    "reason": "OCCT's Precision::Confusion in FreeCAD's model unit, inside FreeCAD",
    "unit": "mm"
+  },
+  "oml_station_study.cap_vs_openvsp._DATA": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
   },
   "oml_station_study.circle_joints.CIRCLE_DIAMETER_M": {
    "reason": "the nose's circle",
@@ -1171,6 +1432,47 @@
    "reason": "reflection and rotation matrices",
    "unit": "none"
   },
+  "oml_station_study.corner_fixed.CELL_REFERENCE": {
+   "reason": "a unit direction",
+   "unit": "none"
+  },
+  "oml_station_study.corner_fixed.CHECK_F": {
+   "reason": "fractions of a piece",
+   "unit": "none"
+  },
+  "oml_station_study.corner_fixed.CHECK_S": {
+   "reason": "fractions of a span",
+   "unit": "none"
+  },
+  "oml_station_study.corner_fixed.CROSSING_SAMPLES": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml_station_study.corner_fixed.FREECAD_MAX_DEGREE": {
+   "reason": "a polynomial degree",
+   "unit": "none"
+  },
+  "oml_station_study.corner_fixed.ON_PLANE_M": {
+   "reason": "a distance from a mirror plane",
+   "unit": "m"
+  },
+  "oml_station_study.corner_fixed.QUINTIC_SPREAD": {
+   "reason": "Bernstein coefficients of a blend",
+   "unit": "none"
+  },
+  "oml_station_study.corner_fixed.SEAM_SAMPLES": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml_station_study.corner_fixed.SECTION_S": {
+   "reason": "fractions of a span",
+   "unit": "none"
+  },
+  "oml_station_study.corner_fixed.STATION_SEAM_MM": {
+   "reason": "compares FreeCAD bounding boxes, which are in FreeCAD's millimeters",
+   "unit": "mm",
+   "regime": "boundary"
+  },
   "oml_station_study.measure_export.MM_PER_M": {
    "reason": "the report's conversion: distances are printed in millimeters for the data file, and held in meters until then",
    "unit": "none"
@@ -1205,6 +1507,250 @@
   },
   "oml_station_study.measure_joining.ZERO_LENGTH_FRACTION": {
    "reason": "a fraction of a section's longest piece",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip.ALONG": {
+   "reason": "two point_tip.Controls(angle_rad, strength, curvature), strength and curvature dimensionless",
+   "unit": "record"
+  },
+  "oml_station_study.point_tip.BLUNT_TIP": {
+   "reason": "a point_tip.Controls(angle_rad, strength, curvature), strength and curvature dimensionless",
+   "unit": "record"
+  },
+  "oml_station_study.point_tip.CAPS": {
+   "reason": "rows are point_tip.Case(name, width_m, height_m, gap_m, point, neighbor), each control point_tip.Controls(angle_rad, strength, curvature), strength and curvature dimensionless",
+   "unit": "record"
+  },
+  "oml_station_study.point_tip.CASES": {
+   "reason": "rows are point_tip.Case(name, width_m, height_m, gap_m, point, neighbor), each control point_tip.Controls(angle_rad, strength, curvature), strength and curvature dimensionless",
+   "unit": "record"
+  },
+  "oml_station_study.point_tip.CUTS": {
+   "reason": "fractions of a span's length",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip.DV": {
+   "reason": "a step in the surface parameter v",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip.EPSILONS": {
+   "reason": "shrink factors",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip.PER_SEGMENT": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip.U_GRID": {
+   "reason": "surface parameters",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip._DATA": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip_freecad.CASES": {
+   "reason": "rows are point_tip.Case(name, width_m, height_m, gap_m, point, neighbor), each control point_tip.Controls(angle_rad, strength, curvature), strength and curvature dimensionless",
+   "unit": "record"
+  },
+  "oml_station_study.point_tip_freecad.CURVATURE_AT": {
+   "reason": "surface parameters (u, f)",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip_freecad.MM": {
+   "reason": "the report's conversion: distances are printed in millimeters for the data file, and held in meters until then",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip_freecad.TIMEOUT_S": {
+   "reason": "a time limit",
+   "unit": "s"
+  },
+  "oml_station_study.point_tip_freecad._DATA": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip_layout.CASES": {
+   "reason": "rows are point_tip.Case(name, width_m, height_m, gap_m, point, neighbor), each control point_tip.Controls(angle_rad, strength, curvature), strength and curvature dimensionless",
+   "unit": "record"
+  },
+  "oml_station_study.point_tip_layout.JOINT_U": {
+   "reason": "surface parameters",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip_layout.MM": {
+   "reason": "the report's conversion: distances are printed in millimeters for the data file, and held in meters until then",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip_layout.POINTED_AXIAL": {
+   "reason": "a  point_tip.Case(name, width_m, height_m, gap_m, point, neighbor), each control point_tip.Controls(angle_rad, strength, curvature), strength and curvature dimensionless",
+   "unit": "record"
+  },
+  "oml_station_study.point_tip_layout.QUARTER": {
+   "reason": "piece indices",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip_layout._DATA": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip_vsp.CASES": {
+   "reason": "rows are point_tip.Case(name, width_m, height_m, gap_m, point, neighbor), each control point_tip.Controls(angle_rad, strength, curvature), strength and curvature dimensionless",
+   "unit": "record"
+  },
+  "oml_station_study.point_tip_vsp.COLUMNS_PER_PIECE": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip_vsp.TIP_FRACTION": {
+   "reason": "a fraction of a span",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip_vsp.U_SAMPLES": {
+   "reason": "OpenVSP's surface parameter u",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip_vsp.W_SAMPLES": {
+   "reason": "OpenVSP's surface parameter w",
+   "unit": "none"
+  },
+  "oml_station_study.point_tip_vsp._DATA": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "oml_station_study.slew.ANGLES_RAD": {
+   "reason": "the lengthwise angles measured",
+   "unit": "rad"
+  },
+  "oml_station_study.slew.DV": {
+   "reason": "a step in the surface parameter v",
+   "unit": "none"
+  },
+  "oml_station_study.slew.PER_PIECE": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml_station_study.slew.SLEWS_RAD": {
+   "reason": "the slews measured",
+   "unit": "rad"
+  },
+  "oml_station_study.slew.SPANS": {
+   "reason": "pairs of slew.Station(x_m, z_m, width_m, height_m, circle)",
+   "unit": "record"
+  },
+  "oml_station_study.slew.SQUARE": {
+   "reason": "a slew.Station(x_m, z_m, width_m, height_m, circle)",
+   "unit": "record"
+  },
+  "oml_station_study.slew._DATA": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_joint.CONTROLS": {
+   "reason": "rows are spiral_joint.Control(strength, angle_rad), strength dimensionless",
+   "unit": "record"
+  },
+  "oml_station_study.spiral_joint.SPAN": {
+   "reason": "a distance in units of R",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_joint.SPREAD": {
+   "reason": "Bernstein coefficients of a blend",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_pieces.H": {
+   "reason": "blend weights",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_pieces.L_T": {
+   "reason": "a length in units of R",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_pieces.PLAIN_RADII": {
+   "reason": "radii in units of R",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_pieces.SAMPLES": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_pieces.SCAN": {
+   "reason": "fractions of a turn",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_pieces.SECOND_SPIRALS": {
+   "reason": "(arc radius, transition length), in units of R",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_pieces.TURNS_RAD": {
+   "reason": "the corner turns measured",
+   "unit": "rad"
+  },
+  "oml_station_study.spiral_pieces._DATA": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_spread.CORNER_TURN_RAD": {
+   "reason": "the corner's turn",
+   "unit": "rad"
+  },
+  "oml_station_study.spiral_spread.L_T": {
+   "reason": "a length in units of R",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_spread.SAMPLES": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_spread.SPANS": {
+   "reason": "distances in units of R",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_spread.U_VALUES": {
+   "reason": "blend weights",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_transition.INFEASIBLE": {
+   "reason": "a penalty on a dimensionless ratio",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_transition.LENGTHS": {
+   "reason": "lengths in units of R",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_transition.MONOTONE_TOL": {
+   "reason": "a rate of curvature in units of 1/R^2",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_transition.SAMPLES_REPORT": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_transition.SAMPLES_SEARCH": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_transition.T_REPORT": {
+   "reason": "parameter samples",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_transition.T_SEARCH": {
+   "reason": "parameter samples",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_transition._DATA": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_transition_rules.FEASIBLE_STEP": {
+   "reason": "a multiple of a turn",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_transition_rules.NO_ARC_FRACTIONS": {
+   "reason": "fractions of a turn",
+   "unit": "none"
+  },
+  "oml_station_study.spiral_transition_rules.TURN_FACTORS": {
+   "reason": "multiples of a turn",
    "unit": "none"
   },
   "oml_station_study.target.ARC_END_FRACTION": {
@@ -1321,6 +1867,30 @@
    "reason": "fractions of a piece",
    "unit": "none"
   },
+  "oml_station_study.vsp_end_cap.CAP_OPTION": {
+   "reason": "OpenVSP's enum values",
+   "unit": "none"
+  },
+  "oml_station_study.vsp_end_cap.CASES": {
+   "reason": "each case's section, keystone fraction, end and strength, all dimensionless",
+   "unit": "none"
+  },
+  "oml_station_study.vsp_end_cap.CUBIC_CIRCLE_K": {
+   "reason": "Code-Eli's cubic quarter-circle handle constant",
+   "unit": "none"
+  },
+  "oml_station_study.vsp_end_cap.HALF_GAP_M": {
+   "reason": "half the 60 mm height",
+   "unit": "m"
+  },
+  "oml_station_study.vsp_end_cap.PROFILE_CASES": {
+   "reason": "each case's cap and OpenVSP's dimensionless length, strength and offset",
+   "unit": "none"
+  },
+  "oml_station_study.vsp_end_cap._DATA": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
   "oml_station_study.vsp_nose_edge.CIRCLE_RADIUS_M": {
    "reason": "the nose's circle",
    "unit": "m"
@@ -1343,6 +1913,62 @@
   },
   "oml_station_study.vsp_nose_edge.TURN_WINDOW": {
    "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml_views.BACKGROUND_RGB": {
+   "reason": "a color",
+   "unit": "none"
+  },
+  "oml_views.CAPTION_PT": {
+   "reason": "a type size in points",
+   "unit": "none"
+  },
+  "oml_views.COMB_FRACTION": {
+   "reason": "a fraction of a section's half size",
+   "unit": "none"
+  },
+  "oml_views.COMB_TEETH": {
+   "reason": "a count of teeth",
+   "unit": "none"
+  },
+  "oml_views.FEATURE_ANGLE_DEG": {
+   "reason": "VTK's feature angle, which VTK takes in degrees",
+   "unit": "deg"
+  },
+  "oml_views.LABEL_PT": {
+   "reason": "a type size in points",
+   "unit": "none"
+  },
+  "oml_views.LINE_DEFLECTION_MM": {
+   "reason": "the deflection FreeCAD discretizes drawn lines with",
+   "unit": "mm"
+  },
+  "oml_views.MESH_TOLERANCE_MM": {
+   "reason": "the shaded views' tessellation tolerance, handed to FreeCAD's mesher",
+   "unit": "mm"
+  },
+  "oml_views.MIRROR_RGB": {
+   "reason": "a color",
+   "unit": "none"
+  },
+  "oml_views.SECTION_DPI": {
+   "reason": "a resolution",
+   "unit": "none"
+  },
+  "oml_views.SHADED_SIZE_PX": {
+   "reason": "an image size in pixels",
+   "unit": "none"
+  },
+  "oml_views.SHADED_VIEWS": {
+   "reason": "each view's name, unit directions and caption",
+   "unit": "none"
+  },
+  "oml_views.STATION_RGB": {
+   "reason": "a color",
+   "unit": "none"
+  },
+  "oml_views.SURFACE_RGB": {
+   "reason": "a color",
    "unit": "none"
   },
   "panel_oml.FACE_TOL_M": {
@@ -2193,9 +2819,29 @@
    "allowed": 9,
    "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
   },
+  "draw_oml_approximated": {
+   "allowed": 25,
+   "reason": "page coordinates, label positions and plotted ranges in a declared presentation module, in the drawing's own normalized units"
+  },
+  "draw_oml_end_caps": {
+   "allowed": 14,
+   "reason": "a page scale, dot sizes and the drawn section's half sizes in m, in a declared presentation module"
+  },
   "draw_oml_loft": {
    "allowed": 32,
    "reason": "page lengths and plotted values in a declared presentation module -- a stroke width, a label offset, an axis tick. The geometry it draws stays in meters until it is placed on the page"
+  },
+  "draw_oml_point_normal": {
+   "allowed": 8,
+   "reason": "page scales and origins, an arrow length and a window in m, and a dot size, in a declared presentation module"
+  },
+  "draw_oml_slew": {
+   "allowed": 13,
+   "reason": "page scales and origins, the drawn stations' x in mm as the captions give it, and dot sizes, in a declared presentation module"
+  },
+  "draw_oml_spiral_pieces": {
+   "allowed": 14,
+   "reason": "unit radii and blend ends, and label offsets, in a declared presentation module"
   },
   "draw_oml_stations": {
    "allowed": 35,
@@ -2249,21 +2895,41 @@
    "allowed": 1,
    "reason": "the numerator of a reciprocal -- curvature is 1/length, so `1.0 / kappa` is the radius. The classifier reads it as a dimension because no structural marker fits a reciprocal, which is the case its own docstring says it is most likely to get wrong"
   },
+  "oml.caps": {
+   "allowed": 16,
+   "reason": "dimensionless: the 1 of clamped cosines, of a unit sign, of a relative tolerance's floor and of patch parameter ranges"
+  },
   "oml.definition": {
-   "allowed": 8,
+   "allowed": 6,
    "reason": "dimensionless numbers: the smoothstep polynomials' coefficients and ends, a unit normal's length 1, and the keystone's open interval (0, 1)"
   },
+  "oml.equivalence": {
+   "allowed": 3,
+   "reason": "dimensionless: parameter-range ends and the unit size U = 1"
+  },
+  "oml.loft": {
+   "allowed": 29,
+   "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
+  },
   "oml.sections": {
-   "allowed": 6,
-   "reason": "dimensionless: a unit sign, the 1 of 1/R and of a cosine bound, the keystone complement 1 - k, and an ellipse curvature exponent"
+   "allowed": 10,
+   "reason": "dimensionless: a unit sign, the 1 of 1/R and of a cosine bound, the keystone complement 1 - k, an ellipse curvature exponent, and the parameter end 1 of an arc and of a relative split tolerance"
+  },
+  "oml.spiral": {
+   "allowed": 18,
+   "reason": "dimensionless: the 2 and 4 of the Pythagorean-hodograph curvature and of a quadratic's discriminant, parameter ends, and multiples of a penalty"
   },
   "oml.vsp_io": {
-   "allowed": 4,
-   "reason": "dimensionless: the floor 1 of a relative tolerance scale, used twice, a closing U = 1 and a unit geometry scale"
+   "allowed": 6,
+   "reason": "dimensionless: the floor 1 of a relative tolerance scale, a closing U = 1, a unit geometry scale, a parameter end, and the 4 quarters of a section"
   },
   "oml_blank": {
    "allowed": 6,
    "reason": "figures belonging to the OpenSCAD path or to an STL read back from it, which doc/guidelines/general.md exempts and which this module exists to compare the port against. Not a conversion backlog (IP-FC-167 made this module visible to the sweep)"
+  },
+  "oml_render": {
+   "allowed": 1,
+   "reason": "the default unit size U = 1"
   },
   "oml_station_figures": {
    "allowed": 8,
@@ -2277,6 +2943,10 @@
    "allowed": 9,
    "reason": "fraction ends (1) of an arc, a piece, a span and a segment, a unit loft strength, and a unit denominator standing in for a zero-length segment"
   },
+  "oml_station_study.corner_fixed": {
+   "allowed": 54,
+   "reason": "the measured stations' positions and sizes in m, unit strengths, fractions of a span, and two angles in rad"
+  },
   "oml_station_study.measure_export": {
    "allowed": 3,
    "reason": "the validation grid in OpenVSP's dimensionless surface parameters u and w, and a guard against a zero-length span"
@@ -2284,6 +2954,38 @@
   "oml_station_study.measure_joining": {
    "allowed": 25,
    "reason": "the measured cases, written where each is defined as target.NOSE is: their stations in m, strengths and the s range 0 to 1, a cosine bound 1, and the matched spread's unit slopes and cubic's Bernstein coefficients"
+  },
+  "oml_station_study.point_tip": {
+   "allowed": 10,
+   "reason": "fractions of a span or of a parameter, and a station gap in m"
+  },
+  "oml_station_study.point_tip_freecad": {
+   "allowed": 1,
+   "reason": "a corner radius in m"
+  },
+  "oml_station_study.point_tip_layout": {
+   "allowed": 6,
+   "reason": "parameter ends 1 and a doubled factor"
+  },
+  "oml_station_study.spiral_joint": {
+   "allowed": 9,
+   "reason": "unit radii and strengths in units of R, and the decided transition length 1.132 R"
+  },
+  "oml_station_study.spiral_pieces": {
+   "allowed": 26,
+   "reason": "radii and turns in units of R, parameter ends, and the 90 degree turn a row is filtered by"
+  },
+  "oml_station_study.spiral_spread": {
+   "allowed": 19,
+   "reason": "the factors of the Pythagorean-hodograph quintic and parameter ends, in units of R"
+  },
+  "oml_station_study.spiral_transition": {
+   "allowed": 18,
+   "reason": "the factors of the Pythagorean-hodograph quintic, parameter ends, and the optimizer's relative and absolute step sizes"
+  },
+  "oml_station_study.spiral_transition_rules": {
+   "allowed": 6,
+   "reason": "the factors of the Pythagorean-hodograph quintic and parameter ends"
   },
   "oml_station_study.target": {
    "allowed": 14,
@@ -2293,9 +2995,17 @@
    "allowed": 2,
    "reason": "piece and span fraction ends (0 and 1) where the station is"
   },
+  "oml_station_study.vsp_end_cap": {
+   "allowed": 6,
+   "reason": "parameter ends and the 10 mm corner radius in m"
+  },
   "oml_station_study.vsp_nose_edge": {
    "allowed": 2,
    "reason": "the square's half side, and a unit of OpenVSP's section parameter"
+  },
+  "oml_views": {
+   "allowed": 15,
+   "reason": "figure sizes in inches, line widths, text offsets and color fractions in a declared presentation module, and the 1 of a parameter end"
   },
   "pd_end": {
    "allowed": 1,
@@ -2403,7 +3113,12 @@
   "draw_fillet_scope": "presentation",
   "draw_flange_chamfer": "presentation",
   "draw_flat_offset": "presentation",
+  "draw_oml_approximated": "presentation",
+  "draw_oml_end_caps": "presentation",
   "draw_oml_loft": "presentation",
+  "draw_oml_point_normal": "presentation",
+  "draw_oml_slew": "presentation",
+  "draw_oml_spiral_pieces": "presentation",
   "draw_oml_stations": "presentation",
   "draw_register_rows": "presentation",
   "draw_sheet_alternatives": "presentation",
@@ -2422,6 +3137,7 @@
   "oml_export": "boundary",
   "oml_station_figures": "presentation",
   "oml_station_study.measure_export": "boundary",
+  "oml_views": "presentation",
   "render_pages": "presentation",
   "render_variant": "presentation",
   "scan_octant_micro": "external",

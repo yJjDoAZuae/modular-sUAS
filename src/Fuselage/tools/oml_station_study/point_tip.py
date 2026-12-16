@@ -90,12 +90,12 @@ def smoothstep(t: float) -> float:
 
 @dataclass(frozen=True)
 class Controls:
-    angle_deg: float
+    angle_rad: float
     strength: float
     curvature: float
 
     def coefficients(self) -> tuple[float, float, float, float]:
-        a = math.radians(self.angle_deg)
+        a = self.angle_rad
         s, k = self.strength, self.curvature
         return s * math.cos(a), s * math.sin(a), -k * math.sin(a), k * math.cos(a)
 
@@ -376,12 +376,12 @@ def cut_section(span: Span, x0: float) -> list[np.ndarray]:
     return out
 
 
-BLUNT_TIP = Controls(90.0, 1.0, -1.0)
-ALONG = (Controls(0.0, 1.0, 0.0),) * 2
+BLUNT_TIP = Controls(math.radians(90.0), 1.0, -1.0)
+ALONG = (Controls(math.radians(0.0), 1.0, 0.0),) * 2
 
 
 def flat(strength: float) -> Controls:
-    return Controls(90.0, strength, 0.0)
+    return Controls(math.radians(90.0), strength, 0.0)
 
 
 CASES = (
@@ -390,8 +390,8 @@ CASES = (
         0.1,
         0.1,
         0.1,
-        (Controls(30.0, 1.0, 0.0),) * 2,
-        (Controls(10.0, 1.0, 0.0),) * 2,
+        (Controls(math.radians(30.0), 1.0, 0.0),) * 2,
+        (Controls(math.radians(10.0), 1.0, 0.0),) * 2,
     ),
     Case("blunt square", 0.1, 0.1, 0.05, (BLUNT_TIP,) * 2, ALONG),
     Case("blunt rectangle", 0.1, 0.06, 0.05, (BLUNT_TIP,) * 2, ALONG),
@@ -400,7 +400,7 @@ CASES = (
         0.1,
         0.06,
         0.05,
-        (BLUNT_TIP, Controls(90.0, 0.6, -1.0)),
+        (BLUNT_TIP, Controls(math.radians(90.0), 0.6, -1.0)),
         ALONG,
     ),
     Case(
@@ -408,7 +408,7 @@ CASES = (
         0.1,
         0.1,
         0.05,
-        (BLUNT_TIP, Controls(90.0, 1.0, -2.0)),
+        (BLUNT_TIP, Controls(math.radians(90.0), 1.0, -2.0)),
         ALONG,
     ),
 )
@@ -504,7 +504,7 @@ def measure(write: Callable[[dict], None]) -> None:
                             "value": 1000 * gap,
                         }
                     )
-            if case.point[0].angle_deg == 90.0:
+            if case.point[0].angle_rad == math.radians(90.0):
                 for u in (1e-3, 1e-4):
                     for where, ks in (("side", (0, 2)), ("corner", (1,))):
                         kk = [

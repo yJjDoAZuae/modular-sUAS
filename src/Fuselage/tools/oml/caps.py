@@ -39,9 +39,10 @@ from oml import sections as sec
 FIRST_END = 0
 LAST_END = -1
 
-#: How closely the top half must mirror the bottom half for a cap to be built, in m and as a ratio
-#: of weights: far above rounding, far below any asymmetry a designer would mean.
-MIRROR_TOL = 1e-12
+#: How closely the top half must mirror the bottom half for a cap to be built, in position (m) and
+#: in weight (as a ratio): far above rounding, far below any asymmetry a designer would mean.
+MIRROR_TOL_M = 1e-12
+MIRROR_WEIGHT_TOL = 1e-12
 
 #: The mirror planes a cap respects: it joins top to bottom, so it is symmetric about the vertical
 #: plane through the axis and, with no offset, the horizontal one, and about no other.
@@ -168,16 +169,15 @@ def cap_patches(definition: od.Definition, end: int) -> list[loft.Patch]:
     for k in range(n // 2):
         bottom, top = terms[k], terms[n - 1 - k]
         top_c, top_d, top_w = top.c[::-1], top.d[::-1], top.w[::-1]
-        if len(top_w) != len(bottom.w) or np.max(np.abs(top_w - bottom.w)) > MIRROR_TOL * max(
-            1.0, float(np.max(np.abs(bottom.w)))
-        ):
+        weight_tol = MIRROR_WEIGHT_TOL * max(1.0, float(np.max(np.abs(bottom.w))))
+        if len(top_w) != len(bottom.w) or np.max(np.abs(top_w - bottom.w)) > weight_tol:
             raise CapRefused(
                 f"station {st.name!r}: piece {k} and its mirror carry different weights, for which "
                 "no rule is set (oml.md section 3.3 item 12)"
             )
         pdn = _cartesian(bottom.c, bottom.w)
         pup = _cartesian(top_c, top_w)
-        if np.max(np.abs(pdn[:, :2] - pup[:, :2])) > MIRROR_TOL:
+        if np.max(np.abs(pdn[:, :2] - pup[:, :2])) > MIRROR_TOL_M:
             raise CapRefused(
                 f"station {st.name!r}: piece {k} is not mirrored top to bottom, which a cap on this "
                 "construction needs (oml.md section 3.3 item 12)"

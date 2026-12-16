@@ -175,7 +175,7 @@ PROFILE_CASES = (
     ("flat", 1.0, 0.5, 0.0),
     ("point", 1.0, 0.5, 0.0),
 )
-HALF_GAP = 0.03  # half the 60 mm height, m
+HALF_GAP_M = 0.03  # half the 60 mm height, m
 #: Code-Eli's `cubic_bezier_circle_const`: 0.5519150244935106 / (sqrt(2) - 1), the handle that
 #: minimizes a cubic quarter circle's largest radial error, not the textbook 4/3.
 CUBIC_CIRCLE_K = 1.332440737409712
@@ -189,7 +189,7 @@ def _bezier(ctrl: np.ndarray, s: np.ndarray) -> np.ndarray:
 
 def recipe(cap: str, length: float, strength: float, offset: float) -> np.ndarray:
     """The cap's profile on the slice y = 0, as (x, z) points in m, from the source's recipe."""
-    up, dn = np.array([0.0, HALF_GAP]), np.array([0.0, -HALF_GAP])
+    up, dn = np.array([0.0, HALF_GAP_M]), np.array([0.0, -HALF_GAP_M])
     t = np.array([-1.0, 0.0])  # outward lengthwise direction at both ends
     c = np.linalg.norm(up - dn)
     disp = (up - dn) / c
