@@ -1129,6 +1129,18 @@
    "reason": "a count of samples",
    "unit": "none"
   },
+  "oml.equivalence.SEARCH_ROUNDS": {
+   "reason": "a count of search rounds",
+   "unit": "none"
+  },
+  "oml.equivalence.SEARCH_STARTS": {
+   "reason": "a count of grid values a search starts from",
+   "unit": "none"
+  },
+  "oml.equivalence.SEARCH_STEPS": {
+   "reason": "a count of search points each way from a center",
+   "unit": "none"
+  },
   "oml.equivalence.STATION_U_BAND": {
    "reason": "a span of OpenVSP's own surface parameter u",
    "unit": "none"
@@ -2944,8 +2956,8 @@
    "reason": "dimensionless numbers: the smoothstep polynomials' coefficients and ends, a unit normal's length 1, and the keystone's open interval (0, 1)"
   },
   "oml.equivalence": {
-   "allowed": 2,
-   "reason": "dimensionless: parameter-range ends"
+   "allowed": 4,
+   "reason": "dimensionless: parameter-range ends, and the 1 of a parameter range divided into grid cells"
   },
   "oml.loft": {
    "allowed": 29,

@@ -63,7 +63,7 @@ radius zero, which the loft refuses, and such a corner at a station with some si
 (IP-OML-35, IP-OML-62); a station that holds only its symmetry cell's values, or names its own
 symmetry (IP-OML-56, IP-OML-58); the slew (IP-OML-60); copies, segments, stacks, a station's
 rotations and the other OpenVSP bodies (IP-OML-37 to IP-OML-55, IP-OML-57, IP-OML-59); the equivalence check's
-verdicts and peak search (IP-OML-16, IP-OML-33) and the export's added stations
+verdicts (IP-OML-16) and the export's added stations
 (IP-OML-13, IP-OML-15); until the tolerances exist the check reports its measures without a
 verdict.
 
@@ -3034,7 +3034,15 @@ difference between stations is 0.161 mm, at x = 21.7 mm between its circle and i
 square. The peak is only about 0.01 wide in OpenVSP's parameter around the body, and the check's 64
 points around, 0.016 apart, fall on either side of it and read 0.117 mm
 ([oml24_loft_fit.csv](../data/oml24_loft_fit.csv)). The check has to search between its grid points
-before it can give a verdict (IP-OML-33); **not yet implemented**.
+before it can give a verdict, and it does (IP-OML-33): from each of the five largest values on
+OpenVSP's grid it searches a square of 9 by 9 points over one grid cell each way, then twice more
+around the best found, each a quarter the size, keeping the grid's distance from the stations.
+That is 1215 more points; on the nose it finds 0.1608 mm at x = 22.1 mm, and on the tail 2.335 mm
+where the grid reads 2.301 mm (measured 2026-12-16). The report gives the grid's largest, the
+searched largest and the point where it lies. A local search finds the largest value near the
+grid's largest ones, which is what the grid misses, not provably the global largest. It searches
+the distance from OpenVSP's surface to the solid; whether the angle between the normals is
+searched the same way is open ([OQ-DES-OML62](#open-questions)).
 
 The nose's difference at its stations is OpenVSP's circle, which it draws as four cubics whose
 radius departs from the true one by up to 2.7 × 10⁻⁴ of it, 0.0116 mm on the 85 mm circle. The
@@ -8668,7 +8676,7 @@ The check measures both on a fixed grid of OpenVSP's surface parameters: 41 valu
 64 around it, 2368 points on today's tail. A grid can miss a narrow peak that falls between its
 points. For the distance this is already known and decided: the nose's largest distance, 0.161 mm,
 reads 0.117 mm on the grid, and the check is to search between its grid points for the largest
-distance (plan item IP-OML-33). The design says the angle is measured "at the points where the
+distance (plan item IP-OML-33, built 2026-12-16). The design says the angle is measured "at the points where the
 distance between the stations is measured", and nothing more, so the angle is read on the grid
 alone.
 
@@ -8696,13 +8704,13 @@ verdict.
    *Prerequisites.* None.
 2. **Search between the grid points, as for the distance.** From the largest grid values, search
    between grid points in both of OpenVSP's parameters for the largest angle, and report the point
-   where it lies, by the same search IP-OML-33 builds for the distance.
+   where it lies, by the same search IP-OML-33 built for the distance.
    *Benefits.* Finds 24.7° on the tail where the grid reads 21.4°, for 1215 more points and 2.3 s,
    less than half the grid's own 5.2 s. One search serves both measures.
    *Drawbacks.* The angle's peak and the distance's peak need not lie at the same point, so the
    search runs once for each. A local search finds the largest value near
    the grid's largest ones, not provably the global largest.
-   *Prerequisites.* IP-OML-33's search, or one like it written for both measures.
+   *Prerequisites.* None: IP-OML-33's search (`equivalence.search_peak`) takes any measure.
 3. **A denser fixed grid.** Measure both on a finer grid everywhere.
    *Benefits.* Simple; no search to build.
    *Drawbacks.* Converges slowly: 41 by 96 reads 21.9° in 7.7 s, and 81 by 128 reads 22.3° in

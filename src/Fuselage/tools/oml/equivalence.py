@@ -48,6 +48,14 @@ PATCH_SAMPLES = 5
 #: How far in u from a station OpenVSP's samples count as at it.
 STATION_U_BAND = 0.02
 
+#: The search for the largest distance between the grid points (oml.md section 6; IP-OML-33): from
+#: each of the `SEARCH_STARTS` largest grid values, a square of (2 `SEARCH_STEPS` + 1)^2 points
+#: over one grid cell each way, then `SEARCH_ROUNDS` - 1 more around the best found, each a quarter
+#: the size. On today's nose it finds 0.161 mm where the grid reads 0.117 mm.
+SEARCH_STARTS = 5
+SEARCH_STEPS = 4
+SEARCH_ROUNDS = 3
+
 #: The tolerances, decided 2026-12-16 (oml.md section 6, OQ-DES-OML24): the distance at the stations
 #: and between them as fractions of the body's size, the angle between the normals, and the volume
 #: and wetted area relative to FreeCAD's.
@@ -173,6 +181,51 @@ def _angle_stats(a: np.ndarray, where: np.ndarray) -> dict:
     }
 
 
+def search_peak(
+    evaluate,
+    starts: list[tuple[float, float]],
+    values: np.ndarray,
+    cell: tuple[float, float],
+    allowed,
+) -> tuple[float, tuple[float, float], int]:
+    """The largest value of `evaluate` found between the grid points, by a local search in
+    OpenVSP's parameters u and w from each of the largest grid values.
+
+    `evaluate` takes a list of (u, w) and returns one value per point; `starts` and `values` are
+    the grid and its values; `cell` is the grid's spacing in u and w; `allowed(u)` says whether a u
+    may be searched, so that the search keeps the grid's distance from the stations. w wraps
+    around; u is clamped to [0, 1]. Returns the largest value, where it lies, and how many points
+    were evaluated. A local search finds the largest value near the grid's largest ones, which is
+    what a grid misses, not provably the global largest.
+    """
+    order = np.argsort(np.nan_to_num(values, nan=-np.inf))[::-1][:SEARCH_STARTS]
+    best = (float(values[order[0]]), starts[order[0]])
+    evaluated = 0
+    offsets = range(-SEARCH_STEPS, SEARCH_STEPS + 1)
+    for k in order:
+        local = (float(values[k]), starts[k])
+        du, dw = cell
+        for _ in range(SEARCH_ROUNDS):
+            cu, cw = local[1]
+            candidates = [
+                (min(1.0, max(0.0, cu + i * du / SEARCH_STEPS)), (cw + j * dw / SEARCH_STEPS) % 1.0)
+                for i in offsets
+                for j in offsets
+            ]
+            candidates = [c for c in candidates if allowed(c[0])]
+            if not candidates:
+                break
+            got = np.asarray(evaluate(candidates), dtype=float)
+            evaluated += len(candidates)
+            m = int(np.nanargmax(got))
+            if got[m] > local[0]:
+                local = (float(got[m]), candidates[m])
+            du, dw = du / SEARCH_STEPS, dw / SEARCH_STEPS
+        if local[0] > best[0]:
+            best = local
+    return best[0], best[1], evaluated
+
+
 #: The unit size the check builds the FreeCAD solid at: the `.vsp3` holds the body at size 1.
 CHECK_UNIT_SIZE = 1.0
 
@@ -262,9 +315,31 @@ def check(vsp: ModuleType, geom: str, definition: od.Definition, fc) -> dict:
     ours_between, ours_u, ours_w = _to_openvsp(vsp, geom, ours)
     theirs_at_ours = _openvsp_normals(vsp, geom, list(zip(ours_u, ours_w, strict=True)))
     ours_angles = _angles_rad(ours_normals, [[list(c)] for c in theirs_at_ours])
+
+    # The largest distance between the grid points (IP-OML-33).
+    def allowed(u: float) -> bool:
+        return all(abs(u - s) > STATION_U_BAND for s in station_us)
+
+    def distances_mm(points_uw: list[tuple[float, float]]) -> list[float]:
+        pts = [vsp.CompPnt01(geom, 0, float(u), float(w)) for u, w in points_uw]
+        mm = [[MM_PER_M * q.x(), MM_PER_M * q.y(), MM_PER_M * q.z()] for q in pts]
+        return solid_module.distances_to_solid_mm(solid, mm)
+
+    cell = (1.0 / (U_SAMPLES - 1), 1.0 / W_SAMPLES)
+    peak_mm, (peak_u, peak_w), searched = search_peak(distances_mm, uw, vsp_between, cell, allowed)
+    q = vsp.CompPnt01(geom, 0, peak_u, peak_w)
+    openvsp_to_freecad = _stats(vsp_between)
+    openvsp_to_freecad.update(
+        {
+            "grid_max_mm": openvsp_to_freecad["max_mm"],
+            "max_mm": max(peak_mm, openvsp_to_freecad["max_mm"]),
+            "at_m": [q.x(), q.y(), q.z()],
+            "searched_points": searched,
+        }
+    )
     between = {
         "freecad_to_openvsp": _stats(MM_PER_M * ours_between),
-        "openvsp_to_freecad": _stats(vsp_between),
+        "openvsp_to_freecad": openvsp_to_freecad,
     }
     normal_angle = {
         "freecad_to_openvsp": _angle_stats(ours_angles, ours),

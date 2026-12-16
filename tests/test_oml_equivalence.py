@@ -130,3 +130,20 @@ def test_oml_equivalence_compgeom_ignores_file_tessellation(vsp):
     assert coarse["volume_mm3"] == pytest.approx(committed["volume_mm3"], rel=1e-12)
     assert coarse["area_mm2"] == pytest.approx(committed["area_mm2"], rel=1e-12)
     assert vsp.GetParmVal(tail, "Tess_W", "Shape") == 17.0
+
+
+def test_oml_equivalence_finds_peak_between_samples(vsp, fc):
+    """The nose's largest difference between its stations, 0.161 mm at x = 21.7 mm, is about 0.01
+    wide in OpenVSP's parameter around the body, so the check's 64 points around fall on either side
+    of it and read 0.117 mm. The search between the grid points finds it (oml.md section 6;
+    IP-OML-33; the dense grid of oml24_loft_fit.csv reads 0.1608 mm)."""
+    nose = od.read(oml_export.OML_DIR / "nose.toml")
+    vsp.ClearVSPModel()
+    vsp.ReadVSPFile(str(oml_export.VSP3))
+    vsp.Update()
+    report = equivalence.check(vsp, vsp_io.find_geom(vsp, "Nose"), nose, fc)
+    found = report["between_stations"]["openvsp_to_freecad"]
+    assert found["grid_max_mm"] == pytest.approx(0.117, abs=0.002)
+    assert found["max_mm"] == pytest.approx(0.161, abs=0.002)
+    assert found["at_m"][0] == pytest.approx(0.0217, abs=0.001)
+    assert found["searched_points"] > 0
