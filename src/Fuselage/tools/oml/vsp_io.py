@@ -12,6 +12,7 @@ in degrees and are converted here, at the file's boundary.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
 from types import ModuleType
@@ -467,19 +468,23 @@ def readback_errors(vsp: ModuleType, geom: str, definition: od.Segment) -> list[
 
 
 def export(vsp: ModuleType, definition: od.Definition, path: Path) -> None:
-    """Write the definition's own stations to a new `.vsp3`, then reopen it and check every value.
+    """Write each segment's own stations to a new `.vsp3` as a fuselage component of the segment's
+    name, then reopen it and check every value (oml.md section 5).
 
     The model open in `vsp` is cleared. Raises RuntimeError naming every parameter that did not
     survive the write; the file is left in place so that it can be inspected.
     """
-    segment = od.only_segment(definition, with_copies=True)
     vsp.ClearVSPModel()
-    build(vsp, segment)
+    for segment in definition.segments:
+        build(vsp, segment)
     vsp.WriteVSPFile(str(path))
     vsp.ClearVSPModel()
     vsp.ReadVSPFile(str(path))
     vsp.Update()
-    errors = readback_errors(vsp, find_geom(vsp, segment.name), segment)
+    errors = []
+    for segment in definition.segments:
+        found = readback_errors(vsp, find_geom(vsp, segment.name), segment)
+        errors += [f"segment {segment.name!r}: {e}" for e in found]
     if errors:
         raise RuntimeError(f"{path}: the export did not hold its values:\n  " + "\n  ".join(errors))
 
@@ -643,10 +648,11 @@ def _read_copies(
     return od.Copies(planes, AXIAL_COPY[axial], count)
 
 
-def read_model(
+def read_segment(
     vsp: ModuleType, geom: str, mirror_planes: tuple[od.MirrorPlane, ...]
-) -> od.Definition:
-    """The definition of fuselage `geom` in the open model, with the mirror planes given.
+) -> od.Segment:
+    """The segment fuselage `geom` in the open model defines, named after it, with the mirror
+    planes given.
 
     Stations are named by index, since OpenVSP's cross-sections carry no names. Every corner's
     spread rule is the quintic, the default, since a `.vsp3` has no field for it. OpenVSP's first
@@ -726,10 +732,7 @@ def read_model(
             )
         )
     points_round = int(vsp.GetParmVal(geom, "Tess_W", "Shape"))
-    segment = od.Segment(
-        name, tuple(_flat_ends(stations)), mirror_planes, None, points_round, copies
-    )
-    return od.Definition(name, (segment,), None)
+    return od.Segment(name, tuple(_flat_ends(stations)), mirror_planes, None, points_round, copies)
 
 
 def _read_closure(vsp: ModuleType, geom: str, prefix: str, station: str) -> od.Closure:
@@ -838,57 +841,90 @@ def largest_asymmetry_m(vsp: ModuleType, geom: str, plane: od.MirrorPlane) -> fl
     return worst
 
 
-def import_model(
+def import_segment(
     vsp: ModuleType,
     geom: str,
     mirror_planes: tuple[od.MirrorPlane, ...],
     symmetry_tol_m: float = SYMMETRY_TOL_M,
-) -> od.Definition:
-    """Read `geom` to a definition, refusing any mirror plane its surface is not symmetric about.
+) -> od.Segment:
+    """Read `geom` to a segment, refusing any mirror plane its surface is not symmetric about.
 
     A mirror plane is a claim about the design, and the construction enforces it, so the import
     does not let it impose a symmetry the authored shape does not have (oml.md section 4).
     """
-    definition = read_model(vsp, geom, mirror_planes)
+    segment = read_segment(vsp, geom, mirror_planes)
     for plane in mirror_planes:
         worst = largest_asymmetry_m(vsp, geom, plane)
         if worst > symmetry_tol_m:
             raise ModelRefused(
-                f"{definition.name!r} is not symmetric about mirror plane {plane.name!r}: its "
+                f"{segment.name!r} is not symmetric about mirror plane {plane.name!r}: its "
                 f"surface lies up to {worst!r} m from its image, over the {symmetry_tol_m!r} m "
                 "allowed"
             )
-    return definition
+    return segment
+
+
+#: One component of a model to import: its name, and the mirror planes its segment is given.
+Component = tuple[str, tuple[od.MirrorPlane, ...]]
+
+
+def import_model(
+    vsp: ModuleType,
+    name: str,
+    components: Sequence[Component],
+    symmetry_tol_m: float = SYMMETRY_TOL_M,
+) -> od.Definition:
+    """The definition `name` whose segments are the named components of the open model, in the
+    order given, each named after its component and checked against its own mirror planes
+    (oml.md section 4). A `.vsp3` does not say which components are one shape's segments, so the
+    import is told (OQ-DES-OML46); a name that is not exactly one component is refused."""
+    if not components:
+        raise ModelRefused(f"{name!r}: no component was given to import")
+    names = [component for component, _ in components]
+    for component in names:
+        if names.count(component) > 1:
+            raise ModelRefused(f"{name!r}: component {component!r} is given twice")
+    segments = []
+    for component, planes in components:
+        found = [g for g in vsp.FindGeoms() if vsp.GetGeomName(g) == component]
+        if len(found) != 1:
+            raise ModelRefused(
+                f"{name!r}: the model has {len(found)} components named {component!r}, not one"
+            )
+        segments.append(import_segment(vsp, str(found[0]), planes, symmetry_tol_m))
+    return od.Definition(name, tuple(segments), None)
 
 
 def import_file(
-    vsp: ModuleType,
-    vsp3: Path,
-    geom_name: str,
-    mirror_planes: tuple[od.MirrorPlane, ...],
-    out: Path,
+    vsp: ModuleType, vsp3: Path, name: str, components: Sequence[Component], out: Path
 ) -> od.Definition:
-    """Import fuselage `geom_name` of `vsp3` and write it as a fresh definition file `out`."""
+    """Import the named components of `vsp3` as definition `name` and write it as a fresh
+    definition file `out`."""
     vsp.ClearVSPModel()
     vsp.ReadVSPFile(str(vsp3))
     vsp.Update()
-    definition = import_model(vsp, find_geom(vsp, geom_name), mirror_planes)
+    definition = import_model(vsp, name, components)
     od.write(definition, out)
     return definition
 
 
-def _plane(text: str) -> od.MirrorPlane:
-    """`name:ny,nz`, the normal normalized here: a plane through the body axis has n_x = 0."""
-    name, _, normal = text.partition(":")
-    ny, nz = (float(c) for c in normal.split(","))
-    length = math.hypot(ny, nz)
-    return od.MirrorPlane(name, (0.0, ny / length, nz / length))
+def _component(text: str) -> Component:
+    """`COMPONENT` or `COMPONENT=name:ny,nz/name:ny,nz`, each plane's normal normalized here: a
+    plane through the body axis has n_x = 0."""
+    component, _, planes = text.partition("=")
+    found = []
+    for plane in filter(None, planes.split("/")):
+        name, _, normal = plane.partition(":")
+        ny, nz = (float(c) for c in normal.split(","))
+        length = math.hypot(ny, nz)
+        found.append(od.MirrorPlane(name, (0.0, ny / length, nz / length)))
+    return component, tuple(found)
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Import one fuselage of a `.vsp3` to a fresh definition file.
+    """Import fuselages of a `.vsp3`, each one segment, to a fresh definition file.
 
-    uv run python -m oml.vsp_io MODEL.vsp3 GEOM OUT.toml --plane y0:1,0 --plane diagonal:1,-1
+    uv run python -m oml.vsp_io MODEL.vsp3 NAME OUT.toml Duct=z0:0,1 Body=y0:1,0/z0:0,1
     (run from src/Fuselage/tools).
     """
     import argparse
@@ -897,14 +933,17 @@ def main(argv: list[str] | None = None) -> None:
 
     ap = argparse.ArgumentParser(description=main.__doc__)
     ap.add_argument("vsp3", type=Path)
-    ap.add_argument("geom")
+    ap.add_argument("name", help="the definition's name")
     ap.add_argument("out", type=Path)
     ap.add_argument(
-        "--plane", type=_plane, action="append", default=[], help="a mirror plane, name:ny,nz"
+        "components",
+        type=_component,
+        nargs="+",
+        help="a component and its mirror planes, COMPONENT=name:ny,nz/name:ny,nz",
     )
     args = ap.parse_args(argv)
     vsp, _ = oml_export.import_vsp()
-    import_file(vsp, args.vsp3, args.geom, tuple(args.plane), args.out)
+    import_file(vsp, args.vsp3, args.name, args.components, args.out)
 
 
 if __name__ == "__main__":

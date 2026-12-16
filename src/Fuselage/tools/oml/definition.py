@@ -406,11 +406,10 @@ class Definition:
     limits: Limits | None
 
 
-def only_segment(definition: Definition, *, with_copies: bool = False) -> Segment:
-    """The definition's one segment, which has no copies unless `with_copies`. Every consumer takes
-    one segment: fusing several into one solid (IP-OML-42) and reading and writing several
-    components (IP-OML-43) are not built. Only the export carries copies (`with_copies`); building
-    them (IP-OML-40) is not built. So such a definition is refused rather than built in part
+def only_segment(definition: Definition) -> Segment:
+    """The definition's one segment, which has no copies. Every consumer but the import and export
+    builds one segment and no copy: fusing several segments into one solid (IP-OML-42) and building
+    copies (IP-OML-40) are not built, so such a definition is refused rather than built in part
     (oml.md section 2.1)."""
     if len(definition.segments) != 1:
         raise ValueError(
@@ -418,7 +417,7 @@ def only_segment(definition: Definition, *, with_copies: bool = False) -> Segmen
             "one segment is built yet (oml.md section 2.1)"
         )
     segment = definition.segments[0]
-    if segment.copies != NO_COPIES and not with_copies:
+    if segment.copies != NO_COPIES:
         raise ValueError(
             f"segment {segment.name!r} of {definition.name!r} has copies, which are not built "
             "yet (oml.md section 2.1)"

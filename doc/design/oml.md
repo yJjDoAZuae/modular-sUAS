@@ -210,10 +210,10 @@ Each segment of the definition holds exactly what an OpenVSP `FuselageGeom` hold
   segments; a shape of one loft is a list of one. The import is given the names of the components
   that are one OML's segments, and the export writes each segment as a component of its name
   (decided 2026-12-15, [OQ-DES-OML46](#open-questions)). The definition file is a list of
-  segments, `[[segment]]` ([oml_definition.md](../schemas/oml_definition.md)), and every consumer
-  takes one segment, refusing a definition of more than one (IP-OML-41). Fusing several segments
-  into one solid, and importing and exporting several components, are **not yet implemented**
-  (IP-OML-42, IP-OML-43). A segment may be a body of revolution, of either of two kinds, a
+  segments, `[[segment]]` ([oml_definition.md](../schemas/oml_definition.md)) (IP-OML-41), which
+  the import and export carry as components (IP-OML-43). Every other consumer takes one segment
+  and refuses a definition of more than one; fusing several segments into one solid is **not yet
+  implemented** (IP-OML-42). A segment may be a body of revolution, of either of two kinds, a
   round run of circles or a revolved cross-section, each built the same way whether it is one
   segment or the whole body (decided 2026-12-15, [OQ-DES-OML45](#open-questions); §3.9).
 - **Stations**: the position of each cross-section along the body axis, in model units.
@@ -2831,8 +2831,10 @@ the component's own, which moves a YZ copy by twice the component's $x$ position
 2026-12-16), and the import refuses it. It refuses too a copy in the plane of a mirror plane it is
 given (§3.2). Each component of the OML becomes one segment, with the mirror planes given for it;
 the import is given their names, each with its mirror planes, and names each segment after its
-component (decided 2026-12-15, [OQ-DES-OML46](#open-questions)); today it reads the one
-component it is given (IP-OML-43).
+component (decided 2026-12-15, [OQ-DES-OML46](#open-questions); IP-OML-43). The definition's
+own name is given too, since no component's is the shape's. A name that is not exactly one
+component of the model, or one given twice, is refused. On the command line each component is
+written `NAME=plane:ny,nz/plane:ny,nz`.
 
 The import reads a fuselage, and a body of revolution once §3.9 is built (IP-OML-47). It refuses,
 naming the component and what it found, any other kind of component, a fuselage marked as a
@@ -2880,7 +2882,7 @@ each station, cross-section type and parameter, and loft control, set to the def
 values, with a side that sets a curvature and leaves its direction blank written with the
 direction the loft finds set (§3.3; **not yet implemented**, IP-OML-61), and the definition's copies
 as the component's symmetry flags, leaving `Sym_Ancestor` and its origin flag at OpenVSP's
-defaults, which copy a component with no parent about the model's origin (IP-OML-39), each segment as one fuselage component (**not yet implemented**, IP-OML-43). A shape that came in through §4 goes back out with the same values it came in with. The
+defaults, which copy a component with no parent about the model's origin (IP-OML-39), each segment as one fuselage component of its name (IP-OML-43). A shape that came in through §4 goes back out with the same values it came in with. The
 exported file is then opened again through the API and checked against the definition, so that
 a value the API silently clamps or ignores is caught.
 
@@ -8757,6 +8759,10 @@ around the best found. Data: [oml62_angle_peak.csv](../data/oml62_angle_peak.csv
 | Test name | Input | Pass criterion |
 | --- | --- | --- |
 | `test_oml_import_definition_round_trips` | A `.vsp3` read to a definition and written back | Every station, cross-section parameter and loft control read back equal |
+| `test_oml_import_components_as_segments` | A definition of a duct with its XZ copy and a body behind it, exported and imported by its two components' names | Two components of the segments' names; imported as two segments equal to the definition, and the file written reads back equal |
+| `test_oml_import_component_not_in_model_refused` | A component name the model does not hold | Refused, naming it |
+| `test_oml_import_component_given_twice_refused` | One component named twice | Refused, naming it |
+| `test_oml_import_segment_checks_its_own_planes` | The duct given the body's plane y = 0 | Refused, naming the duct and the plane |
 | `test_oml_import_keeps_every_station` | A definition exported with added stations in an edit-curve span, saved, reloaded and imported, once as written and once after a station was inserted in OpenVSP | The imported definition holds every station of the file, the added and inserted ones included, each section and loft control equal to the file's |
 | `test_oml_committed_definitions_are_today_model` | Today's [`cad/modular_sUAS_nose_tail.vsp3`](../../src/Fuselage/cad/modular_sUAS_nose_tail.vsp3), imported with the mirror planes written in [`oml/nose.toml`](../../src/Fuselage/oml/nose.toml) and [`oml/tail.toml`](../../src/Fuselage/oml/tail.toml) | The import equals each committed definition file in every station, cross-section parameter, loft control and mirror plane, so the committed files are what importing today's model writes |
 | `test_oml_export_of_today_shape_is_the_committed_surface` | Each committed definition, nose and tail, exported and compared with today's `.vsp3` | Each surface's points lie on the other's within 10⁻⁹ m both ways, though the export closes each end with OpenVSP's flat cap where the model has a point station; on the tail this holds only because the import rescales the strengths of the stations whose length scale the dropped points changed (§2.3) |

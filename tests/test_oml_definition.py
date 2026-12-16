@@ -681,11 +681,9 @@ def test_oml_definition_copies_invalid_value_named(table, field):
 
 def test_oml_definition_only_segment_refuses_copies():
     """Copies are not yet built (IP-OML-40), so a consumer refuses them rather than building the
-    body alone; only the export, which carries them (IP-OML-39), takes them."""
-    d = _parse(_with_copies("planes = [[1.0, 0.0, 0.0]]"))
+    body alone; the export, which carries them (IP-OML-39), takes every segment whole."""
     with pytest.raises(ValueError, match="has copies"):
-        od.only_segment(d)
-    assert od.only_segment(d, with_copies=True).copies.planes == ((1.0, 0.0, 0.0),)
+        od.only_segment(_parse(_with_copies("planes = [[1.0, 0.0, 0.0]]")))
 
 
 def test_oml_definition_copy_planes_held_in_axis_order():

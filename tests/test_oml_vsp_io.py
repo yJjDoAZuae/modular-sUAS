@@ -216,14 +216,21 @@ Z0 = od.MirrorPlane("z0", (0.0, 0.0, 1.0))
 
 def _with_segment(d: od.Definition, **changes: object) -> od.Definition:
     """The definition with its one segment's fields changed."""
-    return replace(d, segments=(replace(od.only_segment(d, with_copies=True), **changes),))
+    (segment,) = d.segments
+    return replace(d, segments=(replace(segment, **changes),))
 
 
 def _renamed(d: od.Definition) -> od.Definition:
-    """The definition with stations named as the import names them, by index."""
-    segment = od.only_segment(d, with_copies=True)
-    return _with_segment(
-        d, stations=tuple(replace(s, name=f"station_{i}") for i, s in enumerate(segment.stations))
+    """The definition with every segment's stations named as the import names them, by index."""
+    return replace(
+        d,
+        segments=tuple(
+            replace(
+                sg,
+                stations=tuple(replace(s, name=f"station_{i}") for i, s in enumerate(sg.stations)),
+            )
+            for sg in d.segments
+        ),
     )
 
 
@@ -231,7 +238,7 @@ def test_oml_import_definition_round_trips(vsp, tmp_path: Path):
     original = _with_segment(_nose(), mirror_planes=(Y0, Z0))
     vsp_io.export(vsp, original, tmp_path / "nose.vsp3")
     imported = vsp_io.import_file(
-        vsp, tmp_path / "nose.vsp3", "Nose", (Y0, Z0), tmp_path / "nose.toml"
+        vsp, tmp_path / "nose.vsp3", "Nose", [("Nose", (Y0, Z0))], tmp_path / "nose.toml"
     )
     assert imported == _renamed(original)
     assert od.read(tmp_path / "nose.toml") == imported
@@ -245,7 +252,7 @@ def test_oml_import_reads_flags_not_unset_values(vsp, tmp_path: Path):
     )
     original = od.parse(text, "nose.toml")
     vsp_io.export(vsp, original, tmp_path / "unset.vsp3")
-    imported = vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Nose"), ())
+    imported = vsp_io.import_model(vsp, "Nose", [("Nose", ())])
     square = od.only_segment(imported).stations[2].controls[od.Direction.NEXT][od.Side.TOP]
     assert square == od.SideControls(None, None, None, 0.0)
 
@@ -257,7 +264,7 @@ def test_oml_import_ellipse_round_trips(vsp, tmp_path: Path):
     )
     original = od.parse(text, "nose.toml")
     vsp_io.export(vsp, original, tmp_path / "ellipse.vsp3")
-    assert vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Nose"), ()) == _renamed(original)
+    assert vsp_io.import_model(vsp, "Nose", [("Nose", ())]) == _renamed(original)
 
 
 def test_oml_import_unsupported_type_refused(vsp, tmp_path: Path):
@@ -266,16 +273,16 @@ def test_oml_import_unsupported_type_refused(vsp, tmp_path: Path):
     vsp.ChangeXSecShape(vsp.GetXSecSurf(geom, 0), 2, vsp.XS_SUPER_ELLIPSE)
     vsp.Update()
     with pytest.raises(vsp_io.ModelRefused, match="station_2.*XS_SUPER_ELLIPSE"):
-        vsp_io.import_model(vsp, geom, ())
+        vsp_io.import_segment(vsp, geom, ())
 
 
 def test_oml_import_asymmetric_plane_refused(vsp, tmp_path: Path):
     text = NOSE.replace("x_m = 0.006\n", "x_m = 0.006\nz_m = 0.004\n")
     vsp_io.export(vsp, od.parse(text, "nose.toml"), tmp_path / "high.vsp3")
     geom = vsp_io.find_geom(vsp, "Nose")
-    assert od.only_segment(vsp_io.import_model(vsp, geom, (Y0,))).mirror_planes == (Y0,)
+    assert vsp_io.import_segment(vsp, geom, (Y0,)).mirror_planes == (Y0,)
     with pytest.raises(vsp_io.ModelRefused, match="'z0'") as caught:
-        vsp_io.import_model(vsp, geom, (Y0, Z0))
+        vsp_io.import_segment(vsp, geom, (Y0, Z0))
     assert "m from its image" in str(caught.value)
 
 
@@ -285,8 +292,8 @@ def test_oml_import_today_model_symmetric_about_its_planes(vsp):
     vsp.ReadVSPFile(str(oml_export.VSP3))
     vsp.Update()
     diagonal = od.MirrorPlane("diagonal", (0.0, math.sqrt(0.5), -math.sqrt(0.5)))
-    nose = vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Nose"), (Y0, Z0, diagonal))
-    tail = vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Tail"), (Y0,))
+    nose = vsp_io.import_model(vsp, "Nose", [("Nose", (Y0, Z0, diagonal))])
+    tail = vsp_io.import_model(vsp, "Tail", [("Tail", (Y0,))])
     assert len(od.only_segment(nose).stations) == 4
     assert len(od.only_segment(tail).stations) == 2
 
@@ -298,8 +305,8 @@ def test_oml_committed_definitions_are_today_model(vsp, shape):
     vsp.ClearVSPModel()
     vsp.ReadVSPFile(str(oml_export.VSP3))
     vsp.Update()
-    geom = vsp_io.find_geom(vsp, committed.name)
-    assert vsp_io.import_model(vsp, geom, od.only_segment(committed).mirror_planes) == committed
+    planes = od.only_segment(committed).mirror_planes
+    assert vsp_io.import_model(vsp, committed.name, [(committed.name, planes)]) == committed
 
 
 @pytest.mark.parametrize("type_name", ["polygon", "hermite_spline", "bezier_spline"])
@@ -327,7 +334,7 @@ def test_oml_free_form_exports_as_edit_curve_and_imports_as_itself(vsp, tmp_path
         parms["CurveType"] == vsp_io.CURVE_TYPE[type(od.only_segment(original).stations[1].section)]
     )
     vsp_io.export(vsp, original, tmp_path / "edit.vsp3")
-    imported = vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Nose"), ())
+    imported = vsp_io.import_model(vsp, "Nose", [("Nose", ())])
     got = od.only_segment(imported).stations[1].section
     want = od.only_segment(original).stations[1].section
     assert type(got) is type(want)
@@ -358,7 +365,7 @@ def test_oml_closure_round_trips_openvsp(vsp, tmp_path: Path, closure):
     stations[-1] = replace(stations[-1], closure=closure)
     original = _with_segment(nose, stations=tuple(stations))
     vsp_io.export(vsp, original, tmp_path / "closure.vsp3")
-    assert vsp_io.import_model(vsp, vsp_io.find_geom(vsp, "Nose"), ()) == _renamed(original)
+    assert vsp_io.import_model(vsp, "Nose", [("Nose", ())]) == _renamed(original)
 
 
 def test_oml_round_ext_cap_refused(vsp, tmp_path: Path):
@@ -368,7 +375,7 @@ def test_oml_round_ext_cap_refused(vsp, tmp_path: Path):
     vsp.SetParmVal(vsp.FindParm(geom, "CapUMaxOption", "EndCap"), vsp.ROUND_EXT_END_CAP_TE)
     vsp.Update()
     with pytest.raises(vsp_io.ModelRefused, match="station_3.*round, extended"):
-        vsp_io.import_model(vsp, geom, ())
+        vsp_io.import_segment(vsp, geom, ())
 
 
 #: Today's nose as one of twin ducts: its stations converge on the center plane y = 0 from
@@ -387,7 +394,7 @@ def test_oml_import_converging_copy_round_trips(vsp, tmp_path: Path):
     geom = vsp_io.find_geom(vsp, "Nose")
     assert vsp.GetParmVal(geom, "Sym_Planar_Flag", "Sym") == vsp.SYM_XZ
     assert vsp.GetParmVal(geom, "Sym_Axial_Flag", "Sym") == 0.0
-    assert vsp_io.import_model(vsp, geom, (Z0,)) == _renamed(original)
+    assert vsp_io.import_model(vsp, "Nose", [("Nose", (Z0,))]) == _renamed(original)
 
 
 def test_oml_import_axial_copy_round_trips(vsp, tmp_path: Path):
@@ -401,7 +408,63 @@ def test_oml_import_axial_copy_round_trips(vsp, tmp_path: Path):
     assert vsp.GetParmVal(geom, "Sym_Axial_Flag", "Sym") == vsp.SYM_ROT_X
     assert vsp.GetParmVal(geom, "Sym_Rot_N", "Sym") == 3.0
     assert vsp.GetNumMainSurfs(geom) == 1
-    assert vsp_io.import_model(vsp, geom, ()) == _renamed(original)
+    assert vsp_io.import_model(vsp, "Nose", [("Nose", ())]) == _renamed(original)
+
+
+def _twin() -> od.Definition:
+    """A duct converging on the center plane with its XZ copy, and a body of circles and squares
+    behind it: two segments, each one fuselage component (oml.md section 2.1; IP-OML-43)."""
+    (duct,) = od.parse(DUCT, "duct.toml").segments
+    (body,) = _nose().segments
+    duct = replace(duct, name="Duct", mirror_planes=(Z0,))
+    body = replace(
+        body,
+        name="Body",
+        mirror_planes=(Y0, Z0),
+        stations=tuple(replace(s, x_m=s.x_m + 0.08) for s in body.stations),
+    )
+    return od.Definition("Twin", (duct, body), None)
+
+
+def test_oml_import_components_as_segments(vsp, tmp_path: Path):
+    """Each segment exports as a fuselage component of its name, and the named components import
+    as the segments of one definition, each checked against its own mirror planes."""
+    original = _twin()
+    vsp_io.export(vsp, original, tmp_path / "twin.vsp3")
+    assert sorted(vsp.GetGeomName(g) for g in vsp.FindGeoms()) == ["Body", "Duct"]
+    duct = vsp_io.find_geom(vsp, "Duct")
+    assert vsp.GetParmVal(duct, "Sym_Planar_Flag", "Sym") == vsp.SYM_XZ
+    components = [("Duct", (Z0,)), ("Body", (Y0, Z0))]
+    imported = vsp_io.import_file(
+        vsp, tmp_path / "twin.vsp3", "Twin", components, tmp_path / "t.toml"
+    )
+    assert imported == _renamed(original)
+    assert od.read(tmp_path / "t.toml") == imported
+
+
+def test_oml_import_component_not_in_model_refused(vsp, tmp_path: Path):
+    vsp_io.export(vsp, _twin(), tmp_path / "twin.vsp3")
+    with pytest.raises(vsp_io.ModelRefused, match="0 components named 'Intake'"):
+        vsp_io.import_model(vsp, "Twin", [("Duct", (Z0,)), ("Intake", ())])
+
+
+def test_oml_import_component_given_twice_refused(vsp, tmp_path: Path):
+    vsp_io.export(vsp, _twin(), tmp_path / "twin.vsp3")
+    with pytest.raises(vsp_io.ModelRefused, match="'Duct' is given twice"):
+        vsp_io.import_model(vsp, "Twin", [("Duct", (Z0,)), ("Duct", ())])
+
+
+def test_oml_import_segment_checks_its_own_planes(vsp, tmp_path: Path):
+    """The body is symmetric about y = 0, which the duct, off the center plane, is not: each
+    segment is checked against its own planes, and the duct given that plane is refused, naming
+    the duct. The duct's copy is dropped here, since its plane is y = 0 too."""
+    twin = _twin()
+    duct = replace(twin.segments[0], copies=od.NO_COPIES)
+    vsp_io.export(vsp, replace(twin, segments=(duct, twin.segments[1])), tmp_path / "twin.vsp3")
+    with pytest.raises(
+        vsp_io.ModelRefused, match="'Duct' is not symmetric about mirror plane 'y0'"
+    ):
+        vsp_io.import_model(vsp, "Twin", [("Duct", (Y0, Z0)), ("Body", (Y0, Z0))])
 
 
 def test_oml_import_copy_in_component_frame_refused(vsp, tmp_path: Path):
@@ -416,7 +479,7 @@ def test_oml_import_copy_in_component_frame_refused(vsp, tmp_path: Path):
     vsp.SetParmVal(geom, "Sym_Ancestor_Origin_Flag", "Sym", 0.0)
     vsp.Update()
     with pytest.raises(vsp_io.ModelRefused, match="'Nose'.*frame other than the model's"):
-        vsp_io.import_model(vsp, geom, ())
+        vsp_io.import_segment(vsp, geom, ())
 
 
 def test_oml_import_copy_in_mirror_plane_refused(vsp, tmp_path: Path):
@@ -429,7 +492,7 @@ def test_oml_import_copy_in_mirror_plane_refused(vsp, tmp_path: Path):
     )
     geom = vsp_io.find_geom(vsp, "Nose")
     with pytest.raises(vsp_io.ModelRefused, match="mirror plane 'y0'"):
-        vsp_io.import_model(vsp, geom, (Y0,))
+        vsp_io.import_segment(vsp, geom, (Y0,))
 
 
 @pytest.mark.parametrize(
@@ -449,7 +512,7 @@ def test_oml_import_other_kind_refused(vsp, kind, name):
     geom = vsp.AddGeom(kind)
     vsp.Update()
     with pytest.raises(vsp_io.ModelRefused, match=f"is a {name};"):
-        vsp_io.import_model(vsp, geom, ())
+        vsp_io.import_segment(vsp, geom, ())
 
 
 def test_oml_import_void_refused(vsp, tmp_path: Path):
@@ -459,7 +522,7 @@ def test_oml_import_void_refused(vsp, tmp_path: Path):
     vsp.SetParmVal(vsp.FindParm(geom, "Negative_Volume_Flag", "Negative_Volume_Props"), 1.0)
     vsp.Update()
     with pytest.raises(vsp_io.ModelRefused, match="'Nose': Negative_Volume_Flag"):
-        vsp_io.import_model(vsp, geom, ())
+        vsp_io.import_segment(vsp, geom, ())
 
 
 @pytest.mark.parametrize("parm", vsp_io.STATION_CURVE_DEFAULTS)
@@ -472,7 +535,7 @@ def test_oml_import_moved_station_refused(vsp, tmp_path: Path, parm):
     vsp.SetParmVal(vsp.GetXSecParm(xs, parm), vsp_io.STATION_CURVE_DEFAULTS[parm] + 0.2)
     vsp.Update()
     with pytest.raises(vsp_io.ModelRefused, match=f"station 'station_1': {parm} is"):
-        vsp_io.import_model(vsp, geom, ())
+        vsp_io.import_segment(vsp, geom, ())
 
 
 def test_oml_import_chevron_refused(vsp, tmp_path: Path):
@@ -484,7 +547,7 @@ def test_oml_import_chevron_refused(vsp, tmp_path: Path):
     vsp.SetParmVal(vsp.GetXSecParm(xs, "Chevron_Type"), 1.0)
     vsp.Update()
     with pytest.raises(vsp_io.ModelRefused, match="station 'station_3': it has a chevron"):
-        vsp_io.import_model(vsp, geom, ())
+        vsp_io.import_segment(vsp, geom, ())
 
 
 def test_oml_export_writes_tessellation(vsp, tmp_path: Path):
