@@ -53,6 +53,7 @@ are not yet implemented, and every consumer today refuses a definition of more t
 | `name` | string | — | Non-empty; unique among segments | How errors refer to the segment; the export names the OpenVSP fuselage component after it |
 | `tessellation` | table | — | Required | The analysis tessellation OpenVSP facets the segment with, below |
 | `mirror_plane` | array of tables | — | At least 0 | The planes the segment is symmetric about, below |
+| `copies` | table | — | Optional; left out for no copies | OpenVSP's copies of the segment in planes and about an axis, below |
 | `station` | array of tables | — | At least 2 | The stations, in order along the segment, below |
 
 ### `limits`
@@ -90,6 +91,31 @@ them at OpenVSP's default.
 | --- | --- | --- | --- | --- |
 | `name` | string | — | Unique among the segment's planes | How errors and rendered views refer to the plane |
 | `normal` | array of 3 floats | — | Unit length within 10⁻⁹; $x$ component 0 within 10⁻⁹ | The plane's unit normal. The plane passes through the body axis, so its normal is perpendicular to $x$ |
+
+### `[segment.copies]`
+
+OpenVSP's component symmetry: copies of the whole segment reflected in planes (`Sym_Planar_Flag`)
+or rotated about an axis (`Sym_Axial_Flag` with `Sym_Rot_N`), held apart from its mirror planes
+([oml.md §2.1](../design/oml.md#21-what-it-holds)). A mirror plane states the segment's own
+symmetry and constrains its stations; a copy adds another body, which need not be symmetric about
+the copy's plane and may overlap the first. The bodies are the segment reflected in every
+combination of the planes, $2^k$ of them for $k$ planes, and each of those rotated about the axis
+to `axis_count` evenly spaced places; OpenVSP shows that count of surfaces ($2^k$ times
+`axis_count`). A coordinate plane either holds a coordinate axis or is normal to it, so the bodies
+do not depend on which is applied first. Only copies in the model's own frame are held.
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `planes` | array of arrays of 3 floats | — | Each one of `[1.0, 0.0, 0.0]`, `[0.0, 1.0, 0.0]`, `[0.0, 0.0, 1.0]` within 10⁻⁹; no plane twice; none the plane of a mirror plane; optional | The unit normals of the planes the segment is copied in, each through the model's origin: the YZ, XZ and XY planes |
+| `axis` | array of 3 floats | — | One of `[1.0, 0.0, 0.0]`, `[0.0, 1.0, 0.0]`, `[0.0, 0.0, 1.0]` within 10⁻⁹; given with `axis_count` | The axis through the model's origin the segment is copied about |
+| `axis_count` | integer | — | ∈ [2, 1000]; given with `axis` | The bodies about the axis, the original among them (OpenVSP's `Sym_Rot_N`) |
+
+The table holds at least a plane or the axis. OpenVSP copies only in the coordinate planes and about
+the coordinate axes, so another normal is refused rather than held unexportable. A copy's plane is
+never a mirror plane: the segment meets its copy there along a crease, not square
+([oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored)). Building copies and carrying
+them through the import and export are not yet implemented (oml.md plan IP-OML-39, IP-OML-40), and
+every consumer refuses a segment with copies until they are.
 
 ### `[[segment.station]]`
 
@@ -292,7 +318,9 @@ index if the name is the problem) and the field. Beyond the per-field constraint
   `points_along` between 2 and 1000;
 - segment names are unique; within a segment, mirror plane names are unique, as are station
   names;
-- a station, mirror plane or tessellation is inside a segment, never at the top of the file.
+- a station, mirror plane or tessellation is inside a segment, never at the top of the file;
+- a copy's plane and axis are coordinate axes, no copy plane is a mirror plane, and `axis` and
+  `axis_count` come together.
 
 The loft refuses a `rounded_rectangle` corner of radius zero that a mirror plane crosses, naming the
 station and the plane, since a square corner cannot meet the plane square

@@ -354,6 +354,33 @@ class Limits:
     max_setback_m: float
 
 
+#: The coordinate axes: the only normals of the planes OpenVSP copies a component in
+#: (`Sym_Planar_Flag`: XY, XZ, YZ) and the only axes it copies one about (`Sym_Axial_Flag`).
+COORDINATE_AXES: tuple[tuple[float, float, float], ...] = (
+    (1.0, 0.0, 0.0),
+    (0.0, 1.0, 0.0),
+    (0.0, 0.0, 1.0),
+)
+#: OpenVSP's range for `Sym_Rot_N`: the bodies around the axis, the original among them.
+AXIS_COUNT_RANGE = (2, 1000)
+
+
+@dataclass(frozen=True, slots=True)
+class Copies:
+    """OpenVSP's copies of a segment (oml.md section 2.1): the body reflected in every combination
+    of `planes`, 2^k bodies, and each of those rotated about `axis` to `axis_count` evenly spaced
+    places, as OpenVSP's surface count shows (2^k times the count). A coordinate plane either holds
+    a coordinate axis or is normal to it, so the set of bodies does not depend on the order. A copy
+    adds a body; unlike a mirror plane it does not constrain the stations."""
+
+    planes: tuple[tuple[float, float, float], ...] = ()
+    axis: tuple[float, float, float] | None = None
+    axis_count: int | None = None
+
+
+NO_COPIES = Copies()
+
+
 @dataclass(frozen=True, slots=True)
 class Segment:
     """One loft of the definition, and one OpenVSP fuselage component (oml.md section 2.1). It
@@ -367,6 +394,7 @@ class Segment:
     #: OpenVSP's analysis facets around each section. Not part of the shape: the analyst's, kept
     #: so that it survives a round trip through a `.vsp3` (oml.md section 2.1).
     points_round: int
+    copies: Copies = NO_COPIES
 
 
 @dataclass(frozen=True, slots=True)
@@ -379,15 +407,22 @@ class Definition:
 
 
 def only_segment(definition: Definition) -> Segment:
-    """The definition's one segment. Every consumer builds one segment: fusing several into one
-    solid (IP-OML-42) and reading and writing several components (IP-OML-43) are not built, so a
-    definition of more than one is refused rather than built in part (oml.md section 2.1)."""
+    """The definition's one segment, which has no copies. Every consumer builds one segment and no
+    copy: fusing several segments into one solid (IP-OML-42), reading and writing several
+    components (IP-OML-43), and building and exporting copies (IP-OML-40, IP-OML-39) are not
+    built, so such a definition is refused rather than built in part (oml.md section 2.1)."""
     if len(definition.segments) != 1:
         raise ValueError(
             f"{definition.name!r} holds {len(definition.segments)} segments; only a definition of "
             "one segment is built yet (oml.md section 2.1)"
         )
-    return definition.segments[0]
+    segment = definition.segments[0]
+    if segment.copies != NO_COPIES:
+        raise ValueError(
+            f"segment {segment.name!r} of {definition.name!r} has copies, which are not built or "
+            "exported yet (oml.md section 2.1)"
+        )
+    return segment
 
 
 # ------------------------------------------------------------------------------------- reading
@@ -471,9 +506,10 @@ class _Reader:
         self.segment = name
         if any(sg.name == name for sg in before):
             raise self.fail("name", "is used by an earlier segment")
-        self.keys(t, ("name", "tessellation", "mirror_plane", "station"), "")
+        self.keys(t, ("name", "tessellation", "mirror_plane", "copies", "station"), "")
         points_round = self.tessellation(self.required(t, "tessellation", ""))
         planes = self.mirror_planes(t.get("mirror_plane", []))
+        copies = self.copies(t["copies"], planes) if "copies" in t else NO_COPIES
         raw = t.get("station", [])
         if not isinstance(raw, list) or len(raw) < 2:
             raise self.fail("station", "must be an array of at least two stations")
@@ -493,7 +529,7 @@ class _Reader:
                     f'{neighbor.name!r} a closure with type = "flat" (oml.md section 2.3)',
                 )
         self.station = None
-        return Segment(name, tuple(stations), planes, limits, points_round)
+        return Segment(name, tuple(stations), planes, limits, points_round, copies)
 
     def tessellation(self, value: object) -> int:
         t = self.table(value, "tessellation")
@@ -546,6 +582,54 @@ class _Reader:
                 )
             planes.append(MirrorPlane(name, (n[0], n[1], n[2])))
         return tuple(planes)
+
+    def copies(self, value: object, mirror_planes: Sequence[MirrorPlane]) -> Copies:
+        t = self.table(value, "copies")
+        self.keys(t, ("planes", "axis", "axis_count"), "copies.")
+        raw = t.get("planes", [])
+        if not isinstance(raw, list):
+            raise self.fail("copies.planes", "must be an array of normals")
+        normals: list[tuple[float, float, float]] = []
+        for entry in raw:
+            n = self.coordinate_axis(entry, "copies.planes")
+            if n in normals:
+                raise self.fail("copies.planes", f"names the plane normal to {list(n)} twice")
+            for plane in mirror_planes:
+                if all(
+                    abs(abs(a) - abs(b)) <= NORMAL_TOL for a, b in zip(plane.normal, n, strict=True)
+                ):
+                    raise self.fail(
+                        "copies.planes",
+                        f"the plane normal to {list(n)} is mirror plane {plane.name!r}: the body "
+                        "meets its copy there along a crease, not square, so a copy's plane is "
+                        "never a mirror plane (oml.md section 3.2)",
+                    )
+            normals.append(n)
+        for key, other in (("axis", "axis_count"), ("axis_count", "axis")):
+            if key in t and other not in t:
+                raise self.fail("copies." + other, f"is required with copies.{key}")
+        axis = count = None
+        if "axis" in t:
+            axis = self.coordinate_axis(t["axis"], "copies.axis")
+            count = self.integer(t["axis_count"], "copies.axis_count", AXIS_COUNT_RANGE)
+        if not normals and axis is None:
+            raise self.fail("copies", "holds no plane and no axis; leave it out for no copies")
+        return Copies(tuple(normals), axis, count)
+
+    def coordinate_axis(self, value: object, field: str) -> tuple[float, float, float]:
+        """One of the coordinate axes, exactly: OpenVSP copies a component only in the
+        coordinate planes and about the coordinate axes."""
+        if not isinstance(value, list) or len(value) != 3:
+            raise self.fail(field, "must be three numbers")
+        n = [self.number(c, field) for c in value]
+        for axis in COORDINATE_AXES:
+            if all(abs(a - b) <= NORMAL_TOL for a, b in zip(n, axis, strict=True)):
+                return axis
+        raise self.fail(
+            field,
+            f"is {n}; OpenVSP copies only in the coordinate planes and about the coordinate "
+            "axes, so it must be [1.0, 0.0, 0.0], [0.0, 1.0, 0.0] or [0.0, 0.0, 1.0]",
+        )
 
     # --------------------------------------------------------------------------- a station
 
@@ -1043,6 +1127,10 @@ def dumps(definition: Definition) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _vector(v: tuple[float, float, float]) -> str:
+    return "[" + ", ".join(_number(c) for c in v) + "]"
+
+
 def _segment_lines(segment: Segment) -> list[str]:
     lines = ["", "[[segment]]", f"name = {_string(segment.name)}"]
     lines += ["", "[segment.tessellation]", f"points_round = {segment.points_round}"]
@@ -1054,6 +1142,14 @@ def _segment_lines(segment: Segment) -> list[str]:
             f"name = {_string(plane.name)}",
             f"normal = [{normal}]",
         ]
+    if segment.copies != NO_COPIES:
+        lines += ["", "[segment.copies]"]
+        if segment.copies.planes:
+            planes = ", ".join(_vector(n) for n in segment.copies.planes)
+            lines.append(f"planes = [{planes}]")
+        if segment.copies.axis is not None:
+            lines.append(f"axis = {_vector(segment.copies.axis)}")
+            lines.append(f"axis_count = {segment.copies.axis_count}")
     for st in segment.stations:
         lines += [
             "",

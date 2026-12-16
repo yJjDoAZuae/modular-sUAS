@@ -614,3 +614,73 @@ def test_oml_definition_only_segment_refuses_several():
     assert od.only_segment(_parse(VALID)).name == "nose"
     with pytest.raises(ValueError, match="holds 2 segments"):
         od.only_segment(_parse(TWO))
+
+
+# -------------------------------------------------------------------------------------- copies
+
+#: Where a segment's copies go: after its mirror planes, before its stations.
+FIRST_STATION = '[[segment.station]]\nname = "tip"'
+
+
+def _with_copies(table: str, text: str = VALID) -> str:
+    assert text.count(FIRST_STATION) == 1
+    return text.replace(FIRST_STATION, f"[segment.copies]\n{table}\n\n{FIRST_STATION}")
+
+
+def test_oml_definition_xz_copy_round_trips():
+    """A copy in the XZ plane, OpenVSP's `Sym_Planar_Flag` XZ, reads and writes back (oml.md 2.1)."""
+    d = _parse(
+        _with_copies(
+            "planes = [[0.0, 1.0, 0.0]]",
+            VALID.replace("normal = [0.0, 1.0, 0.0]", "normal = [0.0, 0.0, 1.0]"),
+        )
+    )
+    assert d.segments[0].copies == od.Copies(planes=((0.0, 1.0, 0.0),))
+    assert "[segment.copies]" in od.dumps(d)
+    assert _parse(od.dumps(d)) == d
+
+
+def test_oml_definition_axial_copy_round_trips():
+    """Three bodies about the x axis, OpenVSP's `Sym_Axial_Flag` X with `Sym_Rot_N` 3."""
+    d = _parse(_with_copies("axis = [1.0, 0.0, 0.0]\naxis_count = 3"))
+    assert d.segments[0].copies == od.Copies(axis=(1.0, 0.0, 0.0), axis_count=3)
+    assert _parse(od.dumps(d)) == d
+
+
+def test_oml_definition_no_copies_by_default():
+    assert _parse(VALID).segments[0].copies == od.NO_COPIES
+    assert "copies" not in od.dumps(_parse(VALID))
+
+
+def test_oml_definition_copy_plane_that_is_mirror_plane_refused():
+    """The body meets its copy along a crease, so a copy's plane is never a mirror plane."""
+    error = _refused(_with_copies("planes = [[0.0, 1.0, 0.0]]"))
+    assert (error.segment, error.field) == ("nose", "copies.planes")
+    assert "'y0'" in str(error)
+
+
+@pytest.mark.parametrize(
+    ("table", "field"),
+    [
+        ("planes = [[0.0, 0.6, 0.8]]", "copies.planes"),
+        ("planes = [[1.0, 0.0, 0.0], [1.0, 0.0, 0.0]]", "copies.planes"),
+        ("axis = [0.0, 0.0, -1.0]\naxis_count = 2", "copies.axis"),
+        ("axis = [1.0, 0.0, 0.0]", "copies.axis_count"),
+        ("axis_count = 4", "copies.axis"),
+        ("axis = [1.0, 0.0, 0.0]\naxis_count = 1", "copies.axis_count"),
+        ("axis = [1.0, 0.0, 0.0]\naxis_count = 1001", "copies.axis_count"),
+        ("planes = []", "copies"),
+        ("plane = [[1.0, 0.0, 0.0]]", "copies.plane"),
+    ],
+)
+def test_oml_definition_copies_invalid_value_named(table, field):
+    """Only OpenVSP's copies are held: planes and an axis along the coordinate axes, with
+    2 to 1000 bodies about the axis."""
+    assert _refused(_with_copies(table)).field == field
+
+
+def test_oml_definition_only_segment_refuses_copies():
+    """Copies are not yet built or exported (IP-OML-39, IP-OML-40), so a consumer refuses them
+    rather than building the body alone."""
+    with pytest.raises(ValueError, match="has copies"):
+        od.only_segment(_parse(_with_copies("planes = [[1.0, 0.0, 0.0]]")))

@@ -233,9 +233,13 @@ Each segment of the definition holds exactly what an OpenVSP `FuselageGeom` hold
   mirror plane states the body's own symmetry and constrains its stations; a copy adds another
   body, which need not be symmetric about the copy's plane and may overlap the first, as twin
   intake ducts that converge on one engine do. A `.vsp3` records copies, so the import reads them
-  and the export writes them. Only copies in the model's own frame are held. **Not yet
-  implemented** (IP-OML-38 to IP-OML-40); until then the import refuses a model that sets them
-  (IP-OML-37).
+  and the export writes them. Only copies in the model's own frame are held. The definition
+  file holds them per segment as `[segment.copies]`, in the coordinate planes and about the
+  coordinate axes that OpenVSP copies in and about
+  ([oml_definition.md](../schemas/oml_definition.md)), refusing a copy plane that is a mirror
+  plane (IP-OML-38). Reading and writing them in a `.vsp3` and building them are **not yet
+  implemented** (IP-OML-39, IP-OML-40); until then the import refuses a model that sets them
+  (IP-OML-37), and every consumer refuses a segment that holds them.
 - **The analysis tessellation**: the number of points around the body (OpenVSP's `Tess_W`) and
   along each span (`SectTess_U`) that OpenVSP's analysis tools facet the surface with. It is not
   part of the shape and drives nothing here: the equivalence tolerances and the stations the export
@@ -8772,6 +8776,12 @@ around the best found. Data: [oml62_angle_peak.csv](../data/oml62_angle_peak.csv
 | `test_oml_definition_segment_name_repeated_refused` | Two segments of one name | Refused, naming the segment and the field `name` |
 | `test_oml_definition_refusal_names_the_segment` | An invalid value in the second segment | Refused, naming the segment, the station and the field |
 | `test_oml_definition_only_segment_refuses_several` | A definition of one segment, and one of two, given to a consumer | The one is built; the two are refused, since fusing segments is not yet built (IP-OML-42) |
+| `test_oml_definition_xz_copy_round_trips` | A segment copied in the XZ plane | Reads with that plane's normal and writes back equal |
+| `test_oml_definition_axial_copy_round_trips` | A segment copied three times about the $x$ axis | Reads with the axis and count and writes back equal |
+| `test_oml_definition_no_copies_by_default` | A segment with no `copies` table | Holds no copies; none are written |
+| `test_oml_definition_copy_plane_that_is_mirror_plane_refused` | A copy in the plane of the segment's mirror plane y = 0 | Refused, naming the segment, `copies.planes` and the plane |
+| `test_oml_definition_copies_invalid_value_named` | A copy plane or axis off the coordinate axes, a plane twice, an axis without its count or a count without its axis, a count of 1 or 1001, an empty table, an unknown key | Each refused, naming the field |
+| `test_oml_definition_only_segment_refuses_copies` | A segment with a copy given to a consumer | Refused, since copies are not yet built or exported (IP-OML-39, IP-OML-40) |
 | `test_oml_export_writes_tessellation` | A definition of 201 points around and 50, 50 and 2 along, exported | OpenVSP's `Tess_W` and each span's `SectTess_U` read back as the definition's |
 | `test_oml_approximated_section_keeps_curvature_shape` | The NACA 2412's upper and lower surfaces, and a superellipse quarter with $n = 4$, fitted as §3.5 decides | Within 0.002 % of the size and 1 % of the largest curvature; the formula's curvature extrema and inflections, no more and no fewer; across the 2412's step at maximum camber, no extremum the formula lacks |
 | `test_oml_unsupported_types_refused` | A station of each type outside §3.1's table, `SUPER_ELLIPSE` among them | Refused, naming the station and the type |

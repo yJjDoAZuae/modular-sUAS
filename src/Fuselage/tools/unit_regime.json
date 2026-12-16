@@ -1045,6 +1045,10 @@
    "reason": "how far their weights may differ, as a ratio",
    "unit": "none"
   },
+  "oml.definition.AXIS_COUNT_RANGE": {
+   "reason": "counts of OpenVSP copies about an axis (Sym_Rot_N)",
+   "unit": "none"
+  },
   "oml.definition.CLOSURE_LENGTH_RANGE": {
    "reason": "OpenVSP's limits on its end cap's length multiplier, which is dimensionless",
    "unit": "none"
