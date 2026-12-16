@@ -111,6 +111,6 @@ text.ttl   { font-family:monospace; font-size:15px; fill:#5d6f79; font-weight:60
 <text class="plbl" x="697.6" y="102.8" text-anchor="start">rising with infinite slope</text>
 <text class="nclbl" x="697.6" y="136.0" text-anchor="start">n = 4: zero at the axis,</text>
 <text class="nclbl" x="697.6" y="155.0" text-anchor="start">rising as y squared</text>
-<text class="lbl" x="30.0" y="514.0" text-anchor="start">Left: a C2 curve cannot step, so near the step it misses by at least half of it.</text>
+<text class="lbl" x="30.0" y="514.0" text-anchor="start">Left: a C2 curve cannot step; it smooths the step over a short length, by design.</text>
 <text class="lbl" x="30.0" y="536.0" text-anchor="start">Right: a tolerance relative to the local curvature cannot be met where that is zero.</text>
 </svg>

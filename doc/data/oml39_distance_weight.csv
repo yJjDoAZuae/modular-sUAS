@@ -1,0 +1,50 @@
+# Weights derived from the stations' spacing (oml.md OQ-DES-OML39). Measured 2026-12-16, U = 1.
+# Case: today's nose with its 100 mm square at x = 50 mm written by hand as a 12-segment bezier_spline (as oml39_neighbor_weight.csv), every control set as today's nose sets it, lofted under OQ-DES-OML34 alternative 1, with the last station (the identical square) moved to x_last_mm so that the span after the free-form square differs in length from the one before it. Reference: the exact loft of the same moved definition.
+# t = w * t_after + (1 - w) * t_before, knot by knot. L_before_mm and L_after_mm: the station spacing along the body. inverse distance: w = L_before / (L_before + L_after), each neighbor weighted by 1/its distance; proportional to distance: w = L_after / (L_before + L_after); inverse square: w = L_before^2 / (L_before^2 + L_after^2); equal angles: the weight at which the two spans' largest angles are equal, found by interpolating the grid rows and then measured; grid: w = 0 to 1 by 0.1.
+# span1 is circle to free-form square (6 to 50 mm), span2 free-form square to the moved square: largest distance and normal angle from the reference, 81 points per patch projected onto it.
+# valid..max_deg_along: the control net built by the production oml_solid.build in FreeCAD 1.1.3 (grid rows not built). max_deg_along is the largest angle across a face edge along the body; blank for x_last_mm = 75, where the script's fixed station positions count the end face's edges as edges along the body.
+x_last_mm,L_before_mm,L_after_mm,rule,w,span1_mm,span1_deg,span2_mm,span2_deg,valid,closed,volume_mm3,max_deg_along
+75,44,25,grid,0.0,0.0507,0.736,0.0144,1.356,,,,
+75,44,25,grid,0.1,0.0642,0.86,0.0117,1.219,,,,
+75,44,25,grid,0.2,0.0778,1.01,0.0092,1.082,,,,
+75,44,25,grid,0.3,0.0915,1.159,0.0071,0.946,,,,
+75,44,25,grid,0.4,0.1052,1.306,0.0052,0.81,,,,
+75,44,25,grid,0.5,0.1189,1.453,0.0036,0.674,,,,
+75,44,25,grid,0.6,0.1327,1.612,0.0027,0.538,,,,
+75,44,25,grid,0.7,0.1464,1.782,0.0027,0.403,,,,
+75,44,25,grid,0.8,0.16,1.95,0.0027,0.268,,,,
+75,44,25,grid,0.9,0.1736,2.117,0.0027,0.134,,,,
+75,44,25,grid,1.0,0.1872,2.282,0.0027,0.072,,,,
+100,44,50,grid,0.0,0.0482,0.697,0.0144,1.354,,,,
+100,44,50,grid,0.1,0.0611,0.821,0.0117,1.218,,,,
+100,44,50,grid,0.2,0.074,0.964,0.0092,1.081,,,,
+100,44,50,grid,0.3,0.087,1.106,0.0071,0.945,,,,
+100,44,50,grid,0.4,0.1,1.247,0.0052,0.809,,,,
+100,44,50,grid,0.5,0.1131,1.388,0.0036,0.674,,,,
+100,44,50,grid,0.6,0.1262,1.554,0.0027,0.538,,,,
+100,44,50,grid,0.7,0.1393,1.718,0.0027,0.403,,,,
+100,44,50,grid,0.8,0.1523,1.88,0.0027,0.268,,,,
+100,44,50,grid,0.9,0.1653,2.041,0.0027,0.134,,,,
+100,44,50,grid,1.0,0.1782,2.201,0.0027,0.072,,,,
+150,44,100,grid,0.0,0.0482,0.697,0.0144,1.354,,,,
+150,44,100,grid,0.1,0.0611,0.821,0.0117,1.217,,,,
+150,44,100,grid,0.2,0.074,0.964,0.0092,1.081,,,,
+150,44,100,grid,0.3,0.087,1.106,0.0071,0.945,,,,
+150,44,100,grid,0.4,0.1,1.247,0.0052,0.809,,,,
+150,44,100,grid,0.5,0.1131,1.388,0.0036,0.674,,,,
+150,44,100,grid,0.6,0.1262,1.554,0.0027,0.538,,,,
+150,44,100,grid,0.7,0.1393,1.718,0.0027,0.403,,,,
+150,44,100,grid,0.8,0.1523,1.88,0.0027,0.268,,,,
+150,44,100,grid,0.9,0.1653,2.041,0.0027,0.134,,,,
+150,44,100,grid,1.0,0.1782,2.201,0.0027,0.072,,,,
+75,44,25,inverse distance,0.6377,0.1378,1.676,0.0027,0.487,True,True,638002.8,
+75,44,25,proportional to distance,0.3623,0.1000,1.251,0.0059,0.861,True,True,637883.3,
+75,44,25,inverse square,0.7560,0.1540,1.876,0.0027,0.328,True,True,638053.7,
+75,44,25,equal angles,0.2250,0.0812,1.047,0.0087,1.048,True,True,637823.0,
+100,44,50,inverse distance,0.4681,0.1089,1.342,0.0041,0.717,True,True,897963.2,0.265
+100,44,50,proportional to distance,0.5319,0.1173,1.441,0.0032,0.630,True,True,897987.7,0.357
+100,44,50,inverse square,0.4364,0.1048,1.298,0.0046,0.760,True,True,897950.9,0.219
+100,44,50,equal angles,0.2420,0.0794,1.024,0.0083,1.024,True,True,897875.1,0.067
+150,44,100,inverse distance,0.3056,0.0877,1.114,0.0069,0.937,True,True,1393606.8,0.036
+150,44,100,proportional to distance,0.6944,0.1385,1.708,0.0027,0.411,True,True,1393759.1,0.587
+150,44,100,inverse square,0.1622,0.0691,0.910,0.0101,1.133,True,True,1393548.6,0.187

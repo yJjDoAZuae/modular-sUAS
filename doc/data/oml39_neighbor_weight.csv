@@ -1,0 +1,12 @@
+# A free-form station's t written as a weighted mean of what OQ-DES-OML38's rule writes against each neighbor (oml.md OQ-DES-OML39). Measured 2026-12-16, U = 1.
+# Case: today's nose with its 100 mm square at x = 50 mm written by hand as a 12-segment bezier_spline (as oml38_t_tool.csv), every control set as today's nose sets it, lofted under OQ-DES-OML34 alternative 1; reference today's exact nose (897621.5 mm3).
+# The neighbor before the station is the 85 mm circle, where OQ-DES-OML38's rule G refuses and rule L applies; the one after is an identical square, where rules G and L both write OpenVSP's layout. t = w * t_after + (1 - w) * t_before, knot by knot; the quarter points stay at 0, 1, 2, 3.
+# t_first_quarter: the first four knots' t. span1 is circle to square (6 to 50 mm), span2 square to square (50 to 100 mm): largest distance and normal angle from the reference, 81 points per patch projected onto it. span0 (0 to 6 mm) is 0.0000 mm and 0.000 deg in every row.
+# valid..max_deg_along: the control net built by the production oml_solid.build in FreeCAD 1.1.3, symmetry cell mirrored; max_deg_along is the largest angle across a face edge along the body.
+w,t_first_quarter,span1_mm,span1_deg,span2_mm,span2_deg,valid,closed,faces,volume_mm3,max_deg_along
+0.00,0 0.4136 0.5864 1,0.0482,0.697,0.0144,1.354,True,True,58,897779.2,0.436
+0.25,0 0.4102 0.5898 1,0.0805,1.035,0.0081,1.013,True,True,58,897878.3,0.055
+0.50,0 0.4068 0.5932 1,0.1131,1.388,0.0036,0.674,True,True,58,897975.5,0.311
+0.75,0 0.4034 0.5966 1,0.1458,1.799,0.0027,0.336,True,True,58,898070.9,0.664
+0.90,0 0.4013 0.5987 1,0.1653,2.041,0.0027,0.134,True,True,58,898127.3,0.870
+1.00,0 0.4000 0.6000 1,0.1782,2.201,0.0027,0.072,True,True,58,898164.5,1.005

@@ -3,7 +3,7 @@ approximated section cannot be relative to the local curvature everywhere, nor m
 
   * `curvature.svg` -- left, the NACA 2412's upper-surface curvature near its point of maximum
     camber, x = 0.4 of the chord, where the formula's curvature steps, beside a C2 cubic B-spline
-    fitted to the surface with 24 poles, which cannot step; right, a superellipse's curvature along
+    fitted to the surface with 24 poles, which smooths the step, as intended; right, a superellipse's curvature along
     its quarter from the axis, for exponents 2.5 and 4, zero at the axis.
 
 All quantities are dimensionless: lengths are fractions of the chord, or of the semi-axis for the
@@ -199,7 +199,7 @@ def fig_curvature(out: Path) -> Path:
 
     svg.text(
         (30, H - 46),
-        "Left: a C2 curve cannot step, so near the step it misses by at least half of it.",
+        "Left: a C2 curve cannot step; it smooths the step over a short length, by design.",
         "lbl",
     )
     svg.text(

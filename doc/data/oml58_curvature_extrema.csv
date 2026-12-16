@@ -1,0 +1,50 @@
+# Curvature extrema and sign changes (inflections) of B-spline fits against their formulas (oml.md OQ-DES-OML58).
+# Measured 2026-12-16 with scratch extrema.py, on the fits of oml58_approximated_fit.csv (same fitting, 6000 samples).
+# Counted along 40001 points of each curve; a rise or fall smaller than 1e-4 of the section's largest curvature is ignored.
+# NACA 2412 surfaces fitted separately in s (x = s^2); superellipse quarters, n = 2.5 with knots graded toward the axes.
+# Share of the 2412's contour length whose curvature is below 1 % of its largest (64 per chord): 0.737; below 0.1 %: 0.209.
+section,formula_extrema,formula_inflections,degree,poles,fit_extrema,fit_inflections
+naca2412_upper,2,0,3,16,2,0
+naca2412_upper,2,0,3,24,2,0
+naca2412_upper,2,0,3,32,2,0
+naca2412_upper,2,0,3,48,2,0
+naca2412_upper,2,0,3,64,4,0
+naca2412_upper,2,0,3,96,6,0
+naca2412_upper,2,0,5,16,3,0
+naca2412_upper,2,0,5,24,2,0
+naca2412_upper,2,0,5,32,2,0
+naca2412_upper,2,0,5,48,2,0
+naca2412_upper,2,0,5,64,2,0
+naca2412_upper,2,0,5,96,4,0
+naca2412_lower,4,0,3,16,4,0
+naca2412_lower,4,0,3,24,4,0
+naca2412_lower,4,0,3,32,4,0
+naca2412_lower,4,0,3,48,4,0
+naca2412_lower,4,0,3,64,4,0
+naca2412_lower,4,0,3,96,4,0
+naca2412_lower,4,0,5,16,2,0
+naca2412_lower,4,0,5,24,4,0
+naca2412_lower,4,0,5,32,4,0
+naca2412_lower,4,0,5,48,4,0
+naca2412_lower,4,0,5,64,4,0
+naca2412_lower,4,0,5,96,4,0
+superellipse_n4,1,0,3,16,5,0
+superellipse_n4,1,0,3,24,5,0
+superellipse_n4,1,0,3,32,5,0
+superellipse_n4,1,0,3,48,5,0
+superellipse_n4,1,0,3,96,3,0
+superellipse_n4,1,0,5,16,3,0
+superellipse_n4,1,0,5,24,1,0
+superellipse_n4,1,0,5,32,1,0
+superellipse_n4,1,0,5,48,1,0
+superellipse_n4,1,0,5,96,1,0
+superellipse_n2.5_graded,1,0,3,16,3,0
+superellipse_n2.5_graded,1,0,3,32,3,0
+superellipse_n2.5_graded,1,0,3,48,3,0
+superellipse_n2.5_graded,1,0,3,64,3,0
+superellipse_n2.5_graded,1,0,3,128,3,0
+superellipse_n2.5_graded,1,0,5,16,1,0
+superellipse_n2.5_graded,1,0,5,32,1,0
+superellipse_n2.5_graded,1,0,5,48,1,0
+superellipse_n2.5_graded,1,0,5,64,1,0
+superellipse_n2.5_graded,1,0,5,128,1,0

@@ -1,0 +1,23 @@
+# How C2 B-spline fits smooth the NACA 2412's curvature step at maximum camber, x = 0.4 (oml.md OQ-DES-OML58).
+# Measured 2026-12-16 with scratch stepfit2.py, on each surface fitted alone as in oml58_approximated_fit.csv (uniform knots in s, x = s^2).
+# Window: 0.12 in s either side of the step. step: |curvature after - before| per chord, by one-sided differences.
+# largest_error_of_step: largest |fit curvature - formula curvature| in the window over the step;
+# smoothing_width_chord: length in x over which that error exceeds a quarter of the step;
+# extrema: curvature extrema in the window, ignoring rises or falls below 1e-4 of the largest curvature.
+surface,step_per_chord,degree,poles,largest_error_of_step,smoothing_width_chord,fit_extrema,formula_extrema
+upper,0.131,3,16,0.60,0.113,0,0
+upper,0.131,3,24,0.57,0.038,0,0
+upper,0.131,3,32,0.56,0.052,0,0
+upper,0.131,3,48,0.59,0.018,0,0
+upper,0.131,5,16,0.54,0.073,0,0
+upper,0.131,5,24,0.57,0.051,0,0
+upper,0.131,5,32,0.51,0.044,0,0
+upper,0.131,5,48,0.60,0.023,0,0
+lower,0.137,3,16,0.58,0.069,0,2
+lower,0.137,3,24,0.56,0.038,2,2
+lower,0.137,3,32,0.55,0.048,2,2
+lower,0.137,3,48,0.58,0.018,2,2
+lower,0.137,5,16,0.54,0.071,0,2
+lower,0.137,5,24,0.56,0.049,2,2
+lower,0.137,5,32,0.51,0.042,2,2
+lower,0.137,5,48,0.59,0.022,2,2
