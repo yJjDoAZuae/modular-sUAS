@@ -1101,6 +1101,22 @@
    "reason": "the range of OpenVSP's dimensionless section parameter t",
    "unit": "none"
   },
+  "oml.equivalence.AT_STATIONS_FRACTION": {
+   "reason": "a tolerance as a fraction of the body's size",
+   "unit": "none"
+  },
+  "oml.equivalence.BETWEEN_STATIONS_FRACTION": {
+   "reason": "a tolerance as a fraction of the body's size",
+   "unit": "none"
+  },
+  "oml.equivalence.CHECK_UNIT_SIZE": {
+   "reason": "the unit size U, a dimensionless multiplier",
+   "unit": "none"
+  },
+  "oml.equivalence.COMPGEOM_POINTS_ROUND": {
+   "reason": "a count of OpenVSP facets around a section",
+   "unit": "none"
+  },
   "oml.equivalence.MM_PER_M": {
    "reason": "the report's conversion: FreeCAD measures in millimeters and OpenVSP in meters, and the report states distances in millimeters",
    "unit": "none"
@@ -1119,6 +1135,14 @@
   },
   "oml.equivalence.U_SAMPLES": {
    "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml.equivalence.NORMAL_ANGLE_RAD": {
+   "reason": "the tolerance on the angle between the two surfaces' normals",
+   "unit": "rad"
+  },
+  "oml.equivalence.TOTALS_RELATIVE": {
+   "reason": "a tolerance on volume and wetted area relative to FreeCAD's",
    "unit": "none"
   },
   "oml.equivalence.W_SAMPLES": {
@@ -2920,8 +2944,8 @@
    "reason": "dimensionless numbers: the smoothstep polynomials' coefficients and ends, a unit normal's length 1, and the keystone's open interval (0, 1)"
   },
   "oml.equivalence": {
-   "allowed": 3,
-   "reason": "dimensionless: parameter-range ends and the unit size U = 1"
+   "allowed": 2,
+   "reason": "dimensionless: parameter-range ends"
   },
   "oml.loft": {
    "allowed": 29,

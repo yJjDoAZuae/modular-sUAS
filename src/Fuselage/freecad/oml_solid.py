@@ -222,6 +222,30 @@ def distances_to_patches_mm(patches, points):
     return [shape.distToShape(Part.Vertex(App.Vector(*q)))[0] for q in points]
 
 
+def nearest_normals(solid, points):
+    """For each point (in mm), the solid's unit surface normals at the point of its surface nearest
+    it, by OpenCASCADE's exact point-to-shape distance: one normal inside a face, and the normal of
+    every face meeting there where the nearest point is on an edge or a vertex. A crease, such as
+    the edge between a side and a flat end, has every normal between its faces', so the
+    equivalence check takes the angle to the nearest of them."""
+    shell = solid.Shells[0]
+    out = []
+    for q in points:
+        _, pairs, infos = shell.distToShape(Part.Vertex(App.Vector(*q)))
+        kind, index, param = infos[0][0], infos[0][1], infos[0][2]
+        if kind == "Face":
+            u, v = param
+            out.append([list(shell.Faces[index].normalAt(u, v))])
+            continue
+        sub = shell.Edges[index] if kind == "Edge" else shell.Vertexes[index]
+        normals = []
+        for face in shell.ancestorsOfType(sub, Part.Face):
+            u, v = face.Surface.parameter(pairs[0][0])
+            normals.append(list(face.normalAt(u, v)))
+        out.append(normals)
+    return out
+
+
 def distances_to_solid_mm(solid, points):
     """The distance from each point to the solid's surface, in mm, by OpenCASCADE's exact
     point-to-shape distance."""

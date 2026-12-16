@@ -57,7 +57,13 @@ def test_oml_equivalence_today_report_complete(vsp, fc, tmp_path: Path, shape):
     assert back["at_stations"]["openvsp_to_freecad"]["max_mm"] < AT_STATIONS_MM
     for total in ("volume", "wetted_area"):
         assert abs(back[total]["relative"]) < GROSS_RELATIVE
-    assert back["openvsp_tessellation"]["Tess_W"] > 0
+    assert back["openvsp_tessellation"]["Tess_W"] == equivalence.COMPGEOM_POINTS_ROUND
+    for way in ("freecad_to_openvsp", "openvsp_to_freecad"):
+        angle = back["normal_angle"][way]
+        measured = angle["points"] + angle["skipped"]
+        assert measured == back["between_stations"][way]["points"]
+        assert 0.0 <= angle["max_rad"] <= math.pi / 2
+    assert back["tolerances"]["size_m"] == pytest.approx(0.1)
 
 
 def test_oml_equivalence_compgeom_measures_one_body(vsp):
@@ -68,5 +74,59 @@ def test_oml_equivalence_compgeom_measures_one_body(vsp):
     vsp.Update()
     nose = equivalence.compgeom(vsp, vsp_io.find_geom(vsp, "Nose"))
     tail = equivalence.compgeom(vsp, vsp_io.find_geom(vsp, "Tail"))
-    assert nose["volume_mm3"] == pytest.approx(897707.5, rel=1e-4)
+    # at 401 points around (IP-OML-31); 897707.5 mm^3 at the nose's own 201
+    assert nose["volume_mm3"] == pytest.approx(897798.8, rel=1e-4)
     assert tail["volume_mm3"] == pytest.approx(594462.8, rel=1e-4)
+
+
+def test_oml_equivalence_tolerances_scale_with_body():
+    """Each distance tolerance is a fixed fraction of the body's largest station width or height,
+    so today's tail at U = 2 gets twice the tolerance it has at U = 1; the angle and the totals do
+    not scale (oml.md section 6, OQ-DES-OML24)."""
+    tail = od.read(oml_export.OML_DIR / "tail.toml")
+    one, two = equivalence.tolerances(tail, 1.0), equivalence.tolerances(tail, 2.0)
+    assert one["size_m"] == pytest.approx(0.1)
+    assert one["at_stations_mm"] == pytest.approx(0.02)
+    assert one["between_stations_mm"] == pytest.approx(0.1)
+    for scaled in ("size_m", "at_stations_mm", "between_stations_mm"):
+        assert two[scaled] == pytest.approx(2 * one[scaled])
+    for fixed in ("normal_angle_rad", "volume_relative", "wetted_area_relative"):
+        assert two[fixed] == one[fixed]
+    assert one["normal_angle_rad"] == pytest.approx(math.radians(3.0))
+
+
+#: Measured 2026-12-16 on the check's grid: the largest angle between the normals on today's tail,
+#: exported with no stations added, at x = 212.9 mm on a bottom corner. A search between the grid
+#: points finds 24.71 degrees at x = 219.0 mm (oml62_angle_peak.csv, oml.md OQ-DES-OML62).
+TAIL_EXPORT_ANGLE_DEG = 21.43
+
+
+def test_oml_equivalence_reports_normal_angle(vsp, fc, tmp_path: Path):
+    """The angle between the two surfaces' normals is measured at every point where the distance
+    between the stations is, both ways. OpenVSP's normal has no direction at the pole of a flat
+    end cap; such points are counted as skipped, not measured."""
+    tail = od.read(oml_export.OML_DIR / "tail.toml")
+    vsp_io.export(vsp, tail, tmp_path / "tail.vsp3")
+    report = equivalence.check(vsp, vsp_io.find_geom(vsp, "Tail"), tail, fc)
+    angles = report["normal_angle"]
+    largest = max(a["max_rad"] for a in angles.values())
+    assert math.degrees(largest) == pytest.approx(TAIL_EXPORT_ANGLE_DEG, abs=0.5)
+    assert angles["openvsp_to_freecad"]["skipped"] > 0
+    for a in angles.values():
+        assert math.isfinite(a["max_rad"])
+
+
+def test_oml_equivalence_compgeom_ignores_file_tessellation(vsp):
+    """`CompGeom` runs at 401 points around whatever the file holds, so the tail at 17 measures
+    what it does as committed, and the file's own value is left as it was."""
+    vsp.ClearVSPModel()
+    vsp.ReadVSPFile(str(oml_export.VSP3))
+    vsp.Update()
+    tail = vsp_io.find_geom(vsp, "Tail")
+    committed = equivalence.compgeom(vsp, tail)
+    vsp.SetParmVal(tail, "Tess_W", "Shape", 17.0)
+    vsp.Update()
+    coarse = equivalence.compgeom(vsp, tail)
+    assert coarse["volume_mm3"] == pytest.approx(committed["volume_mm3"], rel=1e-12)
+    assert coarse["area_mm2"] == pytest.approx(committed["area_mm2"], rel=1e-12)
+    assert vsp.GetParmVal(tail, "Tess_W", "Shape") == 17.0

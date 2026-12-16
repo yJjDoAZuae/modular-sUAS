@@ -1147,6 +1147,29 @@ def patch_point(patch: Patch, s: float, f: float) -> Vec:
     return p[:3] / p[3]
 
 
+def _bernstein_derivative_eval(c: np.ndarray, t: float) -> np.ndarray:
+    """The derivative in t of the Bernstein polynomial with coefficients `c` along axis 0."""
+    n = len(c) - 1
+    if n == 0:
+        return np.zeros_like(c[0])
+    return n * bernstein_eval(c[1:] - c[:-1], t)
+
+
+def patch_normal(patch: Patch, s: float, f: float) -> Vec:
+    """The patch's unit normal at (s, f), from its exact first derivatives by the quotient rule on
+    its homogeneous form. Its sign follows the patch's parameters, not the body's outside, and it
+    is undefined on an edge the patch collapses to a point."""
+    hom = np.concatenate([patch.poles * patch.weights[..., None], patch.weights[..., None]], axis=2)
+    h = bernstein_eval(bernstein_eval(hom, s), f)
+    hs = bernstein_eval(_bernstein_derivative_eval(hom, s), f)
+    hf = _bernstein_derivative_eval(bernstein_eval(hom, s), f)
+    p = h[:3] / h[3]
+    ps = (hs[:3] - p * hs[3]) / h[3]
+    pf = (hf[:3] - p * hf[3]) / h[3]
+    n = np.cross(ps, pf)
+    return n / np.linalg.norm(n)
+
+
 def own_parameter(ss: SpanStation, piece: int, f: float) -> float:
     """The piece's segment's own parameter at v fraction `f`: its reparameterization, then its part
     of the segment."""

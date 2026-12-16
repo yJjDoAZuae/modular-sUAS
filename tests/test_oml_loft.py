@@ -625,3 +625,15 @@ def test_oml_loft_differing_circle_spread_within_limit(second):
             for f in np.linspace(0, 1, 7):
                 want = loft.defining_point(span, patch.piece, s, lo + (hi - lo) * f)
                 assert np.linalg.norm(loft.patch_point(patch, s, f) - want) < 1e-15
+
+
+def test_oml_loft_patch_normal_is_exact():
+    """`loft.patch_normal` is the unit cross product of the patch's exact first derivatives, at
+    interior points of every patch of today's nose (IP-OML-31)."""
+    nose = od.read(oml_export.OML_DIR / "nose.toml")
+    for patch in loft.loft(nose):
+        for s, f in ((0.3, 0.4), (0.7, 0.9)):
+            ds, df = _derivatives(patch, s, f)[:2]
+            expected = np.cross(ds, df)
+            expected /= np.linalg.norm(expected)
+            assert loft.patch_normal(patch, s, f) == pytest.approx(expected, abs=1e-12)

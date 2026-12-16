@@ -63,7 +63,7 @@ radius zero, which the loft refuses, and such a corner at a station with some si
 (IP-OML-35, IP-OML-62); a station that holds only its symmetry cell's values, or names its own
 symmetry (IP-OML-56, IP-OML-58); the slew (IP-OML-60); copies, segments, stacks, a station's
 rotations and the other OpenVSP bodies (IP-OML-37 to IP-OML-55, IP-OML-57, IP-OML-59); the equivalence check's
-tolerances and verdicts (IP-OML-31, IP-OML-16, IP-OML-33) and the export's added stations
+verdicts and peak search (IP-OML-16, IP-OML-33) and the export's added stations
 (IP-OML-13, IP-OML-15); until the tolerances exist the check reports its measures without a
 verdict.
 
@@ -2988,11 +2988,14 @@ The check (`oml.equivalence.check`) compares a FreeCAD OML solid with OpenVSP's 
 - the same at each station's cross-section, where the difference is OpenVSP's approximation of
   that cross-section, separately from between stations, where it is the two lofts differing;
 - the largest angle between the two surfaces' normals at the points where the distance between
-  the stations is measured; **not yet implemented** (IP-OML-31);
+  the stations is measured, without the normals' sign, taking the nearest of the faces that
+  meet where a point lies on a crease of the solid, and skipping a point where OpenVSP's normal
+  has no direction, as at the pole of a flat end cap (IP-OML-31); whether it is also searched for
+  its peak between the grid points is open ([OQ-DES-OML62](#open-questions));
 - the enclosed volume and the wetted area, FreeCAD's against OpenVSP's `CompGeom`, and the
   tessellation `CompGeom` ran on;
-- for each, pass or fail against the tolerance. **Not yet implemented:** until IP-OML-31 computes
-  the tolerances and IP-OML-16 judges against them, the report's verdict is empty. The tolerances
+- each measure's tolerance (IP-OML-31), and pass or fail against it. **Not yet implemented:**
+  until IP-OML-16 judges against them, the report's verdict is empty. The tolerances
   are below.
 
 How each measure is taken:
@@ -3012,7 +3015,8 @@ How each measure is taken:
   OpenVSP's tessellation, not its surface: the same tail measured 2.9 % less volume at the
   export's default of 17 points around the circumference than at the committed file's 401, and 0.8 % less at 73.
   So the check runs it at 401 points around, whatever the file holds, and its verdict does not
-  depend on the analyst's setting (decided 2026-12-16); **not yet implemented** (IP-OML-31).
+  depend on the analyst's setting (decided 2026-12-16; IP-OML-31). The file's own value is
+  restored afterward.
 
 Today's nose and tail at `U` = 1, against the committed `.vsp3` (measured 2026-12-08):
 
@@ -3063,7 +3067,8 @@ The two between-stations limits also set how many stations the export adds (§5)
 files only: a `.vsp3` a designer drew has no added stations and differs from the loft between its
 stations by design, so there they are reported without a verdict. The largest difference found at
 the stations is 0.0116 mm, OpenVSP's cubic approximation of the nose's circle. Neither value has been
-tested against an aerodynamic result. **Not yet implemented** (IP-OML-31, IP-OML-16).
+tested against an aerodynamic result. The check computes them for every report (IP-OML-31);
+**not yet implemented:** the verdicts against them (IP-OML-16).
 
 Until IP-OML-16 builds this, the check reports its measures without a verdict. The between-stations tolerance must admit the loft of §3.3
 ([OQ-DES-OML2](#open-questions)), since a loft without OpenVSP's ridge differs
@@ -3242,7 +3247,9 @@ tolerances of §6 are set (IP-OML-16).
 
 ## Open questions
 
-No open questions.
+| ID | Summary | Blocking |
+| --- | --- | --- |
+| OQ-DES-OML62 | Should the equivalence check search between its grid points for the largest angle between the two surfaces' normals, as it will for the largest distance? | Blocking IP-OML-13, IP-OML-16 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -8646,6 +8653,83 @@ still falls back to rule L, as a straight stretch without a partner always has.
   `test_oml_t_tool_corner_facing_sharp_point_straddles_it` (Test Strategy).
 - Plan item IP-OML-62.
 
+### OQ-DES-OML62 — Whether the angle between the normals is searched for its peak — OPEN
+
+**Problem**
+
+The equivalence check compares the exact FreeCAD solid of a body with OpenVSP's evaluation of the
+same body in a `.vsp3` file. Between the body's stations it measures two things at the same
+points: the distance between the two surfaces, and the angle between their surface normals (the
+unit vectors perpendicular to each surface). Each has a tolerance, decided 2026-12-16: the
+distance 0.1 % of the body's size, and the angle 3°. The check's verdicts, still to be built, will
+pass or fail an exported file against them.
+
+The check measures both on a fixed grid of OpenVSP's surface parameters: 41 values along the body by
+64 around it, 2368 points on today's tail. A grid can miss a narrow peak that falls between its
+points. For the distance this is already known and decided: the nose's largest distance, 0.161 mm,
+reads 0.117 mm on the grid, and the check is to search between its grid points for the largest
+distance (plan item IP-OML-33). The design says the angle is measured "at the points where the
+distance between the stations is measured", and nothing more, so the angle is read on the grid
+alone.
+
+On today's tail, exported with no stations added, the angle's peak is sharper than the grid
+resolves. The grid reads 21.4°. A local search around the grid's largest values finds 24.7°, at
+x = 219 mm on a bottom corner. The miss, 3.3°, is larger than the 3° tolerance itself. So a verdict
+judged on grid values alone could pass an exported file whose largest angle exceeds the tolerance.
+The tail as exported today is far outside the tolerance either way, but an export with added
+stations, which the tolerance is meant to judge, lies near it: about 8.9° with 8 to 16 added
+stations ([oml24_loft_fit.csv](../data/oml24_loft_fit.csv)).
+
+This affects the verdict on the angle for exported files (use case: exporting the OML to OpenVSP)
+and the export's count of added stations, which follows from the tolerances. It does not affect
+the distance, the volume or the wetted area, or a file a designer drew, which is reported without a
+verdict.
+
+**Alternatives**
+
+1. **The grid alone.** Report and judge the largest angle on the check's grid, as the design reads
+   today.
+   *Benefits.* Nothing to build; the angle stays at exactly the points where the distance is
+   measured.
+   *Drawbacks.* Misses the tail's peak by 3.3°, more than the tolerance, so the verdict can pass a
+   file that fails. The miss depends on where the grid happens to fall.
+   *Prerequisites.* None.
+2. **Search between the grid points, as for the distance.** From the largest grid values, search
+   between grid points in both of OpenVSP's parameters for the largest angle, and report the point
+   where it lies, by the same search IP-OML-33 builds for the distance.
+   *Benefits.* Finds 24.7° on the tail where the grid reads 21.4°, for 1215 more points and 2.3 s,
+   less than half the grid's own 5.2 s. One search serves both measures.
+   *Drawbacks.* The angle's peak and the distance's peak need not lie at the same point, so the
+   search runs once for each. A local search finds the largest value near
+   the grid's largest ones, not provably the global largest.
+   *Prerequisites.* IP-OML-33's search, or one like it written for both measures.
+3. **A denser fixed grid.** Measure both on a finer grid everywhere.
+   *Benefits.* Simple; no search to build.
+   *Drawbacks.* Converges slowly: 41 by 96 reads 21.9° in 7.7 s, and 81 by 128 reads 22.3° in
+   20.6 s, still 2.4° short of the search. The cost grows with the grid while a narrow peak can
+   still fall between points.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 2. It is the only one that finds the tail's peak to within the tolerance's own size, it
+costs less than the grid it refines, and it matches the decision already made for the distance, so
+both measures a verdict rests on are found the same way.
+
+**Evidence**
+
+*2026-12-16.* Today's tail exported with no stations added (`vsp_io.export`), measured OpenVSP to
+FreeCAD with the check's angle measure on three grids and by a local search: around each of the 5
+largest values on the check's grid, a 9 by 9 grid over one grid cell each way, refined twice more
+around the best found. Data: [oml62_angle_peak.csv](../data/oml62_angle_peak.csv).
+
+| Method | Points | Largest angle | At x | Time |
+| --- | --- | --- | --- | --- |
+| The check's grid, 41 by 64 | 2368 | 21.43° | 212.9 mm | 5.2 s |
+| Grid, 41 by 96 | 3552 | 21.86° | 213.2 mm | 7.7 s |
+| Grid, 81 by 128 | 9600 | 22.31° | 218.0 mm | 20.6 s |
+| Search from the check's grid | 1215 more | 24.71° | 219.0 mm | 2.3 s |
+
 ## Test Strategy
 
 ### Unit Tests
@@ -8812,7 +8896,8 @@ still falls back to rule L, as a straight stretch without a partner always has.
 | `test_oml_equivalence_compgeom_measures_one_body` | Today's `.vsp3`, which holds the nose and the tail | `CompGeom` on each body alone gives that body's own volume |
 | `test_oml_equivalence_today_nose_tail` | Today's `.vsp3` and the OML built from it | Each body passes the §6 tolerances at the stations (0.02 % of its size) and in volume and wetted area (0.5 %); the between-stations distance and angle are reported without a verdict, since the file is authored |
 | `test_oml_equivalence_tolerances_scale_with_body` | Today's tail at `U` = 1 and 2 | Every distance tolerance doubles; the angle and the relative tolerances are unchanged |
-| `test_oml_equivalence_reports_normal_angle` | Today's tail definition exported with no stations added | The largest angle between the normals is 22.7° within 0.5° ([oml24_loft_fit.csv](../data/oml24_loft_fit.csv)) |
+| `test_oml_equivalence_reports_normal_angle` | Today's tail definition exported with no stations added | The largest angle between the normals on the check's grid is 21.4° within 0.5°, and the pole of the flat end cap is skipped ([oml62_angle_peak.csv](../data/oml62_angle_peak.csv); the denser grid of [oml24_loft_fit.csv](../data/oml24_loft_fit.csv) reads 22.7°, and the peak search of [OQ-DES-OML62](#open-questions) 24.7°) |
+| `test_oml_loft_patch_normal_is_exact` | Interior points of every patch of today's nose | `loft.patch_normal` is the unit cross product of the patch's exact first derivatives |
 | `test_oml_equivalence_compgeom_ignores_file_tessellation` | Today's `.vsp3` with the tail's points around set to 17, and as committed | The check's volume and wetted area are the same for both, `CompGeom` having run at 401 points around |
 | `test_oml_loft_patches_are_the_defining_formula` | Today's spans | Each patch equals the span's formula, evaluated independently with the controls spread by the quintic, to rounding |
 | `test_oml_two_spans_square_is_parameterized_differently_in_each_span` | A square between two spans | Its half sides' end slopes differ between the spans (§3.3 item 5) |

@@ -1,0 +1,10 @@
+# The largest angle between the two surfaces' normals on today's tail, exported with no stations added, OpenVSP's surface to the FreeCAD solid (oml.md OQ-DES-OML62).
+# Measured 2026-12-16 at U = 1, OpenVSP 3.50.5, FreeCAD 1.1.3, with oml/equivalence.py's angle measure (unsigned; the nearest of the faces meeting at a crease).
+# grid rows: OpenVSP's parameters u along (points within 0.02 of a station left out) by w around; the check's own grid is 41 by 64.
+# search row: around each of the 5 largest values on the check's grid, a 9 by 9 grid over one grid cell each way, then twice more around the best found, each a quarter the size.
+# time_s: the angle measure alone, through the geometry bridge, one run.
+method,u_samples,w_samples,points,max_deg,x_of_max_mm,time_s
+grid,41,64,2368,21.426,212.9,5.2
+grid,41,96,3552,21.858,213.2,7.7
+grid,81,128,9600,22.312,218.0,20.6
+search,41,64,1215,24.708,219.0,2.3

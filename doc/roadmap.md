@@ -14,9 +14,9 @@ Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; 
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
 **Status summary, 2026-12-16.** Counted from the implementation plans, which are the accurate
-record: **273 of 354 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 71 live and unfinished (10 active, 14 to do, 47 blocked), 10
-superseded or withdrawn. The OML plan alone holds 33 of the 71. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
+record: **274 of 354 work items done** across the six plans in
+[PLANS.md](implementation/PLANS.md), 70 live and unfinished (10 active, 13 to do, 47 blocked), 10
+superseded or withdrawn. The OML plan alone holds 32 of the 70. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
 questions in [cowl.md](design/cowl.md).
@@ -399,20 +399,24 @@ the cowls quietly excluded.
       OpenVSP's `.vsp3`, with an equivalence check in both directions. Decided 2026-11-30 on the
       STEP surface's measured defects: a loft that overshoots where it blends unlike sections,
       radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
-      authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). The design has no
-      open questions.
+      authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). The design has one
+      open question, OQ-DES-OML62 (whether the equivalence check searches for the peak of the angle
+      between the normals), which blocks the check's verdicts and the export's added stations
+      (IP-OML-16, IP-OML-13).
 
-      **Delivered for today's shapes, 27 of 64 items:** the definition file and its schema, the
-      import and export of today's model, the exact sections and loft for today's section types
+      **Delivered for today's shapes, 32 of 64 items:** the definition file and its schema, the
+      import and export of today's model with its analysis tessellation, the import's refusal of
+      what the definition cannot hold, the exact sections and loft for today's section types
       with every loft control set, the end caps, the FreeCAD solid, the equivalence check's
-      measures, the rendered views, and the cowl construction built on the solid, with each
+      measures and tolerances, the rendered views, and the cowl construction built on the solid, with each
       shell's wall built by exact erosion.
 
       **Not delivered:** blank loft controls; free-form stations (`polygon` and spline sections)
       and the tool that writes their `t` labels; sharp points, a rectangle's square corner among
       them; the slew; copies, segments, stacks and OpenVSP's other bodies, the airfoil sections
-      included; the equivalence check's tolerances, without which it reports measures and no
-      verdict; and the export's added stations. 10 items are to do and 26 blocked on other items.
+      included; the equivalence check's peak search and verdicts, without which it reports measures
+      and tolerances and no verdict; and the export's added stations. 6 items are to do and 26
+      blocked.
 - [ ] **UC-2 — native FreeCAD solids.** `.FCStd` per part from the sweep.
 - [ ] **UC-3 — STEP export.** Neutral solid geometry for other CAD systems. IP-FC-15,
       **blocked on IP-FC-13.**
