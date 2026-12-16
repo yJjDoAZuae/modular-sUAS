@@ -113,9 +113,12 @@ do not depend on which is applied first. Only copies in the model's own frame ar
 The table holds at least a plane or the axis. OpenVSP copies only in the coordinate planes and about
 the coordinate axes, so another normal is refused rather than held unexportable. A copy's plane is
 never a mirror plane: the segment meets its copy there along a crease, not square
-([oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored)). Building copies and carrying
-them through the import and export are not yet implemented (oml.md plan IP-OML-39, IP-OML-40), and
-every consumer refuses a segment with copies until they are.
+([oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored)). The planes are held in the
+order $x$, $y$, $z$ of their normals whatever order the file gives, since the order carries no
+meaning; the writer writes them in that order. The import reads copies from OpenVSP's flags and the
+export writes them back ([oml.md §4](../design/oml.md#4-import-from-openvsp--4), §5). Building
+copies is not yet implemented (oml.md plan IP-OML-40), and every consumer but the export refuses a
+segment with copies until it is.
 
 ### `[[segment.station]]`
 

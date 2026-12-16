@@ -406,21 +406,22 @@ class Definition:
     limits: Limits | None
 
 
-def only_segment(definition: Definition) -> Segment:
-    """The definition's one segment, which has no copies. Every consumer builds one segment and no
-    copy: fusing several segments into one solid (IP-OML-42), reading and writing several
-    components (IP-OML-43), and building and exporting copies (IP-OML-40, IP-OML-39) are not
-    built, so such a definition is refused rather than built in part (oml.md section 2.1)."""
+def only_segment(definition: Definition, *, with_copies: bool = False) -> Segment:
+    """The definition's one segment, which has no copies unless `with_copies`. Every consumer takes
+    one segment: fusing several into one solid (IP-OML-42) and reading and writing several
+    components (IP-OML-43) are not built. Only the export carries copies (`with_copies`); building
+    them (IP-OML-40) is not built. So such a definition is refused rather than built in part
+    (oml.md section 2.1)."""
     if len(definition.segments) != 1:
         raise ValueError(
             f"{definition.name!r} holds {len(definition.segments)} segments; only a definition of "
             "one segment is built yet (oml.md section 2.1)"
         )
     segment = definition.segments[0]
-    if segment.copies != NO_COPIES:
+    if segment.copies != NO_COPIES and not with_copies:
         raise ValueError(
-            f"segment {segment.name!r} of {definition.name!r} has copies, which are not built or "
-            "exported yet (oml.md section 2.1)"
+            f"segment {segment.name!r} of {definition.name!r} has copies, which are not built "
+            "yet (oml.md section 2.1)"
         )
     return segment
 
@@ -614,7 +615,7 @@ class _Reader:
             count = self.integer(t["axis_count"], "copies.axis_count", AXIS_COUNT_RANGE)
         if not normals and axis is None:
             raise self.fail("copies", "holds no plane and no axis; leave it out for no copies")
-        return Copies(tuple(normals), axis, count)
+        return Copies(tuple(sorted(normals, key=COORDINATE_AXES.index)), axis, count)
 
     def coordinate_axis(self, value: object, field: str) -> tuple[float, float, float]:
         """One of the coordinate axes, exactly: OpenVSP copies a component only in the

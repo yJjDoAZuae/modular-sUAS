@@ -216,12 +216,12 @@ Z0 = od.MirrorPlane("z0", (0.0, 0.0, 1.0))
 
 def _with_segment(d: od.Definition, **changes: object) -> od.Definition:
     """The definition with its one segment's fields changed."""
-    return replace(d, segments=(replace(od.only_segment(d), **changes),))
+    return replace(d, segments=(replace(od.only_segment(d, with_copies=True), **changes),))
 
 
 def _renamed(d: od.Definition) -> od.Definition:
     """The definition with stations named as the import names them, by index."""
-    segment = od.only_segment(d)
+    segment = od.only_segment(d, with_copies=True)
     return _with_segment(
         d, stations=tuple(replace(s, name=f"station_{i}") for i, s in enumerate(segment.stations))
     )
@@ -371,29 +371,65 @@ def test_oml_round_ext_cap_refused(vsp, tmp_path: Path):
         vsp_io.import_model(vsp, geom, ())
 
 
-@pytest.mark.parametrize("parm", vsp_io.COPY_FLAGS)
-def test_oml_import_copy_refused(vsp, tmp_path: Path, parm):
-    """A copy of the body (OpenVSP's component symmetry) is refused, naming the component and the
-    flag, since the definition cannot hold it (oml.md section 2.1; IP-OML-37)."""
-    vsp_io.export(vsp, _nose(), tmp_path / "nose.vsp3")
+#: Today's nose as one of twin ducts: its stations converge on the center plane y = 0 from
+#: y = 0.03 m, and it is copied in that plane (oml.md OQ-DES-OML43). Symmetric about z = 0 only.
+DUCT = NOSE.replace("x_m = 0.006\n", "x_m = 0.006\ny_m = 0.03\n").replace(
+    '[[segment.station]]\nname = "cap"',
+    '[segment.copies]\nplanes = [[0.0, 1.0, 0.0]]\n\n[[segment.station]]\nname = "cap"',
+)
+
+
+def test_oml_import_converging_copy_round_trips(vsp, tmp_path: Path):
+    """A duct converging to the center plane with the XZ copy exports to OpenVSP's XZ flag and
+    imports with its copy (oml.md sections 4 and 5; IP-OML-39)."""
+    original = _with_segment(od.parse(DUCT, "duct.toml"), mirror_planes=(Z0,))
+    vsp_io.export(vsp, original, tmp_path / "duct.vsp3")
     geom = vsp_io.find_geom(vsp, "Nose")
-    flag = vsp.SYM_XZ if parm == "Sym_Planar_Flag" else vsp.SYM_ROT_X
-    vsp.SetParmVal(vsp.FindParm(geom, parm, "Sym"), flag)
+    assert vsp.GetParmVal(geom, "Sym_Planar_Flag", "Sym") == vsp.SYM_XZ
+    assert vsp.GetParmVal(geom, "Sym_Axial_Flag", "Sym") == 0.0
+    assert vsp_io.import_model(vsp, geom, (Z0,)) == _renamed(original)
+
+
+def test_oml_import_axial_copy_round_trips(vsp, tmp_path: Path):
+    """Three copies about the x axis, with the YZ copy too, go out as OpenVSP's flags and count and
+    come back; OpenVSP draws 2 x 3 surfaces."""
+    copies = od.Copies(planes=((1.0, 0.0, 0.0),), axis=(1.0, 0.0, 0.0), axis_count=3)
+    original = _with_segment(_nose(), copies=copies)
+    vsp_io.export(vsp, original, tmp_path / "axial.vsp3")
+    geom = vsp_io.find_geom(vsp, "Nose")
+    assert vsp.GetParmVal(geom, "Sym_Planar_Flag", "Sym") == vsp.SYM_YZ
+    assert vsp.GetParmVal(geom, "Sym_Axial_Flag", "Sym") == vsp.SYM_ROT_X
+    assert vsp.GetParmVal(geom, "Sym_Rot_N", "Sym") == 3.0
+    assert vsp.GetNumMainSurfs(geom) == 1
+    assert vsp_io.import_model(vsp, geom, ()) == _renamed(original)
+
+
+def test_oml_import_copy_in_component_frame_refused(vsp, tmp_path: Path):
+    """With `Sym_Ancestor_Origin_Flag` off, OpenVSP copies about the component's own origin, not
+    the model's; the definition holds copies in the model's frame only."""
+    vsp_io.export(
+        vsp,
+        _with_segment(_nose(), copies=od.Copies(planes=((1.0, 0.0, 0.0),))),
+        tmp_path / "own.vsp3",
+    )
+    geom = vsp_io.find_geom(vsp, "Nose")
+    vsp.SetParmVal(geom, "Sym_Ancestor_Origin_Flag", "Sym", 0.0)
     vsp.Update()
-    with pytest.raises(vsp_io.ModelRefused, match=f"'Nose'.*{parm}"):
+    with pytest.raises(vsp_io.ModelRefused, match="'Nose'.*frame other than the model's"):
         vsp_io.import_model(vsp, geom, ())
 
 
-def test_oml_import_converging_copy_refused(vsp, tmp_path: Path):
-    """Stations that converge on the center plane with the XZ copy, as twin ducts meeting one
-    engine (oml.md OQ-DES-OML43), are refused too: the copy is what is refused, not its shape."""
-    text = NOSE.replace("x_m = 0.006\n", "x_m = 0.006\ny_m = 0.03\n")
-    vsp_io.export(vsp, od.parse(text, "nose.toml"), tmp_path / "duct.vsp3")
+def test_oml_import_copy_in_mirror_plane_refused(vsp, tmp_path: Path):
+    """A copy's plane given as a mirror plane is refused, naming the plane: the body meets its copy
+    there along a crease (oml.md section 3.2)."""
+    vsp_io.export(
+        vsp,
+        _with_segment(_nose(), copies=od.Copies(planes=((0.0, 1.0, 0.0),))),
+        tmp_path / "both.vsp3",
+    )
     geom = vsp_io.find_geom(vsp, "Nose")
-    vsp.SetParmVal(vsp.FindParm(geom, "Sym_Planar_Flag", "Sym"), vsp.SYM_XZ)
-    vsp.Update()
-    with pytest.raises(vsp_io.ModelRefused, match="Sym_Planar_Flag"):
-        vsp_io.import_model(vsp, geom, ())
+    with pytest.raises(vsp_io.ModelRefused, match="mirror plane 'y0'"):
+        vsp_io.import_model(vsp, geom, (Y0,))
 
 
 @pytest.mark.parametrize(

@@ -237,9 +237,9 @@ Each segment of the definition holds exactly what an OpenVSP `FuselageGeom` hold
   file holds them per segment as `[segment.copies]`, in the coordinate planes and about the
   coordinate axes that OpenVSP copies in and about
   ([oml_definition.md](../schemas/oml_definition.md)), refusing a copy plane that is a mirror
-  plane (IP-OML-38). Reading and writing them in a `.vsp3` and building them are **not yet
-  implemented** (IP-OML-39, IP-OML-40); until then the import refuses a model that sets them
-  (IP-OML-37), and every consumer refuses a segment that holds them.
+  plane (IP-OML-38). The import reads them and the export writes them (IP-OML-39). Building
+  them is **not yet implemented** (IP-OML-40); until then every consumer but the export refuses
+  a segment that holds them.
 - **The analysis tessellation**: the number of points around the body (OpenVSP's `Tess_W`) and
   along each span (`SectTess_U`) that OpenVSP's analysis tools facet the surface with. It is not
   part of the shape and drives nothing here: the equivalence tolerances and the stations the export
@@ -2823,8 +2823,13 @@ the XML's section-type labels are stale and have already produced wrong answers
 ([cowl.md §1.1](cowl.md#11-what-the-model-actually-contains)). It fills the definition (§2) from
 the model, takes the mirror planes as an input, since a `.vsp3` does not record them, and writes
 both into a fresh definition file (§2.3). OpenVSP's component symmetry becomes the definition's
-copies (§2.1); **not yet implemented** (IP-OML-39), and until then a model that sets it is refused
-(IP-OML-37). Each component of the OML becomes one segment, with the mirror planes given for it;
+copies (§2.1): each `Sym_Planar_Flag` bit (XY, XZ, YZ) a plane by its normal, and
+`Sym_Axial_Flag` (X, Y, Z) with `Sym_Rot_N` the axis and its count (IP-OML-39). Only copies in
+the model's own frame are read: `Sym_Ancestor` 0, or 1 with `Sym_Ancestor_Origin_Flag` on for a
+component with no parent. Otherwise the copy is made about another origin (with the flag off, about
+the component's own, which moves a YZ copy by twice the component's $x$ position; measured
+2026-12-16), and the import refuses it. It refuses too a copy in the plane of a mirror plane it is
+given (§3.2). Each component of the OML becomes one segment, with the mirror planes given for it;
 the import is given their names, each with its mirror planes, and names each segment after its
 component (decided 2026-12-15, [OQ-DES-OML46](#open-questions)); today it reads the one
 component it is given (IP-OML-43).
@@ -2874,8 +2879,8 @@ the circumference (IP-OML-30). **Not yet implemented:** the added stations
 each station, cross-section type and parameter, and loft control, set to the definition's
 values, with a side that sets a curvature and leaves its direction blank written with the
 direction the loft finds set (§3.3; **not yet implemented**, IP-OML-61), and the definition's copies
-as the component's symmetry flags (**not yet implemented**,
-IP-OML-39), each segment as one fuselage component (**not yet implemented**, IP-OML-43). A shape that came in through §4 goes back out with the same values it came in with. The
+as the component's symmetry flags, leaving `Sym_Ancestor` and its origin flag at OpenVSP's
+defaults, which copy a component with no parent about the model's origin (IP-OML-39), each segment as one fuselage component (**not yet implemented**, IP-OML-43). A shape that came in through §4 goes back out with the same values it came in with. The
 exported file is then opened again through the API and checked against the definition, so that
 a value the API silently clamps or ignores is caught.
 
@@ -8756,8 +8761,10 @@ around the best found. Data: [oml62_angle_peak.csv](../data/oml62_angle_peak.csv
 | `test_oml_committed_definitions_are_today_model` | Today's [`cad/modular_sUAS_nose_tail.vsp3`](../../src/Fuselage/cad/modular_sUAS_nose_tail.vsp3), imported with the mirror planes written in [`oml/nose.toml`](../../src/Fuselage/oml/nose.toml) and [`oml/tail.toml`](../../src/Fuselage/oml/tail.toml) | The import equals each committed definition file in every station, cross-section parameter, loft control and mirror plane, so the committed files are what importing today's model writes |
 | `test_oml_export_of_today_shape_is_the_committed_surface` | Each committed definition, nose and tail, exported and compared with today's `.vsp3` | Each surface's points lie on the other's within 10⁻⁹ m both ways, though the export closes each end with OpenVSP's flat cap where the model has a point station; on the tail this holds only because the import rescales the strengths of the stations whose length scale the dropped points changed (§2.3) |
 | `test_oml_import_unsupported_type_refused` | A `.vsp3` with an unsupported cross-section type | Import refuses, naming the station and type |
-| `test_oml_import_copy_refused` | A fuselage with OpenVSP's planar (XZ) or axial copy set | Import refuses, naming the component and the flag |
-| `test_oml_import_converging_copy_refused` | A fuselage whose stations lie off the center plane, with the XZ copy | Import refuses, naming the flag |
+| `test_oml_import_converging_copy_round_trips` | A duct whose stations converge on the center plane, with the XZ copy and the mirror plane z = 0 | Exports to OpenVSP's XZ flag and imports with its copy, equal to the definition |
+| `test_oml_import_axial_copy_round_trips` | Today's test nose with the YZ copy and three copies about $x$ | Exports to the YZ flag, the $x$ axis flag and a count of 3, and imports equal |
+| `test_oml_import_copy_in_component_frame_refused` | A copy with `Sym_Ancestor_Origin_Flag` off | Import refuses, naming the component and the frame |
+| `test_oml_import_copy_in_mirror_plane_refused` | A model copied in the XZ plane, imported with the mirror plane y = 0 | Import refuses, naming the plane |
 | `test_oml_import_other_kind_refused` | An ellipsoid, a Cobra, a stack, a pod and a body of revolution | Import refuses each, naming its kind |
 | `test_oml_import_void_refused` | A fuselage with `Negative_Volume_Flag` set | Import refuses, naming the component and the flag |
 | `test_oml_import_moved_station_refused` | A station with `DeltaX`, `DeltaY`, `Theta`, `Scale` or `ShiftLE` off OpenVSP's default, no mirror plane given | Import refuses, naming the station and the parameter |
@@ -8781,7 +8788,8 @@ around the best found. Data: [oml62_angle_peak.csv](../data/oml62_angle_peak.csv
 | `test_oml_definition_no_copies_by_default` | A segment with no `copies` table | Holds no copies; none are written |
 | `test_oml_definition_copy_plane_that_is_mirror_plane_refused` | A copy in the plane of the segment's mirror plane y = 0 | Refused, naming the segment, `copies.planes` and the plane |
 | `test_oml_definition_copies_invalid_value_named` | A copy plane or axis off the coordinate axes, a plane twice, an axis without its count or a count without its axis, a count of 1 or 1001, an empty table, an unknown key | Each refused, naming the field |
-| `test_oml_definition_only_segment_refuses_copies` | A segment with a copy given to a consumer | Refused, since copies are not yet built or exported (IP-OML-39, IP-OML-40) |
+| `test_oml_definition_only_segment_refuses_copies` | A segment with a copy given to a consumer, and to the export | Refused by the consumer, since copies are not yet built (IP-OML-40); taken by the export |
+| `test_oml_definition_copy_planes_held_in_axis_order` | Copy planes written z before x | Held x before z, the order the import produces |
 | `test_oml_export_writes_tessellation` | A definition of 201 points around and 50, 50 and 2 along, exported | OpenVSP's `Tess_W` and each span's `SectTess_U` read back as the definition's |
 | `test_oml_approximated_section_keeps_curvature_shape` | The NACA 2412's upper and lower surfaces, and a superellipse quarter with $n = 4$, fitted as §3.5 decides | Within 0.002 % of the size and 1 % of the largest curvature; the formula's curvature extrema and inflections, no more and no fewer; across the 2412's step at maximum camber, no extremum the formula lacks |
 | `test_oml_unsupported_types_refused` | A station of each type outside §3.1's table, `SUPER_ELLIPSE` among them | Refused, naming the station and the type |

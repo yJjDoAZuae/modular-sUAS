@@ -328,6 +328,37 @@ def _set(vsp: ModuleType, xsec: str, name: str, value: float) -> None:
     vsp.SetParmVal(parm, float(value))
 
 
+#: OpenVSP's planar copy flags, the bits of `Sym_Planar_Flag` (`SYM_XY`, `SYM_XZ`, `SYM_YZ`),
+#: each with the normal of its plane.
+PLANAR_COPY: dict[int, tuple[float, float, float]] = {
+    1: (0.0, 0.0, 1.0),
+    2: (0.0, 1.0, 0.0),
+    4: (1.0, 0.0, 0.0),
+}
+#: OpenVSP's axial copy flags, the values of `Sym_Axial_Flag` (`SYM_ROT_X`, `SYM_ROT_Y`,
+#: `SYM_ROT_Z`), each with its axis.
+AXIAL_COPY: dict[int, tuple[float, float, float]] = {
+    8: (1.0, 0.0, 0.0),
+    16: (0.0, 1.0, 0.0),
+    32: (0.0, 0.0, 1.0),
+}
+
+
+def copy_parms(definition: od.Segment) -> dict[str, float]:
+    """OpenVSP's component symmetry for the segment's copies (oml.md section 5). `Sym_Ancestor` and
+    `Sym_Ancestor_Origin_Flag` stay at OpenVSP's defaults, 1 and on, which copy a component with no
+    parent about the model's origin (measured 2026-12-16)."""
+    copies = definition.copies
+    parms = {
+        "Sym_Planar_Flag": float(sum(bit for bit, n in PLANAR_COPY.items() if n in copies.planes)),
+        "Sym_Axial_Flag": 0.0,
+    }
+    if copies.axis is not None:
+        parms["Sym_Axial_Flag"] = float(next(b for b, a in AXIAL_COPY.items() if a == copies.axis))
+        parms["Sym_Rot_N"] = float(copies.axis_count)
+    return parms
+
+
 def build(vsp: ModuleType, definition: od.Segment) -> str:
     """Add the definition to the open model as one fuselage, and return its geometry id.
 
@@ -343,6 +374,8 @@ def build(vsp: ModuleType, definition: od.Segment) -> str:
     vsp.SetParmVal(geom, "Length", "Design", length)
     vsp.SetParmVal(geom, "X_Rel_Location", "XForm", x0)
     vsp.SetParmVal(geom, "Tess_W", "Shape", float(definition.points_round))
+    for name, value in copy_parms(definition).items():
+        vsp.SetParmVal(geom, name, "Sym", value)
     surf = vsp.GetXSecSurf(geom, 0)
     count = len(definition.stations)
     while vsp.GetNumXSec(surf) < count:
@@ -396,6 +429,10 @@ def readback_errors(vsp: ModuleType, geom: str, definition: od.Segment) -> list[
     """Every parameter of `geom` that differs from what `station_parms` asks for."""
     definition = for_openvsp(definition)
     errors = []
+    for name, value in copy_parms(definition).items():
+        got = vsp.GetParmVal(geom, name, "Sym")
+        if got != value:
+            errors.append(f"{name}: wrote {value!r}, read {got!r}")
     for name, value in cap_parms(definition).items():
         got = vsp.GetParmVal(vsp.FindParm(geom, name, "EndCap"))
         if abs(got - value) > READBACK_TOL * max(1.0, abs(value)):
@@ -435,7 +472,7 @@ def export(vsp: ModuleType, definition: od.Definition, path: Path) -> None:
     The model open in `vsp` is cleared. Raises RuntimeError naming every parameter that did not
     survive the write; the file is left in place so that it can be inspected.
     """
-    segment = od.only_segment(definition)
+    segment = od.only_segment(definition, with_copies=True)
     vsp.ClearVSPModel()
     build(vsp, segment)
     vsp.WriteVSPFile(str(path))
@@ -565,7 +602,45 @@ def _read_edit_curve(vsp: ModuleType, xs: str, station: str) -> od.FreeForm:
 #: OpenVSP's component symmetry, which adds copies of the whole body: reflected in a plane
 #: (`Sym_Planar_Flag`) or rotated about an axis (`Sym_Axial_Flag`). The definition holds no copy
 #: (oml.md section 2.1), so the import refuses one rather than drop it without a word.
-COPY_FLAGS = ("Sym_Planar_Flag", "Sym_Axial_Flag")
+def _read_copies(
+    vsp: ModuleType, geom: str, name: str, mirror_planes: tuple[od.MirrorPlane, ...]
+) -> od.Copies:
+    """The component's copies, which must be made in the model's own frame. `Sym_Ancestor` 0
+    copies about the model's origin, and so does 1 with `Sym_Ancestor_Origin_Flag` on for a
+    component with no parent; with the flag off a copy is made about the component's own origin,
+    and one in a YZ plane lands 2 x0 away (measured 2026-12-16; oml.md section 4)."""
+    planar = int(vsp.GetParmVal(geom, "Sym_Planar_Flag", "Sym"))
+    axial = int(vsp.GetParmVal(geom, "Sym_Axial_Flag", "Sym"))
+    if planar == 0 and axial == 0:
+        return od.NO_COPIES
+    ancestor = int(vsp.GetParmVal(geom, "Sym_Ancestor", "Sym"))
+    origin = int(vsp.GetParmVal(geom, "Sym_Ancestor_Origin_Flag", "Sym"))
+    parent = vsp.GetGeomParent(geom)
+    if not (ancestor == 0 or (ancestor == 1 and origin == 1 and parent in ("", "NONE"))):
+        raise ModelRefused(
+            f"{name!r}: its copies are made in a frame other than the model's (Sym_Ancestor "
+            f"{ancestor}, Sym_Ancestor_Origin_Flag {origin}); the definition holds copies in the "
+            "model's own frame only (oml.md section 2.1)"
+        )
+    planes = tuple(
+        sorted((n for bit, n in PLANAR_COPY.items() if planar & bit), key=od.COORDINATE_AXES.index)
+    )
+    for plane in mirror_planes:
+        for n in planes:
+            if all(
+                abs(abs(a) - abs(b)) <= od.NORMAL_TOL for a, b in zip(plane.normal, n, strict=True)
+            ):
+                raise ModelRefused(
+                    f"{name!r}: it is copied in mirror plane {plane.name!r}; the body meets its "
+                    "copy there along a crease, so a copy's plane is never a mirror plane "
+                    "(oml.md section 3.2)"
+                )
+    if axial == 0:
+        return od.Copies(planes)
+    if axial not in AXIAL_COPY:
+        raise ModelRefused(f"{name!r}: Sym_Axial_Flag is {axial}, not one of OpenVSP's axes")
+    count = int(vsp.GetParmVal(geom, "Sym_Rot_N", "Sym"))
+    return od.Copies(planes, AXIAL_COPY[axial], count)
 
 
 def read_model(
@@ -596,13 +671,7 @@ def read_model(
             )
     if vsp.GetParmVal(geom, "Scale", "XForm") != 1.0:
         raise ModelRefused(f"{name!r}: its scale is not 1")
-    for parm in COPY_FLAGS:
-        value = vsp.GetParmVal(geom, parm, "Sym")
-        if value != 0.0:
-            raise ModelRefused(
-                f"{name!r}: {parm} is {int(value)}; OpenVSP copies the body, and the definition "
-                "holds no copy (oml.md section 2.1)"
-            )
+    copies = _read_copies(vsp, geom, name, mirror_planes)
     x0 = vsp.GetParmVal(geom, "X_Rel_Location", "XForm")
     length = vsp.GetParmVal(geom, "Length", "Design")
     surf = vsp.GetXSecSurf(geom, 0)
@@ -657,7 +726,9 @@ def read_model(
             )
         )
     points_round = int(vsp.GetParmVal(geom, "Tess_W", "Shape"))
-    segment = od.Segment(name, tuple(_flat_ends(stations)), mirror_planes, None, points_round)
+    segment = od.Segment(
+        name, tuple(_flat_ends(stations)), mirror_planes, None, points_round, copies
+    )
     return od.Definition(name, (segment,), None)
 
 
