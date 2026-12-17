@@ -404,8 +404,8 @@ the cowls quietly excluded.
       between the normals) blocks the check's verdicts and the export's added stations
       (IP-OML-16, IP-OML-13). OQ-DES-OML63 (whether bodies whose copies or segments do not meet are
       refused or kept as separate solids) blocks nothing; the builder refuses them meanwhile.
-      OQ-DES-OML64 (how a pod, an ellipsoid or a Cobra, which have no stations, is placed) blocks
-      those three kinds (IP-OML-53 to IP-OML-55). OQ-DES-OML65 (which end caps a round run of
+      OQ-DES-OML64 (how every segment is placed by translation and rotation, and whether relative
+      to another) blocks the pod, the ellipsoid and the Cobra (IP-OML-53 to IP-OML-55). OQ-DES-OML65 (which end caps a round run of
       circles takes, since OpenVSP's caps are not round about the axis in general) blocks
       IP-OML-66; a round run takes open, flat and point ends meanwhile.
 

@@ -153,7 +153,9 @@ which the builder refuses; whether such bodies are refused or kept as separate s
 OQ-DES-OML63, which blocks nothing, the refusal standing until it is decided.
 Preparing IP-OML-53 to IP-OML-55 found that a pod, an ellipsoid or a Cobra has no stations to
 place it, and nothing decides which of OpenVSP's placements it holds; filed as OQ-DES-OML64, which
-blocks those three.
+blocks those three. It was re-posed the same day, widened to every segment: an airframe assembled
+from pieces places each by translation and rotation, so placing lofted segments as a whole is
+part of the same decision.
 Building IP-OML-45 found that OpenVSP's edge, sharp and round caps on a run of circles are not round
 about the axis in general (0.33 mm to 6.3 mm out of round on the measured run), so revolving the
 outline cannot build one; the round run takes open, flat and point ends only, and which caps it

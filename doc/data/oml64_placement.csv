@@ -1,0 +1,12 @@
+# How OpenVSP 3.50.5 places a component by its XForm and in its parent's frame (oml.md OQ-DES-OML64). Measured 2026-12-16.
+# Surface sampled at 72 (u, w) points at rest and placed; the rigid motion between them fitted (Kabsch) and compared with each order of the three axis rotations, and with candidate compositions.
+# Placement: location (0.5, 0.2, -0.1) m, rotations X 20, Y 30, Z 40 degrees. Parent: location (1.0, 0.5, -0.2) m, rotations (10, 20, 30) degrees; child: (0.3, -0.4, 0.1) m, (-15, 5, 25) degrees.
+case,kind,origin_fraction,result,residual_m
+own placement,fuselage (length 30 m),0.0,"rotation about z first, then y, then x, about the fixed axes, centered at the component's origin; then moved by the location",5.6e-16
+own placement,fuselage (length 30 m),0.5,"the same rotation, centered at x = 0.5 x length on the component's axis",1.4e-14
+own placement,pod (length 10 m),0.0,"rotation about z first, then y, then x, about the fixed axes, centered at the component's origin; then moved by the location",5.6e-16
+own placement,pod (length 10 m),0.5,"the same rotation, centered at x = 0.5 x length on the component's axis",7.1e-15
+"child pod, Trans_Attach_Flag 0, Rots_Attach_Flag 0",pod,0.0,the child's own placement in the model's frame,1.8e-15
+"child pod, Trans_Attach_Flag 1, Rots_Attach_Flag 0",pod,0.0,"the child's own placement, moved by the parent's location; the parent's rotation not applied",1.8e-15
+"child pod, Trans_Attach_Flag 0, Rots_Attach_Flag 1",pod,0.0,"no simple composition matched; the nearest was 0.83 m off",8.3e-01
+"child pod, Trans_Attach_Flag 1, Rots_Attach_Flag 1",pod,0.0,"the child's own placement, then the parent's: the two composed",3.6e-15

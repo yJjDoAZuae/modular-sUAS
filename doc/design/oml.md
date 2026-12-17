@@ -2764,8 +2764,8 @@ Data: [oml47_airfoil_sections.csv](../data/oml47_airfoil_sections.csv),
 **Decided 2026-12-15 ([OQ-DES-OML49](#open-questions)); not yet implemented** (IP-OML-53 to
 IP-OML-55). Besides the lofted segment and the body of revolution, a segment may be one of three
 more of OpenVSP's body components, each holding OpenVSP's own parameters and read and written as
-that component. Each is defined in its own frame from its own origin along $+x$, and how it is
-placed in the model, having no stations to place it, is open
+that component. Each is defined in its own frame from its own origin along $+x$. How it is
+placed in the model, by translation and rotation as every segment must be, is open
 ([OQ-DES-OML64](#open-questions)):
 
 | Kind | Parameters | Built as | Exact? |
@@ -3289,7 +3289,7 @@ tolerances of §6 are set (IP-OML-16).
 | --- | --- | --- |
 | OQ-DES-OML62 | Should the equivalence check search between its grid points for the largest angle between the two surfaces' normals, as it will for the largest distance? | Blocking IP-OML-13, IP-OML-16 |
 | OQ-DES-OML63 | When a body's copies, or a definition's segments, do not all meet, is the OML refused, or kept as several separate solids? | Not blocking |
-| OQ-DES-OML64 | How is a segment that has no stations (a pod, an ellipsoid or a Cobra) placed in the model? | Blocking IP-OML-53, IP-OML-54, IP-OML-55 |
+| OQ-DES-OML64 | How does the definition hold each segment's placement in the model, by translation and rotation: in which frame, about which center, and relative to which other segment? | Blocking IP-OML-53, IP-OML-54, IP-OML-55 |
 | OQ-DES-OML65 | Which end closures does a round run of circles take, and how is a capped one built? | Blocking IP-OML-66 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
@@ -8838,62 +8838,92 @@ as a compound instead of fused. Data: [oml63_disjoint_bodies.csv](../data/oml63_
 | 80 mm | refused | 2 | — |
 | 60 mm, kept as a compound | valid compound | 2 | 1,186,335.1 mm³ |
 
-### OQ-DES-OML64 — How a segment without stations is placed — OPEN
+### OQ-DES-OML64 — How a segment is placed in the model — OPEN
 
 **Problem**
 
-An OML definition describes a shape as one or more segments. A lofted segment is a chain of
-stations, cross-sections each placed by its own position along the body axis $x$ and its offsets
-$y$ and $z$ from that axis, all in meters in the model's frame. Its placement is therefore part of
-its stations, and the import refuses an OpenVSP fuselage whose component transform (`XForm`) moves
-it sideways or turns it, since the stations already say where it is.
+An OML definition describes an airframe as one or more segments, which are fused into one solid. A
+segment is a lofted fuselage, a chain of stations, or one of three kinds without stations decided
+by OQ-DES-OML49: OpenVSP's pod (a length and a fineness ratio), ellipsoid (three radii) and Cobra.
+An airframe built from such pieces needs each piece placed relative to the others. The
+requirement, from the project owner, is that every segment can be placed by both a translation and
+a rotation. That holds whatever its kind: a nacelle beside a fuselage, a pod angled to the airflow,
+a tail boom turned relative to the body.
 
-Three more kinds of segment are decided (OQ-DES-OML49): OpenVSP's pod (a length and a fineness
-ratio), ellipsoid (three radii) and Cobra (thirteen exponents and radii and two flags). None has
-stations. Each is defined in its own frame, starting at its own origin and running along its own
-$+x$: a 4 m pod spans $x$ from 0 to 4 m, an ellipsoid of radii 1, 0.5 and 0.3 m spans 0 to 2 m.
-OpenVSP places it in the model by the component's `XForm`: three locations
-(`X_Rel_Location`, `Y_Rel_Location`, `Z_Rel_Location`) and three rotations. The decision on these
-kinds names their shape parameters only, so nothing says which of those placements the definition
-holds for them. Without one, such a segment can only sit at the model's origin, and a pod placed
-part way along a fuselage, or beside it as an engine nacelle, cannot be held.
+Today nothing places a segment as a whole. A lofted segment is placed only by its stations: each
+station holds its position $x$, $y$, $z$ in meters in the model's frame. OQ-DES-OML55 lets a
+station be turned about its own center, but the segment cannot be turned as a whole. The import
+adds OpenVSP's `X_Rel_Location` to every station's $x$, and refuses a component whose transform
+(`XForm`) moves it sideways or turns it. A segment without stations is defined in its own frame,
+from its origin along its own $+x$, so without a placement it can only sit at the model's origin.
+Copies (a segment reflected or rotated into further bodies) are made about the model's origin,
+after the segment is placed.
 
-This affects defining, building, importing and exporting the three kinds (plan items IP-OML-53 to
-IP-OML-55). It does not affect lofted segments, whose stations place them, or copies, which move a
-whole segment about the model's origin after it is placed.
+OpenVSP places every component the same way, measured exactly (to $10^{-14}$ m) on a fuselage and a
+pod. A point $\mathbf{p}$ of the component goes to
+$\mathbf{l} + \mathbf{c} + \mathbf{R}_x \mathbf{R}_y \mathbf{R}_z (\mathbf{p} - \mathbf{c})$. Here
+$\mathbf{l}$ is the location (`X_Rel_Location`, `Y_Rel_Location`, `Z_Rel_Location`). The rotation
+turns about the fixed $z$ axis first, then $y$, then $x$, by `Z_Rel_Rotation`, `Y_Rel_Rotation` and
+`X_Rel_Rotation`, in degrees. The center $\mathbf{c}$ lies on the component's own axis at `Origin`
+times its `Length`. A component may also have a parent component. With both of its attach flags
+set to the component, its placement is composed with its parent's, also measured exactly.
+
+The question is how the definition holds a segment's placement: in which frame, about which
+center, and whether one segment can be placed relative to another. It affects every kind of
+segment, lofted ones included, and its import and export. It blocks the three kinds without
+stations (plan items IP-OML-53 to IP-OML-55), which cannot be held without a placement.
+
+*Re-posed 2026-12-16: widened from the kinds without stations to every segment, and every
+alternative now holds a rotation, since the project owner requires that airframes assembled from
+pieces place each piece by translation and rotation. The earlier posing offered a position alone.*
 
 **Alternatives**
 
-1. **A position along the axis only.** The segment holds `x_m`, its origin's position on the body
-   axis (OpenVSP's `X_Rel_Location`); the import refuses a sideways location or any rotation.
-   *Benefits.* The simplest file. Every mirror plane, which passes through the body axis, can be a
-   plane of symmetry of the body, as it is for a body on the axis.
-   *Drawbacks.* Cannot hold a pod or ellipsoid off the axis, such as a nacelle beside a fuselage,
-   although a lofted segment can be offset by its stations' `y_m` and `z_m`.
+1. **A placement per segment in the model's frame, turned about its own origin.** Each segment
+   holds a location `location_m` (three numbers, m) and a rotation `rotation_rad` (three numbers,
+   rad). The rotation is applied in OpenVSP's order, about $z$, then $y$, then $x$ of the fixed
+   axes, about the segment's own origin, and the segment is then moved by the location. A lofted
+   segment's stations and every segment's mirror planes are given in the segment's own frame.
+   Copies are made in the model's frame after placement. The import reads OpenVSP's whole `XForm`
+   and folds a nonzero `Origin` exactly into the location ($\mathbf{l} + \mathbf{c} - \mathbf{R}
+   \mathbf{c}$), and the export writes `Origin` 0. A missing placement is zero, so every file
+   today reads unchanged.
+   *Benefits.* One rule for every kind of segment. A rigid motion of FreeCAD's exact surface is
+   exact. A mirror plane keeps its meaning in the segment's own frame, so a turned or offset
+   nacelle keeps its own symmetry. The rule is OpenVSP's, so the round trip is exact.
+   *Drawbacks.* Each segment is placed in the model's frame. Placing a piece relative to another
+   means computing its placement by hand, and moving a fuselage means moving every piece mounted
+   on it, one by one.
+   *Prerequisites.* None: OpenVSP's order and center are measured.
+2. **OpenVSP's `XForm` one to one, `Origin` included.** As alternative 1, but the segment also
+   holds `origin`, the rotation center as a fraction of the segment's length.
+   *Benefits.* The file holds OpenVSP's fields exactly as it shows them.
+   *Drawbacks.* The center depends on the length. For a lofted segment the length comes from its
+   stations, so editing a station moves the center and turns the segment differently. The field
+   adds no shape, since any center folds exactly into the location.
    *Prerequisites.* None.
-2. **A position in all three directions.** The segment holds `x_m`, `y_m` and `z_m`, its origin's
-   position (OpenVSP's three locations); the import refuses any rotation.
-   *Benefits.* Holds what a lofted segment can: a body anywhere, aligned with the model's axes.
-   A translation of FreeCAD's exact surface is exact. On the measured pod, ellipsoid and Cobra,
-   OpenVSP's locations move the surface by exactly the location given.
-   *Drawbacks.* A body off the axis is not symmetric about mirror planes through the axis, so
-   those must be refused for it, as the import already refuses a claimed plane the surface does
-   not have.
-   *Prerequisites.* None.
-3. **OpenVSP's whole placement.** The segment holds the three locations and the three rotations,
-   applied as OpenVSP applies them.
-   *Benefits.* Every placement OpenVSP can make is held, a pod angled to the airflow included. A
-   rigid motion of FreeCAD's exact surface is exact.
-   *Drawbacks.* Goes beyond what a lofted segment holds: a fuselage's whole-body rotation is
-   refused today, its stations turning one by one instead (OQ-DES-OML55). Two kinds of segment
-   would then be placed by different rules. The rotations' order and center must follow OpenVSP's.
-   *Prerequisites.* OpenVSP's order of rotations and their center, measured.
+3. **A placement relative to a parent segment.** As alternative 1, and a segment may also name
+   another segment as its parent. Its placement is then given in the parent's frame and composed
+   with the parent's: OpenVSP's parent and child with both attach flags set to the component.
+   *Benefits.* Pieces are placed relative to each other, as an assembly: move or turn the fuselage
+   and the nacelles and tail mounted on it follow. It matches how OpenVSP models are built, and
+   the composition is exact.
+   *Drawbacks.* A hierarchy to check: the parent exists and no chain loops back. OpenVSP's other
+   attach modes must each be held or refused on import. Attaching translation alone composes
+   exactly; attaching rotation alone matched no simple rule (0.83 m off); attaching to a point on
+   the parent's surface is not measured. A copy made in a parent's frame (`Sym_Ancestor`), refused
+   today, becomes natural to ask for.
+   *Prerequisites.* Which attach modes are held; for any surface attachment held, OpenVSP's rule
+   measured.
 
 **Recommendation**
 
-Alternative 2. It lets a segment without stations sit anywhere a lofted segment can, which a
-nacelle beside a fuselage needs, while keeping one rule for every kind: placed by position, never
-turned as a whole. Rotations can be added for every kind together if a design needs them.
+Alternative 3, holding only OpenVSP's component attachment, both translation and rotation, and
+refusing the other attach modes on import until a design needs one. An airframe of pieces placed
+relative to each other is what the requirement describes, and alternative 3 is alternative 1 plus
+that relation, so a segment without a parent is placed exactly as alternative 1 places it.
+Alternative 2's `Origin` ties the placement to the length and adds nothing that cannot be folded
+exactly into the location.
 
 **Evidence**
 
@@ -8907,6 +8937,21 @@ then also turned 10° about $y$; the surface's extent over a 41 by 41 grid of it
 | Pod | 0 to 4 m | moved by exactly 0.5 m and 0.2 m | $x$ to 4.439 m, $z$ from −1.145 m |
 | Ellipsoid | 0 to 2 m | moved by exactly 0.5 m and 0.2 m | $x$ to 2.471 m, $z$ from −0.516 m |
 | Cobra | 0 to 2 m | moved by exactly 0.5 m and 0.2 m | $x$ to 2.643 m, $z$ from −1.332 m |
+
+*2026-12-16.* OpenVSP's placement of a fuselage (length 30 m) and a pod (length 10 m) at location
+(0.5, 0.2, −0.1) m and rotations of 20°, 30° and 40° about $x$, $y$ and $z$, with `Origin` 0 and
+0.5. The rigid motion between the surface at rest and placed was fitted and compared with each
+order of the three rotations. Then a pod was placed as the child of another pod under each setting
+of its two attach flags. Data: [oml64_placement.csv](../data/oml64_placement.csv).
+
+| Case | Result | Residual |
+| --- | --- | --- |
+| Own placement, `Origin` 0 | Turned about $z$, then $y$, then $x$ of the fixed axes, about the component's origin, then moved by the location | $6 	imes 10^{-16}$ m |
+| Own placement, `Origin` 0.5 | The same, turned about the point at half the length on its axis | $1.4 	imes 10^{-14}$ m |
+| Child, neither flag | Its own placement, in the model's frame | $2 	imes 10^{-15}$ m |
+| Child, translation attached | Its own placement, moved by the parent's location only | $2 	imes 10^{-15}$ m |
+| Child, rotation attached | No simple composition | 0.83 m off the nearest |
+| Child, both attached | Its own placement, then the parent's | $4 	imes 10^{-15}$ m |
 
 ### OQ-DES-OML65 — Which end closures a round run of circles takes — OPEN
 
