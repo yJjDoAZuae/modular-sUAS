@@ -3047,8 +3047,8 @@ The check (`oml.equivalence.check`) compares a FreeCAD OML solid with OpenVSP's 
   the stations is measured, without the normals' sign, taking the nearest of the faces that
   meet where a point lies on a crease of the solid, and skipping a point where OpenVSP's normal
   has no direction, as at the pole of a flat end cap (IP-OML-31), and searched between the grid
-  points for its peak as the distance is (decided 2026-12-16, [OQ-DES-OML62](#open-questions));
-  **not yet implemented** (IP-OML-67);
+  points for its peak as the distance is (decided 2026-12-16, [OQ-DES-OML62](#open-questions);
+  IP-OML-67);
 - the enclosed volume and the wetted area, FreeCAD's against OpenVSP's `CompGeom`, and the
   tessellation `CompGeom` ran on;
 - each measure's tolerance (IP-OML-31), and pass or fail against it. **Not yet implemented:**
@@ -3101,7 +3101,8 @@ grid's largest ones, which is what the grid misses, not provably the global larg
 the distance from OpenVSP's surface to the solid. The angle between the normals is searched the
 same way, from its own largest grid values, since the grid misses its peak on today's tail by
 3.3°, more than its tolerance (decided 2026-12-16, [OQ-DES-OML62](#open-questions)); a verdict on
-the angle is judged on the searched largest. **Not yet implemented** (IP-OML-67).
+the angle is judged on the searched largest (IP-OML-67). On today's tail exported with no stations
+added it finds 24.7° at x = 219 mm, where the grid reads 21.4°.
 
 The nose's difference at its stations is OpenVSP's circle, which it draws as four cubics whose
 radius departs from the true one by up to 2.7 × 10⁻⁴ of it, 0.0116 mm on the 85 mm circle. The
@@ -9206,6 +9207,7 @@ revolved surface along an edge of the solid.
 | `test_oml_equivalence_today_nose_tail` | Today's `.vsp3` and the OML built from it | Each body passes the §6 tolerances at the stations (0.02 % of its size) and in volume and wetted area (0.5 %); the between-stations distance and angle are reported without a verdict, since the file is authored |
 | `test_oml_equivalence_tolerances_scale_with_body` | Today's tail at `U` = 1 and 2 | Every distance tolerance doubles; the angle and the relative tolerances are unchanged |
 | `test_oml_equivalence_reports_normal_angle` | Today's tail definition exported with no stations added | The largest angle between the normals on the check's grid is 21.4° within 0.5°, and the pole of the flat end cap is skipped ([oml62_angle_peak.csv](../data/oml62_angle_peak.csv); the denser grid of [oml24_loft_fit.csv](../data/oml24_loft_fit.csv) reads 22.7°, and the peak search of [OQ-DES-OML62](#open-questions) 24.7°) |
+| `test_oml_equivalence_finds_angle_peak_between_samples` | Today's tail definition exported with no stations added | The searched largest angle exceeds the grid's, is 24.71° within 0.3°, at x = 219 mm within 3 mm, from searched points ([oml62_angle_peak.csv](../data/oml62_angle_peak.csv)) |
 | `test_oml_loft_patch_normal_is_exact` | Interior points of every patch of today's nose | `loft.patch_normal` is the unit cross product of the patch's exact first derivatives |
 | `test_oml_equivalence_compgeom_ignores_file_tessellation` | Today's `.vsp3` with the tail's points around set to 17, and as committed | The check's volume and wetted area are the same for both, `CompGeom` having run at 401 points around |
 | `test_oml_loft_patches_are_the_defining_formula` | Today's spans | Each patch equals the span's formula, evaluated independently with the controls spread by the quintic, to rounding |

@@ -11,7 +11,8 @@ verdicts; until then the report carries no verdict (oml.md section 6, OQ-DES-OML
   the FreeCAD solid; and the FreeCAD patches' interiors, the loft's and the end caps', projected
   onto OpenVSP's surface. This bounds the two lofts' difference;
 - **the angle between the two surfaces' normals** at every point where the distance between the
-  stations is measured, both ways;
+  stations is measured, both ways, and OpenVSP's way searched between the grid points for its peak
+  as the distance is (oml.md section 6, OQ-DES-OML62; IP-OML-67);
 - **the volume** and **the wetted area**: FreeCAD's exact solid against OpenVSP's `CompGeom`, run at
   `COMPGEOM_POINTS_ROUND` points around whatever the file holds.
 
@@ -215,7 +216,8 @@ def search_peak(
             candidates = [c for c in candidates if allowed(c[0])]
             if not candidates:
                 break
-            got = np.asarray(evaluate(candidates), dtype=float)
+            # a point with no value (an angle where a normal has no direction) is never the peak
+            got = np.nan_to_num(np.asarray(evaluate(candidates), dtype=float), nan=-np.inf)
             evaluated += len(candidates)
             m = int(np.nanargmax(got))
             if got[m] > local[0]:
@@ -341,9 +343,28 @@ def check(vsp: ModuleType, geom: str, definition: od.Segment, fc) -> dict:
         "freecad_to_openvsp": _stats(MM_PER_M * ours_between),
         "openvsp_to_freecad": openvsp_to_freecad,
     }
+
+    # The largest angle between the normals between the grid points, by the same search
+    # (OQ-DES-OML62; IP-OML-67).
+    def angles_rad(points_uw: list[tuple[float, float]]) -> np.ndarray:
+        pts = [vsp.CompPnt01(geom, 0, float(u), float(w)) for u, w in points_uw]
+        mm = [[MM_PER_M * q.x(), MM_PER_M * q.y(), MM_PER_M * q.z()] for q in pts]
+        return _angles_rad(
+            _openvsp_normals(vsp, geom, points_uw), solid_module.nearest_normals(solid, mm)
+        )
+
+    angle_rad, (angle_u, angle_w), angle_searched = search_peak(
+        angles_rad, uw, vsp_angles, cell, allowed
+    )
+    openvsp_angle = _angle_stats(vsp_angles, theirs)
+    openvsp_angle["grid_max_rad"] = openvsp_angle["max_rad"]
+    openvsp_angle["searched_points"] = angle_searched
+    if angle_rad > openvsp_angle["max_rad"]:
+        a = vsp.CompPnt01(geom, 0, angle_u, angle_w)
+        openvsp_angle.update({"max_rad": angle_rad, "at_m": [a.x(), a.y(), a.z()]})
     normal_angle = {
         "freecad_to_openvsp": _angle_stats(ours_angles, ours),
-        "openvsp_to_freecad": _angle_stats(vsp_angles, theirs),
+        "openvsp_to_freecad": openvsp_angle,
     }
 
     theirs_totals = compgeom(vsp, geom)

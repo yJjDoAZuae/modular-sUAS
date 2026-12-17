@@ -96,9 +96,12 @@ def test_oml_equivalence_tolerances_scale_with_body():
 
 
 #: Measured 2026-12-16 on the check's grid: the largest angle between the normals on today's tail,
-#: exported with no stations added, at x = 212.9 mm on a bottom corner. A search between the grid
-#: points finds 24.71 degrees at x = 219.0 mm (oml62_angle_peak.csv, oml.md OQ-DES-OML62).
+#: exported with no stations added, at x = 212.9 mm on a bottom corner; and the search between the
+#: grid points, which finds 24.71 degrees at x = 219.0 mm (oml62_angle_peak.csv, oml.md
+#: OQ-DES-OML62).
 TAIL_EXPORT_ANGLE_DEG = 21.43
+TAIL_EXPORT_PEAK_ANGLE_DEG = 24.71
+TAIL_EXPORT_PEAK_X_M = 0.219
 
 
 def test_oml_equivalence_reports_normal_angle(vsp, fc, tmp_path: Path):
@@ -109,11 +112,25 @@ def test_oml_equivalence_reports_normal_angle(vsp, fc, tmp_path: Path):
     vsp_io.export(vsp, tail, tmp_path / "tail.vsp3")
     report = equivalence.check(vsp, vsp_io.find_geom(vsp, "Tail"), od.only_segment(tail), fc)
     angles = report["normal_angle"]
-    largest = max(a["max_rad"] for a in angles.values())
-    assert math.degrees(largest) == pytest.approx(TAIL_EXPORT_ANGLE_DEG, abs=0.5)
-    assert angles["openvsp_to_freecad"]["skipped"] > 0
+    theirs = angles["openvsp_to_freecad"]
+    assert math.degrees(theirs["grid_max_rad"]) == pytest.approx(TAIL_EXPORT_ANGLE_DEG, abs=0.5)
+    assert theirs["skipped"] > 0
     for a in angles.values():
         assert math.isfinite(a["max_rad"])
+
+
+def test_oml_equivalence_finds_angle_peak_between_samples(vsp, fc, tmp_path: Path):
+    """On today's tail exported with no stations added, the check's grid reads the largest angle
+    between the normals 3.3 degrees short of its peak, more than the 3 degree tolerance; the search
+    between the grid points finds the peak (oml.md section 6, OQ-DES-OML62; IP-OML-67)."""
+    tail = od.read(oml_export.OML_DIR / "tail.toml")
+    vsp_io.export(vsp, tail, tmp_path / "tail.vsp3")
+    report = equivalence.check(vsp, vsp_io.find_geom(vsp, "Tail"), od.only_segment(tail), fc)
+    found = report["normal_angle"]["openvsp_to_freecad"]
+    assert found["max_rad"] > found["grid_max_rad"]
+    assert math.degrees(found["max_rad"]) == pytest.approx(TAIL_EXPORT_PEAK_ANGLE_DEG, abs=0.3)
+    assert found["at_m"][0] == pytest.approx(TAIL_EXPORT_PEAK_X_M, abs=0.003)
+    assert found["searched_points"] > 0
 
 
 def test_oml_equivalence_compgeom_ignores_file_tessellation(vsp):
