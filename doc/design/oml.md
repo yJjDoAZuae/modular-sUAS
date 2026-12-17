@@ -2813,6 +2813,16 @@ model as every segment is (§2.1; [OQ-DES-OML64](#open-questions)):
 | Ellipsoid | three radii | a sphere scaled by the three radii, a rational B-spline surface | yes (8.9 × 10⁻¹⁶ from its equation) |
 | Cobra | OpenVSP's thirteen exponents and radii | its formula, approximated (§3.5) | no |
 
+**How the file writes a kind** (decided 2026-12-17, [OQ-DES-OML66](#open-questions)). A segment
+that is not a loft holds one table named after its kind, `[segment.pod]`, `[segment.ellipsoid]`,
+`[segment.cobra]`, `[segment.revolved]` or `[segment.stack]`, with that kind's parameters, and no
+stations; a segment with stations is a loft. Every kind takes the segment's `name`, copies,
+placement and `[segment.tessellation]`, whose `points_round` is OpenVSP's `Tess_W` and, for a kind
+without stations, `points_along` its `Tess_U` over the whole body. A mirror plane is checked
+against the kind's own symmetry and refused where the kind does not have it. A segment holding
+stations and a kind table, two kind tables, or neither is refused, naming the segment. Each kind's
+keys are written into the schema as it is built.
+
 **The Cobra is defined by what it means.** No FreeCAD surface represents it exactly. OpenVSP
 defines it as a formula: at each position along the body, a superellipse rib whose half-width and
 half-heights follow superellipse outlines in plan and side view, each joined aft to a tangent
@@ -3339,7 +3349,6 @@ judged (§6).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML66 | How does the definition file write a segment that is not a loft of stations: the pod, the ellipsoid, the Cobra, the revolved cross-section and the stack? | Blocking IP-OML-46, IP-OML-53, IP-OML-54, IP-OML-55, IP-OML-57 |
 | OQ-DES-OML67 | Where do the NACA 6-series ordinates come from, since NASA TM-4741 describes its program but does not publish it? | Blocking IP-OML-49, IP-OML-51 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
@@ -9032,114 +9041,69 @@ revolved surface along an edge of the solid.
 [§3.9](#39-bodies-of-revolution), the round run; the evidence in
 [oml65_round_caps.csv](../data/oml65_round_caps.csv); plan item IP-OML-66.
 
-### OQ-DES-OML66 — How the definition file writes a segment that is not a loft of stations — OPEN
+### OQ-DES-OML66 — How the definition file writes a segment that is not a loft of stations — RESOLVED 2026-12-17
 
 **Problem**
 
-The OML definition file is a TOML file that describes the outer surface of an aircraft body as a
-list of segments. Today every segment is a loft: a run of cross-sections ("stations") placed
-along the segment's own $x$ axis, with the loft controls between them. Each segment is written as a
-`[[segment]]` table holding its `name`, its `[[segment.station]]` tables, its
-`[[segment.mirror_plane]]` tables, an optional `[segment.copies]` table, a
-`[segment.tessellation]` table with `points_round` (the number of points OpenVSP's analysis puts
-around each section), the placement keys `location_m`, `rotation_rad` and `parent`, and, for a
-run of circles, `round = true`.
-
-Four more kinds of segment have been decided, each holding OpenVSP's own parameters and read and
-written as OpenVSP's component of the same kind: the pod (a length and a fineness ratio, its
-outline two cubic Bézier spans revolved about $x$), the ellipsoid (three radii), the Cobra
-(thirteen exponents and radii plus two symmetry flags) and the revolved cross-section (one section,
-a mode, a diameter and an angle). None of them has stations. The design does not say how the file
-writes one: how a reader tells a pod from a loft, where its parameters go, and which of the keys
-a loft takes apply to it. Every one of the four needs the answer before its reader can be
-written, so plan items IP-OML-46 and IP-OML-53 to IP-OML-55 cannot start, and the stack (IP-OML-57),
-also a kind of segment, will need it too.
-
-What is not in question, because it follows from rules already settled or from OpenVSP:
-
-- Every one of these OpenVSP components has the same tessellation (`Tess_U`, `Tess_W`),
-  symmetry (copies), transform and attachment parameter groups as a fuselage
-  ([oml66_segment_kinds.csv](../data/oml66_segment_kinds.csv)). So `name`, `points_round`, the
-  copies and the placement apply to every kind, as they do to a loft.
-- A loft's points along the body are per station (OpenVSP's `SectTess_U`); a kind without
-  stations has one count for the whole body, OpenVSP's `Tess_U`. The definition keeps the
-  analysis tessellation so that it survives a round trip (§2.1), so that count is held too.
-- A mirror plane states a symmetry the construction enforces. A kind without stations is symmetric
-  by its construction (a pod about every plane through its axis, an ellipsoid about its three
-  coordinate planes, a Cobra about $y = 0$, and about $z = 0$ only when its upper and lower halves
-  are equal), so the reader can check a given mirror plane against the kind's parameters and refuse
-  one the kind does not have.
-- A loft's file does not change, whichever form is chosen.
-
-The question is only the layout. It matters because it fixes the file format for every later kind,
-and the schema and the readers are written to it.
+Every segment of the definition file was a loft of stations. Four more kinds had been decided (the
+pod, the ellipsoid, the Cobra and the revolved cross-section, with the stack to follow), none with
+stations, and nothing said how the file names a segment's kind, where its parameters go, or which
+of a loft's keys apply to it. The layout fixes the file format for every later kind, so the
+readers for all four could not be written without it. What was settled already: every kind takes
+`name`, the copies, the placement and `points_round`, plus one points-along count for the whole
+body (OpenVSP's `Tess_U`), and a mirror plane is checked against the kind's own symmetry.
 
 *Posed 2026-12-17, found preparing IP-OML-53: no section of this document or of the schema says
 how a segment without stations is written.*
 
 **Alternatives**
 
-In each, a pod 4 m long of fineness ratio 5 is shown; the other kinds follow the same pattern with
-their own parameters. The tessellation table is the same in all four.
-
-1. **A `kind` key, the parameters beside it.** The segment holds `kind = "pod"` and the pod's
-   parameters as keys of the segment itself (`length_m = 4.0`, `fineness_ratio = 5.0`). A segment
-   without `kind` is a loft. The reader accepts each kind's keys only with that kind and refuses
-   stations on any kind but the loft.
-   *Benefits.* The shortest file; the kind is read first and states what follows.
-   *Drawbacks.* Every kind's parameters share one namespace with the segment's own keys, so each new
-   kind's names must avoid `name`, `round`, `location_m` and the rest, and a key belonging to the
-   wrong kind is caught only by the reader's per-kind list.
-   *Prerequisites.* None.
-
-2. **A table named after the kind.** The segment holds a `[segment.pod]` table with the pod's
-   parameters (`length_m`, `fineness_ratio`). A segment holds either stations or exactly one kind
-   table, never both and never two; with neither it is refused. There is no `kind` key: the table's
-   name is the kind.
-   *Benefits.* Follows the pattern the file already uses for `[segment.copies]` and
-   `[segment.tessellation]`; each kind's parameters live in their own table, so names cannot collide
-   with the segment's keys or another kind's, and the kind cannot disagree with its parameters.
-   *Drawbacks.* One more line per segment than alternative 1; the reader must refuse a segment with
-   two kind tables, or a kind table and stations.
-   *Prerequisites.* None.
-
-3. **A `kind` key and a `[segment.shape]` table.** The segment holds `kind = "pod"`, and the
-   parameters go in a table of one fixed name, `[segment.shape]`, whose allowed keys depend on
-   `kind`.
-   *Benefits.* Parameters are kept apart from the segment's keys, under one table name for every
-   kind.
-   *Drawbacks.* The kind is stated twice in effect (the key, and which keys the table holds), so
-   the two can disagree and must be checked against each other; one more line than alternative 2.
-   *Prerequisites.* None.
-
-4. **A top-level array for each kind.** Pods are written as `[[pod]]` tables, ellipsoids as
-   `[[ellipsoid]]`, and so on, beside `[[segment]]` for lofts, each holding the shared keys and its
-   own parameters.
-   *Benefits.* The shortest form for a pod alone, and the kind is visible at the top of each table.
-   *Drawbacks.* TOML keeps order only within one array, so the order of segments across kinds is
-   lost, which the reader today keeps as file order; every shared key and sub-table (`tessellation`,
-   `copies`, `mirror_plane`) is repeated under each array name; a parent may be in another array,
-   so names must be unique across all of them; the most change to the reader and the writer.
-   *Prerequisites.* None.
+1. **A `kind` key, the parameters beside it.** `kind = "pod"` and the parameters as the segment's
+   own keys. Shortest, but every kind's names share one namespace with the segment's keys.
+2. **A table named after the kind.** `[segment.pod]` holding the pod's parameters; a segment holds
+   either stations or exactly one kind table, and the table's name is the kind. Follows the
+   file's existing `[segment.copies]` pattern; names cannot collide and the kind cannot disagree
+   with its parameters.
+3. **A `kind` key and a `[segment.shape]` table.** Keeps parameters apart, but states the kind
+   twice in effect, so the two must be checked against each other.
+4. **A top-level array per kind.** `[[pod]]` beside `[[segment]]`: shortest for one pod, but
+   loses the order of segments across kinds and repeats every shared key under each array.
 
 **Recommendation**
 
-Alternative 2, a table named after the kind. It is the pattern the file already uses for the
-segment's other groups of related keys, it keeps each kind's parameters from colliding with any
-other name, and it leaves no second statement of the kind that could disagree with the first. Its
-one cost, refusing a segment with two kind tables or with a kind table and stations, is a check of
-the same sort the reader already makes.
+Alternative 2: the file's own pattern for groups of related keys, with no name collisions and no
+second statement of the kind.
 
 **Evidence**
 
-*2026-12-17.* OpenVSP 3.50.5's parameter groups were listed for a fuselage, a pod, an ellipsoid, a
-Cobra and a body of revolution, each added at its defaults: all five have the same `Shape`
-(`Tess_U`, `Tess_W`), `Sym`, `XForm`, `Attach` and `EndCap` groups, and only the fuselage has a
-cross-section surface; the four others hold their shape in their `Design` group alone
-([oml66_segment_kinds.csv](../data/oml66_segment_kinds.csv)). The pod's `FineRatio` is its length
-over its greatest radius, not its diameter (OpenVSP's `PodGeom.cpp`). Each alternative's pod was
-written out and read with Python's `tomllib`: each parses to the intended structure, in 9 to 11
-lines, alternative 4 the shortest and alternative 3 the longest.
+*2026-12-17.* OpenVSP 3.50.5's fuselage, pod, ellipsoid, Cobra and body of revolution have the
+same tessellation, symmetry, transform, attachment and end-cap parameter groups, and only the
+fuselage has a cross-section surface; the pod's `FineRatio` is its length over its greatest radius
+([oml66_segment_kinds.csv](../data/oml66_segment_kinds.csv)). Each alternative's pod parsed as
+intended with Python's `tomllib`, in 9 to 11 lines.
+
+**Decision**
+
+Alternative 2, as recommended: a segment that is not a loft holds one table named after its kind
+(`[segment.pod]`, `[segment.ellipsoid]`, `[segment.cobra]`, `[segment.revolved]`, `[segment.stack]`)
+with that kind's parameters, and no stations; a segment with stations is a loft, as before. A
+segment holding stations and a kind table, two kind tables, or neither is refused, naming the
+segment.
+
+**Rationale**
+
+The project owner chose alternative 2 as recommended; no further reason was given.
+
+**Caveats**
+
+- Each kind's table keys are written into the schema as the kind is built (IP-OML-46, IP-OML-53 to
+  IP-OML-55, IP-OML-57).
+- The table names above for the revolved cross-section and the stack are this design's choice of
+  name for those kinds, following the kinds' names in §3.9 and §3.11.
+
+**Where it is recorded**
+
+§3.11, "How the file writes a kind"; plan items IP-OML-46, IP-OML-53 to IP-OML-55 and IP-OML-57.
 
 ### OQ-DES-OML67 — Where the NACA 6-series ordinates come from, since NASA TM-4741 does not publish its routine — OPEN
 
@@ -9155,6 +9119,12 @@ member of a family is obtained by scaling both by one factor, found by iteration
 thickness-to-chord ratio is the one wanted. The NACA published only the resulting ordinates, at
 about 25 chord stations to 4 or 5 decimal places (NACA Report 824). Their 6-series mean lines,
 which give the camber, are published equations and pose no difficulty.
+
+The mapping is therefore not the difficulty: given $\psi$ and $\varepsilon$, the Joukowski
+transformation gives the airfoil exactly. The difficulty is $\psi$ and $\varepsilon$ themselves.
+They are what distinguishes one family from another, they are not given by any formula, and they
+were never published; only the airfoils they produce were, as tables of points. Whichever source
+is chosen for them decides what a 6-series section is in this design.
 
 The design decided (OQ-DES-OML49 and OQ-DES-OML50, 2026-12-15) that the 6-series ordinates come
 from "the published Fortran routine" of Ladson, Brooks, Hill and Sproles, NASA TM-4741 (1996),
