@@ -1377,6 +1377,11 @@
    "unit": "mm",
    "regime": "boundary"
   },
+  "oml_solid.FULL_TURN_DEG": {
+   "reason": "the angle FreeCAD's Shape.rotate takes, which is in degrees: this module is the FreeCAD side of net.py's conversion",
+   "unit": "deg",
+   "regime": "boundary"
+  },
   "oml_station_figures.BACKGROUND_RGB": {
    "reason": "a color",
    "unit": "none"

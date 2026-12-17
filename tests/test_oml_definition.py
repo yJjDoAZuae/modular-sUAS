@@ -679,15 +679,19 @@ def test_oml_definition_copies_invalid_value_named(table, field):
     assert _refused(_with_copies(table)).field == field
 
 
-def test_oml_definition_only_segment_refuses_copies():
-    """Copies are not yet built (IP-OML-40), so a consumer refuses them rather than building the
-    body alone; the export, which carries them (IP-OML-39), takes every segment whole."""
-    with pytest.raises(ValueError, match="has copies"):
-        od.only_segment(_parse(_with_copies("planes = [[1.0, 0.0, 0.0]]")))
-
-
 def test_oml_definition_copy_planes_held_in_axis_order():
     """The planes' order carries no meaning, so they are held x, y, z whatever the file's order,
     as the import produces them."""
     d = _parse(_with_copies("planes = [[0.0, 0.0, 1.0], [1.0, 0.0, 0.0]]"))
     assert d.segments[0].copies.planes == ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0))
+
+
+def test_oml_net_cowl_segment_refuses_fused_body():
+    """The cowls are cut from one segment without copies until cowl.md OQ-DES-CW44 decides how
+    they take the creases where segments or copies meet."""
+    from oml import net
+
+    assert net.cowl_segment(_parse(VALID)).name == "nose"
+    for text in (TWO, _with_copies("planes = [[1.0, 0.0, 0.0]]")):
+        with pytest.raises(ValueError, match="OQ-DES-CW44"):
+            net.cowl_segment(_parse(text))

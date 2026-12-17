@@ -3,9 +3,9 @@
 This is the one place lengths cross from the construction's SI to FreeCAD's millimeters (oml.md
 section 2.5). Everything the FreeCAD side needs is plain data, lists of numbers, so that it crosses
 the geometry bridge without any object of this side's: the cell's patches (the loft's and the
-edge, sharp and round end caps'), the mirror planes to repeat the cell by, and where an end that is
-not a point is closed by a planar face (oml.md section 3.3 items 5, 11 and 12). The FreeCAD side
-is `src/Fuselage/freecad/oml_solid.py`.
+edge, sharp and round end caps'), the mirror planes to repeat the cell by, where an end that is
+not a point is closed by a planar face (oml.md section 3.3 items 5, 11 and 12), and the copies to
+make of the finished body (section 3.2). The FreeCAD side is `src/Fuselage/freecad/oml_solid.py`.
 """
 
 from __future__ import annotations
@@ -96,11 +96,31 @@ def flat_ends_mm(definition: od.Segment) -> list[float]:
 
 
 def control_net(definition: od.Segment, u: float = 1.0) -> dict:
-    """The OML at unit size `u` as plain data for `oml_solid.build`, in mm."""
+    """The segment at unit size `u` as plain data for `oml_solid.build`, in mm. Its copies are
+    reflections and rotations about the model's origin, so they need no scaling."""
     body = scaled(definition, u)
+    copies = body.copies
     return {
         "name": body.name,
         "patches": [_plain(p) for p in cell_patches(body)],
         "mirror_normals": [list(p.normal) for p in body.mirror_planes],
         "flat_ends_mm": flat_ends_mm(body),
+        "copies": {
+            "planes": [list(n) for n in copies.planes],
+            "axis": None if copies.axis is None else list(copies.axis),
+            "axis_count": copies.axis_count,
+        },
     }
+
+
+def cowl_segment(definition: od.Definition) -> od.Segment:
+    """The one segment, without copies, that the cowls are cut from. Where segments or copies meet,
+    the fused surface has creases, and how the cowls take them is open (cowl.md OQ-DES-CW44), so a
+    definition of several segments or with copies is refused, naming it."""
+    if len(definition.segments) != 1 or definition.segments[0].copies != od.NO_COPIES:
+        raise ValueError(
+            f"{definition.name!r} holds {len(definition.segments)} segments or has copies; the "
+            "cowls are cut from a body of one segment without copies until cowl.md OQ-DES-CW44 "
+            "is decided"
+        )
+    return definition.segments[0]

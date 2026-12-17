@@ -420,12 +420,14 @@ def blank(doc, name, oml_name):
     2-D offset refused some of its sections (oml.md OQ-DES-OML25). What is added here is that
     the result tracks `U` instead of being frozen at the size it was built.
 
-    `oml_name` is a definition file's stem: 'nose' or 'tail'.
+    `oml_name` is a definition file's stem: 'nose' or 'tail'. A definition of several segments,
+    or with copies, is refused: how the cowls take the creases where they meet is open (cowl.md
+    OQ-DES-CW44).
     """
     src = doc.getObject('OmlSurface')
     if src is None:
         src = doc.addObject('Part::Feature', 'OmlSurface')
-        src.Shape = oml_solid.from_definition(oml_name)
+        src.Shape = oml_solid.unfused_from_definition(oml_name)
     node = C._owned(doc, 'Part::FeaturePython', name)
     if getattr(node, 'Proxy', None) is None:
         _ScaledSurface(node, src)

@@ -116,9 +116,10 @@ never a mirror plane: the segment meets its copy there along a crease, not squar
 ([oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored)). The planes are held in the
 order $x$, $y$, $z$ of their normals whatever order the file gives, since the order carries no
 meaning; the writer writes them in that order. The import reads copies from OpenVSP's flags and the
-export writes them back ([oml.md §4](../design/oml.md#4-import-from-openvsp--4), §5). Building
-copies is not yet implemented (oml.md plan IP-OML-40), and every consumer but the export refuses a
-segment with copies until it is.
+export writes them back ([oml.md §4](../design/oml.md#4-import-from-openvsp--4), §5), and the
+FreeCAD builder makes them from the finished body and fuses them (oml.md §3.2). A segment whose
+copies do not all meet it is refused when it is built, and the cowls refuse a segment with copies
+(oml.md OQ-DES-OML63, cowl.md OQ-DES-CW44).
 
 ### `[[segment.station]]`
 

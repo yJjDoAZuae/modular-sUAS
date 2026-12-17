@@ -237,9 +237,9 @@ Each segment of the definition holds exactly what an OpenVSP `FuselageGeom` hold
   file holds them per segment as `[segment.copies]`, in the coordinate planes and about the
   coordinate axes that OpenVSP copies in and about
   ([oml_definition.md](../schemas/oml_definition.md)), refusing a copy plane that is a mirror
-  plane (IP-OML-38). The import reads them and the export writes them (IP-OML-39). Building
-  them is **not yet implemented** (IP-OML-40); until then every consumer but the export refuses
-  a segment that holds them.
+  plane (IP-OML-38). The import reads them and the export writes them (IP-OML-39), and the
+  builder makes and fuses them (§3.2; IP-OML-40). The cowls refuse a body with copies until
+  [OQ-DES-CW44](cowl.md#open-questions) is decided.
 - **The analysis tessellation**: the number of points around the body (OpenVSP's `Tess_W`) and
   along each span (`SectTess_U`) that OpenVSP's analysis tools facet the surface with. It is not
   part of the shape and drives nothing here: the equivalence tolerances and the stations the export
@@ -925,8 +925,14 @@ then fused into one solid by OpenCASCADE's Boolean. A copy's plane is a plane of
 fused solid but not a mirror plane in the sense above: where the body meets its copy on the plane
 the surface crosses it along a crease, not square (38.8° off square where two round ducts meet;
 [cw44_fused_oml.csv](../data/cw44_fused_oml.csv)). So a copy's plane is never given as a mirror
-plane, which the loft refuses since it does not hold the stations' centers. **Not yet
-implemented** (IP-OML-40).
+plane, which the loft refuses since it does not hold the stations' centers. The builder
+reflects the finished body in every combination of the copy planes, turns each result about the
+copy axis to its evenly spaced places, all about the model's origin, and fuses them, merging the
+faces that lie on one surface (IP-OML-40). Today's tail as a duct converging on the center plane,
+fused with its XZ copy, is one valid solid of 870,016.1 mm³, as measured before it was built. A
+body whose copies do not all meet it gives several solids, and the builder refuses it, naming the
+body ([OQ-DES-OML63](#open-questions)). The cowls refuse a body with copies until how they take
+the creases is decided ([OQ-DES-CW44](cowl.md#open-questions)).
 
 **Under a mirror plane, no slew may break the body's symmetry about it** (decided 2026-12-16,
 [OQ-DES-OML20](#open-questions)). A slew turns a lofting line along the section (§3.3, "The slew"),
@@ -3272,6 +3278,7 @@ tolerances of §6 are set (IP-OML-16).
 | ID | Summary | Blocking |
 | --- | --- | --- |
 | OQ-DES-OML62 | Should the equivalence check search between its grid points for the largest angle between the two surfaces' normals, as it will for the largest distance? | Blocking IP-OML-13, IP-OML-16 |
+| OQ-DES-OML63 | When a body's copies, or a definition's segments, do not all meet, is the OML refused, or kept as several separate solids? | Not blocking |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -8752,6 +8759,73 @@ around the best found. Data: [oml62_angle_peak.csv](../data/oml62_angle_peak.csv
 | Grid, 81 by 128 | 9600 | 22.31° | 218.0 mm | 20.6 s |
 | Search from the check's grid | 1215 more | 24.71° | 219.0 mm | 2.3 s |
 
+### OQ-DES-OML63 — Bodies that do not meet: refused, or kept as separate solids — OPEN
+
+**Problem**
+
+An OML definition describes a shape as one or more segments, each one lofted body, and each segment
+may have copies: the whole body reflected in a coordinate plane or turned about a coordinate axis,
+as OpenVSP's component symmetry makes them (`Sym_Planar_Flag`, `Sym_Axial_Flag`). The FreeCAD
+builder makes each copy from the finished body and fuses the body and its copies into one solid
+with OpenCASCADE's Boolean union; segments are to be fused the same way (plan item IP-OML-42). The
+design says the result is "one solid". It does not say what happens when the pieces do not touch:
+a body offset from the plane it is copied in by more than its own half-width, as two engine pods
+on either side of a fuselage are, or two segments with a gap between them along the body.
+
+The union of pieces that do not touch is not one solid but several. Today the builder refuses
+such a definition, naming the body and the number of solids it gave. Measured on today's tail
+(100 mm wide) moved off the center plane and copied across it: at offsets of 30 mm and 45 mm the
+copy overlaps the body and the two fuse into one valid solid; at 60 mm and 80 mm they do not meet,
+the union holds 2 solids, and the build is refused. A model of separated pods therefore cannot be
+held as one definition; each pod would be its own definition, as the committed `.vsp3`'s four
+separate fuselages are separate shapes today.
+
+This affects building the OML (use case: building the FreeCAD solid) and importing an OpenVSP model
+whose component symmetry makes separate bodies. It does not affect bodies whose copies and segments
+overlap, which fuse to one solid either way, or the cowls, which are cut only from a body of one
+segment without copies until cowl.md OQ-DES-CW44 is decided.
+
+**Alternatives**
+
+1. **Refuse.** An OML is always one connected solid. A definition whose copies or segments do not
+   all meet is refused, naming the body and the number of solids, as the builder does today.
+   *Benefits.* Every consumer may rely on one solid: its volume, wetted area and equivalence
+   check describe one body. Matches today's practice of separate shapes as separate definitions.
+   *Drawbacks.* A model of separated pods must be split into one definition per pod, and OpenVSP's
+   copy that makes them is lost on the way; such a model does not round-trip through one file.
+   *Prerequisites.* None; built.
+2. **Keep the separate solids together.** The builder returns the pieces that do not meet as
+   separate solids of one compound, each piece fused from those that do overlap.
+   *Benefits.* Holds a model of separated pods in one definition and round-trips it through a
+   `.vsp3`. The compound is exact and valid: on the tail at 60 mm, two valid solids of 1,186,335.1
+   mm³ in all, twice the body's 593,167.6 mm³.
+   *Drawbacks.* "The OML solid" becomes a compound, and each consumer that takes one solid (the
+   views' sections, the equivalence check's distances, the cowl blank) must take several or refuse
+   them. A gap that a designer did not intend, such as a segment placed short of the next, is kept
+   silently instead of caught.
+   *Prerequisites.* The consumers' handling of a compound, to be specified with it.
+
+**Recommendation**
+
+Alternative 1. An OML is the outer surface of one airframe body, and its consumers, from the cowls
+to the equivalence check, describe one body; separate bodies are already separate shapes in the
+committed model. Refusing keeps an unintended gap from passing unnoticed. Alternative 2 is worth
+choosing only if models of separated pods are to be imported and exported as one file.
+
+**Evidence**
+
+*2026-12-16.* Today's tail with every station moved to an offset from y = 0, copied in the XZ plane
+and built by the production builder (`oml_solid.build`); and, at 60 mm, the body and its copy kept
+as a compound instead of fused. Data: [oml63_disjoint_bodies.csv](../data/oml63_disjoint_bodies.csv).
+
+| Offset | Result | Solids | Volume |
+| --- | --- | --- | --- |
+| 30 mm | one solid | 1 | 1,047,278.2 mm³ |
+| 45 mm | one solid | 1 | 1,169,537.7 mm³ |
+| 60 mm | refused | 2 | — |
+| 80 mm | refused | 2 | — |
+| 60 mm, kept as a compound | valid compound | 2 | 1,186,335.1 mm³ |
+
 ## Test Strategy
 
 ### Unit Tests
@@ -8794,7 +8868,7 @@ around the best found. Data: [oml62_angle_peak.csv](../data/oml62_angle_peak.csv
 | `test_oml_definition_no_copies_by_default` | A segment with no `copies` table | Holds no copies; none are written |
 | `test_oml_definition_copy_plane_that_is_mirror_plane_refused` | A copy in the plane of the segment's mirror plane y = 0 | Refused, naming the segment, `copies.planes` and the plane |
 | `test_oml_definition_copies_invalid_value_named` | A copy plane or axis off the coordinate axes, a plane twice, an axis without its count or a count without its axis, a count of 1 or 1001, an empty table, an unknown key | Each refused, naming the field |
-| `test_oml_definition_only_segment_refuses_copies` | A segment with a copy given to a consumer, and to the export | Refused by the consumer, since copies are not yet built (IP-OML-40); taken by the export |
+| `test_oml_net_cowl_segment_refuses_fused_body` | A definition of two segments, and one with a copy, given to the cowls | Each refused, naming OQ-DES-CW44; one segment without copies is taken |
 | `test_oml_definition_copy_planes_held_in_axis_order` | Copy planes written z before x | Held x before z, the order the import produces |
 | `test_oml_export_writes_tessellation` | A definition of 201 points around and 50, 50 and 2 along, exported | OpenVSP's `Tess_W` and each span's `SectTess_U` read back as the definition's |
 | `test_oml_approximated_section_keeps_curvature_shape` | The NACA 2412's upper and lower surfaces, and a superellipse quarter with $n = 4$, fitted as §3.5 decides | Within 0.002 % of the size and 1 % of the largest curvature; the formula's curvature extrema and inflections, no more and no fewer; across the 2412's step at maximum camber, no extremum the formula lacks |
@@ -8905,6 +8979,9 @@ around the best found. Data: [oml62_angle_peak.csv](../data/oml62_angle_peak.csv
 | --- | --- | --- |
 | `test_oml_solid_valid_at_each_U` | Today's nose and tail, at the sweep's `U` values | A closed, valid solid at each |
 | `test_oml_solid_mirror_symmetric` | Today's nose and tail | Each mirrored point lies on the solid's surface, at every specified plane |
+| `test_oml_solid_converging_duct_with_copy_fused` | Today's tail as a duct converging on the center plane, with its XZ copy | One closed, valid solid of 870,016.1 mm³ within 0.1 mm³, between the duct's volume and twice it, symmetric about y = 0 within 10⁻⁶ mm |
+| `test_oml_solid_axial_copies_fused` | The tail 20 mm off the axis with three copies about $x$ | One closed, valid solid that a turn of 120° maps onto itself, to 10⁻⁶ of its volume |
+| `test_oml_solid_copies_scale_about_origin` | The duct pair at U = 2 | Eight times the volume at U = 1, within 10⁻⁶ |
 | `test_oml_section_square_at_mirror_planes` | Sections at stations along the body | The section's tangent meets each mirror plane square, to the tolerance |
 | `test_oml_rounded_rectangle_corner_exact` | A rounded-rectangle station | Corner curvature equals the reciprocal of the corner radius along the arc; sides have zero curvature |
 | `test_oml_no_curvature_overshoot` | Today's nose, sections every 1 mm along its length | No section curvature exceeds the largest its two neighboring cross-sections contain |

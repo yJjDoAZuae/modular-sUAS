@@ -7,6 +7,7 @@ solid built in FreeCAD's (`freecad/oml_solid.py`). Fixtures are kernel geometry,
 
 import csv
 import math
+from dataclasses import replace
 
 import numpy as np
 import oml_export
@@ -248,3 +249,49 @@ def test_oml_no_curvature_overshoot(solid):
         limit = max(_station_curvature_per_mm(a), _station_curvature_per_mm(b))
         for x in np.arange(math.floor(1000 * a.x_m) + 1, 1000 * b.x_m, 1.0):
             assert solid.section_curvature_max(built, float(x)) <= limit * (1 + 1e-4)
+
+
+# -------------------------------------------------------------------------------------- copies
+
+#: Measured 2026-12-15 (cw44_fused_oml.csv): today's tail as a duct converging to the center
+#: plane, fused with its XZ copy.
+TAIL_DUCT_PAIR_MM3 = 870016.1
+
+
+def _tail_duct(copies: od.Copies) -> od.Segment:
+    """Today's tail with its first station 30 mm off the center plane and its last on it, no mirror
+    planes, since the duct is not symmetric about y = 0 (cw44_fused_oml.csv)."""
+    last = len(TAIL.stations) - 1
+    stations = tuple(replace(s, y_m=0.030 * (1 - k / last)) for k, s in enumerate(TAIL.stations))
+    return replace(TAIL, mirror_planes=(), stations=stations, copies=copies)
+
+
+def test_oml_solid_converging_duct_with_copy_fused(solid):
+    """The duct and its copy across y = 0 fuse into one valid solid, of twice the duct's volume
+    less their overlap, exactly symmetric about the copy's plane (oml.md section 3.2; IP-OML-40)."""
+    alone = solid.summary(solid.build(net.control_net(_tail_duct(od.NO_COPIES))))
+    built = solid.build(net.control_net(_tail_duct(od.Copies(planes=((0.0, 1.0, 0.0),)))))
+    s = solid.summary(built)
+    assert s["valid"] and s["closed"]
+    assert s["volume_mm3"] == pytest.approx(TAIL_DUCT_PAIR_MM3, abs=0.1)
+    assert alone["volume_mm3"] < s["volume_mm3"] < 2 * alone["volume_mm3"]
+    assert solid.asymmetry_mm(built, [0.0, 1.0, 0.0], 3) < 1e-6
+
+
+def test_oml_solid_axial_copies_fused(solid):
+    """Three copies about the x axis of a duct 20 mm off it fuse into one valid solid that each
+    turn of 120 degrees maps onto itself."""
+    duct = _tail_duct(od.Copies(axis=(1.0, 0.0, 0.0), axis_count=3))
+    duct = replace(duct, stations=tuple(replace(s, y_m=0.020) for s in duct.stations))
+    built = solid.build(net.control_net(duct))
+    s = solid.summary(built)
+    assert s["valid"] and s["closed"]
+    assert solid.turned_difference_mm3(built, [1.0, 0.0, 0.0], 120.0) < 1e-6 * s["volume_mm3"]
+
+
+def test_oml_solid_copies_scale_about_origin(solid):
+    """At U = 2 the duct pair is the pair at U = 1 scaled by 2 about the model's origin: eight times
+    the volume."""
+    duct = _tail_duct(od.Copies(planes=((0.0, 1.0, 0.0),)))
+    two = solid.summary(solid.build(net.control_net(duct, 2.0)))
+    assert two["volume_mm3"] == pytest.approx(8 * TAIL_DUCT_PAIR_MM3, rel=1e-6)

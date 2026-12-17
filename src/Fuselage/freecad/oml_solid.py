@@ -6,7 +6,8 @@ data: lists of numbers in mm. Each patch of the symmetry cell becomes a rational
 holding the patch exactly, its poles and weights as given; the cell is repeated by each mirror
 plane in turn; the faces are sewn; and each end that is not a point or a protruding cap is closed by
 the planar face its free edges bound in that end's plane (section 3.3 item 11). A degenerate edge,
-where a span from a point collapses, is OpenCASCADE's own and needs nothing here.
+where a span from a point collapses, is OpenCASCADE's own and needs nothing here. The body's copies
+are then made from it, exactly, and fused with it (section 3.2).
 """
 
 import math
@@ -27,6 +28,9 @@ OML_DIR = Path(__file__).resolve().parent.parent / "oml"
 #: How close a free edge must lie to an end's plane x = constant to belong to it, in mm: far above
 #: the patches' rounding, far below any station spacing.
 END_PLANE_TOL_MM = 1e-6
+
+#: A whole turn, in FreeCAD's degrees: `Shape.rotate` takes its angle in degrees.
+FULL_TURN_DEG = 360.0
 
 
 def surface(poles, weights):
@@ -73,9 +77,48 @@ def body_faces(net):
     return shape.Faces
 
 
+def _one_solid(shape, name, what):
+    """The one valid solid a Boolean gave. Raises ValueError, naming the body, otherwise."""
+    if len(shape.Solids) != 1:
+        raise ValueError(f"{name}: {what} gave {len(shape.Solids)} solids, not one")
+    solid = shape.Solids[0]
+    if not solid.isValid():
+        raise ValueError(f"{name}: {what} gave a solid that is not valid")
+    return solid
+
+
+def with_copies(solid, copies, name):
+    """The body fused with its copies (oml.md section 3.2): reflected in every combination of the
+    planes, then each of those rotated about the axis to `axis_count` evenly spaced places, all
+    about the model's origin. Each copy is the finished body moved exactly, never rebuilt; the
+    fused surface meets a copy's plane along a crease where the body crosses it."""
+    bodies = [solid]
+    for n in copies["planes"]:
+        bodies += [b.mirror(App.Vector(), App.Vector(*n)) for b in bodies]
+    if copies["axis"] is not None:
+        axis = App.Vector(*copies["axis"])
+        count = copies["axis_count"]
+        turned = []
+        for k in range(1, count):
+            for b in bodies:
+                c = b.copy()
+                c.rotate(App.Vector(), axis, FULL_TURN_DEG * k / count)
+                turned.append(c)
+        bodies += turned
+    if len(bodies) == 1:
+        return solid
+    return _one_solid(bodies[0].fuse(bodies[1:]).removeSplitter(), name, "fusing its copies")
+
+
 def build(net):
-    """The OML solid from its control net. Raises ValueError, naming the body, where the faces do
-    not close into a valid solid."""
+    """The segment's solid with its copies, from its control net. Raises ValueError, naming the
+    body, where the faces do not close into a valid solid or the copies do not fuse into one."""
+    return with_copies(body(net), net["copies"], net["name"])
+
+
+def body(net):
+    """The segment's own solid, without its copies, from its control net. Raises ValueError,
+    naming the body, where the faces do not close into a valid solid."""
     shell = Part.Shell(body_faces(net))
     shell.sewShape()
     shell = Part.Shell(shell.Faces)
@@ -100,15 +143,29 @@ def build(net):
     return solid
 
 
+def _read(name):
+    if TOOLS_DIR not in sys.path:
+        sys.path.append(TOOLS_DIR)
+    from oml import definition
+
+    return definition.read(OML_DIR / (name + ".toml"))
+
+
 def from_definition(name, u=1.0):
     """The OML solid of definition file `oml/<name>.toml` at unit size `u`, in mm, its control net
     computed in this interpreter (oml.md section 3; IP-OML-18)."""
-    if TOOLS_DIR not in sys.path:
-        sys.path.append(TOOLS_DIR)
     from oml import definition, net
 
-    source = definition.read(OML_DIR / (name + ".toml"))
+    source = _read(name)
     return build(net.control_net(definition.only_segment(source), u))
+
+
+def unfused_from_definition(name, u=1.0):
+    """As `from_definition`, for a definition of one segment without copies only, which is all the
+    cowls are cut from (`oml.net.cowl_segment`; cowl.md OQ-DES-CW44)."""
+    from oml import net
+
+    return build(net.control_net(net.cowl_segment(_read(name)), u))
 
 
 def summary(solid):
@@ -252,3 +309,11 @@ def distances_to_solid_mm(solid, points):
     point-to-shape distance."""
     shell = solid.Shells[0]
     return [shell.distToShape(Part.Vertex(App.Vector(*q)))[0] for q in points]
+
+
+def turned_difference_mm3(solid, axis, angle_deg):
+    """The volume of the symmetric difference between the solid and itself turned by `angle_deg`
+    about `axis` through the origin, in mm^3: zero where the turn is a symmetry of the solid."""
+    image = solid.copy()
+    image.rotate(App.Vector(), App.Vector(*axis), angle_deg)
+    return solid.cut(image).Volume + image.cut(solid).Volume
