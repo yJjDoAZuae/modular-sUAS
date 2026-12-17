@@ -746,24 +746,26 @@ def test_oml_definition_not_round_by_default():
             "aft",
             "controls.previous",
         ),
-        (
-            ROUND.replace(
-                'section = { type = "circle", diameter_m = 0.085 }',
-                'section = { type = "circle", diameter_m = 0.085 }\nclosure = { type = "sharp" }',
-            ),
-            "aft",
-            "closure.type",
-        ),
     ],
-    ids=["not a circle", "off the axis", "controls differ by side", "blank control", "capped end"],
+    ids=["not a circle", "off the axis", "controls differ by side", "blank control"],
 )
 def test_oml_definition_round_run_refusal_named(text, station, field):
     """A round segment whose stations are not circles on its axis with the same, set controls on
-    all sides, or whose end is capped, is refused naming the station and field (oml.md section
-    3.9)."""
+    all sides is refused naming the station and field (oml.md section 3.9)."""
     assert text != ROUND
     error = _refused(text)
     assert (error.segment, error.station, error.field) == ("nose", station, field)
+
+
+def test_oml_definition_round_run_takes_a_cap():
+    """A round segment may end in an edge, sharp or round cap (oml.md section 3.9, OQ-DES-OML65)."""
+    for cap in ("edge", "sharp", "round"):
+        text = ROUND.replace(
+            'section = { type = "circle", diameter_m = 0.085 }',
+            f'section = {{ type = "circle", diameter_m = 0.085 }}\nclosure = {{ type = "{cap}" }}',
+        )
+        (segment,) = _parse(text).segments
+        assert segment.round and segment.stations[-1].closure.type.value == cap
 
 
 def test_oml_definition_round_not_boolean_refused():

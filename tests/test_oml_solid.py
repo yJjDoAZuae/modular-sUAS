@@ -449,3 +449,23 @@ def test_oml_solid_round_run_reaches_sphere(solid):
     points = np.array(solid.surface_points(built, 24))
     distance = np.abs(np.linalg.norm(points - [50.0, 0.0, 0.0], axis=1) - 50.0)
     assert distance.max() < SPHERE_REACH_MM
+
+
+@pytest.mark.parametrize("cap", [od.ClosureType.EDGE, od.ClosureType.SHARP, od.ClosureType.ROUND])
+def test_oml_solid_capped_round_run_same_as_loft(solid, cap):
+    """The body of revolution with a cap behind, built round, its loft revolved and its cap built
+    from the cap's patches and fused to it, is the solid of the loft and cap sewn: the same volume
+    and no symmetric difference (oml.md section 3.9, OQ-DES-OML65; IP-OML-66; oml65_round_caps.csv).
+    The caps keep only the planes y = 0 and z = 0, so the body is given those."""
+    (_, body) = _segments(False).segments
+    planes = tuple(p for p in body.mirror_planes if p.normal in ((0.0, 1.0, 0.0), (0.0, 0.0, 1.0)))
+    closure = od.closure(cap, 1.0, 0.0, 0.5, False)
+    stations = (*body.stations[:-1], replace(body.stations[-1], closure=closure))
+    body = replace(body, stations=stations, mirror_planes=planes)
+    lofted = solid.build(net.control_net(body))
+    built = solid.build(net.control_net(replace(body, round=True)))
+    s = solid.summary(built)
+    assert s["valid"] and s["closed"] and s["solids"] == 1
+    assert s["volume_mm3"] == pytest.approx(solid.summary(lofted)["volume_mm3"], rel=1e-8)
+    assert s["faces"] < solid.summary(lofted)["faces"]
+    assert solid.difference_mm3(built, lofted) < 1e-6 * s["volume_mm3"]

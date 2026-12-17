@@ -330,9 +330,9 @@ index if the name is the problem) and the field. Beyond the per-field constraint
 - in a segment with `round = true`: every station is a `circle`, or a `point` at an end; every
   station has the first station's `y_m` and `z_m`, so that all are centered on the segment's axis;
   toward each neighbor every side's controls are the same, and none leaves `angle_rad` or
-  `curvature` blank (blank controls are not solved yet, oml.md plan IP-OML-34); and each end's
-  `closure` is `open`, `flat` or `point`, until a round run's edge, sharp and round caps are built
-  (oml.md §3.9, plan IP-OML-66).
+  `curvature` blank (blank controls are not solved yet, oml.md plan IP-OML-34). Any `closure`
+  is taken; an edge, sharp or round cap is built from its patches and fused to the revolved loft
+  (oml.md §3.9).
 
 The loft refuses a `rounded_rectangle` corner of radius zero that a mirror plane crosses, naming the
 station and the plane, since a square corner cannot meet the plane square

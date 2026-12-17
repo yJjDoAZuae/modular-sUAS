@@ -380,12 +380,6 @@ class Copies:
 
 NO_COPIES = Copies()
 
-#: The closures a round segment takes: those FreeCAD closes with a planar face, round about the
-#: axis. OpenVSP's edge, sharp and round caps join each point to its mirror image across the
-#: horizontal plane, and are round about the axis only in special cases; a round run takes them
-#: once they are built beside its revolved loft (oml.md section 3.9, IP-OML-66).
-ROUND_CLOSURES = (ClosureType.OPEN, ClosureType.FLAT, ClosureType.POINT)
-
 
 def round_refusal(stations: Sequence[Station]) -> tuple[str, str, str] | None:
     """Why `stations` are not a round run of circles (oml.md section 3.9), as the station, the
@@ -395,7 +389,8 @@ def round_refusal(stations: Sequence[Station]) -> tuple[str, str, str] | None:
     through the first station's center along x; and toward each neighbor every side must carry the
     same controls, each set, since blank controls are not solved yet (IP-OML-34). Then the loft is
     the same in every direction about the axis, and its outline on one side, revolved, is the whole
-    surface."""
+    lofted surface. Any closure is taken: an edge, sharp or round cap, which is not round about the
+    axis in general, is built from its patches and fused to the revolved loft (OQ-DES-OML65)."""
     axis = (stations[0].y_m, stations[0].z_m)
     last = len(stations) - 1
     for i, st in enumerate(stations):
@@ -433,13 +428,6 @@ def round_refusal(stations: Sequence[Station]) -> tuple[str, str, str] | None:
                     "leave the angle or the curvature blank; a round segment's controls are "
                     "each set until blank controls are solved (oml.md section 3.9)",
                 )
-        if i in (0, last) and st.closure.type not in ROUND_CLOSURES:
-            return (
-                st.name,
-                "closure.type",
-                f"is {st.closure.type.value!r}; a round segment's ends are open, flat or a "
-                "point until its edge, sharp and round caps are built (oml.md section 3.9)",
-            )
     return None
 
 

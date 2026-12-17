@@ -5,8 +5,9 @@ section 2.5). Everything the FreeCAD side needs is plain data, lists of numbers,
 the geometry bridge without any object of this side's: the cell's patches (the loft's and the
 edge, sharp and round end caps'), the mirror planes to repeat the cell by, where an end that is
 not a point is closed by a planar face (oml.md section 3.3 items 5, 11 and 12), and the copies to
-make of the finished body (section 3.2). A round run of circles carries, in place of its patches,
-its outline on one side of its axis, which FreeCAD revolves (section 3.9). The FreeCAD side is
+make of the finished body (section 3.2). A round run of circles carries, in place of its loft's patches,
+its outline on one side of its axis, which FreeCAD revolves, and the patches of any end cap, which
+FreeCAD closes and fuses to it (section 3.9). The FreeCAD side is
 `src/Fuselage/freecad/oml_solid.py`.
 """
 
@@ -123,6 +124,20 @@ def outline(definition: od.Segment) -> list[dict]:
     return [found[i] for i in range(spans)]
 
 
+def round_caps(definition: od.Segment) -> list[dict]:
+    """A round segment's end caps (oml.md section 3.9, OQ-DES-OML65): for each end with an edge,
+    sharp or round cap, its patches inside the symmetry cell and the x of the end station it
+    closes, in mm. The cap is not round about the axis in general, so FreeCAD builds it from its
+    patches rather than revolving it."""
+    out = []
+    for end in (caps.FIRST_END, caps.LAST_END):
+        patches = caps.cell_cap_patches(definition, end)
+        if patches:
+            x_mm = definition.stations[end].x_m * MM_PER_M
+            out.append({"x_mm": x_mm, "patches": [_plain(p) for p in patches]})
+    return out
+
+
 def flat_ends_mm(definition: od.Segment) -> list[float]:
     """Where each end that is not a point, and not a protruding cap, is closed by a planar face."""
     out = []
@@ -136,14 +151,19 @@ def flat_ends_mm(definition: od.Segment) -> list[float]:
 def control_net(definition: od.Segment, u: float = 1.0) -> dict:
     """The segment at unit size `u` as plain data for `oml_solid.build`, in mm. Its copies are
     reflections and rotations about the model's origin, so they need no scaling. A round segment
-    carries its outline and axis, and no patches."""
+    carries its outline and axis and, for each capped end, the cap's patches and the end's x; and
+    no loft patches."""
     body = scaled(definition, u)
     copies = body.copies
     first = body.stations[0]
     return {
         "name": body.name,
         "round": (
-            {"outline": outline(body), "axis_mm": [first.y_m * MM_PER_M, first.z_m * MM_PER_M]}
+            {
+                "outline": outline(body),
+                "axis_mm": [first.y_m * MM_PER_M, first.z_m * MM_PER_M],
+                "caps": round_caps(body),
+            }
             if body.round
             else None
         ),

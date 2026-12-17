@@ -74,8 +74,10 @@ def revolved(net):
     """A round segment's own solid (oml.md section 3.9): its outline, closed at each end by a line
     down to the axis where it does not already end there and by the axis between the ends, bounds a
     face in the plane through the axis, which is revolved a full turn about the axis. The surface
-    is the loft's own; an end line sweeps out the planar face that closes that end. Raises
-    ValueError, naming the body, where the result is not one valid solid."""
+    is the loft's own; an end line sweeps out the planar face that closes that end. An end cap,
+    not round about the axis in general, is built from its patches, closed by the disc at its rim
+    and fused to the revolved loft (OQ-DES-OML65). Raises ValueError, naming the body, where the
+    result is not one valid solid."""
     y, z = net["round"]["axis_mm"]
     edges = [curve(c["poles"], c["weights"]).toShape() for c in net["round"]["outline"]]
     start = edges[0].valueAt(edges[0].FirstParameter)
@@ -89,6 +91,32 @@ def revolved(net):
     solid = _one_solid(shape, net["name"], "revolving its outline")
     if solid.Volume < 0:
         solid.reverse()
+    caps = [_cap_solid(cap, net) for cap in net["round"]["caps"]]
+    if caps:
+        solid = _one_solid(solid.fuse(caps).removeSplitter(), net["name"], "fusing its caps")
+    return solid
+
+
+def _cap_solid(cap, net):
+    """One end cap of a round segment as a solid: its cell's patches repeated by the mirror planes,
+    sewn, and closed by the planar face its free edges bound in the end's plane."""
+    faces = [surface(p["poles"], p["weights"]).toShape() for p in cap["patches"]]
+    shape = Part.Compound(faces)
+    for n in net["mirror_normals"]:
+        shape = Part.Compound([shape, shape.mirror(App.Vector(), App.Vector(*n))])
+    shell = Part.Shell(shape.Faces)
+    shell.sewShape()
+    shell = Part.Shell(shell.Faces)
+    rim = [e for e in _free_edges(shell) if _on_plane(e, cap["x_mm"])]
+    if not rim:
+        raise ValueError(f"{net['name']}: no rim at the cap's end x = {cap['x_mm']} mm to close")
+    closed = Part.Shell(shell.Faces + [Part.Face(Part.Wire(Part.__sortEdges__(rim)))])
+    closed.sewShape()
+    solid = Part.Solid(Part.Shell(closed.Faces))
+    if solid.Volume < 0:
+        solid.reverse()
+    if not solid.isValid():
+        raise ValueError(f"{net['name']}: the cap at x = {cap['x_mm']} mm is not a valid solid")
     return solid
 
 

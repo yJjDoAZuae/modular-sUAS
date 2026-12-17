@@ -582,15 +582,14 @@ def test_oml_import_round_run_round_trips(vsp, tmp_path: Path):
     assert vsp_io.import_model(vsp, "Nose", [("Nose", (Y0, Z0))]) == _renamed(original)
 
 
-def test_oml_import_capped_run_of_circles_not_round(vsp, tmp_path: Path):
-    """The same fuselage with a round cap behind imports as an ordinary loft, since a round segment
-    takes only open, flat and point ends until IP-OML-66 builds its caps."""
-    text = ROUND_NOSE.replace("round = true\n", "").replace(
+def test_oml_import_capped_round_run_round_trips(vsp, tmp_path: Path):
+    """The same round run with a round cap behind exports and imports as round, its cap with it,
+    since a round segment takes every closure (oml.md section 3.9, OQ-DES-OML65; IP-OML-66)."""
+    text = ROUND_NOSE.replace(
         'closure = { type = "flat" }\n[segment.station.controls.previous',
         'closure = { type = "round" }\n[segment.station.controls.previous',
     )
     original = _with_segment(od.parse(text, "nose.toml"), mirror_planes=(Y0, Z0))
     assert original.segments[0].stations[-1].closure.type is od.ClosureType.ROUND
     vsp_io.export(vsp, original, tmp_path / "nose.vsp3")
-    (imported,) = vsp_io.import_model(vsp, "Nose", [("Nose", (Y0, Z0))]).segments
-    assert not imported.round
+    assert vsp_io.import_model(vsp, "Nose", [("Nose", (Y0, Z0))]) == _renamed(original)

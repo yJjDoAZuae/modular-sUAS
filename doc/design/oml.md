@@ -2672,10 +2672,9 @@ outline's end line down to the axis sweeps out. OpenVSP's edge, sharp and round 
 bottom and are not round about the axis in general, so a round run takes them as decided
 2026-12-16 ([OQ-DES-OML65](#open-questions)): the cap is built from its patches as on any segment,
 closed by a disc at its rim, and fused to the revolved loft, one valid solid of 15 faces with no
-symmetric difference from the loft and cap sewn. **Not yet implemented** (IP-OML-66): the reader
-refuses a capped round segment today. It is exported as an OpenVSP fuselage of circles, and an imported
+symmetric difference from the loft and cap sewn (IP-OML-66). It is exported as an OpenVSP fuselage of circles, and an imported
 fuselage whose stations are all circles on its axis with equal controls, each set, is read as round
-whatever its caps (until IP-OML-66, only one whose ends are not capped). Being
+whatever its caps. Being
 polynomial, its outline only approximates a circular or elliptical arc: 0.245 mm from a 100 mm
 sphere with 2 spans and 0.007 mm with 16. A station may not lie behind the one before it, and each
 circle is filled, so it cannot make an outline that turns back along the axis or a ring with a
@@ -9017,7 +9016,7 @@ revolved surface along an edge of the solid.
 | `test_oml_import_component_given_twice_refused` | One component named twice | Refused, naming it |
 | `test_oml_import_segment_checks_its_own_planes` | The duct given the body's plane y = 0 | Refused, naming the duct and the plane |
 | `test_oml_import_round_run_round_trips` | A round run of circles exported and imported | Read back equal, round |
-| `test_oml_import_capped_run_of_circles_not_round` | The same run of circles with a round cap behind | Imported as an ordinary loft, not round, until IP-OML-66 builds capped round runs |
+| `test_oml_import_capped_round_run_round_trips` | The round run with a round cap behind, exported and imported | Read back equal, round, with its cap |
 | `test_oml_import_keeps_every_station` | A definition exported with added stations in an edit-curve span, saved, reloaded and imported, once as written and once after a station was inserted in OpenVSP | The imported definition holds every station of the file, the added and inserted ones included, each section and loft control equal to the file's |
 | `test_oml_committed_definitions_are_today_model` | Today's [`cad/modular_sUAS_nose_tail.vsp3`](../../src/Fuselage/cad/modular_sUAS_nose_tail.vsp3), imported with the mirror planes written in [`oml/nose.toml`](../../src/Fuselage/oml/nose.toml) and [`oml/tail.toml`](../../src/Fuselage/oml/tail.toml) | The import equals each committed definition file in every station, cross-section parameter, loft control and mirror plane, so the committed files are what importing today's model writes |
 | `test_oml_export_of_today_shape_is_the_committed_surface` | Each committed definition, nose and tail, exported and compared with today's `.vsp3` | Each surface's points lie on the other's within 10⁻⁹ m both ways, though the export closes each end with OpenVSP's flat cap where the model has a point station; on the tail this holds only because the import rescales the strengths of the stations whose length scale the dropped points changed (§2.3) |
@@ -9053,7 +9052,8 @@ revolved surface along an edge of the solid.
 | `test_oml_definition_copy_planes_held_in_axis_order` | Copy planes written z before x | Held x before z, the order the import produces |
 | `test_oml_definition_round_run_reads_and_round_trips` | A segment with `round = true`: a point and circles on its axis, each control the same on all sides | Read as round, written back with `round = true`, equal after the trip |
 | `test_oml_definition_not_round_by_default` | A segment with no `round` key | Not round; nothing written |
-| `test_oml_definition_round_run_refusal_named` | A round segment with a rounded rectangle, a circle off the axis, controls that differ by side, a blank curvature, or a sharp cap | Each refused, naming the station and the field |
+| `test_oml_definition_round_run_refusal_named` | A round segment with a rounded rectangle, a circle off the axis, controls that differ by side, or a blank curvature | Each refused, naming the station and the field |
+| `test_oml_definition_round_run_takes_a_cap` | A round segment ending in an edge, a sharp and a round cap | Each read, round, with its cap |
 | `test_oml_definition_round_not_boolean_refused` | `round = 1` | Refused, naming `round` |
 | `test_oml_export_writes_tessellation` | A definition of 201 points around and 50, 50 and 2 along, exported | OpenVSP's `Tess_W` and each span's `SectTess_U` read back as the definition's |
 | `test_oml_approximated_section_keeps_curvature_shape` | The NACA 2412's upper and lower surfaces, and a superellipse quarter with $n = 4$, fitted as §3.5 decides | Within 0.002 % of the size and 1 % of the largest curvature; the formula's curvature extrema and inflections, no more and no fewer; across the 2412's step at maximum camber, no extremum the formula lacks |
@@ -9171,6 +9171,7 @@ revolved surface along an edge of the solid.
 | `test_oml_solid_copies_that_do_not_meet_kept_apart` | Today's tail 60 mm off the center plane with its XZ copy | 2 valid, closed solids of 1,186,335.1 mm³, symmetric about y = 0 ([oml63_disjoint_bodies.csv](../data/oml63_disjoint_bodies.csv)) |
 | `test_oml_solid_round_run_same_as_loft` | The body of revolution built round and lofted | Valid; volume 1083833.8 mm³; fewer faces; no symmetric difference |
 | `test_oml_solid_round_run_reaches_sphere` | A 100 mm sphere as a round run of 16 spans, points at the ends | Valid; every sampled surface point within 0.0075 mm of the sphere |
+| `test_oml_solid_capped_round_run_same_as_loft` | The body of revolution with an edge, a sharp and a round cap behind, built round and lofted | Each one valid solid with the lofted volume within 10⁻⁸, fewer faces and no symmetric difference ([oml65_round_caps.csv](../data/oml65_round_caps.csv)) |
 | `test_oml_solid_axial_copies_fused` | The tail 20 mm off the axis with three copies about $x$ | One closed, valid solid that a turn of 120° maps onto itself, to 10⁻⁶ of its volume |
 | `test_oml_solid_copies_scale_about_origin` | The duct pair at U = 2 | Eight times the volume at U = 1, within 10⁻⁶ |
 | `test_oml_section_square_at_mirror_planes` | Sections at stations along the body | The section's tangent meets each mirror plane square, to the tolerance |
