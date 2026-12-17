@@ -9,7 +9,8 @@ the planar face its free edges bound in that end's plane (section 3.3 item 11). 
 where a span from a point collapses, is OpenCASCADE's own and needs nothing here. A round run of
 circles is instead its outline on one side of the axis, closed down to the axis and revolved a full
 turn (section 3.9). The body's copies are then made from it, exactly, and fused with it (section
-3.2).
+3.2). Pieces that do not all meet are kept together as one compound of separate solids (section
+3.2, OQ-DES-OML63).
 """
 
 import math
@@ -125,6 +126,27 @@ def _one_solid(shape, name, what):
     return solid
 
 
+def _fused(shape, name, what):
+    """The valid solids a Boolean union gave: the one solid, or, where the pieces do not all meet,
+    a compound of the separate solids, each fused from the pieces that overlap (oml.md section 3.2,
+    OQ-DES-OML63). Raises ValueError, naming the body, where it gave no solid or one that is not
+    valid."""
+    solids = shape.Solids
+    if not solids:
+        raise ValueError(f"{name}: {what} gave no solid")
+    for solid in solids:
+        if not solid.isValid():
+            raise ValueError(f"{name}: {what} gave a solid that is not valid")
+    return solids[0] if len(solids) == 1 else Part.Compound(solids)
+
+
+def _surface(solid):
+    """The OML's whole surface as one shape: its shell, or a compound of its shells where it is a
+    compound of separate solids."""
+    shells = solid.Shells
+    return shells[0] if len(shells) == 1 else Part.Compound(shells)
+
+
 def with_copies(solid, copies, name):
     """The body fused with its copies (oml.md section 3.2): reflected in every combination of the
     planes, then each of those rotated about the axis to `axis_count` evenly spaced places, all
@@ -145,24 +167,26 @@ def with_copies(solid, copies, name):
         bodies += turned
     if len(bodies) == 1:
         return solid
-    return _one_solid(bodies[0].fuse(bodies[1:]).removeSplitter(), name, "fusing its copies")
+    return _fused(bodies[0].fuse(bodies[1:]).removeSplitter(), name, "fusing its copies")
 
 
 def build(net):
-    """The segment's solid with its copies, from its control net. Raises ValueError, naming the
-    body, where the faces do not close into a valid solid or the copies do not fuse into one."""
+    """The segment's solid with its copies, from its control net: a compound of separate solids
+    where the copies do not all meet it. Raises ValueError, naming the body, where the faces do not
+    close into a valid solid or the copies fuse into one that is not valid."""
     return with_copies(body(net), net["copies"], net["name"])
 
 
 def build_definition(nets, name):
     """The whole OML from its segments' control nets: each segment built with its copies, then all
-    fused into one solid, faces on one surface merged (oml.md section 3.2). Segments may overlap,
-    and where they meet the surface has a crease. Raises ValueError, naming the definition, where
-    they do not fuse into one valid solid, as segments that do not meet do not (OQ-DES-OML63)."""
+    fused, faces on one surface merged (oml.md section 3.2). Segments may overlap, and where they
+    meet the surface has a crease; segments that do not all meet are kept as one compound of
+    separate solids (OQ-DES-OML63). Raises ValueError, naming the definition, where a solid is not
+    valid."""
     solids = [build(n) for n in nets]
     if len(solids) == 1:
         return solids[0]
-    return _one_solid(solids[0].fuse(solids[1:]).removeSplitter(), name, "fusing its segments")
+    return _fused(solids[0].fuse(solids[1:]).removeSplitter(), name, "fusing its segments")
 
 
 def body(net):
@@ -228,7 +252,8 @@ def summary(solid):
     planar = [f for f in solid.Faces if f.Surface.TypeId == "Part::GeomPlane"]
     return {
         "valid": solid.isValid(),
-        "closed": solid.Shells[0].isClosed() if solid.Shells else False,
+        "closed": bool(solid.Shells) and all(shell.isClosed() for shell in solid.Shells),
+        "solids": len(solid.Solids),
         "faces": len(solid.Faces),
         "planar_faces": len(planar),
         "planar_face_x_mm": sorted(f.CenterOfMass.x for f in planar),
@@ -253,7 +278,7 @@ def asymmetry_mm(solid, normal, samples=12):
             for j in range(samples + 1):
                 p = face.valueAt(u0 + (u1 - u0) * i / samples, v0 + (v1 - v0) * j / samples)
                 image = p - n * (2 * p.dot(n))
-                worst = max(worst, solid.Shells[0].distToShape(Part.Vertex(image))[0])
+                worst = max(worst, _surface(solid).distToShape(Part.Vertex(image))[0])
     return worst
 
 
@@ -261,7 +286,7 @@ def seam_angles(solid, samples=9):
     """For every edge two faces share, the largest angle between their surface normals along it, in
     degrees, with the edge's midpoint: an edge of the solid is where this is not zero."""
     out = []
-    shell = solid.Shells[0]
+    shell = _surface(solid)
     for edge in shell.Edges:
         if edge.Degenerated:
             continue
@@ -338,7 +363,7 @@ def nearest_normals(solid, points):
     every face meeting there where the nearest point is on an edge or a vertex. A crease, such as
     the edge between a side and a flat end, has every normal between its faces', so the
     equivalence check takes the angle to the nearest of them."""
-    shell = solid.Shells[0]
+    shell = _surface(solid)
     out = []
     for q in points:
         _, pairs, infos = shell.distToShape(Part.Vertex(App.Vector(*q)))
@@ -359,7 +384,7 @@ def nearest_normals(solid, points):
 def distances_to_solid_mm(solid, points):
     """The distance from each point to the solid's surface, in mm, by OpenCASCADE's exact
     point-to-shape distance."""
-    shell = solid.Shells[0]
+    shell = _surface(solid)
     return [shell.distToShape(Part.Vertex(App.Vector(*q)))[0] for q in points]
 
 

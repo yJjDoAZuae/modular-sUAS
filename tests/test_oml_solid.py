@@ -354,15 +354,38 @@ def test_oml_solid_segments_fused_without_copy(solid):
     assert BODY_OF_REVOLUTION_MM3 < s["volume_mm3"] < DUCTS_AND_BODY_MM3
 
 
-def test_oml_solid_segments_that_do_not_meet_refused(solid, fc):
-    """Segments with a gap between them give two solids, and are refused naming the definition
-    (OQ-DES-OML63)."""
+def test_oml_solid_segments_that_do_not_meet_kept_apart(solid):
+    """Segments with a gap between them are kept as one compound of two valid solids, each the
+    segment built alone (oml.md section 3.2, OQ-DES-OML63; IP-OML-68)."""
     shape = _segments(False)
     duct, body = shape.segments
     apart = replace(body, stations=tuple(replace(s, x_m=s.x_m + 0.1) for s in body.stations))
-    nets = net.definition_nets(replace(shape, segments=(duct, apart)))
-    with pytest.raises(Exception, match="ducts: fusing its segments gave 2 solids"):
-        solid.build_definition(nets, "ducts")
+    built = solid.build_definition(
+        net.definition_nets(replace(shape, segments=(duct, apart))), "ducts"
+    )
+    s = solid.summary(built)
+    assert s["valid"] and s["closed"] and s["solids"] == 2
+    alone = [solid.summary(solid.build(net.control_net(sg)))["volume_mm3"] for sg in (duct, apart)]
+    assert s["volume_mm3"] == pytest.approx(sum(alone), rel=1e-9)
+
+
+#: Measured 2026-12-16 (oml63_disjoint_bodies.csv): today's tail 60 mm off the center plane and its
+#: XZ copy, which do not meet, kept as two solids.
+TAIL_APART_PAIR_MM3 = 1186335.1
+
+
+def test_oml_solid_copies_that_do_not_meet_kept_apart(solid):
+    """Today's tail moved 60 mm off the center plane, clear of its copy across it, is kept with its
+    copy as one compound of two valid solids, twice the body's volume (OQ-DES-OML63)."""
+    stations = tuple(replace(st, y_m=0.060) for st in TAIL.stations)
+    tail = replace(
+        TAIL, mirror_planes=(), stations=stations, copies=od.Copies(planes=((0.0, 1.0, 0.0),))
+    )
+    built = solid.build(net.control_net(tail))
+    s = solid.summary(built)
+    assert s["valid"] and s["closed"] and s["solids"] == 2
+    assert s["volume_mm3"] == pytest.approx(TAIL_APART_PAIR_MM3, abs=0.1)
+    assert solid.mirrored_difference_mm3(built, [0.0, 1.0, 0.0]) < 1e-6 * s["volume_mm3"]
 
 
 # ------------------------------------------------------------------------- round run of circles

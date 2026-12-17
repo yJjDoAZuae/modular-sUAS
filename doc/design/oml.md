@@ -951,8 +951,7 @@ fused with its XZ copy, is one valid solid of 870,016.1 mm³, as measured before
 body whose copies do not all meet it gives several solids, which are kept together as one compound,
 each solid fused from the pieces that overlap (decided 2026-12-16,
 [OQ-DES-OML63](#open-questions)); today's tail moved 60 mm off the center plane and copied across
-it is two valid solids of 1,186,335.1 mm³ in all. **Not yet implemented** (IP-OML-68): the builder
-refuses such a body today. The cowls refuse a body with copies until how they take
+it is two valid solids of 1,186,335.1 mm³ in all (IP-OML-68). The cowls refuse a body with copies until how they take
 the creases is decided ([OQ-DES-CW44](cowl.md#open-questions)).
 
 **Under a mirror plane, no slew may break the body's symmetry about it** (decided 2026-12-16,
@@ -978,8 +977,7 @@ of 55 faces and 1,480,059.5 mm³ ([oml44_segments.csv](../data/oml44_segments.cs
 builds each segment with its copies and fuses them, merging faces that lie on one surface
 (`oml_solid.build_definition`; IP-OML-42), and reproduces that volume. Segments that do not meet
 give several solids, which are kept as one compound, as copies that do not meet are (above;
-[OQ-DES-OML63](#open-questions)). **Not yet implemented** (IP-OML-68): the builder refuses them
-today, naming the definition.
+[OQ-DES-OML63](#open-questions); IP-OML-68).
 
 ### 3.3 Curvature is continuous except where the definition says it steps
 
@@ -9169,7 +9167,8 @@ revolved surface along an edge of the solid.
 | `test_oml_solid_converging_duct_with_copy_fused` | Today's tail as a duct converging on the center plane, with its XZ copy | One closed, valid solid of 870,016.1 mm³ within 0.1 mm³, between the duct's volume and twice it, its symmetric difference with its image in y = 0 below 10⁻⁶ of its volume |
 | `test_oml_solid_segments_fused` | `oml44_segments.csv`'s round duct with its XZ copy and the body of revolution starting inside its end | One closed, valid solid of 1,480,059.5 mm³ within 0.1 mm³, symmetric about y = 0 as above |
 | `test_oml_solid_segments_fused_without_copy` | The same without the duct's copy | One closed, valid solid, larger than the body of revolution alone and smaller than with the copy |
-| `test_oml_solid_segments_that_do_not_meet_refused` | The body of revolution moved 100 mm aft, clear of the duct | Refused, naming the definition and its 2 solids |
+| `test_oml_solid_segments_that_do_not_meet_kept_apart` | The body of revolution moved 100 mm aft, clear of the duct | One compound of 2 valid, closed solids whose volume is the two segments' built alone |
+| `test_oml_solid_copies_that_do_not_meet_kept_apart` | Today's tail 60 mm off the center plane with its XZ copy | 2 valid, closed solids of 1,186,335.1 mm³, symmetric about y = 0 ([oml63_disjoint_bodies.csv](../data/oml63_disjoint_bodies.csv)) |
 | `test_oml_solid_round_run_same_as_loft` | The body of revolution built round and lofted | Valid; volume 1083833.8 mm³; fewer faces; no symmetric difference |
 | `test_oml_solid_round_run_reaches_sphere` | A 100 mm sphere as a round run of 16 spans, points at the ends | Valid; every sampled surface point within 0.0075 mm of the sphere |
 | `test_oml_solid_axial_copies_fused` | The tail 20 mm off the axis with three copies about $x$ | One closed, valid solid that a turn of 120° maps onto itself, to 10⁻⁶ of its volume |
