@@ -46,7 +46,8 @@ One loft, and one OpenVSP fuselage component
 ([oml.md §2.1](../design/oml.md#21-what-it-holds)). Several segments are fused into one solid
 where they overlap along the body ([oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored)),
 and the import and export carry each as a component of its name. Segments that do not meet are
-refused when built (oml.md OQ-DES-OML63); the rendered views take one segment, and the cowls one
+refused when built, until they are kept as one compound of separate solids (oml.md §3.2, plan
+IP-OML-68); the rendered views take one segment, and the cowls one
 segment without copies (cowl.md OQ-DES-CW44).
 
 | Key | Type | Unit | Constraint | Description |
@@ -120,8 +121,8 @@ order $x$, $y$, $z$ of their normals whatever order the file gives, since the or
 meaning; the writer writes them in that order. The import reads copies from OpenVSP's flags and the
 export writes them back ([oml.md §4](../design/oml.md#4-import-from-openvsp--4), §5), and the
 FreeCAD builder makes them from the finished body and fuses them (oml.md §3.2). A segment whose
-copies do not all meet it is refused when it is built, and the cowls refuse a segment with copies
-(oml.md OQ-DES-OML63, cowl.md OQ-DES-CW44).
+copies do not all meet it is refused when it is built, until such copies are kept as one compound
+(oml.md §3.2, plan IP-OML-68), and the cowls refuse a segment with copies (cowl.md OQ-DES-CW44).
 
 ### `[[segment.station]]`
 
@@ -331,8 +332,8 @@ index if the name is the problem) and the field. Beyond the per-field constraint
   station has the first station's `y_m` and `z_m`, so that all are centered on the segment's axis;
   toward each neighbor every side's controls are the same, and none leaves `angle_rad` or
   `curvature` blank (blank controls are not solved yet, oml.md plan IP-OML-34); and each end's
-  `closure` is `open`, `flat` or `point`, since how a round run takes an edge, sharp or round cap
-  is open (oml.md OQ-DES-OML65).
+  `closure` is `open`, `flat` or `point`, until a round run's edge, sharp and round caps are built
+  (oml.md §3.9, plan IP-OML-66).
 
 The loft refuses a `rounded_rectangle` corner of radius zero that a mirror plane crosses, naming the
 station and the plane, since a square corner cannot meet the plane square

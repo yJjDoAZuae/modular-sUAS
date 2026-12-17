@@ -382,7 +382,8 @@ NO_COPIES = Copies()
 
 #: The closures a round segment takes: those FreeCAD closes with a planar face, round about the
 #: axis. OpenVSP's edge, sharp and round caps join each point to its mirror image across the
-#: horizontal plane, and are round about the axis only in special cases (OQ-DES-OML65).
+#: horizontal plane, and are round about the axis only in special cases; a round run takes them
+#: once they are built beside its revolved loft (oml.md section 3.9, IP-OML-66).
 ROUND_CLOSURES = (ClosureType.OPEN, ClosureType.FLAT, ClosureType.POINT)
 
 
@@ -437,8 +438,7 @@ def round_refusal(stations: Sequence[Station]) -> tuple[str, str, str] | None:
                 st.name,
                 "closure.type",
                 f"is {st.closure.type.value!r}; a round segment's ends are open, flat or a "
-                "point, since how it takes an edge, sharp or round cap is open "
-                "(oml.md OQ-DES-OML65)",
+                "point until its edge, sharp and round caps are built (oml.md section 3.9)",
             )
     return None
 

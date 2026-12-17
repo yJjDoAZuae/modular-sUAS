@@ -216,7 +216,25 @@ Each segment of the definition holds exactly what an OpenVSP `FuselageGeom` hold
   each refusing more. A segment may be a body of revolution, of either of two kinds, a
   round run of circles or a revolved cross-section, each built the same way whether it is one
   segment or the whole body (decided 2026-12-15, [OQ-DES-OML45](#open-questions); §3.9).
-- **Stations**: the position of each cross-section along the body axis, in model units.
+  Segments that do not all meet are kept as one compound of separate solids (§3.2).
+- **Placement** (decided 2026-12-16, [OQ-DES-OML64](#open-questions)): every segment, of every
+  kind, holds a location `location_m` (three numbers, m) and a rotation `rotation_rad` (three
+  numbers, rad), each zero when left out, and may name another segment of the definition as its
+  parent. A point $\mathbf{p}$ of the segment, in its own frame, goes to
+  $\mathbf{l} + \mathbf{R}_x \mathbf{R}_y \mathbf{R}_z \mathbf{p}$: turned about the segment's
+  origin about the fixed $z$ axis, then $y$, then $x$, then moved by the location $\mathbf{l}$,
+  as OpenVSP places a component with its `Origin` at 0. With a parent, the result is then placed
+  by the parent's placement, and so on up the chain, which must end and never loop back. This is
+  OpenVSP's parent and child with both attach flags set to the component. A segment's stations
+  and mirror planes are in its own frame, so a turned or offset piece keeps its own symmetry, and
+  copies are made about the model's origin after it is placed. The import reads OpenVSP's whole
+  transform, folding a nonzero `Origin` $c$ along the axis exactly into the location
+  ($\mathbf{l} + \mathbf{c} - \mathbf{R} \mathbf{c}$), and refuses OpenVSP's other attach
+  modes; the export writes `Origin` 0, the rotations in degrees, the parent and both attach flags.
+  Measured exact against OpenVSP ([oml64_placement.csv](../data/oml64_placement.csv)). **Not yet
+  implemented** (IP-OML-69).
+- **Stations**: the position of each cross-section along the body axis, in model units, in the
+  segment's own frame.
 - **A cross-section per station**: its type and that type's parameters (for a rounded
   rectangle, width, height and corner radii; for an ellipse, its axes; and so on).
 - **Loft controls per station and side**: angle, strength, curvature, slew and the continuity
@@ -930,8 +948,11 @@ reflects the finished body in every combination of the copy planes, turns each r
 copy axis to its evenly spaced places, all about the model's origin, and fuses them, merging the
 faces that lie on one surface (IP-OML-40). Today's tail as a duct converging on the center plane,
 fused with its XZ copy, is one valid solid of 870,016.1 mm³, as measured before it was built. A
-body whose copies do not all meet it gives several solids, and the builder refuses it, naming the
-body ([OQ-DES-OML63](#open-questions)). The cowls refuse a body with copies until how they take
+body whose copies do not all meet it gives several solids, which are kept together as one compound,
+each solid fused from the pieces that overlap (decided 2026-12-16,
+[OQ-DES-OML63](#open-questions)); today's tail moved 60 mm off the center plane and copied across
+it is two valid solids of 1,186,335.1 mm³ in all. **Not yet implemented** (IP-OML-68): the builder
+refuses such a body today. The cowls refuse a body with copies until how they take
 the creases is decided ([OQ-DES-CW44](cowl.md#open-questions)).
 
 **Under a mirror plane, no slew may break the body's symmetry about it** (decided 2026-12-16,
@@ -956,7 +977,9 @@ ducts converging on a body of revolution that starts inside their ends fused to 
 of 55 faces and 1,480,059.5 mm³ ([oml44_segments.csv](../data/oml44_segments.csv)). The builder
 builds each segment with its copies and fuses them, merging faces that lie on one surface
 (`oml_solid.build_definition`; IP-OML-42), and reproduces that volume. Segments that do not meet
-give several solids, which it refuses, naming the definition ([OQ-DES-OML63](#open-questions)).
+give several solids, which are kept as one compound, as copies that do not meet are (above;
+[OQ-DES-OML63](#open-questions)). **Not yet implemented** (IP-OML-68): the builder refuses them
+today, naming the definition.
 
 ### 3.3 Curvature is continuous except where the definition says it steps
 
@@ -2646,12 +2669,15 @@ axis and revolves it, which gives the same surface as lofting the circles all th
 far fewer faces (4 against 34 measured). Blank controls are solved round, since every station of
 the run is a circle; until that solve exists (IP-OML-34) the reader refuses a blank angle or
 curvature on a round segment. A point may stand at either end, a circle of no diameter, as a
-rounded tip is written. Each end is open, flat or a point, closed by the disc that revolving the
-outline's end line down to the axis sweeps out: OpenVSP's edge, sharp and round caps join top to
-bottom and are not round about the axis in general, so whether and how a round run takes one is
-open ([OQ-DES-OML65](#open-questions)), and the reader refuses one until it is decided. It is exported as an OpenVSP fuselage of circles, and an imported
-fuselage whose stations are all circles on its axis with equal controls, each set, and whose ends
-are not capped, is read as round. Being
+rounded tip is written. An open, flat or point end is closed by the disc that revolving the
+outline's end line down to the axis sweeps out. OpenVSP's edge, sharp and round caps join top to
+bottom and are not round about the axis in general, so a round run takes them as decided
+2026-12-16 ([OQ-DES-OML65](#open-questions)): the cap is built from its patches as on any segment,
+closed by a disc at its rim, and fused to the revolved loft, one valid solid of 15 faces with no
+symmetric difference from the loft and cap sewn. **Not yet implemented** (IP-OML-66): the reader
+refuses a capped round segment today. It is exported as an OpenVSP fuselage of circles, and an imported
+fuselage whose stations are all circles on its axis with equal controls, each set, is read as round
+whatever its caps (until IP-OML-66, only one whose ends are not capped). Being
 polynomial, its outline only approximates a circular or elliptical arc: 0.245 mm from a 100 mm
 sphere with 2 spans and 0.007 mm with 16. A station may not lie behind the one before it, and each
 circle is filled, so it cannot make an outline that turns back along the axis or a ring with a
@@ -2661,8 +2687,8 @@ hole through it. Two circles at the same position make a step exactly.
 
 **A revolved cross-section,** one to one with OpenVSP's body-of-revolution component. The segment
 is one cross-section, a mode, and the position of the section's front point on the axis; it has no
-stations and no loft controls. How it is placed, now that every segment must be placed by translation
-and rotation, is open ([OQ-DES-OML64](#open-questions)). The section lies in a plane through the axis, its width along the
+stations and no loft controls. Its front point lies at the segment's origin, and it is placed as
+every segment is (§2.1; [OQ-DES-OML64](#open-questions)). The section lies in a plane through the axis, its width along the
 axis. In the upper mode its horizontal center line lies on the axis and its upper half, swept
 around, is the body, so the section's height above its center line at each point along its width
 is the body's radius there; the lower mode uses the lower half. In the flow-through mode the whole
@@ -2765,9 +2791,8 @@ Data: [oml47_airfoil_sections.csv](../data/oml47_airfoil_sections.csv),
 **Decided 2026-12-15 ([OQ-DES-OML49](#open-questions)); not yet implemented** (IP-OML-53 to
 IP-OML-55). Besides the lofted segment and the body of revolution, a segment may be one of three
 more of OpenVSP's body components, each holding OpenVSP's own parameters and read and written as
-that component. Each is defined in its own frame from its own origin along $+x$. How it is
-placed in the model, by translation and rotation as every segment must be, is open
-([OQ-DES-OML64](#open-questions)):
+that component. Each is defined in its own frame from its own origin along $+x$, and placed in the
+model as every segment is (§2.1; [OQ-DES-OML64](#open-questions)):
 
 | Kind | Parameters | Built as | Exact? |
 | --- | --- | --- | --- |
@@ -3021,8 +3046,9 @@ The check (`oml.equivalence.check`) compares a FreeCAD OML solid with OpenVSP's 
 - the largest angle between the two surfaces' normals at the points where the distance between
   the stations is measured, without the normals' sign, taking the nearest of the faces that
   meet where a point lies on a crease of the solid, and skipping a point where OpenVSP's normal
-  has no direction, as at the pole of a flat end cap (IP-OML-31); whether it is also searched for
-  its peak between the grid points is open ([OQ-DES-OML62](#open-questions));
+  has no direction, as at the pole of a flat end cap (IP-OML-31), and searched between the grid
+  points for its peak as the distance is (decided 2026-12-16, [OQ-DES-OML62](#open-questions));
+  **not yet implemented** (IP-OML-67);
 - the enclosed volume and the wetted area, FreeCAD's against OpenVSP's `CompGeom`, and the
   tessellation `CompGeom` ran on;
 - each measure's tolerance (IP-OML-31), and pass or fail against it. **Not yet implemented:**
@@ -3072,8 +3098,10 @@ That is 1215 more points; on the nose it finds 0.1608 mm at x = 22.1 mm, and on 
 where the grid reads 2.301 mm (measured 2026-12-16). The report gives the grid's largest, the
 searched largest and the point where it lies. A local search finds the largest value near the
 grid's largest ones, which is what the grid misses, not provably the global largest. It searches
-the distance from OpenVSP's surface to the solid; whether the angle between the normals is
-searched the same way is open ([OQ-DES-OML62](#open-questions)).
+the distance from OpenVSP's surface to the solid. The angle between the normals is searched the
+same way, from its own largest grid values, since the grid misses its peak on today's tail by
+3.3°, more than its tolerance (decided 2026-12-16, [OQ-DES-OML62](#open-questions)); a verdict on
+the angle is judged on the searched largest. **Not yet implemented** (IP-OML-67).
 
 The nose's difference at its stations is OpenVSP's circle, which it draws as four cubics whose
 radius departs from the true one by up to 2.7 × 10⁻⁴ of it, 0.0116 mm on the 85 mm circle. The
@@ -3286,12 +3314,7 @@ tolerances of §6 are set (IP-OML-16).
 
 ## Open questions
 
-| ID | Summary | Blocking |
-| --- | --- | --- |
-| OQ-DES-OML62 | Should the equivalence check search between its grid points for the largest angle between the two surfaces' normals, as it will for the largest distance? | Blocking IP-OML-13, IP-OML-16 |
-| OQ-DES-OML63 | When a body's copies, or a definition's segments, do not all meet, is the OML refused, or kept as several separate solids? | Not blocking |
-| OQ-DES-OML64 | How does the definition hold each segment's placement in the model, by translation and rotation: in which frame, about which center, and relative to which other segment? | Blocking IP-OML-46, IP-OML-53, IP-OML-54, IP-OML-55 |
-| OQ-DES-OML65 | Which end closures does a round run of circles take, and how is a capped one built? | Blocking IP-OML-66 |
+No open questions.
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -8695,68 +8718,29 @@ still falls back to rule L, as a straight stretch without a partner always has.
   `test_oml_t_tool_corner_facing_sharp_point_straddles_it` (Test Strategy).
 - Plan item IP-OML-62.
 
-### OQ-DES-OML62 — Whether the angle between the normals is searched for its peak — OPEN
+### OQ-DES-OML62 — Whether the angle between the normals is searched for its peak — RESOLVED 2026-12-16
 
 **Problem**
 
-The equivalence check compares the exact FreeCAD solid of a body with OpenVSP's evaluation of the
-same body in a `.vsp3` file. Between the body's stations it measures two things at the same
-points: the distance between the two surfaces, and the angle between their surface normals (the
-unit vectors perpendicular to each surface). Each has a tolerance, decided 2026-12-16: the
-distance 0.1 % of the body's size, and the angle 3°. The check's verdicts, still to be built, will
-pass or fail an exported file against them.
-
-The check measures both on a fixed grid of OpenVSP's surface parameters: 41 values along the body by
-64 around it, 2368 points on today's tail. A grid can miss a narrow peak that falls between its
-points. For the distance this is already known and decided: the nose's largest distance, 0.161 mm,
-reads 0.117 mm on the grid, and the check is to search between its grid points for the largest
-distance (plan item IP-OML-33, built 2026-12-16). The design says the angle is measured "at the points where the
-distance between the stations is measured", and nothing more, so the angle is read on the grid
-alone.
-
-On today's tail, exported with no stations added, the angle's peak is sharper than the grid
-resolves. The grid reads 21.4°. A local search around the grid's largest values finds 24.7°, at
-x = 219 mm on a bottom corner. The miss, 3.3°, is larger than the 3° tolerance itself. So a verdict
-judged on grid values alone could pass an exported file whose largest angle exceeds the tolerance.
-The tail as exported today is far outside the tolerance either way, but an export with added
-stations, which the tolerance is meant to judge, lies near it: about 8.9° with 8 to 16 added
-stations ([oml24_loft_fit.csv](../data/oml24_loft_fit.csv)).
-
-This affects the verdict on the angle for exported files (use case: exporting the OML to OpenVSP)
-and the export's count of added stations, which follows from the tolerances. It does not affect
-the distance, the volume or the wetted area, or a file a designer drew, which is reported without a
-verdict.
+The equivalence check measured the angle between the FreeCAD and OpenVSP surfaces' normals only on
+its fixed grid of 41 by 64 of OpenVSP's parameters, while the distance is searched between grid
+points for its peak. On today's tail the grid read 21.4° where the peak is 24.7°, a miss larger
+than the angle's 3° tolerance, so a verdict judged on the grid could pass an export that fails.
 
 **Alternatives**
 
-1. **The grid alone.** Report and judge the largest angle on the check's grid, as the design reads
-   today.
-   *Benefits.* Nothing to build; the angle stays at exactly the points where the distance is
-   measured.
-   *Drawbacks.* Misses the tail's peak by 3.3°, more than the tolerance, so the verdict can pass a
-   file that fails. The miss depends on where the grid happens to fall.
-   *Prerequisites.* None.
-2. **Search between the grid points, as for the distance.** From the largest grid values, search
-   between grid points in both of OpenVSP's parameters for the largest angle, and report the point
-   where it lies, by the same search IP-OML-33 built for the distance.
-   *Benefits.* Finds 24.7° on the tail where the grid reads 21.4°, for 1215 more points and 2.3 s,
-   less than half the grid's own 5.2 s. One search serves both measures.
-   *Drawbacks.* The angle's peak and the distance's peak need not lie at the same point, so the
-   search runs once for each. A local search finds the largest value near
-   the grid's largest ones, not provably the global largest.
-   *Prerequisites.* None: IP-OML-33's search (`equivalence.search_peak`) takes any measure.
-3. **A denser fixed grid.** Measure both on a finer grid everywhere.
-   *Benefits.* Simple; no search to build.
-   *Drawbacks.* Converges slowly: 41 by 96 reads 21.9° in 7.7 s, and 81 by 128 reads 22.3° in
-   20.6 s, still 2.4° short of the search. The cost grows with the grid while a narrow peak can
-   still fall between points.
-   *Prerequisites.* None.
+1. **The grid alone.** Nothing to build, but it misses the tail's peak by 3.3°, more than the
+   tolerance, by an amount that depends on where the grid falls.
+2. **Search between the grid points, as for the distance.** IP-OML-33's search from the grid's
+   largest values finds 24.7° for 1215 more points and 2.3 s; a local search, not provably the
+   global largest, run once for each measure.
+3. **A denser fixed grid.** Simple, but slow to converge: 81 by 128 still reads 2.4° short of the
+   search, in 20.6 s.
 
 **Recommendation**
 
-Alternative 2. It is the only one that finds the tail's peak to within the tolerance's own size, it
-costs less than the grid it refines, and it matches the decision already made for the distance, so
-both measures a verdict rests on are found the same way.
+Alternative 2: the only one that finds the tail's peak to within the tolerance's own size, cheaper
+than the grid it refines, and the same method as the distance's.
 
 **Evidence**
 
@@ -8772,58 +8756,51 @@ around the best found. Data: [oml62_angle_peak.csv](../data/oml62_angle_peak.csv
 | Grid, 81 by 128 | 9600 | 22.31° | 218.0 mm | 20.6 s |
 | Search from the check's grid | 1215 more | 24.71° | 219.0 mm | 2.3 s |
 
-### OQ-DES-OML63 — Bodies that do not meet: refused, or kept as separate solids — OPEN
+**Decision**
+
+Alternative 2, as recommended. The check searches between its grid points for the largest angle
+between the normals, from the grid's largest angles, by the search it uses for the distance
+(IP-OML-33), and reports the grid's largest, the searched largest and the point where it lies. A
+verdict on the angle is judged on the searched largest.
+
+**Rationale**
+
+As recommended; the project owner gave no further reasons. Inferred: it is the only alternative
+that finds the peak within the tolerance, and it treats both measures a verdict rests on alike.
+
+**Caveats**
+
+A local search finds the largest value near the grid's largest ones, not provably the global
+largest. The angle's peak and the distance's need not coincide, so each is searched on its own.
+
+**Where it is recorded**
+
+[§6](#6-equivalence-check--6), the measures and the search; the evidence in
+[oml62_angle_peak.csv](../data/oml62_angle_peak.csv); plan item IP-OML-67.
+
+### OQ-DES-OML63 — Bodies that do not meet: refused, or kept as separate solids — RESOLVED 2026-12-16
 
 **Problem**
 
-An OML definition describes a shape as one or more segments, each one lofted body, and each segment
-may have copies: the whole body reflected in a coordinate plane or turned about a coordinate axis,
-as OpenVSP's component symmetry makes them (`Sym_Planar_Flag`, `Sym_Axial_Flag`). The FreeCAD
-builder makes each copy from the finished body and fuses the body and its copies into one solid
-with OpenCASCADE's Boolean union, and fuses a definition's segments the same way. The
-design says the result is "one solid". It does not say what happens when the pieces do not touch:
-a body offset from the plane it is copied in by more than its own half-width, as two engine pods
-on either side of a fuselage are, or two segments with a gap between them along the body.
-
-The union of pieces that do not touch is not one solid but several. Today the builder refuses
-such a definition, naming the body and the number of solids it gave. Measured on today's tail
-(100 mm wide) moved off the center plane and copied across it: at offsets of 30 mm and 45 mm the
-copy overlaps the body and the two fuse into one valid solid; at 60 mm and 80 mm they do not meet,
-the union holds 2 solids, and the build is refused. A model of separated pods therefore cannot be
-held as one definition; each pod would be its own definition, as the committed `.vsp3`'s four
-separate fuselages are separate shapes today.
-
-This affects building the OML (use case: building the FreeCAD solid) and importing an OpenVSP model
-whose component symmetry makes separate bodies. It does not affect bodies whose copies and segments
-overlap, which fuse to one solid either way, or the cowls, which are cut only from a body of one
-segment without copies until cowl.md OQ-DES-CW44 is decided.
+The builder fuses each segment with its copies, and the segments with each other, into one solid.
+Where the pieces do not touch, as two pods either side of a fuselage do, the union is several
+solids, and the builder refused the definition, so a model of separated pods could not be held or
+round-tripped as one definition.
 
 **Alternatives**
 
-1. **Refuse.** An OML is always one connected solid. A definition whose copies or segments do not
-   all meet is refused, naming the body and the number of solids, as the builder does today.
-   *Benefits.* Every consumer may rely on one solid: its volume, wetted area and equivalence
-   check describe one body. Matches today's practice of separate shapes as separate definitions.
-   *Drawbacks.* A model of separated pods must be split into one definition per pod, and OpenVSP's
-   copy that makes them is lost on the way; such a model does not round-trip through one file.
-   *Prerequisites.* None; built.
-2. **Keep the separate solids together.** The builder returns the pieces that do not meet as
-   separate solids of one compound, each piece fused from those that do overlap.
-   *Benefits.* Holds a model of separated pods in one definition and round-trips it through a
-   `.vsp3`. The compound is exact and valid: on the tail at 60 mm, two valid solids of 1,186,335.1
-   mm³ in all, twice the body's 593,167.6 mm³.
-   *Drawbacks.* "The OML solid" becomes a compound, and each consumer that takes one solid (the
-   views' sections, the equivalence check's distances, the cowl blank) must take several or refuse
-   them. A gap that a designer did not intend, such as a segment placed short of the next, is kept
-   silently instead of caught.
-   *Prerequisites.* The consumers' handling of a compound, to be specified with it.
+1. **Refuse.** An OML is always one connected solid, and every consumer may rely on that; an
+   unintended gap is caught. But separated pods must be split into one definition each, losing
+   OpenVSP's copy that makes them.
+2. **Keep the separate solids together.** The pieces that do not meet are kept as separate solids
+   of one compound, each fused from the pieces that overlap: exact and valid (two solids of
+   1,186,335.1 mm³ on the tail at 60 mm). Consumers that take one solid must take several or refuse
+   them, and an unintended gap is kept silently.
 
 **Recommendation**
 
-Alternative 1. An OML is the outer surface of one airframe body, and its consumers, from the cowls
-to the equivalence check, describe one body; separate bodies are already separate shapes in the
-committed model. Refusing keeps an unintended gap from passing unnoticed. Alternative 2 is worth
-choosing only if models of separated pods are to be imported and exported as one file.
+Alternative 1, since an OML was taken to be one airframe body; alternative 2 only if models of
+separated pods are to be held as one file.
 
 **Evidence**
 
@@ -8839,42 +8816,38 @@ as a compound instead of fused. Data: [oml63_disjoint_bodies.csv](../data/oml63_
 | 80 mm | refused | 2 | — |
 | 60 mm, kept as a compound | valid compound | 2 | 1,186,335.1 mm³ |
 
-### OQ-DES-OML64 — How a segment is placed in the model — OPEN
+**Decision**
+
+Alternative 2, which differs from the recommendation. Where a body's copies, or a definition's
+segments, do not all meet, the OML is a compound of solids, each fused from the pieces that
+overlap. The builder no longer refuses a definition for it.
+
+**Rationale**
+
+The project owner chose alternative 2 and gave no reasons. Inferred: an airframe is assembled from
+pieces placed relative to each other (decided the same day, [OQ-DES-OML64](#open-questions)), and
+separated pods, nacelles and booms are such pieces, to be held and round-tripped as one file.
+
+**Caveats**
+
+A gap a designer did not intend is no longer refused. The rendered views and the equivalence check
+build one segment with its copies and measure every face of what they are given, so they take a
+compound as it is; the cowls still take one segment without copies
+([OQ-DES-CW44](cowl.md#open-questions)). Both are to be confirmed when the compound is built.
+
+**Where it is recorded**
+
+[§3.2](#32-one-symmetry-cell-mirrored), copies and segments; the evidence in
+[oml63_disjoint_bodies.csv](../data/oml63_disjoint_bodies.csv); plan item IP-OML-68.
+
+### OQ-DES-OML64 — How a segment is placed in the model — RESOLVED 2026-12-16
 
 **Problem**
 
-An OML definition describes an airframe as one or more segments, which are fused into one solid. A
-segment is a lofted fuselage, a chain of stations, or one of three kinds without stations decided
-by OQ-DES-OML49: OpenVSP's pod (a length and a fineness ratio), ellipsoid (three radii) and Cobra.
-An airframe built from such pieces needs each piece placed relative to the others. The
-requirement, from the project owner, is that every segment can be placed by both a translation and
-a rotation. That holds whatever its kind: a nacelle beside a fuselage, a pod angled to the airflow,
-a tail boom turned relative to the body.
-
-Today nothing places a segment as a whole. A lofted segment is placed only by its stations: each
-station holds its position $x$, $y$, $z$ in meters in the model's frame. OQ-DES-OML55 lets a
-station be turned about its own center, but the segment cannot be turned as a whole. The import
-adds OpenVSP's `X_Rel_Location` to every station's $x$, and refuses a component whose transform
-(`XForm`) moves it sideways or turns it. A segment without stations is defined in its own frame,
-from its origin along its own $+x$, so without a placement it can only sit at the model's origin.
-Copies (a segment reflected or rotated into further bodies) are made about the model's origin,
-after the segment is placed.
-
-OpenVSP places every component the same way, measured exactly (to $10^{-14}$ m) on a fuselage and a
-pod. A point $\mathbf{p}$ of the component goes to
-$\mathbf{l} + \mathbf{c} + \mathbf{R}_x \mathbf{R}_y \mathbf{R}_z (\mathbf{p} - \mathbf{c})$. Here
-$\mathbf{l}$ is the location (`X_Rel_Location`, `Y_Rel_Location`, `Z_Rel_Location`). The rotation
-turns about the fixed $z$ axis first, then $y$, then $x$, by `Z_Rel_Rotation`, `Y_Rel_Rotation` and
-`X_Rel_Rotation`, in degrees. The center $\mathbf{c}$ lies on the component's own axis at `Origin`
-times its `Length`. A component may also have a parent component. With both of its attach flags
-set to the component, its placement is composed with its parent's, also measured exactly.
-
-The question is how the definition holds a segment's placement: in which frame, about which
-center, and whether one segment can be placed relative to another. It affects every kind of
-segment, lofted ones included, and its import and export. It blocks the kinds without stations,
-which cannot be held without a placement: the pod, the ellipsoid and the Cobra (plan items IP-OML-53
-to IP-OML-55), and the revolved cross-section, decided with only its front point's position on the
-axis (IP-OML-46).
+Nothing placed a segment as a whole: a lofted segment was placed only by its stations, and the
+import refused a component that OpenVSP's transform moved sideways or turned, while a pod, an
+ellipsoid or a Cobra, which has no stations, could only sit at the model's origin. An airframe
+assembled from pieces needs every segment placed by translation and rotation.
 
 *Re-posed 2026-12-16: widened from the kinds without stations to every segment, and every
 alternative now holds a rotation, since the project owner requires that airframes assembled from
@@ -8882,51 +8855,21 @@ pieces place each piece by translation and rotation. The earlier posing offered 
 
 **Alternatives**
 
-1. **A placement per segment in the model's frame, turned about its own origin.** Each segment
-   holds a location `location_m` (three numbers, m) and a rotation `rotation_rad` (three numbers,
-   rad). The rotation is applied in OpenVSP's order, about $z$, then $y$, then $x$ of the fixed
-   axes, about the segment's own origin, and the segment is then moved by the location. A lofted
-   segment's stations and every segment's mirror planes are given in the segment's own frame.
-   Copies are made in the model's frame after placement. The import reads OpenVSP's whole `XForm`
-   and folds a nonzero `Origin` exactly into the location ($\mathbf{l} + \mathbf{c} - \mathbf{R}
-   \mathbf{c}$), and the export writes `Origin` 0. A missing placement is zero, so every file
-   today reads unchanged.
-   *Benefits.* One rule for every kind of segment. A rigid motion of FreeCAD's exact surface is
-   exact. A mirror plane keeps its meaning in the segment's own frame, so a turned or offset
-   nacelle keeps its own symmetry. The rule is OpenVSP's, so the round trip is exact.
-   *Drawbacks.* Each segment is placed in the model's frame. Placing a piece relative to another
-   means computing its placement by hand, and moving a fuselage means moving every piece mounted
-   on it, one by one.
-   *Prerequisites.* None: OpenVSP's order and center are measured.
-2. **OpenVSP's `XForm` one to one, `Origin` included.** As alternative 1, but the segment also
-   holds `origin`, the rotation center as a fraction of the segment's length.
-   *Benefits.* The file holds OpenVSP's fields exactly as it shows them.
-   *Drawbacks.* The center depends on the length. For a lofted segment the length comes from its
-   stations, so editing a station moves the center and turns the segment differently. The field
-   adds no shape, since any center folds exactly into the location.
-   *Prerequisites.* None.
-3. **A placement relative to a parent segment.** As alternative 1, and a segment may also name
-   another segment as its parent. Its placement is then given in the parent's frame and composed
-   with the parent's: OpenVSP's parent and child with both attach flags set to the component.
-   *Benefits.* Pieces are placed relative to each other, as an assembly: move or turn the fuselage
-   and the nacelles and tail mounted on it follow. It matches how OpenVSP models are built, and
-   the composition is exact.
-   *Drawbacks.* A hierarchy to check: the parent exists and no chain loops back. OpenVSP's other
-   attach modes must each be held or refused on import. Attaching translation alone composes
-   exactly; attaching rotation alone matched no simple rule (0.83 m off); attaching to a point on
-   the parent's surface is not measured. A copy made in a parent's frame (`Sym_Ancestor`), refused
-   today, becomes natural to ask for.
-   *Prerequisites.* Which attach modes are held; for any surface attachment held, OpenVSP's rule
-   measured.
+1. **A placement per segment in the model's frame, turned about its own origin.** A location and
+   three rotations in OpenVSP's order, about the segment's origin; stations and mirror planes in
+   the segment's frame; OpenVSP's `Origin` folded exactly into the location on import. One exact
+   rule for every kind, but a piece mounted on another is placed by hand in the model's frame.
+2. **OpenVSP's `XForm` one to one, `Origin` included.** The same, holding `Origin` as a fraction of
+   the length, which ties the center to the length and adds no shape.
+3. **A placement relative to a parent segment.** Alternative 1, and a segment may name a parent,
+   its placement given in the parent's frame and composed with it, as OpenVSP's parent and child
+   with both attach flags set to the component. Pieces move with what they are mounted on; a
+   hierarchy to check, and OpenVSP's other attach modes to hold or refuse.
 
 **Recommendation**
 
-Alternative 3, holding only OpenVSP's component attachment, both translation and rotation, and
-refusing the other attach modes on import until a design needs one. An airframe of pieces placed
-relative to each other is what the requirement describes, and alternative 3 is alternative 1 plus
-that relation, so a segment without a parent is placed exactly as alternative 1 places it.
-Alternative 2's `Origin` ties the placement to the length and adds nothing that cannot be folded
-exactly into the location.
+Alternative 3, holding only OpenVSP's component attachment and refusing the other attach modes on
+import until a design needs one.
 
 **Evidence**
 
@@ -8956,85 +8899,63 @@ of its two attach flags. Data: [oml64_placement.csv](../data/oml64_placement.csv
 | Child, rotation attached | No simple composition | 0.83 m off the nearest |
 | Child, both attached | Its own placement, then the parent's | $4 	imes 10^{-15}$ m |
 
-### OQ-DES-OML65 — Which end closures a round run of circles takes — OPEN
+**Decision**
+
+Alternative 3, as recommended. Every segment, of every kind, holds a location and a rotation,
+applied as OpenVSP applies them: turned about its own origin by the rotations about $z$, then $y$,
+then $x$ of the fixed axes, then moved by the location. A segment may name another segment of the
+definition as its parent; its placement is then in the parent's frame and composed with the
+parent's. A segment's stations and mirror planes are in its own frame. Copies are made about the
+model's origin after the segment is placed. A segment with no placement and no parent sits as
+today's do.
+
+**Rationale**
+
+As recommended. The project owner set the requirement that pieces of an assembled airframe are
+placed relative to each other by translation and rotation; alternative 3 is the alternative that
+holds the relation itself.
+
+**Caveats**
+
+Only OpenVSP's component attachment, translation and rotation together, is held; the import
+refuses the other attach modes (translation alone, rotation alone, and attachment to a point of
+the parent's surface), naming the component. A copy made in a parent's frame (`Sym_Ancestor`
+naming the parent) stays refused. The import folds a nonzero `Origin` into the location and the
+export writes `Origin` 0.
+
+**Where it is recorded**
+
+[§2.1](#21-what-it-holds), placement; the evidence in
+[oml64_body_frames.csv](../data/oml64_body_frames.csv) and
+[oml64_placement.csv](../data/oml64_placement.csv); plan item IP-OML-69.
+
+### OQ-DES-OML65 — Which end closures a round run of circles takes — RESOLVED 2026-12-16
 
 **Problem**
 
-An OML segment may be declared a *round run of circles*. Its stations are circles centered on
-one line along $x$, the segment's axis, or points at its ends. Each station's loft controls are
-the same on every side: the slope at which the surface leaves the station, its strength and its
-curvature. Lofted all the way round, such a segment is a surface of revolution. FreeCAD therefore
-builds it by revolving its outline on one side of the axis, which gives 4 faces instead of 34. The
-outline is the meridian: the curve where the surface meets a plane through the axis.
-
-A segment's first and last stations also carry a *closure*. OpenVSP has six: open, flat, point,
-edge, sharp and round. FreeCAD closes the first three with a planar face, a disc on a circle,
-which revolving the outline's end down to the axis makes exactly. The other three are OpenVSP's
-end caps, and OpenVSP builds every cap the same way. It pairs each point of the end section with
-its mirror image across the horizontal plane through the axis. It then joins each pair by a
-profile in the vertical plane that holds both points: a straight edge, a sharp wedge or an
-elliptical arc. Its outward slope comes from the end station's controls. A cap built this way is
-symmetric about the horizontal and vertical planes, but not, in general, round about the axis.
-
-Measured on a run of circles of 130, 120 and 60 mm, the meridian on $z = 0$ and the meridian on
-$y = 0$ should be the same curve if the cap is round. With today's nose's circle controls (slope
-30°), a round cap's two meridians lie up to 0.33 mm apart, and up to 0.71 mm with half the cap
-length. With the slope along the axis they coincide. A sharp cap is 4.0 to 5.5 mm out of round
-and an edge cap 5.6 to 6.3 mm, under either set of controls. Revolving the outline therefore
-cannot build a capped end in general. IP-OML-45 builds round runs with open, flat and point ends
-only, and refuses an edge, sharp or round closure on a round segment, naming the station. The
-import reads a fuselage of circles with a cap as an ordinary loft, not as round.
-
-This affects round runs with a capped end: a nose of circles with a rounded tip written as
-OpenVSP's round cap, for example. A rounded tip written as a point station is not affected; the
-sphere is reached within 0.0074 mm by 16 spans that way. It does not affect lofted segments, which
-take every closure today.
+A round run of circles is built by revolving its outline, which is exact only for a surface of
+revolution. OpenVSP's edge, sharp and round caps join each point to its mirror image across the
+horizontal plane, and on a run of circles they are round about the axis only for a round cap whose
+controls point along the axis: 0.33 mm to 6.3 mm out of round otherwise. So a capped end has no
+build by revolving, and IP-OML-45 refused one on a round segment.
 
 **Alternatives**
 
-1. **Open, flat and point ends only.** Keep IP-OML-45's rule. A round segment has no cap, and a
-   rounded end is written as a point station.
-   *Benefits.* Every round segment is exactly a surface of revolution, as its name says, and is
-   built in the fewest faces. Nothing more to build.
-   *Drawbacks.* A fuselage of circles with an OpenVSP cap is not round on import. It is still
-   built, as an ordinary loft of 37 faces rather than 15 or 6. A designer cannot ask for a capped
-   round run.
-   *Prerequisites.* None.
-2. **A cap where it is round.** A round segment also takes a cap whose two meridians, on $z = 0$
-   and on $y = 0$, agree to within a tolerance. The check is on the built cap, not on its type.
-   The cap's own outline on $z = 0$, an exact rational edge of its patches, is revolved with the
-   loft's.
-   *Benefits.* The capped round runs that are round are built as surfaces of revolution: 6 faces,
-   the volume equal to the lofted and capped build's to 0.001 mm³. Others are refused, naming the
-   station.
-   *Drawbacks.* Which caps pass depends on the end station's controls, not just the cap's type, so
-   the rule is harder to state to a designer: on the fixture, only a round cap with the slope
-   along the axis passed. A tolerance must be set.
-   *Prerequisites.* The tolerance, which sets which caps count as round.
-3. **Every closure; the cap built as OpenVSP builds it.** A round segment takes every closure. Its
-   loft is revolved and its cap is built from the cap's patches, closed by a disc at the rim and
-   fused to the revolved loft.
-   *Benefits.* Every capped run of circles is round where it is round, and the cap is exactly
-   OpenVSP's. Measured: one valid solid of 15 faces, the same as the lofted and capped build, with
-   no symmetric difference.
-   *Drawbacks.* A round segment is then not always a surface of revolution, so `round` describes
-   the loft, not the body. The cap meets the revolved surface along an edge of the solid, though
-   with no crease.
-   *Prerequisites.* None.
-4. **Every closure; a capped round segment built as a loft.** A round segment takes every closure,
-   and one with a cap is built as an ordinary loft, its cap sewn on, as today's builder does.
-   *Benefits.* Nothing new to build. The surface is the same as alternative 3's.
-   *Drawbacks.* Such a segment is round only in name: 37 faces, the same as without the
-   declaration.
-   *Prerequisites.* None.
+1. **Open, flat and point ends only.** Every round segment is exactly a surface of revolution, but
+   a fuselage of circles with a cap is not round on import.
+2. **A cap where it is round.** A cap whose meridians on $z = 0$ and $y = 0$ agree within a
+   tolerance is revolved with the loft (6 faces); others refused. The rule turns on the end
+   controls and a tolerance.
+3. **Every closure; the cap built as OpenVSP builds it.** The loft revolved, the cap built from its
+   patches, closed by a disc at the rim and fused to it: one valid solid of 15 faces, no symmetric
+   difference from the loft and cap sewn. `round` then describes the loft, not always the body.
+4. **Every closure; a capped round segment built as a loft.** Nothing new to build, but such a
+   segment is round in name only, 37 faces.
 
 **Recommendation**
 
-Alternative 3. It accepts every closure OpenVSP can write on a fuselage of circles, so the import
-reads one as round whatever its cap, and builds the cap exactly as OpenVSP's while keeping the
-loft revolved. Alternative 2's rule turns on the end controls and a tolerance, which a designer
-cannot see in the file. Alternative 1 is the right choice if `round` must always mean a surface of
-revolution.
+Alternative 3: every closure OpenVSP writes on a fuselage of circles is taken, the cap is exactly
+OpenVSP's, and the loft stays revolved.
 
 **Evidence**
 
@@ -9063,6 +8984,28 @@ Alternative 3's build has no symmetric difference from today's. Alternative 2's 
 difference reads as twice the volume, the Boolean failure on coincident surfaces already seen in
 [oml45_reach.csv](../data/oml45_reach.csv), not a different shape.
 
+**Decision**
+
+Alternative 3, as recommended. A round segment takes every closure. Its loft is revolved; an edge,
+sharp or round cap is built from the cap's patches as for any segment, closed by a disc at its rim,
+and fused to the revolved loft. The import reads a fuselage of circles on its axis with the same
+controls on all sides as round whatever its caps.
+
+**Rationale**
+
+As recommended; the project owner gave no further reasons. Inferred: it accepts whatever OpenVSP
+writes and keeps the cap exactly OpenVSP's.
+
+**Caveats**
+
+A capped round segment is a surface of revolution only where its cap is round. The cap meets the
+revolved surface along an edge of the solid.
+
+**Where it is recorded**
+
+[§3.9](#39-bodies-of-revolution), the round run; the evidence in
+[oml65_round_caps.csv](../data/oml65_round_caps.csv); plan item IP-OML-66.
+
 ## Test Strategy
 
 ### Unit Tests
@@ -9075,7 +9018,7 @@ difference reads as twice the volume, the Boolean failure on coincident surfaces
 | `test_oml_import_component_given_twice_refused` | One component named twice | Refused, naming it |
 | `test_oml_import_segment_checks_its_own_planes` | The duct given the body's plane y = 0 | Refused, naming the duct and the plane |
 | `test_oml_import_round_run_round_trips` | A round run of circles exported and imported | Read back equal, round |
-| `test_oml_import_capped_run_of_circles_not_round` | The same run of circles with a round cap behind | Imported as an ordinary loft, not round ([OQ-DES-OML65](#open-questions)) |
+| `test_oml_import_capped_run_of_circles_not_round` | The same run of circles with a round cap behind | Imported as an ordinary loft, not round, until IP-OML-66 builds capped round runs |
 | `test_oml_import_keeps_every_station` | A definition exported with added stations in an edit-curve span, saved, reloaded and imported, once as written and once after a station was inserted in OpenVSP | The imported definition holds every station of the file, the added and inserted ones included, each section and loft control equal to the file's |
 | `test_oml_committed_definitions_are_today_model` | Today's [`cad/modular_sUAS_nose_tail.vsp3`](../../src/Fuselage/cad/modular_sUAS_nose_tail.vsp3), imported with the mirror planes written in [`oml/nose.toml`](../../src/Fuselage/oml/nose.toml) and [`oml/tail.toml`](../../src/Fuselage/oml/tail.toml) | The import equals each committed definition file in every station, cross-section parameter, loft control and mirror plane, so the committed files are what importing today's model writes |
 | `test_oml_export_of_today_shape_is_the_committed_surface` | Each committed definition, nose and tail, exported and compared with today's `.vsp3` | Each surface's points lie on the other's within 10⁻⁹ m both ways, though the export closes each end with OpenVSP's flat cap where the model has a point station; on the tail this holds only because the import rescales the strengths of the stations whose length scale the dropped points changed (§2.3) |

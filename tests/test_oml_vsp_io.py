@@ -584,7 +584,7 @@ def test_oml_import_round_run_round_trips(vsp, tmp_path: Path):
 
 def test_oml_import_capped_run_of_circles_not_round(vsp, tmp_path: Path):
     """The same fuselage with a round cap behind imports as an ordinary loft, since a round segment
-    takes only open, flat and point ends until OQ-DES-OML65 is decided."""
+    takes only open, flat and point ends until IP-OML-66 builds its caps."""
     text = ROUND_NOSE.replace("round = true\n", "").replace(
         'closure = { type = "flat" }\n[segment.station.controls.previous',
         'closure = { type = "round" }\n[segment.station.controls.previous',
