@@ -1,0 +1,6 @@
+kind,openvsp_component,cross_section_surfaces,design_parameters,shared_groups,notes
+fuselage,FUSELAGE,1,"Length, OrderPolicy","Shape (Tess_U, Tess_W, Wake); Sym; XForm; Attach; EndCap","stations and their per-span points along (SectTess_U) are the cross-section surface's"
+pod,POD,0,"Length, FineRatio","Shape (Tess_U, Tess_W, Wake); Sym; XForm; Attach; EndCap","FineRatio is length over greatest radius (PodGeom.cpp: rad = Length / FineRatio); Tess_U is the whole body's points along"
+ellipsoid,ELLIPSOID,0,"A_Radius, B_Radius, C_Radius","Shape (Tess_U, Tess_W, Wake); Sym; XForm; Attach; EndCap",
+cobra,COBRA,0,"AftULSymm, NoseULSymm, PowAL, PowAU, PowNL, PowNU, PowX, XlenA, XradN, YradA, YradN, ZradAL, ZradAU, ZradNL, ZradNU","Shape (Tess_U, Tess_W, Wake); Sym; XForm; Attach; EndCap",
+revolved cross-section,BODYOFREVOLUTION,0,"A0, Ae, Amin, AminW, Angle, Diameter, LECluster, Mode, TECluster","Shape (Tess_U, Tess_W, Wake); Sym; XForm; Attach; EndCap","no cross-section surface (GetNumXSecSurfs 0), measured with the others"
