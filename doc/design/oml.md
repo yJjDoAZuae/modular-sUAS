@@ -3423,7 +3423,9 @@ judged (§6).
 
 ## Open questions
 
-No open questions.
+| ID | Summary | Blocking |
+| --- | --- | --- |
+| OQ-DES-OML70 | How does §3.5's 1 % curvature limit apply next to a superellipse's axes, where for an exponent just above 2 the curvature rises from zero faster than any fit can follow? | Blocking IP-OML-72 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -9354,6 +9356,97 @@ where the useful information is.
 
 §6, "The Cobra is judged as any other difference"; the data in
 [oml68_kind_departures.csv](../data/oml68_kind_departures.csv).
+
+### OQ-DES-OML70 — How the curvature limit applies next to a superellipse's axes for an exponent just above 2 — OPEN
+
+**Problem**
+
+A superellipse is the curve $|y/a|^n + |z/b|^n = 1$, with semi-axes $a$ and $b$ and exponent $n$;
+$n = 2$ is an ellipse, and a larger $n$ gives a squarer curve. No FreeCAD curve represents it
+exactly for $n > 2$, so the design builds it in a second class of shapes, fitted to a stated
+tolerance (§3.5, decided in OQ-DES-OML58). A fit is a quintic B-spline, a smooth piecewise
+polynomial curve, with four checks against the formula: its distance within 0.002 % of the body's
+size; its curvature within 1 % of the curve's largest curvature; the same count of curvature maxima
+and minima; and, across a jump in the formula's curvature, a smoothed jump with no extra maximum
+or minimum, in place of the 1 % limit. Exponents from 1 to 2 are refused, since the curvature is
+infinite on the axes there; every $n > 2$ is supported.
+
+For $n > 2$ the curvature is zero where the curve crosses an axis, and rises with the distance $s$
+along the curve as $s^{n-2}$. For $n$ near 3 or above that is a gentle rise, which a fit follows.
+For $n$ just above 2 the power $n - 2$ is small, so the curvature climbs from zero to most of its
+value within a vanishingly short length: at $n = 2.2$, a thousandth of the radius from the axis it
+is already a quarter of its value there, and to fall below 1 % of the largest curvature it must be
+within about $10^{-10}$ of the radius. A polynomial cannot follow that. Measured (Evidence), the fit's
+curvature at the axis stays 30 % to 77 % of the largest curvature away from the formula's for
+$n$ from 2.05 to 2.2, however many poles it is given, up to 300, and 5 % at $n = 2.5$; from $n = 3$
+the 1 % limit is met everywhere with 13 to 34 poles. The rise is continuous, so it is not a jump in
+the formula's curvature, and §3.5 does not say whether the 1 % limit holds there.
+
+This matters for the Cobra (§3.11), the one superellipse being built. Its section exponents blend by
+a cosine from the nose values to the aft values, so any Cobra with an exponent of 2 at one end and a
+different one at the other has sections with every exponent between, those just above 2 included;
+and its plan- and side-view outlines are superellipses of exponent `PowX`, whose tips have the same
+rise for `PowX` just above 2. Such a Cobra cannot be fitted to §3.5 as written, so it cannot be
+built. Cobras whose exponents are all 2, or all 3 and above, are not affected; nor are the airfoils
+of the same class (§3.10), which have no such axis.
+
+*Posed 2026-12-17, found fitting the Cobra's surface for IP-OML-55.*
+
+**Alternatives**
+
+1. **The rise from the axis is treated as a jump.** Next to each axis, the fit's curvature at the
+   axis is what the fit gives, and the 1 % limit is replaced, from the axis to where the fit's
+   curvature first meets the formula's within 1 %, by §3.5's rule for a jump: no curvature maximum
+   or minimum the formula lacks there. The distance limit holds throughout, and the report gives the
+   length of that region, as it gives a smoothed jump's.
+   *Benefits.* Every measured exponent passes with 13 poles and no extra maximum or minimum; for
+   $n \ge 3$ the region is empty and the 1 % limit holds everywhere, as it does now. It reuses a
+   rule §3.5 already has, for a rise the fit cannot resolve.
+   *Drawbacks.* Within the region the fit's curvature departs from the formula's by up to 80 % of
+   the largest curvature, over up to 6.5 % of the radius at $n = 2.2$; the curve is nonetheless
+   within the distance limit there, and mirrored across the axis it stays curvature-continuous.
+   *Prerequisites.* None.
+2. **The same, with the fit's curvature at the axis set to the formula's, zero.** The fit is
+   constrained so that its curvature is zero on each axis, as the formula's is, and the 1 % limit is
+   replaced next to the axis as in alternative 1.
+   *Benefits.* The curvature at the axis itself is the formula's, and the mirrored section's
+   curvature there is zero on both sides.
+   *Drawbacks.* Measured, the fit then has to climb steeply just off the axis, and adds curvature
+   maxima and minima: it fails at $n$ = 2.05 and 2.2 with 200 to 340 poles, and at $n = 2$ (an
+   ellipse, whose curvature on the axis is not zero) it is wrong outright; it passes at 2.5 with 17
+   poles over a region of 15 % of the radius.
+   *Prerequisites.* None.
+3. **Alternative 1 with a stated longest region.** As alternative 1, with the region next to each
+   axis limited to a stated length, such as 10 % of the radius, beyond which the fit is refused.
+   *Benefits.* Bounds how far the curvature may depart, so a fit that departs over much of the
+   curve is caught.
+   *Drawbacks.* One more number, set from one sweep of exponents; the measured regions are 0.9 % to
+   6.5 % of the radius, so 10 % would refuse nothing measured.
+   *Prerequisites.* The longest region chosen.
+
+**Recommendation**
+
+Alternative 1. It is the only treatment that fits every exponent the design supports, and it holds
+the fit to the same rule §3.5 already applies where the formula's curvature changes faster than a
+smooth curve can follow; for $n \ge 3$ it changes nothing. A stated longest region (alternative 3)
+adds a number that refuses no measured case.
+
+**Evidence**
+
+*2026-12-17.* A quadrant of the superellipse with both semi-axes 1, fitted by least squares with a
+fairing term as large as the distance limit allows and knots added where a check fails, up to
+about 300 poles; the distance limit taken as 0.002 % of the size 2, its curvature and distance
+measured at 8 000 points ([oml70_superellipse_axis.csv](../data/oml70_superellipse_axis.csv)):
+
+| Exponent | 1 % limit everywhere | Alternative 1: poles, region | Alternative 2 |
+| --- | --- | --- | --- |
+| 2 | passes, 15 poles | 13, 1.6 % of the radius | fails |
+| 2.05 | fails, curvature 77 % off at the axis | 13, 4.9 % | fails |
+| 2.2 | fails, 30 % off | 13, 6.5 % | fails |
+| 2.5 | fails, 5 % off | 13, 0.9 % | 17, 15 % |
+| 3 | passes, 13 poles | 13, none | 13, none |
+| 4 | passes, 21 poles | 21, none | 21, none |
+| 10 | passes, 34 poles | 34, none | 34, none |
 
 ## Test Strategy
 
