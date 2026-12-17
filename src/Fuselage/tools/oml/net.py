@@ -5,7 +5,8 @@ section 2.5). Everything the FreeCAD side needs is plain data, lists of numbers,
 the geometry bridge without any object of this side's: the cell's patches (the loft's and the
 edge, sharp and round end caps'), the mirror planes to repeat the cell by, where an end that is
 not a point is closed by a planar face (oml.md section 3.3 items 5, 11 and 12), and the copies to
-make of the finished body (section 3.2). A round run of circles carries, in place of its loft's patches,
+make of the finished body (section 3.2), after it is placed by its location and rotation, composed
+up its chain of parents (section 2.1). A round run of circles carries, in place of its loft's patches,
 its outline on one side of its axis, which FreeCAD revolves, and the patches of any end cap, which
 FreeCAD closes and fuses to it (section 3.9). The FreeCAD side is
 `src/Fuselage/freecad/oml_solid.py`.
@@ -19,6 +20,7 @@ import numpy as np
 
 from oml import caps, loft
 from oml import definition as od
+from oml import placement as pl
 
 MM_PER_M = 1000.0
 #: How close, in m, a patch edge's poles must lie to the plane through the axis to be the outline:
@@ -148,11 +150,12 @@ def flat_ends_mm(definition: od.Segment) -> list[float]:
     return out
 
 
-def control_net(definition: od.Segment, u: float = 1.0) -> dict:
+def control_net(definition: od.Segment, u: float = 1.0, placement: tuple | None = None) -> dict:
     """The segment at unit size `u` as plain data for `oml_solid.build`, in mm. Its copies are
     reflections and rotations about the model's origin, so they need no scaling. A round segment
     carries its outline and axis and, for each capped end, the cap's patches and the end's x; and
-    no loft patches."""
+    no loft patches. `placement` is where the segment sits in the model (`placement.placement`),
+    its translation scaled by `u` with every other length; None leaves it where its stations are."""
     body = scaled(definition, u)
     copies = body.copies
     first = body.stations[0]
@@ -167,6 +170,7 @@ def control_net(definition: od.Segment, u: float = 1.0) -> dict:
             if body.round
             else None
         ),
+        "placement": _placement(placement, u),
         "patches": [] if body.round else [_plain(p) for p in cell_patches(body)],
         "mirror_normals": [list(p.normal) for p in body.mirror_planes],
         "flat_ends_mm": flat_ends_mm(body),
@@ -178,10 +182,26 @@ def control_net(definition: od.Segment, u: float = 1.0) -> dict:
     }
 
 
+def _placement(placement: tuple | None, u: float) -> dict | None:
+    """The placement as plain data: its rotation matrix and its translation in mm at unit size
+    `u`; None where it leaves the segment where it is."""
+    if placement is None or pl.is_identity(placement):
+        return None
+    rotation, translation = placement
+    return {
+        "matrix": rotation.tolist(),
+        "translation_mm": (translation * u * MM_PER_M).tolist(),
+    }
+
+
 def definition_nets(definition: od.Definition, u: float = 1.0) -> list[dict]:
-    """A control net for each segment, at unit size `u`, for `oml_solid.build_definition`, which
-    builds each with its copies and fuses them (oml.md section 3.2)."""
-    return [control_net(segment, u) for segment in definition.segments]
+    """A control net for each segment, at unit size `u`, each placed where it sits in the model,
+    for `oml_solid.build_definition`, which builds each with its copies and fuses them (oml.md
+    sections 2.1 and 3.2)."""
+    return [
+        control_net(segment, u, pl.placement(definition, segment))
+        for segment in definition.segments
+    ]
 
 
 def cowl_segment(definition: od.Definition) -> od.Segment:

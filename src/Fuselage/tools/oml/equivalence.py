@@ -36,6 +36,7 @@ import numpy as np
 
 from oml import definition as od
 from oml import loft, net
+from oml import placement as pl
 from oml import sections as sec
 
 MM_PER_M = 1000.0
@@ -268,12 +269,29 @@ def compgeom(vsp: ModuleType, geom: str) -> dict:
         vsp.Update()
 
 
-def check(vsp: ModuleType, geom: str, definition: od.Segment, fc) -> dict:
+def _placed(points: np.ndarray, placement: tuple[pl.Matrix, pl.Vector]) -> np.ndarray:
+    """Points in a segment's frame, in m, moved into the model's by `placement`."""
+    r, t = placement
+    return points @ r.T + t
+
+
+def check(
+    vsp: ModuleType,
+    geom: str,
+    definition: od.Segment,
+    fc,
+    placement: tuple[pl.Matrix, pl.Vector] = pl.IDENTITY,
+) -> dict:
     """The measures for fuselage `geom` in the open OpenVSP model against the FreeCAD solid of
     `definition` at unit size `CHECK_UNIT_SIZE`, built through the bridge session `fc`, with each
-    measure's tolerance."""
+    measure's tolerance.
+
+    `placement` is the segment's in the model (`placement.placement`): its stations are in its own
+    frame and OpenVSP's surface is in the model's, so the solid and every point taken from the
+    definition are placed before they are measured, and every position reported is the model's
+    (oml.md section 2.1)."""
     solid_module = fc.module("oml_solid")
-    solid = solid_module.build(net.control_net(definition, CHECK_UNIT_SIZE))
+    solid = solid_module.build(net.control_net(definition, CHECK_UNIT_SIZE, placement))
     summary = solid_module.summary(solid)
 
     # At the stations.
@@ -281,7 +299,7 @@ def check(vsp: ModuleType, geom: str, definition: od.Segment, fc) -> dict:
     for st in definition.stations:
         if isinstance(st.section, od.Point):
             continue
-        pts = _section_points(st)
+        pts = _placed(_section_points(st), placement)
         d, us, _ = _to_openvsp(vsp, geom, pts)
         exact_to_vsp.append(d)
         u = float(np.median(us))
@@ -312,8 +330,8 @@ def check(vsp: ModuleType, geom: str, definition: od.Segment, fc) -> dict:
     # Between the stations: the patches' interiors to OpenVSP, with the normals there.
     grid = np.linspace(0.0, 1.0, PATCH_SAMPLES + 2)[1:-1]
     samples = [(p, s, f) for p in net.cell_patches(definition) for s in grid for f in grid]
-    ours = np.array([loft.patch_point(p, s, f) for p, s, f in samples])
-    ours_normals = np.array([loft.patch_normal(p, s, f) for p, s, f in samples])
+    ours = _placed(np.array([loft.patch_point(p, s, f) for p, s, f in samples]), placement)
+    ours_normals = np.array([loft.patch_normal(p, s, f) for p, s, f in samples]) @ placement[0].T
     ours_between, ours_u, ours_w = _to_openvsp(vsp, geom, ours)
     theirs_at_ours = _openvsp_normals(vsp, geom, list(zip(ours_u, ours_w, strict=True)))
     ours_angles = _angles_rad(ours_normals, [[list(c)] for c in theirs_at_ours])

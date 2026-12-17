@@ -16,6 +16,7 @@ import pytest
 from conftest import requires_freecad  # noqa: E402
 from oml import definition as od
 from oml import equivalence, vsp_io
+from oml import placement as pl
 
 pytestmark = requires_freecad
 
@@ -36,13 +37,21 @@ def vsp():
     module.ClearVSPModel()
 
 
+def _check(vsp, definition: od.Definition, fc) -> dict:
+    """The check of a one-segment definition against the component of its name in the open model,
+    the segment placed as the definition places it."""
+    segment = od.only_segment(definition)
+    geom = vsp_io.find_geom(vsp, segment.name)
+    return equivalence.check(vsp, geom, segment, fc, pl.placement(definition, segment))
+
+
 @pytest.mark.parametrize("shape", ["nose", "tail"])
 def test_oml_equivalence_today_report_complete(vsp, fc, tmp_path: Path, shape):
-    definition = od.only_segment(od.read(oml_export.OML_DIR / f"{shape}.toml"))
+    definition = od.read(oml_export.OML_DIR / f"{shape}.toml")
     vsp.ClearVSPModel()
     vsp.ReadVSPFile(str(oml_export.VSP3))
     vsp.Update()
-    report = equivalence.check(vsp, vsp_io.find_geom(vsp, definition.name), definition, fc)
+    report = _check(vsp, definition, fc)
     path = tmp_path / f"{shape}_equivalence.json"
     equivalence.write(report, path)
     back = json.loads(path.read_text(encoding="utf-8"))
@@ -110,7 +119,7 @@ def test_oml_equivalence_reports_normal_angle(vsp, fc, tmp_path: Path):
     end cap; such points are counted as skipped, not measured."""
     tail = od.read(oml_export.OML_DIR / "tail.toml")
     vsp_io.export(vsp, tail, tmp_path / "tail.vsp3")
-    report = equivalence.check(vsp, vsp_io.find_geom(vsp, "Tail"), od.only_segment(tail), fc)
+    report = _check(vsp, tail, fc)
     angles = report["normal_angle"]
     theirs = angles["openvsp_to_freecad"]
     assert math.degrees(theirs["grid_max_rad"]) == pytest.approx(TAIL_EXPORT_ANGLE_DEG, abs=0.5)
@@ -125,7 +134,7 @@ def test_oml_equivalence_finds_angle_peak_between_samples(vsp, fc, tmp_path: Pat
     between the grid points finds the peak (oml.md section 6, OQ-DES-OML62; IP-OML-67)."""
     tail = od.read(oml_export.OML_DIR / "tail.toml")
     vsp_io.export(vsp, tail, tmp_path / "tail.vsp3")
-    report = equivalence.check(vsp, vsp_io.find_geom(vsp, "Tail"), od.only_segment(tail), fc)
+    report = _check(vsp, tail, fc)
     found = report["normal_angle"]["openvsp_to_freecad"]
     assert found["max_rad"] > found["grid_max_rad"]
     assert math.degrees(found["max_rad"]) == pytest.approx(TAIL_EXPORT_PEAK_ANGLE_DEG, abs=0.3)
@@ -154,11 +163,11 @@ def test_oml_equivalence_finds_peak_between_samples(vsp, fc):
     wide in OpenVSP's parameter around the body, so the check's 64 points around fall on either side
     of it and read 0.117 mm. The search between the grid points finds it (oml.md section 6;
     IP-OML-33; the dense grid of oml24_loft_fit.csv reads 0.1608 mm)."""
-    nose = od.only_segment(od.read(oml_export.OML_DIR / "nose.toml"))
+    nose = od.read(oml_export.OML_DIR / "nose.toml")
     vsp.ClearVSPModel()
     vsp.ReadVSPFile(str(oml_export.VSP3))
     vsp.Update()
-    report = equivalence.check(vsp, vsp_io.find_geom(vsp, "Nose"), nose, fc)
+    report = _check(vsp, nose, fc)
     found = report["between_stations"]["openvsp_to_freecad"]
     assert found["grid_max_mm"] == pytest.approx(0.117, abs=0.002)
     assert found["max_mm"] == pytest.approx(0.161, abs=0.002)

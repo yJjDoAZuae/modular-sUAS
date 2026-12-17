@@ -448,6 +448,12 @@ class Segment:
     #: A round run of circles (oml.md section 3.9): built by revolving the loft's outline on one
     #: side of the axis, which the reader allows only where `round_refusal` finds nothing.
     round: bool = False
+    #: Where the segment sits (oml.md section 2.1): turned about its own origin by these angles,
+    #: about z, then y, then x of the fixed axes, then moved by the location, in its parent's frame
+    #: or, without a parent, the model's. Its stations and mirror planes are in its own frame.
+    location_m: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    rotation_rad: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    parent: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -540,8 +546,28 @@ class _Reader:
         segments: list[Segment] = []
         for i, entry in enumerate(raw):
             segments.append(self.segment_entry(entry, i, segments, limits))
+        self.parents(segments)
         self.segment = None
         return Definition(name, tuple(segments), limits)
+
+    def parents(self, segments: Sequence[Segment]) -> None:
+        """Each parent is another segment of the definition, and no chain of parents loops back,
+        so that every segment's placement composes up a chain that ends (oml.md section 2.1)."""
+        names = {sg.name: sg for sg in segments}
+        for sg in segments:
+            self.segment = sg.name
+            if sg.parent is None:
+                continue
+            if sg.parent not in names:
+                raise self.fail("parent", f"{sg.parent!r} is not a segment of this definition")
+            seen = [sg.name]
+            above = sg.parent
+            while above is not None:
+                if above in seen:
+                    chain = " -> ".join([*seen, above])
+                    raise self.fail("parent", f"the chain of parents loops: {chain}")
+                seen.append(above)
+                above = names[above].parent
 
     def segment_entry(
         self, entry: object, index: int, before: Sequence[Segment], limits: Limits | None
@@ -552,7 +578,26 @@ class _Reader:
         self.segment = name
         if any(sg.name == name for sg in before):
             raise self.fail("name", "is used by an earlier segment")
-        self.keys(t, ("name", "round", "tessellation", "mirror_plane", "copies", "station"), "")
+        self.keys(
+            t,
+            (
+                "name",
+                "round",
+                "location_m",
+                "rotation_rad",
+                "parent",
+                "tessellation",
+                "mirror_plane",
+                "copies",
+                "station",
+            ),
+            "",
+        )
+        location = self.vector3(t.get("location_m", [0.0, 0.0, 0.0]), "location_m")
+        rotation = self.vector3(t.get("rotation_rad", [0.0, 0.0, 0.0]), "rotation_rad")
+        parent = self.string(t["parent"], "parent") if "parent" in t else None
+        if parent == name:
+            raise self.fail("parent", "names the segment itself")
         is_round = t.get("round", False)
         if not isinstance(is_round, bool):
             raise self.fail("round", f"must be true or false, not {is_round!r}")
@@ -583,7 +628,24 @@ class _Reader:
                 self.station = refusal[0]
                 raise self.fail(refusal[1], refusal[2])
         self.station = None
-        return Segment(name, tuple(stations), planes, limits, points_round, copies, is_round)
+        return Segment(
+            name,
+            tuple(stations),
+            planes,
+            limits,
+            points_round,
+            copies,
+            is_round,
+            location,
+            rotation,
+            parent,
+        )
+
+    def vector3(self, value: object, field: str) -> tuple[float, float, float]:
+        if not isinstance(value, list) or len(value) != 3:
+            raise self.fail(field, "must be three numbers")
+        x, y, z = (self.number(c, field) for c in value)
+        return (x, y, z)
 
     def tessellation(self, value: object) -> int:
         t = self.table(value, "tessellation")
@@ -1189,6 +1251,12 @@ def _segment_lines(segment: Segment) -> list[str]:
     lines = ["", "[[segment]]", f"name = {_string(segment.name)}"]
     if segment.round:
         lines.append("round = true")
+    if segment.location_m != (0.0, 0.0, 0.0):
+        lines.append(f"location_m = {_vector(segment.location_m)}")
+    if segment.rotation_rad != (0.0, 0.0, 0.0):
+        lines.append(f"rotation_rad = {_vector(segment.rotation_rad)}")
+    if segment.parent is not None:
+        lines.append(f"parent = {_string(segment.parent)}")
     lines += ["", "[segment.tessellation]", f"points_round = {segment.points_round}"]
     for plane in segment.mirror_planes:
         normal = ", ".join(_number(c) for c in plane.normal)

@@ -3,6 +3,7 @@ name = "Tail"
 
 [[segment]]
 name = "Tail"
+location_m = [0.15, 0.0, 0.0]
 
 [segment.tessellation]
 points_round = 401
@@ -13,7 +14,7 @@ normal = [0.0, 1.0, 0.0]
 
 [[segment.station]]
 name = "station_1"
-x_m = 0.15
+x_m = 0.0
 
 [segment.station.section]
 type = "rounded_rectangle"
@@ -31,9 +32,9 @@ curvature = 0.0
 
 [[segment.station]]
 name = "station_2"
-x_m = 0.25
-points_along = 100
+x_m = 0.1
 z_m = 0.02
+points_along = 100
 
 [segment.station.section]
 type = "rounded_rectangle"

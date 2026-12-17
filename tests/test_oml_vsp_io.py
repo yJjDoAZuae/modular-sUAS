@@ -14,7 +14,8 @@ import numpy as np
 import oml_export
 import pytest
 from oml import definition as od
-from oml import vsp_io
+from oml import equivalence, vsp_io
+from oml import placement as pl
 
 #: Today's nose (cad/modular_sUAS_nose_tail.vsp3, `Nose`, at U = 1) as a definition file: a 60 mm
 #: circle closed flat, an 85 mm circle, and two 100 mm squares with 10 mm corners, the last closed
@@ -421,7 +422,7 @@ def _twin() -> od.Definition:
         body,
         name="Body",
         mirror_planes=(Y0, Z0),
-        stations=tuple(replace(s, x_m=s.x_m + 0.08) for s in body.stations),
+        location_m=(0.08, 0.0, 0.0),
     )
     return od.Definition("Twin", (duct, body), None)
 
@@ -440,6 +441,156 @@ def test_oml_import_components_as_segments(vsp, tmp_path: Path):
     )
     assert imported == _renamed(original)
     assert od.read(tmp_path / "t.toml") == imported
+
+
+#: How much farther a station's exact section, placed as the definition places its segment, may lie
+#: from OpenVSP's surface than the same section of the segment exported unplaced. OpenVSP's own
+#: approximation of a section (7.2e-6 m on the nose's 85 mm circle) is the same either way; what is
+#: left is the placement, which agrees to rounding (measured 1e-17 m; 1e-14 m in
+#: oml64_placement.csv).
+PLACED_ON_SURFACE_M = 1e-12
+
+
+def _station_distances_m(vsp, definition: od.Definition, placed: bool) -> np.ndarray:
+    """Each station's exact section's farthest distance from the OpenVSP component of its
+    segment's name, the section placed by `placement.placement` or left in the segment's frame."""
+    out = []
+    for segment in definition.segments:
+        geom = vsp_io.find_geom(vsp, segment.name)
+        r, t = pl.placement(definition, segment) if placed else pl.IDENTITY
+        for st in segment.stations:
+            d, _, _ = equivalence._to_openvsp(vsp, geom, equivalence._section_points(st) @ r.T + t)
+            out.append(float(np.max(d)))
+    return np.array(out)
+
+
+def _placed_off_surface_m(vsp, definition: od.Definition, tmp_path: Path) -> float:
+    """How much farther from OpenVSP's surface the stations lie, placed in the model open in `vsp`,
+    than unplaced in a model of the same segments exported without their placements. The model in
+    `vsp` is replaced by the unplaced one."""
+    placed = _station_distances_m(vsp, definition, placed=True)
+    bare = replace(
+        definition,
+        segments=tuple(
+            replace(sg, location_m=(0.0, 0.0, 0.0), rotation_rad=(0.0, 0.0, 0.0), parent=None)
+            for sg in definition.segments
+        ),
+    )
+    vsp_io.export(vsp, bare, tmp_path / "unplaced.vsp3")
+    return float(np.max(np.abs(placed - _station_distances_m(vsp, bare, placed=False))))
+
+
+def _placed_pair() -> od.Definition:
+    """A body moved and turned about all three axes, and a pod placed in the body's frame."""
+    (body,) = _nose().segments
+    body = replace(body, name="Body", location_m=(0.1, 0.02, -0.01), rotation_rad=(0.1, -0.2, 0.3))
+    pod = replace(
+        body,
+        name="Pod",
+        location_m=(0.05, 0.03, 0.0),
+        rotation_rad=(0.0, 0.0, 0.25),
+        parent="Body",
+    )
+    return od.Definition("Pair", (body, pod), None)
+
+
+def _close_placement(got: od.Definition, want: od.Definition) -> bool:
+    """The two definitions are the same but for rounding in the placement, which passes through
+    OpenVSP's degrees."""
+    for a, b in zip(got.segments, want.segments, strict=True):
+        if not (
+            np.allclose(a.location_m, b.location_m, rtol=0.0, atol=1e-15)
+            and np.allclose(a.rotation_rad, b.rotation_rad, rtol=0.0, atol=1e-15)
+        ):
+            return False
+    exact = [
+        replace(sg, location_m=w.location_m, rotation_rad=w.rotation_rad)
+        for sg, w in zip(got.segments, want.segments, strict=True)
+    ]
+    return replace(got, segments=tuple(exact)) == want
+
+
+def test_oml_import_placed_child_round_trips(vsp, tmp_path: Path):
+    """A body moved and turned, and a pod placed in its frame, go out as OpenVSP's location,
+    rotations and attachment and come back; OpenVSP draws each where the definition places it
+    (oml.md section 2.1; OQ-DES-OML64)."""
+    original = _placed_pair()
+    vsp_io.export(vsp, original, tmp_path / "pair.vsp3")
+    pod = vsp_io.find_geom(vsp, "Pod")
+    assert vsp.GetGeomName(vsp.GetGeomParent(pod)) == "Body"
+    imported = vsp_io.import_model(vsp, "Pair", [("Body", ()), ("Pod", ())])
+    assert _close_placement(imported, _renamed(original))
+    assert _placed_off_surface_m(vsp, original, tmp_path) < PLACED_ON_SURFACE_M
+
+
+def test_oml_import_station_offset_becomes_location(vsp, tmp_path: Path):
+    """A segment whose first station is off its origin exports as a component whose stations start
+    at its origin, and imports so: the same body, the offset now its location (oml.md section
+    2.1)."""
+    shift = 0.08
+    (body,) = _nose().segments
+    moved = replace(body, stations=tuple(replace(s, x_m=s.x_m + shift) for s in body.stations))
+    original = od.Definition("Nose", (moved,), None)
+    vsp_io.export(vsp, original, tmp_path / "moved.vsp3")
+    (got,) = vsp_io.import_model(vsp, "Nose", [("Nose", ())]).segments
+    assert got.location_m == pytest.approx((shift, 0.0, 0.0), abs=1e-15)
+    assert [s.x_m for s in got.stations] == pytest.approx([s.x_m for s in body.stations], abs=1e-15)
+    (want,) = _renamed(_nose()).segments
+    assert (
+        replace(
+            got,
+            location_m=want.location_m,
+            stations=tuple(
+                replace(s, x_m=w.x_m) for s, w in zip(got.stations, want.stations, strict=True)
+            ),
+        )
+        == want
+    )
+    imported = od.Definition("Nose", (got,), None)
+    assert _placed_off_surface_m(vsp, imported, tmp_path) < PLACED_ON_SURFACE_M
+
+
+def test_oml_import_rotation_center_folded_into_location(vsp, tmp_path: Path):
+    """A component turned about a center along its length, OpenVSP's `Origin`, imports with that
+    center folded into its location: the definition places it where OpenVSP draws it."""
+    original = _with_segment(_nose(), rotation_rad=(0.2, 0.3, -0.4), location_m=(0.01, 0.0, 0.02))
+    vsp_io.export(vsp, original, tmp_path / "origin.vsp3")
+    geom = vsp_io.find_geom(vsp, "Nose")
+    vsp.SetParmVal(geom, "Origin", "XForm", 0.4)
+    vsp.Update()
+    imported = vsp_io.import_model(vsp, "Nose", [("Nose", ())])
+    (segment,) = imported.segments
+    assert not np.allclose(segment.location_m, (0.01, 0.0, 0.02))
+    assert _placed_off_surface_m(vsp, imported, tmp_path) < PLACED_ON_SURFACE_M
+
+
+def test_oml_import_parent_rotation_center_carries_child(vsp, tmp_path: Path):
+    """A parent turned about a center along its length carries its child with it: the parent's
+    folded location places the child where OpenVSP draws it (measured 2e-17 m)."""
+    vsp_io.export(vsp, _placed_pair(), tmp_path / "pair.vsp3")
+    vsp.SetParmVal(vsp_io.find_geom(vsp, "Body"), "Origin", "XForm", 0.4)
+    vsp.Update()
+    imported = vsp_io.import_model(vsp, "Pair", [("Body", ()), ("Pod", ())])
+    assert imported.segments[1].parent == "Body"
+    assert _placed_off_surface_m(vsp, imported, tmp_path) < PLACED_ON_SURFACE_M
+
+
+@pytest.mark.parametrize("flag", vsp_io.ATTACH_FLAGS)
+def test_oml_import_child_not_in_parent_frame_refused(vsp, tmp_path: Path, flag):
+    """A child attached to its parent in translation or rotation alone is refused, naming the
+    flag: the definition holds a child placed in its parent's frame in both only (oml.md section
+    2.1)."""
+    vsp_io.export(vsp, _placed_pair(), tmp_path / "pair.vsp3")
+    vsp.SetParmVal(vsp_io.find_geom(vsp, "Pod"), flag, "Attach", 0.0)
+    vsp.Update()
+    with pytest.raises(vsp_io.ModelRefused, match=f"'Pod': {flag} is 0.0"):
+        vsp_io.import_model(vsp, "Pair", [("Body", ()), ("Pod", ())])
+
+
+def test_oml_import_child_without_its_parent_refused(vsp, tmp_path: Path):
+    vsp_io.export(vsp, _placed_pair(), tmp_path / "pair.vsp3")
+    with pytest.raises(vsp_io.ModelRefused, match="parent 'Body'.s frame, which is not one"):
+        vsp_io.import_model(vsp, "Pair", [("Pod", ())])
 
 
 def test_oml_import_component_not_in_model_refused(vsp, tmp_path: Path):

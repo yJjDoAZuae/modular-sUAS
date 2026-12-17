@@ -600,6 +600,59 @@ def test_oml_definition_segment_name_repeated_refused():
     assert (error.segment, error.field) == ("nose", "name")
 
 
+def _placed(text: str, segment: str, keys: str) -> str:
+    """`text` with `keys` written into the segment named `segment`."""
+    head = f'[[segment]]\nname = "{segment}"\n'
+    assert text.count(head) == 1
+    return text.replace(head, head + keys, 1)
+
+
+#: TWO with the duct moved, turned and placed in the nose's frame (oml.md section 2.1).
+PLACED = _placed(
+    TWO,
+    "duct",
+    'location_m = [0.1, 0.02, -0.01]\nrotation_rad = [0.1, -0.2, 0.3]\nparent = "nose"\n',
+)
+
+
+def test_oml_definition_placement_read_and_round_trips():
+    """A segment's location, rotations and parent are read, default to none, and are written back
+    only when set (oml.md section 2.1)."""
+    nose, duct = _parse(PLACED).segments
+    assert (nose.location_m, nose.rotation_rad, nose.parent) == ((0.0,) * 3, (0.0,) * 3, None)
+    assert duct.location_m == (0.1, 0.02, -0.01)
+    assert duct.rotation_rad == (0.1, -0.2, 0.3)
+    assert duct.parent == "nose"
+    text = od.dumps(_parse(PLACED))
+    assert _parse(text) == _parse(PLACED)
+    assert text.count("location_m") == text.count("rotation_rad") == text.count("parent =") == 1
+
+
+@pytest.mark.parametrize(
+    ("keys", "field"),
+    [
+        ("location_m = [0.1, 0.0]\n", "location_m"),
+        ('rotation_rad = [0.1, 0.0, "x"]\n', "rotation_rad"),
+        ('parent = "duct"\n', "parent"),
+        ('parent = "wing"\n', "parent"),
+    ],
+)
+def test_oml_definition_bad_placement_refused(keys, field):
+    """A location or rotation that is not three numbers, a segment its own parent, and a parent
+    that is not a segment of the definition are refused, naming the segment and the key."""
+    error = _refused(_placed(TWO, "duct", keys))
+    assert (error.segment, error.field) == ("duct", field)
+
+
+def test_oml_definition_parent_loop_refused():
+    """A chain of parents that comes back to where it started has no placement to compose, and is
+    refused, naming the chain."""
+    text = _placed(_placed(TWO, "duct", 'parent = "nose"\n'), "nose", 'parent = "duct"\n')
+    error = _refused(text)
+    assert error.field == "parent"
+    assert "loops: nose -> duct -> nose" in str(error)
+
+
 def test_oml_definition_refusal_names_the_segment():
     error = _refused(
         TWO.replace("width_m = 0.1", "width_m = -0.1").replace("width_m = -0.1", "width_m = 0.1", 1)

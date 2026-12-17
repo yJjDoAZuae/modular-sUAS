@@ -230,11 +230,20 @@ Each segment of the definition holds exactly what an OpenVSP `FuselageGeom` hold
   copies are made about the model's origin after it is placed. The import reads OpenVSP's whole
   transform, folding a nonzero `Origin` $c$ along the axis exactly into the location
   ($\mathbf{l} + \mathbf{c} - \mathbf{R} \mathbf{c}$), and refuses OpenVSP's other attach
-  modes; the export writes `Origin` 0, the rotations in degrees, the parent and both attach flags.
-  Measured exact against OpenVSP ([oml64_placement.csv](../data/oml64_placement.csv)). **Not yet
-  implemented** (IP-OML-69).
-- **Stations**: the position of each cross-section along the body axis, in model units, in the
-  segment's own frame.
+  modes; the export writes `Origin` 0, the rotations in degrees, the parent (created before its
+  child) and both attach flags. Measured exact against OpenVSP
+  ([oml64_placement.csv](../data/oml64_placement.csv)). The import reads a component's stations
+  from its own origin, so a segment's stations always start at 0 on import and where the first
+  one sat goes into the location: a definition whose first station is at $x_0 \ne 0$
+  exports and
+  imports back as the same body with its stations shifted by $-x_0$ and $x_0$ added along its
+  turned $x$ axis to its location. Today's tail is such a body, at 0.15 m. The FreeCAD builder
+  places each segment's solid by its composed placement, a rigid motion of exact geometry, before
+  making its copies (IP-OML-69). The equivalence check places the solid and the definition's
+  points the same way, so that it compares them with OpenVSP's surface in the model's frame and
+  reports positions there (§6).
+- **Stations**: the position of each cross-section along the segment's own $x$ axis, in model
+  units, from its origin.
 - **A cross-section per station**: its type and that type's parameters (for a rounded
   rectangle, width, height and corner radii; for an ellipse, its axes; and so on).
 - **Loft controls per station and side**: angle, strength, curvature, slew and the continuity
@@ -2875,6 +2884,12 @@ own name is given too, since no component's is the shape's. A name that is not e
 component of the model, or one given twice, is refused. On the command line each component is
 written `NAME=plane:ny,nz/plane:ny,nz`.
 
+Each component's placement is read as its segment's (§2.1; IP-OML-69): its stations from its own
+origin, its location and rotations from `XForm`, with a nonzero `Origin` folded into the location,
+and its parent by name. The import refuses, naming the component and the flag, a child attached to
+its parent in translation or rotation alone, and a child whose parent is not among the components
+imported. Each segment's symmetry is checked against its mirror planes in its own frame.
+
 The import reads a fuselage, and a body of revolution once §3.9 is built (IP-OML-47). It refuses,
 naming the component and what it found, any other kind of component, a fuselage marked as a
 void (`Negative_Volume_Flag`), and a station that OpenVSP moves, turns or scales off its place
@@ -2921,7 +2936,7 @@ each station, cross-section type and parameter, and loft control, set to the def
 values, with a side that sets a curvature and leaves its direction blank written with the
 direction the loft finds set (§3.3; **not yet implemented**, IP-OML-61), and the definition's copies
 as the component's symmetry flags, leaving `Sym_Ancestor` and its origin flag at OpenVSP's
-defaults, which copy a component with no parent about the model's origin (IP-OML-39), each segment as one fuselage component of its name (IP-OML-43). A shape that came in through §4 goes back out with the same values it came in with. The
+defaults, which copy a component with no parent about the model's origin (IP-OML-39), each segment as one fuselage component of its name (IP-OML-43), placed as §2.1 says: its parent's component created first, the child attached to it in translation and rotation, its location the segment's with its first station's position added along its turned axis, less the parent's first station's, so that the component's stations start at its origin, its rotations in degrees and `Origin` 0. A child with copies is written `Sym_Ancestor` 0, which copies it about the model's origin as the definition does (IP-OML-69). A shape that came in through §4 goes back out with the same values it came in with. The
 exported file is then opened again through the API and checked against the definition, so that
 a value the API silently clamps or ignores is caught.
 
@@ -9011,7 +9026,19 @@ revolved surface along an edge of the solid.
 | Test name | Input | Pass criterion |
 | --- | --- | --- |
 | `test_oml_import_definition_round_trips` | A `.vsp3` read to a definition and written back | Every station, cross-section parameter and loft control read back equal |
-| `test_oml_import_components_as_segments` | A definition of a duct with its XZ copy and a body behind it, exported and imported by its two components' names | Two components of the segments' names; imported as two segments equal to the definition, and the file written reads back equal |
+| `test_oml_import_components_as_segments` | A definition of a duct with its XZ copy and a body placed 0.08 m behind it, exported and imported by its two components' names | Two components of the segments' names; imported as two segments equal to the definition, and the file written reads back equal |
+| `test_oml_placement_rotation_order_is_openvsp` | Quarter turns about z, about y, and about x then y | The x axis goes to +y, to −z, and to +y: z first, then y, then x of the fixed axes, as OpenVSP |
+| `test_oml_placement_composes_up_the_parents` | Three segments, each the child of the one before, each moved and turned | A point of the last's frame lands where placing it by each in turn puts it, within 10⁻¹⁵ m |
+| `test_oml_placement_of_unplaced_segment_is_identity` | A segment with no location, rotation or parent | The identity |
+| `test_oml_definition_placement_read_and_round_trips` | Two segments, the second moved, turned and the child of the first | Read as written, the first at its defaults; written back once each and read back equal |
+| `test_oml_definition_bad_placement_refused` | A location of two numbers, a rotation with a string, a segment its own parent, a parent not in the definition | Each refused, naming the segment and the key |
+| `test_oml_definition_parent_loop_refused` | Two segments each the other's parent | Refused, naming the chain `nose -> duct -> nose` |
+| `test_oml_import_placed_child_round_trips` | A body moved and turned about all three axes and a pod placed in its frame, exported and imported | The pod is the body's child in OpenVSP; imported equal to the definition but for rounding through degrees (10⁻¹⁵); every station's exact section, placed, as far from OpenVSP's surface as unplaced, within 10⁻¹² m |
+| `test_oml_import_station_offset_becomes_location` | Today's nose with its stations shifted 0.08 m | Imported with its stations from 0 and location (0.08, 0, 0), otherwise equal; drawn where OpenVSP draws it |
+| `test_oml_import_rotation_center_folded_into_location` | A turned nose with OpenVSP's `Origin` set to 0.4 | Imported with the center folded into its location; drawn where OpenVSP draws it, within 10⁻¹² m |
+| `test_oml_import_parent_rotation_center_carries_child` | The placed pair with the body's `Origin` set to 0.4 | The pod, placed through its parent's folded location, drawn where OpenVSP draws it (measured 2×10⁻¹⁷ m) |
+| `test_oml_import_child_not_in_parent_frame_refused` | The placed pair with the pod's `Trans_Attach_Flag` or `Rots_Attach_Flag` 0 | Refused, naming the component and the flag |
+| `test_oml_import_child_without_its_parent_refused` | The placed pair, the pod alone imported | Refused, naming the parent |
 | `test_oml_import_component_not_in_model_refused` | A component name the model does not hold | Refused, naming it |
 | `test_oml_import_component_given_twice_refused` | One component named twice | Refused, naming it |
 | `test_oml_import_segment_checks_its_own_planes` | The duct given the body's plane y = 0 | Refused, naming the duct and the plane |
@@ -9169,6 +9196,7 @@ revolved surface along an edge of the solid.
 | `test_oml_solid_segments_fused_without_copy` | The same without the duct's copy | One closed, valid solid, larger than the body of revolution alone and smaller than with the copy |
 | `test_oml_solid_segments_that_do_not_meet_kept_apart` | The body of revolution moved 100 mm aft, clear of the duct | One compound of 2 valid, closed solids whose volume is the two segments' built alone |
 | `test_oml_solid_copies_that_do_not_meet_kept_apart` | Today's tail 60 mm off the center plane with its XZ copy | 2 valid, closed solids of 1,186,335.1 mm³, symmetric about y = 0 ([oml63_disjoint_bodies.csv](../data/oml63_disjoint_bodies.csv)) |
+| `test_oml_solid_placed_segments_move_rigidly` | Today's nose as a body moved and turned about all three axes and a pod placed in its frame | Each solid of the nose's volume (10⁻¹²), and every point of the unplaced solid, moved by the segment's composed placement, on it within 10⁻⁹ mm |
 | `test_oml_solid_round_run_same_as_loft` | The body of revolution built round and lofted | Valid; volume 1083833.8 mm³; fewer faces; no symmetric difference |
 | `test_oml_solid_round_run_reaches_sphere` | A 100 mm sphere as a round run of 16 spans, points at the ends | Valid; every sampled surface point within 0.0075 mm of the sphere |
 | `test_oml_solid_capped_round_run_same_as_loft` | The body of revolution with an edge, a sharp and a round cap behind, built round and lofted | Each one valid solid with the lofted volume within 10⁻⁸, fewer faces and no symmetric difference ([oml65_round_caps.csv](../data/oml65_round_caps.csv)) |

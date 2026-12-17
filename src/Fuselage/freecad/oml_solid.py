@@ -198,11 +198,32 @@ def with_copies(solid, copies, name):
     return _fused(bodies[0].fuse(bodies[1:]).removeSplitter(), name, "fusing its copies")
 
 
+def placed(solid, placement):
+    """The solid moved to where its segment sits in the model (oml.md section 2.1): turned by the
+    placement's rotation matrix about the origin, then moved by its translation, in mm. A rigid
+    motion, so the geometry stays exact and planes stay planes.
+
+    **The geometry is moved, not the shape's location.** A shape moved by its location alone
+    carries the move as its `Placement`, which a `Part::Feature` given the shape takes over as its
+    own; the cowl's blank then sets that placement from its sheet and the move is lost, leaving
+    today's tail 150 mm off the cutting tools with its size and volume unchanged (measured
+    2026-12-16, every tail cowl test failing)."""
+    if placement is None:
+        return solid
+    r, t = placement["matrix"], placement["translation_mm"]
+    m = App.Matrix()
+    for i in range(3):
+        for j in range(3):
+            setattr(m, f"A{i + 1}{j + 1}", r[i][j])
+        setattr(m, f"A{i + 1}4", t[i])
+    return solid.transformed(m, True)
+
+
 def build(net):
-    """The segment's solid with its copies, from its control net: a compound of separate solids
+    """The segment's solid, placed, with its copies, from its control net: a compound of separate solids
     where the copies do not all meet it. Raises ValueError, naming the body, where the faces do not
     close into a valid solid or the copies fuse into one that is not valid."""
-    return with_copies(body(net), net["copies"], net["name"])
+    return with_copies(placed(body(net), net["placement"]), net["copies"], net["name"])
 
 
 def build_definition(nets, name):
@@ -267,9 +288,11 @@ def from_definition(name, u=1.0):
 def unfused_from_definition(name, u=1.0):
     """As `from_definition`, for a definition of one segment without copies only, which is all the
     cowls are cut from (`oml.net.cowl_segment`; cowl.md OQ-DES-CW44)."""
-    from oml import net
+    from oml import net, placement
 
-    return build(net.control_net(net.cowl_segment(_read(name)), u))
+    source = _read(name)
+    segment = net.cowl_segment(source)
+    return build(net.control_net(segment, u, placement.placement(source, segment)))
 
 
 def summary(solid):

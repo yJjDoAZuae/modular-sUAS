@@ -21,6 +21,7 @@ import numpy as np
 
 from oml import definition as od
 from oml import loft
+from oml import placement as pl
 from oml import sections as sec
 
 #: The file type each definition section becomes, by the name of OpenVSP's constant.
@@ -348,7 +349,9 @@ AXIAL_COPY: dict[int, tuple[float, float, float]] = {
 def copy_parms(definition: od.Segment) -> dict[str, float]:
     """OpenVSP's component symmetry for the segment's copies (oml.md section 5). `Sym_Ancestor` and
     `Sym_Ancestor_Origin_Flag` stay at OpenVSP's defaults, 1 and on, which copy a component with no
-    parent about the model's origin (measured 2026-12-16)."""
+    parent about the model's origin (measured 2026-12-16); a child's copies are made about the
+    model's origin too, by `Sym_Ancestor` 0, since the definition holds copies in the model's frame
+    only (oml.md section 2.1)."""
     copies = definition.copies
     parms = {
         "Sym_Planar_Flag": float(sum(bit for bit, n in PLANAR_COPY.items() if n in copies.planes)),
@@ -357,11 +360,33 @@ def copy_parms(definition: od.Segment) -> dict[str, float]:
     if copies.axis is not None:
         parms["Sym_Axial_Flag"] = float(next(b for b, a in AXIAL_COPY.items() if a == copies.axis))
         parms["Sym_Rot_N"] = float(copies.axis_count)
+    if definition.parent is not None and copies != od.NO_COPIES:
+        parms["Sym_Ancestor"] = 0.0
     return parms
 
 
-def build(vsp: ModuleType, definition: od.Segment) -> str:
-    """Add the definition to the open model as one fuselage, and return its geometry id.
+def xform_parms(definition: od.Segment, parent_x0_m: float = 0.0) -> dict[str, float]:
+    """The component's transform for the segment's placement (oml.md section 2.1), in OpenVSP's
+    names and degrees. A fuselage's own frame starts at its first station, so its location is the
+    segment's moved by the turned offset of that station, R (x0, 0, 0), and, for a child, less its
+    parent's own first station's x, `parent_x0_m`, from which OpenVSP measures it. `Origin` is 0:
+    the rotation is about the component's origin."""
+    x0, _length = body_extent_m(for_openvsp(definition))
+    r = pl.rotation_matrix(definition.rotation_rad)
+    location = np.array(definition.location_m) + r @ (x0 * pl.X_AXIS)
+    location[0] -= parent_x0_m
+    parms = {name: float(v) for name, v in zip(LOCATION_PARMS, location, strict=True)}
+    for name, angle in zip(ROTATION_PARMS, definition.rotation_rad, strict=True):
+        parms[name] = math.degrees(angle)
+    parms["Origin"] = 0.0
+    return parms
+
+
+def build(
+    vsp: ModuleType, definition: od.Segment, parent_geom: str = "", parent_x0_m: float = 0.0
+) -> str:
+    """Add the definition to the open model as one fuselage, placed as the segment is, as a child
+    of `parent_geom` where it has a parent, and return its geometry id.
 
     A station's position is clamped between its neighbors' last-updated positions, so positions
     are set in order with an update after each; the side ties default to on and copy L over R, so
@@ -369,11 +394,15 @@ def build(vsp: ModuleType, definition: od.Segment) -> str:
     """
     definition = for_openvsp(definition)
     parms = station_parms(definition)
-    x0, length = body_extent_m(definition)
-    geom = vsp.AddGeom("FUSELAGE")
+    _x0, length = body_extent_m(definition)
+    geom = vsp.AddGeom("FUSELAGE", parent_geom)
     vsp.SetGeomName(geom, definition.name)
     vsp.SetParmVal(geom, "Length", "Design", length)
-    vsp.SetParmVal(geom, "X_Rel_Location", "XForm", x0)
+    for name, value in xform_parms(definition, parent_x0_m).items():
+        vsp.SetParmVal(geom, name, "XForm", value)
+    if parent_geom:
+        for flag in ATTACH_FLAGS:
+            vsp.SetParmVal(geom, flag, "Attach", ATTACH_COMPONENT)
     vsp.SetParmVal(geom, "Tess_W", "Shape", float(definition.points_round))
     for name, value in copy_parms(definition).items():
         vsp.SetParmVal(geom, name, "Sym", value)
@@ -426,17 +455,34 @@ def find_geom(vsp: ModuleType, name: str) -> str:
     return str(found[0])
 
 
-def readback_errors(vsp: ModuleType, geom: str, definition: od.Segment) -> list[str]:
-    """Every parameter of `geom` that differs from what `station_parms` asks for."""
-    definition = for_openvsp(definition)
+def _read_differs(got: float, wrote: float) -> bool:
+    """Whether a value read back differs from the one written by more than rounding: relative to
+    the value, or absolute below one unit, so that a written zero is not held to zero exactly."""
+    return abs(got - wrote) > READBACK_TOL * max(1.0, abs(wrote))
+
+
+def readback_errors(
+    vsp: ModuleType, geom: str, definition: od.Segment, parent_x0_m: float = 0.0
+) -> list[str]:
+    """Every parameter of `geom` that differs from what `station_parms` asks for, its placement and
+    parent included."""
     errors = []
+    for name, value in xform_parms(definition, parent_x0_m).items():
+        got = vsp.GetParmVal(geom, name, "XForm")
+        if _read_differs(got, value):
+            errors.append(f"{name} reads {got!r}, not {value!r}")
+    parent_id = vsp.GetGeomParent(geom)
+    got_parent = None if parent_id in NO_PARENT else vsp.GetGeomName(parent_id)
+    if got_parent != definition.parent:
+        errors.append(f"its parent reads {got_parent!r}, not {definition.parent!r}")
+    definition = for_openvsp(definition)
     for name, value in copy_parms(definition).items():
         got = vsp.GetParmVal(geom, name, "Sym")
         if got != value:
             errors.append(f"{name}: wrote {value!r}, read {got!r}")
     for name, value in cap_parms(definition).items():
         got = vsp.GetParmVal(vsp.FindParm(geom, name, "EndCap"))
-        if abs(got - value) > READBACK_TOL * max(1.0, abs(value)):
+        if _read_differs(got, value):
             errors.append(f"{name} reads {got!r}, not {value!r}")
     got_round = vsp.GetParmVal(geom, "Tess_W", "Shape")
     if got_round != definition.points_round:
@@ -452,7 +498,7 @@ def readback_errors(vsp: ModuleType, geom: str, definition: od.Segment) -> list[
             continue
         for name, value in p.items():
             got = vsp.GetParmVal(vsp.GetXSecParm(xs, name))
-            if abs(got - value) > READBACK_TOL * max(1.0, abs(value)):
+            if _read_differs(got, value):
                 errors.append(f"station {st.name!r}: {name} reads {got!r}, not {value!r}")
         if isinstance(st.section, od.FreeForm):
             u, pts = edit_points(st.section)
@@ -461,7 +507,7 @@ def readback_errors(vsp: ModuleType, geom: str, definition: od.Segment) -> list[
             flat = [c for xy in pts for c in xy] + u
             got = [c for xy in got_pts for c in xy] + got_u
             if len(got) != len(flat) or any(
-                abs(a - b) > READBACK_TOL * max(1.0, abs(b)) for a, b in zip(got, flat, strict=True)
+                _read_differs(a, b) for a, b in zip(got, flat, strict=True)
             ):
                 errors.append(f"station {st.name!r}: the edit curve's points did not hold")
     return errors
@@ -475,15 +521,29 @@ def export(vsp: ModuleType, definition: od.Definition, path: Path) -> None:
     survive the write; the file is left in place so that it can be inspected.
     """
     vsp.ClearVSPModel()
-    for segment in definition.segments:
-        build(vsp, segment)
+    by_name = {sg.name: sg for sg in definition.segments}
+
+    def parent_x0_m(segment: od.Segment) -> float:
+        if segment.parent is None:
+            return 0.0
+        return body_extent_m(for_openvsp(by_name[segment.parent]))[0]
+
+    geoms: dict[str, str] = {}
+    pending = list(definition.segments)
+    while pending:  # parents before their children; the reader refused a loop
+        for segment in pending:
+            if segment.parent is None or segment.parent in geoms:
+                parent_geom = "" if segment.parent is None else geoms[segment.parent]
+                geoms[segment.name] = build(vsp, segment, parent_geom, parent_x0_m(segment))
+                pending.remove(segment)
+                break
     vsp.WriteVSPFile(str(path))
     vsp.ClearVSPModel()
     vsp.ReadVSPFile(str(path))
     vsp.Update()
     errors = []
     for segment in definition.segments:
-        found = readback_errors(vsp, find_geom(vsp, segment.name), segment)
+        found = readback_errors(vsp, find_geom(vsp, segment.name), segment, parent_x0_m(segment))
         errors += [f"segment {segment.name!r}: {e}" for e in found]
     if errors:
         raise RuntimeError(f"{path}: the export did not hold its values:\n  " + "\n  ".join(errors))
@@ -514,14 +574,16 @@ STATION_CURVE_DEFAULTS = {"DeltaX": 0.0, "DeltaY": 0.0, "Theta": 0.0, "Scale": 1
 #: The kind of component the import reads, as OpenVSP's `GetGeomTypeName` gives it.
 FUSELAGE_KIND = "Fuselage"
 
-#: The geometry's own transform, which must be the identity apart from its position along x.
-UNSUPPORTED_XFORM = (
-    "Y_Rel_Location",
-    "Z_Rel_Location",
-    "X_Rel_Rotation",
-    "Y_Rel_Rotation",
-    "Z_Rel_Rotation",
-)
+#: The component's transform: its location and its rotations about x, y and z, in OpenVSP's
+#: degrees, which the definition holds as the segment's placement (oml.md section 2.1).
+LOCATION_PARMS = ("X_Rel_Location", "Y_Rel_Location", "Z_Rel_Location")
+ROTATION_PARMS = ("X_Rel_Rotation", "Y_Rel_Rotation", "Z_Rel_Rotation")
+#: The attach flags' value that places a child in its parent component's frame, in translation
+#: and in rotation alike: the only attachment the definition holds (oml.md section 2.1).
+ATTACH_COMPONENT = 1.0
+ATTACH_FLAGS = ("Trans_Attach_Flag", "Rots_Attach_Flag")
+#: `GetGeomParent`'s answer for a component with no parent.
+NO_PARENT = ("", "NONE")
 
 
 class ModelRefused(ValueError):
@@ -669,16 +731,10 @@ def read_segment(
             f"{name!r}: Negative_Volume_Flag is set; OpenVSP cuts it from other components as a "
             "void, and the definition holds a solid (oml.md section 4)"
         )
-    for parm in UNSUPPORTED_XFORM:
-        value = vsp.GetParmVal(geom, parm, "XForm")
-        if value != 0.0:
-            raise ModelRefused(
-                f"{name!r}: {parm} is {value!r}; the definition holds a body along the x axis only"
-            )
     if vsp.GetParmVal(geom, "Scale", "XForm") != 1.0:
         raise ModelRefused(f"{name!r}: its scale is not 1")
+    location, rotation, parent = _read_placement(vsp, geom, name)
     copies = _read_copies(vsp, geom, name, mirror_planes)
-    x0 = vsp.GetParmVal(geom, "X_Rel_Location", "XForm")
     length = vsp.GetParmVal(geom, "Length", "Design")
     surf = vsp.GetXSecSurf(geom, 0)
     count = vsp.GetNumXSec(surf)
@@ -721,7 +777,7 @@ def read_segment(
         stations.append(
             od.Station(
                 name=station,
-                x_m=x0 + _get(vsp, xs, "XLocPercent") * length,
+                x_m=_get(vsp, xs, "XLocPercent") * length,
                 y_m=_get(vsp, xs, "YLocPercent") * length,
                 z_m=_get(vsp, xs, "ZLocPercent") * length,
                 continuity=continuity,
@@ -736,7 +792,59 @@ def read_segment(
     # A fuselage of circles on its axis with the same controls on all sides is read as round
     # (oml.md section 3.9): the same surface, built by revolving its outline.
     is_round = od.round_refusal(kept) is None
-    return od.Segment(name, kept, mirror_planes, None, points_round, copies, is_round)
+    return od.Segment(
+        name,
+        kept,
+        mirror_planes,
+        None,
+        points_round,
+        copies,
+        is_round,
+        location,
+        rotation,
+        parent,
+    )
+
+
+def _read_placement(
+    vsp: ModuleType, geom: str, name: str
+) -> tuple[tuple[float, float, float], tuple[float, float, float], str | None]:
+    """The component's placement as the segment's: its location, its rotations in radians and its
+    parent's name (oml.md section 2.1). The stations are read in the component's own frame, from
+    its origin, so OpenVSP's location is the segment's; a rotation center `Origin` along the
+    component's length is folded exactly into the location, l + c - R c. A parent is held only with
+    both attach flags set to the component."""
+    rotation = tuple(math.radians(vsp.GetParmVal(geom, p, "XForm")) for p in ROTATION_PARMS)
+    r = pl.rotation_matrix(rotation)
+    location = np.array([vsp.GetParmVal(geom, p, "XForm") for p in LOCATION_PARMS])
+    origin = vsp.GetParmVal(geom, "Origin", "XForm") * vsp.GetParmVal(geom, "Length", "Design")
+    center = origin * pl.X_AXIS
+    location = location + center - r @ center
+    parent_id = vsp.GetGeomParent(geom)
+    parent = None
+    if parent_id not in NO_PARENT:
+        parent = vsp.GetGeomName(parent_id)
+        for flag in ATTACH_FLAGS:
+            value = vsp.GetParmVal(geom, flag, "Attach")
+            if value != ATTACH_COMPONENT:
+                raise ModelRefused(
+                    f"{name!r}: {flag} is {value!r}; the definition holds a child placed in its "
+                    "parent component's frame, in translation and rotation alike, only (oml.md "
+                    "section 2.1)"
+                )
+    rx, ry, rz = rotation
+    return (float(location[0]), float(location[1]), float(location[2])), (rx, ry, rz), parent
+
+
+def _model_placement(vsp: ModuleType, geom: str) -> tuple[pl.Matrix, pl.Vector]:
+    """Where the component sits in the model: its own placement, then its parents' in turn."""
+    name = vsp.GetGeomName(geom)
+    location, rotation, _parent = _read_placement(vsp, geom, name)
+    out = (pl.rotation_matrix(rotation), np.array(location))
+    parent_id = vsp.GetGeomParent(geom)
+    if parent_id in NO_PARENT:
+        return out
+    return pl.compose(_model_placement(vsp, parent_id), out)
 
 
 def _read_closure(vsp: ModuleType, geom: str, prefix: str, station: str) -> od.Closure:
@@ -822,24 +930,33 @@ def mirrored_w(plane: od.MirrorPlane, w: float) -> float:
     return (2 * w_plane - w) % 1.0
 
 
-def largest_asymmetry_m(vsp: ModuleType, geom: str, plane: od.MirrorPlane) -> float:
+def largest_asymmetry_m(
+    vsp: ModuleType,
+    geom: str,
+    plane: od.MirrorPlane,
+    placement: tuple[pl.Matrix, pl.Vector] = pl.IDENTITY,
+) -> float:
     """How far OpenVSP's surface lies from its own image in `plane`, at its worst sample.
 
     Each image is projected onto the surface by OpenVSP's local search, started at the image's
     expected parameters: a full search costs 0.1 s a point, 16 times the local one (measured
     2026-12-02). A search that settles in the wrong place can only report a larger distance, so it
     can refuse a symmetric body but never pass an asymmetric one.
+
+    The plane is the segment's own, so each point is taken back to the segment's frame by its
+    `placement` in the model, reflected there, and placed again (oml.md section 2.1).
     """
-    n = plane.normal
+    n = np.array(plane.normal)
+    r, t = placement
     worst = 0.0
     for k in range(SYMMETRY_U_SAMPLES):
         u = (k + 0.5) / SYMMETRY_U_SAMPLES
         for j in range(SYMMETRY_W_SAMPLES):
             w = j / SYMMETRY_W_SAMPLES
             p = vsp.CompPnt01(geom, 0, u, w)
-            xyz = (p.x(), p.y(), p.z())
-            dot = sum(a * b for a, b in zip(xyz, n, strict=True))
-            image = vsp.vec3d(*(a - 2 * dot * b for a, b in zip(xyz, n, strict=True)))
+            own = r.T @ (np.array([p.x(), p.y(), p.z()]) - t)
+            reflected = r @ (own - 2 * float(own @ n) * n) + t
+            image = vsp.vec3d(*(float(c) for c in reflected))
             distance, _u, _w = vsp.ProjPnt01Guess(geom, 0, image, u, mirrored_w(plane, w))
             worst = max(worst, float(distance))
     return worst
@@ -857,8 +974,9 @@ def import_segment(
     does not let it impose a symmetry the authored shape does not have (oml.md section 4).
     """
     segment = read_segment(vsp, geom, mirror_planes)
+    placement = _model_placement(vsp, geom)
     for plane in mirror_planes:
-        worst = largest_asymmetry_m(vsp, geom, plane)
+        worst = largest_asymmetry_m(vsp, geom, plane, placement)
         if worst > symmetry_tol_m:
             raise ModelRefused(
                 f"{segment.name!r} is not symmetric about mirror plane {plane.name!r}: its "
@@ -896,6 +1014,12 @@ def import_model(
                 f"{name!r}: the model has {len(found)} components named {component!r}, not one"
             )
         segments.append(import_segment(vsp, str(found[0]), planes, symmetry_tol_m))
+    for segment in segments:
+        if segment.parent is not None and segment.parent not in names:
+            raise ModelRefused(
+                f"{name!r}: component {segment.name!r} is placed in its parent "
+                f"{segment.parent!r}'s frame, which is not one of the components imported"
+            )
     return od.Definition(name, tuple(segments), None)
 
 

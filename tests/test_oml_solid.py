@@ -469,3 +469,32 @@ def test_oml_solid_capped_round_run_same_as_loft(solid, cap):
     assert s["volume_mm3"] == pytest.approx(solid.summary(lofted)["volume_mm3"], rel=1e-8)
     assert s["faces"] < solid.summary(lofted)["faces"]
     assert solid.difference_mm3(built, lofted) < 1e-6 * s["volume_mm3"]
+
+
+#: How far a point of a segment's solid, moved by its placement, may lie from the solid built
+#: placed: a rigid motion of exact geometry, so rounding, in mm.
+PLACED_SURFACE_MM = 1e-9
+
+
+def test_oml_solid_placed_segments_move_rigidly(solid):
+    """Each segment's solid is built where its placement puts it, its parent's composed with its
+    own: the same volume, and every point of the unplaced solid, moved by the placement, on the
+    placed one. The geometry moves, not the shape's location, which a `Part::Feature` would take
+    over as its own placement (oml.md section 2.1, OQ-DES-OML64; IP-OML-69)."""
+    from oml import placement as pl
+
+    body = replace(NOSE, name="Body", location_m=(0.1, 0.02, -0.01), rotation_rad=(0.1, -0.2, 0.3))
+    pod = replace(
+        NOSE, name="Pod", location_m=(0.05, 0.03, 0.0), rotation_rad=(0.0, 0.0, 0.25), parent="Body"
+    )
+    definition = od.Definition("Pair", (body, pod), None)
+    bare = solid.build(net.control_net(NOSE))
+    bare_volume = solid.summary(bare)["volume_mm3"]
+    points = np.array(solid.surface_points(bare, 4))
+    for segment, n in zip(definition.segments, net.definition_nets(definition), strict=True):
+        built = solid.build(n)
+        assert built.Placement.isIdentity()
+        assert solid.summary(built)["volume_mm3"] == pytest.approx(bare_volume, rel=1e-12)
+        r, t = pl.placement(definition, segment)
+        moved = points @ r.T + t * net.MM_PER_M
+        assert max(solid.distances_to_solid_mm(built, moved.tolist())) < PLACED_SURFACE_MM

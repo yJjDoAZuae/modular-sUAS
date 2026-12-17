@@ -52,6 +52,9 @@ segment without copies (cowl.md OQ-DES-CW44).
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
 | `name` | string | — | Non-empty; unique among segments | How errors refer to the segment; the export names the OpenVSP fuselage component after it |
+| `location_m` | array of 3 floats | m | Optional, default `[0.0, 0.0, 0.0]`; written only when not the default | Where the segment's origin sits, in its parent's frame or, without a parent, the model's ([oml.md §2.1](../design/oml.md#21-what-it-holds)). OpenVSP's `X_Rel_Location`, `Y_Rel_Location`, `Z_Rel_Location` |
+| `rotation_rad` | array of 3 floats | rad | Optional, default `[0.0, 0.0, 0.0]`; written only when not the default | The segment's turn about its own origin, before it is moved: about the fixed $z$ axis by the third angle first, then $y$ by the second, then $x$ by the first, each right-handed. OpenVSP's `X_Rel_Rotation`, `Y_Rel_Rotation`, `Z_Rel_Rotation`, which are in degrees and converted at the file boundary |
+| `parent` | string | — | Optional; the `name` of another segment of this definition; no chain of parents loops | The segment whose frame `location_m` and `rotation_rad` are given in. The segment moves with its parent, as an OpenVSP child component attached to its parent in translation and rotation both |
 | `round` | boolean | — | Optional, default `false`; `true` only where the stations are a round run, below | A round run of circles ([oml.md §3.9](../design/oml.md#39-bodies-of-revolution)): the same surface as the loft, built by revolving its outline on one side of the axis. Not written to OpenVSP, which takes the stations as a fuselage; the import sets it wherever the stations qualify |
 | `tessellation` | table | — | Required | The analysis tessellation OpenVSP facets the segment with, below |
 | `mirror_plane` | array of tables | — | At least 0 | The planes the segment is symmetric about, below |
@@ -92,7 +95,7 @@ them at OpenVSP's default.
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
 | `name` | string | — | Unique among the segment's planes | How errors and rendered views refer to the plane |
-| `normal` | array of 3 floats | — | Unit length within 10⁻⁹; $x$ component 0 within 10⁻⁹ | The plane's unit normal. The plane passes through the body axis, so its normal is perpendicular to $x$ |
+| `normal` | array of 3 floats | — | Unit length within 10⁻⁹; $x$ component 0 within 10⁻⁹ | The plane's unit normal, in the segment's own frame. The plane passes through the segment's $x$ axis, so its normal is perpendicular to $x$ |
 
 ### `[segment.copies]`
 
@@ -104,7 +107,9 @@ the copy's plane and may overlap the first. The bodies are the segment reflected
 combination of the planes, $2^k$ of them for $k$ planes, and each of those rotated about the axis
 to `axis_count` evenly spaced places; OpenVSP shows that count of surfaces ($2^k$ times
 `axis_count`). A coordinate plane either holds a coordinate axis or is normal to it, so the bodies
-do not depend on which is applied first. Only copies in the model's own frame are held.
+do not depend on which is applied first. Only copies in the model's own frame are held: the planes
+and the axis pass through the model's origin, and the copies are made of the segment after it is
+placed (`location_m`, `rotation_rad`, `parent`), as OpenVSP makes them.
 
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
@@ -128,7 +133,7 @@ the cowls refuse a segment with copies (cowl.md OQ-DES-CW44).
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
 | `name` | string | — | Unique among the segment's stations | How errors refer to the station |
-| `x_m` | float | m | Not less than the previous station's | Position along the body axis. Two stations may share it |
+| `x_m` | float | m | Not less than the previous station's | Position along the segment's own $x$ axis, from its origin. Two stations may share it. The import starts a segment's stations at 0 and carries where the first one sits in `location_m` |
 | `y_m` | float | m | Optional, default 0 | Section center's offset toward $+y$ |
 | `z_m` | float | m | Optional, default 0 | Section center's offset upward |
 | `continuity` | integer | — | ∈ {0, 1, 2}; 0 at the first and last station; optional, default 0 | Parametric continuity along the body at this station (OpenVSP's `ContinuityTop`) |
@@ -327,6 +332,9 @@ index if the name is the problem) and the field. Beyond the per-field constraint
 - a station, mirror plane or tessellation is inside a segment, never at the top of the file;
 - a copy's plane and axis are coordinate axes, no copy plane is a mirror plane, and `axis` and
   `axis_count` come together;
+- `location_m` and `rotation_rad` are three numbers each; a `parent` names another segment of the
+  definition, never the segment itself, and no chain of parents comes back to where it started,
+  so that every segment's placement composes up a chain that ends;
 - in a segment with `round = true`: every station is a `circle`, or a `point` at an end; every
   station has the first station's `y_m` and `z_m`, so that all are centered on the segment's axis;
   toward each neighbor every side's controls are the same, and none leaves `angle_rad` or

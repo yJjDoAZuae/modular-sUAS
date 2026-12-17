@@ -1229,6 +1229,10 @@
    "reason": "how close a patch edge's poles lie to the plane through a round segment's axis to be its outline: far above rounding, far below any shape (oml.md section 3.9)",
    "unit": "m"
   },
+  "oml.placement.X_AXIS": {
+   "reason": "the unit vector along the body axis",
+   "unit": "none"
+  },
   "oml.sections.ON_PLANE_TOL": {
    "reason": "a fraction of a section's size",
    "unit": "none"
@@ -1271,6 +1275,10 @@
   },
   "oml.spiral.T_SEARCH": {
    "reason": "parameter samples",
+   "unit": "none"
+  },
+  "oml.vsp_io.ATTACH_COMPONENT": {
+   "reason": "the value of OpenVSP's attach flags that places a child in its parent component's frame",
    "unit": "none"
   },
   "oml.vsp_io.CAP_PREFIX": {
@@ -2989,7 +2997,7 @@
    "reason": "dimensionless: the 2 and 4 of the Pythagorean-hodograph curvature and of a quadratic's discriminant, parameter ends, and multiples of a penalty"
   },
   "oml.vsp_io": {
-   "allowed": 6,
+   "allowed": 4,
    "reason": "dimensionless: the floor 1 of a relative tolerance scale, a closing U = 1, a unit geometry scale, a parameter end, and the 4 quarters of a section"
   },
   "oml_blank": {
