@@ -1069,12 +1069,20 @@
    "reason": "OpenVSP's limits on its end cap's strength",
    "unit": "none"
   },
+  "oml.definition.COBRA_POWER_RANGE": {
+   "reason": "the range of a Cobra's superellipse exponents, dimensionless",
+   "unit": "none"
+  },
   "oml.definition.DEFAULT_KEYSTONE": {
    "reason": "OpenVSP's keystone fraction for a rectangle, dimensionless",
    "unit": "none"
   },
   "oml.definition.DEFAULT_STRENGTH": {
    "reason": "a loft strength, a multiple of the station's length scale",
+   "unit": "none"
+  },
+  "oml.definition.ELLIPSE_POWER": {
+   "reason": "the superellipse exponent of an ellipse, dimensionless",
    "unit": "none"
   },
   "oml.definition.FIXED_STRENGTH": {

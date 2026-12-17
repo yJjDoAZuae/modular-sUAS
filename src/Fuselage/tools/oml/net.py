@@ -70,6 +70,10 @@ def scaled(definition: od.Segment, u: float) -> od.Segment:
         return replace(
             definition, kind=replace(definition.kind, length_m=definition.kind.length_m * u)
         )
+    if isinstance(definition.kind, od.Cobra):
+        c = definition.kind
+        lengths = {f: getattr(c, f) * u for f in od.COBRA_FIELDS if f not in od.COBRA_POWERS}
+        return replace(definition, kind=replace(c, **lengths))
     stations = tuple(
         replace(
             st,
@@ -164,6 +168,11 @@ def control_net(definition: od.Segment, u: float = 1.0, placement: tuple | None 
     carries its outline and axis and, for each capped end, the cap's patches and the end's x; and
     no loft patches. `placement` is where the segment sits in the model (`placement.placement`),
     its translation scaled by `u` with every other length; None leaves it where its stations are."""
+    if isinstance(definition.kind, od.Cobra):
+        raise ValueError(
+            f"{definition.name!r} is a Cobra, whose FreeCAD solid is not built yet (IP-OML-72, "
+            "blocked on OQ-DES-OML70); its formula is oml.cobra's"
+        )
     body = scaled(definition, u)
     copies = body.copies
     if isinstance(body.kind, od.Pod):

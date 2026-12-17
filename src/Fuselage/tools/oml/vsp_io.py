@@ -27,8 +27,13 @@ from oml import sections as sec
 
 #: The component each kind of segment becomes (no kind is a loft), by the name `AddGeom` takes and
 #: by the name `GetGeomTypeName` gives back.
-VSP_KIND = {type(None): "FUSELAGE", od.Pod: "POD", od.Ellipsoid: "ELLIPSOID"}
-VSP_KIND_NAME = {type(None): "Fuselage", od.Pod: "Pod", od.Ellipsoid: "Ellipsoid"}
+VSP_KIND = {type(None): "FUSELAGE", od.Pod: "POD", od.Ellipsoid: "ELLIPSOID", od.Cobra: "COBRA"}
+VSP_KIND_NAME = {
+    type(None): "Fuselage",
+    od.Pod: "Pod",
+    od.Ellipsoid: "Ellipsoid",
+    od.Cobra: "Cobra",
+}
 
 #: The file type each definition section becomes, by the name of OpenVSP's constant.
 VSP_TYPE = {
@@ -345,11 +350,13 @@ def for_openvsp(definition: od.Segment) -> od.Segment:
 
 def body_extent_m(definition: od.Segment) -> tuple[float, float]:
     """Where the body starts along x and its length; OpenVSP places stations as fractions of it.
-    A pod and an ellipsoid start at their own origin."""
+    A pod, an ellipsoid and a Cobra start at their own origin."""
     if isinstance(definition.kind, od.Pod):
         return 0.0, definition.kind.length_m
     if isinstance(definition.kind, od.Ellipsoid):
         return 0.0, 2.0 * definition.kind.radii_m[0]
+    if isinstance(definition.kind, od.Cobra):
+        return 0.0, definition.kind.nose_x_radius_m + definition.kind.aft_length_m
     x0 = definition.stations[0].x_m
     length = definition.stations[-1].x_m - x0
     if length <= 0.0:
@@ -483,12 +490,18 @@ def xform_parms(definition: od.Segment, parent_x0_m: float = 0.0) -> dict[str, f
 
 def design_parms(definition: od.Segment) -> dict[str, float]:
     """The component's own shape parameters, OpenVSP's `Design` group: a fuselage's length, over
-    which its stations are placed, a pod's length and fineness ratio, or an ellipsoid's radii
+    which its stations are placed, a pod's length and fineness ratio, an ellipsoid's radii, or a
+    Cobra's thirteen parameters, its symmetry flags cleared first so that its lower values hold
     (oml.md section 3.11)."""
     if isinstance(definition.kind, od.Pod):
         return {"Length": definition.kind.length_m, "FineRatio": definition.kind.fineness_ratio}
     if isinstance(definition.kind, od.Ellipsoid):
         return dict(zip(ELLIPSOID_RADII, definition.kind.radii_m, strict=True))
+    if isinstance(definition.kind, od.Cobra):
+        parms = dict.fromkeys(COBRA_SYMMETRY_FLAGS, 0.0)
+        for field, name in COBRA_PARMS.items():
+            parms[name] = getattr(definition.kind, field)
+        return parms
     return {"Length": body_extent_m(definition)[1]}
 
 
@@ -710,6 +723,26 @@ STATION_CURVE_DEFAULTS = {"DeltaX": 0.0, "DeltaY": 0.0, "Theta": 0.0, "Scale": 1
 FUSELAGE_KIND = VSP_KIND_NAME[type(None)]
 #: An ellipsoid's radii along x, y and z, in OpenVSP's `Design` group.
 ELLIPSOID_RADII = ("A_Radius", "B_Radius", "C_Radius")
+#: A Cobra's parameters in OpenVSP's `Design` group, by the definition's field names
+#: (`CobraGeom.cpp`).
+COBRA_PARMS = {
+    "nose_x_radius_m": "XradN",
+    "x_power": "PowX",
+    "nose_y_radius_m": "YradN",
+    "nose_upper_radius_m": "ZradNU",
+    "nose_lower_radius_m": "ZradNL",
+    "nose_upper_power": "PowNU",
+    "nose_lower_power": "PowNL",
+    "aft_length_m": "XlenA",
+    "aft_y_radius_m": "YradA",
+    "aft_upper_radius_m": "ZradAU",
+    "aft_lower_radius_m": "ZradAL",
+    "aft_upper_power": "PowAU",
+    "aft_lower_power": "PowAL",
+}
+#: OpenVSP's flags that copy a Cobra's upper radius and exponent to its lower ones on update. The
+#: definition holds both, so the export clears them before it sets the lower values.
+COBRA_SYMMETRY_FLAGS = ("NoseULSymm", "AftULSymm")
 
 #: The component's transform: its location and its rotations about x, y and z, in OpenVSP's
 #: degrees, which the definition holds as the segment's placement (oml.md section 2.1).
@@ -876,7 +909,8 @@ def read_segment(
     points_round = int(vsp.GetParmVal(geom, "Tess_W", "Shape"))
     if kind != FUSELAGE_KIND:
         # A pod's and an ellipsoid's end caps leave the surface where it is, since both their ends
-        # are points (measured 2026-12-17), so they are not read.
+        # are points; a Cobra closes its aft end with its own flat face, ending at a point, which
+        # no cap option moves (measured 2026-12-17). So none is read.
         return od.Segment(
             name,
             (),
@@ -967,6 +1001,17 @@ def _read_kind(vsp: ModuleType, geom: str, kind: str) -> od.Kind:
         return od.Pod(
             vsp.GetParmVal(geom, "Length", "Design"), vsp.GetParmVal(geom, "FineRatio", "Design")
         )
+    if kind == VSP_KIND_NAME[od.Cobra]:
+        # OpenVSP has already copied the upper values to the lower ones where a symmetry flag is
+        # set (`CobraGeom::UpdateSurf`), so the lower values read are those it builds.
+        c = od.Cobra(**{f: vsp.GetParmVal(geom, name, "Design") for f, name in COBRA_PARMS.items()})
+        refusal = od.cobra_refusal(c)
+        if refusal is not None:
+            field, reason = refusal
+            raise ModelRefused(
+                f"{vsp.GetGeomName(geom)!r}: its {COBRA_PARMS[field]} ({field}) {reason}"
+            )
+        return c
     a, b, c = (vsp.GetParmVal(geom, name, "Design") for name in ELLIPSOID_RADII)
     return od.Ellipsoid((a, b, c))
 
@@ -1004,9 +1049,12 @@ def _read_placement(
 def _component_length_m(vsp: ModuleType, geom: str) -> float:
     """The length OpenVSP measures the rotation center `Origin` along: a fuselage's and a pod's
     `Length`, and an ellipsoid's whole length, twice its x radius, since it has no `Length`
-    (measured 2026-12-17: at `Origin` 0.5 an ellipsoid turns about its center)."""
+    (measured 2026-12-17: at `Origin` 0.5 an ellipsoid turns about its center); and a Cobra's
+    whole length, its nose and aft lengths, since it has none either (measured the same day)."""
     if vsp.GetGeomTypeName(geom) == VSP_KIND_NAME[od.Ellipsoid]:
         return 2.0 * vsp.GetParmVal(geom, ELLIPSOID_RADII[0], "Design")
+    if vsp.GetGeomTypeName(geom) == VSP_KIND_NAME[od.Cobra]:
+        return vsp.GetParmVal(geom, "XradN", "Design") + vsp.GetParmVal(geom, "XlenA", "Design")
     return vsp.GetParmVal(geom, "Length", "Design")
 
 

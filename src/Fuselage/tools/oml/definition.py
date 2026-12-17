@@ -40,9 +40,9 @@ DEFAULT_KEYSTONE = 0.5
 POINTS_ROUND_RANGE = (9, 1001)
 POINTS_ROUND_STEP = 8
 
-#: OpenVSP's points around a pod or an ellipsoid (`Tess_W`): it takes only 4k + 1 in this range
-#: and rounds any
-#: other value up (measured 2026-12-17, OpenVSP 3.50.5), so the reader refuses another value.
+#: OpenVSP's points around a pod, an ellipsoid or a Cobra (`Tess_W`): it takes only 4k + 1 in this
+#: range and rounds any other value up (measured 2026-12-17, OpenVSP 3.50.5), so the reader refuses
+#: another value.
 KIND_POINTS_ROUND_RANGE = (5, 1001)
 KIND_POINTS_ROUND_STEP = 4
 
@@ -52,6 +52,12 @@ POINTS_ALONG_RANGE = (2, 1000)
 
 #: The range of a pod's fineness ratio OpenVSP holds (`FineRatio`, OpenVSP 3.50.5).
 POD_FINENESS_RANGE = (1.0, 1000.0)
+
+#: The range of a Cobra's exponents: from 2, since below it a superellipse's curvature is infinite
+#: on its axes and oml.md section 3.5 refuses it, to 10, OpenVSP's upper limit (`CobraGeom.cpp`).
+COBRA_POWER_RANGE = (2.0, 10.0)
+#: The exponent at which a superellipse is an ellipse, and a Cobra section of equal radii a circle.
+ELLIPSE_POWER = 2.0
 DEFAULT_STRENGTH = 1.0
 
 
@@ -490,19 +496,108 @@ class Cobra:
 
 #: The kinds of segment that are not lofts, each written as a table of its own name (oml.md
 #: section 3.11, OQ-DES-OML66).
-Kind = Pod | Ellipsoid
-KIND_TABLES: dict[str, type] = {"pod": Pod, "ellipsoid": Ellipsoid}
+Kind = Pod | Ellipsoid | Cobra
+KIND_TABLES: dict[str, type] = {"pod": Pod, "ellipsoid": Ellipsoid, "cobra": Cobra}
+
+#: A Cobra's thirteen fields, which are its file keys, in OpenVSP's order.
+COBRA_FIELDS = tuple(Cobra.__dataclass_fields__)
+#: Those that are exponents.
+COBRA_POWERS = (
+    "x_power",
+    "nose_upper_power",
+    "nose_lower_power",
+    "aft_upper_power",
+    "aft_lower_power",
+)
+#: Those that are lengths along the body, which OpenVSP cannot take as zero: it crashes at a nose
+#: length of 0 and refuses an aft length of 0 (measured 2026-12-17, OpenVSP 3.50.5).
+COBRA_LENGTHS = ("nose_x_radius_m", "aft_length_m")
+
+
+def _cobra_upper_is_lower(c: Cobra) -> bool:
+    return (
+        c.nose_upper_radius_m == c.nose_lower_radius_m
+        and c.aft_upper_radius_m == c.aft_lower_radius_m
+        and c.nose_upper_power == c.nose_lower_power
+        and c.aft_upper_power == c.aft_lower_power
+    )
+
+
+def _cobra_square(c: Cobra) -> bool:
+    """Whether every section's half-width equals its half-heights, above and below, so that each
+    section is symmetric about the diagonal planes y = +-z."""
+    return (
+        _cobra_upper_is_lower(c)
+        and c.nose_y_radius_m == c.nose_upper_radius_m
+        and c.aft_y_radius_m == c.aft_upper_radius_m
+    )
 
 
 def kind_symmetric_about(kind: Kind, normal: tuple[float, float, float]) -> bool:
     """Whether the kind is symmetric about the plane through its axis with this unit normal. A pod
     is round about its axis; an ellipsoid is symmetric about y = 0 and z = 0, and about every plane
-    through its axis only where its y and z radii are equal."""
+    through its axis only where its y and z radii are equal. A Cobra is symmetric about y = 0;
+    about z = 0 where its upper and lower radii and exponents are equal; about y = +-z where its
+    half-widths equal those too; and about every plane through its axis where, besides, every
+    exponent is 2, so that every section is a circle (oml.md section 3.11)."""
+    _nx, ny, nz = normal
     if isinstance(kind, Pod):
         return True
-    _a, b, c = kind.radii_m
-    _nx, ny, nz = normal
-    return b == c or abs(ny) <= NORMAL_TOL or abs(nz) <= NORMAL_TOL
+    if isinstance(kind, Ellipsoid):
+        _a, b, c = kind.radii_m
+        return b == c or abs(ny) <= NORMAL_TOL or abs(nz) <= NORMAL_TOL
+    if abs(nz) <= NORMAL_TOL:
+        return True
+    if abs(ny) <= NORMAL_TOL:
+        return _cobra_upper_is_lower(kind)
+    if not _cobra_square(kind):
+        return False
+    if abs(abs(ny) - abs(nz)) <= NORMAL_TOL:
+        return True
+    return all(getattr(kind, f) == ELLIPSE_POWER for f in COBRA_POWERS)
+
+
+def cobra_refusal(c: Cobra) -> tuple[str, str] | None:
+    """Why the definition cannot hold this Cobra, as its field and the reason, or None. The reader
+    and the import both refuse on it. Radii may be 0, as OpenVSP takes them (a zero nose radius
+    makes that outline a line from the tip, a zero aft radius a pointed end), but the body must keep
+    a width and a height somewhere."""
+    low, high = COBRA_POWER_RANGE
+    for f in COBRA_FIELDS:
+        x = getattr(c, f)
+        if f in COBRA_POWERS and not low <= x <= high:
+            return f, (
+                f"must be from {low!r} to {high!r}, not {x!r}: below 2 a superellipse's curvature "
+                "is infinite on its axes (oml.md section 3.5), and 10 is OpenVSP's limit"
+            )
+        if f in COBRA_LENGTHS and x <= 0.0:
+            return f, f"must be > 0, not {x!r}: OpenVSP cannot build a Cobra with it 0"
+        if f not in COBRA_POWERS and x < 0.0:
+            return f, f"must be >= 0, not {x!r}"
+    if c.nose_y_radius_m == 0.0 and c.aft_y_radius_m == 0.0:
+        return "nose_y_radius_m", "and aft_y_radius_m are both 0: the Cobra has no width"
+    heights = (
+        c.nose_upper_radius_m,
+        c.nose_lower_radius_m,
+        c.aft_upper_radius_m,
+        c.aft_lower_radius_m,
+    )
+    if not any(heights):
+        return "nose_upper_radius_m", "and every other half-height are 0: the Cobra has no height"
+    return None
+
+
+def kind_symmetry(kind: Kind) -> str:
+    """The planes a kind is symmetric about, in words, for a refusal."""
+    if isinstance(kind, Ellipsoid):
+        return "with its y and z radii different it is symmetric about y = 0 and z = 0 only"
+    if isinstance(kind, Cobra):
+        return (
+            "a Cobra is symmetric about y = 0; about z = 0 only where its upper and lower radii and "
+            "exponents are equal; about y = +-z only where its half-widths equal those; and about "
+            "another plane only where, besides, every exponent is 2"
+        )
+    return "a pod is symmetric about every plane through its axis"
 
 
 @dataclass(frozen=True, slots=True)
@@ -709,9 +804,8 @@ class _Reader:
                 if not kind_symmetric_about(kind, plane.normal):
                     raise self.fail(
                         "mirror_plane.normal",
-                        f"of plane {plane.name!r}: the {kinds[0]} is not symmetric about it; with "
-                        "its y and z radii different it is symmetric about y = 0 and z = 0 only "
-                        "(oml.md section 3.11)",
+                        f"of plane {plane.name!r}: the {kinds[0]} is not symmetric about it; "
+                        f"{kind_symmetry(kind)} (oml.md section 3.11)",
                     )
             points_round, points_along = self.kind_tessellation(
                 self.required(t, "tessellation", "")
@@ -769,7 +863,21 @@ class _Reader:
         )
 
     def kind(self, table: str, value: object) -> Kind:
-        return self.pod(value) if table == "pod" else self.ellipsoid(value)
+        readers = {"pod": self.pod, "ellipsoid": self.ellipsoid, "cobra": self.cobra}
+        return readers[table](value)
+
+    def cobra(self, value: object) -> Cobra:
+        """OpenVSP's thirteen parameters, each under its field name. Radii may be 0, as OpenVSP
+        takes them (a zero nose radius makes that outline a line from the tip, a zero aft radius
+        a pointed end), but the body must keep a width and a height somewhere."""
+        t = self.table(value, "cobra")
+        self.keys(t, COBRA_FIELDS, "cobra.")
+        values = {f: self.number(self.required(t, f, "cobra."), f"cobra.{f}") for f in COBRA_FIELDS}
+        c = Cobra(**values)
+        refusal = cobra_refusal(c)
+        if refusal is not None:
+            raise self.fail(f"cobra.{refusal[0]}", refusal[1])
+        return c
 
     def ellipsoid(self, value: object) -> Ellipsoid:
         t = self.table(value, "ellipsoid")
@@ -796,7 +904,7 @@ class _Reader:
 
     def kind_tessellation(self, value: object) -> tuple[int, int]:
         """A kind's points around and along the whole body, OpenVSP's `Tess_W` and `Tess_U`: a pod
-        and an ellipsoid both take 4k + 1 points around (measured 2026-12-17)."""
+        an ellipsoid and a Cobra all take 4k + 1 points around (measured 2026-12-17)."""
         t = self.table(value, "tessellation")
         self.keys(t, ("points_round", "points_along"), "tessellation.")
         field = "tessellation.points_round"
@@ -806,7 +914,7 @@ class _Reader:
         if (n - 1) % KIND_POINTS_ROUND_STEP:
             raise self.fail(
                 field,
-                f"is {n}; OpenVSP takes only 4k + 1 points around a pod or an ellipsoid and "
+                f"is {n}; OpenVSP takes only 4k + 1 points around a pod, an ellipsoid or a Cobra and "
                 "would round it up",
             )
         along = self.integer(
@@ -1444,6 +1552,9 @@ def _segment_lines(segment: Segment) -> list[str]:
         ]
     if isinstance(segment.kind, Ellipsoid):
         lines += ["", "[segment.ellipsoid]", f"radii_m = {_vector(segment.kind.radii_m)}"]
+    if isinstance(segment.kind, Cobra):
+        lines += ["", "[segment.cobra]"]
+        lines += [f"{f} = {_number(getattr(segment.kind, f))}" for f in COBRA_FIELDS]
     for plane in segment.mirror_planes:
         normal = ", ".join(_number(c) for c in plane.normal)
         lines += [

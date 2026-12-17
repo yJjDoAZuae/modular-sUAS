@@ -14,9 +14,9 @@ Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; 
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
 **Status summary, 2026-12-17.** Counted from the implementation plans, which are the accurate
-record: **289 of 361 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 62 live and unfinished (10 active, 15 to do, 37 blocked), 10
-superseded or withdrawn. The OML plan alone holds 24 of the 62. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
+record: **290 of 361 work items done** across the six plans in
+[PLANS.md](implementation/PLANS.md), 61 live and unfinished (10 active, 14 to do, 37 blocked), 10
+superseded or withdrawn. The OML plan alone holds 23 of the 61. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
 questions in [cowl.md](design/cowl.md).
@@ -415,7 +415,7 @@ the cowls quietly excluded.
       optionally relative to a parent segment, so that an airframe can be assembled from placed
       pieces (IP-OML-69, done); and a round run of circles takes every end cap (IP-OML-66, done).
 
-      **Delivered for today's shapes, 47 of 71 items:** the definition file and its schema, a list
+      **Delivered for today's shapes, 48 of 71 items:** the definition file and its schema, a list
       of segments each holding its copies; the import and export of today's model with its
       analysis tessellation, carrying each segment as a component and its copies as OpenVSP's
       symmetry flags; the FreeCAD solid, every segment with its copies fused into one (the views
@@ -423,7 +423,8 @@ the cowls quietly excluded.
       revolution built by revolving its outline, with any end cap; every segment placed by a
       location, a rotation and an optional parent, through the import, the export and the
       FreeCAD solid; OpenVSP's pod and ellipsoid, each built exactly and carried through the import
-      and export; the import's refusal of
+      and export; OpenVSP's Cobra as its formula, read, written and carried through OpenVSP, its
+      FreeCAD solid not yet built; the import's refusal of
       what the definition cannot hold, the exact sections and loft for today's section types
       with every loft control set, the end caps, the FreeCAD solid, the equivalence check's
       measures, tolerances, peak search for the distance and the angle, and verdicts, the
@@ -432,9 +433,9 @@ the cowls quietly excluded.
 
       **Not delivered:** blank loft controls; free-form stations (`polygon` and spline sections)
       and the tool that writes their `t` labels; sharp points, a rectangle's square corner among
-      them; the slew; stacks, the Cobra and the airfoil sections; and the export's added stations, without which an exported file fails the
+      them; the slew; stacks, the Cobra's solid and the airfoil sections; and the export's added stations, without which an exported file fails the
       equivalence check between its stations where the two lofts differ. The equivalence check does not yet
-      judge a pod, an ellipsoid or a Cobra. 8 items are to do and 16 blocked.
+      judge a pod, an ellipsoid or a Cobra. 7 items are to do and 16 blocked.
 - [ ] **UC-2 — native FreeCAD solids.** `.FCStd` per part from the sweep.
 - [ ] **UC-3 — STEP export.** Neutral solid geometry for other CAD systems. IP-FC-15,
       **blocked on IP-FC-13.**

@@ -2807,7 +2807,8 @@ Data: [oml47_airfoil_sections.csv](../data/oml47_airfoil_sections.csv),
 ### 3.11 Other OpenVSP bodies
 
 **Decided 2026-12-15 ([OQ-DES-OML49](#open-questions)). The pod and the ellipsoid are
-implemented** (IP-OML-53, IP-OML-54); the Cobra is not yet implemented (IP-OML-55). Besides the lofted segment and the body of revolution, a segment may be one of three
+implemented** (IP-OML-53, IP-OML-54), and the Cobra up to its FreeCAD solid (IP-OML-55; the
+solid is IP-OML-72). Besides the lofted segment and the body of revolution, a segment may be one of three
 more of OpenVSP's body components, each holding OpenVSP's own parameters and read and written as
 that component. Each is defined in its own frame from its own origin along $+x$, and placed in the
 model as every segment is (§2.1; [OQ-DES-OML64](#open-questions)):
@@ -2877,9 +2878,93 @@ defines it as a formula: at each position along the body, a superellipse rib who
 half-heights follow superellipse outlines in plan and side view, each joined aft to a tangent
 line, and whose exponent blends from the nose value to the aft value by a cosine; the ribs are
 spaced along the body by a power law. OpenVSP itself only approximates that formula, with cubic patches to a
-tolerance. So the definition holds the formula's parameters, the formula is written out in this
-document when the Cobra is built, and FreeCAD builds an approximation of the formula, not of
-OpenVSP's patches, within the approximated class's tolerances (§3.5).
+tolerance. So the definition holds the formula's parameters, the formula is written out below,
+and FreeCAD builds an approximation of the formula, not of OpenVSP's patches, within the
+approximated class's tolerances (§3.5).
+
+**The Cobra's parameters** (implemented 2026-12-17, IP-OML-55). `[segment.cobra]` holds OpenVSP
+3.50.5's thirteen parameters, each under a name for what it sets
+([oml_definition.md](../schemas/oml_definition.md)):
+
+| Key | OpenVSP | Symbol | Meaning |
+| --- | --- | --- | --- |
+| `nose_x_radius_m` | `XradN` | $a$ | the nose's length, from the tip to its top |
+| `x_power` | `PowX` | $p$ | the outlines' nose exponent |
+| `nose_y_radius_m` | `YradN` | $b_W$ | the half-width at the nose's top |
+| `nose_upper_radius_m`, `nose_lower_radius_m` | `ZradNU`, `ZradNL` | $b_U$, $b_L$ | the half-heights there, above and below |
+| `nose_upper_power`, `nose_lower_power` | `PowNU`, `PowNL` | $n_{U,N}$, $n_{L,N}$ | the nose sections' exponents, above and below |
+| `aft_length_m` | `XlenA` | $L_A$ | the aft body's length, from the nose's top to the aft section |
+| `aft_y_radius_m` | `YradA` | $r_W$ | the aft section's half-width |
+| `aft_upper_radius_m`, `aft_lower_radius_m` | `ZradAU`, `ZradAL` | $r_U$, $r_L$ | its half-heights |
+| `aft_upper_power`, `aft_lower_power` | `PowAU`, `PowAL` | $n_{U,A}$, $n_{L,A}$ | its exponents |
+
+**The Cobra's formula**, from OpenVSP 3.50.5's `CobraGeom.cpp`. The segment runs along $+x$ from
+its tip at its origin to its flat aft face at $x = a + L_A$; write $X = x - a$, measured from the
+nose's top. Three outlines give the section's size along the body: its half-width $W(X)$ in plan
+view, and its upper and lower half-heights $H_U(X)$ and $H_L(X)$ in side view. Each is the same
+construction with its own nose radius $b$ and aft radius $r$ ($b_W$ and $r_W$ for the width, and so
+on): the nose superellipse
+
+$$
+\left|\frac{X}{a}\right|^{p} + \left(\frac{\rho}{b}\right)^{p} = 1,
+$$
+
+with $\rho$ the distance from the axis, from the tip at $X = -a$ to the tangent point $X_0$, then
+the straight line from $(X_0, \rho_0)$ to the aft point $(L_A, r)$. The tangent point is where the
+line through the aft point touches the superellipse: behind the nose's top, $0 < X_0 < \min(a, L_A)$,
+when the aft radius is smaller than the nose's; ahead of it, $-a < X_0 < 0$, when it is larger; and
+the top itself when they are equal. Where the aft point lies inside the superellipse ($L_A < a$
+and $r$ below the curve there) no tangent exists, and the line starts from the top, $(0, b)$, with
+a crease, as OpenVSP takes it; FreeCAD keeps the crease. A nose radius of 0 makes that outline the
+line from the tip to the aft point, and an aft radius of 0 a pointed end.
+
+At each $X$ the section is a superellipse in each half, above and below $z = 0$:
+
+$$
+\left|\frac{y}{W}\right|^{n_U} + \left(\frac{z}{H_U}\right)^{n_U} = 1 \quad (z \ge 0), \qquad
+\left|\frac{y}{W}\right|^{n_L} + \left(\frac{-z}{H_L}\right)^{n_L} = 1 \quad (z < 0).
+$$
+
+Each half's exponent $n$ is its nose value up to $X_s$, the last of $0$ and the tangent points of
+the width's outline and that half's height outline, and blends by a cosine to its aft value at the
+aft section:
+
+$$
+n(X) = n_N + \frac{n_A - n_N}{2}\left(1 - \cos\frac{\pi (X - X_s)}{L_A - X_s}\right),
+\qquad X_s \le X \le L_A.
+$$
+
+OpenVSP spaces its ribs along the body by $X = -a + (a + L_A)\,u^{p}$ and places each point of a
+section by keeping the ratio $y/z$ of the direction it is asked for; both are how OpenVSP samples
+the surface, not part of its shape.
+
+**What a Cobra may hold.** Every exponent is from 2 to 10: below 2 a superellipse's curvature is
+infinite on its axes, as §3.5 refuses, and 10 is OpenVSP's limit. The two lengths must be above 0,
+since OpenVSP crashes at a nose length of 0 and fails at an aft length of 0; a radius may be 0, as
+OpenVSP takes it, but the body must have a width and a height somewhere (measured 2026-12-17).
+A Cobra is symmetric about $y = 0$; about $z = 0$ where its upper and lower radii and exponents are
+equal; about $y = \pm z$ where its half-widths equal those as well; and about every plane through
+its axis where, besides, every exponent is 2, so that every section is a circle. The reader refuses
+another mirror plane, naming it, and the import checks each against OpenVSP's surface, whose
+parameter around a section runs as a fuselage's does. Its points around are $4k + 1$, from 5 to
+1001, and its points along the whole body its `Tess_U`. It has no `Length`: OpenVSP measures its
+rotation center `Origin` along its whole length $a + L_A$. It closes its own aft end with a flat
+face, the second half of its parameter along the body, which no end-cap option moves, so its caps
+are neither read nor written. The export clears OpenVSP's `NoseULSymm` and `AftULSymm`, which would
+otherwise copy the upper values over the lower ones; the import reads the lower values OpenVSP
+builds, which are the upper ones where a flag is set. The import refuses a Cobra the definition
+cannot hold, an exponent below 2 among them, naming OpenVSP's parameter (measured 2026-12-17).
+
+OpenVSP's surface lies on the formula within twice its own fitting tolerance behind the nose
+where the aft lines are tangent: within $1.4 \times 10^{-4}$ of the body's size on the default,
+a tapered, a creased and a pointed-aft Cobra. It departs in three places, all OpenVSP's: its
+first span behind the tip, which leaves the tip with no slope; the aft line of a Cobra wider aft
+than at its nose, where OpenVSP's tangent search stops short; and sections much taller than they
+are wide, which its cubics around the section cannot hold, up to 3 % of the size on a nose of no
+width, though they meet the formula's outlines. §6 judges all three as differences
+([OQ-DES-OML69](#open-questions)). FreeCAD's solid, the formula fitted as a B-spline surface by
+§3.5, is **not yet implemented** (IP-OML-72); how §3.5's curvature limit applies next to the axes,
+where a section's exponent is just above 2, is [OQ-DES-OML70](#open-questions).
 
 **The stack is a kind of segment** (decided 2026-12-15, [OQ-DES-OML53](#open-questions)). It holds
 a chain of sections, each placed from the one before by OpenVSP's three offsets (`XDelta`,
@@ -9474,6 +9559,20 @@ measured at 8 000 points ([oml70_superellipse_axis.csv](../data/oml70_superellip
 | `test_oml_ellipsoid_export_import_round_trip` | The ellipsoid moved and turned | Exported as OpenVSP's ellipsoid; imported back with the same radii, tessellation and placement |
 | `test_oml_ellipsoid_import_refuses_broken_plane` | OpenVSP's ellipsoid with $b \ne c$ given a plane at an angle | The import's search refuses it, naming the plane |
 | `test_oml_ellipsoid_import_folds_rotation_center` | OpenVSP's ellipsoid turned half a turn about $z$ at `Origin` 0.5 | Imported at $x$ = 2 m, turned the same |
+| `test_oml_cobra_formula_on_openvsp_surface` | The default, a tapered, a creased and a pointed-aft Cobra exported | OpenVSP's surface behind the first 4 % of the length within $1.4 \times 10^{-4}$ of the body's size of `oml.cobra`'s formula |
+| `test_oml_cobra_zero_nose_radius_outlines_on_openvsp` | A Cobra with a nose radius of 0 | OpenVSP's half-width and half-height on the formula's within the same bound: the plan outline a line from the tip |
+| `test_oml_cobra_wide_aft_departure_is_openvsp` | A Cobra wider aft than at its nose | OpenVSP's aft line $4.6 \times 10^{-4}$ of the size from the formula, within 10 % |
+| `test_oml_cobra_outline_tangent_or_creased` | A tapered and a creased Cobra | The tapered outline's line tangent to its nose curve; the creased one's line starting at the top, $(0, b)$ |
+| `test_oml_cobra_reads_and_round_trips` | A tapered Cobra with the plane $y = 0$ | Read with no stations and its thirteen parameters; written back to an equal definition |
+| `test_oml_cobra_refused` | An exponent of 1.5 or 11; a nose or aft length of 0; a negative radius; no width; no height; an unknown key; 11 points around; the plane $z = 0$ with upper and lower unequal | Each refused, naming the segment and the field |
+| `test_oml_cobra_symmetry` | Cobras with upper and lower unequal, equal, square and round | Symmetric about $y = 0$ always, $z = 0$ where upper equals lower, $y = \pm z$ where square, any axial plane where round |
+| `test_oml_cobra_scales_lengths_not_exponents` | A Cobra at unit size 2 | Every length and radius doubled, every exponent kept |
+| `test_oml_cobra_solid_not_built_yet` | A Cobra's control net asked for | Refused, naming IP-OML-72 |
+| `test_oml_cobra_export_import_round_trip` | A tapered Cobra placed, turned, with the plane $y = 0$ | Exported as OpenVSP's Cobra with `NoseULSymm` cleared; imported back with the same parameters, tessellation and placement |
+| `test_oml_cobra_import_reads_symmetry_flags` | OpenVSP's Cobra with its symmetry flags set and different lower values given | The lower values read are the upper ones, as OpenVSP builds them |
+| `test_oml_cobra_import_refuses_exponent_below_2` | OpenVSP's Cobra with `PowX` 1.5 | Refused, naming `PowX` |
+| `test_oml_cobra_import_refuses_broken_plane` | OpenVSP's Cobra with upper and lower unequal, given $z = 0$ | The import's search refuses it, naming the plane |
+| `test_oml_cobra_import_folds_rotation_center` | OpenVSP's default Cobra turned half a turn about $z$ at `Origin` 0.5 | Imported at $x$ = 2 m, turned the same |
 | `test_oml_import_placed_child_round_trips` | A body moved and turned about all three axes and a pod placed in its frame, exported and imported | The pod is the body's child in OpenVSP; imported equal to the definition but for rounding through degrees (10⁻¹⁵); every station's exact section, placed, as far from OpenVSP's surface as unplaced, within 10⁻¹² m |
 | `test_oml_import_station_offset_becomes_location` | Today's nose with its stations shifted 0.08 m | Imported with its stations from 0 and location (0.08, 0, 0), otherwise equal; drawn where OpenVSP draws it |
 | `test_oml_import_rotation_center_folded_into_location` | A turned nose with OpenVSP's `Origin` set to 0.4 | Imported with the center folded into its location; drawn where OpenVSP draws it, within 10⁻¹² m |
@@ -9493,7 +9592,7 @@ measured at 8 000 points ([oml70_superellipse_axis.csv](../data/oml70_superellip
 | `test_oml_import_axial_copy_round_trips` | Today's test nose with the YZ copy and three copies about $x$ | Exports to the YZ flag, the $x$ axis flag and a count of 3, and imports equal |
 | `test_oml_import_copy_in_component_frame_refused` | A copy with `Sym_Ancestor_Origin_Flag` off | Import refuses, naming the component and the frame |
 | `test_oml_import_copy_in_mirror_plane_refused` | A model copied in the XZ plane, imported with the mirror plane y = 0 | Import refuses, naming the plane |
-| `test_oml_import_other_kind_refused` | A Cobra, a stack and a body of revolution | Import refuses each, naming its kind |
+| `test_oml_import_other_kind_refused` | A stack and a body of revolution | Import refuses each, naming its kind |
 | `test_oml_import_void_refused` | A fuselage with `Negative_Volume_Flag` set | Import refuses, naming the component and the flag |
 | `test_oml_import_moved_station_refused` | A station with `DeltaX`, `DeltaY`, `Theta`, `Scale` or `ShiftLE` off OpenVSP's default, no mirror plane given | Import refuses, naming the station and the parameter |
 | `test_oml_import_chevron_refused` | A chevron on the last station | Import refuses, naming the station |
