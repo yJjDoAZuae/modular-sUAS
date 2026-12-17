@@ -3222,6 +3222,30 @@ judges against them (IP-OML-16): today's nose and tail pass against the committe
 authored files, and today's tail exported with no stations added fails between its stations, at
 2.3 mm and 24.7°, which the export's added stations exist to close (§5; IP-OML-13).
 
+**A segment without stations is judged over its whole surface against the at-stations tolerance**
+(decided 2026-12-17, [OQ-DES-OML68](#open-questions)). The pod, the ellipsoid and the Cobra
+(§3.11) have no stations to sample at and no spans to sample between, and their whole surface is
+OpenVSP's approximation of a defined shape, which is what the at-stations tolerance bounds. So
+OpenVSP's surface is sampled on a grid of its parameters and measured to the solid, and the solid's
+faces on a grid of theirs are projected onto OpenVSP's, both ways, as between the stations, and
+every distance is judged against 0.02 % of the size. The size is the largest width or height the
+kind reaches along its body. The angle, the volume and the wetted area are judged as for a loft.
+Measured on one case of each, OpenVSP's surface lies from the defined shape at 9.8 × 10⁻⁵ of the
+size for a pod, 1.87 × 10⁻⁴ for an ellipsoid and 1.0 × 10⁻⁵ to 6.7 × 10⁻⁵ for a Cobra away from
+its nose ([oml68_kind_departures.csv](../data/oml68_kind_departures.csv)). An elongated ellipsoid
+that fails would be a finding about OpenVSP's ellipsoid, as the nose circle's 0.0116 mm is.
+**Not yet implemented** (IP-OML-70).
+
+**The Cobra is judged as any other difference** (decided 2026-12-17,
+[OQ-DES-OML69](#open-questions)), including where OpenVSP's surface leaves its own formula. In its
+first span behind the tip OpenVSP's patches leave the tip with no slope where the formula's nose is
+round, up to 0.67 % of the size on the measured Cobras; and where the aft section is wider than the
+nose, OpenVSP stops its search for the tangent point short of it, so its aft line lies
+4.6 × 10⁻⁴ of the size from the formula. An exported Cobra therefore fails the check at its nose,
+and a wider-aft Cobra along its aft body as well. The report states where the largest difference
+lies, so that the failing verdict tells the analyst that OpenVSP's model of the Cobra differs from
+its definition there. **Not yet implemented** (IP-OML-71).
+
 The between-stations tolerance must admit the loft of §3.3
 ([OQ-DES-OML2](#open-questions)), since a loft without OpenVSP's ridge differs
 from OpenVSP there by design.
@@ -3399,10 +3423,7 @@ judged (§6).
 
 ## Open questions
 
-| ID | Summary | Blocking |
-| --- | --- | --- |
-| OQ-DES-OML68 | How does the equivalence check measure and judge a segment without stations, the pod, the ellipsoid and the Cobra, and against which distance tolerance? | Blocking IP-OML-70, IP-OML-71 |
-| OQ-DES-OML69 | How does the check treat the Cobra where OpenVSP's surface leaves its own formula, at its nose and along an aft line OpenVSP does not make tangent? | Blocking IP-OML-71 |
+No open questions.
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -9220,163 +9241,119 @@ test the result.
 
 §3.10, "The 6-series"; plan items IP-OML-49 and IP-OML-51.
 
-### OQ-DES-OML68 — How the equivalence check measures and judges a segment without stations — OPEN
+### OQ-DES-OML68 — How the equivalence check measures and judges a segment without stations — RESOLVED 2026-12-17
 
 **Problem**
 
-The equivalence check (§6) compares FreeCAD's exact solid with OpenVSP's evaluation of the same
-`.vsp3`, and judges each distance against a tolerance in proportion to the body's size, its largest
-section width or height. It has two distance tolerances, both defined by stations: 0.02 % of the
-size *at the stations*, where the difference is OpenVSP's approximation of a defined cross-section,
-and 0.1 % *between the stations*, where it is the two lofts differing by design. Every measure is
-taken station by station or span by span.
-
-Three kinds of segment have no stations (§3.11): the pod and the ellipsoid, which FreeCAD builds
-exactly, and the Cobra, which it fits to its formula. Their whole surface is OpenVSP's approximation
-of a defined shape, as a station's section is, but nothing says which tolerance judges it, or how
-the points are taken, since there are no stations to sample at and no spans to sample between. So
-the check cannot be run on any of the three, and an exported pod, ellipsoid or Cobra gets no
-verdict. The normal angle (3°) and the volume and wetted area (0.5 % each) are not tied to stations
-and carry over as they are; the question is the distance.
-
-Measured on one case of each (Evidence), OpenVSP's surface lies from the defined shape at 9.8 × 10⁻⁵
-of the size for a pod, 1.87 × 10⁻⁴ for an ellipsoid, and 1.2 × 10⁻⁵ to 6.7 × 10⁻⁵ for a Cobra away
-from its nose. The Cobra's nose, and its aft line where the aft section is wider than the nose,
-depart further, for a different reason, and are OQ-DES-OML69. Affected: every export or import of a
-pod, ellipsoid or Cobra (UC-1). Lofts are not affected.
+The equivalence check's two distance tolerances, 0.02 % of the body's size at the stations and
+0.1 % between them, and its sampling are all defined by stations. The pod, the ellipsoid and the
+Cobra have none, so nothing said how their distance is measured or judged, and an exported one got
+no verdict. Their whole surface is OpenVSP's approximation of a defined shape, as a station's
+section is.
 
 *Posed 2026-12-17, found preparing IP-OML-55: §6 defines every distance measure by stations.*
 
 **Alternatives**
 
-1. **The whole surface against the at-stations tolerance.** OpenVSP's surface is sampled on a grid
-   of its parameters and measured to the solid, and the solid's faces on a grid of theirs are
-   projected onto OpenVSP's, both ways, as between the stations; every distance is judged against
-   0.02 % of the size, since the whole surface is an approximation of a defined shape.
-   *Benefits.* Judges a kind by the bound that already measures OpenVSP's approximation of a
-   defined shape; the pod and the Cobra away from its nose pass with margins of 2 and 3 or more.
-   *Drawbacks.* The ellipsoid passes by 7 %; a more elongated one may not, and only one case of each
-   kind has been measured.
-   *Prerequisites.* None.
-2. **The whole surface against the between-stations tolerance.** The same sampling, judged against
-   0.1 % of the size.
-   *Benefits.* Every measured case passes by a factor of 5 or more, the Cobra's departures of
-   OQ-DES-OML69 aside.
-   *Drawbacks.* Allows five times the difference the check allows a station's section, though the
-   difference is of the same nature; an error in a kind's construction up to 0.1 % of the size
-   would pass.
-   *Prerequisites.* None.
-3. **A tolerance for each kind.** The same sampling, judged against a tolerance set from each
-   kind's measured approximation.
-   *Benefits.* Each bound fits what OpenVSP achieves for that kind.
-   *Drawbacks.* A rule that depends on the kind rather than on the measure, and three more numbers
-   to set, each from a single measured case.
-   *Prerequisites.* More cases of each kind measured.
-4. **Reported, without a verdict.** The same sampling, every measure reported, none judged, as an
-   authored file's between-stations measures are.
-   *Benefits.* Nothing to set.
-   *Drawbacks.* Nothing judges whether an exported kind stands for the solid.
-   *Prerequisites.* None.
+1. **The whole surface against the at-stations tolerance.** Sampled both ways on parameter grids,
+   every distance judged against 0.02 %. Judges a kind by the bound for OpenVSP's approximation of a
+   defined shape; the ellipsoid measured passes by only 7 %.
+2. **The whole surface against the between-stations tolerance.** The same sampling against 0.1 %.
+   Every case passes widely, but it allows five times the difference a station's section is allowed,
+   for a difference of the same nature.
+3. **A tolerance for each kind.** Bounds set from each kind's measured approximation. Fits each
+   kind, but makes the rule depend on the kind, with three numbers each set from one case.
+4. **Reported, without a verdict.** Nothing to set, but nothing judges an exported kind.
 
 **Recommendation**
 
-Alternative 1. A kind's surface differs from FreeCAD's only by OpenVSP's approximation of a defined
-shape, which is what the at-stations bound exists for, and every measured case passes it. Whether an
-elongated ellipsoid stays inside it would be measured when the check is built; a failure there would
-be a finding about OpenVSP's ellipsoid, as the nose circle's 0.0116 mm is.
+Alternative 1: a kind differs from FreeCAD's solid only by OpenVSP's approximation of a defined
+shape, which is what the at-stations bound exists for, and every measured case passed it.
 
 **Evidence**
 
-*2026-12-17.* OpenVSP 3.50.5's surface of a pod 4 m long of fineness 5 lies within 1.57 × 10⁻⁴ m of
-the two spans revolved, against a body size of 1.6 m; of an ellipsoid of radii 1, 0.5 and 0.3 m,
-within 1.87 × 10⁻⁴ m of the ellipsoid, size 1.0 m; and of four Cobras, within 2.0 × 10⁻⁵ to
-8.0 × 10⁻⁵ m of the formula away from the nose where its aft lines are tangent
-([oml68_kind_departures.csv](../data/oml68_kind_departures.csv)):
+*2026-12-17.* OpenVSP 3.50.5's surface against the defined shape, over the body's size: a pod
+9.8 × 10⁻⁵, an ellipsoid 1.87 × 10⁻⁴, four Cobras away from the nose 1.0 × 10⁻⁵ to 6.7 × 10⁻⁵
+([oml68_kind_departures.csv](../data/oml68_kind_departures.csv)).
 
-| Body | Largest distance over the body's size | Against 0.02 % | Against 0.1 % |
-| --- | --- | --- | --- |
-| Pod | 9.8 × 10⁻⁵ | pass | pass |
-| Ellipsoid | 1.87 × 10⁻⁴ | pass | pass |
-| Cobra, rest of the body, tangent aft lines | 1.0 × 10⁻⁵ to 6.7 × 10⁻⁵ | pass | pass |
+**Decision**
 
-### OQ-DES-OML69 — How the check treats the Cobra where OpenVSP's surface leaves its own formula — OPEN
+Alternative 1, the whole surface against the at-stations tolerance, as recommended. A pod, an
+ellipsoid or a Cobra is sampled on grids of both surfaces' parameters and measured both ways, and
+every distance is judged against 0.02 % of its size; the angle, volume and wetted area are judged as
+for a loft.
+
+**Rationale**
+
+Given as recommended. Inferred: it judges the kinds by the bound that already measures OpenVSP's
+approximation of a defined shape, without a rule that depends on the kind.
+
+**Caveats**
+
+Only one case of each kind has been measured. An elongated ellipsoid may fail, which would be a
+finding about OpenVSP's ellipsoid rather than a reason to loosen the bound.
+
+**Where it is recorded**
+
+§6, "A segment without stations is judged over its whole surface against the at-stations
+tolerance"; the data in [oml68_kind_departures.csv](../data/oml68_kind_departures.csv).
+
+### OQ-DES-OML69 — How the check treats the Cobra where OpenVSP's surface leaves its own formula — RESOLVED 2026-12-17
 
 **Problem**
 
-OpenVSP's Cobra is defined by a formula (§3.11): at each position along the body, a section that is
-a superellipse above and below z = 0, whose half-width and half-heights follow outlines made of a
-superellipse nose joined at its tangent point to a straight line to the aft section. OpenVSP itself
-draws the Cobra as cubic patches through sections of the formula. The design builds the formula in
-FreeCAD, not OpenVSP's patches (decided 2026-12-15, OQ-DES-OML49), and expects an exported file to
-pass the equivalence check (§6). Both are settled; for the Cobra they cannot both hold, because
-OpenVSP's surface leaves its own formula in two places, by more than the check allows:
-
-- **The nose.** In OpenVSP's first span behind the tip its patches leave the tip with no slope,
-  where the formula's nose is round: at x = 0.8 mm on a 2 m body OpenVSP's radius is 8.5 mm and the
-  formula's 40 mm. On four Cobras the largest distance is 0.27 % to 0.67 % of the body's size,
-  beyond the between-stations tolerance of 0.1 % for the first 1.2 % to 3.2 % of the length.
-- **The aft line, where the aft section is wider than the nose.** OpenVSP finds the tangent point by
-  iteration and stops short of it: on the measured case its line has slope 0.1345307 where the
-  tangent's is 0.1342895, and it passes 0.57 mm inside the nose curve, so its surface lies 4.6 × 10⁻⁴
-  of the size from the formula along the whole aft body, more than the 0.02 % that OQ-DES-OML68's
-  recommendation would judge it by.
-
-Away from these, OpenVSP's surface lies on the formula within twice its own fitting tolerance,
-10⁻⁵ of its reference length. Making
-FreeCAD follow OpenVSP's patches is not an alternative, since it reverses OQ-DES-OML49's decision to
-build the formula. Affected: every exported or imported Cobra (UC-1); every other kind and every
-loft are not.
+FreeCAD builds the Cobra's formula (OQ-DES-OML49), and an exported file is expected to pass the
+equivalence check, but OpenVSP's own surface leaves the formula in two places by more than the check
+allows: its first span behind the tip has no slope where the formula's nose is round, up to 0.67 %
+of the size; and where the aft section is wider than the nose, its tangent search stops short, so
+its aft line lies 4.6 × 10⁻⁴ of the size from the formula.
 
 *Posed 2026-12-17, found preparing IP-OML-55 while checking the formula against OpenVSP's surface.*
 
 **Alternatives**
 
-1. **Judged as any other difference.** The check judges the Cobra's whole surface as OQ-DES-OML68
-   decides, and reports where the largest difference lies. Every exported Cobra fails at its nose,
-   and a Cobra wider aft than at its nose fails along its aft body under the at-stations bound.
-   *Benefits.* The verdict says what is true: OpenVSP's model of the Cobra differs from its
-   definition by more than the analysis tolerance, where an analyst would want to know it.
-   *Drawbacks.* An exported Cobra can never pass, so for the Cobra the verdict carries no
-   information beyond the report.
-   *Prerequisites.* OQ-DES-OML68.
-2. **The known departures reported apart and left out of the verdict.** The nose span and, where the
-   aft is wider, the aft body are measured and reported with their largest difference and extent,
-   and not judged; the rest of the surface is judged as OQ-DES-OML68 decides.
-   *Benefits.* The verdict still catches an error in FreeCAD's fit or in the export elsewhere on the
-   Cobra.
-   *Drawbacks.* The region left out must be bounded by a rule: OpenVSP does not expose where its
-   first span ends, and the measured reach varies from 1.2 % to 3.2 % of the length; along a wider
-   aft body the whole aft line is left out.
-   *Prerequisites.* OQ-DES-OML68; a rule for the region left out, measured over more cases.
-3. **A looser tolerance for the Cobra.** The Cobra is judged against a tolerance wide enough for the
-   measured departures, about 1 % of the size.
-   *Benefits.* Every measured Cobra passes, with one rule.
-   *Drawbacks.* Ten times the between-stations bound over the whole Cobra, so an error elsewhere up
-   to 1 % passes.
-   *Prerequisites.* None.
+1. **Judged as any other difference.** The whole surface judged as OQ-DES-OML68 decides, with the
+   largest difference located. The verdict is true, but an exported Cobra never passes.
+2. **The known departures reported apart and left out of the verdict.** The verdict still catches
+   errors elsewhere, but the region left out needs a rule, and its measured reach varied from 1.2 %
+   to 3.2 % of the length.
+3. **A looser tolerance for the Cobra,** about 1 % of the size. One rule that every case passes, but
+   an error elsewhere up to 1 % would pass too.
 
 **Recommendation**
 
-Alternative 1. The departures are real differences between OpenVSP's model and the definition, up
-to 0.67 % of the size at the nose, larger than any the check allows a loft; leaving them out of the
-verdict, or widening the bound for them, would let an analyst trust a nose OpenVSP draws pointed.
-The report naming where the difference lies, and why, is what makes the failing verdict useful.
+Alternative 1: the departures are real differences between OpenVSP's model and the definition,
+larger than any the check allows a loft, and the report saying where they lie makes the failing
+verdict useful.
 
 **Evidence**
 
-*2026-12-17.* OpenVSP 3.50.5's Cobra surface, at 800 by 32 points of its parameters, against the
-formula as `oml/cobra.py` evaluates it from `CobraGeom.cpp`, the distance taken in the plane through
-the axis that holds each point ([oml68_kind_departures.csv](../data/oml68_kind_departures.csv)):
+*2026-12-17.* On four Cobras the nose departs by 2.7 × 10⁻³ to 6.7 × 10⁻³ of the size, beyond 0.1 %
+for 1.2 % to 3.2 % of the length; the wider-aft Cobra's aft body by 4.6 × 10⁻⁴; the rest of each
+body lies on the formula within 0.5 to 1.9 times OpenVSP's own fitting tolerance
+([oml68_kind_departures.csv](../data/oml68_kind_departures.csv)).
 
-| Cobra | Body size | Nose, over the size | Reach beyond 0.1 %, of the length | Rest of the body, over the size |
-| --- | --- | --- | --- | --- |
-| Default (all 1 m, exponents 2) | 2.0 m | 4.3 × 10⁻³ | 2.2 % | 1.2 × 10⁻⁵ |
-| Tapered | 1.2 m | 5.6 × 10⁻³ | 1.2 % | 6.7 × 10⁻⁵ |
-| Wider aft than at the nose | 1.2 m | 2.7 × 10⁻³ | within 3.4 × 10⁻⁵ m of the tip | 4.6 × 10⁻⁴ |
-| Creased (aft point inside the nose curve) | 2.0 m | 6.7 × 10⁻³ | 3.2 % | 1.0 × 10⁻⁵ |
+**Decision**
 
-The formula itself is confirmed by the rest of the body, which lies on it within 0.5 to 1.9 times
-OpenVSP's own fitting tolerance of 10⁻⁵ of its reference length where the aft lines are tangent.
+Alternative 1, judged as any other difference, as recommended. The Cobra's whole surface is judged
+as OQ-DES-OML68 decided, the departures included, and the report states where the largest
+difference lies.
+
+**Rationale**
+
+Given as recommended. Inferred: leaving the departures out, or widening the bound for them, would
+let an analyst trust a nose OpenVSP draws pointed.
+
+**Caveats**
+
+Every exported Cobra fails the check at its nose, and a wider-aft Cobra also along its aft body; for
+the Cobra the verdict says that OpenVSP's model departs from the definition, and the report is
+where the useful information is.
+
+**Where it is recorded**
+
+§6, "The Cobra is judged as any other difference"; the data in
+[oml68_kind_departures.csv](../data/oml68_kind_departures.csv).
 
 ## Test Strategy
 

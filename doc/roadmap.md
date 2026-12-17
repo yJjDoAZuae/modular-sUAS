@@ -15,7 +15,7 @@ order the capabilities the port exists to enable, by dependency rather than by p
 
 **Status summary, 2026-12-17.** Counted from the implementation plans, which are the accurate
 record: **289 of 360 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 61 live and unfinished (10 active, 14 to do, 37 blocked), 10
+[PLANS.md](implementation/PLANS.md), 61 live and unfinished (10 active, 15 to do, 36 blocked), 10
 superseded or withdrawn. The OML plan alone holds 23 of the 61. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
@@ -399,12 +399,11 @@ the cowls quietly excluded.
       OpenVSP's `.vsp3`, with an equivalence check in both directions. Decided 2026-11-30 on the
       STEP surface's measured defects: a loft that overshoots where it blends unlike sections,
       radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
-      authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). Two questions are open, both
-      filed 2026-12-17: which tolerance the equivalence check holds a segment without stations to,
-      since its tolerance is set at OpenVSP's stations (OQ-DES-OML68); and whether the check counts
-      the places where OpenVSP's Cobra departs from its own formula (OQ-DES-OML69). They block
-      only the check for those segments, not the segments themselves. Two more were filed and
-      decided the same day: how the file writes a segment without stations, a
+      authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). The design has no open questions.
+      Four were filed and decided 2026-12-17: a segment without stations is judged over its whole
+      surface against the at-stations tolerance (OQ-DES-OML68); the Cobra is judged as any other
+      difference, so an exported Cobra fails where OpenVSP's surface leaves its own formula, at the
+      nose (OQ-DES-OML69); how the file writes a segment without stations, a
       table named after the kind (OQ-DES-OML66); and where the NACA 6-series ordinates come from,
       recomputed from the published ordinates since the NASA program was never published
       (OQ-DES-OML67). The four before them were decided 2026-12-16. The equivalence check searches the
@@ -433,7 +432,7 @@ the cowls quietly excluded.
       and the tool that writes their `t` labels; sharp points, a rectangle's square corner among
       them; the slew; stacks, the Cobra and the airfoil sections; and the export's added stations, without which an exported file fails the
       equivalence check between its stations where the two lofts differ. The equivalence check does not yet
-      judge a pod, an ellipsoid or a Cobra. 7 items are to do and 16 blocked.
+      judge a pod, an ellipsoid or a Cobra. 8 items are to do and 15 blocked.
 - [ ] **UC-2 — native FreeCAD solids.** `.FCStd` per part from the sweep.
 - [ ] **UC-3 — STEP export.** Neutral solid geometry for other CAD systems. IP-FC-15,
       **blocked on IP-FC-13.**
