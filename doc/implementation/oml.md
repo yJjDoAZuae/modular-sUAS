@@ -155,7 +155,8 @@ Preparing IP-OML-53 to IP-OML-55 found that a pod, an ellipsoid or a Cobra has n
 place it, and nothing decides which of OpenVSP's placements it holds; filed as OQ-DES-OML64, which
 blocks those three. It was re-posed the same day, widened to every segment: an airframe assembled
 from pieces places each by translation and rotation, so placing lofted segments as a whole is
-part of the same decision.
+part of the same decision, and the revolved cross-section (IP-OML-46), a segment without stations
+whose decided placement is a position on the axis, waits on it too.
 Building IP-OML-45 found that OpenVSP's edge, sharp and round caps on a run of circles are not round
 about the axis in general (0.33 mm to 6.3 mm out of round on the measured run), so revolving the
 outline cannot build one; the round run takes open, flat and point ends only, and which caps it
@@ -166,7 +167,7 @@ should take was filed as OQ-DES-OML65, which blocks IP-OML-66.
 
 **Last updated:** 2026-12-16
 
-**Status 2026-12-16: 40 items done, 5 to do (IP-OML-34, IP-OML-46, IP-OML-49, IP-OML-56, IP-OML-63), 20 blocked, 1 superseded (IP-OML-32).**
+**Status 2026-12-16: 40 items done, 4 to do (IP-OML-34, IP-OML-49, IP-OML-56, IP-OML-63), 21 blocked, 1 superseded (IP-OML-32).**
 
 ---
 
@@ -207,7 +208,7 @@ should take was filed as OQ-DES-OML65, which blocks IP-OML-66.
 | IP-OML-43 | done | Import a model's segments in `oml/vsp_io.py`: the import takes a list of component names, each with its mirror planes, and writes one definition with a segment for each, named after its component and given its own symmetry check; the export writes each segment as a fuselage component of that name. Tests: a model of a duct and a body of revolution imports as two segments and exports to the same components; a name not in the model is refused; today's nose imports as one segment, unchanged. **Done 2026-12-16**: `vsp_io.import_model(vsp, name, components)` over `import_segment`, `import_file` and the command line taking `NAME=plane:ny,nz/...` per component; `export` writes every segment | IP-OML-41 | [oml.md §4](../design/oml.md#4-import-from-openvsp--4), [oml.md §5](../design/oml.md#5-export-to-openvsp--5) |
 | IP-OML-45 | done | Add the round run of circles: a segment's `round` key in `doc/schemas/oml_definition.md` with the `/schema` skill and in `oml/definition.py`, the reader refusing, naming the station, a station that is not a circle on the segment's axis, controls that differ by side, a station behind the one before, and a blank control until IP-OML-34; the build revolving the loft's outline on one side of the axis (`oml/net.py`, `freecad/oml_solid.py`). Tests: three circles built round and lofted have the same volume and no symmetric difference (`oml45_revolution.csv`); a 100 mm sphere's run of 16 spans lies within 0.007 mm of the sphere (`oml45_reach.csv`); each refusal | IP-OML-41 | [oml.md §3.9](../design/oml.md#39-bodies-of-revolution) |
 | IP-OML-66 | blocked (OQ-DES-OML65) | Build a round run of circles with the end caps OQ-DES-OML65 admits, lifting IP-OML-45's refusal of an edge, sharp or round closure on a round segment, in `oml/definition.py`, `oml/net.py` and `freecad/oml_solid.py`, and read such a fuselage as round on import (`oml/vsp_io.py`); the schema's round-segment constraint updated with the `/schema` skill. Tests: each admitted cap built round has the volume of the loft and cap sewn and no symmetric difference from it (`oml65_round_caps.csv`); each cap not admitted refused, naming the station | IP-OML-45 | [oml.md §3.9](../design/oml.md#39-bodies-of-revolution) |
-| IP-OML-46 | todo | Add the revolved cross-section as a kind of segment: one section of the definition's types (§3.1), its mode (upper, lower, flow-through), the position of its front point and, for flow-through, its diameter and angle, in `doc/schemas/oml_definition.md` with the `/schema` skill and `oml/definition.py`; built by revolving the section's exact outline (`oml/sections.py`, `freecad/oml_solid.py`). Tests: each mode against OpenVSP's body-of-revolution surface of the same section (`oml45_reach.csv`); a circle's upper half gives a sphere and the flow-through mode a ring of the stated diameter | IP-OML-41 | [oml.md §3.9](../design/oml.md#39-bodies-of-revolution) |
+| IP-OML-46 | blocked (OQ-DES-OML64) | Add the revolved cross-section as a kind of segment: one section of the definition's types (§3.1), its mode (upper, lower, flow-through), the position of its front point and, for flow-through, its diameter and angle, in `doc/schemas/oml_definition.md` with the `/schema` skill and `oml/definition.py`; built by revolving the section's exact outline (`oml/sections.py`, `freecad/oml_solid.py`). Tests: each mode against OpenVSP's body-of-revolution surface of the same section (`oml45_reach.csv`); a circle's upper half gives a sphere and the flow-through mode a ring of the stated diameter | IP-OML-41 | [oml.md §3.9](../design/oml.md#39-bodies-of-revolution) |
 | IP-OML-47 | blocked (IP-OML-46) | Import and export both kinds in `oml/vsp_io.py`: a revolved cross-section as OpenVSP's body-of-revolution component, in place of IP-OML-44's refusal of it; a round run as a fuselage of circles, and a fuselage whose stations are all circles on its axis with equal controls read as round. Tests: each mode exports and imports back unchanged; a round run round-trips with its declaration | IP-OML-43, IP-OML-44, IP-OML-45, IP-OML-46 | [oml.md §3.9](../design/oml.md#39-bodies-of-revolution), [oml.md §4](../design/oml.md#4-import-from-openvsp--4), [oml.md §5](../design/oml.md#5-export-to-openvsp--5) |
 | IP-OML-48 | blocked (IP-OML-46) | Add the exact airfoil sections to the revolved cross-section, from their published definitions: the symmetric NACA 4-digit, modified 4-digit, 5-digit and 16-series, the CST, biconvex and wedge, each built as a polynomial curve in s with x = s², in `doc/schemas/oml_definition.md` with the `/schema` skill, `oml/definition.py`, `oml/sections.py` and `oml/vsp_io.py`, the gaps in the NACA definitions filled by OpenVSP's choices, recorded as OpenVSP's extensions (OQ-DES-OML50). Tests: each against its published formula within 10⁻¹² of the chord; each against OpenVSP's curve of the same parameters within the agreement in `oml50_naca_published.csv` | IP-OML-46 | [oml.md §3.10](../design/oml.md#310-airfoil-sections) |
 | IP-OML-49 | todo | Adapt the published Fortran routine for NACA 6-series ordinates (Ladson, Brooks, Hill and Sproles, NASA TM-4741, 1996) to Python, as a pure function from the series, thickness, design lift coefficient and mean-line loading to upper and lower ordinates. Tests: the NACA 63-012, 64-012 and 65-012 against the ordinates NACA Report 824 tabulates for them, with the agreement found recorded in a data file | — | [oml.md §3.10](../design/oml.md#310-airfoil-sections) |
@@ -276,6 +277,10 @@ should take was filed as OQ-DES-OML65, which blocks IP-OML-66.
 
 > **IP-OML-59 blocked reason:** A rotated station is built by the stack's move, which IP-OML-57
 > adds, with its blank-control solve on placed stations.
+
+> **IP-OML-46 blocked reason:** A revolved cross-section has no stations, and the decided position
+> of its front point on the axis is a placement; since every segment must be placed by translation
+> and rotation, how is OQ-DES-OML64.
 
 > **IP-OML-47 blocked reason:** It carries the revolved cross-section IP-OML-46 adds as a segment of
 > a model, beside IP-OML-45's round run, and replaces IP-OML-44's refusal of a body of revolution.

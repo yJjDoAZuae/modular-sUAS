@@ -15,7 +15,7 @@ order the capabilities the port exists to enable, by dependency rather than by p
 
 **Status summary, 2026-12-16.** Counted from the implementation plans, which are the accurate
 record: **282 of 355 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 63 live and unfinished (10 active, 12 to do, 41 blocked), 10
+[PLANS.md](implementation/PLANS.md), 63 live and unfinished (10 active, 11 to do, 42 blocked), 10
 superseded or withdrawn. The OML plan alone holds 25 of the 63. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
@@ -405,7 +405,8 @@ the cowls quietly excluded.
       (IP-OML-16, IP-OML-13). OQ-DES-OML63 (whether bodies whose copies or segments do not meet are
       refused or kept as separate solids) blocks nothing; the builder refuses them meanwhile.
       OQ-DES-OML64 (how every segment is placed by translation and rotation, and whether relative
-      to another) blocks the pod, the ellipsoid and the Cobra (IP-OML-53 to IP-OML-55). OQ-DES-OML65 (which end caps a round run of
+      to another) blocks the pod, the ellipsoid and the Cobra (IP-OML-53 to IP-OML-55) and the revolved
+      cross-section (IP-OML-46). OQ-DES-OML65 (which end caps a round run of
       circles takes, since OpenVSP's caps are not round about the axis in general) blocks
       IP-OML-66; a round run takes open, flat and point ends meanwhile.
 
@@ -424,7 +425,7 @@ the cowls quietly excluded.
       and the tool that writes their `t` labels; sharp points, a rectangle's square corner among
       them; the slew; stacks and OpenVSP's other bodies, the airfoil sections
       included; the equivalence check's verdicts, without which it reports measures and
-      tolerances and no verdict; and the export's added stations. 5 items are to do and 20
+      tolerances and no verdict; and the export's added stations. 4 items are to do and 21
       blocked.
 - [ ] **UC-2 — native FreeCAD solids.** `.FCStd` per part from the sweep.
 - [ ] **UC-3 — STEP export.** Neutral solid geometry for other CAD systems. IP-FC-15,

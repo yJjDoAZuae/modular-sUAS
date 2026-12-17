@@ -2661,7 +2661,8 @@ hole through it. Two circles at the same position make a step exactly.
 
 **A revolved cross-section,** one to one with OpenVSP's body-of-revolution component. The segment
 is one cross-section, a mode, and the position of the section's front point on the axis; it has no
-stations and no loft controls. The section lies in a plane through the axis, its width along the
+stations and no loft controls. How it is placed, now that every segment must be placed by translation
+and rotation, is open ([OQ-DES-OML64](#open-questions)). The section lies in a plane through the axis, its width along the
 axis. In the upper mode its horizontal center line lies on the axis and its upper half, swept
 around, is the body, so the section's height above its center line at each point along its width
 is the body's radius there; the lower mode uses the lower half. In the flow-through mode the whole
@@ -3289,7 +3290,7 @@ tolerances of §6 are set (IP-OML-16).
 | --- | --- | --- |
 | OQ-DES-OML62 | Should the equivalence check search between its grid points for the largest angle between the two surfaces' normals, as it will for the largest distance? | Blocking IP-OML-13, IP-OML-16 |
 | OQ-DES-OML63 | When a body's copies, or a definition's segments, do not all meet, is the OML refused, or kept as several separate solids? | Not blocking |
-| OQ-DES-OML64 | How does the definition hold each segment's placement in the model, by translation and rotation: in which frame, about which center, and relative to which other segment? | Blocking IP-OML-53, IP-OML-54, IP-OML-55 |
+| OQ-DES-OML64 | How does the definition hold each segment's placement in the model, by translation and rotation: in which frame, about which center, and relative to which other segment? | Blocking IP-OML-46, IP-OML-53, IP-OML-54, IP-OML-55 |
 | OQ-DES-OML65 | Which end closures does a round run of circles take, and how is a capped one built? | Blocking IP-OML-66 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
@@ -8870,8 +8871,10 @@ set to the component, its placement is composed with its parent's, also measured
 
 The question is how the definition holds a segment's placement: in which frame, about which
 center, and whether one segment can be placed relative to another. It affects every kind of
-segment, lofted ones included, and its import and export. It blocks the three kinds without
-stations (plan items IP-OML-53 to IP-OML-55), which cannot be held without a placement.
+segment, lofted ones included, and its import and export. It blocks the kinds without stations,
+which cannot be held without a placement: the pod, the ellipsoid and the Cobra (plan items IP-OML-53
+to IP-OML-55), and the revolved cross-section, decided with only its front point's position on the
+axis (IP-OML-46).
 
 *Re-posed 2026-12-16: widened from the kinds without stations to every segment, and every
 alternative now holds a rotation, since the project owner requires that airframes assembled from
