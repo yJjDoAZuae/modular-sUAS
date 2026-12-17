@@ -15,7 +15,7 @@ order the capabilities the port exists to enable, by dependency rather than by p
 
 **Status summary, 2026-12-16.** Counted from the implementation plans, which are the accurate
 record: **287 of 358 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 61 live and unfinished (10 active, 12 to do, 39 blocked), 10
+[PLANS.md](implementation/PLANS.md), 61 live and unfinished (10 active, 11 to do, 40 blocked), 10
 superseded or withdrawn. The OML plan alone holds 23 of the 61. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
@@ -399,10 +399,12 @@ the cowls quietly excluded.
       OpenVSP's `.vsp3`, with an equivalence check in both directions. Decided 2026-11-30 on the
       STEP surface's measured defects: a loft that overshoots where it blends unlike sections,
       radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
-      authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). The design has one open question,
-      OQ-DES-OML66, how the definition file writes a segment without stations, filed 2026-12-17
-      and blocking the revolved cross-section, the pod, the ellipsoid, the Cobra and the stack; the
-      four filed before it were decided 2026-12-16. The equivalence check searches the
+      authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). The design has two open questions,
+      both filed 2026-12-17: OQ-DES-OML66, how the definition file writes a segment without
+      stations, blocking the revolved cross-section, the pod, the ellipsoid, the Cobra and the
+      stack; and OQ-DES-OML67, where the NACA 6-series ordinates come from, since the NASA report
+      the design named describes its program without publishing it. The four filed before them
+      were decided 2026-12-16. The equivalence check searches the
       angle between the normals for its peak (IP-OML-67, done), and judges each measure
       against its tolerance (IP-OML-16, done); bodies that do not meet are kept as one compound of
       separate solids (IP-OML-68, done); every segment is placed by a location and a rotation,
@@ -427,7 +429,7 @@ the cowls quietly excluded.
       and the tool that writes their `t` labels; sharp points, a rectangle's square corner among
       them; the slew; stacks and OpenVSP's other bodies, the airfoil sections
       included; and the export's added stations, without which an exported file fails the
-      equivalence check between its stations where the two lofts differ. 5 items are to do and 18
+      equivalence check between its stations where the two lofts differ. 4 items are to do and 19
       blocked.
 - [ ] **UC-2 — native FreeCAD solids.** `.FCStd` per part from the sweep.
 - [ ] **UC-3 — STEP export.** Neutral solid geometry for other CAD systems. IP-FC-15,

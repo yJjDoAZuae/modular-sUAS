@@ -2767,7 +2767,8 @@ distance limit smooth it over 2 to 5 % of the chord.
 **The 6-series** is defined by ordinates the NACA computed by conformal mapping, with no closed
 form. Its ordinates come from the published Fortran routine (Ladson, Brooks, Hill and Sproles,
 *Computer Program to Obtain Ordinates for NACA Airfoils*, NASA TM-4741, 1996), adapted, and it is
-built from them as a table.
+built from them as a table. That routine was never published, only described, and where the
+ordinates come from instead is open ([OQ-DES-OML67](#open-questions)).
 
 **A table** is built by the construction the section names, one of four:
 
@@ -3339,6 +3340,7 @@ judged (§6).
 | ID | Summary | Blocking |
 | --- | --- | --- |
 | OQ-DES-OML66 | How does the definition file write a segment that is not a loft of stations: the pod, the ellipsoid, the Cobra, the revolved cross-section and the stack? | Blocking IP-OML-46, IP-OML-53, IP-OML-54, IP-OML-55, IP-OML-57 |
+| OQ-DES-OML67 | Where do the NACA 6-series ordinates come from, since NASA TM-4741 describes its program but does not publish it? | Blocking IP-OML-49, IP-OML-51 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -9138,6 +9140,109 @@ cross-section surface; the four others hold their shape in their `Design` group 
 over its greatest radius, not its diameter (OpenVSP's `PodGeom.cpp`). Each alternative's pod was
 written out and read with Python's `tomllib`: each parses to the intended structure, in 9 to 11
 lines, alternative 4 the shortest and alternative 3 the longest.
+
+### OQ-DES-OML67 — Where the NACA 6-series ordinates come from, since NASA TM-4741 does not publish its routine — OPEN
+
+**Problem**
+
+The NACA 6-series airfoils have no closed-form equation. Their thickness forms were derived in the
+1940s by conformal mapping: a circle is mapped to a near-circle and then, by the Joukowski
+transformation, to the airfoil. The near-circle is described by two functions of the circle's
+angle $\varphi$ (0 to $\pi$ on each surface): $\psi(\varphi)$, the logarithm of its radius, and
+$\varepsilon(\varphi) = \varphi - \theta$, the shift in angle. Each 6-series family (63-, 64-, 65-,
+66- and 67-, and the 63A- to 65A-) has its own $\psi$ and $\varepsilon$; a thicker or thinner
+member of a family is obtained by scaling both by one factor, found by iteration until the
+thickness-to-chord ratio is the one wanted. The NACA published only the resulting ordinates, at
+about 25 chord stations to 4 or 5 decimal places (NACA Report 824). Their 6-series mean lines,
+which give the camber, are published equations and pose no difficulty.
+
+The design decided (OQ-DES-OML49 and OQ-DES-OML50, 2026-12-15) that the 6-series ordinates come
+from "the published Fortran routine" of Ladson, Brooks, Hill and Sproles, NASA TM-4741 (1996),
+adapted, and that the section is built from those ordinates as a table (§3.10). Preparing that work
+(IP-OML-49) found the premise false:
+
+- TM-4741 describes the program but does not list it. It is 27 scanned pages; its back matter
+  says the program "is available electronically from the Langley Software Server", which the
+  maintainer of the Public Domain Aeronautical Software collection (PDAS) records "never became
+  operational".
+- The report says the 6-series is computed from stored values of $\psi$ and $\varepsilon$ at 201
+  values of $\varphi$, obtained by fitting the original NACA tables with a spline and adding
+  points between them, and that "the values of these basic airfoil parameters were not
+  published"; they "existed in files or could be computed by the method of reference 11 from
+  published airfoil ordinates". A tilted ellipse replaces the profile ahead of the 12th of the 201
+  points. The report states that the program agrees with the published ordinates generally within
+  $5 \times 10^{-5}$ of the chord.
+- The only readable copy of the program is a 1997 test release that PDAS distributes "in exactly
+  the form in which I received it", noting it cannot be sure it is the final version. It is
+  6377 lines of Fortran 77 in single precision (`REAL*4`), interactive, and holds the 201
+  values of $\varphi$ and the $\psi$ and $\varepsilon$ of eight families as `DATA` statements to five
+  decimal places.
+
+So the source the design names does not exist as a publication, and the data that define the
+6-series exist only in an unreleased program. Without a decision IP-OML-49 cannot start, and the
+6-series cannot be offered as an airfoil section (IP-OML-48 to IP-OML-52 build the airfoil
+sections; IP-OML-51 builds IP-OML-49's ordinates). Nothing else in the OML depends on it: no body
+the project draws today uses a 6-series section.
+
+*Posed 2026-12-17, found preparing IP-OML-49.*
+
+**Alternatives**
+
+1. **The 1997 test release, adapted.** Take the $\varphi$, $\psi$ and $\varepsilon$ tables and the
+   routines that scale, map and fair them from the PDAS copy of the program, and write them in
+   Python in double precision; check every family against NACA Report 824's ordinates.
+   *Benefits.* The program TM-4741 describes, with its tables, iteration and leading-edge fairing;
+   the report's own statement of agreement, $5 \times 10^{-5}$ of the chord, is a target to test
+   against.
+   *Drawbacks.* The code is a test release, not a publication, and may differ from what NASA would
+   have released; its tables carry five decimals; it is interactive single-precision Fortran, so
+   the adaptation must be checked line by line, with no compiler on this machine to run the
+   original against it.
+   *Prerequisites.* NACA Report 824's 6-series ordinate tables, to test against.
+
+2. **$\psi$ and $\varepsilon$ recomputed from the published ordinates.** Recover each family's
+   $\psi$ and $\varepsilon$ from its NACA Report 824 ordinates by the inverse conformal mapping the
+   report names (its reference 11, Theodorsen and Garrick's method), then compute any thickness by
+   the forward mapping.
+   *Benefits.* Every input is a publication; nothing rests on unreleased code.
+   *Drawbacks.* The recovered functions carry the ordinates' 4 or 5 decimals and the method's
+   own discretization; reference 11 has to be obtained and implemented; the result reproduces the
+   published ordinates but not necessarily the program's values between them.
+   *Prerequisites.* NACA Report 824's ordinate tables and Theodorsen and Garrick's report.
+
+3. **PDAS's 2001 rewrite (`naca456`), adapted.** A new program by the PDAS maintainer, built on
+   the earlier NASA programs and described in AIAA paper 2001-5235, in modern Fortran; adapt its
+   6-series routines and its $\varepsilon$ and $\psi$ data module in the same way.
+   *Benefits.* Described in a published paper; double precision; written for portability.
+   *Drawbacks.* Not the NASA program; its data presumably derive from the same tables, which has
+   not been checked; AIAA 2001-5235 has to be obtained.
+   *Prerequisites.* The `naca456` source (PDAS) and the paper; NACA Report 824's tables.
+
+4. **The published ordinates as the table.** Build each 6-series section directly from NACA Report
+   824's ordinates by the table construction §3.10 already decides, with no mapping at all.
+   *Benefits.* Exactly the publication; no code to adapt; the table construction is already
+   designed.
+   *Drawbacks.* Only the thicknesses NACA tabulated (typically 6 to 21 % in steps) are available,
+   with no way to make another; 25 stations give the table construction few points near the
+   leading edge.
+   *Prerequisites.* NACA Report 824's ordinate tables, transcribed.
+
+**Recommendation**
+
+Alternative 1, the test release adapted and checked against NACA Report 824, because it is the
+program the decided design meant and its tables are the only source of the 6-series between the
+published stations; if its check against the published ordinates is worse than the report's
+$5 \times 10^{-5}$ of the chord, alternative 2 is the fallback. This rests on measurements not yet
+made: how closely the adapted test release reproduces NACA Report 824's ordinates for the 63-012,
+64-012 and 65-012, which needs those tables transcribed.
+
+**Evidence**
+
+*2026-12-17.* NASA TM-4741 was read from its NTRS scan (27 pages, image only), and the PDAS
+archive of the 1997 test release was opened and its tables located: `BROOKS.FOR` holds `PHI(201)`
+and `EPS(201, 8)` and `PSI(201, 8)` as `DATA` statements, with routines `TD6S` (thickness),
+`ML6S` (mean line) and `CAL6SF`; the archive's readme confirms the form in which it was received.
+No Fortran compiler is installed here, so the original was not run.
 
 ## Test Strategy
 
