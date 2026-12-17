@@ -1,0 +1,13 @@
+# Where OpenVSP 3.50.5 places a pod, an ellipsoid and a Cobra relative to the component's own origin, and what its XForm moves (oml.md OQ-DES-OML64). Measured 2026-12-16.
+# The surface's extent over a 41 by 41 grid of its parameters (CompPnt01), in m. Pod: length 4 m, fineness ratio 5. Ellipsoid: radii 1, 0.5 and 0.3 m. Cobra: OpenVSP's defaults.
+# placement: at the origin; moved by X_Rel_Location 0.5 m and Y_Rel_Location 0.2 m; then turned by Y_Rel_Rotation 10 deg as well.
+kind,placement,x_min_m,y_min_m,z_min_m,x_max_m,y_max_m,z_max_m
+pod,origin,0.0,-0.8,-0.8,4.0,0.8,0.8
+pod,x 0.5 y 0.2,0.5,-0.6,-0.8,4.5,1.0,0.8
+pod,x 0.5 y 0.2 turned 10 deg about y,0.5,-0.6,-1.1451,4.4392,1.0,0.581
+ellipsoid,origin,0.0,-0.5,-0.3,2.0,0.5,0.3
+ellipsoid,x 0.5 y 0.2,0.5,-0.3,-0.3,2.5,0.7,0.3
+ellipsoid,x 0.5 y 0.2 turned 10 deg about y,0.499,-0.3,-0.5162,2.4706,0.7,0.1689
+cobra,origin,0.0,-1.0,-1.0,2.0,1.0,1.0
+cobra,x 0.5 y 0.2,0.5,-0.8,-1.0,2.5,1.2,1.0
+cobra,x 0.5 y 0.2 turned 10 deg about y,0.4917,-0.8,-1.3321,2.6433,1.2,0.8262

@@ -2758,7 +2758,9 @@ Data: [oml47_airfoil_sections.csv](../data/oml47_airfoil_sections.csv),
 **Decided 2026-12-15 ([OQ-DES-OML49](#open-questions)); not yet implemented** (IP-OML-53 to
 IP-OML-55). Besides the lofted segment and the body of revolution, a segment may be one of three
 more of OpenVSP's body components, each holding OpenVSP's own parameters and read and written as
-that component:
+that component. Each is defined in its own frame from its own origin along $+x$, and how it is
+placed in the model, having no stations to place it, is open
+([OQ-DES-OML64](#open-questions)):
 
 | Kind | Parameters | Built as | Exact? |
 | --- | --- | --- | --- |
@@ -3281,6 +3283,7 @@ tolerances of §6 are set (IP-OML-16).
 | --- | --- | --- |
 | OQ-DES-OML62 | Should the equivalence check search between its grid points for the largest angle between the two surfaces' normals, as it will for the largest distance? | Blocking IP-OML-13, IP-OML-16 |
 | OQ-DES-OML63 | When a body's copies, or a definition's segments, do not all meet, is the OML refused, or kept as several separate solids? | Not blocking |
+| OQ-DES-OML64 | How is a segment that has no stations (a pod, an ellipsoid or a Cobra) placed in the model? | Blocking IP-OML-53, IP-OML-54, IP-OML-55 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -8827,6 +8830,76 @@ as a compound instead of fused. Data: [oml63_disjoint_bodies.csv](../data/oml63_
 | 60 mm | refused | 2 | — |
 | 80 mm | refused | 2 | — |
 | 60 mm, kept as a compound | valid compound | 2 | 1,186,335.1 mm³ |
+
+### OQ-DES-OML64 — How a segment without stations is placed — OPEN
+
+**Problem**
+
+An OML definition describes a shape as one or more segments. A lofted segment is a chain of
+stations, cross-sections each placed by its own position along the body axis $x$ and its offsets
+$y$ and $z$ from that axis, all in meters in the model's frame. Its placement is therefore part of
+its stations, and the import refuses an OpenVSP fuselage whose component transform (`XForm`) moves
+it sideways or turns it, since the stations already say where it is.
+
+Three more kinds of segment are decided (OQ-DES-OML49): OpenVSP's pod (a length and a fineness
+ratio), ellipsoid (three radii) and Cobra (thirteen exponents and radii and two flags). None has
+stations. Each is defined in its own frame, starting at its own origin and running along its own
+$+x$: a 4 m pod spans $x$ from 0 to 4 m, an ellipsoid of radii 1, 0.5 and 0.3 m spans 0 to 2 m.
+OpenVSP places it in the model by the component's `XForm`: three locations
+(`X_Rel_Location`, `Y_Rel_Location`, `Z_Rel_Location`) and three rotations. The decision on these
+kinds names their shape parameters only, so nothing says which of those placements the definition
+holds for them. Without one, such a segment can only sit at the model's origin, and a pod placed
+part way along a fuselage, or beside it as an engine nacelle, cannot be held.
+
+This affects defining, building, importing and exporting the three kinds (plan items IP-OML-53 to
+IP-OML-55). It does not affect lofted segments, whose stations place them, or copies, which move a
+whole segment about the model's origin after it is placed.
+
+**Alternatives**
+
+1. **A position along the axis only.** The segment holds `x_m`, its origin's position on the body
+   axis (OpenVSP's `X_Rel_Location`); the import refuses a sideways location or any rotation.
+   *Benefits.* The simplest file. Every mirror plane, which passes through the body axis, can be a
+   plane of symmetry of the body, as it is for a body on the axis.
+   *Drawbacks.* Cannot hold a pod or ellipsoid off the axis, such as a nacelle beside a fuselage,
+   although a lofted segment can be offset by its stations' `y_m` and `z_m`.
+   *Prerequisites.* None.
+2. **A position in all three directions.** The segment holds `x_m`, `y_m` and `z_m`, its origin's
+   position (OpenVSP's three locations); the import refuses any rotation.
+   *Benefits.* Holds what a lofted segment can: a body anywhere, aligned with the model's axes.
+   A translation of FreeCAD's exact surface is exact. On the measured pod, ellipsoid and Cobra,
+   OpenVSP's locations move the surface by exactly the location given.
+   *Drawbacks.* A body off the axis is not symmetric about mirror planes through the axis, so
+   those must be refused for it, as the import already refuses a claimed plane the surface does
+   not have.
+   *Prerequisites.* None.
+3. **OpenVSP's whole placement.** The segment holds the three locations and the three rotations,
+   applied as OpenVSP applies them.
+   *Benefits.* Every placement OpenVSP can make is held, a pod angled to the airflow included. A
+   rigid motion of FreeCAD's exact surface is exact.
+   *Drawbacks.* Goes beyond what a lofted segment holds: a fuselage's whole-body rotation is
+   refused today, its stations turning one by one instead (OQ-DES-OML55). Two kinds of segment
+   would then be placed by different rules. The rotations' order and center must follow OpenVSP's.
+   *Prerequisites.* OpenVSP's order of rotations and their center, measured.
+
+**Recommendation**
+
+Alternative 2. It lets a segment without stations sit anywhere a lofted segment can, which a
+nacelle beside a fuselage needs, while keeping one rule for every kind: placed by position, never
+turned as a whole. Rotations can be added for every kind together if a design needs them.
+
+**Evidence**
+
+*2026-12-16.* A pod (4 m, fineness 5), an ellipsoid (radii 1, 0.5 and 0.3 m) and a Cobra at
+OpenVSP's defaults, each at its origin, moved by `X_Rel_Location` 0.5 m and `Y_Rel_Location` 0.2 m,
+then also turned 10° about $y$; the surface's extent over a 41 by 41 grid of its parameters. Data:
+[oml64_body_frames.csv](../data/oml64_body_frames.csv).
+
+| Kind | At its origin, $x$ | Moved 0.5 m in $x$, 0.2 m in $y$ | Also turned 10° about $y$ |
+| --- | --- | --- | --- |
+| Pod | 0 to 4 m | moved by exactly 0.5 m and 0.2 m | $x$ to 4.439 m, $z$ from −1.145 m |
+| Ellipsoid | 0 to 2 m | moved by exactly 0.5 m and 0.2 m | $x$ to 2.471 m, $z$ from −0.516 m |
+| Cobra | 0 to 2 m | moved by exactly 0.5 m and 0.2 m | $x$ to 2.643 m, $z$ from −1.332 m |
 
 ## Test Strategy
 

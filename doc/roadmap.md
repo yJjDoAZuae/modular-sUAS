@@ -15,7 +15,7 @@ order the capabilities the port exists to enable, by dependency rather than by p
 
 **Status summary, 2026-12-16.** Counted from the implementation plans, which are the accurate
 record: **281 of 354 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 63 live and unfinished (10 active, 16 to do, 37 blocked), 10
+[PLANS.md](implementation/PLANS.md), 63 live and unfinished (10 active, 13 to do, 40 blocked), 10
 superseded or withdrawn. The OML plan alone holds 25 of the 63. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
@@ -399,11 +399,13 @@ the cowls quietly excluded.
       OpenVSP's `.vsp3`, with an equivalence check in both directions. Decided 2026-11-30 on the
       STEP surface's measured defects: a loft that overshoots where it blends unlike sections,
       radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
-      authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). The design has two
+      authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). The design has three
       open questions. OQ-DES-OML62 (whether the equivalence check searches for the peak of the angle
       between the normals) blocks the check's verdicts and the export's added stations
       (IP-OML-16, IP-OML-13). OQ-DES-OML63 (whether bodies whose copies or segments do not meet are
       refused or kept as separate solids) blocks nothing; the builder refuses them meanwhile.
+      OQ-DES-OML64 (how a pod, an ellipsoid or a Cobra, which have no stations, is placed) blocks
+      those three kinds (IP-OML-53 to IP-OML-55).
 
       **Delivered for today's shapes, 39 of 64 items:** the definition file and its schema, a list
       of segments each holding its copies; the import and export of today's model with its
@@ -419,7 +421,7 @@ the cowls quietly excluded.
       and the tool that writes their `t` labels; sharp points, a rectangle's square corner among
       them; the slew; stacks and OpenVSP's other bodies, the airfoil sections
       included; the equivalence check's verdicts, without which it reports measures and
-      tolerances and no verdict; and the export's added stations. 9 items are to do and 16
+      tolerances and no verdict; and the export's added stations. 6 items are to do and 19
       blocked.
 - [ ] **UC-2 — native FreeCAD solids.** `.FCStd` per part from the sweep.
 - [ ] **UC-3 — STEP export.** Neutral solid geometry for other CAD systems. IP-FC-15,
