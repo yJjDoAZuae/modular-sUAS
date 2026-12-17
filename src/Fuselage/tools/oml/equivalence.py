@@ -1,8 +1,8 @@
 """The equivalence check: the FreeCAD OML solid against OpenVSP's evaluation of a `.vsp3` (oml.md
 section 6; IP-OML-14, IP-OML-31).
 
-It reports these measures, and the tolerance each is judged against once IP-OML-16 gives the
-verdicts; until then the report carries no verdict (oml.md section 6, OQ-DES-OML3):
+It reports these measures, the tolerance of each, and a verdict on each that is judged (oml.md
+section 6, OQ-DES-OML3; IP-OML-16):
 
 - **at the stations**, two ways: every station's exact section, sampled, projected onto OpenVSP's
   surface; and OpenVSP's own section at that station, found at the parameter those projections land
@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import json
 import math
+from enum import Enum
 from pathlib import Path
 from types import ModuleType
 
@@ -65,6 +66,27 @@ AT_STATIONS_FRACTION = 2e-4
 BETWEEN_STATIONS_FRACTION = 1e-3
 NORMAL_ANGLE_RAD = math.radians(3.0)
 TOTALS_RELATIVE = 5e-3
+
+
+class Source(Enum):
+    """Where the checked `.vsp3` came from, which decides what is judged (oml.md section 6). An
+    exported file carries the stations the export adds to bring OpenVSP's loft within the
+    between-stations tolerances; an authored one, drawn by a designer, has none and differs from
+    the loft between its stations by design."""
+
+    EXPORTED = "exported"
+    AUTHORED = "authored"
+
+
+class Verdict(Enum):
+    PASS = "pass"
+    FAIL = "fail"
+    NOT_JUDGED = "not judged"
+
+
+#: The two ways each distance and angle is measured.
+WAYS = ("freecad_to_openvsp", "openvsp_to_freecad")
+
 
 #: The points around each section `CompGeom` runs at, whatever the file holds: `CompGeom` measures
 #: OpenVSP's facets, and the tail read 2.9 % less volume at 17 than at 401 (oml.md section 6).
@@ -275,16 +297,53 @@ def _placed(points: np.ndarray, placement: tuple[pl.Matrix, pl.Vector]) -> np.nd
     return points @ r.T + t
 
 
+def judge(report: dict, source: Source) -> dict:
+    """Each judged measure's verdict against its tolerance, and the report's: it passes only if
+    every judged measure does (oml.md section 6). The distance and the angle between the stations
+    are judged for an exported file only. A measure equal to its tolerance passes."""
+    tol = report["tolerances"]
+
+    def within(value: float, limit: float) -> Verdict:
+        return Verdict.PASS if value <= limit else Verdict.FAIL
+
+    between = source is Source.EXPORTED
+    verdicts = {}
+    for way in WAYS:
+        verdicts[f"at_stations.{way}"] = within(
+            report["at_stations"][way]["max_mm"], tol["at_stations_mm"]
+        )
+        verdicts[f"between_stations.{way}"] = (
+            within(report["between_stations"][way]["max_mm"], tol["between_stations_mm"])
+            if between
+            else Verdict.NOT_JUDGED
+        )
+        verdicts[f"normal_angle.{way}"] = (
+            within(report["normal_angle"][way]["max_rad"], tol["normal_angle_rad"])
+            if between
+            else Verdict.NOT_JUDGED
+        )
+    for total in ("volume", "wetted_area"):
+        verdicts[total] = within(abs(report[total]["relative"]), tol[f"{total}_relative"])
+    judged = [v for v in verdicts.values() if v is not Verdict.NOT_JUDGED]
+    overall = Verdict.PASS if all(v is Verdict.PASS for v in judged) else Verdict.FAIL
+    return {
+        "source": source.value,
+        "verdicts": {k: v.value for k, v in verdicts.items()},
+        "verdict": overall.value,
+    }
+
+
 def check(
     vsp: ModuleType,
     geom: str,
     definition: od.Segment,
     fc,
+    source: Source,
     placement: tuple[pl.Matrix, pl.Vector] = pl.IDENTITY,
 ) -> dict:
     """The measures for fuselage `geom` in the open OpenVSP model against the FreeCAD solid of
     `definition` at unit size `CHECK_UNIT_SIZE`, built through the bridge session `fc`, with each
-    measure's tolerance.
+    measure's tolerance and the verdicts `source` calls for (`judge`).
 
     `placement` is the segment's in the model (`placement.placement`): its stations are in its own
     frame and OpenVSP's surface is in the model's, so the solid and every point taken from the
@@ -386,7 +445,7 @@ def check(
     }
 
     theirs_totals = compgeom(vsp, geom)
-    return {
+    report = {
         "body": definition.name,
         "tolerances": tolerances(definition, CHECK_UNIT_SIZE),
         "at_stations": at,
@@ -403,9 +462,9 @@ def check(
             "relative": theirs_totals["area_mm2"] / summary["area_mm2"] - 1.0,
         },
         "openvsp_tessellation": theirs_totals["tessellation"],
-        "verdict": None,
-        "note": "no verdict: the judging against the tolerances is not yet built (IP-OML-16)",
     }
+    report.update(judge(report, source))
+    return report
 
 
 def write(report: dict, path: Path) -> None:

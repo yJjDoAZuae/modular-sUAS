@@ -10,8 +10,8 @@ import numpy as np
 import oml_export
 import pytest
 from oml import definition as od
+from oml import equivalence, spiral, vsp_io
 from oml import sections as sec
-from oml import spiral, vsp_io
 
 #: Transition lengths L_t / R checked: short, the decided example, and long.
 LENGTHS = (0.5, 1.132, 2.0)
@@ -240,38 +240,50 @@ def test_oml_spiral_corner_under_min_radius_refused():
     assert "bottom_right" in message and "R = 0.003" in message and "R_min = 0.004" in message
 
 
-#: The stated errors of the export's cubics (oml.md section 3.6), as fractions of R and of 1/R:
-#: two cubics per transition at L_t = 1.132 R, and four per 90 degrees of arc.
-TRANSITION_DISTANCE = 2.82e-4
-TRANSITION_CURVATURE = 0.0081
-ARC_CURVATURE = 1e-4
+#: The export's cubics on this section at its tolerance, 2e-5 m (0.02 % of its 0.1 m size): one per
+#: transition and one per arc, the fewest that hold each within it (oml.md section 3.6). Measured
+#: 2026-12-17: a transition's one cubic lies 7.7e-6 m from it at most and departs from its
+#: curvature by 2.04 % of 1/R; an arc's by 0.0134 % of 1/R.
+TRANSITION_CURVATURE = 0.021
+ARC_CURVATURE = 1.4e-4
+#: The spacing of the exact curve's samples bounds what a nearest sample can say, in m.
+SAMPLE_SPACING_M = 0.1 / 20000
 
 
 def test_oml_spiral_corner_export_error_stated():
-    """The export's cubic edit curve holds the sides exactly and the transitions and arcs within the
+    """The export's cubic edit curve holds the sides exactly and each transition and arc within the
+    distance tolerance at the stations, with the fewest cubics that do, its curvature within the
     stated errors; OpenVSP's own surface adds only its re-approximation tolerance, 1e-6 of the
-    section's diagonal (oml.md section 2.4, step 1)."""
+    section's diagonal (oml.md sections 2.4, 3.6 and 6)."""
     radius = 0.01
     definition = od.only_segment(od.parse(SPIRAL, "spiral.toml"))
+    tol_m = equivalence.AT_STATIONS_FRACTION * equivalence.body_size_m(definition, 1.0)
     station = definition.stations[1]
     exact = [g for g in sec.build(station).segments if g.length_m > 0.0]
-    ec = vsp_io.spiral_edit_curve(station.section, station.name)
+    ec = vsp_io.spiral_edit_curve(station.section, station.name, tol_m)
     cubics = list(sec.free_form(ec, station.name).segments)
     f = np.linspace(0.0, 1.0, 201)
     worst = {sec.Line: [0.0, 0.0], sec.Arc: [0.0, 0.0], sec.PHQuintic: [0.0, 0.0]}
     for g in exact:
-        n = vsp_io._cubic_count(g)
+        n = vsp_io._cubic_count(g, tol_m)
+        if not isinstance(g, sec.Line):
+            assert n == 1 or any(
+                vsp_io._cubic_error_m(g, k / (n - 1), (k + 1) / (n - 1)) > tol_m
+                for k in range(n - 1)
+            ), "not the fewest cubics"
+        dense = np.array([g.point(x) for x in np.linspace(0.0, 1.0, 20001)])
         for k in range(n):
             cubic = cubics.pop(0)
             for x in f:
                 y = (k + x) / n
-                d = float(np.linalg.norm(cubic.point(x) - g.point(y)))
+                d = float(np.min(np.linalg.norm(dense - cubic.point(x), axis=1)))
                 dk = abs(cubic.curvature(x) - g.curvature(y))
                 worst[type(g)][0] = max(worst[type(g)][0], d)
                 worst[type(g)][1] = max(worst[type(g)][1], dk)
     assert not cubics
-    assert worst[sec.Line][0] < 1e-15 and worst[sec.Line][1] < 1e-9 / radius
-    assert worst[sec.PHQuintic][0] < TRANSITION_DISTANCE * radius
+    assert worst[sec.Line][0] < SAMPLE_SPACING_M and worst[sec.Line][1] < 1e-9 / radius
+    assert worst[sec.PHQuintic][0] < tol_m + SAMPLE_SPACING_M
+    assert worst[sec.Arc][0] < tol_m + SAMPLE_SPACING_M
     assert worst[sec.PHQuintic][1] < TRANSITION_CURVATURE / radius
     assert worst[sec.Arc][1] < ARC_CURVATURE / radius
 
@@ -296,7 +308,7 @@ def test_oml_spiral_corner_export_error_stated():
     vsp.ClearVSPModel()
     sample = 0.1 / 2000  # the exact curve's sample spacing bounds what a nearest sample can say
     assert off_side < tol + sample
-    assert off_curve < TRANSITION_DISTANCE * radius + tol + sample
+    assert off_curve < tol_m + tol + sample
 
 
 def test_oml_spiral_section_setback_from_vertex():

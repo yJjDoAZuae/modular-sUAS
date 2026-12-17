@@ -61,11 +61,10 @@ blank controls (IP-OML-34) and the export of a curvature set with its direction 
 radius zero, which the loft refuses, and such a corner at a station with some sides blank
 (IP-OML-63, IP-OML-64); spans touching a free-form station and the tool that writes its `t`
 (IP-OML-35, IP-OML-62); a station that holds only its symmetry cell's values, or names its own
-symmetry (IP-OML-56, IP-OML-58); the slew (IP-OML-60); copies, segments, stacks, a station's
-rotations and the other OpenVSP bodies (IP-OML-37 to IP-OML-55, IP-OML-57, IP-OML-59); the equivalence check's
-verdicts (IP-OML-16) and the export's added stations
-(IP-OML-13, IP-OML-15); until the tolerances exist the check reports its measures without a
-verdict.
+symmetry (IP-OML-56, IP-OML-58); the slew (IP-OML-60); the revolved cross-section and its
+airfoils, stacks, a station's rotations and the other OpenVSP bodies (IP-OML-46 to IP-OML-55,
+IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
+exported file fails the equivalence check between its stations wherever the two lofts differ.
 
 ```mermaid
 flowchart LR
@@ -1775,8 +1774,15 @@ definition file, and OpenVSP receives it for analysis.
 
 **Split for OpenVSP** (decided 2026-12-06, [OQ-DES-OML13](#open-questions)). The export splits
 each arc and each transition into the fewest cubics that meet [OQ-DES-OML3](#open-questions)'s
-tolerance. Until that tolerance has numbers it uses four per 90° of arc and two per transition;
-two per transition reach 2.7 % of 1/R in curvature at $L_t$ = 2 R, against four's 0.53 %.
+tolerance, the distance at the stations, 0.02 % of the body's size (§6), at equal steps of its own
+parameter (IP-OML-16). A straight half side is one cubic, which holds it exactly. An arc's cubics
+are the standard cubic arc, and the distance from each to the circle is found exactly, at the
+extremes of a polynomial; a transition's are the cubic Hermite interpolant of its ends, and the
+distance is taken both ways, each point's nearest distance found exactly as a polynomial's least
+value and the farthest point along the piece found on a grid of 33 and refined by golden section.
+On the 0.1 m test section, with its 10 mm corners, that is one cubic per transition, 7.7 × 10⁻⁶ m
+from it, and one per arc. The tolerance bounds distance only: one cubic per transition departs
+from its curvature by 2.04 % of 1/R, where the interim two per transition held 0.80 %.
 
 ### 3.7 The mathematics of the loft
 
@@ -3063,9 +3069,10 @@ The check (`oml.equivalence.check`) compares a FreeCAD OML solid with OpenVSP's 
   IP-OML-67);
 - the enclosed volume and the wetted area, FreeCAD's against OpenVSP's `CompGeom`, and the
   tessellation `CompGeom` ran on;
-- each measure's tolerance (IP-OML-31), and pass or fail against it. **Not yet implemented:**
-  until IP-OML-16 judges against them, the report's verdict is empty. The tolerances
-  are below.
+- each measure's tolerance (IP-OML-31), and pass or fail against it, a measure equal to its
+  tolerance passing, with the report's verdict pass only when every judged measure passes
+  (IP-OML-16). The caller states whether the file was exported from the definition or authored
+  by a designer, which decides what is judged. The tolerances are below.
 
 How each measure is taken:
 
@@ -3147,10 +3154,12 @@ The two between-stations limits also set how many stations the export adds (§5)
 files only: a `.vsp3` a designer drew has no added stations and differs from the loft between its
 stations by design, so there they are reported without a verdict. The largest difference found at
 the stations is 0.0116 mm, OpenVSP's cubic approximation of the nose's circle. Neither value has been
-tested against an aerodynamic result. The check computes them for every report (IP-OML-31);
-**not yet implemented:** the verdicts against them (IP-OML-16).
+tested against an aerodynamic result. The check computes them for every report (IP-OML-31) and
+judges against them (IP-OML-16): today's nose and tail pass against the committed `.vsp3` as
+authored files, and today's tail exported with no stations added fails between its stations, at
+2.3 mm and 24.7°, which the export's added stations exist to close (§5; IP-OML-13).
 
-Until IP-OML-16 builds this, the check reports its measures without a verdict. The between-stations tolerance must admit the loft of §3.3
+The between-stations tolerance must admit the loft of §3.3
 ([OQ-DES-OML2](#open-questions)), since a loft without OpenVSP's ridge differs
 from OpenVSP there by design.
 
@@ -3312,8 +3321,8 @@ The cowls' printability is in [cowl.md §7](cowl.md#7-print-orientation).
 
 ## Output Artifacts
 
-Every artifact below is written today; the equivalence report carries no verdict until the
-tolerances of §6 are set (IP-OML-16).
+Every artifact below is written today; the equivalence report carries a verdict on each measure
+judged (§6).
 
 | Artifact | Extension | Purpose |
 | --- | --- | --- |
@@ -9213,7 +9222,7 @@ lines, alternative 4 the shortest and alternative 3 the longest.
 | `test_oml_spiral_corner_setback_matches_formula` | Corners at several turns | The setback measured from the virtual vertex equals T(Θ) of §3.6 |
 | `test_oml_spiral_corner_over_setback_refused` | A corner whose T(Θ) exceeds T_max | Refused, naming the corner, its T and T_max |
 | `test_oml_spiral_corner_under_min_radius_refused` | A corner written with R below R_min | Refused, naming the corner, R and R_min |
-| `test_oml_spiral_corner_export_error_stated` | The same sections exported to OpenVSP | OpenVSP's curve matches FreeCAD's on the sides to rounding, and on the arcs and transitions within the stated distance and curvature error |
+| `test_oml_spiral_corner_export_error_stated` | The same sections exported to OpenVSP | Each arc and transition split into the fewest cubics that hold it within the distance tolerance at the stations, 2×10⁻⁵ m on this 0.1 m body: one each; OpenVSP's curve matches FreeCAD's on the sides to rounding, and on the arcs and transitions within that tolerance, the curvature within 2.04 % of 1/R on a transition and 0.0134 % on an arc |
 | `test_oml_corner_controls_quintic` | A rounded-rectangle station whose sides' controls differ | Across every corner, each of the derivatives' components on the axis and the true normal equals the quintic smoothstep between its sides' values in the arc's own parameter, and every component is constant along every side |
 | `test_oml_closure_reads_with_openvsp_defaults` | An end station with a sharp closure writing two of its parameters | The closure holds those two and OpenVSP's defaults for the rest; a station without one is open |
 | `test_oml_closure_round_trips` | A definition with a closure, written and read back | Reads back equal; a definition with every end open writes no closure table |
@@ -9341,12 +9350,12 @@ lines, alternative 4 the shortest and alternative 3 the longest.
 | `test_oml_solid_end_caps_exact` | A body closed at each end by OpenVSP's edge, sharp and round caps, built in FreeCAD | Each cap's face equals its construction (§3.3 item 12) to rounding at sampled points, meets the body along the end section, and the solid is closed and valid |
 | `test_oml_solid_flat_cap_planar` | A body whose first and last stations are rounded rectangles closed flat, built in FreeCAD | Each end is one planar face per symmetry cell, in its station's plane, bounded by the station's section; the solid is closed and valid |
 | `test_oml_point_span_solid_closes` | Spans from a point, pointed and blunt, built in FreeCAD and closed by a planar face at the neighbor | A valid closed solid, its volume equal to the divergence-theorem integral of the defining formula to within 10⁻⁹ of its value |
-| `test_oml_equivalence_today_report_complete` | Today's `.vsp3` and the OML built from each committed definition, nose and tail | The §6 report is written with every measure finite; OpenVSP lies within 0.012 mm of each station's exact section both ways, the cubic circle's own error; volume and wetted area agree to within 1 %, a floor under the 3.4 % the tail's length-scale bug showed, not a tolerance |
 | `test_oml_equivalence_compgeom_measures_one_body` | Today's `.vsp3`, which holds the nose and the tail | `CompGeom` on each body alone gives that body's own volume |
-| `test_oml_equivalence_today_nose_tail` | Today's `.vsp3` and the OML built from it | Each body passes the §6 tolerances at the stations (0.02 % of its size) and in volume and wetted area (0.5 %); the between-stations distance and angle are reported without a verdict, since the file is authored |
+| `test_oml_equivalence_today_nose_tail` | Today's `.vsp3`, an authored file, and the OML built from each committed definition, nose and tail | The §6 report is written with every measure finite; OpenVSP lies within 0.012 mm of each station's exact section both ways, the cubic circle's own error; volume and wetted area agree within 1 %; the verdict is pass, each body within the tolerances at the stations (0.02 % of its size) and in volume and wetted area (0.5 %), the between-stations distance and angle not judged, since the file is authored |
 | `test_oml_equivalence_tolerances_scale_with_body` | Today's tail at `U` = 1 and 2 | Every distance tolerance doubles; the angle and the relative tolerances are unchanged |
 | `test_oml_equivalence_reports_normal_angle` | Today's tail definition exported with no stations added | The largest angle between the normals on the check's grid is 21.4° within 0.5°, and the pole of the flat end cap is skipped ([oml62_angle_peak.csv](../data/oml62_angle_peak.csv); the denser grid of [oml24_loft_fit.csv](../data/oml24_loft_fit.csv) reads 22.7°, and the peak search of [OQ-DES-OML62](#open-questions) 24.7°) |
-| `test_oml_equivalence_finds_angle_peak_between_samples` | Today's tail definition exported with no stations added | The searched largest angle exceeds the grid's, is 24.71° within 0.3°, at x = 219 mm within 3 mm, from searched points ([oml62_angle_peak.csv](../data/oml62_angle_peak.csv)) |
+| `test_oml_equivalence_finds_angle_peak_between_samples` | Today's tail definition exported with no stations added | The searched largest angle exceeds the grid's, is 24.71° within 0.3°, at x = 219 mm within 3 mm, from searched points ([oml62_angle_peak.csv](../data/oml62_angle_peak.csv)); the verdict is fail, the between-stations distance and the angle failing, since the file is exported with no stations added |
+| `test_oml_equivalence_authored_file_no_between_verdict` | One report of today's tail, every measure at its tolerance but the between-stations distance (2.3 mm) and angle (24.7°), judged as authored and as exported; the same with those two at their tolerances | Authored passes; exported fails, naming exactly the two measures both ways; at the tolerances, exported passes |
 | `test_oml_loft_patch_normal_is_exact` | Interior points of every patch of today's nose | `loft.patch_normal` is the unit cross product of the patch's exact first derivatives |
 | `test_oml_equivalence_compgeom_ignores_file_tessellation` | Today's `.vsp3` with the tail's points around set to 17, and as committed | The check's volume and wetted area are the same for both, `CompGeom` having run at 401 points around |
 | `test_oml_loft_patches_are_the_defining_formula` | Today's spans | Each patch equals the span's formula, evaluated independently with the controls spread by the quintic, to rounding |

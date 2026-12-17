@@ -20,6 +20,7 @@ from types import ModuleType
 import numpy as np
 
 from oml import definition as od
+from oml import equivalence as eq
 from oml import loft
 from oml import placement as pl
 from oml import sections as sec
@@ -155,12 +156,17 @@ def edit_points(ec: od.FreeForm) -> tuple[list[float], list[tuple[float, float]]
     return [t / period for t in u] + [1.0], [*ec.points, ec.points[0]]
 
 
-#: Cubic segments the export writes for each spiral transition, and for each 90 degrees of arc
-#: (oml.md section 3.6, "Split for OpenVSP"). Interim counts, until OQ-DES-OML3's tolerance has
-#: numbers (IP-OML-16): at L_t = 1.132 R, two cubics hold a transition within 2.82e-4 R and 0.81 % of
-#: 1/R in curvature, and four per 90 degrees hold an arc within 0.01 % of 1/R.
-CUBICS_PER_TRANSITION = 2
-CUBICS_PER_QUARTER_ARC = 4
+#: The farthest point of one curve from another along a cubic piece is found from this many evenly
+#: spaced points, then refined by golden-section steps in the grid cell either side of the largest
+#: until the bracket is this fraction of the piece's parameter. Each point's distance is exact.
+FARTHEST_GRID_POINTS = 33
+FARTHEST_BRACKET = 1e-9
+#: The golden section's step, the fraction of a bracket each refinement keeps.
+GOLDEN_SECTION = (math.sqrt(5.0) - 1.0) / 2.0
+
+#: The most cubics the export splits one arc or transition into before refusing it: far more than
+#: the tolerance needs on any section the reader allows (one to two on today's spiral test section).
+MAX_CUBICS_PER_SEGMENT = 64
 
 
 def _derivative(seg: sec.Segment, fraction: float) -> np.ndarray:
@@ -174,24 +180,110 @@ def _derivative(seg: sec.Segment, fraction: float) -> np.ndarray:
     raise TypeError(f"a spiral section has no {type(seg).__name__} segment")
 
 
-def _cubic_count(seg: sec.Segment) -> int:
-    if isinstance(seg, sec.PHQuintic):
-        return CUBICS_PER_TRANSITION
+def _bezier(points: Sequence[np.ndarray]) -> list[np.polynomial.Polynomial]:
+    """The Bezier curve of `points` as one polynomial in its parameter per coordinate, exactly."""
+    n = len(points) - 1
+    t = np.polynomial.Polynomial([0.0, 1.0])
+    basis = [math.comb(n, i) * t**i * (1 - t) ** (n - i) for i in range(n + 1)]
+    return [sum(b * float(q[k]) for b, q in zip(basis, points, strict=True)) for k in range(2)]
+
+
+def _peak(f: np.polynomial.Polynomial) -> float:
+    """The largest value of the polynomial `f` over [0, 1]: at an end or at a root of its
+    derivative there, found exactly as roots of a polynomial."""
+    roots = f.deriv().roots() if f.degree() > 0 else np.array([])
+    ts = [0.0, 1.0] + [float(r.real) for r in roots if abs(r.imag) < 1e-12 and 0.0 < r.real < 1.0]
+    return max(float(f(t)) for t in ts)
+
+
+def _cubic(seg: sec.Segment, a: float, b: float) -> list[np.ndarray]:
+    """The cubic the export writes for the part of `seg` from fraction `a` to `b`: an arc's the
+    standard cubic arc, with handles (4/3) tan(delta/4) R along the end tangents, the best cubic of a
+    circular arc and the one OpenVSP builds its own from; any other's the cubic Hermite interpolant
+    of its ends' points and derivatives."""
+    p0, p3 = seg.point(a), seg.point(b)
     if isinstance(seg, sec.Arc):
-        quarters = abs(seg.turn_rad) / (math.pi / 2)
-        return max(1, math.ceil(CUBICS_PER_QUARTER_ARC * quarters - 1e-9))
-    return 1
+        handle = 4.0 / 3.0 * math.tan(abs(seg.turn_rad) * (b - a) / 4.0) * seg.radius_m
+        return [p0, p0 + handle * seg.tangent(a), p3 - handle * seg.tangent(b), p3]
+    return [
+        p0,
+        p0 + (b - a) / 3.0 * _derivative(seg, a),
+        p3 - (b - a) / 3.0 * _derivative(seg, b),
+        p3,
+    ]
 
 
-def spiral_edit_curve(s: od.SpiralRoundedRectangle, station: str) -> od.BezierSpline:
+def _distance_m(curve: list[np.polynomial.Polynomial], p: np.ndarray) -> float:
+    """The distance from `p` to the polynomial curve over [0, 1], exactly: the least of the squared
+    distance, a polynomial, at an end or a root of its derivative."""
+    x, y = curve
+    f = (x - float(p[0])) ** 2 + (y - float(p[1])) ** 2
+    return math.sqrt(max(-_peak(-f), 0.0))
+
+
+def _farthest_m(a: list[np.polynomial.Polynomial], b: list[np.polynomial.Polynomial]) -> float:
+    """How far curve `a` strays from curve `b`: the largest over `a`'s points of the distance to
+    `b`, each distance exact, the largest found on a grid and refined by golden section."""
+
+    def at(t: float) -> float:
+        return _distance_m(b, np.array([a[0](t), a[1](t)]))
+
+    grid = np.arange(FARTHEST_GRID_POINTS) / (FARTHEST_GRID_POINTS - 1)
+    values = [at(float(t)) for t in grid]
+    k = int(np.argmax(values))
+    lo, hi = float(grid[max(k - 1, 0)]), float(grid[min(k + 1, len(grid) - 1)])
+    while hi - lo > FARTHEST_BRACKET:
+        m1, m2 = hi - GOLDEN_SECTION * (hi - lo), lo + GOLDEN_SECTION * (hi - lo)
+        if at(m1) < at(m2):
+            lo = m1
+        else:
+            hi = m2
+    return max(max(values), at(0.5 * (lo + hi)))
+
+
+def _cubic_error_m(seg: sec.Segment, a: float, b: float) -> float:
+    """How far the export's cubic for the part of `seg` from `a` to `b` lies from it, in m, both
+    ways, as the equivalence check measures a station both ways (oml.md section 6). For an arc,
+    exactly: the largest of the cubic's distance from the circle, | |C(t) - c| - R |, at the
+    extremes of |C(t) - c|^2, a polynomial. For a transition, the farthest either curve strays from
+    the other (`_farthest_m`)."""
+    cubic = _bezier(_cubic(seg, a, b))
+    if isinstance(seg, sec.Arc):
+        x, y = cubic
+        cx, cy = (float(c) for c in seg.center)
+        r2 = (x - cx) ** 2 + (y - cy) ** 2
+        far = math.sqrt(max(_peak(r2), 0.0)) - seg.radius_m
+        near = seg.radius_m - math.sqrt(max(-_peak(-r2), 0.0))
+        return max(far, near, 0.0)
+    if isinstance(seg, sec.PHQuintic):
+        sub = np.polynomial.Polynomial([a, b - a])
+        piece = [q(sub) for q in _bezier(list(seg.poles))]
+        return max(_farthest_m(cubic, piece), _farthest_m(piece, cubic))
+    raise TypeError(f"a spiral section has no {type(seg).__name__} segment to split")
+
+
+def _cubic_count(seg: sec.Segment, tol_m: float) -> int:
+    """The fewest cubics, at equal steps of the segment's own parameter, that hold it within
+    `tol_m` (oml.md section 3.6, "Split for OpenVSP"). A straight half side is one cubic, which holds
+    it exactly. Raises ValueError where `MAX_CUBICS_PER_SEGMENT` does not reach the tolerance."""
+    if isinstance(seg, sec.Line):
+        return 1
+    for n in range(1, MAX_CUBICS_PER_SEGMENT + 1):
+        if all(_cubic_error_m(seg, k / n, (k + 1) / n) <= tol_m for k in range(n)):
+            return n
+    raise ValueError(
+        f"{MAX_CUBICS_PER_SEGMENT} cubics do not hold a {type(seg).__name__} within {tol_m!r} m"
+    )
+
+
+def spiral_edit_curve(s: od.SpiralRoundedRectangle, station: str, tol_m: float) -> od.BezierSpline:
     """The Bezier spline the export writes, as a cubic `EDIT_CURVE`, for a spiral section, which
     OpenVSP has no type for.
 
     Each straight half side is one cubic, which holds it exactly. Each transition and arc is split
-    into cubics at equal steps of its own parameter, each passing through the exact curve's points
-    and tangents at its ends, so the curve is tangent-continuous at every point, which is marked
-    smooth. A transition's cubics take handles a third of the parameter step along its derivative
-    (cubic Hermite interpolation); an arc's take the standard cubic arc's (4/3) tan(delta/4) R. Every quarter starts at a side's midpoint, OpenVSP's fixed
+    into the fewest cubics, at equal steps of its own parameter, that hold it within `tol_m`
+    (`_cubic_count`), each passing through the exact curve's points and tangents at its ends, so the
+    curve is tangent-continuous at every point, which is marked smooth. Every quarter starts at a side's midpoint, OpenVSP's fixed
     quarter point, and its segments share the quarter's unit of t in proportion to their length.
     Points are fractions of the width along y and of the height along z, as OpenVSP's edit curve
     takes them (oml.md section 3.6).
@@ -219,18 +311,10 @@ def spiral_edit_curve(s: od.SpiralRoundedRectangle, station: str) -> od.BezierSp
         total = sum(g.length_m for g in quarter)
         reached = 0.0
         for g in quarter:
-            n = _cubic_count(g)
+            n = _cubic_count(g, tol_m)
             for k in range(n):
                 a, b = k / n, (k + 1) / n
-                p0, p3 = g.point(a), g.point(b)
-                if isinstance(g, sec.Arc):
-                    # The standard cubic arc: handles (4/3) tan(delta/4) R along the end tangents,
-                    # the best cubic of a circular arc and the one OpenVSP builds its own from.
-                    handle = 4.0 / 3.0 * math.tan(abs(g.turn_rad) * (b - a) / 4.0) * g.radius_m
-                    p1, p2 = p0 + handle * g.tangent(a), p3 - handle * g.tangent(b)
-                else:
-                    p1 = p0 + (b - a) / 3.0 * _derivative(g, a)
-                    p2 = p3 - (b - a) / 3.0 * _derivative(g, b)
+                p0, p1, p2, _ = _cubic(g, a, b)
                 u.append(q + reached / total + (g.length_m * a) / total)
                 for p in (p0, p1, p2):
                     points.append((float(p[0] / s.width_m), float(p[1] / s.height_m)))
@@ -239,9 +323,12 @@ def spiral_edit_curve(s: od.SpiralRoundedRectangle, station: str) -> od.BezierSp
 
 
 def for_openvsp(definition: od.Segment) -> od.Segment:
-    """The definition as OpenVSP receives it: each spiral section replaced by its cubic edit curve."""
+    """The definition as OpenVSP receives it: each spiral section replaced by its cubic edit curve,
+    split finely enough to hold the section within the distance tolerance at the stations (oml.md
+    sections 3.6 and 6)."""
+    tol_m = eq.AT_STATIONS_FRACTION * eq.body_size_m(definition, eq.CHECK_UNIT_SIZE)
     stations = tuple(
-        replace(st, section=spiral_edit_curve(st.section, st.name))
+        replace(st, section=spiral_edit_curve(st.section, st.name, tol_m))
         if isinstance(st.section, od.SpiralRoundedRectangle)
         else st
         for st in definition.stations

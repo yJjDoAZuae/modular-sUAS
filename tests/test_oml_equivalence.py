@@ -1,10 +1,11 @@
 """The equivalence check (oml.md section 6; IP-OML-14): the FreeCAD OML solid against OpenVSP's
 evaluation of today's `.vsp3`, through the geometry bridge and real OpenVSP.
 
-The check carries no verdict until IP-OML-16 sets the four tolerances, so these tests pin what does
-not depend on them: the report is complete and finite, OpenVSP's surface at each station is the
-station's exact section, and the volume and wetted area agree to well inside the gross error the
-tail's length-scale bug showed (3.4 % and 9.7 %, oml.md section 2.3).
+These tests pin that the report is complete and finite, that OpenVSP's surface at each station is
+the station's exact section, that the volume and wetted area agree to well inside the gross error
+the tail's length-scale bug showed (3.4 % and 9.7 %, oml.md section 2.3), and the verdicts against
+the tolerances (IP-OML-16): an authored file is not judged between its stations, an exported one
+is.
 """
 
 import json
@@ -37,26 +38,33 @@ def vsp():
     module.ClearVSPModel()
 
 
-def _check(vsp, definition: od.Definition, fc) -> dict:
+def _check(vsp, definition: od.Definition, fc, source: equivalence.Source) -> dict:
     """The check of a one-segment definition against the component of its name in the open model,
     the segment placed as the definition places it."""
     segment = od.only_segment(definition)
     geom = vsp_io.find_geom(vsp, segment.name)
-    return equivalence.check(vsp, geom, segment, fc, pl.placement(definition, segment))
+    return equivalence.check(vsp, geom, segment, fc, source, pl.placement(definition, segment))
 
 
 @pytest.mark.parametrize("shape", ["nose", "tail"])
-def test_oml_equivalence_today_report_complete(vsp, fc, tmp_path: Path, shape):
+def test_oml_equivalence_today_nose_tail(vsp, fc, tmp_path: Path, shape):
+    """Today's nose and tail against the committed `.vsp3`, a file a designer drew: the report is
+    complete, and the file passes every measure judged for an authored file, the distance and the
+    angle between the stations left unjudged."""
     definition = od.read(oml_export.OML_DIR / f"{shape}.toml")
     vsp.ClearVSPModel()
     vsp.ReadVSPFile(str(oml_export.VSP3))
     vsp.Update()
-    report = _check(vsp, definition, fc)
+    report = _check(vsp, definition, fc, equivalence.Source.AUTHORED)
     path = tmp_path / f"{shape}_equivalence.json"
     equivalence.write(report, path)
     back = json.loads(path.read_text(encoding="utf-8"))
 
-    assert back["body"] == definition.name and back["verdict"] is None
+    assert back["body"] == definition.name and back["source"] == "authored"
+    assert back["verdict"] == "pass", back["verdicts"]
+    for way in equivalence.WAYS:
+        assert back["verdicts"][f"between_stations.{way}"] == "not judged"
+        assert back["verdicts"][f"normal_angle.{way}"] == "not judged"
     for measure in MEASURES:
         for way in ("freecad_to_openvsp", "openvsp_to_freecad"):
             stats = back[measure][way]
@@ -119,7 +127,7 @@ def test_oml_equivalence_reports_normal_angle(vsp, fc, tmp_path: Path):
     end cap; such points are counted as skipped, not measured."""
     tail = od.read(oml_export.OML_DIR / "tail.toml")
     vsp_io.export(vsp, tail, tmp_path / "tail.vsp3")
-    report = _check(vsp, tail, fc)
+    report = _check(vsp, tail, fc, equivalence.Source.EXPORTED)
     angles = report["normal_angle"]
     theirs = angles["openvsp_to_freecad"]
     assert math.degrees(theirs["grid_max_rad"]) == pytest.approx(TAIL_EXPORT_ANGLE_DEG, abs=0.5)
@@ -134,12 +142,15 @@ def test_oml_equivalence_finds_angle_peak_between_samples(vsp, fc, tmp_path: Pat
     between the grid points finds the peak (oml.md section 6, OQ-DES-OML62; IP-OML-67)."""
     tail = od.read(oml_export.OML_DIR / "tail.toml")
     vsp_io.export(vsp, tail, tmp_path / "tail.vsp3")
-    report = _check(vsp, tail, fc)
+    report = _check(vsp, tail, fc, equivalence.Source.EXPORTED)
     found = report["normal_angle"]["openvsp_to_freecad"]
     assert found["max_rad"] > found["grid_max_rad"]
     assert math.degrees(found["max_rad"]) == pytest.approx(TAIL_EXPORT_PEAK_ANGLE_DEG, abs=0.3)
     assert found["at_m"][0] == pytest.approx(TAIL_EXPORT_PEAK_X_M, abs=0.003)
     assert found["searched_points"] > 0
+    assert report["verdict"] == "fail"
+    assert report["verdicts"]["normal_angle.openvsp_to_freecad"] == "fail"
+    assert report["verdicts"]["between_stations.openvsp_to_freecad"] == "fail"
 
 
 def test_oml_equivalence_compgeom_ignores_file_tessellation(vsp):
@@ -167,9 +178,41 @@ def test_oml_equivalence_finds_peak_between_samples(vsp, fc):
     vsp.ClearVSPModel()
     vsp.ReadVSPFile(str(oml_export.VSP3))
     vsp.Update()
-    report = _check(vsp, nose, fc)
+    report = _check(vsp, nose, fc, equivalence.Source.AUTHORED)
     found = report["between_stations"]["openvsp_to_freecad"]
     assert found["grid_max_mm"] == pytest.approx(0.117, abs=0.002)
     assert found["max_mm"] == pytest.approx(0.161, abs=0.002)
     assert found["at_m"][0] == pytest.approx(0.0217, abs=0.001)
     assert found["searched_points"] > 0
+
+
+def _report(between_mm: float, angle_rad: float) -> dict:
+    """A report of today's tail whose every measure is at its tolerance but the distance and the
+    angle between the stations, which are as given."""
+    tol = equivalence.tolerances(od.only_segment(od.read(oml_export.OML_DIR / "tail.toml")), 1.0)
+    report = {"tolerances": tol, "at_stations": {}, "between_stations": {}, "normal_angle": {}}
+    for way in equivalence.WAYS:
+        report["at_stations"][way] = {"max_mm": tol["at_stations_mm"]}
+        report["between_stations"][way] = {"max_mm": between_mm}
+        report["normal_angle"][way] = {"max_rad": angle_rad}
+    for total in ("volume", "wetted_area"):
+        report[total] = {"relative": -tol[f"{total}_relative"]}
+    return report
+
+
+def test_oml_equivalence_authored_file_no_between_verdict():
+    """An authored file differs from the loft between its stations by design, so a difference there
+    far past the tolerance leaves it passing; the same report from an exported file fails, naming
+    the two measures. A measure equal to its tolerance passes (oml.md section 6)."""
+    report = _report(between_mm=2.3, angle_rad=math.radians(24.7))
+    authored = equivalence.judge(report, equivalence.Source.AUTHORED)
+    exported = equivalence.judge(report, equivalence.Source.EXPORTED)
+    assert authored["verdict"] == "pass"
+    assert exported["verdict"] == "fail"
+    failed = sorted(k for k, v in exported["verdicts"].items() if v == "fail")
+    assert failed == [
+        f"{m}.{w}" for m in ("between_stations", "normal_angle") for w in equivalence.WAYS
+    ]
+    tol = report["tolerances"]
+    at_limit = _report(tol["between_stations_mm"], tol["normal_angle_rad"])
+    assert equivalence.judge(at_limit, equivalence.Source.EXPORTED)["verdict"] == "pass"

@@ -1285,20 +1285,28 @@
    "reason": "OpenVSP parameter-name prefixes per end",
    "unit": "none"
   },
-  "oml.vsp_io.CUBICS_PER_QUARTER_ARC": {
-   "reason": "a count of cubics",
-   "unit": "none"
-  },
-  "oml.vsp_io.CUBICS_PER_TRANSITION": {
-   "reason": "a count of cubics",
-   "unit": "none"
-  },
   "oml.vsp_io.CURVE_TYPE": {
    "reason": "OpenVSP enum values",
    "unit": "none"
   },
   "oml.vsp_io.EDIT_SYMMETRY_NONE": {
    "reason": "an OpenVSP enum value",
+   "unit": "none"
+  },
+  "oml.vsp_io.FARTHEST_BRACKET": {
+   "reason": "the width of the golden-section bracket, as a fraction of a cubic piece's parameter",
+   "unit": "none"
+  },
+  "oml.vsp_io.FARTHEST_GRID_POINTS": {
+   "reason": "a count of grid points along a cubic piece",
+   "unit": "none"
+  },
+  "oml.vsp_io.GOLDEN_SECTION": {
+   "reason": "the golden ratio's reciprocal, a fraction of a bracket",
+   "unit": "none"
+  },
+  "oml.vsp_io.MAX_CUBICS_PER_SEGMENT": {
+   "reason": "the most cubics one arc or transition is split into before the export refuses it",
    "unit": "none"
   },
   "oml.vsp_io.RADIUS_SYMMETRY_NONE": {
