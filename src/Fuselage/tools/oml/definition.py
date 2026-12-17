@@ -407,13 +407,13 @@ class Definition:
 
 
 def only_segment(definition: Definition) -> Segment:
-    """The definition's one segment. Every consumer but the import and export builds one segment:
-    fusing several into one solid (IP-OML-42) is not built, so a definition of more than one is
-    refused rather than built in part (oml.md section 2.1)."""
+    """The definition's one segment, for a consumer that takes one: the rendered views, whose
+    sections are a segment's stations. The import, the export and the FreeCAD builder take every
+    segment; a consumer of one refuses more rather than using part (oml.md section 2.1)."""
     if len(definition.segments) != 1:
         raise ValueError(
-            f"{definition.name!r} holds {len(definition.segments)} segments; only a definition of "
-            "one segment is built yet (oml.md section 2.1)"
+            f"{definition.name!r} holds {len(definition.segments)} segments; this takes a "
+            "definition of one segment (oml.md section 2.1)"
         )
     return definition.segments[0]
 

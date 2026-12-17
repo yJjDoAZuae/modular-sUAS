@@ -113,6 +113,12 @@ def control_net(definition: od.Segment, u: float = 1.0) -> dict:
     }
 
 
+def definition_nets(definition: od.Definition, u: float = 1.0) -> list[dict]:
+    """A control net for each segment, at unit size `u`, for `oml_solid.build_definition`, which
+    builds each with its copies and fuses them (oml.md section 3.2)."""
+    return [control_net(segment, u) for segment in definition.segments]
+
+
 def cowl_segment(definition: od.Definition) -> od.Segment:
     """The one segment, without copies, that the cowls are cut from. Where segments or copies meet,
     the fused surface has creases, and how the cowls take them is open (cowl.md OQ-DES-CW44), so a

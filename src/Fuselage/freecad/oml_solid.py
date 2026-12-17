@@ -116,6 +116,17 @@ def build(net):
     return with_copies(body(net), net["copies"], net["name"])
 
 
+def build_definition(nets, name):
+    """The whole OML from its segments' control nets: each segment built with its copies, then all
+    fused into one solid, faces on one surface merged (oml.md section 3.2). Segments may overlap,
+    and where they meet the surface has a crease. Raises ValueError, naming the definition, where
+    they do not fuse into one valid solid, as segments that do not meet do not (OQ-DES-OML63)."""
+    solids = [build(n) for n in nets]
+    if len(solids) == 1:
+        return solids[0]
+    return _one_solid(solids[0].fuse(solids[1:]).removeSplitter(), name, "fusing its segments")
+
+
 def body(net):
     """The segment's own solid, without its copies, from its control net. Raises ValueError,
     naming the body, where the faces do not close into a valid solid."""
@@ -154,10 +165,10 @@ def _read(name):
 def from_definition(name, u=1.0):
     """The OML solid of definition file `oml/<name>.toml` at unit size `u`, in mm, its control net
     computed in this interpreter (oml.md section 3; IP-OML-18)."""
-    from oml import definition, net
+    from oml import net
 
     source = _read(name)
-    return build(net.control_net(definition.only_segment(source), u))
+    return build_definition(net.definition_nets(source, u), source.name)
 
 
 def unfused_from_definition(name, u=1.0):
@@ -316,4 +327,12 @@ def turned_difference_mm3(solid, axis, angle_deg):
     about `axis` through the origin, in mm^3: zero where the turn is a symmetry of the solid."""
     image = solid.copy()
     image.rotate(App.Vector(), App.Vector(*axis), angle_deg)
+    return solid.cut(image).Volume + image.cut(solid).Volume
+
+
+def mirrored_difference_mm3(solid, normal):
+    """The volume of the symmetric difference between the solid and its image in the plane through
+    the origin with unit `normal`, in mm^3: zero where the plane is a symmetry of the solid. Unlike
+    `asymmetry_mm` it holds for a fused solid, whose faces are trimmed where bodies meet."""
+    image = solid.mirror(App.Vector(), App.Vector(*normal))
     return solid.cut(image).Volume + image.cut(solid).Volume

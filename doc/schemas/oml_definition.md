@@ -44,9 +44,10 @@ without a `[[segment]]`.
 
 One loft, and one OpenVSP fuselage component
 ([oml.md §2.1](../design/oml.md#21-what-it-holds)). Several segments are fused into one solid
-where they overlap along the body; that build, and the import and export of several components,
-are not yet implemented, and every consumer today refuses a definition of more than one segment
-(oml.md plan IP-OML-42 and IP-OML-43).
+where they overlap along the body ([oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored)),
+and the import and export carry each as a component of its name. Segments that do not meet are
+refused when built (oml.md OQ-DES-OML63); the rendered views take one segment, and the cowls one
+segment without copies (cowl.md OQ-DES-CW44).
 
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |

@@ -275,7 +275,7 @@ def test_oml_solid_converging_duct_with_copy_fused(solid):
     assert s["valid"] and s["closed"]
     assert s["volume_mm3"] == pytest.approx(TAIL_DUCT_PAIR_MM3, abs=0.1)
     assert alone["volume_mm3"] < s["volume_mm3"] < 2 * alone["volume_mm3"]
-    assert solid.asymmetry_mm(built, [0.0, 1.0, 0.0], 3) < 1e-6
+    assert solid.mirrored_difference_mm3(built, [0.0, 1.0, 0.0]) < 1e-6 * s["volume_mm3"]
 
 
 def test_oml_solid_axial_copies_fused(solid):
@@ -295,3 +295,71 @@ def test_oml_solid_copies_scale_about_origin(solid):
     duct = _tail_duct(od.Copies(planes=((0.0, 1.0, 0.0),)))
     two = solid.summary(solid.build(net.control_net(duct, 2.0)))
     assert two["volume_mm3"] == pytest.approx(8 * TAIL_DUCT_PAIR_MM3, rel=1e-6)
+
+
+# ------------------------------------------------------------------------------------- segments
+
+#: Measured 2026-12-15 (oml44_segments.csv): the round duct and its copy fused with the body of
+#: revolution, and the body of revolution alone.
+DUCTS_AND_BODY_MM3 = 1480059.5
+BODY_OF_REVOLUTION_MM3 = 1083833.8
+
+
+def _segments(copied: bool) -> od.Definition:
+    """oml44_segments.csv's shape: a round duct, today's nose's 85 mm circle with its controls as a
+    tube from x = 0 to 50 mm, its center from y = 30 mm to 20 mm, copied across y = 0 when
+    `copied`; and a body of revolution, circles of 130, 120 and 60 mm at x = 40, 100 and 150 mm on
+    the axis with the same controls and today's nose's three mirror planes, starting inside the
+    duct's end."""
+    circle, end = NOSE.stations[1], NOSE.stations[-1]
+    a = replace(
+        circle, name="a", x_m=0.0, y_m=0.030, continuity=0, closure=end.closure, points_along=None
+    )
+    b = replace(circle, name="b", x_m=0.050, y_m=0.020, continuity=0, closure=end.closure)
+    copies = od.Copies(planes=((0.0, 1.0, 0.0),)) if copied else od.NO_COPIES
+    duct = replace(NOSE, name="duct", mirror_planes=(), stations=(a, b), copies=copies)
+    stations = []
+    for k, (x, diameter) in enumerate(((0.040, 0.130), (0.100, 0.120), (0.150, 0.060))):
+        last = k in (0, 2)
+        stations.append(
+            replace(
+                circle,
+                name=f"r{k}",
+                x_m=x,
+                section=od.Circle(diameter),
+                continuity=0 if last else 2,
+                closure=end.closure if last else od.OPEN,
+                points_along=None if k == 0 else circle.points_along,
+            )
+        )
+    body = replace(NOSE, name="body", stations=tuple(stations))
+    return od.Definition("ducts", (duct, body), None)
+
+
+def test_oml_solid_segments_fused(solid):
+    """The duct, with its copy, and the body of revolution fuse into one valid solid of the measured
+    volume (oml.md section 3.2; IP-OML-42)."""
+    built = solid.build_definition(net.definition_nets(_segments(True)), "ducts")
+    s = solid.summary(built)
+    assert s["valid"] and s["closed"]
+    assert s["volume_mm3"] == pytest.approx(DUCTS_AND_BODY_MM3, abs=0.1)
+    assert solid.mirrored_difference_mm3(built, [0.0, 1.0, 0.0]) < 1e-6 * s["volume_mm3"]
+
+
+def test_oml_solid_segments_fused_without_copy(solid):
+    """Without the duct's copy the two segments still fuse into one valid solid, larger than the
+    body of revolution and smaller than the pair with the copy."""
+    s = solid.summary(solid.build_definition(net.definition_nets(_segments(False)), "ducts"))
+    assert s["valid"] and s["closed"]
+    assert BODY_OF_REVOLUTION_MM3 < s["volume_mm3"] < DUCTS_AND_BODY_MM3
+
+
+def test_oml_solid_segments_that_do_not_meet_refused(solid, fc):
+    """Segments with a gap between them give two solids, and are refused naming the definition
+    (OQ-DES-OML63)."""
+    shape = _segments(False)
+    duct, body = shape.segments
+    apart = replace(body, stations=tuple(replace(s, x_m=s.x_m + 0.1) for s in body.stations))
+    nets = net.definition_nets(replace(shape, segments=(duct, apart)))
+    with pytest.raises(Exception, match="ducts: fusing its segments gave 2 solids"):
+        solid.build_definition(nets, "ducts")

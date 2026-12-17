@@ -609,8 +609,8 @@ def test_oml_definition_refusal_names_the_segment():
 
 
 def test_oml_definition_only_segment_refuses_several():
-    """Every consumer builds one segment until fusing several is built (IP-OML-42, IP-OML-43),
-    so a definition of two is refused rather than built in part."""
+    """A consumer of one segment, as the rendered views are, refuses a definition of two rather
+    than using part of it."""
     assert od.only_segment(_parse(VALID)).name == "nose"
     with pytest.raises(ValueError, match="holds 2 segments"):
         od.only_segment(_parse(TWO))

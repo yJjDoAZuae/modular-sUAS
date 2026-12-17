@@ -211,9 +211,9 @@ Each segment of the definition holds exactly what an OpenVSP `FuselageGeom` hold
   that are one OML's segments, and the export writes each segment as a component of its name
   (decided 2026-12-15, [OQ-DES-OML46](#open-questions)). The definition file is a list of
   segments, `[[segment]]` ([oml_definition.md](../schemas/oml_definition.md)) (IP-OML-41), which
-  the import and export carry as components (IP-OML-43). Every other consumer takes one segment
-  and refuses a definition of more than one; fusing several segments into one solid is **not yet
-  implemented** (IP-OML-42). A segment may be a body of revolution, of either of two kinds, a
+  the import and export carry as components (IP-OML-43) and the builder fuses into one solid
+  (§3.2; IP-OML-42). The rendered views take one segment and the cowls one segment without copies,
+  each refusing more. A segment may be a body of revolution, of either of two kinds, a
   round run of circles or a revolved cross-section, each built the same way whether it is one
   segment or the whole body (decided 2026-12-15, [OQ-DES-OML45](#open-questions); §3.9).
 - **Stations**: the position of each cross-section along the body axis, in model units.
@@ -953,8 +953,10 @@ above, from its own cell and mirror planes; then all the segments are fused into
 OpenCASCADE's Boolean. Segments may overlap, as OpenVSP's components do; where they meet, the
 surface has creases along their lines of intersection, which no mirror plane may cross. Twin round
 ducts converging on a body of revolution that starts inside their ends fused to one valid solid
-of 55 faces and 1,480,059.5 mm³ ([oml44_segments.csv](../data/oml44_segments.csv)). **Not yet
-implemented** (IP-OML-42).
+of 55 faces and 1,480,059.5 mm³ ([oml44_segments.csv](../data/oml44_segments.csv)). The builder
+builds each segment with its copies and fuses them, merging faces that lie on one surface
+(`oml_solid.build_definition`; IP-OML-42), and reproduces that volume. Segments that do not meet
+give several solids, which it refuses, naming the definition ([OQ-DES-OML63](#open-questions)).
 
 ### 3.3 Curvature is continuous except where the definition says it steps
 
@@ -8767,7 +8769,7 @@ An OML definition describes a shape as one or more segments, each one lofted bod
 may have copies: the whole body reflected in a coordinate plane or turned about a coordinate axis,
 as OpenVSP's component symmetry makes them (`Sym_Planar_Flag`, `Sym_Axial_Flag`). The FreeCAD
 builder makes each copy from the finished body and fuses the body and its copies into one solid
-with OpenCASCADE's Boolean union; segments are to be fused the same way (plan item IP-OML-42). The
+with OpenCASCADE's Boolean union, and fuses a definition's segments the same way. The
 design says the result is "one solid". It does not say what happens when the pieces do not touch:
 a body offset from the plane it is copied in by more than its own half-width, as two engine pods
 on either side of a fuselage are, or two segments with a gap between them along the body.
@@ -8862,7 +8864,7 @@ as a compound instead of fused. Data: [oml63_disjoint_bodies.csv](../data/oml63_
 | `test_oml_definition_no_segment_refused` | A file with no `[[segment]]` | Refused, naming `segment` |
 | `test_oml_definition_segment_name_repeated_refused` | Two segments of one name | Refused, naming the segment and the field `name` |
 | `test_oml_definition_refusal_names_the_segment` | An invalid value in the second segment | Refused, naming the segment, the station and the field |
-| `test_oml_definition_only_segment_refuses_several` | A definition of one segment, and one of two, given to a consumer | The one is built; the two are refused, since fusing segments is not yet built (IP-OML-42) |
+| `test_oml_definition_only_segment_refuses_several` | A definition of one segment, and one of two, given to a consumer of one segment | The one is taken; the two are refused |
 | `test_oml_definition_xz_copy_round_trips` | A segment copied in the XZ plane | Reads with that plane's normal and writes back equal |
 | `test_oml_definition_axial_copy_round_trips` | A segment copied three times about the $x$ axis | Reads with the axis and count and writes back equal |
 | `test_oml_definition_no_copies_by_default` | A segment with no `copies` table | Holds no copies; none are written |
@@ -8979,7 +8981,10 @@ as a compound instead of fused. Data: [oml63_disjoint_bodies.csv](../data/oml63_
 | --- | --- | --- |
 | `test_oml_solid_valid_at_each_U` | Today's nose and tail, at the sweep's `U` values | A closed, valid solid at each |
 | `test_oml_solid_mirror_symmetric` | Today's nose and tail | Each mirrored point lies on the solid's surface, at every specified plane |
-| `test_oml_solid_converging_duct_with_copy_fused` | Today's tail as a duct converging on the center plane, with its XZ copy | One closed, valid solid of 870,016.1 mm³ within 0.1 mm³, between the duct's volume and twice it, symmetric about y = 0 within 10⁻⁶ mm |
+| `test_oml_solid_converging_duct_with_copy_fused` | Today's tail as a duct converging on the center plane, with its XZ copy | One closed, valid solid of 870,016.1 mm³ within 0.1 mm³, between the duct's volume and twice it, its symmetric difference with its image in y = 0 below 10⁻⁶ of its volume |
+| `test_oml_solid_segments_fused` | `oml44_segments.csv`'s round duct with its XZ copy and the body of revolution starting inside its end | One closed, valid solid of 1,480,059.5 mm³ within 0.1 mm³, symmetric about y = 0 as above |
+| `test_oml_solid_segments_fused_without_copy` | The same without the duct's copy | One closed, valid solid, larger than the body of revolution alone and smaller than with the copy |
+| `test_oml_solid_segments_that_do_not_meet_refused` | The body of revolution moved 100 mm aft, clear of the duct | Refused, naming the definition and its 2 solids |
 | `test_oml_solid_axial_copies_fused` | The tail 20 mm off the axis with three copies about $x$ | One closed, valid solid that a turn of 120° maps onto itself, to 10⁻⁶ of its volume |
 | `test_oml_solid_copies_scale_about_origin` | The duct pair at U = 2 | Eight times the volume at U = 1, within 10⁻⁶ |
 | `test_oml_section_square_at_mirror_planes` | Sections at stations along the body | The section's tangent meets each mirror plane square, to the tolerance |
