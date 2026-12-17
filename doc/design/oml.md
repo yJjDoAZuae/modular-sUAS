@@ -2628,8 +2628,8 @@ OpenVSP's re-approximation of the section adds to both. Data:
 
 ### 3.9 Bodies of revolution
 
-**Decided 2026-12-15 ([OQ-DES-OML45](#open-questions)); not yet implemented** (IP-OML-45 to
-IP-OML-48). A segment may be a body of revolution, round about its own axis, of either of two
+**Decided 2026-12-15 ([OQ-DES-OML45](#open-questions)).** The round run of circles is implemented
+(IP-OML-45); the revolved cross-section is **not yet implemented** (IP-OML-46 to IP-OML-48). A segment may be a body of revolution, round about its own axis, of either of two
 kinds. Each kind is built the same way whether it is one segment among several or the whole body,
 which is a definition of one segment. The two kinds differ in what the designer writes to give
 the body's outline along its axis (its *meridian*), and so in which outlines they can give:
@@ -2644,8 +2644,14 @@ refuses the file otherwise, naming the station. Between stations the loft draws 
 any fuselage, one polynomial curve per span; the builder takes that outline on one side of the
 axis and revolves it, which gives the same surface as lofting the circles all the way around, in
 far fewer faces (4 against 34 measured). Blank controls are solved round, since every station of
-the run is a circle (IP-OML-34). It is exported as an OpenVSP fuselage of circles, and an imported
-fuselage whose stations are all circles on its axis with equal controls is read as round. Being
+the run is a circle; until that solve exists (IP-OML-34) the reader refuses a blank angle or
+curvature on a round segment. A point may stand at either end, a circle of no diameter, as a
+rounded tip is written. Each end is open, flat or a point, closed by the disc that revolving the
+outline's end line down to the axis sweeps out: OpenVSP's edge, sharp and round caps join top to
+bottom and are not round about the axis in general, so whether and how a round run takes one is
+open ([OQ-DES-OML65](#open-questions)), and the reader refuses one until it is decided. It is exported as an OpenVSP fuselage of circles, and an imported
+fuselage whose stations are all circles on its axis with equal controls, each set, and whose ends
+are not capped, is read as round. Being
 polynomial, its outline only approximates a circular or elliptical arc: 0.245 mm from a 100 mm
 sphere with 2 spans and 0.007 mm with 16. A station may not lie behind the one before it, and each
 circle is filled, so it cannot make an outline that turns back along the axis or a ring with a
@@ -3284,6 +3290,7 @@ tolerances of §6 are set (IP-OML-16).
 | OQ-DES-OML62 | Should the equivalence check search between its grid points for the largest angle between the two surfaces' normals, as it will for the largest distance? | Blocking IP-OML-13, IP-OML-16 |
 | OQ-DES-OML63 | When a body's copies, or a definition's segments, do not all meet, is the OML refused, or kept as several separate solids? | Not blocking |
 | OQ-DES-OML64 | How is a segment that has no stations (a pod, an ellipsoid or a Cobra) placed in the model? | Blocking IP-OML-53, IP-OML-54, IP-OML-55 |
+| OQ-DES-OML65 | Which end closures does a round run of circles take, and how is a capped one built? | Blocking IP-OML-66 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -8901,6 +8908,113 @@ then also turned 10° about $y$; the surface's extent over a 41 by 41 grid of it
 | Ellipsoid | 0 to 2 m | moved by exactly 0.5 m and 0.2 m | $x$ to 2.471 m, $z$ from −0.516 m |
 | Cobra | 0 to 2 m | moved by exactly 0.5 m and 0.2 m | $x$ to 2.643 m, $z$ from −1.332 m |
 
+### OQ-DES-OML65 — Which end closures a round run of circles takes — OPEN
+
+**Problem**
+
+An OML segment may be declared a *round run of circles*. Its stations are circles centered on
+one line along $x$, the segment's axis, or points at its ends. Each station's loft controls are
+the same on every side: the slope at which the surface leaves the station, its strength and its
+curvature. Lofted all the way round, such a segment is a surface of revolution. FreeCAD therefore
+builds it by revolving its outline on one side of the axis, which gives 4 faces instead of 34. The
+outline is the meridian: the curve where the surface meets a plane through the axis.
+
+A segment's first and last stations also carry a *closure*. OpenVSP has six: open, flat, point,
+edge, sharp and round. FreeCAD closes the first three with a planar face, a disc on a circle,
+which revolving the outline's end down to the axis makes exactly. The other three are OpenVSP's
+end caps, and OpenVSP builds every cap the same way. It pairs each point of the end section with
+its mirror image across the horizontal plane through the axis. It then joins each pair by a
+profile in the vertical plane that holds both points: a straight edge, a sharp wedge or an
+elliptical arc. Its outward slope comes from the end station's controls. A cap built this way is
+symmetric about the horizontal and vertical planes, but not, in general, round about the axis.
+
+Measured on a run of circles of 130, 120 and 60 mm, the meridian on $z = 0$ and the meridian on
+$y = 0$ should be the same curve if the cap is round. With today's nose's circle controls (slope
+30°), a round cap's two meridians lie up to 0.33 mm apart, and up to 0.71 mm with half the cap
+length. With the slope along the axis they coincide. A sharp cap is 4.0 to 5.5 mm out of round
+and an edge cap 5.6 to 6.3 mm, under either set of controls. Revolving the outline therefore
+cannot build a capped end in general. IP-OML-45 builds round runs with open, flat and point ends
+only, and refuses an edge, sharp or round closure on a round segment, naming the station. The
+import reads a fuselage of circles with a cap as an ordinary loft, not as round.
+
+This affects round runs with a capped end: a nose of circles with a rounded tip written as
+OpenVSP's round cap, for example. A rounded tip written as a point station is not affected; the
+sphere is reached within 0.0074 mm by 16 spans that way. It does not affect lofted segments, which
+take every closure today.
+
+**Alternatives**
+
+1. **Open, flat and point ends only.** Keep IP-OML-45's rule. A round segment has no cap, and a
+   rounded end is written as a point station.
+   *Benefits.* Every round segment is exactly a surface of revolution, as its name says, and is
+   built in the fewest faces. Nothing more to build.
+   *Drawbacks.* A fuselage of circles with an OpenVSP cap is not round on import. It is still
+   built, as an ordinary loft of 37 faces rather than 15 or 6. A designer cannot ask for a capped
+   round run.
+   *Prerequisites.* None.
+2. **A cap where it is round.** A round segment also takes a cap whose two meridians, on $z = 0$
+   and on $y = 0$, agree to within a tolerance. The check is on the built cap, not on its type.
+   The cap's own outline on $z = 0$, an exact rational edge of its patches, is revolved with the
+   loft's.
+   *Benefits.* The capped round runs that are round are built as surfaces of revolution: 6 faces,
+   the volume equal to the lofted and capped build's to 0.001 mm³. Others are refused, naming the
+   station.
+   *Drawbacks.* Which caps pass depends on the end station's controls, not just the cap's type, so
+   the rule is harder to state to a designer: on the fixture, only a round cap with the slope
+   along the axis passed. A tolerance must be set.
+   *Prerequisites.* The tolerance, which sets which caps count as round.
+3. **Every closure; the cap built as OpenVSP builds it.** A round segment takes every closure. Its
+   loft is revolved and its cap is built from the cap's patches, closed by a disc at the rim and
+   fused to the revolved loft.
+   *Benefits.* Every capped run of circles is round where it is round, and the cap is exactly
+   OpenVSP's. Measured: one valid solid of 15 faces, the same as the lofted and capped build, with
+   no symmetric difference.
+   *Drawbacks.* A round segment is then not always a surface of revolution, so `round` describes
+   the loft, not the body. The cap meets the revolved surface along an edge of the solid, though
+   with no crease.
+   *Prerequisites.* None.
+4. **Every closure; a capped round segment built as a loft.** A round segment takes every closure,
+   and one with a cap is built as an ordinary loft, its cap sewn on, as today's builder does.
+   *Benefits.* Nothing new to build. The surface is the same as alternative 3's.
+   *Drawbacks.* Such a segment is round only in name: 37 faces, the same as without the
+   declaration.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 3. It accepts every closure OpenVSP can write on a fuselage of circles, so the import
+reads one as round whatever its cap, and builds the cap exactly as OpenVSP's while keeping the
+loft revolved. Alternative 2's rule turns on the end controls and a tolerance, which a designer
+cannot see in the file. Alternative 1 is the right choice if `round` must always mean a surface of
+revolution.
+
+**Evidence**
+
+*2026-12-16.* Circles of 130, 120 and 60 mm at $x$ = 40, 100 and 150 mm on the axis, flat ahead and
+capped behind, under today's nose's circle controls and under a slope along the axis. The outline
+comparison is in the (x, r) half-plane, between the surface's edge on $z = 0$ and its edge on
+$y = 0$. Each build was made in FreeCAD 1.1.3. Data:
+[oml65_round_caps.csv](../data/oml65_round_caps.csv).
+
+| Cap | Meridians apart, slope 30° | Meridians apart, slope 0 |
+| --- | --- | --- |
+| None (the loft alone) | 0 | 0 |
+| Round, length 1 | 0.332 mm | 0 |
+| Round, length 0.5 | 0.711 mm | 0 |
+| Sharp, length 1, strength 0.5 | 5.54 mm | 4.02 mm |
+| Edge, length 0.5 | 6.33 mm | 5.56 mm |
+
+| Build, round cap of length 1 | Faces | Volume, slope 30° | Volume, slope 0 |
+| --- | --- | --- | --- |
+| Loft and cap sewn (today's builder; alternative 4) | 37 | 1229743.268 mm³ | 1133514.552 mm³ |
+| Revolved loft fused with the cap (alternative 3) | 15 | 1229743.266 mm³ | 1133514.552 mm³ |
+| Loft and cap outlines revolved (alternative 2) | 6 | 1229724.027 mm³ | 1133514.552 mm³ |
+
+Alternative 3's build has no symmetric difference from today's. Alternative 2's revolved cap is
+19.2 mm³ short where the cap is not round, and exact in volume where it is. There its symmetric
+difference reads as twice the volume, the Boolean failure on coincident surfaces already seen in
+[oml45_reach.csv](../data/oml45_reach.csv), not a different shape.
+
 ## Test Strategy
 
 ### Unit Tests
@@ -8912,6 +9026,8 @@ then also turned 10° about $y$; the surface's extent over a 41 by 41 grid of it
 | `test_oml_import_component_not_in_model_refused` | A component name the model does not hold | Refused, naming it |
 | `test_oml_import_component_given_twice_refused` | One component named twice | Refused, naming it |
 | `test_oml_import_segment_checks_its_own_planes` | The duct given the body's plane y = 0 | Refused, naming the duct and the plane |
+| `test_oml_import_round_run_round_trips` | A round run of circles exported and imported | Read back equal, round |
+| `test_oml_import_capped_run_of_circles_not_round` | The same run of circles with a round cap behind | Imported as an ordinary loft, not round ([OQ-DES-OML65](#open-questions)) |
 | `test_oml_import_keeps_every_station` | A definition exported with added stations in an edit-curve span, saved, reloaded and imported, once as written and once after a station was inserted in OpenVSP | The imported definition holds every station of the file, the added and inserted ones included, each section and loft control equal to the file's |
 | `test_oml_committed_definitions_are_today_model` | Today's [`cad/modular_sUAS_nose_tail.vsp3`](../../src/Fuselage/cad/modular_sUAS_nose_tail.vsp3), imported with the mirror planes written in [`oml/nose.toml`](../../src/Fuselage/oml/nose.toml) and [`oml/tail.toml`](../../src/Fuselage/oml/tail.toml) | The import equals each committed definition file in every station, cross-section parameter, loft control and mirror plane, so the committed files are what importing today's model writes |
 | `test_oml_export_of_today_shape_is_the_committed_surface` | Each committed definition, nose and tail, exported and compared with today's `.vsp3` | Each surface's points lie on the other's within 10⁻⁹ m both ways, though the export closes each end with OpenVSP's flat cap where the model has a point station; on the tail this holds only because the import rescales the strengths of the stations whose length scale the dropped points changed (§2.3) |
@@ -8945,6 +9061,10 @@ then also turned 10° about $y$; the surface's extent over a 41 by 41 grid of it
 | `test_oml_definition_copies_invalid_value_named` | A copy plane or axis off the coordinate axes, a plane twice, an axis without its count or a count without its axis, a count of 1 or 1001, an empty table, an unknown key | Each refused, naming the field |
 | `test_oml_net_cowl_segment_refuses_fused_body` | A definition of two segments, and one with a copy, given to the cowls | Each refused, naming OQ-DES-CW44; one segment without copies is taken |
 | `test_oml_definition_copy_planes_held_in_axis_order` | Copy planes written z before x | Held x before z, the order the import produces |
+| `test_oml_definition_round_run_reads_and_round_trips` | A segment with `round = true`: a point and circles on its axis, each control the same on all sides | Read as round, written back with `round = true`, equal after the trip |
+| `test_oml_definition_not_round_by_default` | A segment with no `round` key | Not round; nothing written |
+| `test_oml_definition_round_run_refusal_named` | A round segment with a rounded rectangle, a circle off the axis, controls that differ by side, a blank curvature, or a sharp cap | Each refused, naming the station and the field |
+| `test_oml_definition_round_not_boolean_refused` | `round = 1` | Refused, naming `round` |
 | `test_oml_export_writes_tessellation` | A definition of 201 points around and 50, 50 and 2 along, exported | OpenVSP's `Tess_W` and each span's `SectTess_U` read back as the definition's |
 | `test_oml_approximated_section_keeps_curvature_shape` | The NACA 2412's upper and lower surfaces, and a superellipse quarter with $n = 4$, fitted as §3.5 decides | Within 0.002 % of the size and 1 % of the largest curvature; the formula's curvature extrema and inflections, no more and no fewer; across the 2412's step at maximum camber, no extremum the formula lacks |
 | `test_oml_unsupported_types_refused` | A station of each type outside §3.1's table, `SUPER_ELLIPSE` among them | Refused, naming the station and the type |
@@ -9058,6 +9178,8 @@ then also turned 10° about $y$; the surface's extent over a 41 by 41 grid of it
 | `test_oml_solid_segments_fused` | `oml44_segments.csv`'s round duct with its XZ copy and the body of revolution starting inside its end | One closed, valid solid of 1,480,059.5 mm³ within 0.1 mm³, symmetric about y = 0 as above |
 | `test_oml_solid_segments_fused_without_copy` | The same without the duct's copy | One closed, valid solid, larger than the body of revolution alone and smaller than with the copy |
 | `test_oml_solid_segments_that_do_not_meet_refused` | The body of revolution moved 100 mm aft, clear of the duct | Refused, naming the definition and its 2 solids |
+| `test_oml_solid_round_run_same_as_loft` | The body of revolution built round and lofted | Valid; volume 1083833.8 mm³; fewer faces; no symmetric difference |
+| `test_oml_solid_round_run_reaches_sphere` | A 100 mm sphere as a round run of 16 spans, points at the ends | Valid; every sampled surface point within 0.0075 mm of the sphere |
 | `test_oml_solid_axial_copies_fused` | The tail 20 mm off the axis with three copies about $x$ | One closed, valid solid that a turn of 120° maps onto itself, to 10⁻⁶ of its volume |
 | `test_oml_solid_copies_scale_about_origin` | The duct pair at U = 2 | Eight times the volume at U = 1, within 10⁻⁶ |
 | `test_oml_section_square_at_mirror_planes` | Sections at stations along the body | The section's tangent meets each mirror plane square, to the tolerance |

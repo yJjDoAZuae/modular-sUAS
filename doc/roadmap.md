@@ -14,8 +14,8 @@ Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; 
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
 **Status summary, 2026-12-16.** Counted from the implementation plans, which are the accurate
-record: **281 of 354 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 63 live and unfinished (10 active, 13 to do, 40 blocked), 10
+record: **282 of 355 work items done** across the six plans in
+[PLANS.md](implementation/PLANS.md), 63 live and unfinished (10 active, 12 to do, 41 blocked), 10
 superseded or withdrawn. The OML plan alone holds 25 of the 63. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
@@ -399,19 +399,22 @@ the cowls quietly excluded.
       OpenVSP's `.vsp3`, with an equivalence check in both directions. Decided 2026-11-30 on the
       STEP surface's measured defects: a loft that overshoots where it blends unlike sections,
       radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
-      authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). The design has three
+      authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). The design has four
       open questions. OQ-DES-OML62 (whether the equivalence check searches for the peak of the angle
       between the normals) blocks the check's verdicts and the export's added stations
       (IP-OML-16, IP-OML-13). OQ-DES-OML63 (whether bodies whose copies or segments do not meet are
       refused or kept as separate solids) blocks nothing; the builder refuses them meanwhile.
       OQ-DES-OML64 (how a pod, an ellipsoid or a Cobra, which have no stations, is placed) blocks
-      those three kinds (IP-OML-53 to IP-OML-55).
+      those three kinds (IP-OML-53 to IP-OML-55). OQ-DES-OML65 (which end caps a round run of
+      circles takes, since OpenVSP's caps are not round about the axis in general) blocks
+      IP-OML-66; a round run takes open, flat and point ends meanwhile.
 
-      **Delivered for today's shapes, 39 of 64 items:** the definition file and its schema, a list
+      **Delivered for today's shapes, 40 of 65 items:** the definition file and its schema, a list
       of segments each holding its copies; the import and export of today's model with its
       analysis tessellation, carrying each segment as a component and its copies as OpenVSP's
       symmetry flags; the FreeCAD solid, every segment with its copies fused into one (the views
-      take one segment, and the cowls one without copies); the import's refusal of
+      take one segment, and the cowls one without copies); the round run of circles, a body of
+      revolution built by revolving its outline; the import's refusal of
       what the definition cannot hold, the exact sections and loft for today's section types
       with every loft control set, the end caps, the FreeCAD solid, the equivalence check's
       measures, tolerances and peak search, the rendered views, and the cowl construction built on the solid, with each
@@ -421,7 +424,7 @@ the cowls quietly excluded.
       and the tool that writes their `t` labels; sharp points, a rectangle's square corner among
       them; the slew; stacks and OpenVSP's other bodies, the airfoil sections
       included; the equivalence check's verdicts, without which it reports measures and
-      tolerances and no verdict; and the export's added stations. 6 items are to do and 19
+      tolerances and no verdict; and the export's added stations. 5 items are to do and 20
       blocked.
 - [ ] **UC-2 — native FreeCAD solids.** `.FCStd` per part from the sweep.
 - [ ] **UC-3 — STEP export.** Neutral solid geometry for other CAD systems. IP-FC-15,

@@ -380,6 +380,68 @@ class Copies:
 
 NO_COPIES = Copies()
 
+#: The closures a round segment takes: those FreeCAD closes with a planar face, round about the
+#: axis. OpenVSP's edge, sharp and round caps join each point to its mirror image across the
+#: horizontal plane, and are round about the axis only in special cases (OQ-DES-OML65).
+ROUND_CLOSURES = (ClosureType.OPEN, ClosureType.FLAT, ClosureType.POINT)
+
+
+def round_refusal(stations: Sequence[Station]) -> tuple[str, str, str] | None:
+    """Why `stations` are not a round run of circles (oml.md section 3.9), as the station, the
+    field and the message a refusal names; None where they are one.
+
+    Each station must be a circle, or a point at an end, centered on the segment's axis, the line
+    through the first station's center along x; and toward each neighbor every side must carry the
+    same controls, each set, since blank controls are not solved yet (IP-OML-34). Then the loft is
+    the same in every direction about the axis, and its outline on one side, revolved, is the whole
+    surface."""
+    axis = (stations[0].y_m, stations[0].z_m)
+    last = len(stations) - 1
+    for i, st in enumerate(stations):
+        if not isinstance(st.section, Circle | Point):
+            return (
+                st.name,
+                "section.type",
+                f"is {TYPE_NAMES[type(st.section)]!r}; every station of a round segment is a "
+                "circle on its axis, or a point at an end (oml.md section 3.9)",
+            )
+        for field, value, want in (("y_m", st.y_m, axis[0]), ("z_m", st.z_m, axis[1])):
+            if value != want:
+                return (
+                    st.name,
+                    field,
+                    f"is {value!r}, off the segment's axis at {want!r}: every station of a round "
+                    "segment is centered on its axis (oml.md section 3.9)",
+                )
+        for d in Direction:
+            if (i == 0 and d is Direction.PREVIOUS) or (i == last and d is Direction.NEXT):
+                continue
+            sides = set(st.controls[d].values())
+            if len(sides) > 1:
+                return (
+                    st.name,
+                    "controls." + d.value,
+                    "differ by side; a round segment's controls are the same on all sides "
+                    "(oml.md section 3.9)",
+                )
+            (c,) = sides
+            if c.angle_rad is None or c.curvature is None:
+                return (
+                    st.name,
+                    "controls." + d.value,
+                    "leave the angle or the curvature blank; a round segment's controls are "
+                    "each set until blank controls are solved (oml.md section 3.9)",
+                )
+        if i in (0, last) and st.closure.type not in ROUND_CLOSURES:
+            return (
+                st.name,
+                "closure.type",
+                f"is {st.closure.type.value!r}; a round segment's ends are open, flat or a "
+                "point, since how it takes an edge, sharp or round cap is open "
+                "(oml.md OQ-DES-OML65)",
+            )
+    return None
+
 
 @dataclass(frozen=True, slots=True)
 class Segment:
@@ -395,6 +457,9 @@ class Segment:
     #: so that it survives a round trip through a `.vsp3` (oml.md section 2.1).
     points_round: int
     copies: Copies = NO_COPIES
+    #: A round run of circles (oml.md section 3.9): built by revolving the loft's outline on one
+    #: side of the axis, which the reader allows only where `round_refusal` finds nothing.
+    round: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -499,7 +564,10 @@ class _Reader:
         self.segment = name
         if any(sg.name == name for sg in before):
             raise self.fail("name", "is used by an earlier segment")
-        self.keys(t, ("name", "tessellation", "mirror_plane", "copies", "station"), "")
+        self.keys(t, ("name", "round", "tessellation", "mirror_plane", "copies", "station"), "")
+        is_round = t.get("round", False)
+        if not isinstance(is_round, bool):
+            raise self.fail("round", f"must be true or false, not {is_round!r}")
         points_round = self.tessellation(self.required(t, "tessellation", ""))
         planes = self.mirror_planes(t.get("mirror_plane", []))
         copies = self.copies(t["copies"], planes) if "copies" in t else NO_COPIES
@@ -521,8 +589,13 @@ class _Reader:
                     "curvature, is not a way to write a flat end: remove this station and give "
                     f'{neighbor.name!r} a closure with type = "flat" (oml.md section 2.3)',
                 )
+        if is_round:
+            refusal = round_refusal(stations)
+            if refusal is not None:
+                self.station = refusal[0]
+                raise self.fail(refusal[1], refusal[2])
         self.station = None
-        return Segment(name, tuple(stations), planes, limits, points_round, copies)
+        return Segment(name, tuple(stations), planes, limits, points_round, copies, is_round)
 
     def tessellation(self, value: object) -> int:
         t = self.table(value, "tessellation")
@@ -1126,6 +1199,8 @@ def _vector(v: tuple[float, float, float]) -> str:
 
 def _segment_lines(segment: Segment) -> list[str]:
     lines = ["", "[[segment]]", f"name = {_string(segment.name)}"]
+    if segment.round:
+        lines.append("round = true")
     lines += ["", "[segment.tessellation]", f"points_round = {segment.points_round}"]
     for plane in segment.mirror_planes:
         normal = ", ".join(_number(c) for c in plane.normal)

@@ -562,3 +562,35 @@ def test_oml_export_writes_tessellation(vsp, tmp_path: Path):
     ]
     assert vsp.GetParmVal(geom, "Tess_W", "Shape") == 201
     assert along == [50, 50, 2]
+
+
+# ------------------------------------------------------------------------- round run of circles
+
+SQUARE_SECTION = 'section = { type = "rounded_rectangle", width_m = 0.1, height_m = 0.1, corner_radius_m = 0.01 }'
+ROUND_NOSE = NOSE.replace(
+    SQUARE_SECTION, 'section = { type = "circle", diameter_m = 0.1 }'
+).replace('[[segment]]\nname = "Nose"\n', '[[segment]]\nname = "Nose"\nround = true\n')
+
+
+def test_oml_import_round_run_round_trips(vsp, tmp_path: Path):
+    """A round run of circles exports as an OpenVSP fuselage of circles, and a fuselage whose
+    stations are all circles on its axis with the same controls on all sides imports as round
+    (oml.md section 3.9; IP-OML-45)."""
+    original = _with_segment(od.parse(ROUND_NOSE, "nose.toml"), mirror_planes=(Y0, Z0))
+    assert original.segments[0].round
+    vsp_io.export(vsp, original, tmp_path / "nose.vsp3")
+    assert vsp_io.import_model(vsp, "Nose", [("Nose", (Y0, Z0))]) == _renamed(original)
+
+
+def test_oml_import_capped_run_of_circles_not_round(vsp, tmp_path: Path):
+    """The same fuselage with a round cap behind imports as an ordinary loft, since a round segment
+    takes only open, flat and point ends until OQ-DES-OML65 is decided."""
+    text = ROUND_NOSE.replace("round = true\n", "").replace(
+        'closure = { type = "flat" }\n[segment.station.controls.previous',
+        'closure = { type = "round" }\n[segment.station.controls.previous',
+    )
+    original = _with_segment(od.parse(text, "nose.toml"), mirror_planes=(Y0, Z0))
+    assert original.segments[0].stations[-1].closure.type is od.ClosureType.ROUND
+    vsp_io.export(vsp, original, tmp_path / "nose.vsp3")
+    (imported,) = vsp_io.import_model(vsp, "Nose", [("Nose", (Y0, Z0))]).segments
+    assert not imported.round

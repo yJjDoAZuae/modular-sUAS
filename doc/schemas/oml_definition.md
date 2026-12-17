@@ -52,6 +52,7 @@ segment without copies (cowl.md OQ-DES-CW44).
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
 | `name` | string | — | Non-empty; unique among segments | How errors refer to the segment; the export names the OpenVSP fuselage component after it |
+| `round` | boolean | — | Optional, default `false`; `true` only where the stations are a round run, below | A round run of circles ([oml.md §3.9](../design/oml.md#39-bodies-of-revolution)): the same surface as the loft, built by revolving its outline on one side of the axis. Not written to OpenVSP, which takes the stations as a fuselage; the import sets it wherever the stations qualify |
 | `tessellation` | table | — | Required | The analysis tessellation OpenVSP facets the segment with, below |
 | `mirror_plane` | array of tables | — | At least 0 | The planes the segment is symmetric about, below |
 | `copies` | table | — | Optional; left out for no copies | OpenVSP's copies of the segment in planes and about an axis, below |
@@ -325,7 +326,13 @@ index if the name is the problem) and the field. Beyond the per-field constraint
   names;
 - a station, mirror plane or tessellation is inside a segment, never at the top of the file;
 - a copy's plane and axis are coordinate axes, no copy plane is a mirror plane, and `axis` and
-  `axis_count` come together.
+  `axis_count` come together;
+- in a segment with `round = true`: every station is a `circle`, or a `point` at an end; every
+  station has the first station's `y_m` and `z_m`, so that all are centered on the segment's axis;
+  toward each neighbor every side's controls are the same, and none leaves `angle_rad` or
+  `curvature` blank (blank controls are not solved yet, oml.md plan IP-OML-34); and each end's
+  `closure` is `open`, `flat` or `point`, since how a round run takes an edge, sharp or round cap
+  is open (oml.md OQ-DES-OML65).
 
 The loft refuses a `rounded_rectangle` corner of radius zero that a mirror plane crosses, naming the
 station and the plane, since a square corner cannot meet the plane square

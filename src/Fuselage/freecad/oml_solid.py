@@ -6,8 +6,10 @@ data: lists of numbers in mm. Each patch of the symmetry cell becomes a rational
 holding the patch exactly, its poles and weights as given; the cell is repeated by each mirror
 plane in turn; the faces are sewn; and each end that is not a point or a protruding cap is closed by
 the planar face its free edges bound in that end's plane (section 3.3 item 11). A degenerate edge,
-where a span from a point collapses, is OpenCASCADE's own and needs nothing here. The body's copies
-are then made from it, exactly, and fused with it (section 3.2).
+where a span from a point collapses, is OpenCASCADE's own and needs nothing here. A round run of
+circles is instead its outline on one side of the axis, closed down to the axis and revolved a full
+turn (section 3.9). The body's copies are then made from it, exactly, and fused with it (section
+3.2).
 """
 
 import math
@@ -32,6 +34,9 @@ END_PLANE_TOL_MM = 1e-6
 #: A whole turn, in FreeCAD's degrees: `Shape.rotate` takes its angle in degrees.
 FULL_TURN_DEG = 360.0
 
+#: The direction a round segment is revolved about: its axis runs along x (oml.md section 3.9).
+REVOLUTION_AXIS = (1.0, 0.0, 0.0)
+
 
 def surface(poles, weights):
     """One patch as an exact rational B-spline surface: a single Bezier span in each direction."""
@@ -51,6 +56,39 @@ def surface(poles, weights):
         weights,
     )
     return s
+
+
+def curve(poles, weights):
+    """One span of a round segment's outline as an exact rational B-spline curve: a single Bezier
+    span."""
+    n = len(poles) - 1
+    c = Part.BSplineCurve()
+    c.buildFromPolesMultsKnots(
+        [App.Vector(*p) for p in poles], [n + 1, n + 1], [0.0, 1.0], False, n, weights
+    )
+    return c
+
+
+def revolved(net):
+    """A round segment's own solid (oml.md section 3.9): its outline, closed at each end by a line
+    down to the axis where it does not already end there and by the axis between the ends, bounds a
+    face in the plane through the axis, which is revolved a full turn about the axis. The surface
+    is the loft's own; an end line sweeps out the planar face that closes that end. Raises
+    ValueError, naming the body, where the result is not one valid solid."""
+    y, z = net["round"]["axis_mm"]
+    edges = [curve(c["poles"], c["weights"]).toShape() for c in net["round"]["outline"]]
+    start = edges[0].valueAt(edges[0].FirstParameter)
+    end = edges[-1].valueAt(edges[-1].LastParameter)
+    first, last = App.Vector(start.x, y, z), App.Vector(end.x, y, z)
+    for a, b in ((first, start), (end, last), (last, first)):
+        if (a - b).Length > END_PLANE_TOL_MM:
+            edges.append(Part.makeLine(a, b))
+    face = Part.Face(Part.Wire(Part.__sortEdges__(edges)))
+    shape = face.revolve(App.Vector(0, y, z), App.Vector(*REVOLUTION_AXIS), FULL_TURN_DEG)
+    solid = _one_solid(shape, net["name"], "revolving its outline")
+    if solid.Volume < 0:
+        solid.reverse()
+    return solid
 
 
 def _free_edges(shape):
@@ -128,8 +166,11 @@ def build_definition(nets, name):
 
 
 def body(net):
-    """The segment's own solid, without its copies, from its control net. Raises ValueError,
-    naming the body, where the faces do not close into a valid solid."""
+    """The segment's own solid, without its copies, from its control net: revolved for a round
+    segment, else its faces sewn and closed. Raises ValueError, naming the body, where the faces do
+    not close into a valid solid."""
+    if net["round"] is not None:
+        return revolved(net)
     shell = Part.Shell(body_faces(net))
     shell.sewShape()
     shell = Part.Shell(shell.Faces)
@@ -336,3 +377,24 @@ def mirrored_difference_mm3(solid, normal):
     `asymmetry_mm` it holds for a fused solid, whose faces are trimmed where bodies meet."""
     image = solid.mirror(App.Vector(), App.Vector(*normal))
     return solid.cut(image).Volume + image.cut(solid).Volume
+
+
+def difference_mm3(solid, other):
+    """The volume of the symmetric difference between two solids, in mm^3: zero where they are the
+    same solid, however each is divided into faces."""
+    return solid.cut(other).Volume + other.cut(solid).Volume
+
+
+def surface_points(solid, samples=12):
+    """Points of the solid's surface on a grid over every face that is not planar, in mm: a curved
+    face's parameter range is its own, unlike a planar face's, which may reach past its edges."""
+    out = []
+    for face in solid.Faces:
+        if face.Surface.TypeId == "Part::GeomPlane":
+            continue
+        u0, u1, v0, v1 = face.ParameterRange
+        for i in range(samples + 1):
+            for j in range(samples + 1):
+                p = face.valueAt(u0 + (u1 - u0) * i / samples, v0 + (v1 - v0) * j / samples)
+                out.append([p.x, p.y, p.z])
+    return out

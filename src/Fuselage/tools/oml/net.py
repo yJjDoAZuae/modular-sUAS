@@ -5,17 +5,24 @@ section 2.5). Everything the FreeCAD side needs is plain data, lists of numbers,
 the geometry bridge without any object of this side's: the cell's patches (the loft's and the
 edge, sharp and round end caps'), the mirror planes to repeat the cell by, where an end that is
 not a point is closed by a planar face (oml.md section 3.3 items 5, 11 and 12), and the copies to
-make of the finished body (section 3.2). The FreeCAD side is `src/Fuselage/freecad/oml_solid.py`.
+make of the finished body (section 3.2). A round run of circles carries, in place of its patches,
+its outline on one side of its axis, which FreeCAD revolves (section 3.9). The FreeCAD side is
+`src/Fuselage/freecad/oml_solid.py`.
 """
 
 from __future__ import annotations
 
 from dataclasses import replace
 
+import numpy as np
+
 from oml import caps, loft
 from oml import definition as od
 
 MM_PER_M = 1000.0
+#: How close, in m, a patch edge's poles must lie to the plane through the axis to be the outline:
+#: far above the patches' rounding, far below any shape.
+OUTLINE_PLANE_TOL_M = 1e-12
 
 #: The closures FreeCAD closes with a planar face in the end station's own plane (section 3.3
 #: item 11): an end OpenVSP leaves open is closed too, since the FreeCAD OML must be a solid.
@@ -85,6 +92,37 @@ def cell_patches(definition: od.Segment) -> list[loft.Patch]:
     return out
 
 
+def outline(definition: od.Segment) -> list[dict]:
+    """A round segment's outline (oml.md section 3.9): for each span, the exact rational edge of
+    the loft that lies in the plane through the axis parallel to z = 0, on the side of +y, in mm.
+
+    Every circle is laid out from that direction, so each span has a patch edge there; with no
+    mirror plane through it, the span's first and last pieces both end on it, and either serves.
+    Revolved about the axis, the outline is the loft's whole surface, since a round segment's loft
+    is the same in every direction about its axis (`od.round_refusal`)."""
+    y0, z0 = definition.stations[0].y_m, definition.stations[0].z_m
+    found: dict[int, dict] = {}
+    for patch in loft.loft(definition):
+        if patch.span in found:
+            continue
+        for column in (0, patch.poles.shape[1] - 1):
+            poles = patch.poles[:, column, :]
+            on_plane = np.all(np.abs(poles[:, 2] - z0) <= OUTLINE_PLANE_TOL_M)
+            if on_plane and np.all(poles[:, 1] - y0 >= -OUTLINE_PLANE_TOL_M):
+                found[patch.span] = {
+                    "poles": (poles * MM_PER_M).tolist(),
+                    "weights": patch.weights[:, column].tolist(),
+                }
+                break
+    spans = len(definition.stations) - 1
+    if sorted(found) != list(range(spans)):
+        raise ValueError(
+            f"{definition.name!r}: no outline edge found in spans "
+            f"{sorted(set(range(spans)) - set(found))}"
+        )
+    return [found[i] for i in range(spans)]
+
+
 def flat_ends_mm(definition: od.Segment) -> list[float]:
     """Where each end that is not a point, and not a protruding cap, is closed by a planar face."""
     out = []
@@ -97,12 +135,19 @@ def flat_ends_mm(definition: od.Segment) -> list[float]:
 
 def control_net(definition: od.Segment, u: float = 1.0) -> dict:
     """The segment at unit size `u` as plain data for `oml_solid.build`, in mm. Its copies are
-    reflections and rotations about the model's origin, so they need no scaling."""
+    reflections and rotations about the model's origin, so they need no scaling. A round segment
+    carries its outline and axis, and no patches."""
     body = scaled(definition, u)
     copies = body.copies
+    first = body.stations[0]
     return {
         "name": body.name,
-        "patches": [_plain(p) for p in cell_patches(body)],
+        "round": (
+            {"outline": outline(body), "axis_mm": [first.y_m * MM_PER_M, first.z_m * MM_PER_M]}
+            if body.round
+            else None
+        ),
+        "patches": [] if body.round else [_plain(p) for p in cell_patches(body)],
         "mirror_normals": [list(p.normal) for p in body.mirror_planes],
         "flat_ends_mm": flat_ends_mm(body),
         "copies": {

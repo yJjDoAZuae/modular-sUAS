@@ -1225,6 +1225,10 @@
    "reason": "the one conversion from the construction's SI to FreeCAD's millimeters, where the control net is handed to FreeCAD (oml.md section 2.5)",
    "unit": "none"
   },
+  "oml.net.OUTLINE_PLANE_TOL_M": {
+   "reason": "how close a patch edge's poles lie to the plane through a round segment's axis to be its outline: far above rounding, far below any shape (oml.md section 3.9)",
+   "unit": "m"
+  },
   "oml.sections.ON_PLANE_TOL": {
    "reason": "a fraction of a section's size",
    "unit": "none"
@@ -1381,6 +1385,10 @@
    "reason": "the angle FreeCAD's Shape.rotate takes, which is in degrees: this module is the FreeCAD side of net.py's conversion",
    "unit": "deg",
    "regime": "boundary"
+  },
+  "oml_solid.REVOLUTION_AXIS": {
+   "reason": "a unit direction, the x axis a round segment is revolved about",
+   "unit": "none"
   },
   "oml_station_figures.BACKGROUND_RGB": {
    "reason": "a color",

@@ -1,0 +1,21 @@
+# Whether OpenVSP's end caps on a round run of circles are round about the axis, and how a capped round run can be built (oml.md OQ-DES-OML65). Measured 2026-12-16 with FreeCAD 1.1.3.
+# Fixture: circles of 130, 120 and 60 mm at x = 40, 100 and 150 mm on the axis, flat ahead, the cap behind, under two sets of controls: today's nose circle's (angle 30 degrees, strength 1.25, curvature -1) and angle 0, strength 1, no curvature.
+# outline: the largest distance, in the (x, r) half-plane, from the surface's edge on z = 0 (y > 0) to its edge on y = 0 (z > 0); zero for a surface of revolution. 2001 samples an edge, point-to-segment distance.
+# build: A = the loft and the cap patches sewn and closed (today's builder); B = the loft's outline revolved, fused with the cap patches closed by a disc at the rim; C = the loft's outline and the cap's own outline on z = 0 revolved together. Difference: symmetric difference against A.
+kind,controls,closure,largest_distance_mm,valid,faces,volume_mm3,difference_mm3,note
+outline,angle 30 degrees,"none (the loft alone)",0.000000,,,,,
+outline,angle 30 degrees,"round, length 1",0.3320,,,,,
+outline,angle 30 degrees,"round, length 0.5",0.7110,,,,,
+outline,angle 30 degrees,"sharp, length 1, strength 0.5",5.5416,,,,,
+outline,angle 30 degrees,"edge, length 0.5",6.3339,,,,,
+outline,angle 0,"none (the loft alone)",0.000000,,,,,
+outline,angle 0,"round, length 1",0.0000,,,,,
+outline,angle 0,"round, length 0.5",0.0000,,,,,
+outline,angle 0,"sharp, length 1, strength 0.5",4.0192,,,,,
+outline,angle 0,"edge, length 0.5",5.5573,,,,,
+build A,angle 30 degrees,"round, length 1",,True,37,1229743.268,,
+build B,angle 30 degrees,"round, length 1",,True,15,1229743.266,0,
+build C,angle 30 degrees,"round, length 1",,True,6,1229724.027,2.460e+06,"volume 19.2 mm3 short: the cap is not round, so its outline revolved is a different shape"
+build A,angle 0,"round, length 1",,True,37,1133514.552,,
+build B,angle 0,"round, length 1",,True,15,1133514.552,0,
+build C,angle 0,"round, length 1",,True,6,1133514.552,2.267e+06,"volume exact; the difference reads as twice the volume, the Boolean failure on coincident surfaces seen in oml45_reach.csv, not a different shape"

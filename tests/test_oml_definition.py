@@ -695,3 +695,77 @@ def test_oml_net_cowl_segment_refuses_fused_body():
     for text in (TWO, _with_copies("planes = [[1.0, 0.0, 0.0]]")):
         with pytest.raises(ValueError, match="OQ-DES-CW44"):
             net.cowl_segment(_parse(text))
+
+
+# ------------------------------------------------------------------------- round run of circles
+
+ROUND = VALID.replace(
+    '[[segment]]\nname = "nose"\n', '[[segment]]\nname = "nose"\nround = true\n'
+).replace(
+    'type = "rounded_rectangle"\nwidth_m = 0.1\nheight_m = 0.1\ncorner_radius_m = 0.01',
+    'type = "circle"\ndiameter_m = 0.1',
+)
+AFT_CONTROLS = "[segment.station.controls.previous.all_sides]\nangle_rad = 0.0\ncurvature = 0.0\n"
+
+
+def test_oml_definition_round_run_reads_and_round_trips():
+    """A segment declared round, its stations a point and circles on its axis with each control the
+    same on all sides, reads and writes back (oml.md section 3.9; IP-OML-45)."""
+    d = _parse(ROUND)
+    assert d.segments[0].round
+    assert "round = true" in od.dumps(d)
+    assert _parse(od.dumps(d)) == d
+
+
+def test_oml_definition_not_round_by_default():
+    assert not _parse(VALID).segments[0].round
+    assert "\nround =" not in od.dumps(_parse(VALID))
+
+
+@pytest.mark.parametrize(
+    ("text", "station", "field"),
+    [
+        (
+            VALID.replace(
+                'name = "nose"\n\n[segment.tess', 'name = "nose"\nround = true\n\n[segment.tess'
+            ),
+            "bulkhead",
+            "section.type",
+        ),
+        (ROUND.replace("x_m = 0.08\n", "x_m = 0.08\nz_m = 0.01\n"), "aft", "z_m"),
+        (
+            ROUND.replace(
+                AFT_CONTROLS,
+                AFT_CONTROLS + "[segment.station.controls.previous.top]\nangle_rad = 0.1\n",
+            ),
+            "aft",
+            "controls.previous",
+        ),
+        (
+            ROUND.replace(AFT_CONTROLS, AFT_CONTROLS.replace("curvature = 0.0\n", "")),
+            "aft",
+            "controls.previous",
+        ),
+        (
+            ROUND.replace(
+                'section = { type = "circle", diameter_m = 0.085 }',
+                'section = { type = "circle", diameter_m = 0.085 }\nclosure = { type = "sharp" }',
+            ),
+            "aft",
+            "closure.type",
+        ),
+    ],
+    ids=["not a circle", "off the axis", "controls differ by side", "blank control", "capped end"],
+)
+def test_oml_definition_round_run_refusal_named(text, station, field):
+    """A round segment whose stations are not circles on its axis with the same, set controls on
+    all sides, or whose end is capped, is refused naming the station and field (oml.md section
+    3.9)."""
+    assert text != ROUND
+    error = _refused(text)
+    assert (error.segment, error.station, error.field) == ("nose", station, field)
+
+
+def test_oml_definition_round_not_boolean_refused():
+    error = _refused(ROUND.replace("round = true", "round = 1"))
+    assert (error.station, error.field) == (None, "round")

@@ -363,3 +363,66 @@ def test_oml_solid_segments_that_do_not_meet_refused(solid, fc):
     nets = net.definition_nets(replace(shape, segments=(duct, apart)))
     with pytest.raises(Exception, match="ducts: fusing its segments gave 2 solids"):
         solid.build_definition(nets, "ducts")
+
+
+# ------------------------------------------------------------------------- round run of circles
+
+
+def test_oml_solid_round_run_same_as_loft(solid):
+    """The body of revolution built round, its outline revolved, is the solid its circles lofted all
+    the way around make: the same volume, no symmetric difference, in far fewer faces (oml.md
+    section 3.9; IP-OML-45; oml45_revolution.csv: 4 faces against 34)."""
+    (_, body) = _segments(False).segments
+    lofted = solid.build(net.control_net(body))
+    built = solid.build(net.control_net(replace(body, round=True)))
+    s = solid.summary(built)
+    assert s["valid"] and s["closed"]
+    assert s["volume_mm3"] == pytest.approx(BODY_OF_REVOLUTION_MM3, abs=0.1)
+    assert s["faces"] < solid.summary(lofted)["faces"]
+    assert solid.difference_mm3(built, lofted) < 1e-6 * s["volume_mm3"]
+
+
+#: oml45_reach.csv: a 100 mm sphere as a round run of 16 spans lies within this of the sphere.
+SPHERE_REACH_MM = 0.0075
+
+
+def _sphere(spans: int, inner: float, end: float) -> od.Segment:
+    """A 50 mm radius sphere from x = 0 as a round run: points at the ends, circles between at
+    equal steps of the angle about the center, each with the sphere's own slope, the strength
+    `inner` at the circles and `end` at the points, no curvature (oml45_reach.csv)."""
+    radius = 0.05
+    stations = []
+    for i in range(spans + 1):
+        theta = math.pi * i / spans
+        tip = i in (0, spans)
+        c = od.SideControls(math.pi / 2 - theta, end if tip else inner, 0.0, 0.0)
+        controls = {d: dict.fromkeys(od.Side, c) for d in od.Direction}
+        if i == 0:
+            controls[od.Direction.PREVIOUS] = dict.fromkeys(od.Side, od.UNSET)
+        if i == spans:
+            controls[od.Direction.NEXT] = dict.fromkeys(od.Side, od.UNSET)
+        stations.append(
+            od.Station(
+                f"s{i}",
+                radius * (1 - math.cos(theta)),
+                0.0,
+                0.0,
+                0 if tip else 2,
+                od.Point() if tip else od.Circle(2 * radius * math.sin(theta)),
+                controls,
+            )
+        )
+    return replace(NOSE, name="sphere", stations=tuple(stations), round=True)
+
+
+def test_oml_solid_round_run_reaches_sphere(solid):
+    """A 100 mm sphere's round run of 16 spans builds a valid solid whose surface lies within
+    0.0075 mm of the sphere (oml45_reach.csv: 0.0074 mm)."""
+    sphere = _sphere(16, 0.8125, 0.75)
+    assert od.round_refusal(sphere.stations) is None
+    built = solid.build(net.control_net(sphere))
+    s = solid.summary(built)
+    assert s["valid"] and s["closed"]
+    points = np.array(solid.surface_points(built, 24))
+    distance = np.abs(np.linalg.norm(points - [50.0, 0.0, 0.0], axis=1) - 50.0)
+    assert distance.max() < SPHERE_REACH_MM

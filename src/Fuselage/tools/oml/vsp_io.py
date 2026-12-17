@@ -732,7 +732,11 @@ def read_segment(
             )
         )
     points_round = int(vsp.GetParmVal(geom, "Tess_W", "Shape"))
-    return od.Segment(name, tuple(_flat_ends(stations)), mirror_planes, None, points_round, copies)
+    kept = tuple(_flat_ends(stations))
+    # A fuselage of circles on its axis with the same controls on all sides is read as round
+    # (oml.md section 3.9): the same surface, built by revolving its outline.
+    is_round = od.round_refusal(kept) is None
+    return od.Segment(name, kept, mirror_planes, None, points_round, copies, is_round)
 
 
 def _read_closure(vsp: ModuleType, geom: str, prefix: str, station: str) -> od.Closure:
