@@ -1,0 +1,15 @@
+# How far OpenVSP 3.50.5's surface of each body without stations lies from the shape it is defined by, measured 2026-12-17 (oml.md OQ-DES-OML68 and OQ-DES-OML69).
+# body size is the largest section width or height, as the equivalence check's tolerances take it (oml.md section 6); fraction is the distance over it. Tolerances for comparison: 2e-4 at the stations, 1e-3 between them.
+# pod and ellipsoid: OpenVSP's surface on a grid of its parameters against the exact shape; Cobra: OpenVSP's surface at 800 by 32 points against the formula oml/cobra.py evaluates, the distance taken in the plane through the axis that holds each point, nose = the first tenth of the length.
+body,case,body_size_m,largest_distance_m,fraction_of_size,where
+pod,"length 4 m, fineness 5",1.6,1.57e-4,9.8e-5,"45 degrees around the middle, OpenVSP's circle drawn as cubics"
+ellipsoid,"radii 1, 0.5, 0.3 m",1.0,1.867e-4,1.87e-4,"240 by 240 grid; first-order distance from the equation's error"
+cobra,"default (all radii and lengths 1 m, exponents 2), rest of body",2.0,2.42e-5,1.21e-5,
+cobra,"default, nose",2.0,8.569e-3,4.285e-3,"beyond the between-stations tolerance up to x = 0.045 m, 2.2 % of the length"
+cobra,"tapered (XradN 1, PowX 2, YradN 0.6, ZradNU 0.5, ZradNL 0.4, PowNU 3, PowNL 2.5, XlenA 3, YradA 0.3, ZradAU 0.25, ZradAL 0.2, PowAU 4, PowAL 3), rest of body",1.2,8.008e-5,6.67e-5,
+cobra,"tapered, nose",1.2,6.776e-3,5.646e-3,"beyond the between-stations tolerance up to x = 0.048 m, 1.2 % of the length"
+cobra,"wide aft (XradN 0.8, PowX 2.5, YradN 0.3, ZradN 0.3, XlenA 2, YradA 0.6, ZradA 0.5, exponents 2), rest of body",1.2,5.553e-4,4.63e-4,"from the tangent point aft: OpenVSP's aft line has slope 0.1345307 where the tangent's is 0.1342895, and passes 5.7e-4 m inside the nose curve"
+cobra,"wide aft, nose",1.2,3.275e-3,2.729e-3,"beyond the between-stations tolerance only within 3.4e-5 m of the tip"
+cobra,"creased (XradN 2, YradN 1, ZradN 1, XlenA 1, aft radii 0.2, PowA 3), rest of body",2.0,2.039e-5,1.02e-5,"its crease at the nose's top, 38.6 degrees, is in OpenVSP's surface too"
+cobra,"creased, nose",2.0,1.335e-2,6.676e-3,"beyond the between-stations tolerance up to x = 0.097 m, 3.2 % of the length"
+cobra,"default, waterline near the tip",2.0,,,"at OpenVSP's parameter u = 0.01 (its main surface takes u from 0 to 0.5, the end cap the rest), x = 0.0008 m, OpenVSP's radius is 0.0085 m where the formula's is 0.0400 m: OpenVSP's patches leave the tip with no slope, the formula's nose is round"

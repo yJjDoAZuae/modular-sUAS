@@ -461,6 +461,33 @@ class Ellipsoid:
     radii_m: tuple[float, float, float]
 
 
+@dataclass(frozen=True, slots=True)
+class Cobra:
+    """OpenVSP's Cobra (oml.md section 3.11): a superellipse nose joined to straight aft lines in
+    plan and side view, its sections superellipses above and below z = 0. The fields are OpenVSP's
+    thirteen parameters, each named for what it sets; the file keys are the same names."""
+
+    #: The nose superellipse's length ahead of its top and its exponent (`XradN`, `PowX`).
+    nose_x_radius_m: float
+    x_power: float
+    #: The nose's half-width and its upper and lower half-heights (`YradN`, `ZradNU`, `ZradNL`).
+    nose_y_radius_m: float
+    nose_upper_radius_m: float
+    nose_lower_radius_m: float
+    #: The nose section's exponents above and below z = 0 (`PowNU`, `PowNL`).
+    nose_upper_power: float
+    nose_lower_power: float
+    #: The aft body's length from the nose's top to the aft section (`XlenA`).
+    aft_length_m: float
+    #: The aft section's half-width and half-heights (`YradA`, `ZradAU`, `ZradAL`).
+    aft_y_radius_m: float
+    aft_upper_radius_m: float
+    aft_lower_radius_m: float
+    #: The aft section's exponents above and below z = 0 (`PowAU`, `PowAL`).
+    aft_upper_power: float
+    aft_lower_power: float
+
+
 #: The kinds of segment that are not lofts, each written as a table of its own name (oml.md
 #: section 3.11, OQ-DES-OML66).
 Kind = Pod | Ellipsoid

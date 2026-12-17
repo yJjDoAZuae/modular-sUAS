@@ -38,6 +38,10 @@ FULL_TURN_DEG = 360.0
 #: The direction a round segment is revolved about: its axis runs along x (oml.md section 3.9).
 REVOLUTION_AXIS = (1.0, 0.0, 0.0)
 
+#: The radius of the sphere an ellipsoid is scaled from. It is 1, so that the scaling matrix's
+#: diagonal is the ellipsoid's three radii as they stand.
+UNIT_SPHERE_RADIUS = 1.0
+
 
 def surface(poles, weights):
     """One patch as an exact rational B-spline surface: a single Bezier span in each direction."""
@@ -107,7 +111,7 @@ def ellipsoid(net):
     a, b, c = net["ellipsoid"]["radii_mm"]
     m = App.Matrix()
     m.A11, m.A22, m.A33, m.A14 = a, b, c, a
-    shape = Part.makeSphere(1.0).transformGeometry(m)
+    shape = Part.makeSphere(UNIT_SPHERE_RADIUS).transformGeometry(m)
     solid = _one_solid(shape, net["name"], "scaling a sphere by its radii")
     if solid.Volume < 0:
         solid.reverse()

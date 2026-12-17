@@ -1045,6 +1045,10 @@
    "reason": "how far their weights may differ, as a ratio",
    "unit": "none"
   },
+  "oml.cobra.TANGENT_TOL": {
+   "reason": "the bisection stop for the outline's tangent point, relative to the nose radius",
+   "unit": "none"
+  },
   "oml.definition.AXIS_COUNT_RANGE": {
    "reason": "counts of OpenVSP copies about an axis (Sym_Rot_N)",
    "unit": "none"
@@ -1085,20 +1089,20 @@
    "reason": "a bound on a free-form section's coordinates as fractions of width and height",
    "unit": "none"
   },
+  "oml.definition.KIND_POINTS_ROUND_RANGE": {
+   "reason": "counts of OpenVSP facets around a pod or an ellipsoid",
+   "unit": "none"
+  },
+  "oml.definition.KIND_POINTS_ROUND_STEP": {
+   "reason": "the step between counts OpenVSP takes around a pod or an ellipsoid",
+   "unit": "none"
+  },
   "oml.definition.NORMAL_TOL": {
    "reason": "a tolerance on a unit normal's length and direction, dimensionless",
    "unit": "none"
   },
   "oml.definition.POD_FINENESS_RANGE": {
    "reason": "the range of a pod's fineness ratio, length over largest radius, OpenVSP holds",
-   "unit": "none"
-  },
-  "oml.definition.KIND_POINTS_ROUND_RANGE": {
-   "reason": "counts of OpenVSP facets around a pod",
-   "unit": "none"
-  },
-  "oml.definition.KIND_POINTS_ROUND_STEP": {
-   "reason": "the step between counts OpenVSP takes around a pod",
    "unit": "none"
   },
   "oml.definition.POINTS_ALONG_RANGE": {
@@ -1424,6 +1428,10 @@
   },
   "oml_solid.REVOLUTION_AXIS": {
    "reason": "a unit direction, the x axis a round segment is revolved about",
+   "unit": "none"
+  },
+  "oml_solid.UNIT_SPHERE_RADIUS": {
+   "reason": "the radius of the sphere an ellipsoid is scaled from, 1 so that the matrix diagonal is the radii",
    "unit": "none"
   },
   "oml_station_figures.BACKGROUND_RGB": {
@@ -3003,6 +3011,10 @@
   "oml.caps": {
    "allowed": 16,
    "reason": "dimensionless: the 1 of clamped cosines, of a unit sign, of a relative tolerance's floor and of patch parameter ranges"
+  },
+  "oml.cobra": {
+   "allowed": 16,
+   "reason": "dimensionless: the 1 of the superellipse (x/a)^p + (r/b)^p = 1 and of its exponent 1/p, and of the cosine blend between the nose and aft exponents"
   },
   "oml.definition": {
    "allowed": 6,
