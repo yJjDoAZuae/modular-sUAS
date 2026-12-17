@@ -1089,6 +1089,18 @@
    "reason": "a tolerance on a unit normal's length and direction, dimensionless",
    "unit": "none"
   },
+  "oml.definition.POD_FINENESS_RANGE": {
+   "reason": "the range of a pod's fineness ratio, length over largest radius, OpenVSP holds",
+   "unit": "none"
+  },
+  "oml.definition.POD_POINTS_ROUND_RANGE": {
+   "reason": "counts of OpenVSP facets around a pod",
+   "unit": "none"
+  },
+  "oml.definition.POD_POINTS_ROUND_STEP": {
+   "reason": "the step between counts OpenVSP takes around a pod",
+   "unit": "none"
+  },
   "oml.definition.POINTS_ALONG_RANGE": {
    "reason": "counts of OpenVSP facets along a span",
    "unit": "none"
@@ -1231,6 +1243,14 @@
   },
   "oml.placement.X_AXIS": {
    "reason": "the unit vector along the body axis",
+   "unit": "none"
+  },
+  "oml.pod.NOSE_SPAN": {
+   "reason": "the pod outline's nose span control points as fractions of its length and largest radius (PodGeom.cpp)",
+   "unit": "none"
+  },
+  "oml.pod.TAIL_SPAN": {
+   "reason": "the pod outline's tail span control points as fractions of its length and largest radius (PodGeom.cpp)",
    "unit": "none"
   },
   "oml.sections.ON_PLANE_TOL": {

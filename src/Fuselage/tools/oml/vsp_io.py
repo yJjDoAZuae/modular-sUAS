@@ -25,6 +25,11 @@ from oml import loft
 from oml import placement as pl
 from oml import sections as sec
 
+#: The component each kind of segment becomes (no kind is a loft), by the name `AddGeom` takes and
+#: by the name `GetGeomTypeName` gives back.
+VSP_KIND = {type(None): "FUSELAGE", od.Pod: "POD"}
+VSP_KIND_NAME = {type(None): "Fuselage", od.Pod: "Pod"}
+
 #: The file type each definition section becomes, by the name of OpenVSP's constant.
 VSP_TYPE = {
     od.Point: "XS_POINT",
@@ -325,7 +330,9 @@ def spiral_edit_curve(s: od.SpiralRoundedRectangle, station: str, tol_m: float) 
 def for_openvsp(definition: od.Segment) -> od.Segment:
     """The definition as OpenVSP receives it: each spiral section replaced by its cubic edit curve,
     split finely enough to hold the section within the distance tolerance at the stations (oml.md
-    sections 3.6 and 6)."""
+    sections 3.6 and 6). A pod has no stations and goes unchanged."""
+    if definition.kind is not None:
+        return definition
     tol_m = eq.AT_STATIONS_FRACTION * eq.body_size_m(definition, eq.CHECK_UNIT_SIZE)
     stations = tuple(
         replace(st, section=spiral_edit_curve(st.section, st.name, tol_m))
@@ -337,7 +344,10 @@ def for_openvsp(definition: od.Segment) -> od.Segment:
 
 
 def body_extent_m(definition: od.Segment) -> tuple[float, float]:
-    """Where the body starts along x and its length; OpenVSP places stations as fractions of it."""
+    """Where the body starts along x and its length; OpenVSP places stations as fractions of it.
+    A pod starts at its own origin."""
+    if isinstance(definition.kind, od.Pod):
+        return 0.0, definition.kind.length_m
     x0 = definition.stations[0].x_m
     length = definition.stations[-1].x_m - x0
     if length <= 0.0:
@@ -469,30 +479,53 @@ def xform_parms(definition: od.Segment, parent_x0_m: float = 0.0) -> dict[str, f
     return parms
 
 
+def design_parms(definition: od.Segment) -> dict[str, float]:
+    """The component's own shape parameters, OpenVSP's `Design` group: a fuselage's length, over
+    which its stations are placed, or a pod's length and fineness ratio (oml.md section 3.11)."""
+    if isinstance(definition.kind, od.Pod):
+        return {"Length": definition.kind.length_m, "FineRatio": definition.kind.fineness_ratio}
+    return {"Length": body_extent_m(definition)[1]}
+
+
+def tess_parms(definition: od.Segment) -> dict[str, float]:
+    """The component's tessellation, OpenVSP's `Shape` group: points around, and for a kind
+    without stations points along the whole body; a fuselage holds those on each station."""
+    parms = {"Tess_W": float(definition.points_round)}
+    if definition.points_along is not None:
+        parms["Tess_U"] = float(definition.points_along)
+    return parms
+
+
 def build(
     vsp: ModuleType, definition: od.Segment, parent_geom: str = "", parent_x0_m: float = 0.0
 ) -> str:
-    """Add the definition to the open model as one fuselage, placed as the segment is, as a child
-    of `parent_geom` where it has a parent, and return its geometry id.
+    """Add the definition to the open model as one component, a fuselage or the segment's kind,
+    placed as the segment is, as a child of `parent_geom` where it has a parent, and return its
+    geometry id.
 
     A station's position is clamped between its neighbors' last-updated positions, so positions
     are set in order with an update after each; the side ties default to on and copy L over R, so
     they are cleared before the controls are set (oml.md section 2.4).
     """
     definition = for_openvsp(definition)
-    parms = station_parms(definition)
     _x0, length = body_extent_m(definition)
-    geom = vsp.AddGeom("FUSELAGE", parent_geom)
+    geom = vsp.AddGeom(VSP_KIND[type(definition.kind)], parent_geom)
     vsp.SetGeomName(geom, definition.name)
-    vsp.SetParmVal(geom, "Length", "Design", length)
+    for name, value in design_parms(definition).items():
+        vsp.SetParmVal(geom, name, "Design", value)
     for name, value in xform_parms(definition, parent_x0_m).items():
         vsp.SetParmVal(geom, name, "XForm", value)
     if parent_geom:
         for flag in ATTACH_FLAGS:
             vsp.SetParmVal(geom, flag, "Attach", ATTACH_COMPONENT)
-    vsp.SetParmVal(geom, "Tess_W", "Shape", float(definition.points_round))
+    for name, value in tess_parms(definition).items():
+        vsp.SetParmVal(geom, name, "Shape", value)
     for name, value in copy_parms(definition).items():
         vsp.SetParmVal(geom, name, "Sym", value)
+    if definition.kind is not None:
+        vsp.Update()
+        return str(geom)
+    parms = station_parms(definition)
     surf = vsp.GetXSecSurf(geom, 0)
     count = len(definition.stations)
     while vsp.GetNumXSec(surf) < count:
@@ -567,13 +600,23 @@ def readback_errors(
         got = vsp.GetParmVal(geom, name, "Sym")
         if got != value:
             errors.append(f"{name}: wrote {value!r}, read {got!r}")
+    kind = vsp.GetGeomTypeName(geom)
+    if kind != VSP_KIND_NAME[type(definition.kind)]:
+        return [f"it is a {kind}, not a {VSP_KIND_NAME[type(definition.kind)]}"]
+    for name, value in design_parms(definition).items():
+        got = vsp.GetParmVal(geom, name, "Design")
+        if _read_differs(got, value):
+            errors.append(f"{name} reads {got!r}, not {value!r}")
+    for name, value in tess_parms(definition).items():
+        got = vsp.GetParmVal(geom, name, "Shape")
+        if got != value:
+            errors.append(f"{name} reads {got!r}, not {value!r}")
+    if definition.kind is not None:
+        return errors
     for name, value in cap_parms(definition).items():
         got = vsp.GetParmVal(vsp.FindParm(geom, name, "EndCap"))
         if _read_differs(got, value):
             errors.append(f"{name} reads {got!r}, not {value!r}")
-    got_round = vsp.GetParmVal(geom, "Tess_W", "Shape")
-    if got_round != definition.points_round:
-        errors.append(f"Tess_W reads {got_round!r}, not {definition.points_round!r}")
     surf = vsp.GetXSecSurf(geom, 0)
     if vsp.GetNumXSec(surf) != len(definition.stations):
         return [f"{vsp.GetNumXSec(surf)} stations, not {len(definition.stations)}"]
@@ -601,8 +644,8 @@ def readback_errors(
 
 
 def export(vsp: ModuleType, definition: od.Definition, path: Path) -> None:
-    """Write each segment's own stations to a new `.vsp3` as a fuselage component of the segment's
-    name, then reopen it and check every value (oml.md section 5).
+    """Write each segment to a new `.vsp3` as a component of the segment's name, a fuselage of its
+    own stations or the segment's kind, then reopen it and check every value (oml.md section 5).
 
     The model open in `vsp` is cleared. Raises RuntimeError naming every parameter that did not
     survive the write; the file is left in place so that it can be inspected.
@@ -659,7 +702,7 @@ UNSUPPORTED_PLACEMENT = ("XRotate", "YRotate", "ZRotate", "Spin")
 STATION_CURVE_DEFAULTS = {"DeltaX": 0.0, "DeltaY": 0.0, "Theta": 0.0, "Scale": 1.0, "ShiftLE": 0.0}
 
 #: The kind of component the import reads, as OpenVSP's `GetGeomTypeName` gives it.
-FUSELAGE_KIND = "Fuselage"
+FUSELAGE_KIND = VSP_KIND_NAME[type(None)]
 
 #: The component's transform: its location and its rotations about x, y and z, in OpenVSP's
 #: degrees, which the definition holds as the segment's placement (oml.md section 2.1).
@@ -800,8 +843,8 @@ def _read_copies(
 def read_segment(
     vsp: ModuleType, geom: str, mirror_planes: tuple[od.MirrorPlane, ...]
 ) -> od.Segment:
-    """The segment fuselage `geom` in the open model defines, named after it, with the mirror
-    planes given.
+    """The segment component `geom` in the open model defines, named after it, with the mirror
+    planes given: a fuselage, or a pod (oml.md section 3.11).
 
     Stations are named by index, since OpenVSP's cross-sections carry no names. Every corner's
     spread rule is the quintic, the default, since a `.vsp3` has no field for it. OpenVSP's first
@@ -809,9 +852,9 @@ def read_segment(
     """
     name = vsp.GetGeomName(geom)
     kind = vsp.GetGeomTypeName(geom)
-    if kind != FUSELAGE_KIND:
+    if kind not in VSP_KIND_NAME.values():
         raise ModelRefused(
-            f"{name!r} is a {kind}; the import reads a fuselage only (oml.md section 4)"
+            f"{name!r} is a {kind}; the import reads a fuselage or a pod only (oml.md section 4)"
         )
     if vsp.GetParmVal(geom, "Negative_Volume_Flag", "Negative_Volume_Props") != 0.0:
         raise ModelRefused(
@@ -822,6 +865,27 @@ def read_segment(
         raise ModelRefused(f"{name!r}: its scale is not 1")
     location, rotation, parent = _read_placement(vsp, geom, name)
     copies = _read_copies(vsp, geom, name, mirror_planes)
+    points_round = int(vsp.GetParmVal(geom, "Tess_W", "Shape"))
+    if kind == VSP_KIND_NAME[od.Pod]:
+        # A pod's end caps leave its surface where it is, since both its ends are points
+        # (measured 2026-12-17), so they are not read.
+        return od.Segment(
+            name,
+            (),
+            mirror_planes,
+            None,
+            points_round,
+            copies,
+            False,
+            location,
+            rotation,
+            parent,
+            od.Pod(
+                vsp.GetParmVal(geom, "Length", "Design"),
+                vsp.GetParmVal(geom, "FineRatio", "Design"),
+            ),
+            int(vsp.GetParmVal(geom, "Tess_U", "Shape")),
+        )
     length = vsp.GetParmVal(geom, "Length", "Design")
     surf = vsp.GetXSecSurf(geom, 0)
     count = vsp.GetNumXSec(surf)
@@ -874,7 +938,6 @@ def read_segment(
                 points_along=None if i == 0 else int(_get(vsp, xs, "SectTess_U")),
             )
         )
-    points_round = int(vsp.GetParmVal(geom, "Tess_W", "Shape"))
     kept = tuple(_flat_ends(stations))
     # A fuselage of circles on its axis with the same controls on all sides is read as round
     # (oml.md section 3.9): the same surface, built by revolving its outline.
@@ -1061,6 +1124,11 @@ def import_segment(
     does not let it impose a symmetry the authored shape does not have (oml.md section 4).
     """
     segment = read_segment(vsp, geom, mirror_planes)
+    if isinstance(segment.kind, od.Pod):
+        # A pod is a surface of revolution, symmetric about every plane through its axis, and every
+        # mirror plane contains the axis; the search below, whose starting guesses follow a
+        # fuselage's parameters around a section, would report 1.6 m on a pod 0.8 m in radius.
+        return segment
     placement = _model_placement(vsp, geom)
     for plane in mirror_planes:
         worst = largest_asymmetry_m(vsp, geom, plane, placement)
@@ -1137,7 +1205,7 @@ def _component(text: str) -> Component:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Import fuselages of a `.vsp3`, each one segment, to a fresh definition file.
+    """Import fuselages and pods of a `.vsp3`, each one segment, to a fresh definition file.
 
     uv run python -m oml.vsp_io MODEL.vsp3 NAME OUT.toml Duct=z0:0,1 Body=y0:1,0/z0:0,1
     (run from src/Fuselage/tools).

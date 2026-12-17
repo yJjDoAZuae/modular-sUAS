@@ -40,8 +40,17 @@ DEFAULT_KEYSTONE = 0.5
 POINTS_ROUND_RANGE = (9, 1001)
 POINTS_ROUND_STEP = 8
 
-#: OpenVSP's points along one span (`SectTess_U`), the range the schema allows.
+#: OpenVSP's points around a pod (`Tess_W`): it takes only 4k + 1 in this range and rounds any
+#: other value up (measured 2026-12-17, OpenVSP 3.50.5), so the reader refuses another value.
+POD_POINTS_ROUND_RANGE = (5, 1001)
+POD_POINTS_ROUND_STEP = 4
+
+#: OpenVSP's points along one span (`SectTess_U`), or along a whole body of a kind without
+#: stations (`Tess_U`), the range the schema allows.
 POINTS_ALONG_RANGE = (2, 1000)
+
+#: The range of a pod's fineness ratio OpenVSP holds (`FineRatio`, OpenVSP 3.50.5).
+POD_FINENESS_RANGE = (1.0, 1000.0)
 DEFAULT_STRENGTH = 1.0
 
 
@@ -432,10 +441,28 @@ def round_refusal(stations: Sequence[Station]) -> tuple[str, str, str] | None:
 
 
 @dataclass(frozen=True, slots=True)
+class Pod:
+    """OpenVSP's pod (oml.md section 3.11): a body of revolution whose outline is fixed by its
+    length and fineness ratio. The fineness ratio is OpenVSP's, the length over the largest
+    *radius*, not over the diameter as the term usually means: OpenVSP's default pod, length 10 m
+    and fineness 15, is 1.333 m across (measured 2026-12-17)."""
+
+    length_m: float
+    fineness_ratio: float
+
+
+#: The kinds of segment that are not lofts, each written as a table of its own name (oml.md
+#: section 3.11, OQ-DES-OML66).
+Kind = Pod
+KIND_TABLES: dict[str, type] = {"pod": Pod}
+
+
+@dataclass(frozen=True, slots=True)
 class Segment:
-    """One loft of the definition, and one OpenVSP fuselage component (oml.md section 2.1). It
-    carries the definition's limits, which the file holds once for every segment, so that it
-    builds on its own."""
+    """One segment of the definition (oml.md section 2.1): a loft, one OpenVSP fuselage
+    component, or, where `kind` is set, one of OpenVSP's other bodies with no stations (section
+    3.11). It carries the definition's limits, which the file holds once for every segment, so
+    that it builds on its own."""
 
     name: str
     stations: tuple[Station, ...]
@@ -454,6 +481,11 @@ class Segment:
     location_m: tuple[float, float, float] = (0.0, 0.0, 0.0)
     rotation_rad: tuple[float, float, float] = (0.0, 0.0, 0.0)
     parent: str | None = None
+    #: The body when the segment is not a loft, which then has no stations (oml.md section 3.11).
+    kind: Kind | None = None
+    #: OpenVSP's points along the whole body (`Tess_U`) of a kind without stations; a loft holds
+    #: its points along on each span's last station instead.
+    points_along: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -590,6 +622,7 @@ class _Reader:
                 "mirror_plane",
                 "copies",
                 "station",
+                *KIND_TABLES,
             ),
             "",
         )
@@ -598,13 +631,52 @@ class _Reader:
         parent = self.string(t["parent"], "parent") if "parent" in t else None
         if parent == name:
             raise self.fail("parent", "names the segment itself")
+        kinds = [k for k in KIND_TABLES if k in t]
+        if len(kinds) > 1:
+            raise self.fail(kinds[1], f"a segment is one kind, and this one also holds {kinds[0]}")
+        if kinds and "station" in t:
+            raise self.fail(
+                "station",
+                f"a segment with a {kinds[0]} table is that kind, with no stations; a segment "
+                "with stations is a loft (oml.md section 3.11)",
+            )
+        if not kinds and "station" not in t:
+            raise self.fail(
+                "station",
+                "is required: a segment holds stations, as a loft, or one table naming its kind, "
+                f"one of {list(KIND_TABLES)} (oml.md section 3.11)",
+            )
         is_round = t.get("round", False)
         if not isinstance(is_round, bool):
             raise self.fail("round", f"must be true or false, not {is_round!r}")
-        points_round = self.tessellation(self.required(t, "tessellation", ""))
+        if kinds and "round" in t:
+            raise self.fail(
+                "round", f"declares a round run of a loft's stations; a {kinds[0]} has none"
+            )
         planes = self.mirror_planes(t.get("mirror_plane", []))
         copies = self.copies(t["copies"], planes) if "copies" in t else NO_COPIES
-        raw = t.get("station", [])
+        if kinds:
+            # Every mirror plane contains the body axis (`mirror_planes`), and a pod is symmetric
+            # about every plane through its axis, so no plane is refused for its symmetry.
+            points_round, points_along = self.kind_tessellation(
+                self.required(t, "tessellation", "")
+            )
+            return Segment(
+                name,
+                (),
+                planes,
+                limits,
+                points_round,
+                copies,
+                False,
+                location,
+                rotation,
+                parent,
+                self.pod(t[kinds[0]]),
+                points_along,
+            )
+        points_round = self.tessellation(self.required(t, "tessellation", ""))
+        raw = t["station"]
         if not isinstance(raw, list) or len(raw) < 2:
             raise self.fail("station", "must be an array of at least two stations")
         stations: list[Station] = []
@@ -640,6 +712,39 @@ class _Reader:
             rotation,
             parent,
         )
+
+    def pod(self, value: object) -> Pod:
+        t = self.table(value, "pod")
+        self.keys(t, ("length_m", "fineness_ratio"), "pod.")
+        length = self.positive(self.required(t, "length_m", "pod."), "pod.length_m")
+        field = "pod.fineness_ratio"
+        fineness = self.number(self.required(t, "fineness_ratio", "pod."), field)
+        low, high = POD_FINENESS_RANGE
+        if not low <= fineness <= high:
+            raise self.fail(
+                field, f"must be from {low!r} to {high!r}, OpenVSP's range, not {fineness!r}"
+            )
+        return Pod(length, fineness)
+
+    def kind_tessellation(self, value: object) -> tuple[int, int]:
+        """A pod's points around and along the whole body, OpenVSP's `Tess_W` and `Tess_U`."""
+        t = self.table(value, "tessellation")
+        self.keys(t, ("points_round", "points_along"), "tessellation.")
+        field = "tessellation.points_round"
+        n = self.integer(
+            self.required(t, "points_round", "tessellation."), field, POD_POINTS_ROUND_RANGE
+        )
+        if (n - 1) % POD_POINTS_ROUND_STEP:
+            raise self.fail(
+                field,
+                f"is {n}; OpenVSP takes only 4k + 1 points around a pod and would round it up",
+            )
+        along = self.integer(
+            self.required(t, "points_along", "tessellation."),
+            "tessellation.points_along",
+            POINTS_ALONG_RANGE,
+        )
+        return n, along
 
     def vector3(self, value: object, field: str) -> tuple[float, float, float]:
         if not isinstance(value, list) or len(value) != 3:
@@ -1258,6 +1363,15 @@ def _segment_lines(segment: Segment) -> list[str]:
     if segment.parent is not None:
         lines.append(f"parent = {_string(segment.parent)}")
     lines += ["", "[segment.tessellation]", f"points_round = {segment.points_round}"]
+    if segment.points_along is not None:
+        lines.append(f"points_along = {segment.points_along}")
+    if isinstance(segment.kind, Pod):
+        lines += [
+            "",
+            "[segment.pod]",
+            f"length_m = {_number(segment.kind.length_m)}",
+            f"fineness_ratio = {_number(segment.kind.fineness_ratio)}",
+        ]
     for plane in segment.mirror_planes:
         normal = ", ".join(_number(c) for c in plane.normal)
         lines += [

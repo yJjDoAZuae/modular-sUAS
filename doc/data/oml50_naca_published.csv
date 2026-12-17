@@ -32,16 +32,16 @@ case,largest_distance_chord,note
 "NACA 16-012 (XS_ONE_SIX_SERIES, blunt edge) vs published",2.70e-05,"modified 4-digit thickness, index 4, at 0.5, d1 = 0.465; largest at x = 0.175"
 "NACA 16-212 (XS_ONE_SIX_SERIES, blunt edge) vs published",2.70e-05,a = 1.0 mean line; largest at x = 0.140
 "NACA 0012-6x, m = 0.2: d1 by Riegels' equation (Riegels 1961) vs the NACA table",6.90e-06,"largest vertical gap; d1 table 0.2, Riegels 0.19990"
-"NACA 0012-6x, m = 0.2: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",2.51e-05,"largest vertical gap; d1 Riegels 0.19990, OpenVSP 0.20026"
-"NACA 0012-6x, m = 0.25: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",4.63e-05,"largest vertical gap; d1 Riegels 0.21188, OpenVSP 0.21119"
+"NACA 0012-6x, m = 0.2: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",2.51e-05,"largest vertical gap; d1 Riegels 0.19990, OpenVSP 0.20026"
+"NACA 0012-6x, m = 0.25: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",4.63e-05,"largest vertical gap; d1 Riegels 0.21188, OpenVSP 0.21119"
 "NACA 0012-6x, m = 0.3: d1 by Riegels' equation (Riegels 1961) vs the NACA table",2.23e-05,"largest vertical gap; d1 table 0.234, Riegels 0.23364"
-"NACA 0012-6x, m = 0.3: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",3.19e-05,"largest vertical gap; d1 Riegels 0.23364, OpenVSP 0.23313"
-"NACA 0012-6x, m = 0.35: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",2.83e-05,"largest vertical gap; d1 Riegels 0.26703, OpenVSP 0.26753"
+"NACA 0012-6x, m = 0.3: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",3.19e-05,"largest vertical gap; d1 Riegels 0.23364, OpenVSP 0.23313"
+"NACA 0012-6x, m = 0.35: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",2.83e-05,"largest vertical gap; d1 Riegels 0.26703, OpenVSP 0.26753"
 "NACA 0012-6x, m = 0.4: d1 by Riegels' equation (Riegels 1961) vs the NACA table",3.06e-05,"largest vertical gap; d1 table 0.315, Riegels 0.31443"
-"NACA 0012-6x, m = 0.4: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",8.92e-05,"largest vertical gap; d1 Riegels 0.31443, OpenVSP 0.31610"
-"NACA 0012-6x, m = 0.45: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",9.95e-05,"largest vertical gap; d1 Riegels 0.37886, OpenVSP 0.38090"
+"NACA 0012-6x, m = 0.4: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",8.92e-05,"largest vertical gap; d1 Riegels 0.31443, OpenVSP 0.31610"
+"NACA 0012-6x, m = 0.45: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",9.95e-05,"largest vertical gap; d1 Riegels 0.37886, OpenVSP 0.38090"
 "NACA 0012-6x, m = 0.5: d1 by Riegels' equation (Riegels 1961) vs the NACA table",2.89e-05,"largest vertical gap; d1 table 0.465, Riegels 0.46435"
-"NACA 0012-6x, m = 0.5: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",2.06e-06,"largest vertical gap; d1 Riegels 0.46435, OpenVSP 0.46440"
-"NACA 0012-6x, m = 0.55: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",3.98e-04,"largest vertical gap; d1 Riegels 0.57624, OpenVSP 0.56958"
+"NACA 0012-6x, m = 0.5: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",2.06e-06,"largest vertical gap; d1 Riegels 0.46435, OpenVSP 0.46440"
+"NACA 0012-6x, m = 0.55: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",3.98e-04,"largest vertical gap; d1 Riegels 0.57624, OpenVSP 0.56958"
 "NACA 0012-6x, m = 0.6: d1 by Riegels' equation (Riegels 1961) vs the NACA table",1.75e-03,"largest vertical gap; d1 table 0.7, Riegels 0.72189"
-"NACA 0012-6x, m = 0.6: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",1.74e-03,"largest vertical gap; d1 Riegels 0.72189, OpenVSP 0.70012"
+"NACA 0012-6x, m = 0.6: d1 by Riegels' equation vs OpenVSP's fit (Code-Eli)",1.74e-03,"largest vertical gap; d1 Riegels 0.72189, OpenVSP 0.70012"

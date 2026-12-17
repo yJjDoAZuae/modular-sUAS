@@ -62,8 +62,8 @@ radius zero, which the loft refuses, and such a corner at a station with some si
 (IP-OML-63, IP-OML-64); spans touching a free-form station and the tool that writes its `t`
 (IP-OML-35, IP-OML-62); a station that holds only its symmetry cell's values, or names its own
 symmetry (IP-OML-56, IP-OML-58); the slew (IP-OML-60); the revolved cross-section and its
-airfoils, stacks, a station's rotations and the other OpenVSP bodies (IP-OML-46 to IP-OML-55,
-IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
+airfoils, stacks, a station's rotations, the ellipsoid and the Cobra (IP-OML-46 to IP-OML-52,
+IP-OML-54, IP-OML-55, IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
 exported file fails the equivalence check between its stations wherever the two lofts differ.
 
 ```mermaid
@@ -2806,8 +2806,8 @@ Data: [oml47_airfoil_sections.csv](../data/oml47_airfoil_sections.csv),
 
 ### 3.11 Other OpenVSP bodies
 
-**Decided 2026-12-15 ([OQ-DES-OML49](#open-questions)); not yet implemented** (IP-OML-53 to
-IP-OML-55). Besides the lofted segment and the body of revolution, a segment may be one of three
+**Decided 2026-12-15 ([OQ-DES-OML49](#open-questions)). The pod is implemented** (IP-OML-53); the
+ellipsoid and the Cobra are not yet implemented (IP-OML-54, IP-OML-55). Besides the lofted segment and the body of revolution, a segment may be one of three
 more of OpenVSP's body components, each holding OpenVSP's own parameters and read and written as
 that component. Each is defined in its own frame from its own origin along $+x$, and placed in the
 model as every segment is (§2.1; [OQ-DES-OML64](#open-questions)):
@@ -2827,6 +2827,32 @@ without stations, `points_along` its `Tess_U` over the whole body. A mirror plan
 against the kind's own symmetry and refused where the kind does not have it. A segment holding
 stations and a kind table, two kind tables, or neither is refused, naming the segment. Each kind's
 keys are written into the schema as it is built.
+
+**The pod** (implemented 2026-12-17, IP-OML-53). `[segment.pod]` holds `length_m` and
+`fineness_ratio` ([oml_definition.md](../schemas/oml_definition.md)). Its outline, in the plane
+through its axis, is the two cubic Bézier spans of OpenVSP 3.50.5's `PodGeom.cpp`, from its nose at
+its origin to its tail at the length $L$. With the largest radius $r = L / f$ for the fineness ratio
+$f$, the control points $(x, \rho)$, $\rho$ the distance from the axis, are
+
+| Span | Control points |
+| --- | --- |
+| Nose | $(0, 0)$, $(0.05L, 0.95r)$, $(0.2L, r)$, $(0.5L, r)$ |
+| Tail | $(0.5L, r)$, $(0.6L, r)$, $(0.95L, 0.3r)$, $(L, 0)$ |
+
+**OpenVSP's fineness ratio is the length over the largest radius**, not over the diameter as the
+term usually means: OpenVSP's default pod, 10 m long of fineness 15, is 1.333 m across. FreeCAD
+builds the pod as a round segment is built (§3.9): the outline, closed by the axis between its two
+ends, bounds a face that is revolved a full turn. Both ends are points on the axis, so it needs no
+end face. The surface lies on the spans revolved within $2.2 \times 10^{-14}$ m, the rounding of the
+check itself, and its volume is the spans' exact $\pi \int \rho^2 \, dx$ within $10^{-9}$ of it.
+OpenVSP's own surface of a 4 m pod of fineness 5 lies within $1.6 \times 10^{-4}$ m of FreeCAD's,
+both ways: OpenVSP draws each circle around the axis as cubics, whose radius departs most at 45°.
+A pod is symmetric about every plane through its axis, and every mirror plane contains the axis,
+so none is refused. OpenVSP takes only $4k + 1$ points around a pod, from 5 to 1001, where a
+fuselage takes $8k + 1$, and rounds any other count up; the reader refuses another count. Its
+points along the whole body are its `Tess_U`, from 2 to 1000. OpenVSP's end caps leave a pod's
+surface where it is, since both its ends are points, so they are neither read nor written
+(measured 2026-12-17).
 
 **The Cobra is defined by what it means.** No FreeCAD surface represents it exactly. OpenVSP
 defines it as a formula: at each position along the body, a superellipse rib whose half-width and
@@ -2912,20 +2938,23 @@ and its parent by name. The import refuses, naming the component and the flag, a
 its parent in translation or rotation alone, and a child whose parent is not among the components
 imported. Each segment's symmetry is checked against its mirror planes in its own frame.
 
-The import reads a fuselage, and a body of revolution once §3.9 is built (IP-OML-47). It refuses,
-naming the component and what it found, any other kind of component, a fuselage marked as a
+The import reads a fuselage and a pod (§3.11), and a body of revolution once §3.9 is built
+(IP-OML-47). It refuses, naming the component and what it found, any other kind of component, a fuselage marked as a
 void (`Negative_Volume_Flag`), and a station that OpenVSP moves, turns or scales off its place
 (`DeltaX`, `DeltaY`, `Theta`, `Scale`, `ShiftLE`) or gives a chevron, since the definition holds
 none of these. **Implemented** (IP-OML-44). Each of the five moves OpenVSP's surface of today's nose
 by 0.014 to 0.021 m when set at one station; OpenVSP 3.50.5's fuselage section has no `DeltaZ`. A
-body of revolution is refused as its kind until §3.9 is built. The pod, the
-ellipsoid and the Cobra are read once §3.11 is built (IP-OML-53 to IP-OML-55); the stack is read
+body of revolution is refused as its kind until §3.9 is built. The ellipsoid and the Cobra are read
+once each is built (IP-OML-54, IP-OML-55); the stack is read
 once its kind is built (IP-OML-57, [OQ-DES-OML53](#open-questions)).
 
 Before building, it checks that OpenVSP's own surface is symmetric about each specified plane,
 by evaluating it at mirrored points, and refuses the shape, naming the plane and the largest
 asymmetry found, if it is not within tolerance. A mirror plane is a claim about the design, and
-the import does not enforce a symmetry the authored shape does not have. A slew that breaks a given
+the import does not enforce a symmetry the authored shape does not have. A pod is not evaluated: it
+is symmetric about every plane through its axis, which every mirror plane contains, and the
+search's starting guesses follow a fuselage's parameters around a section, so on a pod it reports
+the far side, 1.6 m on a pod 0.8 m in radius. A slew that breaks a given
 plane, nonzero on a side whose middle the plane crosses, is caught exactly from the station's
 values before the surface is evaluated, and refused naming the station, the side and the plane
 (§3.2); OpenVSP's own station ties do not prevent such a slew, so a model with its default ties can
@@ -8930,12 +8959,12 @@ of its two attach flags. Data: [oml64_placement.csv](../data/oml64_placement.csv
 
 | Case | Result | Residual |
 | --- | --- | --- |
-| Own placement, `Origin` 0 | Turned about $z$, then $y$, then $x$ of the fixed axes, about the component's origin, then moved by the location | $6 	imes 10^{-16}$ m |
-| Own placement, `Origin` 0.5 | The same, turned about the point at half the length on its axis | $1.4 	imes 10^{-14}$ m |
-| Child, neither flag | Its own placement, in the model's frame | $2 	imes 10^{-15}$ m |
-| Child, translation attached | Its own placement, moved by the parent's location only | $2 	imes 10^{-15}$ m |
+| Own placement, `Origin` 0 | Turned about $z$, then $y$, then $x$ of the fixed axes, about the component's origin, then moved by the location | $6 \times 10^{-16}$ m |
+| Own placement, `Origin` 0.5 | The same, turned about the point at half the length on its axis | $1.4 \times 10^{-14}$ m |
+| Child, neither flag | Its own placement, in the model's frame | $2 \times 10^{-15}$ m |
+| Child, translation attached | Its own placement, moved by the parent's location only | $2 \times 10^{-15}$ m |
 | Child, rotation attached | No simple composition | 0.83 m off the nearest |
-| Child, both attached | Its own placement, then the parent's | $4 	imes 10^{-15}$ m |
+| Child, both attached | Its own placement, then the parent's | $4 \times 10^{-15}$ m |
 
 **Decision**
 
@@ -9184,6 +9213,11 @@ test the result.
 | `test_oml_definition_placement_read_and_round_trips` | Two segments, the second moved, turned and the child of the first | Read as written, the first at its defaults; written back once each and read back equal |
 | `test_oml_definition_bad_placement_refused` | A location of two numbers, a rotation with a string, a segment its own parent, a parent not in the definition | Each refused, naming the segment and the key |
 | `test_oml_definition_parent_loop_refused` | Two segments each the other's parent | Refused, naming the chain `nose -> duct -> nose` |
+| `test_oml_definition_pod_reads_and_round_trips` | A pod 0.4 m long of fineness 5, placed in the nose's frame, 13 points around and 25 along | Read as a pod with no stations and those values; written back to an equal definition |
+| `test_oml_definition_pod_refused` | The pod with stations too; with neither stations nor a kind; with `round`; 11 or 1 points around; no points along; fineness 0.5; length 0; an unknown key | Each refused, naming the segment and the field |
+| `test_oml_definition_loft_refuses_points_along_whole_body` | A loft whose tessellation holds `points_along` | Refused, naming `tessellation.points_along` |
+| `test_oml_pod_outline_is_openvsp_spans` | A pod 4 m long of fineness 5 | Its outline's control points are `PodGeom.cpp`'s, scaled by 4 m along and 0.8 m out |
+| `test_oml_pod_export_import_round_trip` | A pod and a pod placed in its frame, turned and copied | Exported as OpenVSP pods; imported back with the same length, fineness, tessellation, placement, parent and copies |
 | `test_oml_import_placed_child_round_trips` | A body moved and turned about all three axes and a pod placed in its frame, exported and imported | The pod is the body's child in OpenVSP; imported equal to the definition but for rounding through degrees (10⁻¹⁵); every station's exact section, placed, as far from OpenVSP's surface as unplaced, within 10⁻¹² m |
 | `test_oml_import_station_offset_becomes_location` | Today's nose with its stations shifted 0.08 m | Imported with its stations from 0 and location (0.08, 0, 0), otherwise equal; drawn where OpenVSP draws it |
 | `test_oml_import_rotation_center_folded_into_location` | A turned nose with OpenVSP's `Origin` set to 0.4 | Imported with the center folded into its location; drawn where OpenVSP draws it, within 10⁻¹² m |
@@ -9203,7 +9237,7 @@ test the result.
 | `test_oml_import_axial_copy_round_trips` | Today's test nose with the YZ copy and three copies about $x$ | Exports to the YZ flag, the $x$ axis flag and a count of 3, and imports equal |
 | `test_oml_import_copy_in_component_frame_refused` | A copy with `Sym_Ancestor_Origin_Flag` off | Import refuses, naming the component and the frame |
 | `test_oml_import_copy_in_mirror_plane_refused` | A model copied in the XZ plane, imported with the mirror plane y = 0 | Import refuses, naming the plane |
-| `test_oml_import_other_kind_refused` | An ellipsoid, a Cobra, a stack, a pod and a body of revolution | Import refuses each, naming its kind |
+| `test_oml_import_other_kind_refused` | An ellipsoid, a Cobra, a stack and a body of revolution | Import refuses each, naming its kind |
 | `test_oml_import_void_refused` | A fuselage with `Negative_Volume_Flag` set | Import refuses, naming the component and the flag |
 | `test_oml_import_moved_station_refused` | A station with `DeltaX`, `DeltaY`, `Theta`, `Scale` or `ShiftLE` off OpenVSP's default, no mirror plane given | Import refuses, naming the station and the parameter |
 | `test_oml_import_chevron_refused` | A chevron on the last station | Import refuses, naming the station |
@@ -9350,6 +9384,8 @@ test the result.
 | `test_oml_solid_placed_segments_move_rigidly` | Today's nose as a body moved and turned about all three axes and a pod placed in its frame | Each solid of the nose's volume (10⁻¹²), and every point of the unplaced solid, moved by the segment's composed placement, on it within 10⁻⁹ mm |
 | `test_oml_solid_round_run_same_as_loft` | The body of revolution built round and lofted | Valid; volume 1083833.8 mm³; fewer faces; no symmetric difference |
 | `test_oml_solid_round_run_reaches_sphere` | A 100 mm sphere as a round run of 16 spans, points at the ends | Valid; every sampled surface point within 0.0075 mm of the sphere |
+| `test_oml_pod_solid_is_spans_revolved` | A pod 4 m long of fineness 5 | One valid closed solid; every sampled surface point on the spans revolved within 10⁻¹² m; volume the spans' exact one within 10⁻⁹ of it |
+| `test_oml_pod_solid_on_openvsp_surface` | The same pod in FreeCAD and in OpenVSP | Each surface within 1.6 × 10⁻⁴ m of the other, both ways |
 | `test_oml_solid_capped_round_run_same_as_loft` | The body of revolution with an edge, a sharp and a round cap behind, built round and lofted | Each one valid solid with the lofted volume within 10⁻⁸, fewer faces and no symmetric difference ([oml65_round_caps.csv](../data/oml65_round_caps.csv)) |
 | `test_oml_solid_axial_copies_fused` | The tail 20 mm off the axis with three copies about $x$ | One closed, valid solid that a turn of 120° maps onto itself, to 10⁻⁶ of its volume |
 | `test_oml_solid_copies_scale_about_origin` | The duct pair at U = 2 | Eight times the volume at U = 1, within 10⁻⁶ |

@@ -661,6 +661,94 @@ def test_oml_definition_refusal_names_the_segment():
     assert "segment 'duct'" in str(error)
 
 
+#: A pod, placed in the nose's frame (oml.md section 3.11).
+POD = (
+    VALID
+    + """
+[[segment]]
+name = "pod"
+location_m = [0.02, 0.0, 0.05]
+parent = "nose"
+
+[segment.tessellation]
+points_round = 13
+points_along = 25
+
+[segment.pod]
+length_m = 0.4
+fineness_ratio = 5.0
+
+[[segment.mirror_plane]]
+name = "z0"
+normal = [0.0, 0.0, 1.0]
+"""
+)
+
+
+def test_oml_definition_pod_reads_and_round_trips():
+    """A segment holding a pod table is a pod: no stations, its length and fineness ratio, and its
+    points along the whole body; written back to an equal definition (oml.md section 3.11)."""
+    d = _parse(POD)
+    pod = d.segments[1]
+    assert pod.kind == od.Pod(0.4, 5.0)
+    assert pod.stations == ()
+    assert (pod.points_round, pod.points_along) == (13, 25)
+    assert pod.parent == "nose"
+    assert d.segments[0].kind is None and d.segments[0].points_along is None
+    assert _parse(od.dumps(d)) == d
+
+
+@pytest.mark.parametrize(
+    ("change", "field", "message"),
+    [
+        (
+            (
+                "[segment.pod]",
+                '[[segment.station]]\nname = "s"\nx_m = 0.0\nsection = { type = "point" }\n[segment.pod]',
+            ),
+            "station",
+            "with no stations",
+        ),
+        (("[segment.pod]\nlength_m = 0.4\nfineness_ratio = 5.0\n", ""), "station", "is required"),
+        (('parent = "nose"\n', 'parent = "nose"\nround = true\n'), "round", "a pod has none"),
+        (("points_round = 13", "points_round = 11"), "tessellation.points_round", "4k + 1"),
+        (("points_round = 13", "points_round = 1"), "tessellation.points_round", "from 5 to 1001"),
+        (("points_along = 25\n", ""), "tessellation.points_along", "is required"),
+        (("fineness_ratio = 5.0", "fineness_ratio = 0.5"), "pod.fineness_ratio", "OpenVSP's range"),
+        (("length_m = 0.4", "length_m = 0.0"), "pod.length_m", "must be > 0"),
+        (("length_m = 0.4", "length_m = 0.4\nradius_m = 0.1"), "pod.radius_m", "is not a key here"),
+    ],
+    ids=[
+        "stations and a pod",
+        "neither",
+        "round",
+        "points round not 4k+1",
+        "points round below range",
+        "no points along",
+        "fineness below OpenVSP's",
+        "no length",
+        "unknown key",
+    ],
+)
+def test_oml_definition_pod_refused(change, field, message):
+    """A pod is refused, naming the segment and the field, where it also holds stations, where a
+    segment holds neither stations nor a kind, where it claims a round run, or where a value is one
+    OpenVSP would not hold: its points around must be 4k + 1, as OpenVSP rounds any other count up
+    for a pod (oml.md section 3.11)."""
+    old, new = change
+    pod_part = POD[len(VALID) :]
+    assert pod_part.count(old) == 1
+    error = _refused(VALID + pod_part.replace(old, new))
+    assert (error.segment, error.field) == ("pod", field)
+    assert message in str(error)
+
+
+def test_oml_definition_loft_refuses_points_along_whole_body():
+    """A loft holds its points along on each span's last station; a whole-body count is a kind's."""
+    error = _refused(VALID.replace("points_round = 73", "points_round = 73\npoints_along = 10"))
+    assert error.field == "tessellation.points_along"
+
+
 def test_oml_definition_only_segment_refuses_several():
     """A consumer of one segment, as the rendered views are, refuses a definition of two rather
     than using part of it."""

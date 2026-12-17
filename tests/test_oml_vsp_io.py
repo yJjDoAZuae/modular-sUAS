@@ -652,7 +652,6 @@ def test_oml_import_copy_in_mirror_plane_refused(vsp, tmp_path: Path):
         ("ELLIPSOID", "Ellipsoid"),
         ("COBRA", "Cobra"),
         ("STACK", "Stack"),
-        ("POD", "Pod"),
         ("BODYOFREVOLUTION", "BodyOfRevolution"),
     ],
 )

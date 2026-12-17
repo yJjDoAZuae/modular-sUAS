@@ -8,7 +8,8 @@ not a point is closed by a planar face (oml.md section 3.3 items 5, 11 and 12), 
 make of the finished body (section 3.2), after it is placed by its location and rotation, composed
 up its chain of parents (section 2.1). A round run of circles carries, in place of its loft's patches,
 its outline on one side of its axis, which FreeCAD revolves, and the patches of any end cap, which
-FreeCAD closes and fuses to it (section 3.9). The FreeCAD side is
+FreeCAD closes and fuses to it (section 3.9); a pod carries its outline the same way, with no caps
+(section 3.11). The FreeCAD side is
 `src/Fuselage/freecad/oml_solid.py`.
 """
 
@@ -18,7 +19,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from oml import caps, loft
+from oml import caps, loft, pod
 from oml import definition as od
 from oml import placement as pl
 
@@ -62,6 +63,10 @@ def scaled(definition: od.Segment, u: float) -> od.Segment:
     the scaled body is the original scaled exactly."""
     if u <= 0.0:
         raise ValueError(f"a unit size must be > 0, not {u!r}")
+    if isinstance(definition.kind, od.Pod):
+        return replace(
+            definition, kind=replace(definition.kind, length_m=definition.kind.length_m * u)
+        )
     stations = tuple(
         replace(
             st,
@@ -158,28 +163,43 @@ def control_net(definition: od.Segment, u: float = 1.0, placement: tuple | None 
     its translation scaled by `u` with every other length; None leaves it where its stations are."""
     body = scaled(definition, u)
     copies = body.copies
-    first = body.stations[0]
+    if isinstance(body.kind, od.Pod):
+        revolved = {"outline": pod_outline(body.kind), "axis_mm": [0.0, 0.0], "caps": []}
+    elif body.round:
+        first = body.stations[0]
+        revolved = {
+            "outline": outline(body),
+            "axis_mm": [first.y_m * MM_PER_M, first.z_m * MM_PER_M],
+            "caps": round_caps(body),
+        }
+    else:
+        revolved = None
     return {
         "name": body.name,
-        "round": (
-            {
-                "outline": outline(body),
-                "axis_mm": [first.y_m * MM_PER_M, first.z_m * MM_PER_M],
-                "caps": round_caps(body),
-            }
-            if body.round
-            else None
-        ),
+        "round": revolved,
         "placement": _placement(placement, u),
-        "patches": [] if body.round else [_plain(p) for p in cell_patches(body)],
+        "patches": [] if revolved is not None else [_plain(p) for p in cell_patches(body)],
         "mirror_normals": [list(p.normal) for p in body.mirror_planes],
-        "flat_ends_mm": flat_ends_mm(body),
+        "flat_ends_mm": [] if body.kind is not None else flat_ends_mm(body),
         "copies": {
             "planes": [list(n) for n in copies.planes],
             "axis": None if copies.axis is None else list(copies.axis),
             "axis_count": copies.axis_count,
         },
     }
+
+
+def pod_outline(p: od.Pod) -> list[dict]:
+    """A pod's outline (oml.md section 3.11) as the round segment's is carried: its two cubic
+    Bezier spans in the plane z = 0 on the side of +y, in mm, each weight 1. Both ends lie on the
+    axis, so FreeCAD closes the outline by the axis alone."""
+    return [
+        {
+            "poles": [[x * MM_PER_M, r * MM_PER_M, 0.0] for x, r in span],
+            "weights": [1.0] * len(span),
+        }
+        for span in pod.outline_m(p)
+    ]
 
 
 def _placement(placement: tuple | None, u: float) -> dict | None:

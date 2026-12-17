@@ -6,7 +6,8 @@ importing today's model ([oml.md §4](../design/oml.md#4-import-from-openvsp--4)
 **Read by:** `read()` in [`oml/definition.py`](../../src/Fuselage/tools/oml/definition.py)
 
 One file defines one shape as a list of segments, each one loft: its stations, each station's
-cross-section and loft controls, and the planes it is symmetric about. A shape of one loft, as
+cross-section and loft controls, and the planes it is symmetric about; or one of OpenVSP's other
+bodies, which has no stations, by its own parameters. A shape of one loft, as
 today's nose and tail are, is a list of one. It is the shape's primary encoding, written by hand or by an
 import, and read by the FreeCAD builder and the export
 ([oml.md §2.3](../design/oml.md#23-the-definition-file)). It is TOML, read with the standard
@@ -43,7 +44,11 @@ without a `[[segment]]`.
 ### `[[segment]]`
 
 One loft, and one OpenVSP fuselage component
-([oml.md §2.1](../design/oml.md#21-what-it-holds)). Several segments are fused into one solid
+([oml.md §2.1](../design/oml.md#21-what-it-holds)); or, where it holds a table named after a kind,
+that kind of OpenVSP body, which has no stations
+([oml.md §3.11](../design/oml.md#311-other-openvsp-bodies)). A segment holds exactly one of
+`station` and a kind table: holding both, or neither, is refused, naming the segment. The only
+kind so far is the pod, `[segment.pod]`. Several segments are fused into one solid
 where they overlap along the body ([oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored)),
 and the import and export carry each as a component of its name. Segments that do not meet are
 kept as one compound of separate solids (oml.md §3.2); the rendered views take one segment, and the cowls one
@@ -51,15 +56,16 @@ segment without copies (cowl.md OQ-DES-CW44).
 
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
-| `name` | string | — | Non-empty; unique among segments | How errors refer to the segment; the export names the OpenVSP fuselage component after it |
+| `name` | string | — | Non-empty; unique among segments | How errors refer to the segment; the export names the OpenVSP component after it |
 | `location_m` | array of 3 floats | m | Optional, default `[0.0, 0.0, 0.0]`; written only when not the default | Where the segment's origin sits, in its parent's frame or, without a parent, the model's ([oml.md §2.1](../design/oml.md#21-what-it-holds)). OpenVSP's `X_Rel_Location`, `Y_Rel_Location`, `Z_Rel_Location` |
 | `rotation_rad` | array of 3 floats | rad | Optional, default `[0.0, 0.0, 0.0]`; written only when not the default | The segment's turn about its own origin, before it is moved: about the fixed $z$ axis by the third angle first, then $y$ by the second, then $x$ by the first, each right-handed. OpenVSP's `X_Rel_Rotation`, `Y_Rel_Rotation`, `Z_Rel_Rotation`, which are in degrees and converted at the file boundary |
 | `parent` | string | — | Optional; the `name` of another segment of this definition; no chain of parents loops | The segment whose frame `location_m` and `rotation_rad` are given in. The segment moves with its parent, as an OpenVSP child component attached to its parent in translation and rotation both |
-| `round` | boolean | — | Optional, default `false`; `true` only where the stations are a round run, below | A round run of circles ([oml.md §3.9](../design/oml.md#39-bodies-of-revolution)): the same surface as the loft, built by revolving its outline on one side of the axis. Not written to OpenVSP, which takes the stations as a fuselage; the import sets it wherever the stations qualify |
+| `round` | boolean | — | Optional, default `false`; `true` only where the stations are a round run, below; refused in a segment of a kind | A round run of circles ([oml.md §3.9](../design/oml.md#39-bodies-of-revolution)): the same surface as the loft, built by revolving its outline on one side of the axis. Not written to OpenVSP, which takes the stations as a fuselage; the import sets it wherever the stations qualify |
 | `tessellation` | table | — | Required | The analysis tessellation OpenVSP facets the segment with, below |
 | `mirror_plane` | array of tables | — | At least 0 | The planes the segment is symmetric about, below |
 | `copies` | table | — | Optional; left out for no copies | OpenVSP's copies of the segment in planes and about an axis, below |
-| `station` | array of tables | — | At least 2 | The stations, in order along the segment, below |
+| `station` | array of tables | — | At least 2; not with a kind table | The stations, in order along the segment, below |
+| `pod` | table | — | Not with `station` | The segment is OpenVSP's pod, below |
 
 ### `limits`
 
@@ -70,6 +76,19 @@ Read only when a station has a spiral-transition section ([oml.md §3.6](../desi
 | `min_corner_radius_m` | float | m | > 0 | R_min: a spiral corner with a smaller arc radius is refused |
 | `max_setback_m` | float | m | > 0 | T_max: a spiral corner whose setback T(Θ) exceeds it is refused |
 
+### `[segment.pod]`
+
+OpenVSP's pod ([oml.md §3.11](../design/oml.md#311-other-openvsp-bodies)): a body of revolution
+along $+x$ from the segment's origin, its outline the two cubic Bézier spans OpenVSP's
+`PodGeom.cpp` defines, both ends points on the axis. It is placed as every segment is, takes mirror
+planes and copies, and is read and written as OpenVSP's `POD` component. A pod is symmetric about
+every plane through its axis, so no mirror plane is refused for its symmetry.
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `length_m` | float | m | > 0 | The pod's length, along $+x$ from its origin (OpenVSP's `Length`) |
+| `fineness_ratio` | float | — | ∈ [1, 1000], OpenVSP's range | The length over the largest **radius**, as OpenVSP defines it, not over the diameter as the term usually means: a pod 4 m long of fineness 5 is 1.6 m across (OpenVSP's `FineRatio`) |
+
 ### `[segment.tessellation]`
 
 The number of points OpenVSP's analysis tools facet the body with around it
@@ -78,12 +97,14 @@ builder ignores it, and it sets nothing else: the equivalence check's tolerances
 stations an export adds, are in proportion to the body's size
 ([oml.md §6](../design/oml.md#6-equivalence-check--6)). The facet counts are the analyst's,
 adjusted in OpenVSP as part of the analysis; the import reads the file's own values and the export
-writes them back, so that choice survives a round trip. The points along the body are set span by
-span, by each station's `points_along`.
+writes them back, so that choice survives a round trip. A loft's points along the body are set span
+by span, by each station's `points_along`; a kind without stations holds them here, over its whole
+body.
 
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
-| `points_round` | integer | — | $8k + 1$ for an integer $k$, from 9 to 1001 | Points around each section (OpenVSP's `Tess_W`). OpenVSP takes only these values and rounds any other up, so another value is refused rather than changed. Today's bodies record the committed `.vsp3`'s values, 201 for the nose and 401 for the tail ([oml.md §2.1](../design/oml.md#21-what-it-holds)) |
+| `points_round` | integer | — | A loft: $8k + 1$ for an integer $k$, from 9 to 1001. A pod: $4k + 1$, from 5 to 1001 | Points around each section (OpenVSP's `Tess_W`). OpenVSP takes only these values, a fuselage's and a pod's differing, and rounds any other up, so another value is refused rather than changed. Today's bodies record the committed `.vsp3`'s values, 201 for the nose and 401 for the tail ([oml.md §2.1](../design/oml.md#21-what-it-holds)) |
+| `points_along` | integer | — | ∈ [2, 1000]; required in a segment of a kind, refused in a loft | Points along the whole body of a kind without stations (OpenVSP's `Tess_U`) |
 
 The value sets how far OpenVSP's facets miss its own surface (their chord sag). On today's tail
 that is 1.45 mm at 17 points around the circumference, 0.22 mm at 73 and 0.0074 mm at 401.
@@ -325,8 +346,11 @@ index if the name is the problem) and the field. Beyond the per-field constraint
   taken from `width_m` and `height_m`. With `skew`, `vskew` or `keystone` the sides' lengths
   differ from those, and the check against the actual sides is made when the section is built;
 - a `spiral_rounded_rectangle` needs `limits`;
-- `tessellation.points_round` is $8k + 1$ between 9 and 1001, and every station but the first has
-  `points_along` between 2 and 1000;
+- a segment holds `station` or one kind table, never both and never neither; a segment of a kind
+  takes no `round`;
+- in a loft, `tessellation.points_round` is $8k + 1$ between 9 and 1001, and every station but the
+  first has `points_along` between 2 and 1000; in a pod, `tessellation.points_round` is $4k + 1$
+  between 5 and 1001 and `tessellation.points_along` is between 2 and 1000;
 - segment names are unique; within a segment, mirror plane names are unique, as are station
   names;
 - a station, mirror plane or tessellation is inside a segment, never at the top of the file;
@@ -404,6 +428,23 @@ closure = { type = "round", length = 0.5 }  # OpenVSP's round end cap, half as l
 [segment.station.controls.previous.all_sides]
 angle_rad = 0.0
 curvature = 0.0
+```
+
+A pod placed in the nose's frame, a second segment of the same file:
+
+```toml
+[[segment]]
+name = "pod"
+location_m = [0.02, 0.0, 0.05]
+parent = "nose"
+
+[segment.tessellation]
+points_round = 13  # 4k + 1 around a pod
+points_along = 25  # along the whole pod
+
+[segment.pod]
+length_m = 0.4
+fineness_ratio = 5.0  # length over the largest radius: 0.16 m across
 ```
 
 ---
