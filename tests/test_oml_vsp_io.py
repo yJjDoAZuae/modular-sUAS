@@ -649,7 +649,6 @@ def test_oml_import_copy_in_mirror_plane_refused(vsp, tmp_path: Path):
 @pytest.mark.parametrize(
     ("kind", "name"),
     [
-        ("ELLIPSOID", "Ellipsoid"),
         ("COBRA", "Cobra"),
         ("STACK", "Stack"),
         ("BODYOFREVOLUTION", "BodyOfRevolution"),

@@ -63,6 +63,9 @@ def scaled(definition: od.Segment, u: float) -> od.Segment:
     the scaled body is the original scaled exactly."""
     if u <= 0.0:
         raise ValueError(f"a unit size must be > 0, not {u!r}")
+    if isinstance(definition.kind, od.Ellipsoid):
+        radii = tuple(r * u for r in definition.kind.radii_m)
+        return replace(definition, kind=od.Ellipsoid((radii[0], radii[1], radii[2])))
     if isinstance(definition.kind, od.Pod):
         return replace(
             definition, kind=replace(definition.kind, length_m=definition.kind.length_m * u)
@@ -177,8 +180,15 @@ def control_net(definition: od.Segment, u: float = 1.0, placement: tuple | None 
     return {
         "name": body.name,
         "round": revolved,
+        "ellipsoid": (
+            {"radii_mm": [r * MM_PER_M for r in body.kind.radii_m]}
+            if isinstance(body.kind, od.Ellipsoid)
+            else None
+        ),
         "placement": _placement(placement, u),
-        "patches": [] if revolved is not None else [_plain(p) for p in cell_patches(body)],
+        "patches": []
+        if body.kind is not None or revolved is not None
+        else [_plain(p) for p in cell_patches(body)],
         "mirror_normals": [list(p.normal) for p in body.mirror_planes],
         "flat_ends_mm": [] if body.kind is not None else flat_ends_mm(body),
         "copies": {

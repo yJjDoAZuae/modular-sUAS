@@ -97,6 +97,23 @@ def revolved(net):
     return solid
 
 
+def ellipsoid(net):
+    """An ellipsoid's own solid (oml.md section 3.11): a unit sphere scaled by its three radii
+    along x, y and z and moved so that it runs from x = 0 to twice its x radius, as OpenVSP's does.
+    A sphere is a rational surface and an affine map keeps it rational with the same weights, so
+    the result is exact: one rational B-spline face whose points meet the ellipsoid's equation to
+    8.9e-16 of the radius (oml49_openvsp_components.csv). Raises ValueError, naming the body, where
+    the result is not one valid solid."""
+    a, b, c = net["ellipsoid"]["radii_mm"]
+    m = App.Matrix()
+    m.A11, m.A22, m.A33, m.A14 = a, b, c, a
+    shape = Part.makeSphere(1.0).transformGeometry(m)
+    solid = _one_solid(shape, net["name"], "scaling a sphere by its radii")
+    if solid.Volume < 0:
+        solid.reverse()
+    return solid
+
+
 def _cap_solid(cap, net):
     """One end cap of a round segment as a solid: its cell's patches repeated by the mirror planes,
     sewn, and closed by the planar face its free edges bound in the end's plane."""
@@ -242,6 +259,8 @@ def body(net):
     """The segment's own solid, without its copies, from its control net: revolved for a round
     segment, else its faces sewn and closed. Raises ValueError, naming the body, where the faces do
     not close into a valid solid."""
+    if net["ellipsoid"] is not None:
+        return ellipsoid(net)
     if net["round"] is not None:
         return revolved(net)
     shell = Part.Shell(body_faces(net))

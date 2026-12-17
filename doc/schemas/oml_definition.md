@@ -47,8 +47,8 @@ One loft, and one OpenVSP fuselage component
 ([oml.md §2.1](../design/oml.md#21-what-it-holds)); or, where it holds a table named after a kind,
 that kind of OpenVSP body, which has no stations
 ([oml.md §3.11](../design/oml.md#311-other-openvsp-bodies)). A segment holds exactly one of
-`station` and a kind table: holding both, or neither, is refused, naming the segment. The only
-kind so far is the pod, `[segment.pod]`. Several segments are fused into one solid
+`station` and a kind table: holding both, or neither, is refused, naming the segment. The kinds
+so far are the pod, `[segment.pod]`, and the ellipsoid, `[segment.ellipsoid]`. Several segments are fused into one solid
 where they overlap along the body ([oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored)),
 and the import and export carry each as a component of its name. Segments that do not meet are
 kept as one compound of separate solids (oml.md §3.2); the rendered views take one segment, and the cowls one
@@ -65,7 +65,8 @@ segment without copies (cowl.md OQ-DES-CW44).
 | `mirror_plane` | array of tables | — | At least 0 | The planes the segment is symmetric about, below |
 | `copies` | table | — | Optional; left out for no copies | OpenVSP's copies of the segment in planes and about an axis, below |
 | `station` | array of tables | — | At least 2; not with a kind table | The stations, in order along the segment, below |
-| `pod` | table | — | Not with `station` | The segment is OpenVSP's pod, below |
+| `pod` | table | — | Not with `station` or another kind | The segment is OpenVSP's pod, below |
+| `ellipsoid` | table | — | Not with `station` or another kind | The segment is OpenVSP's ellipsoid, below |
 
 ### `limits`
 
@@ -89,6 +90,18 @@ every plane through its axis, so no mirror plane is refused for its symmetry.
 | `length_m` | float | m | > 0 | The pod's length, along $+x$ from its origin (OpenVSP's `Length`) |
 | `fineness_ratio` | float | — | ∈ [1, 1000], OpenVSP's range | The length over the largest **radius**, as OpenVSP defines it, not over the diameter as the term usually means: a pod 4 m long of fineness 5 is 1.6 m across (OpenVSP's `FineRatio`) |
 
+### `[segment.ellipsoid]`
+
+OpenVSP's ellipsoid ([oml.md §3.11](../design/oml.md#311-other-openvsp-bodies)): along $+x$
+from the segment's origin to twice its $x$ radius, centered on the axis, built exactly as a
+sphere scaled by its three radii and read and written as OpenVSP's `ELLIPSOID` component. It is
+symmetric about $y = 0$ and $z = 0$, and about every plane through its axis only where its $y$
+and $z$ radii are equal; a mirror plane it is not symmetric about is refused, naming the plane.
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `radii_m` | array of 3 floats | m | Each > 0 | The radii along $x$, $y$ and $z$ (OpenVSP's `A_Radius`, `B_Radius`, `C_Radius`) |
+
 ### `[segment.tessellation]`
 
 The number of points OpenVSP's analysis tools facet the body with around it
@@ -103,7 +116,7 @@ body.
 
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
-| `points_round` | integer | — | A loft: $8k + 1$ for an integer $k$, from 9 to 1001. A pod: $4k + 1$, from 5 to 1001 | Points around each section (OpenVSP's `Tess_W`). OpenVSP takes only these values, a fuselage's and a pod's differing, and rounds any other up, so another value is refused rather than changed. Today's bodies record the committed `.vsp3`'s values, 201 for the nose and 401 for the tail ([oml.md §2.1](../design/oml.md#21-what-it-holds)) |
+| `points_round` | integer | — | A loft: $8k + 1$ for an integer $k$, from 9 to 1001. A pod or an ellipsoid: $4k + 1$, from 5 to 1001 | Points around each section (OpenVSP's `Tess_W`). OpenVSP takes only these values, a fuselage's and the other kinds' differing, and rounds any other up, so another value is refused rather than changed. Today's bodies record the committed `.vsp3`'s values, 201 for the nose and 401 for the tail ([oml.md §2.1](../design/oml.md#21-what-it-holds)) |
 | `points_along` | integer | — | ∈ [2, 1000]; required in a segment of a kind, refused in a loft | Points along the whole body of a kind without stations (OpenVSP's `Tess_U`) |
 
 The value sets how far OpenVSP's facets miss its own surface (their chord sag). On today's tail
@@ -349,8 +362,10 @@ index if the name is the problem) and the field. Beyond the per-field constraint
 - a segment holds `station` or one kind table, never both and never neither; a segment of a kind
   takes no `round`;
 - in a loft, `tessellation.points_round` is $8k + 1$ between 9 and 1001, and every station but the
-  first has `points_along` between 2 and 1000; in a pod, `tessellation.points_round` is $4k + 1$
-  between 5 and 1001 and `tessellation.points_along` is between 2 and 1000;
+  first has `points_along` between 2 and 1000; in a pod or an ellipsoid,
+  `tessellation.points_round` is $4k + 1$ between 5 and 1001 and `tessellation.points_along` is
+  between 2 and 1000;
+- an ellipsoid's mirror planes are $y = 0$ or $z = 0$, unless its $y$ and $z$ radii are equal;
 - segment names are unique; within a segment, mirror plane names are unique, as are station
   names;
 - a station, mirror plane or tessellation is inside a segment, never at the top of the file;

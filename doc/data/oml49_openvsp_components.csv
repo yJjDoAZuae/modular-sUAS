@@ -2,7 +2,7 @@
 # component rows: parameters from the API, construction read from OpenVSP_3.50.5's geom_core sources, check measured through the API. import rows: oml/vsp_io.py import_model on the component or on today's nose built by vsp_io.build with one feature set, mirror planes y0 and z0 (or as stated).
 kind,case,parameters,construction,result
 component,POD,"Length, FineRatio",two cubic Bezier spans revolved (PodGeom.cpp),"OpenVSP surface within 1.57e-4 m of the two spans revolved, 4 m pod of fineness 5"
-component,ELLIPSOID,"A_Radius, B_Radius, C_Radius",a unit sphere scaled by the three radii (EllipsoidGeom.cpp),"within 3.45e-4 of the radius of the ellipsoid equation, radii 1, 0.5, 0.3 m"
+component,ELLIPSOID,"A_Radius, B_Radius, C_Radius",a unit sphere scaled by the three radii (EllipsoidGeom.cpp),"within 3.76e-4 of the radius of the ellipsoid equation, radii 1, 0.5, 0.3 m. Corrected 2026-12-17: this row reported 3.45e-4, from fewer samples; 3.76e-4 is the peak on a 240 by 240 grid of OpenVSP's parameters"
 component,STACK,per section XDelta YDelta ZDelta XRotate YRotate ZRotate,a fuselage whose sections are placed each relative to the one before,5 unrotated sections: no difference (0 m) from a fuselage of the same sections at the summed positions
 component,COBRA,PowX PowNL PowNU PowAL PowAU XlenA XradN YradA YradN ZradAL ZradAU ZradNL ZradNU,"superellipse ribs whose exponents vary along the body, power-law station spacing (CobraGeom.cpp)","no exact form, as the superellipse"
 component,BODYOFREVOLUTION,"Mode Diameter Angle, one section of any type",one section revolved (oml.md OQ-DES-OML45),

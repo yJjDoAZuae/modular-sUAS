@@ -40,10 +40,11 @@ DEFAULT_KEYSTONE = 0.5
 POINTS_ROUND_RANGE = (9, 1001)
 POINTS_ROUND_STEP = 8
 
-#: OpenVSP's points around a pod (`Tess_W`): it takes only 4k + 1 in this range and rounds any
+#: OpenVSP's points around a pod or an ellipsoid (`Tess_W`): it takes only 4k + 1 in this range
+#: and rounds any
 #: other value up (measured 2026-12-17, OpenVSP 3.50.5), so the reader refuses another value.
-POD_POINTS_ROUND_RANGE = (5, 1001)
-POD_POINTS_ROUND_STEP = 4
+KIND_POINTS_ROUND_RANGE = (5, 1001)
+KIND_POINTS_ROUND_STEP = 4
 
 #: OpenVSP's points along one span (`SectTess_U`), or along a whole body of a kind without
 #: stations (`Tess_U`), the range the schema allows.
@@ -451,10 +452,30 @@ class Pod:
     fineness_ratio: float
 
 
+@dataclass(frozen=True, slots=True)
+class Ellipsoid:
+    """OpenVSP's ellipsoid (oml.md section 3.11): along +x from its origin to twice its x radius,
+    centered on the axis, its y and z radii across it (measured 2026-12-17, OpenVSP 3.50.5)."""
+
+    #: The radii along x, y and z: OpenVSP's `A_Radius`, `B_Radius` and `C_Radius`.
+    radii_m: tuple[float, float, float]
+
+
 #: The kinds of segment that are not lofts, each written as a table of its own name (oml.md
 #: section 3.11, OQ-DES-OML66).
-Kind = Pod
-KIND_TABLES: dict[str, type] = {"pod": Pod}
+Kind = Pod | Ellipsoid
+KIND_TABLES: dict[str, type] = {"pod": Pod, "ellipsoid": Ellipsoid}
+
+
+def kind_symmetric_about(kind: Kind, normal: tuple[float, float, float]) -> bool:
+    """Whether the kind is symmetric about the plane through its axis with this unit normal. A pod
+    is round about its axis; an ellipsoid is symmetric about y = 0 and z = 0, and about every plane
+    through its axis only where its y and z radii are equal."""
+    if isinstance(kind, Pod):
+        return True
+    _a, b, c = kind.radii_m
+    _nx, ny, nz = normal
+    return b == c or abs(ny) <= NORMAL_TOL or abs(nz) <= NORMAL_TOL
 
 
 @dataclass(frozen=True, slots=True)
@@ -656,8 +677,15 @@ class _Reader:
         planes = self.mirror_planes(t.get("mirror_plane", []))
         copies = self.copies(t["copies"], planes) if "copies" in t else NO_COPIES
         if kinds:
-            # Every mirror plane contains the body axis (`mirror_planes`), and a pod is symmetric
-            # about every plane through its axis, so no plane is refused for its symmetry.
+            kind = self.kind(kinds[0], t[kinds[0]])
+            for plane in planes:
+                if not kind_symmetric_about(kind, plane.normal):
+                    raise self.fail(
+                        "mirror_plane.normal",
+                        f"of plane {plane.name!r}: the {kinds[0]} is not symmetric about it; with "
+                        "its y and z radii different it is symmetric about y = 0 and z = 0 only "
+                        "(oml.md section 3.11)",
+                    )
             points_round, points_along = self.kind_tessellation(
                 self.required(t, "tessellation", "")
             )
@@ -672,7 +700,7 @@ class _Reader:
                 location,
                 rotation,
                 parent,
-                self.pod(t[kinds[0]]),
+                kind,
                 points_along,
             )
         points_round = self.tessellation(self.required(t, "tessellation", ""))
@@ -713,6 +741,19 @@ class _Reader:
             parent,
         )
 
+    def kind(self, table: str, value: object) -> Kind:
+        return self.pod(value) if table == "pod" else self.ellipsoid(value)
+
+    def ellipsoid(self, value: object) -> Ellipsoid:
+        t = self.table(value, "ellipsoid")
+        self.keys(t, ("radii_m",), "ellipsoid.")
+        field = "ellipsoid.radii_m"
+        a, b, c = self.vector3(self.required(t, "radii_m", "ellipsoid."), field)
+        for r in (a, b, c):
+            if r <= 0.0:
+                raise self.fail(field, f"must be > 0 each, not {r!r}")
+        return Ellipsoid((a, b, c))
+
     def pod(self, value: object) -> Pod:
         t = self.table(value, "pod")
         self.keys(t, ("length_m", "fineness_ratio"), "pod.")
@@ -727,17 +768,19 @@ class _Reader:
         return Pod(length, fineness)
 
     def kind_tessellation(self, value: object) -> tuple[int, int]:
-        """A pod's points around and along the whole body, OpenVSP's `Tess_W` and `Tess_U`."""
+        """A kind's points around and along the whole body, OpenVSP's `Tess_W` and `Tess_U`: a pod
+        and an ellipsoid both take 4k + 1 points around (measured 2026-12-17)."""
         t = self.table(value, "tessellation")
         self.keys(t, ("points_round", "points_along"), "tessellation.")
         field = "tessellation.points_round"
         n = self.integer(
-            self.required(t, "points_round", "tessellation."), field, POD_POINTS_ROUND_RANGE
+            self.required(t, "points_round", "tessellation."), field, KIND_POINTS_ROUND_RANGE
         )
-        if (n - 1) % POD_POINTS_ROUND_STEP:
+        if (n - 1) % KIND_POINTS_ROUND_STEP:
             raise self.fail(
                 field,
-                f"is {n}; OpenVSP takes only 4k + 1 points around a pod and would round it up",
+                f"is {n}; OpenVSP takes only 4k + 1 points around a pod or an ellipsoid and "
+                "would round it up",
             )
         along = self.integer(
             self.required(t, "points_along", "tessellation."),
@@ -1372,6 +1415,8 @@ def _segment_lines(segment: Segment) -> list[str]:
             f"length_m = {_number(segment.kind.length_m)}",
             f"fineness_ratio = {_number(segment.kind.fineness_ratio)}",
         ]
+    if isinstance(segment.kind, Ellipsoid):
+        lines += ["", "[segment.ellipsoid]", f"radii_m = {_vector(segment.kind.radii_m)}"]
     for plane in segment.mirror_planes:
         normal = ", ".join(_number(c) for c in plane.normal)
         lines += [

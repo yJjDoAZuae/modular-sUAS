@@ -27,8 +27,8 @@ from oml import sections as sec
 
 #: The component each kind of segment becomes (no kind is a loft), by the name `AddGeom` takes and
 #: by the name `GetGeomTypeName` gives back.
-VSP_KIND = {type(None): "FUSELAGE", od.Pod: "POD"}
-VSP_KIND_NAME = {type(None): "Fuselage", od.Pod: "Pod"}
+VSP_KIND = {type(None): "FUSELAGE", od.Pod: "POD", od.Ellipsoid: "ELLIPSOID"}
+VSP_KIND_NAME = {type(None): "Fuselage", od.Pod: "Pod", od.Ellipsoid: "Ellipsoid"}
 
 #: The file type each definition section becomes, by the name of OpenVSP's constant.
 VSP_TYPE = {
@@ -345,9 +345,11 @@ def for_openvsp(definition: od.Segment) -> od.Segment:
 
 def body_extent_m(definition: od.Segment) -> tuple[float, float]:
     """Where the body starts along x and its length; OpenVSP places stations as fractions of it.
-    A pod starts at its own origin."""
+    A pod and an ellipsoid start at their own origin."""
     if isinstance(definition.kind, od.Pod):
         return 0.0, definition.kind.length_m
+    if isinstance(definition.kind, od.Ellipsoid):
+        return 0.0, 2.0 * definition.kind.radii_m[0]
     x0 = definition.stations[0].x_m
     length = definition.stations[-1].x_m - x0
     if length <= 0.0:
@@ -481,9 +483,12 @@ def xform_parms(definition: od.Segment, parent_x0_m: float = 0.0) -> dict[str, f
 
 def design_parms(definition: od.Segment) -> dict[str, float]:
     """The component's own shape parameters, OpenVSP's `Design` group: a fuselage's length, over
-    which its stations are placed, or a pod's length and fineness ratio (oml.md section 3.11)."""
+    which its stations are placed, a pod's length and fineness ratio, or an ellipsoid's radii
+    (oml.md section 3.11)."""
     if isinstance(definition.kind, od.Pod):
         return {"Length": definition.kind.length_m, "FineRatio": definition.kind.fineness_ratio}
+    if isinstance(definition.kind, od.Ellipsoid):
+        return dict(zip(ELLIPSOID_RADII, definition.kind.radii_m, strict=True))
     return {"Length": body_extent_m(definition)[1]}
 
 
@@ -703,6 +708,8 @@ STATION_CURVE_DEFAULTS = {"DeltaX": 0.0, "DeltaY": 0.0, "Theta": 0.0, "Scale": 1
 
 #: The kind of component the import reads, as OpenVSP's `GetGeomTypeName` gives it.
 FUSELAGE_KIND = VSP_KIND_NAME[type(None)]
+#: An ellipsoid's radii along x, y and z, in OpenVSP's `Design` group.
+ELLIPSOID_RADII = ("A_Radius", "B_Radius", "C_Radius")
 
 #: The component's transform: its location and its rotations about x, y and z, in OpenVSP's
 #: degrees, which the definition holds as the segment's placement (oml.md section 2.1).
@@ -844,7 +851,7 @@ def read_segment(
     vsp: ModuleType, geom: str, mirror_planes: tuple[od.MirrorPlane, ...]
 ) -> od.Segment:
     """The segment component `geom` in the open model defines, named after it, with the mirror
-    planes given: a fuselage, or a pod (oml.md section 3.11).
+    planes given: a fuselage, a pod or an ellipsoid (oml.md section 3.11).
 
     Stations are named by index, since OpenVSP's cross-sections carry no names. Every corner's
     spread rule is the quintic, the default, since a `.vsp3` has no field for it. OpenVSP's first
@@ -854,7 +861,8 @@ def read_segment(
     kind = vsp.GetGeomTypeName(geom)
     if kind not in VSP_KIND_NAME.values():
         raise ModelRefused(
-            f"{name!r} is a {kind}; the import reads a fuselage or a pod only (oml.md section 4)"
+            f"{name!r} is a {kind}; the import reads a fuselage, a pod or an ellipsoid only "
+            "(oml.md section 4)"
         )
     if vsp.GetParmVal(geom, "Negative_Volume_Flag", "Negative_Volume_Props") != 0.0:
         raise ModelRefused(
@@ -866,9 +874,9 @@ def read_segment(
     location, rotation, parent = _read_placement(vsp, geom, name)
     copies = _read_copies(vsp, geom, name, mirror_planes)
     points_round = int(vsp.GetParmVal(geom, "Tess_W", "Shape"))
-    if kind == VSP_KIND_NAME[od.Pod]:
-        # A pod's end caps leave its surface where it is, since both its ends are points
-        # (measured 2026-12-17), so they are not read.
+    if kind != FUSELAGE_KIND:
+        # A pod's and an ellipsoid's end caps leave the surface where it is, since both their ends
+        # are points (measured 2026-12-17), so they are not read.
         return od.Segment(
             name,
             (),
@@ -880,10 +888,7 @@ def read_segment(
             location,
             rotation,
             parent,
-            od.Pod(
-                vsp.GetParmVal(geom, "Length", "Design"),
-                vsp.GetParmVal(geom, "FineRatio", "Design"),
-            ),
+            _read_kind(vsp, geom, kind),
             int(vsp.GetParmVal(geom, "Tess_U", "Shape")),
         )
     length = vsp.GetParmVal(geom, "Length", "Design")
@@ -956,6 +961,16 @@ def read_segment(
     )
 
 
+def _read_kind(vsp: ModuleType, geom: str, kind: str) -> od.Kind:
+    """The kind's own parameters from OpenVSP's `Design` group."""
+    if kind == VSP_KIND_NAME[od.Pod]:
+        return od.Pod(
+            vsp.GetParmVal(geom, "Length", "Design"), vsp.GetParmVal(geom, "FineRatio", "Design")
+        )
+    a, b, c = (vsp.GetParmVal(geom, name, "Design") for name in ELLIPSOID_RADII)
+    return od.Ellipsoid((a, b, c))
+
+
 def _read_placement(
     vsp: ModuleType, geom: str, name: str
 ) -> tuple[tuple[float, float, float], tuple[float, float, float], str | None]:
@@ -967,7 +982,7 @@ def _read_placement(
     rotation = tuple(math.radians(vsp.GetParmVal(geom, p, "XForm")) for p in ROTATION_PARMS)
     r = pl.rotation_matrix(rotation)
     location = np.array([vsp.GetParmVal(geom, p, "XForm") for p in LOCATION_PARMS])
-    origin = vsp.GetParmVal(geom, "Origin", "XForm") * vsp.GetParmVal(geom, "Length", "Design")
+    origin = vsp.GetParmVal(geom, "Origin", "XForm") * _component_length_m(vsp, geom)
     center = origin * pl.X_AXIS
     location = location + center - r @ center
     parent_id = vsp.GetGeomParent(geom)
@@ -984,6 +999,15 @@ def _read_placement(
                 )
     rx, ry, rz = rotation
     return (float(location[0]), float(location[1]), float(location[2])), (rx, ry, rz), parent
+
+
+def _component_length_m(vsp: ModuleType, geom: str) -> float:
+    """The length OpenVSP measures the rotation center `Origin` along: a fuselage's and a pod's
+    `Length`, and an ellipsoid's whole length, twice its x radius, since it has no `Length`
+    (measured 2026-12-17: at `Origin` 0.5 an ellipsoid turns about its center)."""
+    if vsp.GetGeomTypeName(geom) == VSP_KIND_NAME[od.Ellipsoid]:
+        return 2.0 * vsp.GetParmVal(geom, ELLIPSOID_RADII[0], "Design")
+    return vsp.GetParmVal(geom, "Length", "Design")
 
 
 def _model_placement(vsp: ModuleType, geom: str) -> tuple[pl.Matrix, pl.Vector]:

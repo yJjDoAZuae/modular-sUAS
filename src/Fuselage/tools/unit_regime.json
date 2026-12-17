@@ -1093,11 +1093,11 @@
    "reason": "the range of a pod's fineness ratio, length over largest radius, OpenVSP holds",
    "unit": "none"
   },
-  "oml.definition.POD_POINTS_ROUND_RANGE": {
+  "oml.definition.KIND_POINTS_ROUND_RANGE": {
    "reason": "counts of OpenVSP facets around a pod",
    "unit": "none"
   },
-  "oml.definition.POD_POINTS_ROUND_STEP": {
+  "oml.definition.KIND_POINTS_ROUND_STEP": {
    "reason": "the step between counts OpenVSP takes around a pod",
    "unit": "none"
   },
