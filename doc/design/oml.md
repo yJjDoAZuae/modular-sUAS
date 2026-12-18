@@ -2895,8 +2895,21 @@ transformation; a family's thicker or thinner members scale both functions by on
 each family's are recomputed from its published ordinates (NACA Report 824) by the inverse
 mapping, Theodorsen and Garrick's method, and any thickness is made by the forward mapping
 (decided 2026-12-17, [OQ-DES-OML67](#open-questions)). The 1997 test release of TM-4741's program,
-whose tables hold the functions to five decimals, is adapted only to check the result. The section
-is built from the ordinates as a table. **Not yet implemented** (IP-OML-49, IP-OML-51).
+whose tables hold the functions to five decimals, is adapted only to check the result. Report 824
+holds the 63- to 67- families; the 63A- to 65A- are from NACA Technical Note 1368 (Loftin, 1947),
+where they were first published. The section is built from the ordinates as a table (**not yet
+implemented**, IP-OML-51).
+
+The ordinates are computed by `oml/naca6.py` from the published ones, held in
+`naca_6series_ordinates.csv`
+([naca_6series.md §1](../algorithms/naca_6series.md#1-the-thickness-form)). The recovered forms miss
+the published ordinates by at most 1.1 × 10⁻³ of the thickness, which at 12 % thickness is at most
+6.5 × 10⁻⁵ of the chord. The test release's forms miss them by up to 8.5 × 10⁻⁵ at that thickness
+and 3.4 × 10⁻⁴ over all. The two lie within 1.1 × 10⁻⁴ of the chord of each other at 12 %, and
+within 3.7 × 10⁻⁴ at every published thickness. The mean lines are the published ones: uniform load to a
+stated fraction of the chord, and the 6A-series' modified a = 0.8 line
+([naca_6series.md §2](../algorithms/naca_6series.md#2-the-mean-lines)), whose published parts do not
+meet ([OQ-DES-OML81](#open-questions)).
 
 **A table** is built by the construction the section names, one of four:
 
@@ -2924,6 +2937,7 @@ leading-edge radius about doubles.
 
 Data: [oml47_airfoil_sections.csv](../data/oml47_airfoil_sections.csv),
 [oml48_table_airfoils.csv](../data/oml48_table_airfoils.csv),
+[oml49_naca_6series.csv](../data/oml49_naca_6series.csv),
 [oml50_naca_published.csv](../data/oml50_naca_published.csv),
 [oml52_fairing_measures.csv](../data/oml52_fairing_measures.csv).
 
@@ -3654,6 +3668,7 @@ judged (§6).
 | OQ-DES-OML78 | At a station that sets some sides and leaves others blank, between spans of unequal length, how is the speed along the body shared between the spans around the corner from a set side to a blank one? | Blocking IP-OML-82 |
 | OQ-DES-OML79 | How does the export write a station that sets some sides and leaves others blank, which OpenVSP cannot hold? | Blocking IP-OML-83 |
 | OQ-DES-OML80 | What solid does a revolved cross-section make where its outline ends off the axis or crosses it? | Blocking IP-OML-85 |
+| OQ-DES-OML81 | How are the two published parts of the 6A-series' mean line joined, which are 5.9 × 10⁻⁴ of the chord apart at a lift coefficient of 1? | Blocking IP-OML-86 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -9483,6 +9498,8 @@ test the result.
   test release's tables differ is measured by IP-OML-49 and recorded.
 - Theodorsen and Garrick's method (TM-4741's reference 11) and Report 824's ordinate tables have
   to be obtained and transcribed first.
+- Report 824 does not hold the 6A-series, found 2026-12-18 in transcribing it; those ordinates are
+  NACA Technical Note 1368's.
 
 **Where it is recorded**
 
@@ -10606,6 +10623,85 @@ circles ([oml80_axis_crossing.csv](../data/oml80_axis_crossing.csv)):
 | 100 mm circle, ring of 80 mm diameter | 1,984,287 mm³ | the same | 1,974,054 mm³, the part beyond the axis subtracted |
 | 100 mm circle, ring of 100 mm diameter, touching the axis | 2,467,401 mm³ | the same | 2,467,568 mm³ |
 
+### OQ-DES-OML81 — How the two parts of the NACA 6A-series' mean line are joined — OPEN
+
+**Problem**
+
+A cambered airfoil is its thickness laid either side of a curve, its *mean line*. The NACA
+6A-series airfoils (63A, 64A and 65A) are all cambered with one line, called a = 0.8 (modified). It
+is in two parts: from the nose to about 87 % of the chord it is an earlier NACA line scaled down by
+2 %, and behind that it is a straight line to the trailing edge, so that the airfoil's sides, which
+are straight there, stay straight when cambered. Its height is proportional to the lift coefficient
+the airfoil is designed for.
+
+NACA published the line as a table of 24 heights and slopes (Technical Note 1368, figure 17), and both
+parts match that table to its last digit. But they do not meet. Where they change over, at 87.4 %
+of the chord, the slopes are equal and the straight part is higher by 5.9 × 10⁻⁴ of the chord at a
+lift coefficient of 1. The table hides it, since its stations there are 5 % of the chord apart. At
+the usual design lift coefficient of 0.2 the step is 1.2 × 10⁻⁴ of the chord, which is 0.06 mm on a
+chord of 0.5 m; at 0.4 it is 0.12 mm.
+
+A section cannot be built with the step: its outline would have a gap on each side. If the points
+are simply joined by a smooth curve, the step becomes a bump in the curvature of both surfaces,
+which the published airfoil was not meant to have. This affects every cambered 6A airfoil. An
+uncambered 6A airfoil, and every airfoil of the 63- to 67-series, is not affected.
+
+**Alternatives**
+
+1. **As published, smoothed by the section's own curve.** The heights are the table's everywhere, and
+   the curve through the points bridges the step.
+   *Benefits.* Every height is the published one, and it is what NASA's airfoil program (Technical
+   Memorandum 4741) does.
+   *Drawbacks.* A ripple in curvature near 87 % of the chord on both surfaces, whose shape depends
+   on how many points are taken there.
+   *Prerequisites.* None.
+2. **The straight part is the tangent from the trailing edge.** The front part is kept as published,
+   and the straight part is the one line through the trailing edge that touches it, so height and
+   slope are both continuous. It touches at 86.3 % of the chord, with a slope 1.8 % smaller than the
+   published one.
+   *Benefits.* No step and no ripple, and the sides stay straight to the trailing edge. Unique:
+   nothing is chosen.
+   *Drawbacks.* Two of the 24 published heights change, those at 90 % and 95 % of the chord, by 4.5
+   × 10⁻⁴ and 2.2 × 10⁻⁴ of the chord at a lift coefficient of 1.
+   *Prerequisites.* None.
+3. **The straight part is as published, and the front is raised to meet it.** A height growing evenly
+   from 0 at the nose to the step's 5.9 × 10⁻⁴ is added to the front part.
+   *Benefits.* Height is continuous and the straight part is the published one.
+   *Drawbacks.* All but the first two published heights ahead of 87 % change, by up to 5.7 × 10⁻⁴ of
+   the chord, and the slope then steps by 6.8 × 10⁻⁴ instead, which is a small crease.
+   *Prerequisites.* None.
+4. **OpenVSP's line.** The front part is followed to 82 % of the chord, and a straight line runs from
+   there to the trailing edge.
+   *Benefits.* Height is continuous, and an airfoil exported to OpenVSP has the same mean line there.
+   *Drawbacks.* The slope steps by 0.027 at 82 % of the chord at a lift coefficient of 1, a crease of
+   1.5° on both surfaces (0.3° at a lift coefficient of 0.2). The published heights at 85 %, 90 % and
+   95 % change, by up to 7.5 × 10⁻⁴ of the chord.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 2. It is the only one whose surfaces have neither a step, a ripple nor a crease, and it
+moves only two published heights, each by less than the step itself. NACA's stated purpose for the line
+was a straight rear part "without causing a sharp break in the mean line", which is what it gives.
+OpenVSP's own line differs from the published one by more than any of the other three, so matching it
+is no reason to choose differently.
+
+**Evidence**
+
+*2026-12-18.* Each line was evaluated at the 24 published stations, at a lift coefficient of 1:
+
+| Line | Largest departure from the published heights, over the chord | At the change-over |
+| --- | --- | --- |
+| As published | 8.5 × 10⁻⁶, the table's rounding | A step of 5.9 × 10⁻⁴ in height |
+| Tangent from the trailing edge | 4.5 × 10⁻⁴, at 90 % of the chord | Height and slope continuous |
+| Front part raised | 5.7 × 10⁻⁴, at 85 % of the chord | A step of 6.8 × 10⁻⁴ in slope |
+| OpenVSP's | 7.5 × 10⁻⁴, at 90 % of the chord | A step of 0.027 in slope, at 82 % of the chord |
+
+OpenVSP's line was read from OpenVSP 3.50.5: the mean of the two surfaces of a 64A-section 1 % thick at
+a lift coefficient of 1. It is the scaled a = 0.8 line to 82 % of the chord within 1 × 10⁻⁵, and behind
+83 % its height is 0.2377 times the distance to the trailing edge at every point read. Its largest
+distance from the published line is 9.4 × 10⁻⁴ of the chord, where that line steps at 87.4 %.
+
 ## Test Strategy
 
 ### Unit Tests
@@ -10623,6 +10719,14 @@ circles ([oml80_axis_crossing.csv](../data/oml80_axis_crossing.csv)):
 | `test_oml_definition_pod_reads_and_round_trips` | A pod 0.4 m long of fineness 5, placed in the nose's frame, 13 points around and 25 along | Read as a pod with no stations and those values; written back to an equal definition |
 | `test_oml_definition_pod_refused` | The pod with stations too; with neither stations nor a kind; with `round`; 11 or 1 points around; no points along; fineness 0.5; length 0; an unknown key | Each refused, naming the segment and the field |
 | `test_oml_definition_loft_refuses_points_along_whole_body` | A loft whose tessellation holds `points_along` | Refused, naming `tessellation.points_along` |
+| `test_oml_naca6_matches_published_ordinates` | Every published thickness of the eight NACA 6-series families | Within 1.1 × 10⁻³ of the thickness of every published ordinate |
+| `test_oml_naca6_twelve_percent_matches_report_824` | The NACA 63-, 64- and 65-012 | Within 7 × 10⁻⁵ of the chord of Report 824's ordinates |
+| `test_oml_naca6_form_is_as_thick_as_asked` | The 65A- family at 3, 12, 13.7 and 24 % thickness | Exactly that thickness, from a leading edge at 0 to a trailing edge at 1 |
+| `test_oml_naca6_functions_are_conjugate`, `test_oml_naca6_blunt_trailing_edge_radius` | The 66- family's mapping; the 64A012's trailing edge | Its two functions conjugate; the published radius |
+| `test_oml_naca6_modified_mean_line_is_published_table` | The 6A-series' mean line at the 24 published stations | The published heights to their last digit, the slopes within 1.5 × 10⁻⁵ |
+| `test_oml_naca6_mean_line_slope_is_its_derivative`, `test_oml_naca6_uniform_load_line_height` | The mean line for a load uniform to 0, 0.3, 0.5, 0.8 and 1 of the chord | Its slope is its height's derivative, its ends at 0; the uniform line's height at mid-chord is c ln 2 / 4π |
+| `test_oml_naca6_cambered_surfaces_straddle_mean_line` | A cambered 65- section | Its surfaces are the thickness form's height either side of the mean line |
+| `test_oml_naca6_unknown_family_refused`, `test_oml_naca6_mean_line_load_outside_chord_refused` | A 62- family; a load ending behind the trailing edge | Refused, naming the families there are; refused |
 | `test_oml_revolved_reads_and_round_trips` | A file holding a revolved table, and each mode of an uneven section | Read as one section and its mode with no stations; written and read back the same |
 | `test_oml_revolved_refused` | An unknown mode or key, a diameter in the upper mode, none in the flow-through mode, a point section, 40 points along | Refused, naming the key |
 | `test_oml_revolved_circle_half_is_a_circle` | Either half of a 200 mm circle | Its outline runs from the axis to the axis, at the circle's radius from its center throughout |

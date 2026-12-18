@@ -1165,6 +1165,10 @@
    "reason": "the report's conversion: FreeCAD measures in millimeters and OpenVSP in meters, and the report states distances in millimeters",
    "unit": "none"
   },
+  "oml.equivalence.NORMAL_ANGLE_RAD": {
+   "reason": "the tolerance on the angle between the two surfaces' normals",
+   "unit": "rad"
+  },
   "oml.equivalence.PATCH_SAMPLES": {
    "reason": "a count of samples",
    "unit": "none"
@@ -1175,10 +1179,6 @@
   },
   "oml.equivalence.POLE_WS": {
    "reason": "values of OpenVSP's own surface parameter w",
-   "unit": "none"
-  },
-  "oml.equivalence.SECTION_SAMPLES": {
-   "reason": "a count of samples",
    "unit": "none"
   },
   "oml.equivalence.SEARCH_ROUNDS": {
@@ -1193,20 +1193,20 @@
    "reason": "a count of search points each way from a center",
    "unit": "none"
   },
+  "oml.equivalence.SECTION_SAMPLES": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
   "oml.equivalence.STATION_U_BAND": {
    "reason": "a span of OpenVSP's own surface parameter u",
    "unit": "none"
   },
-  "oml.equivalence.U_SAMPLES": {
-   "reason": "a count of samples",
-   "unit": "none"
-  },
-  "oml.equivalence.NORMAL_ANGLE_RAD": {
-   "reason": "the tolerance on the angle between the two surfaces' normals",
-   "unit": "rad"
-  },
   "oml.equivalence.TOTALS_RELATIVE": {
    "reason": "a tolerance on volume and wetted area relative to FreeCAD's",
+   "unit": "none"
+  },
+  "oml.equivalence.U_SAMPLES": {
+   "reason": "a count of samples",
    "unit": "none"
   },
   "oml.equivalence.W_SAMPLES": {
@@ -1311,6 +1311,62 @@
   },
   "oml.loft.SIDE_DIRECTIONS": {
    "reason": "unit vectors",
+   "unit": "none"
+  },
+  "oml.naca6.CONVERGED": {
+   "reason": "a tolerance on angles of a circle and on fractions of the chord",
+   "unit": "none"
+  },
+  "oml.naca6.EXACT_WEIGHT": {
+   "reason": "a weight in a least squares of fractions of the chord",
+   "unit": "none"
+  },
+  "oml.naca6.HARMONICS": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.naca6.MAX_STEPS": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.naca6.MODIFIED_LINE_A": {
+   "reason": "a fraction of the chord",
+   "unit": "none"
+  },
+  "oml.naca6.MODIFIED_LINE_END_SLOPE": {
+   "reason": "a slope",
+   "unit": "none"
+  },
+  "oml.naca6.MODIFIED_LINE_FACTOR": {
+   "reason": "a factor on a height over the chord",
+   "unit": "none"
+  },
+  "oml.naca6.NOSE_SLOPE_AT": {
+   "reason": "a fraction of the chord",
+   "unit": "none"
+  },
+  "oml.naca6.REFERENCE_THICKNESS_PERCENT": {
+   "reason": "a percentage of the chord",
+   "unit": "none"
+  },
+  "oml.naca6.SMOOTHING": {
+   "reason": "a weight in a least squares of fractions of the chord",
+   "unit": "none"
+  },
+  "oml.naca6.STEP_CONVERGED": {
+   "reason": "a tolerance on the coefficients of a dimensionless function",
+   "unit": "none"
+  },
+  "oml.naca6.TRAILING_EDGE_RADIUS": {
+   "reason": "a fraction of the chord",
+   "unit": "none"
+  },
+  "oml.naca6._ALTERNATING": {
+   "reason": "signs",
+   "unit": "none"
+  },
+  "oml.naca6._N": {
+   "reason": "harmonic numbers",
    "unit": "none"
   },
   "oml.net.MM_PER_M": {
@@ -1546,10 +1602,6 @@
    "reason": "a unit direction, the x axis a round segment is revolved about",
    "unit": "none"
   },
-  "oml_solid.UNIT_SPHERE_RADIUS": {
-   "reason": "the radius of the sphere an ellipsoid is scaled from, 1 so that the matrix diagonal is the radii",
-   "unit": "none"
-  },
   "oml_solid.UNION_SAMPLES": {
    "reason": "places along a face's parameter range, as fractions of it",
    "unit": "none"
@@ -1558,6 +1610,10 @@
    "reason": "FreeCAD's own lengths: how far outside a fused solid a body's point may lie",
    "unit": "mm",
    "regime": "boundary"
+  },
+  "oml_solid.UNIT_SPHERE_RADIUS": {
+   "reason": "the radius of the sphere an ellipsoid is scaled from, 1 so that the matrix diagonal is the radii",
+   "unit": "none"
   },
   "oml_station_figures.BACKGROUND_RGB": {
    "reason": "a color",
@@ -1749,6 +1805,18 @@
   },
   "oml_station_study.measure_joining.ZERO_LENGTH_FRACTION": {
    "reason": "a fraction of a section's longest piece",
+   "unit": "none"
+  },
+  "oml_station_study.naca6_release.DENSE": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml_station_study.naca6_release.OUT_CSV": {
+   "reason": "a count of directories in a path",
+   "unit": "none"
+  },
+  "oml_station_study.naca6_release.WEIGHTS": {
+   "reason": "weights in a least squares of fractions of the chord",
    "unit": "none"
   },
   "oml_station_study.point_tip.ALONG": {
@@ -3161,6 +3229,10 @@
    "allowed": 43,
    "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
   },
+  "oml.naca6": {
+   "allowed": 40,
+   "reason": "dimensionless: the 1, 2 and 4 of the Joukowski transformation, of the mean line's formula and of a chord running from 0 to 1"
+  },
   "oml.sections": {
    "allowed": 10,
    "reason": "dimensionless: a unit sign, the 1 of 1/R and of a cosine bound, the keystone complement 1 - k, an ellipse curvature exponent, and the parameter end 1 of an arc and of a relative split tolerance"
@@ -3204,6 +3276,10 @@
   "oml_station_study.measure_joining": {
    "allowed": 25,
    "reason": "the measured cases, written where each is defined as target.NOSE is: their stations in m, strengths and the s range 0 to 1, a cosine bound 1, and the matched spread's unit slopes and cubic's Bernstein coefficients"
+  },
+  "oml_station_study.naca6_release": {
+   "allowed": 4,
+   "reason": "dimensionless: the 2 of the Joukowski transformation, and a scale's start and its tolerance's 1"
   },
   "oml_station_study.point_tip": {
    "allowed": 10,
