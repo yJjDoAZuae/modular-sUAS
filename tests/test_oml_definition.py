@@ -60,6 +60,10 @@ curvature = 0.0
 """
 
 
+#: VALID without its mirror plane, so that each station is stated whole (oml.md section 2.3).
+WHOLE = VALID.replace('[[segment.mirror_plane]]\nname = "y0"\nnormal = [0.0, 1.0, 0.0]\n\n', "", 1)
+
+
 def _parse(text: str) -> od.Definition:
     return od.parse(text, "shape.toml")
 
@@ -126,7 +130,7 @@ def test_oml_definition_side_table_overrides_all_sides_key_by_key():
 
 
 def test_oml_definition_corner_values_per_corner():
-    text = VALID.replace(
+    text = WHOLE.replace(
         "corner_radius_m = 0.01",
         "corner_radius_m = { bottom_right = 0.01, bottom_left = 0.02, top_left = 0.03, "
         "top_right = 0.04 }",
@@ -191,7 +195,7 @@ def test_oml_definition_read_names_the_file(tmp_path: Path):
         ),
         (
             "corner_radius_m = 0.01",
-            "corner_radius_m = { top_left = 0.01 }",
+            "corner_radius_m = { top_right = 0.01 }",
             "bulkhead",
             "section.corner_radius_m",
         ),
@@ -258,7 +262,7 @@ def test_oml_unsupported_types_refused(type_name):
 
 
 def _free_form(type_name: str, extra: str = "") -> str:
-    return VALID.replace(
+    return WHOLE.replace(
         'section = { type = "circle", diameter_m = 0.085 }',
         f'section = {{ type = "{type_name}", width_m = 0.1, height_m = 0.08, '
         "points = [[0.5, 0.0], [0.0, -0.5], [-0.5, 0.0], [0.0, 0.5]], "
@@ -298,14 +302,6 @@ name = "everything"
 
 [segment.tessellation]
 points_round = 1001
-
-[[segment.mirror_plane]]
-name = "y0"
-normal = [0.0, 1.0, 0.0]
-
-[[segment.mirror_plane]]
-name = "z0"
-normal = [0.0, 0.0, 1.0]
 
 [[segment.station]]
 name = "a"

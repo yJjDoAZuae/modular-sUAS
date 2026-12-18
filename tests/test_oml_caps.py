@@ -101,7 +101,10 @@ def test_oml_cap_none_for_planar_ends(closure):
 def test_oml_cap_refused_about_a_diagonal_plane():
     planes = '[[segment.mirror_plane]]\nname = "diagonal"\nnormal = [0.0, 0.7071067811865475, -0.7071067811865475]\n'
     with pytest.raises(caps.CapRefused, match="diagonal"):
-        caps.cap_patches(_capped('type = "round"', planes=planes), caps.FIRST_END)
+        caps.cap_patches(
+            _capped('type = "round"', RECT.replace("height_m = 0.06, ", ""), planes),
+            caps.FIRST_END,
+        )
 
 
 def test_oml_cap_offset_refused_about_the_horizontal_plane():

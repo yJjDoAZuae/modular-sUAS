@@ -59,7 +59,6 @@ continuity = 2
 [segment.station.section]
 type = "rounded_rectangle"
 width_m = 0.1
-height_m = 0.1
 corner_radius_m = 0.01
 
 [segment.station.controls.both.all_sides]
@@ -75,7 +74,6 @@ points_along = 2
 [segment.station.section]
 type = "rounded_rectangle"
 width_m = 0.1
-height_m = 0.1
 corner_radius_m = 0.01
 
 [segment.station.closure]

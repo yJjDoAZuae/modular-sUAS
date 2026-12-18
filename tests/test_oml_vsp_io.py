@@ -880,3 +880,47 @@ def test_oml_export_curvature_alone_writes_the_found_direction(vsp, body):
             assert written.angle_rad == angle
             assert written.slew_rad == pytest.approx(slew, abs=1e-12)
             assert written.curvature == 0.2
+
+
+def _under_planes(section: str, planes: tuple[od.MirrorPlane, ...]) -> od.Definition:
+    """The nose's first circle replaced by `section`, with each square given by its cell's values."""
+    tables = "".join(
+        f'[[segment.mirror_plane]]\nname = "{p.name}"\nnormal = {list(p.normal)}\n\n'
+        for p in planes
+    )
+    text = NOSE.replace(
+        'section = { type = "circle", diameter_m = 0.085 }', f"[segment.station.section]\n{section}"
+    ).replace("[[segment.station]]\n", tables + "[[segment.station]]\n", 1)
+    return od.parse(text, "nose.toml")
+
+
+@pytest.mark.parametrize(
+    "section",
+    [
+        'type = "rounded_rectangle"\nwidth_m = 0.085\nheight_m = 0.08\n'
+        "corner_radius_m = { bottom_right = 0.01, top_right = 0.02 }",
+        'type = "polygon"\nwidth_m = 0.085\nheight_m = 0.07\n'
+        "points = [[0.2, 0.5], [0.5, 0.0], [0.3, -0.4]]\nt = [3.4, 4.0, 4.8]",
+        'type = "hermite_spline"\nwidth_m = 0.085\nheight_m = 0.07\n'
+        "points = [[0.2, 0.5], [0.5, 0.0], [0.0, -0.5]]\nt = [3.4, 4.0, 5.0]",
+        'type = "bezier_spline"\nwidth_m = 0.085\nheight_m = 0.07\n'
+        "points = [[0.0, 0.5], [0.3, 0.5], [0.5, 0.3], [0.5, 0.0], [0.5, -0.1], [0.2, -0.4], "
+        "[0.0, -0.4]]\nt = [3.0, 4.0, 5.0]",
+    ],
+    ids=["rounded rectangle", "polygon", "hermite", "bezier"],
+)
+def test_oml_symmetry_cell_exports_whole_and_imports_as_its_cell(vsp, tmp_path: Path, section):
+    """The export writes OpenVSP the reflected full set, and the import of it, given the planes,
+    writes the cell's values and keeps the surface (oml.md section 2.3; IP-OML-56)."""
+    original = _under_planes(section, (Y0,))
+    vsp_io.export(vsp, original, tmp_path / "cell.vsp3")
+    before = _surface(vsp, vsp_io.find_geom(vsp, "Nose"))
+    imported = vsp_io.import_file(
+        vsp, tmp_path / "cell.vsp3", "Nose", [("Nose", (Y0,))], tmp_path / "cell.toml"
+    )
+    text = (tmp_path / "cell.toml").read_text(encoding="utf-8")
+    assert "left" not in text
+    assert od.read(tmp_path / "cell.toml") == imported
+    vsp.ClearVSPModel()
+    again = vsp_io.build(vsp, od.only_segment(imported))
+    assert np.abs(_surface(vsp, again) - before).max() < REBUILD_M

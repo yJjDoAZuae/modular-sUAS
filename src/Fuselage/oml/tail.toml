@@ -55,11 +55,6 @@ angle_rad = -0.5235987755982988
 strength = 0.34780417182012624
 curvature = 0.0
 
-[segment.station.controls.previous.left]
-angle_rad = -0.2181661564992912
-strength = 0.8347300123683029
-curvature = 0.0
-
 [segment.station.controls.previous.top]
 angle_rad = 0.0
 strength = 0.20868250309207573

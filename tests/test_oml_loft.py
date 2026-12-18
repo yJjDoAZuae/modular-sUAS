@@ -297,10 +297,6 @@ curvature = 0.0
 angle_rad = -0.1
 strength = 1.0
 curvature = 0.3
-[segment.station.controls.both.left]
-angle_rad = 0.2
-strength = 1.5
-curvature = 0.0
 [segment.station.controls.both.top]
 angle_rad = 0.0
 strength = 0.8
@@ -474,9 +470,7 @@ def _tip_body(
         f"strength = {strength!r}\ncurvature = {tip_curvature!r}"
         for side, strength in (
             ("right", 1.0),
-            ("left", 1.0),
             ("top", top_bottom_strength),
-            ("bottom", top_bottom_strength),
         )
     )
     tip = f'[[segment.station]]\nname = "tip"\nx_m = {gap_m if aft else 0.0!r}\nsection = {{ type = "point" }}\n'
@@ -605,7 +599,6 @@ def _differing_circle(second: str) -> od.Segment:
         '[[segment.station]]\nname = "circle"\nx_m = 0.0\n'
         'section = { type = "circle", diameter_m = 0.085 }\n'
         "[segment.station.controls.next.right]\nangle_rad = 0.2\nstrength = 1.25\ncurvature = -1.0\n"
-        "[segment.station.controls.next.left]\nangle_rad = 0.2\nstrength = 1.25\ncurvature = -1.0\n"
         "[segment.station.controls.next.top]\nangle_rad = 0.5\nstrength = 0.8\ncurvature = 0.0\n"
         "[segment.station.controls.next.bottom]\nangle_rad = -0.1\nstrength = 1.5\ncurvature = 0.5\n"
         f'[[segment.station]]\nname = "second"\nx_m = 0.05\npoints_along = 10\nsection = {{ {second} }}\n'
@@ -675,7 +668,9 @@ def square_corner_body(
         text += (
             f'\n[[segment.station]]\nname = "s{i}"\nx_m = {0.05 * i!r}\n{along}'
             f'[segment.station.section]\ntype = "rounded_rectangle"\nwidth_m = {width!r}\n'
-            f"height_m = {width!r}\ncorner_radius_m = {radius!r}\n"
+            # The diagonal plane makes the height the width, and a file may not give it.
+            + ("" if "diagonal" in planes else f"height_m = {width!r}\n")
+            + f"corner_radius_m = {radius!r}\n"
             "[segment.station.controls.both.all_sides]\n"
             f"angle_rad = {angle_rad!r}\nstrength = 1.0\ncurvature = 0.0\n"
         )

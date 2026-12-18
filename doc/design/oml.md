@@ -58,8 +58,7 @@ that the cowls are cut from. The equivalence check compares the solid with OpenV
 evaluation of the same `.vsp3`. The path below is built for today's section types, with
 controls set or left blank. Not yet built: a square corner whose two sides' second derivatives along the body differ
 (IP-OML-73, open in OQ-DES-OML71); spans touching a free-form station and the tool that writes its `t`
-(IP-OML-35, IP-OML-62); a station that holds only its symmetry cell's values, or names its own
-symmetry (IP-OML-56, IP-OML-58); the slew (IP-OML-60); the revolved cross-section and its
+(IP-OML-35, IP-OML-62); a station that names its own symmetry (IP-OML-58); the slew (IP-OML-60); the revolved cross-section and its
 airfoils, stacks, a station's rotations and the Cobra (IP-OML-46 to IP-OML-52, IP-OML-55,
 IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
 exported file fails the equivalence check between its stations wherever the two lofts differ.
@@ -330,8 +329,21 @@ under the diagonal plane gives its width alone. A file that gives a value outsid
 refused, naming the file, the station, the field and the plane, so a value can never be written
 and then dropped by the build. A body without mirror planes states each station whole. The import
 still refuses a `.vsp3` that is not symmetric about the planes it is given (§4), and writes the
-cell's values; the export reflects them to the full set OpenVSP stores. **Not yet implemented**
-(IP-OML-56).
+cell's values; the export reflects them to the full set OpenVSP stores. Built in
+[`oml/symmetry.py`](../../src/Fuselage/tools/oml/symmetry.py) and the reader (IP-OML-56). The
+schema lists what each set of planes leaves
+([oml_definition.md](../schemas/oml_definition.md#segmentmirror_plane)). Three consequences of the
+rule:
+
+- **A single value is every held place's.** `all_sides` and a corner radius given as a number stand
+  for the sides and corners the cell holds, so today's nose still writes one radius and one set of
+  controls. It no longer writes its squares' heights.
+- **A Bezier section ends a segment on each plane.** The import cuts a segment that crosses one,
+  which moves neither its curve nor its $t$. A polygon or a Hermite spline needs no point there: its
+  last point joins its own image, square to the plane.
+- **The planes must leave $1/2^k$ of the section for $k$ planes**, since the body is mirrored across
+  each in turn (§3.2): one plane, two at right angles, or three 45° apart. Another set, which would
+  overlap itself or leave gaps when built, is refused where it is read.
 
 **A station may name its own symmetry** (decided 2026-12-15, [OQ-DES-OML54](#open-questions)):
 left to right, top to bottom, or both, one to one with OpenVSP's per-station settings (a rounded
@@ -990,7 +1002,8 @@ station, the side and the plane; at a corner the values the cell holds give it b
 Slews whose perturbation is parallel to the plane are built: equal right and left slews under the
 plane y = 0 keep the body symmetric about it to within 10⁻¹³ mm
 ([oml20_slew_mirror.csv](../data/oml20_slew_mirror.csv)). A copy's plane (above) sets no such limit,
-since a copy reflects the body as built. **Not yet implemented** (IP-OML-60).
+since a copy reflects the body as built. The reader makes this check (IP-OML-56); the loft does not
+yet build a slew (IP-OML-60).
 
 **Segments are built each on its own and fused** (decided 2026-12-15,
 [OQ-DES-OML44](#open-questions)). Each segment, with its copies, is built as one body is built
@@ -10476,7 +10489,20 @@ today's tail with one station partly set, alternative 4's largest degree was aga
 | `test_oml_free_form_matches_openvsp` | A `polygon`, a `hermite_spline` and a `bezier_spline` station | The FreeCAD section and OpenVSP's agree to rounding for the polygon, and within OpenVSP's re-approximation tolerance for the two splines |
 | `test_oml_definition_free_form_reads_and_round_trips` | A `polygon` and a `hermite_spline` station, read and written back | Each reads as its own type and writes back equal; a decreasing `t` is refused, naming the field |
 | `test_oml_definition_smooth_only_on_bezier_spline` | A `polygon` and a `hermite_spline` with a `smooth` key | Refused, naming the station and the key |
-| `test_oml_definition_slew_breaking_mirror_plane_refused` | A station with a nonzero right-side `slew_rad` under the mirror plane z = 0, and one with a nonzero top-side slew under y = 0 | Each refused, naming the file, the station, the side and the plane |
+| `test_oml_symmetry_cell_covers_the_section_once` | Each set of planes the schema lists | The cell's range of $t$ is the schema's, and its $2^k$ images cover the section once |
+| `test_oml_symmetry_planes_that_do_not_tile_refused` | Two planes 45° apart, one plane twice, and three 60° apart | Each refused, naming `mirror_plane` |
+| `test_oml_symmetry_corners_reflect` | A rounded and a spiral rounded rectangle under each set of planes, giving its cell's corners only | The section built is symmetric about every plane within 10⁻¹² m; written back as the cell's values and read back equal |
+| `test_oml_symmetry_diagonal_plane_makes_vskew_the_skew` | A square with `skew` alone under the diagonal planes | Built symmetric about them; a file giving `vskew` too is refused |
+| `test_oml_symmetry_value_outside_the_cell_refused` | A corner, height, side, `skew`, `keystone`, center or nonzero slew that a plane gives or forbids, and a rectangle under an inclined plane | Each refused, naming the file, the station, the field and the plane |
+| `test_oml_symmetry_missing_held_corner_refused` | A corner table without one of the cell's corners | Refused, naming the corner |
+| `test_oml_symmetry_body_without_planes_reads_whole` | Four different radii, a skew, a keystone, one side's controls and an offset center, with no plane | Each read as written, and none derived |
+| `test_oml_symmetry_slew_reflects` | A slewed side under each single plane | The derived side's turned tangent is the held side's reflection |
+| `test_oml_symmetry_inclined_plane_leaves_one_side_and_one_center` | An ellipse under a plane 60° from the vertical one | A circle, every side with the right side's controls, its center on the plane |
+| `test_oml_symmetry_free_form_reflects` | Polygons, Hermite and Bezier splines along the cell | The whole section is symmetric about every plane, starts at $t$ = 0, and is written back as the stretch it was read from |
+| `test_oml_symmetry_free_form_breaking_a_rule_refused` | A $t$ outside the cell, no $t$ = 4, a plane's point off it or left other than square, a Bezier stretch that stops short or has a point too many | Each refused, naming the station and the field |
+| `test_oml_symmetry_bezier_cut_at_a_plane_keeps_its_curve` | A whole Bezier section with a segment across y = 0, as an import reads it | Cut on the plane, its curve unchanged to 10⁻¹⁵ m, and written as the cell's |
+| `test_oml_symmetry_cell_exports_whole_and_imports_as_its_cell` | The nose with a rounded rectangle, a polygon, a Hermite and a Bezier spline under y = 0 | Exported whole, imported as the cell's values, OpenVSP's surface unchanged within 10⁻⁹ m |
+| `test_oml_definition_nose_outside_its_cell_refused` | Today's nose file with a second corner radius, a height, or the top side's controls | Each refused, naming the field and the plane |
 | `test_oml_definition_named_symmetry_holds_crossed_slew` | A station naming top-to-bottom symmetry with a right-side slew, no mirror planes | The slew is held as the right side's own value, and the station builds as the same station written whole |
 | `test_oml_import_slew_breaking_plane_refused` | A `.vsp3` with OpenVSP's default ties and a right-side slew, imported with the plane z = 0 | Import refuses, naming the station, the side and the plane |
 | `test_oml_free_form_exports_as_edit_curve_and_imports_as_itself` | Each free-form type exported to a `.vsp3` and imported | Written as an `EDIT_CURVE` of its curve type; read back as the same type with its points, parameters and smooth flags unchanged |

@@ -1057,6 +1057,10 @@
    "reason": "counts of OpenVSP copies about an axis (Sym_Rot_N)",
    "unit": "none"
   },
+  "oml.definition.CENTER_ROUNDING_M": {
+   "reason": "how far an imported section's center may be from a mirror plane and still be on it",
+   "unit": "m"
+  },
   "oml.definition.CLOSURE_LENGTH_RANGE": {
    "reason": "OpenVSP's limits on its end cap's length multiplier, which is dimensionless",
    "unit": "none"
@@ -1367,6 +1371,34 @@
   },
   "oml.spiral.T_SEARCH": {
    "reason": "parameter samples",
+   "unit": "none"
+  },
+  "oml.symmetry.IDENTITY": {
+   "reason": "the motion that leaves everything where it is: a matrix, a sign and a section parameter",
+   "unit": "none"
+  },
+  "oml.symmetry.ON_PLANE": {
+   "reason": "a fraction of a section's size, and an angle's sine",
+   "unit": "none"
+  },
+  "oml.symmetry.REFERENCE_RAD": {
+   "reason": "the direction whose symmetry cell is held, just above +y",
+   "unit": "rad"
+  },
+  "oml.symmetry.SAME": {
+   "reason": "a tolerance on direction cosines",
+   "unit": "none"
+  },
+  "oml.symmetry.SAME_T": {
+   "reason": "a tolerance on OpenVSP's section parameter t, 4 once around",
+   "unit": "none"
+  },
+  "oml.symmetry.SLEW_SIGN": {
+   "reason": "signs",
+   "unit": "none"
+  },
+  "oml.symmetry.T_ROUND": {
+   "reason": "OpenVSP's section parameter t once around a section",
    "unit": "none"
   },
   "oml.vsp_io.ATTACH_COMPONENT": {

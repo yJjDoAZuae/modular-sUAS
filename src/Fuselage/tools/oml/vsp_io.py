@@ -1254,7 +1254,12 @@ def import_segment(
                 f"surface lies up to {worst!r} m from its image, over the {symmetry_tol_m!r} m "
                 "allowed"
             )
-    return segment
+    # The surface mirrors, so what is kept is the cell's values, the rest following from them
+    # exactly rather than as the file rounds them (oml.md section 2.3).
+    try:
+        return od.mirrored(segment)
+    except ValueError as e:
+        raise ModelRefused(f"{segment.name!r}: {e}") from e
 
 
 #: One component of a model to import: its name, and the mirror planes its segment is given.

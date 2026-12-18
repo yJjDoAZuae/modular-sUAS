@@ -166,6 +166,49 @@ them at OpenVSP's default.
 | `name` | string | — | Unique among the segment's planes | How errors and rendered views refer to the plane |
 | `normal` | array of 3 floats | — | Unit length within 10⁻⁹; $x$ component 0 within 10⁻⁹ | The plane's unit normal, in the segment's own frame. The plane passes through the segment's $x$ axis, so its normal is perpendicular to $x$ |
 
+**A station holds only its symmetry cell's values**
+([oml.md §2.3](../design/oml.md#23-the-definition-file)). A loft's planes divide each section into
+equal wedges, and its cell is the wedge just above $+y$. A station gives only the values that
+belong to the cell, the reader derives every other by reflection, and a value outside the cell is
+refused, naming the plane that gives it. Nothing the file says can then be dropped by the build.
+Adding or removing a plane changes which values the stations hold. A segment with no mirror plane
+states every station whole.
+
+The cells, with $t$ running past 4 where the cell holds the right side's middle inside it:
+
+| Planes | Sides held | Corners held | $t$ along the cell |
+| --- | --- | --- | --- |
+| none | all four | all four | 0 to 4, around the section |
+| $y = 0$ | right, bottom, top | `bottom_right`, `top_right` | 3 to 5 |
+| $z = 0$ | right, left, top | `top_left`, `top_right` | 2 to 4 |
+| $y = 0$ and $z = 0$ | right, top | `top_right` | 3 to 4 |
+| $y = z$ | right, bottom | `bottom_right`, `bottom_left`, `top_right` | 3.5 to 5.5 |
+| $y = 0$, $z = 0$ and $y = z$ | right | `top_right` | 3.5 to 4 |
+
+What follows for each field:
+
+- **`corner_radius_m` and `transition_length_m`** as a table hold the held corners only; as a
+  number, the value of every held corner.
+- **`controls`** hold the held sides' tables only; `all_sides` gives every held side's values.
+- **`height_m`** is not given under a plane that exchanges width and height, $y = z$ or $y = -z$,
+  where it is the width. Nor is an `ellipse`'s under any plane but $y = 0$ and $z = 0$.
+- **`vskew`** is not given under $y = z$ or $y = -z$, where it is `skew`. Under $y = 0$ or $z = 0$
+  both must be 0. `keystone` must be 0.5 under every plane but $y = 0$.
+- **`y_m` and `z_m`** keep the section's center on every plane: `y_m` is 0 under $y = 0$, `z_m` is 0
+  under $z = 0$, and both are 0 under two planes or more. Under one inclined plane alone `z_m` is not
+  given, being fixed by `y_m`.
+- **`points`, `t` and `smooth`** run along the cell, below.
+- **`slew_rad`** is 0 on a side whose middle a plane crosses.
+
+A plane other than these, inclined at another angle, carries a side onto neither a side nor itself.
+A rounded rectangle is not symmetric about it and is refused; another section holds the right
+side's controls alone, which every side takes.
+
+The body is built in the cell and mirrored across each plane in turn
+([oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored)), which covers the section once only
+where $k$ planes leave $1/2^k$ of it. A loft's planes are therefore one, two at right angles, or
+three 45° apart such as $y = 0$, $z = 0$ and $y = z$; another set is refused, naming its planes.
+
 ### `[segment.copies]`
 
 OpenVSP's component symmetry: copies of the whole segment reflected in planes (`Sym_Planar_Flag`)
@@ -283,6 +326,15 @@ point, three per segment, and its `t` and `smooth` apply to the segment ends onl
 point. Each curve closes back to its first point, which is not repeated. OpenVSP's corner rounding
 of edit-curve points has no field here, and an import refuses a curve that uses it.
 
+Under mirror planes the three lists run along the symmetry cell instead (`[[segment.mirror_plane]]`,
+above), from the $t$ where it starts to the $t$ where it ends. `t` increases, passing 4 where the
+cell does, and holds 4, the right side's middle, where OpenVSP starts a section. A point whose $t$
+is a plane's lies on the plane, and there a `polygon` or `bezier_spline` leaves it square to the
+plane. A `bezier_spline` ends a segment on each plane, so it holds three points per segment and one
+more; a `polygon` or `hermite_spline` may stop short of a plane, its last point then joined to that
+point's own image. Today's square under $y = 0$ as a `polygon`, its corners at $t$ = 3.5 and 4.5, is
+`points = [[0.5, 0.5], [0.5, 0.0], [0.5, -0.5]]` with `t = [3.5, 4.0, 4.5]`.
+
 `t` moves no point. It decides which points the loft joins: a span touching a free-form station is
 laid out in OpenVSP's parameter $t$ and joined at equal $t$, so labels that do not mark the
 neighbor's corresponding points twist the span
@@ -395,6 +447,8 @@ index if the name is the problem) and the field. Beyond the per-field constraint
   taken from `width_m` and `height_m`. With `skew`, `vskew` or `keystone` the sides' lengths
   differ from those, and the check against the actual sides is made when the section is built;
 - a `spiral_rounded_rectangle` needs `limits`;
+- a loft's mirror planes are one, two at right angles, or three 45° apart, and its stations hold
+  only the values of the cell between them, as set out under `[[segment.mirror_plane]]`;
 - a segment holds `station` or one kind table, never both and never neither; a segment of a kind
   takes no `round`;
 - in a loft, `tessellation.points_round` is $8k + 1$ between 9 and 1001, and every station but the
@@ -427,8 +481,9 @@ corners, except where the two sides' second derivatives along the body differ ([
 station and the field (oml.md plan IP-OML-30).
 
 What the reader does not check, because it needs the construction: a spiral corner's setback
-against `max_setback_m`, and whether the body is symmetric about its mirror planes. The builder
-refuses the first; the import checks the second against OpenVSP's surface.
+against `max_setback_m`, which the builder refuses. A body read from a file is symmetric about its
+mirror planes by construction; the import checks OpenVSP's surface against them, then keeps the
+cell's values.
 
 ---
 

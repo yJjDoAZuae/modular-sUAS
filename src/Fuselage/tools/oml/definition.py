@@ -13,11 +13,11 @@ from __future__ import annotations
 import math
 import tomllib
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from pathlib import Path
 
-from oml import spiral
+from oml import spiral, symmetry
 
 FORMAT = 1
 
@@ -310,6 +310,19 @@ class BezierSpline:
 
 FreeForm = Polygon | HermiteSpline | BezierSpline
 
+
+def _ring(section: FreeForm) -> symmetry.Stretch:
+    smooth = section.smooth if isinstance(section, BezierSpline) else None
+    return symmetry.Stretch(section.points, section.t, smooth)
+
+
+def _free_form(cls: type, w: float, h: float, ring: symmetry.Stretch) -> FreeForm:
+    if cls is BezierSpline:
+        assert ring.smooth is not None
+        return BezierSpline(w, h, ring.points, ring.t, ring.smooth)
+    return (Polygon if cls is Polygon else HermiteSpline)(w, h, ring.points, ring.t)
+
+
 Section = Point | Circle | Ellipse | RoundedRectangle | SpiralRoundedRectangle | FreeForm
 
 #: The file's name for each type. A name outside this table is refused (oml.md section 3.1).
@@ -362,6 +375,12 @@ def is_flat_point_end(point: Station, neighbor: Station, toward_neighbor: Direct
 class MirrorPlane:
     name: str
     normal: tuple[float, float, float]
+
+
+def cell_of(planes: Sequence[MirrorPlane]) -> symmetry.Cell:
+    """The symmetry cell the planes leave (oml.md section 2.3); `symmetry.CellError` where they
+    leave none the body can be built from."""
+    return symmetry.cell([(p.name, (p.normal[1], p.normal[2])) for p in planes])
 
 
 @dataclass(frozen=True, slots=True)
@@ -644,6 +663,130 @@ def only_segment(definition: Definition) -> Segment:
     return definition.segments[0]
 
 
+# ------------------------------------------------------------------------- the symmetry cell
+
+#: How far an imported section's center may be from a mirror plane and still be on it: far above a
+#: `.vsp3`'s rounding, far below any offset a designer would mean.
+CENTER_ROUNDING_M = 1e-9
+_SIDES = tuple(Side)
+_CORNERS = tuple(Corner)
+
+
+def _from_cell(st: Station, cell: symmetry.Cell) -> Station:
+    """The station its cell's values make, every other value the reflection of one of them. A
+    rectangle's skews and keystone, which the planes fix, are left for the reader to check."""
+    if cell.whole:
+        return st
+    (y, z), _ = cell.center(st.y_m, st.z_m)
+    sc = st.section
+    if isinstance(sc, Ellipse | RoundedRectangle | SpiralRoundedRectangle | FreeForm) and (
+        cell.diagonal or (cell.oblique and isinstance(sc, Ellipse))
+    ):
+        sc = replace(sc, height_m=sc.width_m)
+    if isinstance(sc, RoundedRectangle | SpiralRoundedRectangle):
+        sc = replace(sc, corner_radius_m=_corners_from_cell(sc.corner_radius_m, cell))
+    if isinstance(sc, SpiralRoundedRectangle):
+        sc = replace(sc, transition_length_m=_corners_from_cell(sc.transition_length_m, cell))
+    if isinstance(sc, FreeForm):
+        stretch = cell.fold(_ring(sc))
+        cell.check(stretch, sc.width_m, sc.height_m, not isinstance(sc, HermiteSpline))
+        sc = _free_form(
+            type(sc), sc.width_m, sc.height_m, cell.unfold(stretch, sc.width_m, sc.height_m)
+        )
+    controls = {d: _sides_from_cell(st.controls[d], cell) for d in Direction}
+    return replace(st, y_m=y, z_m=z, section=sc, controls=controls)
+
+
+def _corners_from_cell(values: Mapping[Corner, float], cell: symmetry.Cell) -> dict[Corner, float]:
+    return {c: values[_CORNERS[cell.corner_source(k)]] for k, c in enumerate(_CORNERS)}
+
+
+def _sides_from_cell(
+    sides: Mapping[Side, SideControls], cell: symmetry.Cell
+) -> dict[Side, SideControls]:
+    out = {}
+    for k, side in enumerate(_SIDES):
+        held, sign = cell.side_source(k)
+        c = sides[_SIDES[held]]
+        slew = c.slew_rad
+        out[side] = c if not slew or sign > 0 else replace(c, slew_rad=-slew)
+    return out
+
+
+def _planes_refusal(st: Station, cell: symmetry.Cell) -> tuple[str, str] | None:
+    """What of a station's own values its mirror planes do not allow, as the field and the reason:
+    a center off a plane, a rectangle skewed or keystoned about one, a slew a plane crosses."""
+    _, fixed = cell.center(st.y_m, st.z_m)
+    for k, field in enumerate(("y_m", "z_m")):
+        value = (st.y_m, st.z_m)[k]
+        if k in fixed and cell.center(st.y_m, st.z_m)[0][k] != value:
+            return field, (
+                f"is {value!r}, off mirror plane {fixed[k]!r}: every plane passes through the "
+                "segment's x axis, and the section's center must lie on it (oml.md section 3.2)"
+            )
+    sc = st.section
+    if isinstance(sc, RoundedRectangle | SpiralRoundedRectangle) and cell.oblique:
+        return "section.type", _oblique_rectangle(cell.oblique)
+    if isinstance(sc, RoundedRectangle):
+        upright = next((name for name, n in cell.planes if min(map(abs, n)) < symmetry.SAME), None)
+        level = next((name for name, n in cell.planes if abs(n[0]) < symmetry.SAME), None)
+        for field, skew in (("skew", sc.skew), ("vskew", sc.vskew)):
+            if skew != 0.0 and upright:
+                return "section." + field, (
+                    f"is {skew!r}, and mirror plane {upright!r} allows only 0: a skewed rectangle "
+                    "is not symmetric about it"
+                )
+        if cell.diagonal and sc.vskew != sc.skew:
+            return "section.vskew", (
+                f"is {sc.vskew!r} and skew {sc.skew!r}; mirror plane {cell.diagonal!r} exchanges "
+                "the two, so they must be equal"
+            )
+        if sc.keystone != DEFAULT_KEYSTONE and (level or cell.diagonal):
+            return "section.keystone", (
+                f"is {sc.keystone!r}, and mirror plane {level or cell.diagonal!r} allows only "
+                f"{DEFAULT_KEYSTONE!r}: a section whose top and bottom widths differ is not "
+                "symmetric about it"
+            )
+    for d in Direction:
+        for k, side in enumerate(_SIDES):
+            plane = cell.no_slew(k)
+            if plane and st.controls[d][side].slew_rad:
+                return f"controls.{d.value}.{side.value}.slew_rad", (
+                    f"is {st.controls[d][side].slew_rad!r}, and mirror plane {plane!r} crosses the "
+                    f"{side.value} side's middle, where a slew would carry the loft off the plane; "
+                    "it must be 0 there (oml.md section 3.2)"
+                )
+    return None
+
+
+def _oblique_rectangle(plane: str) -> str:
+    return (
+        f"is a rectangle, which is not symmetric about mirror plane {plane!r}: only the planes "
+        "through its side midpoints, or a square's through its corners, can be given"
+    )
+
+
+def mirrored(segment: Segment) -> Segment:
+    """The segment with every station's values outside its symmetry cell replaced by the reflections
+    of those inside, for an import, whose source gives both and rounds them apart. A free-form
+    section's Bezier segments are cut where a plane crosses them, which moves nothing. Raises
+    ValueError, naming the station, where the cell's values themselves break a plane's symmetry."""
+    cell = cell_of(segment.mirror_planes)
+    out = []
+    for st in segment.stations:
+        center, _ = cell.center(st.y_m, st.z_m)
+        if max(abs(center[0] - st.y_m), abs(center[1] - st.z_m)) <= CENTER_ROUNDING_M:
+            st = replace(st, y_m=center[0], z_m=center[1])
+        refusal = _planes_refusal(st, cell)
+        if refusal is not None:
+            raise ValueError(f"station {st.name!r}: {refusal[0]}: {refusal[1]}")
+        try:
+            out.append(_from_cell(st, cell))
+        except symmetry.CellError as e:
+            raise ValueError(f"station {st.name!r}: section.{e.field} {e}") from e
+    return replace(segment, stations=tuple(out))
+
+
 # ------------------------------------------------------------------------------------- reading
 
 
@@ -654,6 +797,14 @@ class _Reader:
         self.source = source
         self.segment: str | None = None
         self.station: str | None = None
+        self.cell = symmetry.cell(())
+
+    def outside(self, field: str, plane: str, why: str) -> DefinitionError:
+        return self.fail(
+            field,
+            f"is outside the symmetry cell: mirror plane {plane!r} {why}; remove it "
+            "(oml.md section 2.3)",
+        )
 
     def fail(self, field: str | None, message: str) -> DefinitionError:
         return DefinitionError(self.source, self.station, field, message, self.segment)
@@ -817,6 +968,10 @@ class _Reader:
                 points_along,
             )
         points_round = self.tessellation(self.required(t, "tessellation", ""))
+        try:
+            self.cell = cell_of(planes)
+        except symmetry.CellError as e:
+            raise self.fail("mirror_plane", str(e)) from e
         raw = t["station"]
         if not isinstance(raw, list) or len(raw) < 2:
             raise self.fail("station", "must be an array of at least two stations")
@@ -1068,6 +1223,10 @@ class _Reader:
             raise self.fail("x_m", f"{x!r} is behind the previous station's {before[-1].x_m!r}")
         y = self.number(t.get("y_m", 0.0), "y_m")
         z = self.number(t.get("z_m", 0.0), "z_m")
+        if self.cell.inclined:
+            if "z_m" in t:
+                raise self.outside("z_m", self.cell.inclined, "gives it from y_m")
+            (_, z), _ = self.cell.center(y, z)
         continuity = t.get("continuity", 0)
         if isinstance(continuity, bool) or continuity not in (0, 1, 2):
             raise self.fail("continuity", f"must be 0, 1 or 2, not {continuity!r}")
@@ -1090,7 +1249,11 @@ class _Reader:
             controls[Direction.PREVIOUS] = dict.fromkeys(Side, UNSET)
         if index == count - 1:
             controls[Direction.NEXT] = dict.fromkeys(Side, UNSET)
-        return Station(name, x, y, z, int(continuity), section, controls, closure, points_along)
+        out = Station(name, x, y, z, int(continuity), section, controls, closure, points_along)
+        refusal = _planes_refusal(out, self.cell)
+        if refusal is not None:
+            raise self.fail(*refusal)
+        return out
 
     def closure(self, value: object) -> Closure:
         t = self.table(value, "closure")
@@ -1149,7 +1312,10 @@ class _Reader:
             return Circle(self.dimension(t, "diameter_m"))
         if type_name == "ellipse":
             self.keys(t, ("type", "width_m", "height_m"), "section.")
-            return Ellipse(self.dimension(t, "width_m"), self.dimension(t, "height_m"))
+            w = self.dimension(t, "width_m")
+            return Ellipse(w, self.height(t, w, self.cell.diagonal or self.cell.oblique))
+        if type_name.endswith("rounded_rectangle") and self.cell.oblique:
+            raise self.fail("section.type", _oblique_rectangle(self.cell.oblique))
         if type_name == "rounded_rectangle":
             return self.rounded_rectangle(t)
         if type_name == "spiral_rounded_rectangle":
@@ -1159,6 +1325,14 @@ class _Reader:
     def dimension(self, t: Mapping[str, object], key: str) -> float:
         return self.positive(self.required(t, key, "section."), "section." + key)
 
+    def height(self, t: Mapping[str, object], width: float, plane: str | None) -> float:
+        """The section's height, which `plane`, where there is one, makes the width."""
+        if plane is None:
+            return self.dimension(t, "height_m")
+        if "height_m" in t:
+            raise self.outside("section.height_m", plane, "makes it the width")
+        return width
+
     def per_corner(
         self, t: Mapping[str, object], key: str, minimum: float, strict: bool
     ) -> dict[Corner, float]:
@@ -1166,10 +1340,20 @@ class _Reader:
         raw = self.required(t, key, "section.")
         if isinstance(raw, dict):
             self.keys(raw, [c.value for c in Corner], field + ".")
-            missing = [c.value for c in Corner if c.value not in raw]
+            held = []
+            for k, c in enumerate(Corner):
+                plane = self.cell.corner_outside(k)
+                if plane is None:
+                    held.append(c)
+                elif c.value in raw:
+                    source = _CORNERS[self.cell.corner_source(k)].value
+                    raise self.outside(f"{field}.{c.value}", plane, f"gives it from {source}")
+            missing = [c.value for c in held if c.value not in raw]
             if missing:
                 raise self.fail(field, f"gives no value for {missing}")
-            values = {c: self.number(raw[c.value], field) for c in Corner}
+            values = _corners_from_cell(
+                {c: self.number(raw[c.value], field) for c in held}, self.cell
+            )
         else:
             values = dict.fromkeys(Corner, self.number(raw, field))
         for corner, v in values.items():
@@ -1193,7 +1377,8 @@ class _Reader:
             ),
             "section.",
         )
-        w, h = self.dimension(t, "width_m"), self.dimension(t, "height_m")
+        w = self.dimension(t, "width_m")
+        h = self.height(t, w, self.cell.diagonal)
         radii = self.per_corner(t, "corner_radius_m", 0.0, strict=False)
         length = {Side.RIGHT: h, Side.LEFT: h, Side.BOTTOM: w, Side.TOP: w}
         for side, (a, b) in SIDE_CORNERS.items():
@@ -1209,12 +1394,15 @@ class _Reader:
         key_corner = t.get("key_corner", True)
         if not isinstance(key_corner, bool):
             raise self.fail("section.key_corner", "must be true or false")
+        skew = self.number(t.get("skew", 0.0), "section.skew")
+        if self.cell.diagonal and "vskew" in t:
+            raise self.outside("section.vskew", self.cell.diagonal, "makes it the skew")
         return RoundedRectangle(
             w,
             h,
             radii,
-            self.number(t.get("skew", 0.0), "section.skew"),
-            self.number(t.get("vskew", 0.0), "section.vskew"),
+            skew,
+            skew if self.cell.diagonal else self.number(t.get("vskew", 0.0), "section.vskew"),
             keystone,
             key_corner,
         )
@@ -1233,7 +1421,8 @@ class _Reader:
         )
         if limits is None:
             raise self.fail("limits", "a spiral_rounded_rectangle needs the file's limits table")
-        w, h = self.dimension(t, "width_m"), self.dimension(t, "height_m")
+        w = self.dimension(t, "width_m")
+        h = self.height(t, w, self.cell.diagonal)
         field = "section.corner_radius_m"
         radii = self.per_corner(t, "corner_radius_m", 0.0, strict=True)
         for corner, r in radii.items():
@@ -1267,10 +1456,15 @@ class _Reader:
         bezier = cls is BezierSpline
         keys = ("type", "width_m", "height_m", "points", "t") + (("smooth",) if bezier else ())
         self.keys(t, keys, "section.")
-        w, h = self.dimension(t, "width_m"), self.dimension(t, "height_m")
+        w = self.dimension(t, "width_m")
+        h = self.height(t, w, self.cell.diagonal)
+        # Around a whole section a Bezier curve closes on its first point, which is not repeated; a
+        # cell's stretch does not close, and holds the point that ends its last segment.
+        whole = self.cell.whole
+        fewest = 3 if whole else 4 if bezier else 1
         raw_points = self.required(t, "points", "section.")
-        if not isinstance(raw_points, list) or len(raw_points) < 3:
-            raise self.fail("section.points", "must be an array of at least three points")
+        if not isinstance(raw_points, list) or len(raw_points) < fewest:
+            raise self.fail("section.points", f"must be an array of at least {fewest} points")
         points = []
         for p in raw_points:
             if not isinstance(p, list) or len(p) != 2:
@@ -1280,11 +1474,16 @@ class _Reader:
                 raise self.fail("section.points", f"{list(xy)} lies outside [-0.5, 0.5]")
             points.append(xy)
         if bezier:
-            if len(points) % 3:
+            over = 0 if whole else 1
+            if len(points) % 3 != over:
                 raise self.fail(
-                    "section.points", "a closed cubic Bezier curve has three points per segment"
+                    "section.points",
+                    "a closed cubic Bezier curve has three points per segment"
+                    if whole
+                    else "a cubic Bezier curve from plane to plane has three points per segment "
+                    "and one more",
                 )
-            ends = len(points) // 3
+            ends = len(points) // 3 + over
         else:
             ends = len(points)
         raw_t = self.required(t, "t", "section.")
@@ -1295,29 +1494,33 @@ class _Reader:
                 + (" ending a segment" if ends != len(points) else ""),
             )
         knot_t = tuple(self.number(v, "section.t") for v in raw_t)
-        if (
-            knot_t[0] != 0.0
-            or any(b <= a for a, b in zip(knot_t, knot_t[1:], strict=False))
-            or knot_t[-1] >= T_PERIOD
+        if any(b <= a for a, b in zip(knot_t, knot_t[1:], strict=False)) or (
+            whole and (knot_t[0] != 0.0 or knot_t[-1] >= T_PERIOD)
         ):
+            rule = f"start at 0 and increase strictly below {T_PERIOD}"
             raise self.fail(
-                "section.t",
-                f"must start at 0 and increase strictly below {T_PERIOD}: {list(knot_t)}",
-            )
-        if not bezier:
-            return (
-                Polygon(w, h, tuple(points), knot_t)
-                if cls is Polygon
-                else HermiteSpline(w, h, tuple(points), knot_t)
+                "section.t", f"must {rule if whole else 'increase strictly'}: {list(knot_t)}"
             )
         raw_smooth = t.get("smooth", [True] * ends)
-        if (
+        if bezier and (
             not isinstance(raw_smooth, list)
             or len(raw_smooth) != ends
             or not all(isinstance(s, bool) for s in raw_smooth)
         ):
             raise self.fail("section.smooth", f"must be {ends} booleans")
-        return BezierSpline(w, h, tuple(points), knot_t, tuple(raw_smooth))
+        ring = symmetry.Stretch(tuple(points), knot_t, tuple(raw_smooth) if bezier else None)
+        if not whole:
+            try:
+                self.cell.check(ring, w, h, cls is not HermiteSpline)
+            except symmetry.CellError as e:
+                raise self.fail("section." + e.field, str(e)) from e
+            ring = self.cell.unfold(ring, w, h)
+            if len(ring.points) < 3:
+                raise self.fail("section.points", "and their reflections are fewer than three")
+            for xy in ring.points:
+                if any(abs(c) > FREE_FORM_POINT_LIMIT for c in xy):
+                    raise self.fail("section.points", f"reflect to {list(xy)}, outside [-0.5, 0.5]")
+        return _free_form(cls, w, h, ring)
 
     # --------------------------------------------------------------------------- loft controls
 
@@ -1362,11 +1565,27 @@ class _Reader:
         self.keys(t, names, prefix + ".")
         common = self.side_table(t.get("all_sides", {}), prefix + ".all_sides")
         out = {}
-        for side in Side:
+        for k, side in enumerate(_SIDES):
+            plane = self.cell.side_outside(k)
+            if plane is not None:
+                if side.value in t:
+                    source = _SIDES[self.cell.side_source(k)[0]].value
+                    raise self.outside(
+                        f"{prefix}.{side.value}", plane, f"gives it from the {source} side's"
+                    )
+                continue
             merged = dict(common)
             merged.update(self.side_table(t.get(side.value, {}), f"{prefix}.{side.value}"))
             out[side] = self.side_controls(merged)
-        return out
+            crossing = self.cell.no_slew(k)
+            if crossing is not None and out[side].slew_rad:
+                raise self.fail(
+                    merged["slew_rad"][1],
+                    f"is {out[side].slew_rad!r} on the {side.value} side, whose middle mirror "
+                    f"plane {crossing!r} crosses: a slew there would carry the loft off the plane, "
+                    "so it must be 0 (oml.md section 3.2)",
+                )
+        return _sides_from_cell(out, self.cell)
 
     def side_table(self, value: object, prefix: str) -> dict[str, tuple[float, str]]:
         """Each given key's value, with the field it was written in, for a refusal to name."""
@@ -1425,32 +1644,28 @@ def _string(s: str) -> str:
     return f'"{out}"'
 
 
-def _per_corner(values: Mapping[Corner, float]) -> str:
-    first = values[Corner.BOTTOM_RIGHT]
-    if all(v == first for v in values.values()):
-        return _number(first)
-    return "{ " + ", ".join(f"{c.value} = {_number(values[c])}" for c in Corner) + " }"
+def _per_corner(values: Mapping[Corner, float], cell: symmetry.Cell) -> str:
+    held = [c for k, c in enumerate(Corner) if cell.corner_outside(k) is None]
+    if all(values[c] == values[held[0]] for c in held):
+        return _number(values[held[0]])
+    return "{ " + ", ".join(f"{c.value} = {_number(values[c])}" for c in held) + " }"
 
 
-def _section_lines(section: Section) -> list[str]:
-    """The section's keys, in the order the schema lists them, defaults left out."""
+def _section_lines(section: Section, cell: symmetry.Cell) -> list[str]:
+    """The section's keys in the symmetry cell, in the order the schema lists them, defaults left
+    out."""
     lines = [f"type = {_string(TYPE_NAMES[type(section)])}"]
+    if isinstance(section, Ellipse | RoundedRectangle | SpiralRoundedRectangle | FreeForm):
+        lines.append(f"width_m = {_number(section.width_m)}")
+        if not cell.diagonal and not (cell.oblique and isinstance(section, Ellipse)):
+            lines.append(f"height_m = {_number(section.height_m)}")
     if isinstance(section, Circle):
         lines.append(f"diameter_m = {_number(section.diameter_m)}")
-    elif isinstance(section, Ellipse):
-        lines += [
-            f"width_m = {_number(section.width_m)}",
-            f"height_m = {_number(section.height_m)}",
-        ]
     elif isinstance(section, RoundedRectangle):
-        lines += [
-            f"width_m = {_number(section.width_m)}",
-            f"height_m = {_number(section.height_m)}",
-            f"corner_radius_m = {_per_corner(section.corner_radius_m)}",
-        ]
+        lines.append(f"corner_radius_m = {_per_corner(section.corner_radius_m, cell)}")
         if section.skew != 0.0:
             lines.append(f"skew = {_number(section.skew)}")
-        if section.vskew != 0.0:
+        if section.vskew != 0.0 and not cell.diagonal:
             lines.append(f"vskew = {_number(section.vskew)}")
         if section.keystone != DEFAULT_KEYSTONE:
             lines.append(f"keystone = {_number(section.keystone)}")
@@ -1458,21 +1673,15 @@ def _section_lines(section: Section) -> list[str]:
             lines.append("key_corner = false")
     elif isinstance(section, SpiralRoundedRectangle):
         lines += [
-            f"width_m = {_number(section.width_m)}",
-            f"height_m = {_number(section.height_m)}",
-            f"corner_radius_m = {_per_corner(section.corner_radius_m)}",
-            f"transition_length_m = {_per_corner(section.transition_length_m)}",
+            f"corner_radius_m = {_per_corner(section.corner_radius_m, cell)}",
+            f"transition_length_m = {_per_corner(section.transition_length_m, cell)}",
         ]
     elif isinstance(section, FreeForm):
-        points = ", ".join(f"[{_number(x)}, {_number(y)}]" for x, y in section.points)
-        lines += [
-            f"width_m = {_number(section.width_m)}",
-            f"height_m = {_number(section.height_m)}",
-            f"points = [{points}]",
-            "t = [" + ", ".join(_number(v) for v in section.t) + "]",
-        ]
-        if isinstance(section, BezierSpline) and not all(section.smooth):
-            lines.append("smooth = [" + ", ".join(str(s).lower() for s in section.smooth) + "]")
+        held = _ring(section) if cell.whole else cell.fold(_ring(section))
+        points = ", ".join(f"[{_number(x)}, {_number(y)}]" for x, y in held.points)
+        lines += [f"points = [{points}]", "t = [" + ", ".join(_number(v) for v in held.t) + "]"]
+        if held.smooth is not None and not all(held.smooth):
+            lines.append("smooth = [" + ", ".join(str(s).lower() for s in held.smooth) + "]")
     return lines
 
 
@@ -1490,12 +1699,14 @@ def _side_lines(c: SideControls) -> list[str]:
     return lines
 
 
-def _direction_tables(prefix: str, sides: Mapping[Side, SideControls]) -> list[str]:
-    first = sides[Side.RIGHT]
-    if all(c == first for c in sides.values()):
-        groups = [("all_sides", first)]
+def _direction_tables(
+    prefix: str, sides: Mapping[Side, SideControls], cell: symmetry.Cell
+) -> list[str]:
+    held = [s for k, s in enumerate(_SIDES) if cell.side_outside(k) is None]
+    if all(sides[s] == sides[held[0]] for s in held):
+        groups = [("all_sides", sides[held[0]])]
     else:
-        groups = [(s.value, sides[s]) for s in Side]
+        groups = [(s.value, sides[s]) for s in held]
     out = []
     for key, controls in groups:
         if controls == UNSET:
@@ -1563,7 +1774,15 @@ def _segment_lines(segment: Segment) -> list[str]:
         if segment.copies.axis is not None:
             lines.append(f"axis = {_vector(segment.copies.axis)}")
             lines.append(f"axis_count = {segment.copies.axis_count}")
+    # A kind without stations needs no cell, and takes planes a loft's cell does not.
+    cell = cell_of(segment.mirror_planes if segment.stations else ())
     for st in segment.stations:
+        if _from_cell(st, cell) != st:
+            raise ValueError(
+                f"station {st.name!r} of segment {segment.name!r} does not mirror across the "
+                "segment's mirror planes, and the file holds its symmetry cell's values only "
+                "(oml.md section 2.3)"
+            )
         lines += [
             "",
             "[[segment.station]]",
@@ -1572,13 +1791,13 @@ def _segment_lines(segment: Segment) -> list[str]:
         ]
         if st.y_m != 0.0:
             lines.append(f"y_m = {_number(st.y_m)}")
-        if st.z_m != 0.0:
+        if st.z_m != 0.0 and not cell.inclined:
             lines.append(f"z_m = {_number(st.z_m)}")
         if st.continuity != 0:
             lines.append(f"continuity = {st.continuity}")
         if st.points_along is not None:
             lines.append(f"points_along = {st.points_along}")
-        lines += ["", "[segment.station.section]", *_section_lines(st.section)]
+        lines += ["", "[segment.station.section]", *_section_lines(st.section, cell)]
         if st.closure != OPEN:
             lines += ["", "[segment.station.closure]", f"type = {_string(st.closure.type.value)}"]
             used = CLOSURE_PARAMETERS[st.closure.type]
@@ -1589,10 +1808,10 @@ def _segment_lines(segment: Segment) -> list[str]:
                 lines.append("sweep = true")
         previous, following = st.controls[Direction.PREVIOUS], st.controls[Direction.NEXT]
         if previous == following:
-            lines += _direction_tables("segment.station.controls.both", previous)
+            lines += _direction_tables("segment.station.controls.both", previous, cell)
         else:
-            lines += _direction_tables("segment.station.controls.previous", previous)
-            lines += _direction_tables("segment.station.controls.next", following)
+            lines += _direction_tables("segment.station.controls.previous", previous, cell)
+            lines += _direction_tables("segment.station.controls.next", following, cell)
     return lines
 
 
