@@ -57,7 +57,7 @@ CLOSURES = {
 #: The end station's controls the directions are measured at: the field, and its value on the right,
 #: bottom, left and top.
 _TEN, _TWENTY = math.radians(10), math.radians(20)
-DIRECTIONS = {
+DIRECTIONS_RAD = {
     "20 deg angle, all sides": ("angle_rad", (_TWENTY,) * 4),
     "10 deg angle, right and left": ("angle_rad", (_TEN, 0.0, _TEN, 0.0)),
     "10 deg slew, one turn around": ("slew_rad", (_TEN, -_TEN, -_TEN, _TEN)),
@@ -141,7 +141,7 @@ def main() -> int:
                 print(*rows[-1], sep=" | ")
         for sname in ("100 x 60 rectangle", "100 mm square"):
             for cname in ("edge", "round"):
-                for dname, (field, values_rad) in DIRECTIONS.items():
+                for dname, (field, values_rad) in DIRECTIONS_RAD.items():
                     d = directed(body(SECTIONS[sname], CLOSURES[cname]), field, values_rad)
                     directions.append([sname, cname, dname, *measure(vsp, solid, d, Path(tmp))])
                     print(*directions[-1], sep=" | ")

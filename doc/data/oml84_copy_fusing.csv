@@ -1,0 +1,44 @@
+# Fusing a duct with its image across the plane y = 0 in FreeCAD 1.1.3, measured 2026-12-18: the whole duct with its whole image, and the half construction of oml_solid._with_image. Each duct is two stations 100 mm apart, off the plane by offset_mm, built from tests/test_oml_slew.py's bodies or as named. A refusal is oml_solid's own: no solid, an invalid solid, or a solid that has lost part of a body.
+duct,offset_mm,one_duct_mm3,whole_mm3,halves_mm3,halves_mirrored_difference_mm3
+"a different angle and slew on every side",0,740289.0,no solid,no solid,
+"a different angle and slew on every side",10,740289.0,922940.7,922927.6,0
+"a different angle and slew on every side",20,740289.0,1104992.3,1104943.8,0
+"a different angle and slew on every side",25,740289.0,1195672.0,1195630.2,0
+"a different angle and slew on every side",30,740289.0,1284890.6,1284907.1,0
+"a different angle and slew on every side",40,740289.0,lost part of a body,1407106.9,0
+"squares with a 10 deg slew one turn around",0,992441.1,992627.6,992627.6,0
+"squares with a 10 deg slew one turn around",10,992441.1,1192544.6,1192527.5,0
+"squares with a 10 deg slew one turn around",20,992441.1,not valid,1392534.4,0
+"squares with a 10 deg slew one turn around",25,992441.1,1492529.9,1492526.5,0
+"squares with a 10 deg slew one turn around",30,992441.1,1592546.5,1592526.0,0
+"squares with a 10 deg slew one turn around",40,992441.1,1792487.8,1792487.8,0
+"a circle to a square with a different angle and slew on every side",0,790633.4,no solid,lost part of a body,
+"a circle to a square with a different angle and slew on every side",10,790633.4,no solid,lost part of a body,
+"a circle to a square with a different angle and slew on every side",20,790633.4,1155881.1,1155881.1,0
+"a circle to a square with a different angle and slew on every side",25,790633.4,1245305.8,1245303.4,0
+"a circle to a square with a different angle and slew on every side",30,790633.4,1332099.6,1332099.6,0
+"a circle to a square with a different angle and slew on every side",40,790633.4,1490618.7,1490588.9,0
+"squares straight along x",0,991415.9,991415.9,991415.9,0
+"squares straight along x",10,991415.9,1191415.9,1191415.9,0
+"squares straight along x",20,991415.9,1391415.9,1391415.9,0
+"squares straight along x",25,991415.9,1491415.9,1491415.9,0
+"squares straight along x",30,991415.9,1591415.9,1591415.9,0
+"squares straight along x",40,991415.9,1791415.9,1791415.9,0
+"a square to a smaller one with angles of 10, -5, 3 and 0 deg",0,723428.2,733014.3,733014.8,0
+"a square to a smaller one with angles of 10, -5, 3 and 0 deg",10,723428.2,904435.2,904435.2,0
+"a square to a smaller one with angles of 10, -5, 3 and 0 deg",20,723428.2,1084435.2,1084435.2,0
+"a square to a smaller one with angles of 10, -5, 3 and 0 deg",25,723428.2,1174258.5,1174258.5,0
+"a square to a smaller one with angles of 10, -5, 3 and 0 deg",30,723428.2,1261604.9,1261604.9,0
+"a square to a smaller one with angles of 10, -5, 3 and 0 deg",40,723428.2,1378500.9,1378501.0,0
+"squares with angles of 10 and -10 deg on the right and left",0,991813.5,1022961.5,1022975.3,0
+"squares with angles of 10 and -10 deg on the right and left",10,991813.5,1191813.5,1191813.5,0
+"squares with angles of 10 and -10 deg on the right and left",20,991813.5,1391813.5,1391813.5,0
+"squares with angles of 10 and -10 deg on the right and left",25,991813.5,1491813.5,1491813.5,0
+"squares with angles of 10 and -10 deg on the right and left",30,991813.5,1591813.5,1591813.5,0
+"squares with angles of 10 and -10 deg on the right and left",40,991813.5,1791813.5,1791813.5,0
+"a square to a smaller one straight along x",0,722850.5,722850.5,722850.5,0
+"a square to a smaller one straight along x",10,722850.5,902850.5,902850.5,0
+"a square to a smaller one straight along x",20,722850.5,1082850.5,1082850.5,0
+"a square to a smaller one straight along x",25,722850.5,1172684.6,1172684.6,0
+"a square to a smaller one straight along x",30,722850.5,1260805.5,1260806.4,0
+"a square to a smaller one straight along x",40,722850.5,1381541.1,1381541.1,0

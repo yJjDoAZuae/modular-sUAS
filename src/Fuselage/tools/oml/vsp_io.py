@@ -604,6 +604,11 @@ def build(
     are set in order with an update after each; the side ties default to on and copy L over R, so
     they are cleared before the controls are set (oml.md section 2.4).
     """
+    if isinstance(definition.kind, od.Revolved):
+        raise ValueError(
+            f"{definition.name!r} is a revolved cross-section, whose export to OpenVSP is not "
+            "built yet (IP-OML-47)"
+        )
     definition = for_openvsp(definition)
     _x0, length = body_extent_m(definition)
     geom = vsp.AddGeom(VSP_KIND[type(definition.kind)], parent_geom)

@@ -34,6 +34,8 @@ CIRCLE = od.Circle(0.085)
 SPAN_M = 0.1
 #: The largest outward move oml20_slew.csv measured for 10 degrees on 10 mm corners, in m.
 CORNER_MOVED_M = 0.32e-3
+#: oml84_copy_fusing.csv: the unevenly slewed duct 40 mm off y = 0 and its copy, in mm^3.
+SLEWED_PAIR_MM3 = 1407106.9
 Y0 = od.MirrorPlane("y0", (0.0, 1.0, 0.0))
 
 
@@ -208,15 +210,27 @@ def test_oml_solid_slewed_bodies(fc):
         assert s["valid"] and s["closed"] and s["solids"] == 1, name
 
 
+def _with_copy(name: str, offset_m: float) -> od.Segment:
+    """The body moved off y = 0, with a copy across it."""
+    body = replace(SET_BODIES[name], copies=od.Copies(planes=((0.0, 1.0, 0.0),)))
+    return replace(body, stations=tuple(replace(s, y_m=offset_m) for s in body.stations))
+
+
 @requires_freecad
 def test_oml_solid_slewed_body_and_its_copy(fc):
-    """A slew that breaks the body's own symmetry does not touch a mirrored copy of it."""
-    body = replace(SET_BODIES["uneven circle"], copies=od.Copies(planes=((0.0, 1.0, 0.0),)))
-    body = replace(body, stations=tuple(replace(s, y_m=0.04) for s in body.stations))
+    """A slew that breaks the body's own symmetry does not touch a mirrored copy of it. Fused whole,
+    this duct and its copy came back as the one duct, with no error (oml84_copy_fusing.csv)."""
     solid = fc.module("oml_solid")
-    built = solid.build(net.control_net(body))
-    alone = solid.summary(solid.build(net.control_net(replace(body, copies=od.NO_COPIES))))
+    built = solid.build(net.control_net(_with_copy("uneven", 0.04)))
     s = solid.summary(built)
-    assert s["valid"] and s["closed"]
-    assert alone["volume_mm3"] < s["volume_mm3"] < 2 * alone["volume_mm3"]
+    assert s["valid"] and s["closed"] and s["solids"] == 1
+    assert s["volume_mm3"] == pytest.approx(SLEWED_PAIR_MM3, abs=1.0)
     assert solid.mirrored_difference_mm3(built, [0.0, 1.0, 0.0]) < 1e-6 * s["volume_mm3"]
+
+
+@requires_freecad
+def test_oml_solid_lost_body_refused(fc):
+    """Where the Boolean gives a valid solid without part of a body, the build is refused."""
+    solid = fc.module("oml_solid")
+    with pytest.raises(Exception, match="lost part of body"):
+        solid.build(net.control_net(_with_copy("uneven circle", 0.01)))

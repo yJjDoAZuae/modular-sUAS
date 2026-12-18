@@ -58,8 +58,8 @@ that the cowls are cut from. The equivalence check compares the solid with OpenV
 evaluation of the same `.vsp3`. The path below is built for today's section types, with
 controls set or left blank. Not yet built: a square corner whose two sides' second derivatives along the body differ
 (IP-OML-73, open in OQ-DES-OML71); spans touching a free-form station and the tool that writes its `t`
-(IP-OML-35, IP-OML-62); the revolved cross-section and its airfoils, stacks, a station's
-rotations and the Cobra (IP-OML-46 to IP-OML-52, IP-OML-55, IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
+(IP-OML-35, IP-OML-62); the revolved cross-section's import, export and airfoils, stacks, a station's
+rotations and the Cobra (IP-OML-47 to IP-OML-52, IP-OML-55, IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
 exported file fails the equivalence check between its stations wherever the two lofts differ.
 
 ```mermaid
@@ -990,8 +990,22 @@ the surface crosses it along a crease, not square (38.8° off square where two r
 plane, which the loft refuses since it does not hold the stations' centers. The builder
 reflects the finished body in every combination of the copy planes, turns each result about the
 copy axis to its evenly spaced places, all about the model's origin, and fuses them, merging the
-faces that lie on one surface (IP-OML-40). Today's tail as a duct converging on the center plane,
-fused with its XZ copy, is one valid solid of 870,016.1 mm³, as measured before it was built. A
+faces that lie on one surface (IP-OML-40).
+
+A body nearly symmetric about its copy's plane has faces that lie nearly on their images, and
+OpenCASCADE's Boolean fails on such faces, sometimes returning a valid solid with one of the bodies
+missing: a duct 40 mm off the plane, with a different slew on every side, came back as one duct of
+740,289 mm³ in place of 1,407,107 mm³, with no error. So the copy across a plane is fused by halves
+(IP-OML-84): the body is cut at the plane, the half on one side is fused with the image of the half
+on the other, and the result is fused with its own image, which shares a planar face with it. It is
+the same body, and exactly symmetric about the plane. And every fusing, of copies or segments, is
+checked: 9 points of each face of each body must lie in the result, within 0.01 mm, or the
+build is refused, naming the body and the point. Of 42 ducts with a copy, 18 of them slewed, fusing
+the whole body with its whole image failed on 5, all slewed; by halves 3 failed, each refused: two
+that lie on the plane itself, almost on their own images, and one 10 mm off it
+([oml84_copy_fusing.csv](../data/oml84_copy_fusing.csv)).
+
+Today's tail as a duct converging on the center plane, fused with its XZ copy, is one valid solid of 870,016.1 mm³, as measured before it was built. A
 body whose copies do not all meet it gives several solids, which are kept together as one compound,
 each solid fused from the pieces that overlap (decided 2026-12-16,
 [OQ-DES-OML63](#open-questions)); today's tail moved 60 mm off the center plane and copied across
@@ -1009,8 +1023,7 @@ station, the side and the plane; at a corner the values the cell holds give it b
 Slews whose perturbation is parallel to the plane are built: equal right and left slews under the
 plane y = 0 keep the body symmetric about it to within 10⁻¹³ mm
 ([oml20_slew_mirror.csv](../data/oml20_slew_mirror.csv)). A copy's plane (above) sets no such limit,
-since a copy reflects the body as built. The reader makes this check (IP-OML-56); the loft does not
-yet build a slew (IP-OML-60).
+since a copy reflects the body as built. The reader makes this check (IP-OML-56).
 
 **Segments are built each on its own and fused** (decided 2026-12-15,
 [OQ-DES-OML44](#open-questions)). Each segment, with its copies, is built as one body is built
@@ -1020,7 +1033,7 @@ surface has creases along their lines of intersection, which no mirror plane may
 ducts converging on a body of revolution that starts inside their ends fused to one valid solid
 of 55 faces and 1,480,059.5 mm³ ([oml44_segments.csv](../data/oml44_segments.csv)). The builder
 builds each segment with its copies and fuses them, merging faces that lie on one surface
-(`oml_solid.build_definition`; IP-OML-42), and reproduces that volume. Segments that do not meet
+(`oml_solid.build_definition`; IP-OML-42), checking the result as it does copies', and reproduces that volume. Segments that do not meet
 give several solids, which are kept as one compound, as copies that do not meet are (above;
 [OQ-DES-OML63](#open-questions); IP-OML-68).
 
@@ -2764,8 +2777,9 @@ OpenVSP's re-approximation of the section adds to both. Data:
 ### 3.9 Bodies of revolution
 
 **Decided 2026-12-15 ([OQ-DES-OML45](#open-questions)).** The round run of circles is implemented
-(IP-OML-45); the revolved cross-section is **not yet implemented** (IP-OML-46 to IP-OML-48). A segment may be a body of revolution, round about its own axis, of either of two
-kinds. Each kind is built the same way whether it is one segment among several or the whole body,
+(IP-OML-45), and so is the revolved cross-section in FreeCAD (IP-OML-46); its import, export and
+airfoils are **not yet implemented** (IP-OML-47, IP-OML-48). A segment may be a body of revolution,
+round about its own axis, of either of two kinds. Each kind is built the same way whether it is one segment among several or the whole body,
 which is a definition of one segment. The two kinds differ in what the designer writes to give
 the body's outline along its axis (its *meridian*), and so in which outlines they can give:
 neither builds every shape the other does.
@@ -2804,7 +2818,17 @@ around, is the body, so the section's height above its center line at each point
 is the body's radius there; the lower mode uses the lower half. In the flow-through mode the whole
 section, its center half OpenVSP's `Diameter` off the axis and tilted about its front point by its
 `Angle`, sweeps out a ring. FreeCAD revolves the section's exact outline, so spheres, spheroids,
-rounded shoulders, outlines that turn back along the axis and rings are all exact. It joins a
+rounded shoulders, outlines that turn back along the axis and rings are all exact. The section is
+placed as OpenVSP places it: $x$ is the section's horizontal coordinate plus half its width, so the
+left-hand edge of its box, not necessarily a point of a free-form outline, is at the origin; the
+halves part at its parameter $t = 2$, inside a segment if no point is there; and a positive angle
+turns the far end toward the axis, so a point at $(x, z)$ from the front edge's middle goes to
+$x' = x\cos\alpha + z\sin\alpha$ and the radius $D/2 - x\sin\alpha + z\cos\alpha$. The outline is
+[`oml/revolved.py`](../../src/Fuselage/tools/oml/revolved.py)'s, one rational Bézier span for each
+of the section's pieces. OpenVSP's surface of five such bodies lies within 2.0 × 10⁻⁴ of the largest
+radius of it (measured 2026-12-18), the error of the cubics it draws its circles with. A section that meets or
+crosses the axis anywhere but at a half's two ends is refused until
+[OQ-DES-OML80](#open-questions) decides what body it makes. It joins a
 lofted segment only by being fused with it (§3.2), along a crease. Besides the definition's own
 section types (§3.1) it takes airfoils (§3.10).
 
@@ -3629,6 +3653,7 @@ judged (§6).
 | OQ-DES-OML77 | How does a circle or point whose blank controls are found differently on different sides change from one side's values to the next, within FreeCAD's degree limit? | Blocking IP-OML-81 |
 | OQ-DES-OML78 | At a station that sets some sides and leaves others blank, between spans of unequal length, how is the speed along the body shared between the spans around the corner from a set side to a blank one? | Blocking IP-OML-82 |
 | OQ-DES-OML79 | How does the export write a station that sets some sides and leaves others blank, which OpenVSP cannot hold? | Blocking IP-OML-83 |
+| OQ-DES-OML80 | What solid does a revolved cross-section make where its outline ends off the axis or crosses it? | Blocking IP-OML-85 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -10508,6 +10533,79 @@ apart, and with every side set 0.2 mm to 1.1 mm, all of it at the corners' joint
 values separately toward each neighbor, with the station's continuity given up, changes nothing:
 every body is the same to 0.0001 mm.
 
+### OQ-DES-OML80 — What body a revolved cross-section makes where it does not keep to one side of the axis — OPEN
+
+**Problem**
+
+A segment may be one cross-section swept around the body's axis, as OpenVSP's body of revolution
+is. In the upper and lower modes the upper or lower half of the section is the body's outline: its
+height above or below the section's horizontal center line, which lies on the axis, is the body's
+radius. In the flow-through mode the whole section is held half a stated diameter off the axis and
+sweeps out a ring, such as a duct.
+
+This is built exactly where a half starts and ends on the axis and stays on its own side of it
+between, and where a ring's section keeps clear of the axis. Every circle, ellipse and
+rounded rectangle without vertical skew does. But the file allows sections that do not:
+
+- **A half that ends off the center line.** A rounded rectangle with vertical skew has its left and
+  right middles at different heights, and a free-form section may put the point that divides its two
+  halves anywhere. The outline then stops at a radius above zero, or ends beyond the axis.
+- **A half that dips across the center line,** which only a free-form section can do.
+- **A ring too small for its section,** or tilted until the section reaches the axis.
+
+OpenVSP draws each of these by sweeping the outline as it stands, through the axis where it crosses
+it. It leaves an end that stops off the axis open, so its volume lacks that end's disc, and it
+counts what is swept by a part beyond the axis as negative volume. FreeCAD must make a solid, and
+nothing decided says which. Until then such a section is refused, naming the segment and how far
+off the axis it reaches.
+
+**Alternatives**
+
+1. **Refused,** as now.
+   *Benefits.* No body is built that the designer may not have meant.
+   *Drawbacks.* Vertical skew cannot be used in the upper and lower modes at all, and an OpenVSP
+   file holding one of these sections cannot be built in FreeCAD.
+   *Prerequisites.* None.
+2. **Only the part on the section's own side.** The body is what the outline and the axis enclose on
+   that side. An end off the axis is closed by a flat disc, as an open end of a loft is, and what
+   lies beyond the axis is left out.
+   *Benefits.* One simple reading: the radius is the section's height, and zero where the height is
+   negative.
+   *Drawbacks.* OpenVSP's surface shows the part left out, so the two differ: a section pressed 10 mm
+   below its center line loses more than half of the volume OpenVSP sweeps.
+   *Prerequisites.* None.
+3. **Everything the outline sweeps.** The outline is cut where it crosses the axis, each part sweeps
+   its own solid with its radius taken as positive, an end off the axis is closed by a flat disc, and
+   the solids are fused. Parts that touch only at a point on the axis stay separate solids, as
+   bodies that do not meet do (OQ-DES-OML63).
+   *Benefits.* The outside of the body is OpenVSP's surface in every case, and every section the file
+   allows is built.
+   *Drawbacks.* A mistake in a section, such as a half that dips by accident, is built, not
+   refused. Where a ring's section crosses the axis, OpenVSP also has the part that crossed as a
+   surface inside the body, which the equivalence check would measure as a difference.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 3. The revolved cross-section is meant to be one to one with OpenVSP's, and this is the
+only alternative whose outside is OpenVSP's surface in every case. For a rounded rectangle with
+vertical skew, the likeliest case, it gives the same body as alternative 2.
+
+**Evidence**
+
+*2026-12-18.* Each body was built in FreeCAD both ways, from the exact outline cut where it crosses
+the axis, and each part was one valid solid. Sections 200 mm long and 100 mm high, and 100 mm
+circles ([oml80_axis_crossing.csv](../data/oml80_axis_crossing.csv)):
+
+| Section | Alternative 2 | Alternative 3 | OpenVSP's volume |
+| --- | --- | --- | --- |
+| Front end 10 mm above the center line, upper half | 1,066,151 mm³ | the same | 1,066,186 mm³ |
+| The same, lower half: the end is 10 mm beyond the axis | 1,031,826 mm³ | 1,031,883 mm³ | 1,031,911 mm³ |
+| Rounded rectangle, vertical skew 0.2, upper half | 1,539,294 mm³ | the same | 1,518,382 mm³, its open end's disc missing |
+| Top pressed 10 mm below the center line, upper half | 14,193 mm³, 2 solids | 31,684 mm³, 3 solids | 31,681 mm³ |
+| 100 mm circle, ring of 80 mm diameter | 1,984,287 mm³ | the same | 1,974,054 mm³, the part beyond the axis subtracted |
+| 100 mm circle, ring of 100 mm diameter, touching the axis | 2,467,401 mm³ | the same | 2,467,568 mm³ |
+
 ## Test Strategy
 
 ### Unit Tests
@@ -10525,6 +10623,13 @@ every body is the same to 0.0001 mm.
 | `test_oml_definition_pod_reads_and_round_trips` | A pod 0.4 m long of fineness 5, placed in the nose's frame, 13 points around and 25 along | Read as a pod with no stations and those values; written back to an equal definition |
 | `test_oml_definition_pod_refused` | The pod with stations too; with neither stations nor a kind; with `round`; 11 or 1 points around; no points along; fineness 0.5; length 0; an unknown key | Each refused, naming the segment and the field |
 | `test_oml_definition_loft_refuses_points_along_whole_body` | A loft whose tessellation holds `points_along` | Refused, naming `tessellation.points_along` |
+| `test_oml_revolved_reads_and_round_trips` | A file holding a revolved table, and each mode of an uneven section | Read as one section and its mode with no stations; written and read back the same |
+| `test_oml_revolved_refused` | An unknown mode or key, a diameter in the upper mode, none in the flow-through mode, a point section, 40 points along | Refused, naming the key |
+| `test_oml_revolved_circle_half_is_a_circle` | Either half of a 200 mm circle | Its outline runs from the axis to the axis, at the circle's radius from its center throughout |
+| `test_oml_revolved_half_of_spline_split_between_its_points` | A Bézier section with its second point at t = 2, and at t = 1.5 | Built; refused, since its half at t = 2 ends off the axis |
+| `test_oml_revolved_size_and_scale` | A tilted ring | Its size is its largest diameter; a unit size scales its lengths and not its angle |
+| `test_oml_revolved_across_the_axis_refused` | A half ending off the axis, one dipping across it, a ring on the axis and one tilted across it | Refused, naming OQ-DES-OML80 |
+| `test_oml_revolved_outline_is_openvsp_surface` | Each mode, and a ring tilted both ways, of a section whose corners and halves all differ | Every point of OpenVSP's surface within 2.1 × 10⁻⁴ of the largest radius of the outline |
 | `test_oml_pod_outline_is_openvsp_spans` | A pod 4 m long of fineness 5 | Its outline's control points are `PodGeom.cpp`'s, scaled by 4 m along and 0.8 m out |
 | `test_oml_pod_export_import_round_trip` | A pod and a pod placed in its frame, turned and copied | Exported as OpenVSP pods; imported back with the same length, fineness, tessellation, placement, parent and copies |
 | `test_oml_ellipsoid_reads_and_round_trips` | An ellipsoid of radii 1, 0.5 and 0.3 m | Read with no stations and those radii; written back to an equal definition |
@@ -10632,7 +10737,8 @@ every body is the same to 0.0001 mm.
 | `test_oml_loft_equal_right_and_left_slews_are_symmetric` | Equal right and left slews, whole and under the plane y = 0 | The body is its own image in y = 0 within 10⁻¹² m, and the cell is half of it |
 | `test_oml_loft_named_symmetry_slew_builds_as_the_station_whole` | A station naming both symmetries with a right-side slew | The same patches as the station written whole |
 | `test_oml_solid_slewed_bodies` | Every body of the first slew test | Each one valid closed solid |
-| `test_oml_solid_slewed_body_and_its_copy` | An unevenly slewed body with a copy across y = 0 | One valid closed solid, larger than the body and symmetric about the copy's plane |
+| `test_oml_solid_slewed_body_and_its_copy` | The unevenly slewed duct 40 mm off y = 0, which the Boolean loses a body of when fused whole, with its copy | One valid closed solid of 1,407,107 mm³ within 1 mm³, symmetric about the plane |
+| `test_oml_solid_lost_body_refused` | An unevenly slewed circle-to-square duct 10 mm off y = 0, with its copy | Refused, naming the body the result has lost part of |
 | `test_oml_import_slew_breaking_plane_refused` | A `.vsp3` with OpenVSP's default ties and a right-side slew, imported with the plane z = 0 | Import refuses, naming the station, the side and the plane |
 | `test_oml_free_form_exports_as_edit_curve_and_imports_as_itself` | Each free-form type exported to a `.vsp3` and imported | Written as an `EDIT_CURVE` of its curve type; read back as the same type with its points, parameters and smooth flags unchanged |
 | `test_oml_spiral_corner_curvature_profile` | A spiral-transition rounded rectangle at several radii and transition sizes | Curvature zero on the sides, monotone in each transition, exactly 1/R on the arc, never above 1/R, continuous at every joint |
@@ -10744,6 +10850,8 @@ every body is the same to 0.0001 mm.
 | `test_oml_solid_placed_segments_move_rigidly` | Today's nose as a body moved and turned about all three axes and a pod placed in its frame | Each solid of the nose's volume (10⁻¹²), and every point of the unplaced solid, moved by the segment's composed placement, on it within 10⁻⁹ mm |
 | `test_oml_solid_round_run_same_as_loft` | The body of revolution built round and lofted | Valid; volume 1083833.8 mm³; fewer faces; no symmetric difference |
 | `test_oml_solid_round_run_reaches_sphere` | A 100 mm sphere as a round run of 16 spans, points at the ends | Valid; every sampled surface point within 0.0075 mm of the sphere |
+| `test_oml_revolved_solids_exact` | A circle's half, an ellipse's, and a circle swept into a ring, level and tilted | A sphere, a spheroid and two rings: each one valid solid of the exact volume within 10⁻⁹ of it, with no planar face |
+| `test_oml_revolved_solid_on_openvsp_surface` | Each body of the outline test, in FreeCAD and in OpenVSP | Every point of OpenVSP's surface within 2.1 × 10⁻⁴ of the largest radius of the solid |
 | `test_oml_pod_solid_is_spans_revolved` | A pod 4 m long of fineness 5 | One valid closed solid; every sampled surface point on the spans revolved within 10⁻¹² m; volume the spans' exact one within 10⁻⁹ of it |
 | `test_oml_pod_solid_on_openvsp_surface` | The same pod in FreeCAD and in OpenVSP | Each surface within 1.6 × 10⁻⁴ m of the other, both ways |
 | `test_oml_ellipsoid_solid_on_equation` | An ellipsoid of radii 1, 0.5 and 0.3 m | One valid closed solid; every sampled surface point on the equation within 10⁻¹² of the radius; from $x$ = 0 to 2 m |

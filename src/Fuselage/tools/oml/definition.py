@@ -543,10 +543,39 @@ class Cobra:
     aft_lower_power: float
 
 
+class RevolvedMode(Enum):
+    """Which part of a revolved cross-section is swept around the axis (oml.md section 3.9)."""
+
+    UPPER = "upper"
+    LOWER = "lower"
+    FLOW_THROUGH = "flow_through"
+
+
+@dataclass(frozen=True, slots=True)
+class Revolved:
+    """A revolved cross-section, OpenVSP's body of revolution (oml.md section 3.9): one section in
+    a plane through the axis, its width along the axis and its left-hand edge at the segment's
+    origin. The upper or lower half of it, or in the flow-through mode all of it, held off the
+    axis, is swept around the axis."""
+
+    mode: RevolvedMode
+    section: Section
+    #: The flow-through ring's diameter, across the axis between the middles of the section's
+    #: left-hand edges, and the section's tilt about that edge's middle, positive turning its far
+    #: end toward the axis; OpenVSP's `Diameter` and `Angle`, which act in no other mode.
+    diameter_m: float | None = None
+    angle_rad: float | None = None
+
+
 #: The kinds of segment that are not lofts, each written as a table of its own name (oml.md
 #: section 3.11, OQ-DES-OML66).
-Kind = Pod | Ellipsoid | Cobra
-KIND_TABLES: dict[str, type] = {"pod": Pod, "ellipsoid": Ellipsoid, "cobra": Cobra}
+Kind = Pod | Ellipsoid | Cobra | Revolved
+KIND_TABLES: dict[str, type] = {
+    "pod": Pod,
+    "ellipsoid": Ellipsoid,
+    "cobra": Cobra,
+    "revolved": Revolved,
+}
 
 #: A Cobra's thirteen fields, which are its file keys, in OpenVSP's order.
 COBRA_FIELDS = tuple(Cobra.__dataclass_fields__)
@@ -584,13 +613,13 @@ def _cobra_square(c: Cobra) -> bool:
 
 def kind_symmetric_about(kind: Kind, normal: tuple[float, float, float]) -> bool:
     """Whether the kind is symmetric about the plane through its axis with this unit normal. A pod
-    is round about its axis; an ellipsoid is symmetric about y = 0 and z = 0, and about every plane
+    and a revolved cross-section are round about their axis; an ellipsoid is symmetric about y = 0 and z = 0, and about every plane
     through its axis only where its y and z radii are equal. A Cobra is symmetric about y = 0;
     about z = 0 where its upper and lower radii and exponents are equal; about y = +-z where its
     half-widths equal those too; and about every plane through its axis where, besides, every
     exponent is 2, so that every section is a circle (oml.md section 3.11)."""
     _nx, ny, nz = normal
-    if isinstance(kind, Pod):
+    if isinstance(kind, Pod | Revolved):
         return True
     if isinstance(kind, Ellipsoid):
         _a, b, c = kind.radii_m
@@ -646,7 +675,7 @@ def kind_symmetry(kind: Kind) -> str:
             "exponents are equal; about y = +-z only where its half-widths equal those; and about "
             "another plane only where, besides, every exponent is 2"
         )
-    return "a pod is symmetric about every plane through its axis"
+    return "it is symmetric about every plane through its axis"
 
 
 @dataclass(frozen=True, slots=True)
@@ -1036,7 +1065,7 @@ class _Reader:
         planes = self.mirror_planes(t.get("mirror_plane", []))
         copies = self.copies(t["copies"], planes) if "copies" in t else NO_COPIES
         if kinds:
-            kind = self.kind(kinds[0], t[kinds[0]])
+            kind = self.kind(kinds[0], t[kinds[0]], limits)
             for plane in planes:
                 if not kind_symmetric_about(kind, plane.normal):
                     raise self.fail(
@@ -1045,7 +1074,7 @@ class _Reader:
                         f"{kind_symmetry(kind)} (oml.md section 3.11)",
                     )
             points_round, points_along = self.kind_tessellation(
-                self.required(t, "tessellation", "")
+                self.required(t, "tessellation", ""), kind
             )
             return Segment(
                 name,
@@ -1103,9 +1132,43 @@ class _Reader:
             parent,
         )
 
-    def kind(self, table: str, value: object) -> Kind:
+    def kind(self, table: str, value: object, limits: Limits | None) -> Kind:
+        if table == "revolved":
+            return self.revolved(value, limits)
         readers = {"pod": self.pod, "ellipsoid": self.ellipsoid, "cobra": self.cobra}
         return readers[table](value)
+
+    def revolved(self, value: object, limits: Limits | None) -> Revolved:
+        t = self.table(value, "revolved")
+        mode_name = self.string(self.required(t, "mode", "revolved."), "revolved.mode")
+        modes = {m.value: m for m in RevolvedMode}
+        if mode_name not in modes:
+            raise self.fail("revolved.mode", f"must be one of {list(modes)}, not {mode_name!r}")
+        mode = modes[mode_name]
+        ring = mode is RevolvedMode.FLOW_THROUGH
+        for key in ("diameter_m", "angle_rad"):
+            if key in t and not ring:
+                raise self.fail(
+                    f"revolved.{key}",
+                    f"acts in the {RevolvedMode.FLOW_THROUGH.value} mode only; this is "
+                    f"{mode_name!r} (oml.md section 3.9)",
+                )
+        self.keys(t, ("mode", "diameter_m", "angle_rad", "section"), "revolved.")
+        # The one section is its own, with no mirror plane of the body through it.
+        self.cell = symmetry.cell(())
+        section = self.section(self.required(t, "section", "revolved."), True, limits)
+        if isinstance(section, Point):
+            raise self.fail("section.type", "a point has no outline to revolve")
+        if not ring:
+            return Revolved(mode, section)
+        field = "revolved.diameter_m"
+        diameter = self.number(self.required(t, "diameter_m", "revolved."), field)
+        if diameter < 0.0:
+            raise self.fail(field, f"must be >= 0, not {diameter!r}")
+        angle = self.number(t.get("angle_rad", 0.0), "revolved.angle_rad")
+        if abs(angle) > math.pi:
+            raise self.fail("revolved.angle_rad", f"must be from -pi to pi, not {angle!r}")
+        return Revolved(mode, section, diameter, angle)
 
     def cobra(self, value: object) -> Cobra:
         """OpenVSP's thirteen parameters, each under its field name. Radii may be 0, as OpenVSP
@@ -1143,9 +1206,13 @@ class _Reader:
             )
         return Pod(length, fineness)
 
-    def kind_tessellation(self, value: object) -> tuple[int, int]:
-        """A kind's points around and along the whole body, OpenVSP's `Tess_W` and `Tess_U`: a pod
-        an ellipsoid and a Cobra all take 4k + 1 points around (measured 2026-12-17)."""
+    def kind_tessellation(self, value: object, kind: Kind) -> tuple[int, int]:
+        """A kind's points around and along the whole body, OpenVSP's `Tess_W` and `Tess_U`: a pod,
+        an ellipsoid and a Cobra all take 4k + 1 points around (measured 2026-12-17). A revolved
+        cross-section has the two the other way about: its points along follow its section, and
+        those are the 4k + 1."""
+        if isinstance(kind, Revolved):
+            return self.revolved_tessellation(value)
         t = self.table(value, "tessellation")
         self.keys(t, ("points_round", "points_along"), "tessellation.")
         field = "tessellation.points_round"
@@ -1164,6 +1231,26 @@ class _Reader:
             POINTS_ALONG_RANGE,
         )
         return n, along
+
+    def revolved_tessellation(self, value: object) -> tuple[int, int]:
+        t = self.table(value, "tessellation")
+        self.keys(t, ("points_round", "points_along"), "tessellation.")
+        around = self.integer(
+            self.required(t, "points_round", "tessellation."),
+            "tessellation.points_round",
+            POINTS_ALONG_RANGE,
+        )
+        field = "tessellation.points_along"
+        n = self.integer(
+            self.required(t, "points_along", "tessellation."), field, KIND_POINTS_ROUND_RANGE
+        )
+        if (n - 1) % KIND_POINTS_ROUND_STEP:
+            raise self.fail(
+                field,
+                f"is {n}; OpenVSP takes only 4k + 1 points along a revolved section and would "
+                "round it up",
+            )
+        return around, n
 
     def vector3(self, value: object, field: str) -> tuple[float, float, float]:
         if not isinstance(value, list) or len(value) != 3:
@@ -1875,6 +1962,15 @@ def _segment_lines(segment: Segment) -> list[str]:
     if isinstance(segment.kind, Cobra):
         lines += ["", "[segment.cobra]"]
         lines += [f"{f} = {_number(getattr(segment.kind, f))}" for f in COBRA_FIELDS]
+    if isinstance(segment.kind, Revolved):
+        k = segment.kind
+        lines += ["", "[segment.revolved]", f"mode = {_string(k.mode.value)}"]
+        if k.diameter_m is not None:
+            lines.append(f"diameter_m = {_number(k.diameter_m)}")
+        if k.angle_rad:
+            lines.append(f"angle_rad = {_number(k.angle_rad)}")
+        whole = symmetry.cell(())
+        lines += ["", "[segment.revolved.section]", *_section_lines(k.section, whole)]
     for plane in segment.mirror_planes:
         normal = ", ".join(_number(c) for c in plane.normal)
         lines += [

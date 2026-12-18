@@ -41,6 +41,11 @@ REVOLUTION_AXIS = (1.0, 0.0, 0.0)
 #: The radius of the sphere an ellipsoid is scaled from. It is 1, so that the scaling matrix's
 #: diagonal is the ellipsoid's three radii as they stand.
 UNIT_SPHERE_RADIUS = 1.0
+#: Where along each parameter of each face a fused body is sampled to check that the result holds it,
+#: off the middle, where faces meet least often, and how far outside the result is still on it, in
+#: mm: far above the Boolean's own tolerance, far below any body.
+UNION_SAMPLES = (0.13, 0.47, 0.81)
+UNION_TOL_MM = 1e-2
 #: A face's point is at a pole when the sine of the angle between its parameter derivatives is at
 #: most this, or one of them vanishes; at a pole they are parallel to rounding.
 POLE_SINE = 1e-9
@@ -90,9 +95,11 @@ def revolved(net):
     start = edges[0].valueAt(edges[0].FirstParameter)
     end = edges[-1].valueAt(edges[-1].LastParameter)
     first, last = App.Vector(start.x, y, z), App.Vector(end.x, y, z)
-    for a, b in ((first, start), (end, last), (last, first)):
-        if (a - b).Length > END_PLANE_TOL_MM:
-            edges.append(Part.makeLine(a, b))
+    # A flow-through section is closed on itself, off the axis, and sweeps out a ring.
+    if not net["round"].get("ring", False):
+        for a, b in ((first, start), (end, last), (last, first)):
+            if (a - b).Length > END_PLANE_TOL_MM:
+                edges.append(Part.makeLine(a, b))
     face = Part.Face(Part.Wire(Part.__sortEdges__(edges)))
     shape = face.revolve(App.Vector(0, y, z), App.Vector(*REVOLUTION_AXIS), FULL_TURN_DEG)
     solid = _one_solid(shape, net["name"], "revolving its outline")
@@ -192,6 +199,72 @@ def _fused(shape, name, what):
     return solids[0] if len(solids) == 1 else Part.Compound(solids)
 
 
+def _holds(shape, point):
+    """Whether a point is inside one of the shape's solids or on its surface. FreeCAD's `isInside`
+    alone calls some points of a surface outside at every tolerance: 4 of 432 on the fused duct and
+    body of revolution, 4e-15 mm from it (measured 2026-12-18). So the distance decides there."""
+    if any(s.isInside(point, UNION_TOL_MM, True) for s in shape.Solids):
+        return True
+    return Part.Vertex(point).distToShape(Part.Compound(shape.Shells))[0] <= UNION_TOL_MM
+
+
+def _union(bodies, name, what):
+    """The bodies fused, faces on one surface merged, and checked to hold every one of them.
+
+    OpenCASCADE's Boolean can return a valid solid that has lost a body where two bodies' faces lie
+    nearly on each other: a slewed duct 40 mm off a plane fused with its image across it came back
+    as the one duct, with no error (measured 2026-12-18). So each body's own surface is sampled,
+    and a point of it outside the result raises ValueError, naming the body."""
+    if len(bodies) == 1:
+        return bodies[0]
+    out = _fused(bodies[0].fuse(bodies[1:]).removeSplitter(), name, what)
+    for i, body in enumerate(bodies):
+        for face in body.Faces:
+            u0, u1, v0, v1 = face.ParameterRange
+            for a in UNION_SAMPLES:
+                for b in UNION_SAMPLES:
+                    p = face.valueAt(u0 + (u1 - u0) * a, v0 + (v1 - v0) * b)
+                    # A planar face's parameter rectangle reaches past its edges.
+                    if not body.isInside(p, UNION_TOL_MM, True):
+                        continue
+                    if not _holds(out, p):
+                        raise ValueError(
+                            f"{name}: {what} lost part of body {i + 1} of {len(bodies)}: its point "
+                            f"({p.x:.3f}, {p.y:.3f}, {p.z:.3f}) mm is outside the result"
+                        )
+    return out
+
+
+def _with_image(solid, normal, name):
+    """The solid fused with its image in the plane through the origin with unit `normal`, one of the
+    coordinate axes.
+
+    The union's half on one side of the plane is the solid's half there with the image of its other
+    half, and the whole is that half and its image, which share a planar face. Fusing the whole
+    solid with its whole image gives the same body where it works, but their faces lie on nearly the
+    same surface wherever the solid is nearly symmetric, and the Boolean then fails: on 5 of 18
+    slewed ducts, once with no error, against 3 this way, which `_union` refuses (measured
+    2026-12-18, oml84_copy_fusing.csv)."""
+    n = App.Vector(*normal)
+    reach = 2 * max(App.Vector(*c).Length for c in _corners(solid.BoundBox))
+    corner = App.Vector(*(0.0 if abs(c) > 0.5 else -reach for c in normal))
+    half_space = Part.makeBox(*(reach if abs(c) > 0.5 else 2 * reach for c in normal), corner)
+    near, far = solid.common(half_space), solid.cut(half_space)
+    image = far.mirror(App.Vector(), n)
+    what = "fusing its copies"
+    half = _union([s for side in (near, image) for s in side.Solids], name, what)
+    return _union([*half.Solids, *half.mirror(App.Vector(), n).Solids], name, what)
+
+
+def _corners(box):
+    return [
+        (x, y, z)
+        for x in (box.XMin, box.XMax)
+        for y in (box.YMin, box.YMax)
+        for z in (box.ZMin, box.ZMax)
+    ]
+
+
 def _surface(solid):
     """The OML's whole surface as one shape: its shell, or a compound of its shells where it is a
     compound of separate solids."""
@@ -204,9 +277,9 @@ def with_copies(solid, copies, name):
     planes, then each of those rotated about the axis to `axis_count` evenly spaced places, all
     about the model's origin. Each copy is the finished body moved exactly, never rebuilt; the
     fused surface meets a copy's plane along a crease where the body crosses it."""
-    bodies = [solid]
     for n in copies["planes"]:
-        bodies += [b.mirror(App.Vector(), App.Vector(*n)) for b in bodies]
+        solid = _with_image(solid, n, name)
+    bodies = list(solid.Solids)
     if copies["axis"] is not None:
         axis = App.Vector(*copies["axis"])
         count = copies["axis_count"]
@@ -216,10 +289,8 @@ def with_copies(solid, copies, name):
                 c = b.copy()
                 c.rotate(App.Vector(), axis, FULL_TURN_DEG * k / count)
                 turned.append(c)
-        bodies += turned
-    if len(bodies) == 1:
-        return solid
-    return _fused(bodies[0].fuse(bodies[1:]).removeSplitter(), name, "fusing its copies")
+        return _union(bodies + turned, name, "fusing its copies")
+    return solid
 
 
 def placed(solid, placement):
@@ -259,7 +330,7 @@ def build_definition(nets, name):
     solids = [build(n) for n in nets]
     if len(solids) == 1:
         return solids[0]
-    return _fused(solids[0].fuse(solids[1:]).removeSplitter(), name, "fusing its segments")
+    return _union([s for solid in solids for s in solid.Solids], name, "fusing its segments")
 
 
 def body(net):

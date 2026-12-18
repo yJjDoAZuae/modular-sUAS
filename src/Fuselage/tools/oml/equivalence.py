@@ -39,7 +39,7 @@ from types import ModuleType
 
 import numpy as np
 
-from oml import cobra, loft, net, pod
+from oml import cobra, loft, net, pod, revolved
 from oml import definition as od
 from oml import placement as pl
 from oml import sections as sec
@@ -126,6 +126,8 @@ def body_size_m(definition: od.Segment, unit_size: float) -> float:
         size = 2.0 * max(kind.radii_m[1], kind.radii_m[2])
     elif isinstance(kind, od.Cobra):
         size = cobra.formula(kind).size_m()
+    elif isinstance(kind, od.Revolved):
+        size = 2.0 * revolved.radius_m(kind, definition.name)
     else:
         size = max(_section_extent_m(st.section) for st in definition.stations)
     return unit_size * size

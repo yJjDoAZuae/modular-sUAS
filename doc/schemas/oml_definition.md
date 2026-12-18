@@ -48,8 +48,8 @@ One loft, and one OpenVSP fuselage component
 that kind of OpenVSP body, which has no stations
 ([oml.md §3.11](../design/oml.md#311-other-openvsp-bodies)). A segment holds exactly one of
 `station` and a kind table: holding both, or neither, is refused, naming the segment. The kinds
-so far are the pod, `[segment.pod]`, the ellipsoid, `[segment.ellipsoid]`, and the Cobra,
-`[segment.cobra]`. Several segments are fused into one solid
+so far are the pod, `[segment.pod]`, the ellipsoid, `[segment.ellipsoid]`, the Cobra,
+`[segment.cobra]`, and the revolved cross-section, `[segment.revolved]`. Several segments are fused into one solid
 where they overlap along the body ([oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored)),
 and the import and export carry each as a component of its name. Segments that do not meet are
 kept as one compound of separate solids (oml.md §3.2); the rendered views take one segment, and the cowls one
@@ -69,6 +69,7 @@ segment without copies (cowl.md OQ-DES-CW44).
 | `pod` | table | — | Not with `station` or another kind | The segment is OpenVSP's pod, below |
 | `ellipsoid` | table | — | Not with `station` or another kind | The segment is OpenVSP's ellipsoid, below |
 | `cobra` | table | — | Not with `station` or another kind | The segment is OpenVSP's Cobra, below |
+| `revolved` | table | — | Not with `station` or another kind | The segment is one cross-section swept around its axis, below |
 
 ### `limits`
 
@@ -137,6 +138,22 @@ The exponents' lower bound is §3.5's: below 2 a superellipse's curvature is inf
 The upper bound and the lengths' are OpenVSP's: it holds no exponent above 10, crashes at a nose
 length of 0 and fails at an aft length of 0.
 
+### `[segment.revolved]`
+
+A revolved cross-section, OpenVSP's body of revolution
+([oml.md §3.9](../design/oml.md#39-bodies-of-revolution)): one section in a plane through the axis,
+its width along $+x$ with the left-hand edge of its box at the segment's origin, swept around the
+axis. It is round about its axis, so no mirror plane is refused for its symmetry. A section that
+meets or crosses the axis anywhere but at a half's two ends is refused when the body is built, not
+when the file is read (oml.md OQ-DES-OML80). It is not yet read from or written to OpenVSP.
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `mode` | string | — | `"upper"`, `"lower"` or `"flow_through"` | Which part of the section is swept: the half above its horizontal center line, which lies on the axis, the half below it, or all of it, held off the axis (OpenVSP's `Mode`) |
+| `diameter_m` | float | m | ≥ 0; required in the `flow_through` mode, refused in the others | The ring's diameter, across the axis between the middles of the section's left-hand edge (OpenVSP's `Diameter`) |
+| `angle_rad` | float | rad | ∈ [−π, π]; optional, default 0; refused outside the `flow_through` mode | The section's tilt about the middle of its left-hand edge, positive turning its far end toward the axis (OpenVSP's `Angle`, in degrees) |
+| `section` | table | — | Required | The section, with the keys of a station's section below, all of them held: no mirror plane or symmetry leaves any out. A `point` is refused |
+
 ### `[segment.tessellation]`
 
 The number of points OpenVSP's analysis tools facet the body with around it
@@ -151,8 +168,8 @@ body.
 
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
-| `points_round` | integer | — | A loft: $8k + 1$ for an integer $k$, from 9 to 1001. A pod, an ellipsoid or a Cobra: $4k + 1$, from 5 to 1001 | Points around each section (OpenVSP's `Tess_W`). OpenVSP takes only these values, a fuselage's and the other kinds' differing, and rounds any other up, so another value is refused rather than changed. Today's bodies record the committed `.vsp3`'s values, 201 for the nose and 401 for the tail ([oml.md §2.1](../design/oml.md#21-what-it-holds)) |
-| `points_along` | integer | — | ∈ [2, 1000]; required in a segment of a kind, refused in a loft | Points along the whole body of a kind without stations (OpenVSP's `Tess_U`) |
+| `points_round` | integer | — | A loft: $8k + 1$ for an integer $k$, from 9 to 1001. A pod, an ellipsoid or a Cobra: $4k + 1$, from 5 to 1001. A revolved cross-section: from 2 to 1000 | Points around each section (OpenVSP's `Tess_W`; a body of revolution's `Tess_U`). OpenVSP takes only these values, a fuselage's and the other kinds' differing, and rounds any other up, so another value is refused rather than changed. Today's bodies record the committed `.vsp3`'s values, 201 for the nose and 401 for the tail ([oml.md §2.1](../design/oml.md#21-what-it-holds)) |
+| `points_along` | integer | — | ∈ [2, 1000]; a revolved cross-section: $4k + 1$, from 5 to 1001; required in a segment of a kind, refused in a loft | Points along the whole body of a kind without stations (OpenVSP's `Tess_U`), or along a revolved cross-section's section (a body of revolution's `Tess_W`) |
 
 The value sets how far OpenVSP's facets miss its own surface (their chord sag). On today's tail
 that is 1.45 mm at 17 points around the circumference, 0.22 mm at 73 and 0.0074 mm at 401.

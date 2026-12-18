@@ -1333,6 +1333,10 @@
    "reason": "the pod outline's tail span control points as fractions of its length and largest radius (PodGeom.cpp)",
    "unit": "none"
   },
+  "oml.revolved.ON_AXIS_TOL": {
+   "reason": "a fraction of a section's size",
+   "unit": "none"
+  },
   "oml.sections.ON_PLANE_TOL": {
    "reason": "a fraction of a section's size",
    "unit": "none"
@@ -1546,6 +1550,15 @@
    "reason": "the radius of the sphere an ellipsoid is scaled from, 1 so that the matrix diagonal is the radii",
    "unit": "none"
   },
+  "oml_solid.UNION_SAMPLES": {
+   "reason": "places along a face's parameter range, as fractions of it",
+   "unit": "none"
+  },
+  "oml_solid.UNION_TOL_MM": {
+   "reason": "FreeCAD's own lengths: how far outside a fused solid a body's point may lie",
+   "unit": "mm",
+   "regime": "boundary"
+  },
   "oml_station_figures.BACKGROUND_RGB": {
    "reason": "a color",
    "unit": "none"
@@ -1574,7 +1587,7 @@
    "reason": "OCCT's Precision::Confusion in FreeCAD's model unit, inside FreeCAD",
    "unit": "mm"
   },
-  "oml_station_study.cap_vs_openvsp.DIRECTIONS": {
+  "oml_station_study.cap_vs_openvsp.DIRECTIONS_RAD": {
    "reason": "the end controls measured, angles and slews",
    "unit": "rad"
   },

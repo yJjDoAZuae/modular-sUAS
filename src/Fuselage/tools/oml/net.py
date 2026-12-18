@@ -8,8 +8,8 @@ not a point is closed by a planar face (oml.md section 3.3 items 5, 11 and 12), 
 make of the finished body (section 3.2), after it is placed by its location and rotation, composed
 up its chain of parents (section 2.1). A round run of circles carries, in place of its loft's patches,
 its outline on one side of its axis, which FreeCAD revolves, and the patches of any end cap, which
-FreeCAD closes and fuses to it (section 3.9); a pod carries its outline the same way, with no caps
-(section 3.11). The FreeCAD side is
+FreeCAD closes and fuses to it (section 3.9); a pod and a revolved cross-section carry their outline
+the same way, with no caps (sections 3.11 and 3.9). The FreeCAD side is
 `src/Fuselage/freecad/oml_solid.py`.
 """
 
@@ -19,7 +19,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from oml import caps, loft, pod
+from oml import caps, loft, pod, revolved
 from oml import definition as od
 from oml import placement as pl
 
@@ -74,6 +74,14 @@ def scaled(definition: od.Segment, u: float) -> od.Segment:
         c = definition.kind
         lengths = {f: getattr(c, f) * u for f in od.COBRA_FIELDS if f not in od.COBRA_POWERS}
         return replace(definition, kind=replace(c, **lengths))
+    limits = definition.limits
+    if limits is not None:
+        limits = od.Limits(limits.min_corner_radius_m * u, limits.max_setback_m * u)
+    if isinstance(definition.kind, od.Revolved):
+        k = definition.kind
+        diameter = None if k.diameter_m is None else k.diameter_m * u
+        k = replace(k, section=_scaled_section(k.section, u), diameter_m=diameter)
+        return replace(definition, kind=k, limits=limits)
     stations = tuple(
         replace(
             st,
@@ -84,9 +92,6 @@ def scaled(definition: od.Segment, u: float) -> od.Segment:
         )
         for st in definition.stations
     )
-    limits = definition.limits
-    if limits is not None:
-        limits = od.Limits(limits.min_corner_radius_m * u, limits.max_setback_m * u)
     return replace(definition, stations=stations, limits=limits)
 
 
@@ -176,19 +181,26 @@ def control_net(definition: od.Segment, u: float = 1.0, placement: tuple | None 
     body = scaled(definition, u)
     copies = body.copies
     if isinstance(body.kind, od.Pod):
-        revolved = {"outline": pod_outline(body.kind), "axis_mm": [0.0, 0.0], "caps": []}
+        turned = {"outline": pod_outline(body.kind), "axis_mm": [0.0, 0.0], "caps": []}
+    elif isinstance(body.kind, od.Revolved):
+        turned = {
+            "outline": revolved_outline(body.kind, body.name),
+            "axis_mm": [0.0, 0.0],
+            "caps": [],
+            "ring": body.kind.mode is od.RevolvedMode.FLOW_THROUGH,
+        }
     elif body.round:
         first = body.stations[0]
-        revolved = {
+        turned = {
             "outline": outline(body),
             "axis_mm": [first.y_m * MM_PER_M, first.z_m * MM_PER_M],
             "caps": round_caps(body),
         }
     else:
-        revolved = None
+        turned = None
     return {
         "name": body.name,
-        "round": revolved,
+        "round": turned,
         "ellipsoid": (
             {"radii_mm": [r * MM_PER_M for r in body.kind.radii_m]}
             if isinstance(body.kind, od.Ellipsoid)
@@ -196,7 +208,7 @@ def control_net(definition: od.Segment, u: float = 1.0, placement: tuple | None 
         ),
         "placement": _placement(placement, u),
         "patches": []
-        if body.kind is not None or revolved is not None
+        if body.kind is not None or turned is not None
         else [_plain(p) for p in cell_patches(body)],
         "mirror_normals": [list(p.normal) for p in body.mirror_planes],
         "flat_ends_mm": [] if body.kind is not None else flat_ends_mm(body),
@@ -218,6 +230,18 @@ def pod_outline(p: od.Pod) -> list[dict]:
             "weights": [1.0] * len(span),
         }
         for span in pod.outline_m(p)
+    ]
+
+
+def revolved_outline(kind: od.Revolved, name: str) -> list[dict]:
+    """A revolved cross-section's outline (oml.md section 3.9) as the round segment's is carried:
+    its spans in the plane z = 0 on the side of +y, in mm, exact."""
+    return [
+        {
+            "poles": [[x * MM_PER_M, r * MM_PER_M, 0.0] for x, r in span.poles],
+            "weights": span.weights.tolist(),
+        }
+        for span in revolved.outline(kind, name)
     ]
 
 
