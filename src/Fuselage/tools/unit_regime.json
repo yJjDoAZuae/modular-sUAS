@@ -1045,6 +1045,10 @@
    "reason": "how far their weights may differ, as a ratio",
    "unit": "none"
   },
+  "oml.cobra.SIZE_SAMPLES": {
+   "reason": "a count of samples along the body",
+   "unit": "none"
+  },
   "oml.cobra.TANGENT_TOL": {
    "reason": "the bisection stop for the outline's tangent point, relative to the nose radius",
    "unit": "none"
@@ -1145,12 +1149,24 @@
    "reason": "a count of OpenVSP facets around a section",
    "unit": "none"
   },
+  "oml.equivalence.FACE_SAMPLES": {
+   "reason": "a count of samples each way over a face",
+   "unit": "none"
+  },
   "oml.equivalence.MM_PER_M": {
    "reason": "the report's conversion: FreeCAD measures in millimeters and OpenVSP in meters, and the report states distances in millimeters",
    "unit": "none"
   },
   "oml.equivalence.PATCH_SAMPLES": {
    "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml.equivalence.POLE_FRACTION": {
+   "reason": "a fraction of the body's size",
+   "unit": "none"
+  },
+  "oml.equivalence.POLE_WS": {
+   "reason": "values of OpenVSP's own surface parameter w",
    "unit": "none"
   },
   "oml.equivalence.SECTION_SAMPLES": {
@@ -1433,6 +1449,10 @@
    "reason": "the angle FreeCAD's Shape.rotate takes, which is in degrees: this module is the FreeCAD side of net.py's conversion",
    "unit": "deg",
    "regime": "boundary"
+  },
+  "oml_solid.POLE_SINE": {
+   "reason": "the sine of an angle between a face's parameter derivatives",
+   "unit": "none"
   },
   "oml_solid.REVOLUTION_AXIS": {
    "reason": "a unit direction, the x axis a round segment is revolved about",
@@ -3021,7 +3041,7 @@
    "reason": "dimensionless: the 1 of clamped cosines, of a unit sign, of a relative tolerance's floor and of patch parameter ranges"
   },
   "oml.cobra": {
-   "allowed": 16,
+   "allowed": 18,
    "reason": "dimensionless: the 1 of the superellipse (x/a)^p + (r/b)^p = 1 and of its exponent 1/p, and of the cosine blend between the nose and aft exponents"
   },
   "oml.definition": {
@@ -3029,7 +3049,7 @@
    "reason": "dimensionless numbers: the smoothstep polynomials' coefficients and ends, a unit normal's length 1, and the keystone's open interval (0, 1)"
   },
   "oml.equivalence": {
-   "allowed": 4,
+   "allowed": 6,
    "reason": "dimensionless: parameter-range ends, and the 1 of a parameter range divided into grid cells"
   },
   "oml.loft": {

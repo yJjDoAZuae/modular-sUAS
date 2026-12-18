@@ -1620,7 +1620,9 @@ a stated tolerance**, kept visibly separate from the exact types of §3.1:
 1. **Exponent range.** n = 2 is an ellipse and is built as one (§3.1). For 1 < n < 2 the curve's
    curvature is infinite where it crosses its axes, so no B-spline matches it and no inward
    offset of it exists; such a section is refused. The supported range is n > 2, including
-   OpenVSP's separate exponents for the two axes, each above 2.
+   OpenVSP's separate exponents for the two axes, each above 2. This refusal was never decided, and
+   its reasons do not hold as stated; which exponents are built is open in
+   [OQ-DES-OML70](#open-questions).
 2. **Built in the symmetry cell.** The approximation is built in the section's own symmetry
    cell, a quadrant, or an octant when the two semi-axes are equal, and mirrored, so it is
    exactly symmetric. A superellipse meets its axes square, so the approximation's ends are
@@ -2939,7 +2941,8 @@ section by keeping the ratio $y/z$ of the direction it is asked for; both are ho
 the surface, not part of its shape.
 
 **What a Cobra may hold.** Every exponent is from 2 to 10: below 2 a superellipse's curvature is
-infinite on its axes, as §3.5 refuses, and 10 is OpenVSP's limit. The two lengths must be above 0,
+infinite on its axes, as §3.5 refuses, and 10 is OpenVSP's limit. OpenVSP takes 1 to 10, and
+whether the range below 2 is built is open in [OQ-DES-OML70](#open-questions). The two lengths must be above 0,
 since OpenVSP crashes at a nose length of 0 and fails at an aft length of 0; a radius may be 0, as
 OpenVSP takes it, but the body must have a width and a height somewhere (measured 2026-12-17).
 A Cobra is symmetric about $y = 0$; about $z = 0$ where its upper and lower radii and exponents are
@@ -3318,8 +3321,14 @@ kind reaches along its body. The angle, the volume and the wetted area are judge
 Measured on one case of each, OpenVSP's surface lies from the defined shape at 9.8 × 10⁻⁵ of the
 size for a pod, 1.87 × 10⁻⁴ for an ellipsoid and 1.0 × 10⁻⁵ to 6.7 × 10⁻⁵ for a Cobra away from
 its nose ([oml68_kind_departures.csv](../data/oml68_kind_departures.csv)). An elongated ellipsoid
-that fails would be a finding about OpenVSP's ellipsoid, as the nose circle's 0.0116 mm is.
-**Not yet implemented** (IP-OML-70).
+that fails would be a finding about OpenVSP's ellipsoid, as the nose circle's 0.0116 mm is. Such a
+segment closes to a point at its ends, and there its normal has no direction: at a pointed tip,
+such as the pod's tail, every direction of the tip's cone is a normal. So the angle skips a point
+at a pole of either surface, as it skips the pole of a flat end cap: on OpenVSP's surface where the
+points around the body at that u coincide, within 10⁻⁹ of the size, and on the solid where a face's
+parameter derivatives are parallel or one vanishes. The solid's faces are sampled on a 25 by 25 grid
+of each face's parameters, planar faces left out, and OpenVSP's surface on the 41 by 64 grid used
+between the stations, searched between its points as there (IP-OML-70).
 
 **The Cobra is judged as any other difference** (decided 2026-12-17,
 [OQ-DES-OML69](#open-questions)), including where OpenVSP's surface leaves its own formula. In its
@@ -3510,7 +3519,7 @@ judged (§6).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML70 | How does §3.5's 1 % curvature limit apply next to a superellipse's axes, where for an exponent just above 2 the curvature rises from zero faster than any fit can follow? | Blocking IP-OML-72 |
+| OQ-DES-OML70 | Which superellipse exponents, of the 1 to 10 OpenVSP takes, are built, and how does §3.5's 1 % curvature limit apply next to the axes, where below 2 the curvature is infinite and just above 2 it rises from zero faster than any fit can follow? | Blocking IP-OML-72 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -9442,79 +9451,132 @@ where the useful information is.
 §6, "The Cobra is judged as any other difference"; the data in
 [oml68_kind_departures.csv](../data/oml68_kind_departures.csv).
 
-### OQ-DES-OML70 — How the curvature limit applies next to a superellipse's axes for an exponent just above 2 — OPEN
+### OQ-DES-OML70 — Which superellipse exponents are built, and how the curvature limit applies next to the axes — OPEN
 
 **Problem**
 
-A superellipse is the curve $|y/a|^n + |z/b|^n = 1$, with semi-axes $a$ and $b$ and exponent $n$;
-$n = 2$ is an ellipse, and a larger $n$ gives a squarer curve. No FreeCAD curve represents it
-exactly for $n > 2$, so the design builds it in a second class of shapes, fitted to a stated
-tolerance (§3.5, decided in OQ-DES-OML58). A fit is a quintic B-spline, a smooth piecewise
-polynomial curve, with four checks against the formula: its distance within 0.002 % of the body's
-size; its curvature within 1 % of the curve's largest curvature; the same count of curvature maxima
-and minima; and, across a jump in the formula's curvature, a smoothed jump with no extra maximum
-or minimum, in place of the 1 % limit. Exponents from 1 to 2 are refused, since the curvature is
-infinite on the axes there; every $n > 2$ is supported.
+A superellipse is the curve $|y/a|^n + |z/b|^n = 1$, with semi-axes $a$ and $b$ and exponent $n$.
+At $n = 1$ it is four straight lines, a rhombus; at $n = 2$ an ellipse; a larger $n$ gives a squarer
+curve, and between 1 and 2 the curve lies between the rhombus and the ellipse. No FreeCAD curve
+represents it exactly except at $n = 1$ and $n = 2$, so the design builds it in a second class of
+shapes, fitted to a stated tolerance (§3.5, decided in OQ-DES-OML58). A fit is a quintic B-spline, a
+smooth piecewise polynomial curve. It is built in one quadrant and mirrored, its ends meeting the
+axes square, and it has four checks against the formula:
 
-For $n > 2$ the curvature is zero where the curve crosses an axis, and rises with the distance $s$
-along the curve as $s^{n-2}$. For $n$ near 3 or above that is a gentle rise, which a fit follows.
-For $n$ just above 2 the power $n - 2$ is small, so the curvature climbs from zero to most of its
-value within a vanishingly short length: at $n = 2.2$, a thousandth of the radius from the axis it
-is already a quarter of its value there, and to fall below 1 % of the largest curvature it must be
-within about $10^{-10}$ of the radius. A polynomial cannot follow that. Measured (Evidence), the fit's
-curvature at the axis stays 30 % to 77 % of the largest curvature away from the formula's for
-$n$ from 2.05 to 2.2, however many poles it is given, up to 300, and 5 % at $n = 2.5$; from $n = 3$
-the 1 % limit is met everywhere with 13 to 34 poles. The rise is continuous, so it is not a jump in
-the formula's curvature, and §3.5 does not say whether the 1 % limit holds there.
+- its distance within 0.002 % of the body's size;
+- its curvature within 1 % of the curve's largest curvature;
+- the same count of curvature maxima and minima;
+- across a jump in the formula's curvature, a smoothed jump with no extra maximum or minimum, in
+  place of the 1 % limit.
 
-This matters for the Cobra (§3.11), the one superellipse being built. Its section exponents blend by
-a cosine from the nose values to the aft values, so any Cobra with an exponent of 2 at one end and a
-different one at the other has sections with every exponent between, those just above 2 included;
-and its plan- and side-view outlines are superellipses of exponent `PowX`, whose tips have the same
-rise for `PowX` just above 2. Such a Cobra cannot be fitted to §3.5 as written, so it cannot be
-built. Cobras whose exponents are all 2, or all 3 and above, are not affected; nor are the airfoils
-of the same class (§3.10), which have no such axis.
+The one superellipse being built is OpenVSP's Cobra (§3.11). Its sections are superellipses, and so
+are its plan and side outlines near the tip (exponent `PowX`). OpenVSP takes every exponent from 1
+to 10. The design refuses exponents below 2. That rule was written 2026-11-30, when the
+superellipse was deferred, and it was never put as a question or measured. Its reasons were that no
+B-spline matches the curve, whose curvature is infinite on the axes for $1 < n < 2$, and that no
+inward offset of it exists. Neither holds as stated. Each range of exponents behaves differently
+next to the axes, where the curve crosses them, measured as a distance $s$ along the curve:
+
+- **$n = 1$.** Straight lines, built exactly. They meet each axis at a corner, which turns by
+  $2\arctan(b/a)$, 90° when $a = b$. A corner on the plane $y = 0$, or on $z = 0$ where it is a
+  mirror plane, cannot meet that plane square, which §3.4 item 3 requires of every mirror plane. So
+  such a section can be built only with that plane not given as a mirror plane, and its corner is
+  a sharp point, as a rectangle's corner is (§3.4).
+- **$1 < n < 2$.** The curve meets the axes square and has no corner. Its curvature rises without
+  bound as $s^{n-2}$, which is infinite at the axis. A fit meets the distance limit at every exponent
+  measured, with 13 to 81 poles. For $n \ge 1.8$ it does so with the formula's one curvature
+  extremum per quadrant. For $n \le 1.5$ it adds 4 to 24 curvature maxima and minima next to the
+  axes, where its curvature climbs to between 45 and 89 000 times the formula's curvature on the
+  diagonal. The 1 % limit has no value there, since the largest curvature is infinite.
+- **$2 < n < 3$.** The curvature is zero on the axis and rises as $s^{n-2}$, from zero to most of
+  its value within a vanishingly short length when $n$ is just above 2. At $n = 2.2$ it reaches a
+  quarter of its value a thousandth of the radius from the axis. To fall below 1 % of the largest
+  curvature, a point must be within about $10^{-10}$ of the radius of the axis. The fit's curvature
+  at the axis stays 30 % to 77 % of the largest curvature away from the formula's for $n$ from 2.05
+  to 2.2, however many poles it is given, up to 300, and 5 % away at $n = 2.5$.
+- **$n = 2$ and $n \ge 3$.** The 1 % limit is met everywhere, with 13 to 34 poles.
+
+The inward offset that a printed wall needs exists in every range. Where the curvature is greater
+than one over the wall's thickness, as it is next to the axes for $n < 2$, the offset folds back on
+itself and is trimmed to a crease in the inner surface, as a rectangle's inner corner is. The
+cowl's erosion has not built such a wall yet.
+
+This matters because a Cobra blends its section exponents by a cosine from the nose values to the
+aft values. So any Cobra with an exponent of 2 at one end and a different one at the other has
+sections with every exponent in between. As the rules stand, a Cobra with any exponent just above 2
+cannot be fitted, and a Cobra with any exponent below 2, which OpenVSP holds, cannot be defined or
+imported. The airfoils of the same class (§3.10) have no such axis and are not affected.
 
 *Posed 2026-12-17, found fitting the Cobra's surface for IP-OML-55.*
 
+*Re-posed 2026-12-18: widened from exponents just above 2 to every exponent OpenVSP takes, 1 to
+10, since the project owner asked why exponents from 1 to 2 are refused when a section may have
+corners. The refusal had never been decided.*
+
 **Alternatives**
 
-1. **The rise from the axis is treated as a jump.** Next to each axis, the fit's curvature at the
-   axis is what the fit gives, and the 1 % limit is replaced, from the axis to where the fit's
-   curvature first meets the formula's within 1 %, by §3.5's rule for a jump: no curvature maximum
-   or minimum the formula lacks there. The distance limit holds throughout, and the report gives the
-   length of that region, as it gives a smoothed jump's.
-   *Benefits.* Every measured exponent passes with 13 poles and no extra maximum or minimum; for
-   $n \ge 3$ the region is empty and the 1 % limit holds everywhere, as it does now. It reuses a
-   rule §3.5 already has, for a rise the fit cannot resolve.
-   *Drawbacks.* Within the region the fit's curvature departs from the formula's by up to 80 % of
-   the largest curvature, over up to 6.5 % of the radius at $n = 2.2$; the curve is nonetheless
-   within the distance limit there, and mirrored across the axis it stays curvature-continuous.
+In every alternative, the distance limit holds over the whole curve, and $n = 2$ is built as an
+ellipse (§3.1). The **axis region** is the stretch from an axis to where the fit's curvature first
+comes within 1 % of the formula's. Below 2 that 1 % is of the formula's own curvature at the point,
+since its largest is infinite. The report gives the region's length, as it gives a smoothed jump's.
+
+1. **Exponents from 2 to 10; next to an axis, the rise is treated as a jump.** Below 2 is still
+   refused. Within the axis region, the 1 % limit is replaced by §3.5's rule for a jump: no curvature
+   maximum or minimum the formula lacks.
+   *Benefits.* Every measured exponent from 2 to 10 passes with 13 to 34 poles. For $n \ge 3$ the
+   region is empty, so nothing changes there. It reuses a rule §3.5 already has.
+   *Drawbacks.* A Cobra that OpenVSP holds with an exponent below 2 can be neither defined nor
+   imported. Within the region, for $n$ just above 2, the fit's curvature departs from the formula's
+   by up to 80 % of the largest curvature, over up to 6.5 % of the radius.
    *Prerequisites.* None.
-2. **The same, with the fit's curvature at the axis set to the formula's, zero.** The fit is
-   constrained so that its curvature is zero on each axis, as the formula's is, and the 1 % limit is
-   replaced next to the axis as in alternative 1.
-   *Benefits.* The curvature at the axis itself is the formula's, and the mirrored section's
-   curvature there is zero on both sides.
-   *Drawbacks.* Measured, the fit then has to climb steeply just off the axis, and adds curvature
-   maxima and minima: it fails at $n$ = 2.05 and 2.2 with 200 to 340 poles, and at $n = 2$ (an
-   ellipse, whose curvature on the axis is not zero) it is wrong outright; it passes at 2.5 with 17
-   poles over a region of 15 % of the radius.
+2. **As alternative 1, with the fit's curvature on the axis set to the formula's, zero.**
+   *Benefits.* The curvature at the axis itself is the formula's.
+   *Drawbacks.* Measured, the fit adds curvature maxima and minima. It fails at $n$ = 2.05 and 2.2
+   with 200 to 340 poles. At $n = 2$, an ellipse, whose curvature on the axis is not zero, it is
+   wrong outright. Below 2 the formula's curvature on the axis is infinite and cannot be matched.
    *Prerequisites.* None.
-3. **Alternative 1 with a stated longest region.** As alternative 1, with the region next to each
-   axis limited to a stated length, such as 10 % of the radius, beyond which the fit is refused.
-   *Benefits.* Bounds how far the curvature may depart, so a fit that departs over much of the
-   curve is caught.
-   *Drawbacks.* One more number, set from one sweep of exponents; the measured regions are 0.9 % to
-   6.5 % of the radius, so 10 % would refuse nothing measured.
+3. **As alternative 1, with a stated longest axis region,** such as 10 % of the radius, beyond
+   which the fit is refused.
+   *Benefits.* Catches a fit that departs over much of the curve.
+   *Drawbacks.* One more number, set from one sweep. The measured regions are 0.9 % to 6.5 % of the
+   radius above 2, and 10 % at $n = 1.8$, so 10 % would refuse nothing measured above 2.
    *Prerequisites.* The longest region chosen.
+4. **Exponents above 1 to 10, with the jump rule from 1.8.** As alternative 1, extended down to a
+   stated lowest exponent, such as 1.8, the lowest measured that keeps the formula's extrema. Below
+   it, refused.
+   *Benefits.* Every exponent it admits keeps the formula's curvature extrema, with 13 to 15 poles
+   below 2. It admits the exponents near 2 that a Cobra blending through 2 reaches.
+   *Drawbacks.* A bound set from one sweep. It still refuses OpenVSP's Cobras from 1 to 1.8, which
+   are those whose sections look most cornered.
+   *Prerequisites.* The lowest exponent chosen, with a denser sweep from 1.5 to 1.8.
+5. **Exponents above 1 to 10; below 2, the axis region keeps only the distance limit.** As
+   alternative 1, and from 1 to 2 the extremum rule is also lifted within the axis region, so that
+   only the distance limit holds there. Outside the region, every check holds.
+   *Benefits.* Admits every exponent OpenVSP takes except 1. Each passes the distance limit, with
+   31 to 81 poles at $n \le 1.5$. The curvature departs only where the formula's own curvature
+   exceeds anything a polynomial, or a printer, can follow.
+   *Drawbacks.* Next to the axes, the fitted section's curvature has 4 to 24 maxima and minima that
+   the formula lacks, over 5 % to 8.5 % of the radius at $n \le 1.5$. A surface built from it is
+   fair to the distance limit but not in curvature there. More poles than any other section type.
+   *Prerequisites.* None.
+6. **Alternative 5, and $n = 1$ as straight lines with a sharp point on each axis.** An exponent of
+   1 is built exactly as lines, and its corners are sharp points (§3.4). A Cobra with such a corner
+   on a plane is refused if that plane is given as a mirror plane, since the corner cannot meet it
+   square.
+   *Benefits.* Admits every exponent OpenVSP takes, a rhombus-sectioned Cobra included, exactly at
+   $n = 1$.
+   *Drawbacks.* As alternative 5. A Cobra at $n = 1$ is built without the mirror plane through its
+   corner, so it is not built in its symmetry cell (§3.5 item 2), and its symmetry is not enforced
+   there by construction. Sharp points in a loft are decided but not yet built.
+   *Prerequisites.* The sharp points of §3.4 (not delivered).
 
 **Recommendation**
 
-Alternative 1. It is the only treatment that fits every exponent the design supports, and it holds
-the fit to the same rule §3.5 already applies where the formula's curvature changes faster than a
-smooth curve can follow; for $n \ge 3$ it changes nothing. A stated longest region (alternative 3)
-adds a number that refuses no measured case.
+Alternative 6. It builds every Cobra that OpenVSP takes, and it holds every check except where
+the formula itself asks for more than any smooth curve can give. That is next to the axes, where
+the curvature is infinite below 2 and climbs too steeply just above it, and it is exact at
+$n = 1$. Alternative 4 is the choice if curvature extrema that the formula lacks are not acceptable
+anywhere on a printed section, at the cost of refusing the most cornered Cobras.
 
 **Evidence**
 
@@ -9532,6 +9594,22 @@ measured at 8 000 points ([oml70_superellipse_axis.csv](../data/oml70_superellip
 | 3 | passes, 13 poles | 13, none | 13, none |
 | 4 | passes, 21 poles | 21, none | 21, none |
 | 10 | passes, 34 poles | 34, none | 34, none |
+
+*2026-12-18.* The same fit for exponents from 1.05 to 1.95, with the ends square and the
+curvature on the axis whatever the fit gives, knots added until the distance limit holds and the
+fit has the formula's one curvature extremum per quadrant, and again until the distance limit alone
+holds ([oml70_superellipse_below_two.csv](../data/oml70_superellipse_below_two.csv)). The axis
+region is measured against the formula's own curvature at each point.
+
+| Exponent | Distance limit alone: poles, extra extrema, region | Extrema kept too |
+| --- | --- | --- |
+| 1.05 | 81, 24, 5.8 % of the radius | fails at 220 poles |
+| 1.2 | 59, 12, 8.5 % | fails at 224 |
+| 1.5 | 31, 4, 4.8 % | fails at 247 |
+| 1.8 | 15, none, 10 % | passes, 15 poles |
+| 1.95 | 13, none, 7.6 % | passes, 13 poles |
+
+OpenVSP 3.50.5 gives each of the Cobra's seven exponents the range 1 to 10.
 
 ## Test Strategy
 
@@ -9781,6 +9859,10 @@ measured at 8 000 points ([oml70_superellipse_axis.csv](../data/oml70_superellip
 | `test_oml_equivalence_authored_file_no_between_verdict` | One report of today's tail, every measure at its tolerance but the between-stations distance (2.3 mm) and angle (24.7°), judged as authored and as exported; the same with those two at their tolerances | Authored passes; exported fails, naming exactly the two measures both ways; at the tolerances, exported passes |
 | `test_oml_loft_patch_normal_is_exact` | Interior points of every patch of today's nose | `loft.patch_normal` is the unit cross product of the patch's exact first derivatives |
 | `test_oml_equivalence_compgeom_ignores_file_tessellation` | Today's `.vsp3` with the tail's points around set to 17, and as committed | The check's volume and wetted area are the same for both, `CompGeom` having run at 401 points around |
+| `test_oml_equivalence_kind_whole_surface` | A pod 4 m long of fineness 5 and an ellipsoid of radii 1, 0.5 and 0.3 m, each exported | The report names the kind, has no at-stations or between-stations measures, and gives the whole surface both ways with where its largest distance lies; OpenVSP's surface lies 0.157 mm from the pod's solid and 0.187 mm from the ellipsoid's, within 2 %; the poles are skipped by the angle; the verdict is pass, against tolerances of 0.32 mm and 0.2 mm |
+| `test_oml_equivalence_kind_sizes` | The same pod at `U` = 1, the ellipsoid at `U` = 2, and the tapered Cobra of `test_oml_cobra.py` | Sizes of 1.6 m, 2.0 m and 1.2 m; the Cobra's at-stations tolerance is 0.02 % of its size |
+| `test_oml_equivalence_kind_surface_judged_at_stations_tolerance` | A pod's report with the surface distance at its at-stations tolerance, and at 1.5 times it, judged as exported and as authored | At the tolerance, pass for both; over it, fail for both, naming the surface both ways; no at-stations verdict is given |
+| `test_oml_equivalence_cobra_waits_for_solid` | The tapered Cobra in OpenVSP | The check refuses, naming IP-OML-72, since the Cobra's solid is not built yet |
 | `test_oml_loft_patches_are_the_defining_formula` | Today's spans | Each patch equals the span's formula, evaluated independently with the controls spread by the quintic, to rounding |
 | `test_oml_two_spans_square_is_parameterized_differently_in_each_span` | A square between two spans | Its half sides' end slopes differ between the spans (§3.3 item 5) |
 | `test_oml_two_spans_patches_are_the_span` | The two spans' patches built in FreeCAD | Equal to the spans' formula, to 10⁻¹⁵ m |

@@ -16,8 +16,12 @@ section 6, OQ-DES-OML3; IP-OML-16):
 - **the volume** and **the wetted area**: FreeCAD's exact solid against OpenVSP's `CompGeom`, run at
   `COMPGEOM_POINTS_ROUND` points around whatever the file holds.
 
-The tolerances are in proportion to the body's size, its largest station width or height (oml.md
-section 6, OQ-DES-OML24).
+For a segment without stations, a pod, an ellipsoid or a Cobra, the whole surface is measured both
+ways in place of the measures at and between the stations, and judged against the at-stations
+tolerance (oml.md section 6, OQ-DES-OML68; IP-OML-70).
+
+The tolerances are in proportion to the body's size, its largest width or height (oml.md section 6,
+OQ-DES-OML24).
 
 Distances are OpenVSP's exact projection (`ProjPnt01I`) one way and OpenCASCADE's exact
 point-to-shape distance the other. OpenVSP's model unit is the meter and FreeCAD's the millimeter;
@@ -35,8 +39,8 @@ from types import ModuleType
 
 import numpy as np
 
+from oml import cobra, loft, net, pod
 from oml import definition as od
-from oml import loft, net
 from oml import placement as pl
 from oml import sections as sec
 
@@ -48,6 +52,15 @@ W_SAMPLES = 64
 #: this many along.
 SECTION_SAMPLES = 64
 PATCH_SAMPLES = 5
+#: The grid over each curved face of a segment without stations that is projected onto OpenVSP's
+#: surface, in each of the face's parameters (OQ-DES-OML68).
+FACE_SAMPLES = 24
+#: A point of OpenVSP's surface is at a pole, where the surface closes to a point and its normal
+#: has no direction, when the points around it at that u lie within this fraction of the body's
+#: size of one another. A pole's points coincide to rounding, about 1e-16 of the size.
+POLE_FRACTION = 1e-9
+#: The values of w at which a pole's points around the body are compared.
+POLE_WS = (0.0, 0.25, 0.5, 0.75)
 #: How far in u from a station OpenVSP's samples count as at it.
 STATION_U_BAND = 0.02
 
@@ -103,9 +116,19 @@ def _section_extent_m(section: od.Section) -> float:
 
 
 def body_size_m(definition: od.Segment, unit_size: float) -> float:
-    """The body's size at unit size `unit_size`: its largest station width or height (oml.md
-    section 6), which the unit size multiplies."""
-    return unit_size * max(_section_extent_m(st.section) for st in definition.stations)
+    """The body's size at unit size `unit_size`, which the unit size multiplies: a loft's largest
+    station width or height, and a kind's largest width or height along its body (oml.md section
+    6, OQ-DES-OML68)."""
+    kind = definition.kind
+    if isinstance(kind, od.Pod):
+        size = 2.0 * pod.radius_m(kind)
+    elif isinstance(kind, od.Ellipsoid):
+        size = 2.0 * max(kind.radii_m[1], kind.radii_m[2])
+    elif isinstance(kind, od.Cobra):
+        size = cobra.formula(kind).size_m()
+    else:
+        size = max(_section_extent_m(st.section) for st in definition.stations)
+    return unit_size * size
 
 
 def tolerances(definition: od.Segment, unit_size: float) -> dict:
@@ -163,6 +186,26 @@ def _openvsp_normals(vsp: ModuleType, geom: str, uw: list[tuple[float, float]]) 
             for n in [vsp.CompNorm01(geom, 0, float(u), float(w))]
         ]
     )
+
+
+def _openvsp_normals_off_poles(
+    vsp: ModuleType, geom: str, uw: list[tuple[float, float]], size_m: float
+) -> np.ndarray:
+    """OpenVSP's normals at `uw`, with a zero normal, which has no direction, at a pole of its
+    surface. A segment without stations closes to a point at its ends, rounded or pointed, and
+    OpenVSP's normal there is a convention of its parameters: at a pointed tip every direction of
+    the tip's cone is a normal (oml.md section 6)."""
+    normals = _openvsp_normals(vsp, geom, uw)
+    poles: dict[float, bool] = {}
+    for i, (u, _w) in enumerate(uw):
+        if u not in poles:
+            ring = np.array(
+                [[q.x(), q.y(), q.z()] for w in POLE_WS for q in [vsp.CompPnt01(geom, 0, u, w)]]
+            )
+            poles[u] = float(np.ptp(ring, axis=0).max()) <= POLE_FRACTION * size_m
+        if poles[u]:
+            normals[i] = 0.0
+    return normals
 
 
 def _angles_rad(a: np.ndarray, b: list[list[list[float]]]) -> np.ndarray:
@@ -300,7 +343,9 @@ def _placed(points: np.ndarray, placement: tuple[pl.Matrix, pl.Vector]) -> np.nd
 def judge(report: dict, source: Source) -> dict:
     """Each judged measure's verdict against its tolerance, and the report's: it passes only if
     every judged measure does (oml.md section 6). The distance and the angle between the stations
-    are judged for an exported file only. A measure equal to its tolerance passes."""
+    are judged for an exported file only. A segment without stations has its whole surface judged
+    against the at-stations tolerance whatever the source, since it differs from OpenVSP's only by
+    OpenVSP's approximation (OQ-DES-OML68). A measure equal to its tolerance passes."""
     tol = report["tolerances"]
 
     def within(value: float, limit: float) -> Verdict:
@@ -309,14 +354,21 @@ def judge(report: dict, source: Source) -> dict:
     between = source is Source.EXPORTED
     verdicts = {}
     for way in WAYS:
-        verdicts[f"at_stations.{way}"] = within(
-            report["at_stations"][way]["max_mm"], tol["at_stations_mm"]
-        )
-        verdicts[f"between_stations.{way}"] = (
-            within(report["between_stations"][way]["max_mm"], tol["between_stations_mm"])
-            if between
-            else Verdict.NOT_JUDGED
-        )
+        if "surface" in report:
+            # A segment without stations: its whole surface against the at-stations tolerance
+            # (OQ-DES-OML68).
+            verdicts[f"surface.{way}"] = within(
+                report["surface"][way]["max_mm"], tol["at_stations_mm"]
+            )
+        else:
+            verdicts[f"at_stations.{way}"] = within(
+                report["at_stations"][way]["max_mm"], tol["at_stations_mm"]
+            )
+            verdicts[f"between_stations.{way}"] = (
+                within(report["between_stations"][way]["max_mm"], tol["between_stations_mm"])
+                if between
+                else Verdict.NOT_JUDGED
+            )
         verdicts[f"normal_angle.{way}"] = (
             within(report["normal_angle"][way]["max_rad"], tol["normal_angle_rad"])
             if between
@@ -349,6 +401,8 @@ def check(
     frame and OpenVSP's surface is in the model's, so the solid and every point taken from the
     definition are placed before they are measured, and every position reported is the model's
     (oml.md section 2.1)."""
+    if definition.kind is not None:
+        return _check_kind(vsp, geom, definition, fc, source, placement)
     solid_module = fc.module("oml_solid")
     solid = solid_module.build(net.control_net(definition, CHECK_UNIT_SIZE, placement))
     summary = solid_module.summary(solid)
@@ -451,17 +505,124 @@ def check(
         "at_stations": at,
         "between_stations": between,
         "normal_angle": normal_angle,
+        **_totals(summary, theirs_totals),
+    }
+    report.update(judge(report, source))
+    return report
+
+
+def _totals(summary: dict, theirs: dict) -> dict:
+    """The volume and wetted area, FreeCAD's against OpenVSP's `CompGeom`, and the tessellation
+    `CompGeom` ran at."""
+    return {
         "volume": {
             "freecad_mm3": summary["volume_mm3"],
-            "openvsp_mm3": theirs_totals["volume_mm3"],
-            "relative": theirs_totals["volume_mm3"] / summary["volume_mm3"] - 1.0,
+            "openvsp_mm3": theirs["volume_mm3"],
+            "relative": theirs["volume_mm3"] / summary["volume_mm3"] - 1.0,
         },
         "wetted_area": {
             "freecad_mm2": summary["area_mm2"],
-            "openvsp_mm2": theirs_totals["area_mm2"],
-            "relative": theirs_totals["area_mm2"] / summary["area_mm2"] - 1.0,
+            "openvsp_mm2": theirs["area_mm2"],
+            "relative": theirs["area_mm2"] / summary["area_mm2"] - 1.0,
         },
-        "openvsp_tessellation": theirs_totals["tessellation"],
+        "openvsp_tessellation": theirs["tessellation"],
+    }
+
+
+def _check_kind(
+    vsp: ModuleType,
+    geom: str,
+    definition: od.Segment,
+    fc,
+    source: Source,
+    placement: tuple[pl.Matrix, pl.Vector],
+) -> dict:
+    """The check of a segment without stations (oml.md section 6, OQ-DES-OML68): its whole surface
+    measured both ways, OpenVSP's on a grid of its parameters and the solid's on a grid over each
+    of its curved faces, with the largest distance and angle searched for between OpenVSP's grid
+    points; every distance judged against the at-stations tolerance."""
+    solid_module = fc.module("oml_solid")
+    solid = solid_module.build(net.control_net(definition, CHECK_UNIT_SIZE, placement))
+    summary = solid_module.summary(solid)
+    size_m = body_size_m(definition, CHECK_UNIT_SIZE)
+
+    uw = [(float(u), float(w)) for u in np.linspace(0.0, 1.0, U_SAMPLES) for w in _ws()]
+    theirs = np.concatenate(
+        [_openvsp_points(vsp, geom, u) for u in np.linspace(0.0, 1.0, U_SAMPLES)]
+    )
+    theirs_mm = (MM_PER_M * theirs).tolist()
+    vsp_d = np.array(solid_module.distances_to_solid_mm(solid, theirs_mm))
+    vsp_angles = _angles_rad(
+        _openvsp_normals_off_poles(vsp, geom, uw, size_m),
+        solid_module.nearest_normals(solid, theirs_mm),
+    )
+
+    def everywhere(_u: float) -> bool:
+        return True
+
+    def distances_mm(points_uw):
+        pts = [vsp.CompPnt01(geom, 0, float(u), float(w)) for u, w in points_uw]
+        return solid_module.distances_to_solid_mm(
+            solid, [[MM_PER_M * q.x(), MM_PER_M * q.y(), MM_PER_M * q.z()] for q in pts]
+        )
+
+    def angles_rad(points_uw):
+        pts = [vsp.CompPnt01(geom, 0, float(u), float(w)) for u, w in points_uw]
+        mm = [[MM_PER_M * q.x(), MM_PER_M * q.y(), MM_PER_M * q.z()] for q in pts]
+        return _angles_rad(
+            _openvsp_normals_off_poles(vsp, geom, points_uw, size_m),
+            solid_module.nearest_normals(solid, mm),
+        )
+
+    cell = (1.0 / (U_SAMPLES - 1), 1.0 / W_SAMPLES)
+    peak_mm, (pu, pw), searched = search_peak(distances_mm, uw, vsp_d, cell, everywhere)
+    k = int(np.argmax(vsp_d))
+    at = theirs[k]
+    if peak_mm > vsp_d[k]:
+        q = vsp.CompPnt01(geom, 0, pu, pw)
+        at = np.array([q.x(), q.y(), q.z()])
+    openvsp_to_freecad = _stats(vsp_d)
+    openvsp_to_freecad.update(
+        {
+            "grid_max_mm": openvsp_to_freecad["max_mm"],
+            "max_mm": max(peak_mm, openvsp_to_freecad["max_mm"]),
+            "at_m": [float(c) for c in at],
+            "searched_points": searched,
+        }
+    )
+
+    samples = solid_module.surface_samples(solid, FACE_SAMPLES)
+    ours = np.array(samples["points"]) / MM_PER_M
+    ours_d, ours_u, ours_w = _to_openvsp(vsp, geom, ours)
+    freecad_to_openvsp = _stats(MM_PER_M * ours_d)
+    freecad_to_openvsp["at_m"] = [float(c) for c in ours[int(np.argmax(ours_d))]]
+    theirs_at_ours = _openvsp_normals_off_poles(
+        vsp, geom, list(zip(ours_u, ours_w, strict=True)), size_m
+    )
+    ours_angles = _angles_rad(np.array(samples["normals"]), [[list(c)] for c in theirs_at_ours])
+
+    angle_rad, (au, aw), angle_searched = search_peak(angles_rad, uw, vsp_angles, cell, everywhere)
+    openvsp_angle = _angle_stats(vsp_angles, theirs)
+    openvsp_angle["grid_max_rad"] = openvsp_angle["max_rad"]
+    openvsp_angle["searched_points"] = angle_searched
+    if angle_rad > openvsp_angle["max_rad"]:
+        a = vsp.CompPnt01(geom, 0, au, aw)
+        openvsp_angle.update({"max_rad": angle_rad, "at_m": [a.x(), a.y(), a.z()]})
+
+    theirs_totals = compgeom(vsp, geom)
+    report = {
+        "body": definition.name,
+        "kind": type(definition.kind).__name__.lower(),
+        "tolerances": tolerances(definition, CHECK_UNIT_SIZE),
+        "surface": {
+            "freecad_to_openvsp": freecad_to_openvsp,
+            "openvsp_to_freecad": openvsp_to_freecad,
+        },
+        "normal_angle": {
+            "freecad_to_openvsp": _angle_stats(ours_angles, ours),
+            "openvsp_to_freecad": openvsp_angle,
+        },
+        **_totals(summary, theirs_totals),
     }
     report.update(judge(report, source))
     return report

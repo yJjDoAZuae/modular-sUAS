@@ -216,3 +216,90 @@ def test_oml_equivalence_authored_file_no_between_verdict():
     tol = report["tolerances"]
     at_limit = _report(tol["between_stations_mm"], tol["normal_angle_rad"])
     assert equivalence.judge(at_limit, equivalence.Source.EXPORTED)["verdict"] == "pass"
+
+
+#: A pod and an ellipsoid as oml49_openvsp_components.csv measured them: OpenVSP's surfaces lie
+#: within 1.57e-4 m and 3.76e-4 of the radius of the exact ones, its circles drawn as cubics.
+KIND_SEGMENTS = {
+    "pod": od.Segment("Pod", (), (), None, 33, kind=od.Pod(4.0, 5.0), points_along=25),
+    "ellipsoid": od.Segment(
+        "Ellipsoid", (), (), None, 33, kind=od.Ellipsoid((1.0, 0.5, 0.3)), points_along=25
+    ),
+}
+#: Measured 2026-12-18 by the check: the largest distance from OpenVSP's surface to the solid, in
+#: mm, against at-stations tolerances of 0.32 mm for the pod and 0.2 mm for the ellipsoid.
+KIND_SURFACE_MM = {"pod": 0.1569, "ellipsoid": 0.1869}
+#: The tapered Cobra of test_oml_cobra.py: its nose section is the widest, 2 x 0.6 m.
+COBRA_SIZE_M = 1.2
+
+
+@pytest.mark.parametrize("name", sorted(KIND_SEGMENTS))
+def test_oml_equivalence_kind_whole_surface(vsp, fc, tmp_path: Path, name):
+    """A segment without stations, exported, is measured over its whole surface both ways and
+    judged against the at-stations tolerance; the report names where the largest difference is
+    (oml.md section 6, OQ-DES-OML68)."""
+    segment = KIND_SEGMENTS[name]
+    definition = od.Definition(segment.name, (segment,), None)
+    vsp_io.export(vsp, definition, tmp_path / f"{name}.vsp3")
+    report = _check(vsp, definition, fc, equivalence.Source.EXPORTED)
+    assert report["kind"] == name
+    assert "at_stations" not in report and "between_stations" not in report
+    for way in equivalence.WAYS:
+        stats = report["surface"][way]
+        assert stats["points"] > 0 and len(stats["at_m"]) == 3
+        assert 0.0 <= stats["rms_mm"] <= stats["max_mm"]
+    assert report["surface"]["openvsp_to_freecad"]["searched_points"] > 0
+    assert report["surface"]["openvsp_to_freecad"]["max_mm"] == pytest.approx(
+        KIND_SURFACE_MM[name], rel=0.02
+    )
+    for way in equivalence.WAYS:
+        # the two poles skipped, where the surface closes to a point
+        assert report["normal_angle"][way]["skipped"] > 0
+    assert report["verdict"] == "pass", report["verdicts"]
+
+
+def test_oml_equivalence_kind_sizes():
+    """A kind's size is the largest width or height it reaches along its body: a pod's diameter,
+    an ellipsoid's larger cross radius twice, a Cobra's from its formula (oml.md section 6)."""
+    pod_size = equivalence.body_size_m(KIND_SEGMENTS["pod"], 1.0)
+    assert pod_size == pytest.approx(2 * 4.0 / 5.0)
+    assert equivalence.body_size_m(KIND_SEGMENTS["ellipsoid"], 2.0) == pytest.approx(2.0 * 1.0)
+    tapered = od.Cobra(1.0, 2.0, 0.6, 0.5, 0.4, 3.0, 2.5, 3.0, 0.3, 0.25, 0.2, 4.0, 3.0)
+    cobra = od.Segment("Cobra", (), (), None, 33, kind=tapered, points_along=25)
+    assert equivalence.body_size_m(cobra, 1.0) == pytest.approx(COBRA_SIZE_M, rel=1e-6)
+    assert equivalence.tolerances(cobra, 1.0)["at_stations_mm"] == pytest.approx(
+        2e-4 * COBRA_SIZE_M * 1e3, rel=1e-6
+    )
+
+
+def test_oml_equivalence_kind_surface_judged_at_stations_tolerance():
+    """A segment without stations is judged on its whole surface against the at-stations
+    tolerance whether its file was exported or authored; over it, the report fails naming the
+    surface (OQ-DES-OML68)."""
+    tol = equivalence.tolerances(KIND_SEGMENTS["pod"], 1.0)
+    for over in (False, True):
+        d = tol["at_stations_mm"] * (1.5 if over else 1.0)
+        report = {
+            "tolerances": tol,
+            "surface": {way: {"max_mm": d} for way in equivalence.WAYS},
+            "normal_angle": {way: {"max_rad": 0.0} for way in equivalence.WAYS},
+            "volume": {"relative": 0.0},
+            "wetted_area": {"relative": 0.0},
+        }
+        for source in equivalence.Source:
+            judged = equivalence.judge(report, source)
+            assert judged["verdict"] == ("fail" if over else "pass")
+            failed = sorted(k for k, v in judged["verdicts"].items() if v == "fail")
+            assert failed == ([f"surface.{w}" for w in equivalence.WAYS] if over else [])
+            assert not any(k.startswith("at_stations") for k in judged["verdicts"])
+
+
+def test_oml_equivalence_cobra_waits_for_solid(vsp, fc):
+    """The Cobra's solid is not built yet (IP-OML-72), so its check refuses, naming the item."""
+    tapered = od.Cobra(1.0, 2.0, 0.6, 0.5, 0.4, 3.0, 2.5, 3.0, 0.3, 0.25, 0.2, 4.0, 3.0)
+    cobra = od.Segment("Cobra", (), (), None, 33, kind=tapered, points_along=25)
+    definition = od.Definition("Cobra", (cobra,), None)
+    vsp.ClearVSPModel()
+    vsp_io.build(vsp, cobra)
+    with pytest.raises(ValueError, match="IP-OML-72"):
+        _check(vsp, definition, fc, equivalence.Source.EXPORTED)

@@ -1,0 +1,10 @@
+exponent,stop,passes,poles,largest_distance_over_radius,fit_extrema,formula_extrema,region_length_over_radius_local_1pct,region_length_over_radius_diagonal_1pct,fit_axis_curvature_over_diagonal,fit_largest_curvature_over_diagonal
+1.05,distance_and_extrema,false,220,8.50e-07,65,1,6.117e-04,1.053e-03,2636939.69,2636939.69
+1.2,distance_and_extrema,false,224,4.39e-08,39,1,1.864e-04,1.432e-02,185106.11,185106.44
+1.5,distance_and_extrema,false,247,2.68e-07,39,1,7.865e-06,4.105e-02,4233.58,4233.59
+1.8,distance_and_extrema,true,15,3.66e-05,1,1,1.024e-01,1.691e-01,2.96,2.96
+1.95,distance_and_extrema,true,13,2.90e-05,1,1,7.579e-02,7.991e-02,1.25,1.25
+1.05,distance_only,false,81,3.78e-05,25,1,5.841e-02,9.565e-02,89208.93,89208.93
+1.2,distance_only,false,59,3.92e-05,13,1,8.485e-02,1.032e-01,2062.57,2062.57
+1.5,distance_only,false,31,1.74e-05,5,1,4.798e-02,8.262e-02,45.08,45.08
+1.8,distance_only,true,15,3.66e-05,1,1,1.024e-01,1.691e-01,2.96,2.96

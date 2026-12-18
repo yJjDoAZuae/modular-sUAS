@@ -21,6 +21,9 @@ from oml import definition as od
 #: below the fit's tolerance (oml.md section 3.5), above rounding.
 TANGENT_TOL = 1e-15
 
+#: The grid the body's height is searched on before it is refined (`Formula.size_m`).
+SIZE_SAMPLES = 2000
+
 
 @dataclass(frozen=True, slots=True)
 class Outline:
@@ -108,6 +111,30 @@ class Formula:
     @property
     def length_m(self) -> float:
         return self.cobra.nose_x_radius_m + self.cobra.aft_length_m
+
+    def size_m(self) -> float:
+        """The body's size, its largest width or height along the body (oml.md section 6). Each
+        outline rises to its largest radius, the nose's or the aft's, and falls after it, so the
+        width is twice the larger of the two; the height, the sum of two such outlines, is searched
+        on a grid and refined by a golden-section search about the grid's largest value."""
+        width = 2.0 * max(self.cobra.nose_y_radius_m, self.cobra.aft_y_radius_m)
+
+        def height(x: float) -> float:
+            return self.upper.radius(x) + self.lower.radius(x)
+
+        a, end = self.cobra.nose_x_radius_m, self.cobra.aft_length_m
+        step = (a + end) / SIZE_SAMPLES
+        xs = [-a + i * step for i in range(SIZE_SAMPLES + 1)]
+        best = max(xs, key=height)
+        lo, hi = max(-a, best - step), min(end, best + step)
+        g = (math.sqrt(5.0) - 1.0) / 2.0
+        while hi - lo > TANGENT_TOL * (a + end):
+            m1, m2 = hi - g * (hi - lo), lo + g * (hi - lo)
+            if height(m1) < height(m2):
+                lo = m1
+            else:
+                hi = m2
+        return max(width, height(best), height(0.5 * (lo + hi)))
 
     def _blend(self, x: float, start: float, nose: float, aft: float) -> float:
         end = self.cobra.aft_length_m

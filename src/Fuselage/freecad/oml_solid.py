@@ -41,6 +41,9 @@ REVOLUTION_AXIS = (1.0, 0.0, 0.0)
 #: The radius of the sphere an ellipsoid is scaled from. It is 1, so that the scaling matrix's
 #: diagonal is the ellipsoid's three radii as they stand.
 UNIT_SPHERE_RADIUS = 1.0
+#: A face's point is at a pole when the sine of the angle between its parameter derivatives is at
+#: most this, or one of them vanishes; at a pole they are parallel to rounding.
+POLE_SINE = 1e-9
 
 
 def surface(poles, weights):
@@ -482,6 +485,28 @@ def difference_mm3(solid, other):
     """The volume of the symmetric difference between two solids, in mm^3: zero where they are the
     same solid, however each is divided into faces."""
     return solid.cut(other).Volume + other.cut(solid).Volume
+
+
+def surface_samples(solid, samples=12):
+    """`surface_points`' points with the face's unit normal at each, in mm: what the equivalence
+    check projects onto OpenVSP's surface for a segment without stations (oml.md section 6). The
+    normal is zero, having no direction, at a pole, where the face closes to a point and one of
+    its parameter derivatives vanishes: at a pointed tip every direction of the tip's cone is a
+    normal."""
+    points, normals = [], []
+    for face in solid.Faces:
+        if face.Surface.TypeId == "Part::GeomPlane":
+            continue
+        u0, u1, v0, v1 = face.ParameterRange
+        for i in range(samples + 1):
+            for j in range(samples + 1):
+                u, v = u0 + (u1 - u0) * i / samples, v0 + (v1 - v0) * j / samples
+                p = face.valueAt(u, v)
+                points.append([p.x, p.y, p.z])
+                du, dv = face.derivative1At(u, v)
+                pole = du.cross(dv).Length <= POLE_SINE * du.Length * dv.Length
+                normals.append([0.0, 0.0, 0.0] if pole else list(face.normalAt(u, v)))
+    return {"points": points, "normals": normals}
 
 
 def surface_points(solid, samples=12):
