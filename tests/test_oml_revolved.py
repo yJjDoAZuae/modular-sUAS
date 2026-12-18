@@ -7,13 +7,14 @@ only approximates the turn: OpenVSP draws each circle around the axis as cubics.
 """
 
 import math
+from pathlib import Path
 
 import numpy as np
 import oml_export
 import pytest
 from conftest import requires_freecad
 from oml import definition as od
-from oml import equivalence, net, revolved
+from oml import equivalence, net, revolved, vsp_io
 
 #: How closely FreeCAD's integrated volume matches a shape's exact volume, relative.
 VOLUME_RELATIVE = 1e-9
@@ -316,3 +317,194 @@ def test_oml_revolved_solid_on_openvsp_surface(fc, vsp):
         theirs_mm = [[p.x() * 1e3, p.y() * 1e3, p.z() * 1e3] for p in theirs]
         allowed = OPENVSP_ROUND * equivalence.body_size_m(segment, 1.0) / 2
         assert max(solid.distances_to_solid_mm(built, theirs_mm)) / net.MM_PER_M < allowed, name
+
+
+def _on_ellipse(angle: float) -> tuple[float, float]:
+    return 0.5 * math.cos(angle), -0.5 * math.sin(angle)
+
+
+def _handles(i: int, count: int) -> list[tuple[float, float]]:
+    """Segment `i` of `count` around an ellipse as a Bezier's first three points, its handles along
+    the tangents at its ends."""
+    a, b = (2.0 * math.pi * k / count for k in (i, i + 1))
+    k = 4.0 / 3.0 * math.tan((b - a) / 4.0)
+    (ax, ay), (bx, by) = _on_ellipse(a), _on_ellipse(b)
+    (dax, day), (dbx, dby) = _on_ellipse(a + math.pi / 2), _on_ellipse(b + math.pi / 2)
+    return [(ax, ay), (ax + k * dax, ay + k * day), (bx - k * dbx, by - k * dby)]
+
+
+#: More points than the 13 OpenVSP starts an edit curve with, unevenly spread, and fewer.
+MANY = 24
+MANY_T = tuple(4.0 * (i / MANY) ** 1.3 for i in range(MANY))
+#: A Bezier section of six segments, 18 points, every other one free to be made a corner.
+SEGMENTS = 6
+EXPORTED = {
+    "upper": BODIES["upper"],
+    "lower": BODIES["lower"],
+    "tilted_ring": BODIES["tilted_ring"],
+    "circle": _segment(UPPER, CIRCLE),
+    "ellipse_ring": _ring(ELLIPSE, 1.0, -0.2),
+    "polygon": _segment(
+        UPPER,
+        od.Polygon(2.0, 1.0, ((0.5, 0.0), (-0.1, -0.5), (-0.5, 0.0), (0.2, 0.5)), (0, 1, 2, 3)),
+    ),
+    "hermite_ring": _ring(
+        od.HermiteSpline(2.0, 1.0, tuple(_on_ellipse(math.pi / 2 * t) for t in MANY_T), MANY_T), 4.0
+    ),
+    "bezier": _segment(
+        LOWER,
+        od.BezierSpline(
+            2.0,
+            1.0,
+            tuple(p for i in range(SEGMENTS) for p in _handles(i, SEGMENTS)),
+            tuple(4.0 * i / SEGMENTS for i in range(SEGMENTS)),
+            tuple(i % 2 == 0 for i in range(SEGMENTS)),
+        ),
+    ),
+}
+
+
+def _numbers(section: od.Section) -> list[float]:
+    """Every number the section holds, in order."""
+    out: list[float] = []
+    for name in type(section).__dataclass_fields__:
+        value = getattr(section, name)
+        if isinstance(value, dict):
+            value = [value[c] for c in od.Corner]
+        out += np.ravel(np.array(value, dtype=float)).tolist()
+    return out
+
+
+@pytest.mark.parametrize("name", EXPORTED)
+def test_oml_revolved_export_import_round_trip(vsp, tmp_path: Path, name):
+    """Each mode and each type of section exports as OpenVSP's body of revolution and imports back
+    the same, its tessellation, placement and parent with it (oml.md sections 4 and 5)."""
+    segment = EXPORTED[name]
+    parent = od.Segment("Pod", (), (), None, 9, kind=od.Pod(1.5, 7.5), points_along=12)
+    child = od.Segment(
+        "S",
+        (),
+        segment.mirror_planes,
+        None,
+        33,
+        location_m=(0.5, 0.3, -0.1),
+        rotation_rad=(0.1, -0.2, 0.3),
+        parent="Pod",
+        kind=segment.kind,
+        points_along=41,
+    )
+    path = tmp_path / "s.vsp3"
+    vsp_io.export(vsp, od.Definition("S", (parent, child), None), path)
+    geom = vsp_io.find_geom(vsp, "S")
+    assert vsp.GetGeomTypeName(geom) == "BodyOfRevolution"
+    got = vsp_io.import_model(vsp, "S", [("Pod", ()), ("S", child.mirror_planes)]).segments[1]
+    assert (got.points_round, got.points_along) == (33, 41)
+    assert (got.parent, got.stations, got.mirror_planes) == ("Pod", (), child.mirror_planes)
+    assert got.location_m == pytest.approx(child.location_m, abs=1e-15)
+    assert got.rotation_rad == pytest.approx(child.rotation_rad, abs=1e-15)
+    assert got.kind.mode is segment.kind.mode
+    assert got.kind.diameter_m == segment.kind.diameter_m
+    assert got.kind.angle_rad == pytest.approx(segment.kind.angle_rad, rel=ROUNDING)
+    assert type(got.kind.section) is type(segment.kind.section)
+    assert _numbers(got.kind.section) == pytest.approx(_numbers(segment.kind.section), abs=ROUNDING)
+
+
+@pytest.mark.parametrize("name", ["polygon", "hermite_ring", "bezier"])
+def test_oml_revolved_exported_points_are_the_surface(vsp, tmp_path: Path, name):
+    """A free-form section's body in OpenVSP is the definition's outline swept around, so the
+    points written by parameter are the curve OpenVSP draws."""
+    segment = EXPORTED[name]
+    vsp_io.export(vsp, od.Definition("S", (segment,), None), tmp_path / "s.vsp3")
+    geom = vsp_io.find_geom(vsp, "S")
+    ours = _points_m(segment, CHAIN)
+    allowed = OPENVSP_ROUND * equivalence.body_size_m(segment, 1.0) / 2
+    for w in np.linspace(0.0, 1.0, 4 * SAMPLES + 1):
+        p = vsp.CompPnt01(geom, 0, 0.1, float(w))
+        assert _to_chain_m(np.array([p.x(), math.hypot(p.y(), p.z())]), ours) < allowed
+
+
+def test_oml_revolved_spiral_exports_as_its_edit_curve(vsp, tmp_path: Path):
+    """A spiral-cornered section goes to OpenVSP as the edit curve that stands for it at a station
+    (oml.md section 5), within the same tolerance of the true section."""
+    spiral = od.SpiralRoundedRectangle(
+        width_m=2.0,
+        height_m=1.0,
+        corner_radius_m=dict.fromkeys(od.Corner, 0.2),
+        transition_length_m=dict.fromkeys(od.Corner, 0.1),
+    )
+    segment = _ring(spiral, 4.0)
+    vsp_io.export(vsp, od.Definition("S", (segment,), None), tmp_path / "s.vsp3")
+    got = vsp_io.import_segment(vsp, vsp_io.find_geom(vsp, "S"), ())
+    assert isinstance(got.kind.section, od.BezierSpline)
+    ours = _points_m(segment, CHAIN)
+    allowed = equivalence.AT_STATIONS_FRACTION * equivalence.body_size_m(segment, 1.0)
+    for q in _points_m(got, SAMPLES):
+        assert _to_chain_m(q, ours) < allowed
+
+
+def _imported(vsp, change) -> od.Segment:
+    """OpenVSP's own body of revolution, changed by `change`, imported."""
+    vsp.ClearVSPModel()
+    geom = vsp.AddGeom("BODYOFREVOLUTION")
+    vsp.Update()
+    change(geom)
+    vsp.Update()
+    return vsp_io.import_segment(vsp, geom, ())
+
+
+@pytest.mark.parametrize("parm", vsp_io.STATION_CURVE_DEFAULTS)
+def test_oml_revolved_import_moved_section_refused(vsp, parm):
+    """A section OpenVSP moves, turns or scales is refused, as a station's is."""
+
+    def move(geom: str) -> None:
+        vsp.ChangeBORXSecShape(geom, vsp.XS_ELLIPSE)
+        moved = vsp_io.STATION_CURVE_DEFAULTS[parm] + 0.2
+        vsp.SetParmVal(vsp.FindParm(geom, parm, vsp_io.XSEC_CURVE), moved)
+
+    with pytest.raises(vsp_io.ModelRefused, match=f"section: {parm} is"):
+        _imported(vsp, move)
+
+
+def test_oml_revolved_import_point_refused(vsp):
+    """A point has no outline to revolve."""
+    with pytest.raises(vsp_io.ModelRefused, match="no outline to revolve"):
+        _imported(vsp, lambda geom: vsp.ChangeBORXSecShape(geom, vsp.XS_POINT))
+
+
+def test_oml_revolved_import_folds_rotation_center(vsp):
+    """OpenVSP measures the rotation center along the section's width, tilted or not: turned half a
+    turn about z at `Origin` 0.5, a ring 3 m long turns about x = 1.5 m, so its segment sits at
+    x = 3 m, turned the same (measured 2026-12-18)."""
+
+    def turn(geom: str) -> None:
+        vsp.ChangeBORXSecShape(geom, vsp.XS_ELLIPSE)
+        vsp.SetParmVal(vsp.FindParm(geom, "Ellipse_Width", vsp_io.XSEC_CURVE), 3.0)
+        for name, group, value in (
+            ("Diameter", "Design", 6.0),
+            ("Angle", "Design", 30.0),
+            ("Origin", "XForm", 0.5),
+            ("Z_Rel_Rotation", "XForm", 180.0),
+        ):
+            vsp.SetParmVal(geom, name, group, value)
+
+    got = _imported(vsp, turn)
+    assert got.location_m == pytest.approx((3.0, 0.0, 0.0), abs=ROUNDING)
+    assert got.kind.angle_rad == pytest.approx(math.radians(30.0))
+
+
+def test_oml_revolved_import_absolute_display_is_the_same(vsp):
+    """OpenVSP's switch to show an edit curve's points as lengths leaves the points it stores, and
+    so the section read, as they were."""
+
+    def section(flag: float) -> list[float]:
+        def change(geom: str) -> None:
+            vsp.ChangeBORXSecShape(geom, vsp.XS_EDIT_CURVE)
+            vsp.Update()
+            for parm, value in (("Width", 2.0), ("Height", 3.0), ("AbsoluteFlag", flag)):
+                vsp.SetParmVal(vsp.FindParm(geom, parm, vsp_io.XSEC_CURVE), value)
+
+        got = _imported(vsp, change)
+        surface = [vsp.CompPnt01(vsp.FindGeoms()[0], 0, 0.1, i / SAMPLES) for i in range(SAMPLES)]
+        return [*_numbers(got.kind.section), *(c for p in surface for c in (p.x(), p.y()))]
+
+    assert section(1.0) == pytest.approx(section(0.0), abs=ROUNDING)

@@ -672,13 +672,7 @@ def test_oml_import_copy_in_mirror_plane_refused(vsp, tmp_path: Path):
         vsp_io.import_segment(vsp, geom, (Y0,))
 
 
-@pytest.mark.parametrize(
-    ("kind", "name"),
-    [
-        ("STACK", "Stack"),
-        ("BODYOFREVOLUTION", "BodyOfRevolution"),
-    ],
-)
+@pytest.mark.parametrize(("kind", "name"), [("STACK", "Stack")])
 def test_oml_import_other_kind_refused(vsp, kind, name):
     """A component that is not a fuselage is refused naming its kind, where an ellipsoid or a
     Cobra imported as no stations and a stack raised `KeyError` (oml.md section 4; IP-OML-44)."""

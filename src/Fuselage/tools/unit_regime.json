@@ -1473,6 +1473,10 @@
    "reason": "the value of OpenVSP's attach flags that places a child in its parent component's frame",
    "unit": "none"
   },
+  "oml.vsp_io.BOR_MODE": {
+   "reason": "OpenVSP enum values",
+   "unit": "none"
+  },
   "oml.vsp_io.CAP_PREFIX": {
    "reason": "OpenVSP parameter-name prefixes per end",
    "unit": "none"

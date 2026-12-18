@@ -116,13 +116,16 @@ def _halves(section: od.Section, name: str) -> tuple[list[Span], list[Span]]:
     return lower, upper
 
 
+def width_m(section: od.Section) -> float:
+    """The section's width, which lies along the axis from the segment's origin."""
+    assert not isinstance(section, od.Point)  # the reader refuses one
+    return section.diameter_m if isinstance(section, od.Circle) else section.width_m
+
+
 def _placed(span: Span, kind: od.Revolved) -> Span:
     """The span in the plane through the axis, as (x, radius). The section's left-hand edge, half
     its width from its center, is at the segment's origin."""
-    section = kind.section
-    assert not isinstance(section, od.Point)  # the reader refuses one
-    width = section.diameter_m if isinstance(section, od.Circle) else section.width_m
-    x, z = span.poles[:, 0] + width / 2, span.poles[:, 1]
+    x, z = span.poles[:, 0] + width_m(kind.section) / 2, span.poles[:, 1]
     if kind.mode is od.RevolvedMode.UPPER:
         return Span(np.column_stack([x, z]), span.weights)
     if kind.mode is od.RevolvedMode.LOWER:

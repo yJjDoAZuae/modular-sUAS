@@ -194,18 +194,28 @@ def _openvsp_normals_off_poles(
     vsp: ModuleType, geom: str, uw: list[tuple[float, float]], size_m: float
 ) -> np.ndarray:
     """OpenVSP's normals at `uw`, with a zero normal, which has no direction, at a pole of its
-    surface. A segment without stations closes to a point at its ends, rounded or pointed, and
+    surface: a place along the body where every point around it is one point. Around is OpenVSP's w,
+    but u on a body of revolution, whose w runs along its section, so both are looked along.
+    A segment without stations closes to a point at its ends, rounded or pointed, and
     OpenVSP's normal there is a convention of its parameters: at a pointed tip every direction of
     the tip's cone is a normal (oml.md section 6)."""
     normals = _openvsp_normals(vsp, geom, uw)
-    poles: dict[float, bool] = {}
-    for i, (u, _w) in enumerate(uw):
-        if u not in poles:
+    poles: dict[tuple[float | None, float | None], bool] = {}
+
+    def is_pole(u: float | None, w: float | None) -> bool:
+        if (u, w) not in poles:
             ring = np.array(
-                [[q.x(), q.y(), q.z()] for w in POLE_WS for q in [vsp.CompPnt01(geom, 0, u, w)]]
+                [
+                    [q.x(), q.y(), q.z()]
+                    for s in POLE_WS
+                    for q in [vsp.CompPnt01(geom, 0, s if u is None else u, s if w is None else w)]
+                ]
             )
-            poles[u] = float(np.ptp(ring, axis=0).max()) <= POLE_FRACTION * size_m
-        if poles[u]:
+            poles[u, w] = float(np.ptp(ring, axis=0).max()) <= POLE_FRACTION * size_m
+        return poles[u, w]
+
+    for i, (u, w) in enumerate(uw):
+        if is_pole(u, None) or is_pole(None, w):
             normals[i] = 0.0
     return normals
 
@@ -598,10 +608,12 @@ def _check_kind(
     ours_d, ours_u, ours_w = _to_openvsp(vsp, geom, ours)
     freecad_to_openvsp = _stats(MM_PER_M * ours_d)
     freecad_to_openvsp["at_m"] = [float(c) for c in ours[int(np.argmax(ours_d))]]
-    theirs_at_ours = _openvsp_normals_off_poles(
-        vsp, geom, list(zip(ours_u, ours_w, strict=True)), size_m
+    # A sample on a crease of the solid has the normal of each face there, and OpenVSP's surface
+    # beside it has one side's, so the angle is to the nearer, as the other way.
+    ours_angles = _angles_rad(
+        _openvsp_normals_off_poles(vsp, geom, list(zip(ours_u, ours_w, strict=True)), size_m),
+        solid_module.nearest_normals(solid, samples["points"]),
     )
-    ours_angles = _angles_rad(np.array(samples["normals"]), [[list(c)] for c in theirs_at_ours])
 
     angle_rad, (au, aw), angle_searched = search_peak(angles_rad, uw, vsp_angles, cell, everywhere)
     openvsp_angle = _angle_stats(vsp_angles, theirs)

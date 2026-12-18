@@ -225,10 +225,32 @@ KIND_SEGMENTS = {
     "ellipsoid": od.Segment(
         "Ellipsoid", (), (), None, 33, kind=od.Ellipsoid((1.0, 0.5, 0.3)), points_along=25
     ),
+    "ring": od.Segment(
+        "Ring",
+        (),
+        (),
+        None,
+        33,
+        kind=od.Revolved(od.RevolvedMode.FLOW_THROUGH, od.Ellipse(2.0, 0.4), 4.0, 0.2),
+        points_along=25,
+    ),
+    "spindle": od.Segment(
+        "Spindle",
+        (),
+        (),
+        None,
+        33,
+        kind=od.Revolved(
+            od.RevolvedMode.UPPER,
+            od.Polygon(2.0, 1.0, ((0.5, 0.0), (0.0, -0.5), (-0.5, 0.0), (0.0, 0.5)), (0, 1, 2, 3)),
+        ),
+        points_along=25,
+    ),
 }
 #: Measured 2026-12-18 by the check: the largest distance from OpenVSP's surface to the solid, in
-#: mm, against at-stations tolerances of 0.32 mm for the pod and 0.2 mm for the ellipsoid.
-KIND_SURFACE_MM = {"pod": 0.1569, "ellipsoid": 0.1869}
+#: mm, against at-stations tolerances of 0.32 mm for the pod, 0.2 mm for the ellipsoid and 0.9 mm for
+#: the ring. A spindle is two cones, pointed at both ends and creased at its widest.
+KIND_SURFACE_MM = {"pod": 0.1569, "ellipsoid": 0.1869, "ring": 0.4854, "spindle": 0.098}
 #: The tapered Cobra of test_oml_cobra.py: its nose section is the widest, 2 x 0.6 m.
 COBRA_SIZE_M = 1.2
 
@@ -242,7 +264,7 @@ def test_oml_equivalence_kind_whole_surface(vsp, fc, tmp_path: Path, name):
     definition = od.Definition(segment.name, (segment,), None)
     vsp_io.export(vsp, definition, tmp_path / f"{name}.vsp3")
     report = _check(vsp, definition, fc, equivalence.Source.EXPORTED)
-    assert report["kind"] == name
+    assert report["kind"] == type(segment.kind).__name__.lower()
     assert "at_stations" not in report and "between_stations" not in report
     for way in equivalence.WAYS:
         stats = report["surface"][way]
@@ -253,7 +275,8 @@ def test_oml_equivalence_kind_whole_surface(vsp, fc, tmp_path: Path, name):
         KIND_SURFACE_MM[name], rel=0.02
     )
     for way in equivalence.WAYS:
-        # the two poles skipped, where the surface closes to a point
+        # the two poles skipped, where the surface closes to a point. A ring has none, but OpenVSP
+        # gives no normal along its front and rear edges, where it bunches its parameter
         assert report["normal_angle"][way]["skipped"] > 0
     assert report["verdict"] == "pass", report["verdicts"]
 

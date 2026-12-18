@@ -12,8 +12,10 @@ in degrees and are converted here, at the file's boundary.
 from __future__ import annotations
 
 import math
+import tempfile
+import xml.etree.ElementTree as ET
 from collections.abc import Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from types import ModuleType
 
@@ -21,18 +23,32 @@ import numpy as np
 
 from oml import definition as od
 from oml import equivalence as eq
-from oml import loft, symmetry
+from oml import loft, revolved, symmetry
 from oml import placement as pl
 from oml import sections as sec
 
 #: The component each kind of segment becomes (no kind is a loft), by the name `AddGeom` takes and
 #: by the name `GetGeomTypeName` gives back.
-VSP_KIND = {type(None): "FUSELAGE", od.Pod: "POD", od.Ellipsoid: "ELLIPSOID", od.Cobra: "COBRA"}
+VSP_KIND = {
+    type(None): "FUSELAGE",
+    od.Pod: "POD",
+    od.Ellipsoid: "ELLIPSOID",
+    od.Cobra: "COBRA",
+    od.Revolved: "BODYOFREVOLUTION",
+}
 VSP_KIND_NAME = {
     type(None): "Fuselage",
     od.Pod: "Pod",
     od.Ellipsoid: "Ellipsoid",
     od.Cobra: "Cobra",
+    od.Revolved: "BodyOfRevolution",
+}
+
+#: OpenVSP's `Mode` of a body of revolution (`BOR_FLOWTHROUGH`, `BOR_UPPER`, `BOR_LOWER`).
+BOR_MODE = {
+    od.RevolvedMode.FLOW_THROUGH: 0,
+    od.RevolvedMode.UPPER: 1,
+    od.RevolvedMode.LOWER: 2,
 }
 
 #: The file type each definition section becomes, by the name of OpenVSP's constant.
@@ -101,6 +117,9 @@ CAP_PREFIX = {0: "CapUMin", -1: "CapUMax"}
 #: does not hold, since their construction was not characterized (oml.md section 3.8).
 ROUND_EXT_OPTIONS = (6, 7, 8, 9)
 CLOSURE_OF_OPTION = {v: k for k, v in od.CLOSURE_OPTION.items()}
+
+#: The parameter group a body of revolution's section is in.
+XSEC_CURVE = "XSecCurve"
 
 #: How closely a value read back from a reopened file must match the one written. The file stores
 #: doubles as decimal text, so it round-trips them to about 1e-15 relative; this is far above that
@@ -388,8 +407,14 @@ def for_openvsp(definition: od.Segment) -> od.Segment:
     """The definition as OpenVSP receives it: the direction the loft finds set wherever a side sets
     only a curvature (`_direction_written`), and each spiral section replaced by its cubic edit
     curve, split finely enough to hold the section within the distance tolerance at the stations
-    (oml.md sections 3.6 and 6). A pod has no stations and goes unchanged."""
-    if definition.kind is not None:
+    (oml.md sections 3.6 and 6). Of the kinds without stations only a revolved cross-section has a
+    section, and the others go unchanged."""
+    kind = definition.kind
+    if kind is not None:
+        if isinstance(kind, od.Revolved) and isinstance(kind.section, od.SpiralRoundedRectangle):
+            tol_m = eq.AT_STATIONS_FRACTION * eq.body_size_m(definition, eq.CHECK_UNIT_SIZE)
+            section = spiral_edit_curve(kind.section, definition.name, tol_m)
+            return replace(definition, kind=replace(kind, section=section))
         return definition
     definition = _direction_written(definition)
     tol_m = eq.AT_STATIONS_FRACTION * eq.body_size_m(definition, eq.CHECK_UNIT_SIZE)
@@ -404,13 +429,16 @@ def for_openvsp(definition: od.Segment) -> od.Segment:
 
 def body_extent_m(definition: od.Segment) -> tuple[float, float]:
     """Where the body starts along x and its length; OpenVSP places stations as fractions of it.
-    A pod, an ellipsoid and a Cobra start at their own origin."""
+    A pod, an ellipsoid, a Cobra and a revolved cross-section start at their own origin, the last
+    untilted, as OpenVSP measures its length."""
     if isinstance(definition.kind, od.Pod):
         return 0.0, definition.kind.length_m
     if isinstance(definition.kind, od.Ellipsoid):
         return 0.0, 2.0 * definition.kind.radii_m[0]
     if isinstance(definition.kind, od.Cobra):
         return 0.0, definition.kind.nose_x_radius_m + definition.kind.aft_length_m
+    if isinstance(definition.kind, od.Revolved):
+        return 0.0, revolved.width_m(definition.kind.section)
     x0 = definition.stations[0].x_m
     length = definition.stations[-1].x_m - x0
     if length <= 0.0:
@@ -569,9 +597,17 @@ def xform_parms(definition: od.Segment, parent_x0_m: float = 0.0) -> dict[str, f
 
 def design_parms(definition: od.Segment) -> dict[str, float]:
     """The component's own shape parameters, OpenVSP's `Design` group: a fuselage's length, over
-    which its stations are placed, a pod's length and fineness ratio, an ellipsoid's radii, or a
+    which its stations are placed, a pod's length and fineness ratio, an ellipsoid's radii, a
     Cobra's thirteen parameters, its symmetry flags cleared first so that its lower values hold
-    (oml.md section 3.11)."""
+    (oml.md section 3.11), or a revolved cross-section's mode and, for a ring, its diameter and tilt,
+    which act in no other mode (section 3.9)."""
+    if isinstance(definition.kind, od.Revolved):
+        k = definition.kind
+        out = {"Mode": float(BOR_MODE[k.mode])}
+        if k.mode is od.RevolvedMode.FLOW_THROUGH:
+            assert k.diameter_m is not None and k.angle_rad is not None  # a ring has both
+            out |= {"Diameter": k.diameter_m, "Angle": math.degrees(k.angle_rad)}
+        return out
     if isinstance(definition.kind, od.Pod):
         return {"Length": definition.kind.length_m, "FineRatio": definition.kind.fineness_ratio}
     if isinstance(definition.kind, od.Ellipsoid):
@@ -586,11 +622,94 @@ def design_parms(definition: od.Segment) -> dict[str, float]:
 
 def tess_parms(definition: od.Segment) -> dict[str, float]:
     """The component's tessellation, OpenVSP's `Shape` group: points around, and for a kind
-    without stations points along the whole body; a fuselage holds those on each station."""
+    without stations points along the whole body; a fuselage holds those on each station. A body
+    of revolution's W runs along its section, so its two counts change places (section 3.9)."""
+    if isinstance(definition.kind, od.Revolved):
+        assert definition.points_along is not None  # the reader requires it of a kind
+        return {
+            "Tess_W": float(definition.points_along),
+            "Tess_U": float(definition.points_round),
+        }
     parms = {"Tess_W": float(definition.points_round)}
     if definition.points_along is not None:
         parms["Tess_U"] = float(definition.points_along)
     return parms
+
+
+def revolved_section_parms(kind: od.Revolved, name: str) -> dict[str, float]:
+    """A revolved cross-section's parameters in OpenVSP's names. No mirror plane passes through the
+    section, so nothing in it is tied."""
+    station = od.Station(name, 0.0, 0.0, 0.0, 0, kind.section, {})
+    return _section_parms(station, symmetry.cell(()))
+
+
+def revolved_point_parms(section: od.FreeForm) -> dict[str, float]:
+    """A free-form section's points as the parameters OpenVSP keeps them in, which are the only way
+    to them on a body of revolution: its edit-curve functions take a fuselage's cross-section."""
+    u, points = edit_points(section)
+    out: dict[str, float] = {}
+    for i, (at, (x, y)) in enumerate(zip(u, points, strict=True)):
+        out |= {f"U_{i}": at, f"X_{i}": x, f"Y_{i}": y}
+    if isinstance(section, od.BezierSpline):
+        out |= {f"G1_{3 * k}": float(smooth) for k, smooth in enumerate(section.smooth)}
+    return out
+
+
+def _set_point_count(vsp: ModuleType, geom: str, count: int) -> None:
+    """Give a body of revolution's edit curve `count` points. No function of OpenVSP's does, so the
+    open model is written, the count changed in its file, and read back: OpenVSP makes as many
+    points as the file says, at places of its own, and keeps every component's id."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "points.vsp3"
+        vsp.WriteVSPFile(str(path))
+        tree = ET.parse(path)
+        counts = [
+            found
+            for g in tree.iter("Geom")
+            if g.findtext("ParmContainer/ID") == geom
+            for found in g.findall("XSecCurve/EditCurveXSec/NumPts")
+        ]
+        if len(counts) != 1:
+            raise RuntimeError(f"OpenVSP's file has {len(counts)} point counts for {geom!r}, not 1")
+        counts[0].text = str(count)
+        tree.write(path, encoding="utf-8", xml_declaration=True)
+        vsp.ClearVSPModel()
+        vsp.ReadVSPFile(str(path))
+    vsp.Update()
+
+
+def _build_revolved_section(vsp: ModuleType, geom: str, kind: od.Revolved, name: str) -> None:
+    """Give the body of revolution its section. An edit curve's type and symmetry come before its
+    count, since changing either converts the points there are."""
+
+    def put(parms: dict[str, float]) -> None:
+        for parm, value in parms.items():
+            vsp.SetParmVal(vsp.FindParm(geom, parm, XSEC_CURVE), value)
+
+    vsp.ChangeBORXSecShape(geom, getattr(vsp, VSP_TYPE[type(kind.section)]))
+    vsp.Update()
+    parms = revolved_section_parms(kind, name)
+    if not isinstance(kind.section, od.FreeForm):
+        put(parms)
+        vsp.Update()
+        return
+    for parm in ("SymType", "CloseFlag", "CurveType", "Width", "Height"):
+        put({parm: parms[parm]})
+        vsp.Update()
+    points = revolved_point_parms(kind.section)
+    count = sum(parm.startswith("U_") for parm in points)
+    _set_point_count(vsp, geom, count)
+    # Each point's U is held between its neighbors' at the last update, so points far from where
+    # they belong arrive over several passes: 67 for 81 points placed at random, never more than
+    # there are points (OpenVSP 3.50.5, 2026-12-18). The export's read-back checks that they did.
+    for _ in range(count):
+        put(points)
+        vsp.Update()
+        if not any(
+            _read_differs(vsp.GetParmVal(vsp.FindParm(geom, parm, XSEC_CURVE)), value)
+            for parm, value in points.items()
+        ):
+            break
 
 
 def build(
@@ -604,11 +723,6 @@ def build(
     are set in order with an update after each; the side ties default to on and copy L over R, so
     they are cleared before the controls are set (oml.md section 2.4).
     """
-    if isinstance(definition.kind, od.Revolved):
-        raise ValueError(
-            f"{definition.name!r} is a revolved cross-section, whose export to OpenVSP is not "
-            "built yet (IP-OML-47)"
-        )
     definition = for_openvsp(definition)
     _x0, length = body_extent_m(definition)
     geom = vsp.AddGeom(VSP_KIND[type(definition.kind)], parent_geom)
@@ -626,6 +740,8 @@ def build(
         vsp.SetParmVal(geom, name, "Sym", value)
     if definition.kind is not None:
         vsp.Update()
+        if isinstance(definition.kind, od.Revolved):
+            _build_revolved_section(vsp, geom, definition.kind, definition.name)
         return str(geom)
     parms = station_parms(definition)
     surf = vsp.GetXSecSurf(geom, 0)
@@ -713,6 +829,21 @@ def readback_errors(
         got = vsp.GetParmVal(geom, name, "Shape")
         if got != value:
             errors.append(f"{name} reads {got!r}, not {value!r}")
+    if isinstance(definition.kind, od.Revolved):
+        section = definition.kind.section
+        curve = SectionCurve(vsp, geom, True)
+        expected_type = getattr(vsp, VSP_TYPE[type(section)])
+        if curve.shape() != expected_type:
+            return [*errors, f"its section's type reads {curve.shape()}, not {expected_type}"]
+        wrote = revolved_section_parms(definition.kind, definition.name)
+        if isinstance(section, od.FreeForm):
+            wrote |= revolved_point_parms(section)
+            if len(curve.points()[0]) != sum(parm.startswith("U_") for parm in wrote):
+                return [*errors, f"its section has {len(curve.points()[0])} points"]
+        for name, value in wrote.items():
+            got = curve.get(name)
+            if _read_differs(got, value):
+                errors.append(f"its section's {name} reads {got!r}, not {value!r}")
     if definition.kind is not None:
         return errors
     for name, value in cap_parms(definition).items():
@@ -851,6 +982,46 @@ def _get(vsp: ModuleType, xsec: str, name: str) -> float:
     return float(vsp.GetParmVal(parm))
 
 
+@dataclass(frozen=True, slots=True)
+class SectionCurve:
+    """One section's curve in the open model: a fuselage's cross-section by its id, or a body of
+    revolution's one section, which has none, by the component's."""
+
+    vsp: ModuleType
+    id: str
+    revolved: bool = False
+
+    def shape(self) -> int:
+        vsp = self.vsp
+        return int(vsp.GetBORXSecShape(self.id) if self.revolved else vsp.GetXSecShape(self.id))
+
+    def get(self, name: str) -> float:
+        if not self.revolved:
+            return _get(self.vsp, self.id, name)
+        parm = self.vsp.FindParm(self.id, name, XSEC_CURVE)
+        if not parm:
+            raise KeyError(f"OpenVSP has no section parameter {name!r}")
+        return float(self.vsp.GetParmVal(parm))
+
+    def points(self) -> tuple[list[float], list[tuple[float, float]]]:
+        """An edit curve's points, each one's U and its place as fractions of the section's width
+        and height, the first repeated at the end as OpenVSP closes the curve."""
+        vsp = self.vsp
+        if not self.revolved:
+            places = [(v.x(), v.y()) for v in vsp.GetEditXSecCtrlVec(self.id, True)]
+            return list(vsp.GetEditXSecUVec(self.id)), places
+        names = {
+            vsp.GetParmName(p)
+            for p in vsp.GetGeomParmIDs(self.id)
+            if vsp.GetParmGroupName(p) == XSEC_CURVE
+        }
+        count = sum(n.startswith("U_") for n in names)
+        return (
+            [self.get(f"U_{i}") for i in range(count)],
+            [(self.get(f"X_{i}"), self.get(f"Y_{i}")) for i in range(count)],
+        )
+
+
 def _read_side(vsp: ModuleType, xs: str, prefix: str) -> od.SideControls:
     """One side's controls as the definition holds them. An unset control's value is OpenVSP's
     output, not part of the definition (oml.md section 2.4, step 6), so it is not read."""
@@ -864,56 +1035,57 @@ def _read_side(vsp: ModuleType, xs: str, prefix: str) -> od.SideControls:
     return od.SideControls(angle, strength, slew, curvature)
 
 
-def _read_section(vsp: ModuleType, xs: str, station: str) -> od.Section:
-    shape = vsp.GetXSecShape(xs)
+def _read_section(vsp: ModuleType, curve: SectionCurve, where: str) -> od.Section:
+    shape = curve.shape()
     if shape == vsp.XS_POINT:
         return od.Point()
     if shape == vsp.XS_CIRCLE:
-        return od.Circle(_get(vsp, xs, "Circle_Diameter"))
+        return od.Circle(curve.get("Circle_Diameter"))
     if shape == vsp.XS_ELLIPSE:
-        return od.Ellipse(_get(vsp, xs, "Ellipse_Width"), _get(vsp, xs, "Ellipse_Height"))
+        return od.Ellipse(curve.get("Ellipse_Width"), curve.get("Ellipse_Height"))
     if shape == vsp.XS_ROUNDED_RECTANGLE:
         return od.RoundedRectangle(
-            width_m=_get(vsp, xs, "RoundedRect_Width"),
-            height_m=_get(vsp, xs, "RoundedRect_Height"),
-            corner_radius_m={c: _get(vsp, xs, name) for c, name in RADIUS_PARM.items()},
-            skew=_get(vsp, xs, "RoundRect_Skew"),
-            vskew=_get(vsp, xs, "RoundRect_VSkew"),
-            keystone=_get(vsp, xs, "RoundRect_Keystone"),
-            key_corner=bool(_get(vsp, xs, "RoundRectXSec_KeyCorner")),
+            width_m=curve.get("RoundedRect_Width"),
+            height_m=curve.get("RoundedRect_Height"),
+            corner_radius_m={c: curve.get(name) for c, name in RADIUS_PARM.items()},
+            skew=curve.get("RoundRect_Skew"),
+            vskew=curve.get("RoundRect_VSkew"),
+            keystone=curve.get("RoundRect_Keystone"),
+            key_corner=bool(curve.get("RoundRectXSec_KeyCorner")),
         )
     if shape == vsp.XS_EDIT_CURVE:
-        return _read_edit_curve(vsp, xs, station)
+        return _read_edit_curve(curve, where)
     names = {getattr(vsp, n): n for n in dir(vsp) if n.startswith("XS_")}
     raise ModelRefused(
-        f"station {station!r}: cross-section type {names.get(shape, shape)} is not supported "
+        f"{where}: cross-section type {names.get(shape, shape)} is not supported "
         "(oml.md section 3.1)"
     )
 
 
-def _read_edit_curve(vsp: ModuleType, xs: str, station: str) -> od.FreeForm:
+def _read_edit_curve(curve: SectionCurve, where: str) -> od.FreeForm:
     """An `EDIT_CURVE` as the free-form type its curve type names: closed, its points without
     the closing repeat, a Bezier spline's parameter at its anchors only. Corner rounding of
     edit-curve points has no field in the definition, so a curve that uses it is refused rather
     than read without it. OpenVSP's G1 flags are read for a Bezier spline only: the other two
     curve types do not use them."""
-    if not _get(vsp, xs, "CloseFlag"):
-        raise ModelRefused(f"station {station!r}: an open edit curve is not a closed section")
-    cls = {v: k for k, v in CURVE_TYPE.items()}[int(_get(vsp, xs, "CurveType"))]
+    if not curve.get("CloseFlag"):
+        raise ModelRefused(f"{where}: an open edit curve is not a closed section")
+    cls = {v: k for k, v in CURVE_TYPE.items()}[int(curve.get("CurveType"))]
     # OpenVSP's edit-curve API calls the parameter U and gives it as a fraction of a turn, t / 4
-    knot_t = [v * od.T_PERIOD for v in vsp.GetEditXSecUVec(xs)][:-1]
-    pts = [(v.x(), v.y()) for v in vsp.GetEditXSecCtrlVec(xs, True)][:-1]
+    u, places = curve.points()
+    knot_t = [v * od.T_PERIOD for v in u[:-1]]
+    pts = places[:-1]
     for i in range(len(pts) + 1):
-        if _get(vsp, xs, f"R_{i}") != 0.0:
+        if curve.get(f"R_{i}") != 0.0:
             raise ModelRefused(
-                f"station {station!r}: edit-curve point {i} has a corner radius, "
+                f"{where}: edit-curve point {i} has a corner radius, "
                 "which the definition does not hold"
             )
-    width, height = _get(vsp, xs, "Width"), _get(vsp, xs, "Height")
+    width, height = curve.get("Width"), curve.get("Height")
     if cls is od.BezierSpline:
         anchors = range(0, len(pts), 3)
         knot_t = [knot_t[i] for i in anchors]
-        smooth = tuple(bool(_get(vsp, xs, f"G1_{i}")) for i in anchors)
+        smooth = tuple(bool(curve.get(f"G1_{i}")) for i in anchors)
         return od.BezierSpline(width, height, tuple(pts), tuple(knot_t), smooth)
     if cls is od.Polygon:
         return od.Polygon(width, height, tuple(pts), tuple(knot_t))
@@ -964,11 +1136,42 @@ def _read_copies(
     return od.Copies(planes, AXIAL_COPY[axial], count)
 
 
+def _refuse_moved(curve: SectionCurve, where: str) -> None:
+    for parm, default in STATION_CURVE_DEFAULTS.items():
+        value = curve.get(parm)
+        if value != default:
+            raise ModelRefused(
+                f"{where}: {parm} is {value!r}, not OpenVSP's {default!r}; "
+                "the definition holds no move, turn or scale of a section (oml.md section 4)"
+            )
+
+
+def _read_revolved(vsp: ModuleType, geom: str, name: str) -> od.Revolved:
+    """A body of revolution as a revolved cross-section (oml.md section 3.9). Its diameter and tilt
+    act in the flow-through mode only, so they are read in that mode only."""
+    curve = SectionCurve(vsp, geom, True)
+    where = f"{name!r}'s section"
+    _refuse_moved(curve, where)
+    section = _read_section(vsp, curve, where)
+    if isinstance(section, od.Point):
+        raise ModelRefused(f"{where}: a point has no outline to revolve")
+    setting = int(vsp.GetParmVal(geom, "Mode", "Design"))
+    mode = next(m for m, v in BOR_MODE.items() if v == setting)
+    if mode is not od.RevolvedMode.FLOW_THROUGH:
+        return od.Revolved(mode, section)
+    return od.Revolved(
+        mode,
+        section,
+        vsp.GetParmVal(geom, "Diameter", "Design"),
+        math.radians(vsp.GetParmVal(geom, "Angle", "Design")),
+    )
+
+
 def read_segment(
     vsp: ModuleType, geom: str, mirror_planes: tuple[od.MirrorPlane, ...]
 ) -> od.Segment:
     """The segment component `geom` in the open model defines, named after it, with the mirror
-    planes given: a fuselage, a pod or an ellipsoid (oml.md section 3.11).
+    planes given: a fuselage or one of the kinds without stations (oml.md sections 3.9 and 3.11).
 
     Stations are named by index, since OpenVSP's cross-sections carry no names. Every corner's
     spread rule is the quintic, the default, since a `.vsp3` has no field for it. OpenVSP's first
@@ -978,7 +1181,7 @@ def read_segment(
     kind = vsp.GetGeomTypeName(geom)
     if kind not in VSP_KIND_NAME.values():
         raise ModelRefused(
-            f"{name!r} is a {kind}; the import reads a fuselage, a pod or an ellipsoid only "
+            f"{name!r} is a {kind}; the import reads {', '.join(VSP_KIND_NAME.values())} only "
             "(oml.md section 4)"
         )
     if vsp.GetParmVal(geom, "Negative_Volume_Flag", "Negative_Volume_Props") != 0.0:
@@ -990,8 +1193,13 @@ def read_segment(
         raise ModelRefused(f"{name!r}: its scale is not 1")
     location, rotation, parent = _read_placement(vsp, geom, name)
     copies = _read_copies(vsp, geom, name, mirror_planes)
-    points_round = int(vsp.GetParmVal(geom, "Tess_W", "Shape"))
+    points_w = int(vsp.GetParmVal(geom, "Tess_W", "Shape"))
     if kind != FUSELAGE_KIND:
+        points_u = int(vsp.GetParmVal(geom, "Tess_U", "Shape"))
+        # A body of revolution's W runs along its section and its U around the axis.
+        around, along = points_w, points_u
+        if kind == VSP_KIND_NAME[od.Revolved]:
+            around, along = points_u, points_w
         # A pod's and an ellipsoid's end caps leave the surface where it is, since both their ends
         # are points; a Cobra closes its aft end with its own flat face, ending at a point, which
         # no cap option moves (measured 2026-12-17). So none is read.
@@ -1000,14 +1208,14 @@ def read_segment(
             (),
             mirror_planes,
             None,
-            points_round,
+            around,
             copies,
             False,
             location,
             rotation,
             parent,
             _read_kind(vsp, geom, kind),
-            int(vsp.GetParmVal(geom, "Tess_U", "Shape")),
+            along,
         )
     length = vsp.GetParmVal(geom, "Length", "Design")
     surf = vsp.GetXSecSurf(geom, 0)
@@ -1022,19 +1230,14 @@ def read_segment(
                     f"station {station!r}: {parm} is not 0; a rotated cross-section is not "
                     "supported"
                 )
-        for parm, default in STATION_CURVE_DEFAULTS.items():
-            value = _get(vsp, xs, parm)
-            if value != default:
-                raise ModelRefused(
-                    f"station {station!r}: {parm} is {value!r}, not OpenVSP's {default!r}; "
-                    "the definition holds no move, turn or scale of a section (oml.md section 4)"
-                )
+        curve = SectionCurve(vsp, xs)
+        _refuse_moved(curve, f"station {station!r}")
         if _get(vsp, xs, "Chevron_Type") != 0.0:
             raise ModelRefused(
                 f"station {station!r}: it has a chevron, which the definition does not hold "
                 "(oml.md section 4)"
             )
-        section = _read_section(vsp, xs, station)
+        section = _read_section(vsp, curve, f"station {station!r}")
         controls = {d: dict.fromkeys(od.Side, od.UNSET) for d in od.Direction}
         for side, prefix in SIDE_PREFIX.items():
             if i == 0:
@@ -1070,7 +1273,7 @@ def read_segment(
         kept,
         mirror_planes,
         None,
-        points_round,
+        points_w,
         copies,
         is_round,
         location,
@@ -1114,6 +1317,8 @@ def _read_kind(vsp: ModuleType, geom: str, kind: str) -> od.Kind:
         return od.Pod(
             vsp.GetParmVal(geom, "Length", "Design"), vsp.GetParmVal(geom, "FineRatio", "Design")
         )
+    if kind == VSP_KIND_NAME[od.Revolved]:
+        return _read_revolved(vsp, geom, vsp.GetGeomName(geom))
     if kind == VSP_KIND_NAME[od.Cobra]:
         # OpenVSP has already copied the upper values to the lower ones where a symmetry flag is
         # set (`CobraGeom::UpdateSurf`), so the lower values read are those it builds.
@@ -1163,7 +1368,11 @@ def _component_length_m(vsp: ModuleType, geom: str) -> float:
     """The length OpenVSP measures the rotation center `Origin` along: a fuselage's and a pod's
     `Length`, and an ellipsoid's whole length, twice its x radius, since it has no `Length`
     (measured 2026-12-17: at `Origin` 0.5 an ellipsoid turns about its center); and a Cobra's
-    whole length, its nose and aft lengths, since it has none either (measured the same day)."""
+    whole length, its nose and aft lengths, since it has none either (measured the same day). A body
+    of revolution's is its section's width, along the axis, whatever its tilt (measured
+    2026-12-18)."""
+    if vsp.GetGeomTypeName(geom) == VSP_KIND_NAME[od.Revolved]:
+        return revolved.width_m(_read_revolved(vsp, geom, vsp.GetGeomName(geom)).section)
     if vsp.GetGeomTypeName(geom) == VSP_KIND_NAME[od.Ellipsoid]:
         return 2.0 * vsp.GetParmVal(geom, ELLIPSOID_RADII[0], "Design")
     if vsp.GetGeomTypeName(geom) == VSP_KIND_NAME[od.Cobra]:
@@ -1309,8 +1518,8 @@ def import_segment(
     does not let it impose a symmetry the authored shape does not have (oml.md section 4).
     """
     segment = read_segment(vsp, geom, mirror_planes)
-    if isinstance(segment.kind, od.Pod):
-        # A pod is a surface of revolution, symmetric about every plane through its axis, and every
+    if isinstance(segment.kind, od.Pod | od.Revolved):
+        # A pod or a revolved cross-section is a surface of revolution, symmetric about every plane through its axis, and every
         # mirror plane contains the axis; the search below, whose starting guesses follow a
         # fuselage's parameters around a section, would report 1.6 m on a pod 0.8 m in radius.
         return segment

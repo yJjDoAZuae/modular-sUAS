@@ -145,7 +145,7 @@ A revolved cross-section, OpenVSP's body of revolution
 its width along $+x$ with the left-hand edge of its box at the segment's origin, swept around the
 axis. It is round about its axis, so no mirror plane is refused for its symmetry. A section that
 meets or crosses the axis anywhere but at a half's two ends is refused when the body is built, not
-when the file is read (oml.md OQ-DES-OML80). It is not yet read from or written to OpenVSP.
+when the file is read (oml.md OQ-DES-OML80).
 
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
