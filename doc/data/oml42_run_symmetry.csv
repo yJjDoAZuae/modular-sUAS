@@ -4,6 +4,7 @@
 # out_of_round_mm: span 0 (the two circles) against a surface of revolution: each point's distance from the axis against the right side's middle line at the same x; 0 when the span is round.
 # mirror_*_mm: the whole surface against its own mirror image in each plane, sampled; 0 when symmetric.
 # forced_round rows: the same solve, then each blank circle's derived lengthwise derivatives D and E replaced by their average around the circle (axial, radial and tangential components), which makes the circle-to-circle span round. Each span is a quintic Hermite in its own parameter, so the movement is exact: the Hermite basis times the change in D and E. span0 = 0 to 6 mm, span1 = 6 to 50 mm (85 mm circle to the square).
+# built_* rows: re-measured 2026-12-18 on the loft IP-OML-34 built, each span counted by the length OQ-DES-OML32 decided, the move of its center combined with the change in half width or half height. The rows above them, from the prototype, counted the center's move alone; the built loft gives the same figures with that length.
 part,variant,out_of_round_mm,mirror_y0_mm,mirror_z0_mm,mirror_diagonal_mm,span0_move_mm,span1_move_mm
 run_solve,every control set (today),0.0000,0.0000,0.0000,0.0000,,
 run_solve,85 mm circle blank C2,0.0181,0.0000,0.0000,0.0000,,
@@ -12,3 +13,10 @@ run_solve,85 mm circle blank C2; 50 mm square blank C0,0.0032,0.0000,0.0000,0.00
 run_solve,every control blank,0.1019,0.0000,0.0000,0.0000,,
 forced_round,85 mm circle blank C2,0.0000,,,,0.0107,0.5534
 forced_round,every control blank,0.0000,,,,0.0603,0.7835
+built_run_solve,every control set (today),0.0000,0.0000,0.0000,0.0000,,
+built_run_solve,85 mm circle blank C2,0.1567,0.0000,0.0000,0.0000,,
+built_run_solve,85 mm circle and 50 mm square blank C2,0.0759,0.0000,0.0000,0.0000,,
+built_run_solve,85 mm circle blank C2; 50 mm square blank C0,0.0300,0.0000,0.0000,0.0000,,
+built_run_solve,every control blank,0.4692,0.0000,0.0000,0.0000,,
+built_forced_round,85 mm circle blank C2,0.0000,,,,0.0927,1.1080
+built_forced_round,every control blank,0.0000,,,,0.2776,1.0634

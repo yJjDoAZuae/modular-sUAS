@@ -1,0 +1,49 @@
+# A station that sets its top and bottom and leaves its sides blank, between spans of unequal length, measured 2026-12-18 for oml.md OQ-DES-OML78.
+# Squares of 100, 90 and 60 mm with 10 mm corners (100, 80, 80 where the body says so), no mirror plane; the middle one C2 with its top and bottom at -5 deg and curvature 0 unless the body says otherwise, every other control blank.
+# alternative: 1 equal spans on every side, as built; 2 each side by its own rule; 3 the set values scaled by the span's length; 4 the ratio of speeds changed across the corner.
+# crease: the largest angle between the two spans' normals along the middle station. volume: of the valid closed solid built in FreeCAD, blank where it was not built there.
+body,alternative,"crease across the middle station, deg",runs backward,"largest half width, mm","largest half height, mm",degree around,"set top moved from as written, mm","volume, mm^3"
+spans 50 and 50 mm,1,8.54e-07,no,50.00,50.00,7,0.000,
+spans 50 and 50 mm,2,1.00e-01,no,50.00,50.00,7,0.000,
+spans 50 and 50 mm,3,1.21e-06,no,50.00,50.00,7,0.175,
+spans 50 and 50 mm,4,1.21e-06,no,50.00,50.00,17,0.000,
+spans 30 and 60 mm,1,1.21e-06,no,50.00,50.00,7,0.000,616941.5
+spans 30 and 60 mm,2,1.77e+00,no,50.00,50.00,7,0.000,618543.4
+spans 30 and 60 mm,3,1.48e-06,no,50.00,50.00,7,1.929,629260.0
+spans 30 and 60 mm,4,1.21e-06,no,50.00,50.00,17,0.000,618775.7
+spans 60 and 30 mm,1,1.21e-06,no,50.00,50.00,7,0.000,
+spans 60 and 30 mm,2,2.96e+00,no,51.46,50.00,7,0.000,
+spans 60 and 30 mm,3,1.21e-06,no,51.46,50.00,7,0.044,
+spans 60 and 30 mm,4,1.21e-06,no,51.46,50.00,17,0.000,
+spans 20 and 80 mm,1,1.21e-06,"yes, refused",50.00,50.00,,0.000,
+spans 20 and 80 mm,2,4.43e+00,no,50.00,50.00,7,0.000,623266.7
+spans 20 and 80 mm,3,8.54e-07,no,50.00,50.00,7,2.177,640538.4
+spans 20 and 80 mm,4,8.54e-07,no,50.00,50.00,17,0.000,623880.9
+spans 80 and 20 mm,1,8.54e-07,"yes, refused",50.00,50.00,,0.000,
+spans 80 and 20 mm,2,9.59e+00,no,55.90,50.00,7,0.000,
+spans 80 and 20 mm,3,8.54e-07,no,55.90,50.00,7,0.510,
+spans 80 and 20 mm,4,1.21e-06,no,55.90,50.00,17,0.000,
+spans 10 and 90 mm,1,1.21e-06,"yes, refused",50.00,50.00,,0.000,
+spans 10 and 90 mm,2,1.32e+01,no,50.00,50.00,7,0.000,544620.3
+spans 10 and 90 mm,3,1.21e-06,no,50.00,50.00,7,2.196,565274.0
+spans 10 and 90 mm,4,8.54e-07,no,50.00,50.00,17,0.000,546278.6
+spans 90 and 10 mm,1,1.21e-06,"yes, refused",50.00,50.00,,0.000,
+spans 90 and 10 mm,2,2.07e+01,"yes, refused",62.19,52.19,,0.000,
+spans 90 and 10 mm,3,1.21e-06,"yes, refused",62.19,52.19,,0.826,
+spans 90 and 10 mm,4,1.21e-06,"yes, refused",62.19,52.19,,0.000,
+"spans 20 and 80 mm, middle curvature 0.5",1,1.21e-06,"yes, refused",50.00,50.00,,0.000,
+"spans 20 and 80 mm, middle curvature 0.5",2,4.43e+00,no,50.00,50.00,7,0.000,628069.2
+"spans 20 and 80 mm, middle curvature 0.5",3,1.21e-06,no,50.00,50.00,7,9.364,697230.0
+"spans 20 and 80 mm, middle curvature 0.5",4,1.21e-06,no,50.00,50.00,17,0.000,629167.6
+"spans 20 and 80 mm, C1",1,8.54e-07,no,50.00,50.00,7,0.000,
+"spans 20 and 80 mm, C1",2,4.43e+00,no,50.00,50.00,7,0.000,
+"spans 20 and 80 mm, C1",3,8.54e-07,no,50.00,50.00,7,2.177,
+"spans 20 and 80 mm, C1",4,1.21e-06,no,50.00,50.00,12,0.000,
+"spans 20 and 80 mm, set at -20 deg",1,1.21e-06,"yes, refused",50.00,50.00,,0.000,
+"spans 20 and 80 mm, set at -20 deg",2,6.33e-01,no,50.00,50.00,7,0.000,
+"spans 20 and 80 mm, set at -20 deg",3,1.21e-06,no,50.00,50.00,7,3.620,
+"spans 20 and 80 mm, set at -20 deg",4,8.54e-07,no,50.00,50.00,17,0.000,
+"spans 20 and 80 mm, 100 80 80 mm",1,1.21e-06,"yes, refused",50.00,50.00,,0.000,
+"spans 20 and 80 mm, 100 80 80 mm",2,7.20e+00,no,50.00,50.00,7,0.000,
+"spans 20 and 80 mm, 100 80 80 mm",3,8.54e-07,no,50.00,50.00,7,1.852,
+"spans 20 and 80 mm, 100 80 80 mm",4,1.21e-06,no,50.00,50.00,17,0.000,

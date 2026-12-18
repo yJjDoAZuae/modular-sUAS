@@ -16,9 +16,11 @@ from conftest import requires_freecad  # noqa: E402
 from oml import caps, loft, net
 from oml import definition as od
 from test_oml_loft import (  # noqa: E402
+    BLANK_BODIES,
     STRAIGHT_TAPER_RAD,
     _derivatives,
     _tip_body,
+    blanked,
     square_corner_body,
     square_corner_checks,
 )
@@ -541,3 +543,68 @@ def test_oml_loft_square_to_rounded_corner_no_fold(solid, angle_deg):
                 assert here @ far > 0.0
     summary = solid.summary(solid.build(net.control_net(body, 1.0)))
     assert summary["valid"] and summary["closed"] and summary["solids"] == 1
+
+
+#: A C0 station may crease; every other blank one is crossed without an edge.
+CREASED_BLANK_BODIES = {"C0"}
+#: How many of a body's spans, from its first, have square corners at both ends, where the sides
+#: meet at an edge.
+SQUARE_SPANS = {"square corners, one rounded end": 2, "square corners, top and bottom set": 1}
+#: A square corner's edge turns about 90 degrees; anything above this is one.
+SQUARE_EDGE_DEG = 60.0
+
+
+@pytest.mark.parametrize("name", BLANK_BODIES)
+def test_oml_solid_blank_controls_valid(solid, name):
+    """Each kind of blank station builds as one valid closed solid, with no crease at a C1 or C2
+    station nor along a joint (oml.md section 3.3; IP-OML-34)."""
+    body = BLANK_BODIES[name]
+    built = solid.build(net.control_net(body, 1.0))
+    s = solid.summary(built)
+    assert s["valid"] and s["closed"]
+    ends = [1e3 * body.stations[k].x_m for k in (0, -1)]
+    inside = [1e3 * st.x_m for st in body.stations[1:-1]]
+    squares = SQUARE_SPANS.get(name, 0)
+    edges = 0
+    for seam in solid.seam_angles(built):
+        if min(abs(seam["x_mm"] - x) for x in ends) < 1e-3:
+            continue
+        if seam["angle_deg"] > SQUARE_EDGE_DEG and seam["x_mm"] < 1e3 * body.stations[squares].x_m:
+            edges += 1
+            continue
+        if name in CREASED_BLANK_BODIES and min(abs(seam["x_mm"] - x) for x in inside) < 1e-3:
+            continue
+        assert seam["angle_deg"] < NO_EDGE_DEG
+    assert edges == 4 * squares
+
+
+def test_oml_solid_square_taper_blank(solid):
+    """A 100 mm square to an 80 mm one 100 mm on, with square corners and every control blank, is
+    the frustum: 100 (100^2 + 100 x 80 + 80^2) / 3 mm^3."""
+    a, b = TAIL.stations
+    section = replace(a.section, corner_radius_m=dict.fromkeys(od.Corner, 0.0))
+    first = replace(blanked(a), section=replace(section, width_m=0.1, height_m=0.1))
+    last = replace(blanked(b), z_m=a.z_m, section=replace(section, width_m=0.08, height_m=0.08))
+    last = replace(last, x_m=a.x_m + 0.1)
+    built = solid.build(net.control_net(replace(TAIL, stations=(first, last)), 1.0))
+    s = solid.summary(built)
+    assert s["valid"] and s["closed"]
+    assert s["volume_mm3"] == pytest.approx(100 * (100**2 + 100 * 80 + 80**2) / 3, rel=1e-12)
+
+
+@pytest.mark.parametrize("cap", [od.ClosureType.FLAT, od.ClosureType.ROUND])
+def test_oml_solid_round_run_with_blank_controls(solid, cap):
+    """A round run whose controls are blank is solved round, every station of its run a circle: its
+    outline revolved is the solid its circles lofted make, closed flat or capped (section 3.9)."""
+    (_, body) = _segments(False).segments
+    stations = [blanked(st) for st in body.stations]
+    stations[-1] = replace(stations[-1], closure=od.closure(cap))
+    # A cap joins top to bottom, so it is not symmetric about a diagonal plane (item 12).
+    planes = tuple(p for p in body.mirror_planes if 0.0 in p.normal[1:])
+    body = replace(body, stations=tuple(stations), mirror_planes=planes)
+    assert od.round_refusal(body.stations) is None
+    lofted = solid.build(net.control_net(body))
+    built = solid.build(net.control_net(replace(body, round=True)))
+    s = solid.summary(built)
+    assert s["valid"] and s["closed"]
+    assert solid.difference_mm3(built, lofted) < 1e-6 * s["volume_mm3"]

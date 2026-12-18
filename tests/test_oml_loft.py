@@ -13,7 +13,7 @@ import numpy as np
 import oml_export
 import pytest
 from oml import definition as od
-from oml import loft
+from oml import loft, vsp_io
 from oml import sections as sec
 
 NOSE = od.only_segment(od.read(oml_export.OML_DIR / "nose.toml"))
@@ -821,3 +821,400 @@ def test_oml_loft_square_corner_differing_second_derivatives_refused():
     )
     with pytest.raises(loft.LoftRefused, match=r"station 's0'.*sides.*OQ-DES-OML71"):
         loft.layout(curved, 0)
+
+
+# --------------------------------------------------------------------------- blank controls
+
+BLANK_SIDES = dict.fromkeys(od.Side, od.UNSET)
+BLANK = {d: BLANK_SIDES for d in od.Direction}
+
+
+def _both(sides: dict[od.Side, od.SideControls]) -> dict:
+    """Controls the same toward both neighbors, the sides not named left blank."""
+    return {d: {**BLANK_SIDES, **sides} for d in od.Direction}
+
+
+def blanked(st: od.Station) -> od.Station:
+    return replace(st, controls=BLANK)
+
+
+def _rectangle(width_m: float, height_m: float, radius_m: float) -> od.RoundedRectangle:
+    like = TAIL.stations[0].section
+    assert isinstance(like, od.RoundedRectangle)
+    corners = dict.fromkeys(od.Corner, radius_m)
+    return replace(like, width_m=width_m, height_m=height_m, corner_radius_m=corners)
+
+
+def _between(name: str, part: float, z_m: float, section, continuity: int = 2, controls=None):
+    """A station the given part of the way along today's tail, blank unless controls are given."""
+    a, b = TAIL.stations
+    x = a.x_m + part * (b.x_m - a.x_m)
+    return od.Station(name, x, 0.0, z_m, continuity, section, controls or BLANK, od.OPEN, 10)
+
+
+def _square_taper(angle_rad: float) -> od.Segment:
+    """A 100 mm square to an 80 mm one 50 mm on, with square corners, the top and bottom of both
+    set at an angle and their sides blank (IP-OML-64)."""
+    a, b = TAIL.stations
+    whole = od.SideControls(angle_rad, 1.0, 0.0, 0.0)
+    controls = _both(dict.fromkeys((od.Side.TOP, od.Side.BOTTOM), whole))
+    first = replace(a, section=_rectangle(0.1, 0.1, 0.0), controls=controls)
+    last = replace(b, section=_rectangle(0.08, 0.08, 0.0), controls=controls)
+    return replace(TAIL, stations=(first, replace(last, x_m=a.x_m + 0.05, z_m=a.z_m)))
+
+
+def blank_bodies() -> dict[str, od.Segment]:
+    """Today's nose and tail with stations blanked or blank ones added: each kind of blank station,
+    alone and beside set ones, a circle and a point in a run, and square corners (IP-OML-34)."""
+    a, b = TAIL.stations
+    m1 = _between("m1", 0.3, 0.002, _rectangle(0.088, 0.092, 0.010))
+    m2 = _between("m2", 0.65, 0.013, _rectangle(0.052, 0.074, 0.010))
+    direction = od.SideControls(math.radians(-25), 1.0, 0.0, None)
+    curvature = od.SideControls(None, None, None, 0.3)
+    whole = od.SideControls(math.radians(-10), 1.0, 0.0, 0.0)
+    n0, n1, n2, n3 = NOSE.stations
+    tip = replace(blanked(n0), name="tip", x_m=n0.x_m - 0.03, section=od.Point(), closure=od.OPEN)
+
+    def tail(*stations: od.Station) -> od.Segment:
+        return replace(TAIL, stations=stations)
+
+    def nose(*stations: od.Station) -> od.Segment:
+        return replace(NOSE, stations=stations)
+
+    def square(st: od.Station, width_m: float, height_m: float) -> od.Station:
+        return replace(st, section=_rectangle(width_m, height_m, 0.0))
+
+    sides = {s: whole for s in (od.Side.LEFT, od.Side.RIGHT)}
+    return {
+        "two blank added": tail(a, m1, m2, b),
+        "every control blank": tail(blanked(a), m1, m2, blanked(b)),
+        "one side's direction set": tail(
+            a, replace(m1, controls=_both({od.Side.BOTTOM: direction})), m2, b
+        ),
+        "left and right set": tail(a, m1, replace(m2, controls=_both(sides)), b),
+        "direction set, curvature blank": tail(
+            a, replace(m1, controls=_both(dict.fromkeys(od.Side, direction))), m2, b
+        ),
+        "curvature set, direction blank": tail(
+            a, replace(m1, controls=_both(dict.fromkeys(od.Side, curvature))), m2, b
+        ),
+        "C1": tail(a, replace(m1, continuity=1), replace(m2, continuity=1), b),
+        "C0": tail(a, replace(m1, continuity=0), replace(m2, continuity=0), b),
+        "a circle among rectangles": tail(
+            blanked(a), replace(m1, section=od.Circle(0.07)), m2, blanked(b)
+        ),
+        "nose, its circle blank": nose(n0, blanked(n1), n2, n3),
+        "nose, its first square blank": nose(n0, n1, blanked(n2), n3),
+        "nose, every control blank": nose(*(blanked(st) for st in NOSE.stations)),
+        "a blank point, then blank stations": nose(tip, blanked(n1), blanked(n2), blanked(n3)),
+        "square corners, one rounded end": tail(
+            square(a, 0.1, 0.1), square(m1, 0.09, 0.09), square(m2, 0.06, 0.07), blanked(b)
+        ),
+        "a square corner among rounded": tail(blanked(a), square(m1, 0.09, 0.09), m2, blanked(b)),
+        "square corners, top and bottom set": _square_taper(math.radians(-5.0)),
+    }
+
+
+BLANK_BODIES = blank_bodies()
+
+
+def _at_definition_mm(body: od.Segment) -> float:
+    """The farthest a patch lies from its defining equations, evaluated point by point."""
+    worst = 0.0
+    for i in range(len(body.stations) - 1):
+        span = loft.layout(body, i)
+        for patch in loft.span_patches(body, i):
+            lo, hi = patch.v_range
+            for s in (0.0, 0.3, 0.8, 1.0):
+                for f in (0.0, 0.25, 0.6, 1.0):
+                    want = loft.defining_point(span, patch.piece, s, lo + (hi - lo) * f)
+                    worst = max(worst, float(np.linalg.norm(loft.patch_point(patch, s, f) - want)))
+    return 1e3 * worst
+
+
+@pytest.mark.parametrize("name", BLANK_BODIES)
+def test_oml_loft_blank_controls_exact(name):
+    """With controls left blank every patch is still exact: it lies on the surface its run's solve
+    defines, each station's sections and set derivatives evaluated directly and summed by the
+    solve's weights at each point (oml.md section 3.3, "How blank controls are found")."""
+    assert _at_definition_mm(BLANK_BODIES[name]) < 1e-11
+
+
+@pytest.mark.parametrize("body", [NOSE, TAIL], ids=["nose", "tail"])
+def test_oml_loft_set_controls_need_no_solve(body):
+    """Today's nose and tail set every control, so no span is solved, each is laid out by itself and
+    nothing is free."""
+    for i in range(len(body.stations) - 1):
+        span = loft.layout(body, i)
+        assert span.a.solved is None and span.b.solved is None
+        assert loft.layout_run(loft.line_settings(body), i) == (i, i + 1)
+    assert loft.freedom_report(body) == []
+
+
+def _joint_angle_deg(body: od.Segment) -> float:
+    """The largest angle between the normals of two patches along a joint between the stations."""
+    worst = 0.0
+    for i in range(len(body.stations) - 1):
+        span = loft.layout(body, i)
+        count = len(span.a.pieces)
+        patches = [
+            loft.Patch(i, k, (0.0, 1.0), *loft.span_patch(span.a, span.b, k)) for k in range(count)
+        ]
+        for k in range(count):
+            for s in (0.1, 0.4, 0.7, 0.95):
+                one = loft.patch_normal(patches[k], s, 1.0)
+                other = loft.patch_normal(patches[(k + 1) % count], s, 0.0)
+                cosine = min(1.0, abs(float(one @ other)))
+                worst = max(worst, math.degrees(math.acos(cosine)))
+    return worst
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "two blank added",
+        "a circle among rectangles",
+        "nose, its circle blank",
+        "left and right set",
+    ],
+)
+def test_oml_loft_blank_run_no_edge_at_joints(name):
+    """A run shares one layout, so a blank station's solved direction turns no joint: the surface
+    has no edge along the body, with a circle in the run or without (section 3.3)."""
+    assert _joint_angle_deg(BLANK_BODIES[name]) < NO_EDGE_DEG
+
+
+#: oml42_run_symmetry.csv: how far today's nose is out of round between its two circles.
+OUT_OF_ROUND_MM = {"nose, its circle blank": 0.1567, "nose, every control blank": 0.4692}
+
+
+@pytest.mark.parametrize("name", OUT_OF_ROUND_MM)
+def test_oml_loft_blank_run_keeps_run_symmetry(name):
+    """A span keeps the symmetries its whole run shares and no constraint is added for others
+    (section 3.4 item 7): today's nose, its first circle blank, is the same turned a quarter or
+    mirrored in y = z, though built here with no mirror plane; but the span between its two circles
+    is not round, the square further along shaping it, by the distance measured."""
+    body = replace(BLANK_BODIES[name], mirror_planes=())
+    out_of_round = 0.0
+    for i in range(len(body.stations) - 1):
+        span = loft.layout(body, i)
+        count = len(span.a.pieces)
+        quarter = count // 4
+        for s in (0.2, 0.5, 0.8):
+            for k in range(quarter):
+                for f in (0.0, 0.3, 0.8):
+                    p = loft.defining_point(span, k, s, f)
+                    turned = loft.defining_point(span, k + quarter, s, f)
+                    assert np.linalg.norm(turned - [p[0], p[2], -p[1]]) < 1e-13
+                    mirrored = loft.defining_point(span, quarter - 1 - k, s, 1.0 - f)
+                    assert np.linalg.norm(mirrored - [p[0], -p[2], -p[1]]) < 1e-13
+    span = loft.layout(body, 0)
+    middle = [loft.defining_point(span, 0, s, 0.0) for s in np.linspace(0.0, 1.0, 2001)]
+    x = np.array([p[0] for p in middle])
+    radius = np.array([math.hypot(p[1], p[2]) for p in middle])
+    for s in np.linspace(0.02, 0.98, 49):
+        for k in range(3):
+            for f in (0.0, 0.5, 1.0):
+                p = loft.defining_point(span, k, s, f)
+                off = abs(math.hypot(p[1], p[2]) - float(np.interp(p[0], x, radius)))
+                out_of_round = max(out_of_round, 1e3 * off)
+    assert out_of_round == pytest.approx(OUT_OF_ROUND_MM[name], rel=0.05)
+
+
+#: oml31_blank_controls.csv: the loft's line against OpenVSP 3.50.5's where nothing is left to
+#: choose, 2e-8 mm on five circles; the bound is that, rounded up.
+OPENVSP_MM = 1e-6
+
+
+@pytest.mark.parametrize("setting", ["every control set", "every station C0"])
+def test_oml_loft_circles_agree_with_openvsp_where_nothing_is_free(setting):
+    """Five circles 20 mm apart, with every control set or every station C0 and blank, loft to
+    OpenVSP's surface along the sides' middles, where its circle is exact (section 3.3)."""
+    vsp, _ = oml_export.import_vsp()
+    whole = od.SideControls(0.2, 1.1, 0.0, 0.3)
+    controls = _both(dict.fromkeys(od.Side, whole)) if setting == "every control set" else BLANK
+    inner = 2 if setting == "every control set" else 0
+    stations = tuple(
+        od.Station(
+            f"c{i}",
+            0.02 * i,
+            0.0,
+            0.0,
+            inner if 0 < i < 4 else 0,
+            od.Circle(d),
+            controls,
+            od.OPEN,
+            10 if i else None,
+        )
+        for i, d in enumerate((0.060, 0.080, 0.085, 0.070, 0.072))
+    )
+    body = replace(NOSE, name="Circles", stations=stations, mirror_planes=())
+    vsp.ClearVSPModel()
+    try:
+        geom = vsp_io.build(vsp, body)
+        for i in range(4):
+            span = loft.layout(body, i)
+            for s in (0.15, 0.5, 0.85):
+                for side in range(4):
+                    p = loft.defining_point(span, 3 * side, s, 0.0)
+                    found = vsp.ProjPnt01I(geom, vsp.vec3d(*map(float, p)))[0]
+                    assert 1e3 * float(found) < OPENVSP_MM
+    finally:
+        vsp.ClearVSPModel()
+
+
+def test_oml_loft_freedom_report_names_run_and_side():
+    """The report gives, per run and side, the free parameters, the spans they touch and each free
+    span's distance from the least-degree curve (oml.md section 3.3, OQ-DES-OML57)."""
+    report = loft.freedom_report(BLANK_BODIES["left and right set"])
+    by_side: dict[od.Side, list[loft.Freedom]] = {}
+    for found in report:
+        by_side.setdefault(found.side, []).append(found)
+    # Right and left: the second added station sets both, so the run ends there. Top and bottom:
+    # the run goes on to the end, two blank C2 stations in it.
+    (right,) = by_side[od.Side.RIGHT]
+    assert right.stations == ("station_1", "m2")
+    assert (right.free_parameters, right.touching) == (2, (2, 2))
+    (top,) = by_side[od.Side.TOP]
+    assert top.stations == ("station_1", "station_2")
+    assert (top.free_parameters, top.touching) == (4, (2, 4, 2))
+    for found in report:
+        assert all(0.0 < d < 5e-3 for d in found.departure_m)
+        assert found.side.value in str(found) and "mm" in str(found)
+
+
+def test_oml_loft_blank_run_above_degree_limit_refused():
+    """A run whose patches would need more than FreeCAD's degree, four spiral corners of different
+    proportions, is refused naming the span (section 3.3)."""
+
+    def spiral(radius_m: float, transition_m: float) -> od.SpiralRoundedRectangle:
+        corners = list(od.Corner)
+        return od.SpiralRoundedRectangle(
+            0.1, 0.1, dict.fromkeys(corners, radius_m), dict.fromkeys(corners, transition_m)
+        )
+
+    shapes = [(0.010, 0.0113), (0.012, 0.0110), (0.014, 0.0150), (0.011, 0.0090)]
+    stations = tuple(
+        replace(
+            _between(f"s{i}", i / 3, 0.0, spiral(*shape), 2 if 0 < i < 3 else 0),
+            points_along=10 if i else None,
+        )
+        for i, shape in enumerate(shapes)
+    )
+    with pytest.raises(loft.LoftRefused, match=r"span 's0' to 's1'.*degree.*above FreeCAD's 25"):
+        loft.loft(replace(TAIL, stations=stations))
+
+
+def test_oml_loft_blank_span_running_backward_refused():
+    """A blank station behind one that sets far too great a strength is overrun, the surface turning
+    back along the body: refused naming the span (OQ-DES-OML32)."""
+    a, b = TAIL.stations
+    far = od.SideControls(0.0, 12.0, 0.0, 0.0)
+    middle = _between("middle", 0.4, 0.0, _rectangle(0.08, 0.08, 0.01))
+    body = replace(
+        TAIL,
+        stations=(replace(a, controls=_both(dict.fromkeys(od.Side, far))), middle, blanked(b)),
+    )
+    with pytest.raises(loft.LoftRefused, match="span 'station_1' to 'middle'.*runs backward"):
+        loft.loft(body)
+
+
+def _crossings(ring: np.ndarray) -> int:
+    """How many times a closed polyline (n x 2) crosses itself."""
+    step = np.roll(ring, -1, axis=0) - ring
+    n, count = len(ring), 0
+    for i in range(n):
+        for j in range(i + 2, n if i else n - 1):
+            across = step[i, 0] * step[j, 1] - step[i, 1] * step[j, 0]
+            if abs(across) < 1e-18:
+                continue
+            gap = ring[j] - ring[i]
+            t = (gap[0] * step[j, 1] - gap[1] * step[j, 0]) / across
+            u = (gap[0] * step[i, 1] - gap[1] * step[i, 0]) / across
+            count += 1e-6 < t < 1 - 1e-6 and 1e-6 < u < 1 - 1e-6
+    return count
+
+
+def _worst_section(body: od.Segment) -> tuple[float, int]:
+    """The largest gap between neighboring patches' edges, in m, and the most self-crossings of any
+    section sampled, over the whole body (which needs no mirror planes)."""
+    gap, crossings = 0.0, 0
+    for i in range(len(body.stations) - 1):
+        patches = sorted(loft.span_patches(body, i), key=lambda p: (p.piece, p.v_range))
+        for s in np.linspace(0.0, 1.0, 9):
+            ring = []
+            for p, after in zip(patches, patches[1:] + patches[:1], strict=True):
+                end, start = loft.patch_point(p, s, 1.0), loft.patch_point(after, s, 0.0)
+                gap = max(gap, float(np.linalg.norm(end - start)))
+                ring += [
+                    loft.patch_point(p, s, f)[1:] for f in np.linspace(0, 1, 8, endpoint=False)
+                ]
+            points = np.array(ring)
+            kept = np.linalg.norm(np.roll(points, -1, axis=0) - points, axis=1) > 1e-9
+            crossings = max(crossings, _crossings(points[kept]))
+    return gap, crossings
+
+
+def test_oml_loft_square_corner_beside_blank_side_closes():
+    """A square corner between a set side and a blank one takes the direction that lies in both: the
+    sides meet at it all along the span, no section crosses itself, and the blank side's direction is
+    scaled to the mean speed along the body, reported naming the station and the side (IP-OML-64)."""
+    body = replace(_square_taper(math.radians(-5.0)), mirror_planes=())
+    gap, crossings = _worst_section(body)
+    assert gap < 1e-15 and crossings == 0
+    span = loft.layout(body, 0)
+    for ss in (span.a, span.b):
+        assert len(ss.sharp) == 4
+        assert any(f"{ss.station.name!r} the right side's direction" in n for n in span.notes)
+
+
+@pytest.mark.parametrize("radii_m", [(0.02, 0.0, 0.0), (0.02, 0.0, 0.01)])
+def test_oml_loft_square_corner_in_blank_run_no_fold(radii_m):
+    """A square corner whose run has rounded ones too: each side's solve gives the corner its own
+    direction along the body, since the rounded corners' ends lie apart, and left so the two sides
+    cross beyond it. The one shared direction keeps every section from crossing itself."""
+    a, _ = TAIL.stations
+    stations = tuple(
+        replace(blanked(a), name=f"s{k}", x_m=0.05 * k, section=_rectangle(0.1, 0.1, r))
+        for k, r in enumerate(radii_m)
+    )
+    stations = (stations[0], replace(stations[1], continuity=2), stations[2])
+    gap, crossings = _worst_section(replace(TAIL, stations=stations, mirror_planes=()))
+    assert gap < 1e-15 and crossings == 0
+
+
+def test_oml_loft_square_corner_found_second_derivatives_differ_refused():
+    """A middle station with its top and bottom set and its sides blank, all three square: the two
+    sides' found second derivatives along the body differ, which no decided rule joins: refused
+    naming the station and the sides (OQ-DES-OML71)."""
+    a, _ = TAIL.stations
+    taper = _square_taper(math.radians(-5.0))
+    first, last = (
+        replace(blanked(a), name=f"s{k}", x_m=x, section=_rectangle(w, w, 0.0))
+        for k, x, w in ((0, 0.0, 0.1), (2, 0.11, 0.08))
+    )
+    middle = replace(taper.stations[0], name="s1", x_m=0.05, section=_rectangle(0.09, 0.09, 0.0))
+    body = replace(TAIL, stations=(first, replace(middle, continuity=2), last))
+    with pytest.raises(loft.LoftRefused, match="station 's0''s right and bottom.*OQ-DES-OML71"):
+        loft.loft(body)
+
+
+def test_oml_loft_square_taper_blank_is_a_frustum():
+    """A 100 mm square to an 80 mm one, both with square corners and every control blank, is the
+    straight taper between them: four flat patches of degree 1 around the body."""
+    a, b = TAIL.stations
+    body = replace(
+        TAIL,
+        stations=(
+            replace(blanked(a), section=_rectangle(0.1, 0.1, 0.0)),
+            replace(blanked(b), z_m=a.z_m, section=_rectangle(0.08, 0.08, 0.0)),
+        ),
+    )
+    patches = loft.loft(body)
+    assert all(p.degrees[1] == 1 for p in patches)
+    for p in patches:
+        for s in (0.25, 0.5, 0.75):
+            for f in (0.0, 0.4, 1.0):
+                x, y, z = loft.patch_point(p, s, f) - [a.x_m, 0.0, a.z_m]
+                half = 0.05 - 0.01 * x / (b.x_m - a.x_m)
+                assert max(abs(y), abs(z)) == pytest.approx(half, abs=1e-15)

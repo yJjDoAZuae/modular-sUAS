@@ -55,10 +55,10 @@ stated as such, and what is not yet decided is an open question.
 
 One OML definition, read from or written to a `.vsp3`, from which FreeCAD builds the exact solid
 that the cowls are cut from. The equivalence check compares the solid with OpenVSP's own
-evaluation of the same `.vsp3`. The path below is built for today's section types with every control set. Not yet built:
-blank controls (IP-OML-34) and the export of a curvature set with its direction left blank
-(IP-OML-61); a square corner at a station with some sides blank (IP-OML-64), or whose sides have
-a curvature and different angles (IP-OML-73, open in OQ-DES-OML71); spans touching a free-form station and the tool that writes its `t`
+evaluation of the same `.vsp3`. The path below is built for today's section types, with
+controls set or left blank. Not yet built: the export of a curvature set with its direction
+left blank (IP-OML-61); a square corner whose two sides' second derivatives along the body differ
+(IP-OML-73, open in OQ-DES-OML71); spans touching a free-form station and the tool that writes its `t`
 (IP-OML-35, IP-OML-62); a station that holds only its symmetry cell's values, or names its own
 symmetry (IP-OML-56, IP-OML-58); the slew (IP-OML-60); the revolved cross-section and its
 airfoils, stacks, a station's rotations and the Cobra (IP-OML-46 to IP-OML-52, IP-OML-55,
@@ -1117,7 +1117,9 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
    of the quarter. Beside a rounded rectangle's half side such a patch reaches degree 24
    (measured, beside a square, a 30 mm by 60 mm rectangle and a spiral corner), and between two
    such circles 42, over FreeCAD's limit (derived). The second is refused, naming the span. No
-   circle today has controls that differ by side.
+   circle today has controls that differ by side. Blank controls found differently by side are
+   spread the same way for now, which exceeds the limit in more cases; how they are spread is
+   [OQ-DES-OML77](#open-questions).
 8. **A spiral corner's transitions are reweighted, not reshaped** (decided 2026-12-06,
    [OQ-DES-OML14](#open-questions)). A spiral corner's transitions and arc keep their own form, as
    a plain corner's arc does, so the field across the corner keeps its degree. At each inner joint,
@@ -1245,7 +1247,8 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
     caps (§3.8), the construction lies within 0.0005 mm of an edge or sharp cap and 0.010 mm of a
     round one on a rounded rectangle, and within 0.016 mm on a circle.
 
-What remains: where a rounded rectangle carries a nonzero angle or curvature beside a station whose
+What remains, and whether it is removed is [OQ-DES-OML76](#open-questions): where a rounded
+rectangle carries a nonzero angle or curvature beside a station whose
 sides are not parallel to its own, an edge remains at its joints, reduced but not removed (3.7°
 against 5.4° at keystone 0.3 with an angle of 10°). The controls move the surface along each
 section's normal, whose rate of turn jumps at a joint with the curvature, and no layout of $v$
@@ -1291,7 +1294,8 @@ and bottom at −2° beside sides at −5° the strengths become 0.9984 and 1.00
 The rule applies however a sharp point gets a value from each side: a set angle or curvature, a
 curvature with the direction blank, a slew, a station that sets some sides and leaves others blank,
 and a blank station between a free-form span and an ordinary one, which is built as if set. A run
-whose controls are all blank already gives each sharp point one direction. Across 32 cases,
+whose controls are all blank, and whose stations all have a sharp point there, already gives it
+one direction. Across 32 cases,
 convex, concave and with tips down to 0.5°, every corner edge closed and no slice crossed itself;
 where the stations' sides are not parallel the sides moved by up to 0.17 mm
 ([oml59_sharp_point_cases.csv](../data/oml59_sharp_point_cases.csv)).
@@ -1307,11 +1311,17 @@ every OpenVSP section is now supported and some have cusps); and a square corner
 plane crosses a square's corners, which cannot meet the plane square (§3.4 item 3), naming the
 plane as well. A rounded rectangle's square corner is built with every side set (IP-OML-63). Its
 corner piece is collapsed to the point, and beside it each half side keeps its own parameter speed,
-since the section turns there and there is no speed to keep continuous. Square corners whose sides
-have a curvature and leave at different angles are refused, naming the station and the sides, while
-[OQ-DES-OML71](#open-questions) is open (IP-OML-73). **Not yet implemented** (IP-OML-64,
-IP-OML-35): a square corner at a station with some sides blank, a `polygon` vertex and a
-`bezier_spline` point.
+since the section turns there and there is no speed to keep continuous. Where controls are blank
+the two sides' derivatives at the corner are the ones their own solves find, any part along the
+side included, and the rule is applied to those (IP-OML-64). It is needed at a fully blank station
+too, wherever its run has a rounded corner there: the ends of the rounded corner lie apart, so the
+solve gives the square corner's two sides different directions, and left so they cross beyond it.
+Each station is corrected by itself, after the run is solved, so a square corner changes nothing at
+the run's other stations. Square corners whose two sides' second derivatives along the body differ
+are refused, naming the station and the sides, while [OQ-DES-OML71](#open-questions) is open
+(IP-OML-73). That is the case where set sides have a curvature and different angles, and in nearly
+every run where a station sets some sides and leaves others blank. **Not yet implemented**
+(IP-OML-35): a `polygon` vertex and a `bezier_spline` point.
 
 **A span touching a free-form station is laid out in OpenVSP's parameter $t$** (decided
 2026-12-16, [OQ-DES-OML34](#open-questions)). A free-form station has no sides or corners for item
@@ -1480,8 +1490,30 @@ normal, $\mathbf{E} = \ell K\,\hat{\mathbf{n}}$, the formula with θ = 0 (decide
 overwrites it at each build, so it has no one surface there; the export writes such a side with the
 direction the loft finds set (§5).
 
-**Not yet implemented** (IP-OML-34, IP-OML-61): the loft still refuses a blank control, and so
-neither solves it, takes the least-jerk curve, nor reports freedom.
+The loft solves blank controls in two steps. [`oml/lengthwise.py`](../../src/Fuselage/tools/oml/lengthwise.py)
+takes each side's settings and the spans' lengths and returns the weights, with no geometry.
+[`oml/loft.py`](../../src/Fuselage/tools/oml/loft.py) then forms the weighted sums of the run's
+exact pieces. A run is every span joined through stations that leave some side's direction or
+curvature to be shared. All its stations take one layout: each is cut wherever any of them has a
+corner joint, and each piece's share of $v$ is its length averaged over the run's stations, points
+left out. A sum of rational pieces has their common denominator, which is why a run's patches
+have higher degrees than a set span's. A span with every control set is in no run and is built as
+it would be without the blank ones. Where a circle's or a point's sides are found differently
+they are blended over its quarter as item 7 and item 10 say
+([OQ-DES-OML77](#open-questions)).
+
+At a station that sets some sides and leaves others blank, the blank sides for now count the two
+spans alike, as the set sides do, so that the corner between them has no crease; how they are to
+be counted is [OQ-DES-OML78](#open-questions).
+
+The loft refuses, naming the span or station: a run whose patches exceed degree 25; a solved span
+whose surface runs backward along the body; and a slew (IP-OML-60). `loft.freedom_report` returns, for
+each run and side, the free parameters, the spans each touches and each free span's largest
+distance from the least-degree curve. Built in FreeCAD, every kind of blank station measured
+gives one valid closed solid, its patches within 10⁻¹³ mm of the weighted sums evaluated
+directly, with no crease above 2 × 10⁻⁶° except across a station stated C0 and along the joints
+[OQ-DES-OML76](#open-questions) describes.
+**Not yet implemented** (IP-OML-61): the export's use of the direction found.
 
 **The lengthwise derivative field is evaluated exactly, never sampled** (decided 2026-12-01).
 At every joined point, $\mathbf{D}$ and $\mathbf{E}$ are computed from the formula in §2.4, step 5,
@@ -2702,8 +2734,7 @@ refuses the file otherwise, naming the station. Between stations the loft draws 
 any fuselage, one polynomial curve per span; the builder takes that outline on one side of the
 axis and revolves it, which gives the same surface as lofting the circles all the way around, in
 far fewer faces (4 against 34 measured). Blank controls are solved round, since every station of
-the run is a circle; until that solve exists (IP-OML-34) the reader refuses a blank angle or
-curvature on a round segment. A point may stand at either end, a circle of no diameter, as a
+the run is a circle. A point may stand at either end, a circle of no diameter, as a
 rounded tip is written. An open, flat or point end is closed by the disc that revolving the
 outline's end line down to the axis sweeps out. OpenVSP's edge, sharp and round caps join top to
 bottom and are not round about the axis in general, so a round run takes them as decided
@@ -3546,6 +3577,9 @@ judged (§6).
 | OQ-DES-OML73 | Is a rounded joint between two curved segments the arc of its radius tangent to both, or OpenVSP's pair of cubics? | Blocking IP-OML-75 |
 | OQ-DES-OML74 | Are an ellipse, a superellipse, an airfoil and a general fuselage section laid out in the loft in matched pieces, as a circle is, or at equal values of OpenVSP's parameter? | Blocking IP-OML-76, IP-OML-77, IP-OML-78 |
 | OQ-DES-OML75 | Is a section with a cusp lofted, and in what direction does the surface leave the cusp? | Blocking IP-OML-79 |
+| OQ-DES-OML76 | Is the crease a rounded rectangle's angle leaves along its corner joints, beside a station whose sides are not parallel to its own, removed by a correction or accepted? | Blocking IP-OML-80 |
+| OQ-DES-OML77 | How does a circle or point whose blank controls are found differently on different sides change from one side's values to the next, within FreeCAD's degree limit? | Blocking IP-OML-81 |
+| OQ-DES-OML78 | At a station that sets some sides and leaves others blank, between spans of unequal length, how is the speed along the body shared between the spans around the corner from a set side to a blank one? | Blocking IP-OML-82 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -7360,6 +7394,18 @@ kept all three mirror planes exactly in every case.
 | The 85 mm circle blank | 0.0181 mm | 0.011 mm | 0.55 mm |
 | Every control blank | 0.102 mm | 0.060 mm | 0.78 mm |
 
+*2026-12-18.* Re-measured on the loft built by IP-OML-34. The figures above counted a span's length
+by the move of its center alone; the rule OQ-DES-OML32 decided combines that with the change in half
+width, which on the nose's first span is the larger part. With center-only lengths the built loft
+reproduces the figures above. With the decided rule the span is out of round by more, and forcing it
+round would move the surface by more
+([oml42_run_symmetry.csv](../data/oml42_run_symmetry.csv)):
+
+| Controls | Out of round, alternative 1 | Movement for alternative 2, circle to circle | Circle to square |
+| --- | --- | --- | --- |
+| The 85 mm circle blank | 0.157 mm | 0.093 mm | 1.11 mm |
+| Every control blank | 0.469 mm | 0.278 mm | 1.06 mm |
+
 **Decision**
 
 Alternative 1, as recommended. §3.4 item 7 is restated: a span keeps every symmetry that all the
@@ -7375,8 +7421,9 @@ be enforced through it; a designer who wants a constraint sets it.
 
 **Caveats**
 
-- A span between two circles in a run that reaches a square is not exactly round: up to 0.102 mm on
-  today's nose with every control blank. Setting a circle's controls ends the run there and makes
+- A span between two circles in a run that reaches a square is not exactly round: up to 0.469 mm on
+  today's nose with every control blank (0.102 mm when decided; re-measured 2026-12-18 under the
+  decided span lengths, see Evidence). Setting a circle's controls ends the run there and makes
   the span round again.
 - Measured on today's nose only, with the solve OQ-DES-OML31 decided the same day; the sizes depend
   on that solve, not on whether the departure occurs.
@@ -7609,7 +7656,7 @@ bodies a revolved section suits (spinners, pods, nacelles, duct rings) are drawn
 - Which airfoil types the revolved cross-section takes, and how each is built, is
   [OQ-DES-OML47](#open-questions); how a table becomes a smooth curve is
   [OQ-DES-OML48](#open-questions).
-- Blank controls in a round run of circles wait for the blank-control loft (IP-OML-34).
+- Blank controls in a round run of circles are built since IP-OML-34.
 - OpenVSP's other body components (pod, ellipsoid, stack, Cobra) are not covered:
   [OQ-DES-OML49](#open-questions).
 
@@ -9686,7 +9733,18 @@ the station and the two sides. The refused case is a square-cornered rounded rec
 leave at different angles with a curvature set: on the measured span, a top at −2° and sides at −5°
 with $K = 0.5$.
 
+The same happens where controls are left blank. Each side's blank derivatives are found by a solve
+of its own, and where the two sides are set differently anywhere in the run, the second derivatives
+found have different parts along the body at every square corner of the run. Three squares with
+square corners, the middle one with its top and bottom set and its sides blank, are refused whether
+or not a curvature is set. Only a run whose sides are all solved alike, or one like a straight taper
+whose second derivatives are zero, builds. For a found second derivative, $K\sin\theta$ below stands
+for its part along the body as found.
+
 *Posed 2026-12-18, found building IP-OML-63.*
+
+*Re-posed 2026-12-18: widened to second derivatives found for blank controls, which building
+IP-OML-64 showed have the same conflict, and far more often. The alternatives are unchanged.*
 
 **Alternatives**
 
@@ -9709,7 +9767,8 @@ side from its surface with its curvature as set (Evidence).
    *Benefits.* The same form as the strengths' rule.
    *Drawbacks.* Moves the sides most, 0.23 to 3.0 mm, since a part along the body proportional to
    $\sin\theta$ is small and must be scaled by large factors. It cannot be done where one side
-   leaves at 0° and another does not: a part of zero cannot be scaled to the mean.
+   leaves at 0° and another does not: a part of zero cannot be scaled to the mean. With blank
+   controls that is common: 4 of the 6 such bodies measured.
    *Prerequisites.* None.
 3. **No part along the body.** Each joined side's $\mathbf{E}$ keeps only its part along its normal,
    as oml_loft.md §4.5 models it.
@@ -9721,13 +9780,15 @@ side from its surface with its curvature as set (Evidence).
    does now.
    *Benefits.* No side moves from what its controls set.
    *Drawbacks.* A square-cornered section cannot have a curvature with different angles on its
-   sides, a combination OpenVSP builds.
+   sides, nor, in nearly every run, controls set on some sides and blank on others, both of which
+   OpenVSP builds.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 1. It moves the sides least, by hundredths of a millimeter in every measured case, it
-works at every angle, and it treats the part along the body as the speeds are treated: the joined
+Alternative 1. It moves the sides least in nearly every measured case, by hundredths of a
+millimeter except on the harshest body, where it moves them 0.14 mm. It works at every angle and
+with blank controls, and it treats the part along the body as the speeds are treated: the joined
 sides share the mean.
 
 **Evidence**
@@ -9747,6 +9808,20 @@ top and of the sides, mm:
 | 0°, −5°, 1 | 0.025, 0.021 | cannot | 0, 0.042 |
 | +5°, −5°, 0.5 | 0.029, 0.020 | 0.69, 0.78 | 0.029, 0.020 |
 | +5°, −5°, 1 | 0.059, 0.042 | 1.38, 1.56 | 0.059, 0.042 |
+
+*2026-12-18.* Bodies with blank controls: squares with square corners, the top and bottom of one
+station set and everything else blank, measured the same way
+([oml71_blank_sides.csv](../data/oml71_blank_sides.csv)). Under each alternative that could be
+built, no section crossed itself. Largest move of the top and of the sides, mm:
+
+| Body | 1: mean | 2: scaled | 3: none along the body |
+| --- | --- | --- | --- |
+| Two squares, the first's top set at −5° | 0.005, 0.005 | cannot | 0.010, 0 |
+| Three, a rounded one first with its top set at −5° | 0.0001, 0.0001 | cannot | 0.0002, 0 |
+| Three, the middle's top set at −5° | 0.015, 0.015 | cannot | 0.047, 0.031 |
+| The same with $K = 0.3$ | 0.018, 0.015 | 1.76, 0.015 | 0.048, 0.031 |
+| The same at C1, curvature blank | 0.011, 0.011 | 1.21, 0.011 | 0.052, 0.033 |
+| The middle's top set at −20°, spans 40 and 90 mm | 0.12, 0.14 | cannot | 0.43, 0.25 |
 
 ### OQ-DES-OML72 — Which definition types hold OpenVSP's general fuselage, file and pilot-view sections — OPEN
 
@@ -10057,6 +10132,252 @@ are valid and not empty and their volumes add to the whole within 10⁻⁵
 
 The wall of a printed part, an inward offset of such a body, was not built.
 
+### OQ-DES-OML76 — Whether the crease a rounded rectangle's angle leaves along its corner joints is removed — OPEN
+
+**Problem**
+
+A rounded rectangle's outline is made of straight sides and round corners. The point where a side
+meets a corner is called a joint. The loft draws the body's surface from each station (cross-section)
+to the next, and a station can set the angle at which the surface leaves it, and how much it curves,
+on each side. The loft measures both from the outward normal, the direction pointing straight out of
+the outline.
+
+Along a straight side the normal does not turn. Around a corner of radius $R$ it turns steadily, by
+$1/R$ per meter. Its rate of turn therefore jumps at each joint. Where a station sets a nonzero
+angle or a curvature, the surface near the station moves along the normal, so the surface's own
+direction takes the same jump, and that leaves a crease: a line running along the body from the
+joint, across which the surface turns abruptly. Where the next station's sides are parallel to this
+one's, the jump only slides points along the side, within the surface, and there is no crease.
+
+![the outward normals at a rounded rectangle's joint, and the surface's movement along the side there as built and as corrected](img/oml_layout/joint_crease.svg)
+
+The crease was known when the layout of the loft was decided (OQ-DES-OML2), and accepted, because no
+way of matching the two stations' points removes it. It is stated in §3.3 as "What remains". Building
+the blank controls (IP-OML-34) showed that it can be removed by a different means, a small movement
+added along the side, which had not been considered.
+
+The crease measures 1.95° on a span from an 85 mm circle to a 100 mm square set at −10°, 4.44° at
+−30°, and 4.85° where the circle's own controls are left blank. It arises beside any circle, point or
+rectangle whose sides are not parallel to the station's. Today's nose and tail have none. Square
+corners, whose sides share one direction, and spiral corners, where the normal's rate of turn does
+not jump, are not affected.
+
+**Alternatives**
+
+1. **Accepted,** as now. The loft builds the crease.
+   *Benefits.* Nothing changes. Each side's surface has straight cross-sections wherever the two
+   stations' outlines give them.
+   *Drawbacks.* The surface has a crease the definition does not ask for, up to several degrees, in
+   common designs such as a round nose meeting an angled rectangle. A later inward offset for a
+   printed wall meets that crease.
+   *Prerequisites.* None.
+2. **Corrected on the corners.** On each corner, a movement along the corner's own direction is
+   added to the station's direction and curvature fields, zero at both ends of the corner and with
+   the rate there that cancels the jump.
+   *Benefits.* The crease is gone, to 0.0000015°.
+   *Drawbacks.* Every corner set at an angle moves, parallel neighbors included: today's tail moves
+   by 0.084 mm. Cross-sections between stations bend tighter, 0.126 mm⁻¹ against 0.119 mm⁻¹ on the
+   tail. A patch between two rounded rectangles rises from degree 4 to degree 7 around the body.
+   *Prerequisites.* None.
+3. **Corrected on the straight sides.** The same movement is added on each half side instead, along
+   the side: zero at the side's middle and at the joint, with the rate at the joint that the corner
+   has. It is a cubic polynomial in the position along the half side.
+   *Benefits.* The crease is gone, to 0.0000015°. Where the neighbor's sides are parallel the movement
+   only slides points within the surface, so nothing changes: today's tail moves by 0.00000 mm. No
+   patch has a higher degree, no cross-section bends tighter, and stations stated to be curvature
+   continuous stay so.
+   *Drawbacks.* Spans whose sides are not parallel move, by 0.025 mm to 0.22 mm in the cases
+   measured.
+   *Prerequisites.* None.
+4. **Refused.** A nonzero angle or curvature is refused where the neighbor's sides are not parallel
+   to the station's.
+   *Benefits.* No crease is ever built.
+   *Drawbacks.* A rectangle beside a circle, or beside a rectangle of a different taper, could only
+   leave straight along the body. OpenVSP has no such limit.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 3. It removes the crease completely, leaves today's bodies exactly as they are, and adds
+neither degree nor tighter curvature. Alternative 2 also removes it but moves bodies that had no
+crease.
+
+**Evidence**
+
+*2026-12-18.* Each alternative was built exactly on eight bodies. The crease is the largest angle
+between the two patches' normals along any joint, read from the patches' own derivatives; the
+distance is to the surface alternative 1 builds
+([oml76_joint_creases.csv](../data/oml76_joint_creases.csv)):
+
+| Body | Crease now (alternative 1) | Moved by alternative 2 | Moved by alternative 3 |
+| --- | --- | --- | --- |
+| 85 mm circle to 100 mm square set at −10° | 1.95° | 0.021 mm | 0.080 mm |
+| The same, set at −30° | 4.44° | 0.048 mm | 0.218 mm |
+| The same, angle 0 and curvature 0.5 | 0.66° | 0.007 mm | 0.025 mm |
+| 100 mm square to a keystoned rectangle set at −10° | 1.54° | 0.024 mm | 0.130 mm |
+| Square at −10°, blank circle, square | 4.85° | 0.053 mm | 0.139 mm |
+| Today's tail | 0.000001° | 0.084 mm | 0.00000 mm |
+
+Alternatives 2 and 3 each leave at most 0.0000015° on every body. Across a station between two spans
+stated to be curvature continuous, the largest step in curvature was 2 × 10⁻⁷ mm⁻¹ or less with each
+alternative, the precision of the measurement.
+
+### OQ-DES-OML77 — How a circle or point spreads side-by-side differences in its solved controls — OPEN
+
+**Problem**
+
+A station on a body can leave its loft controls (the direction and curvature with which the surface
+passes through it) blank on any of its four sides. The loft then finds them from the stations before
+and after. Where those stations have different controls on different sides, the values found for the
+top, say, differ from those found for the right side. They have to change gradually from one to the
+other around the section between.
+
+A rounded rectangle changes them across its corner. A circle and a point have no corner, and the
+design says that where a circle's sides carry different controls, the change is spread over the
+whole quarter turn between two side midpoints, by a smooth fifth-degree polynomial
+$10\psi^3 - 15\psi^4 + 6\psi^5$ in ψ, the quarter arc's own parameter (§3.3 item 7). That rule was
+written for controls the designer sets. The loft built by IP-OML-34 applies it to controls it finds.
+
+The difficulty is the degree of the surface's patches. FreeCAD builds no surface above degree 25. A
+circle is cut into pieces to match its neighbor's sides and corners, and ψ in each piece is a ratio
+of two polynomials, so its fifth power multiplies the piece by a fifth-degree denominator. A blank
+circle's sums already carry the shapes of the stations on both sides. In three of five bodies
+measured the result is degree 27 or 29, and the loft refuses the body, naming the span. One is
+today's tail with a blank 70 mm circle added.
+
+Only a blank circle or point whose neighbors' controls differ from side to side is affected. Where
+the sides agree nothing has to be spread.
+
+**Alternatives**
+
+1. **Over the whole quarter, in the quarter's own parameter ψ,** as built now.
+   *Benefits.* One rule for a circle's set controls and its found ones.
+   *Drawbacks.* Three of the five bodies measured are refused.
+   *Prerequisites.* None.
+2. **Over the part of the circle joined to the neighbor's corner only.** The two parts joined to the
+   neighbor's straight sides each keep their own side's values.
+   *Benefits.* The lowest degree: 9 to 17 in the five bodies.
+   *Drawbacks.* The change happens over a shorter stretch, so the surface turns faster there. It moves
+   by 0.18 mm to 0.37 mm from alternative 1, and at a point by 4.2 mm, with a tightest
+   cross-section curvature of 3.3 mm⁻¹ against 2.2 mm⁻¹.
+   *Prerequisites.* None.
+3. **Over the whole quarter, in the parameter the loft already uses to match points around the
+   section.** The same polynomial is used, but its variable is the loft's section parameter, shared by
+   every station of the run, so it adds no denominator.
+   *Benefits.* All five bodies build, at degree 14 to 22. The surface is within 0.14 mm of
+   alternative 1 on every body with a circle. At a point it is the gentlest of the three, 0.70 mm⁻¹.
+   *Drawbacks.* Set and found controls follow two slightly different rules. A circle whose direction
+   is set, differing by side, and whose curvature alone is blank must keep the direction in ψ, so that
+   the spans before and after it agree; such a body keeps alternative 1's degree.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 3. It builds every body measured, stays close to the rule already decided, and bends the
+surface least at a point.
+
+**Evidence**
+
+*2026-12-18.* Each alternative was built on five bodies with the correction of OQ-DES-OML76's
+alternative 3 applied, so that only the spread differs. Each body alternative 1 builds, and all five
+of alternatives 2 and 3, are valid closed solids in FreeCAD with no crease above 0.0000015°. The
+distance is from alternative 1's surface, computed without FreeCAD where FreeCAD refuses it
+([oml77_circle_blend.csv](../data/oml77_circle_blend.csv)):
+
+| Body | Alternative 1: degree | Alternative 2: degree, distance | Alternative 3: degree, distance |
+| --- | --- | --- | --- |
+| Square at −8° top and bottom and −3° at the sides, blank 80 mm circle, blank square | 24 | 9, 0.302 mm | 14, 0.030 mm |
+| Today's tail with a blank 70 mm circle added | 27, refused | 12, 0.368 mm | 17, 0.140 mm |
+| The same, the circle's bottom direction set | 27, refused | 12, 0.299 mm | 17, 0.117 mm |
+| A point with only its top set, then two rounded rectangles | 29, refused | 17, 4.20 mm | 22, 3.53 mm |
+| Today's nose, its 85 mm circle blank and the square after it with only its top set | 24 | 9, 0.180 mm | 14, 0.004 mm |
+
+### OQ-DES-OML78 — How fast a partly set station's surface runs into spans of unequal length — OPEN
+
+**Problem**
+
+The loft draws the body's surface along curves that run from one station (cross-section) to the next.
+Each curve covers a span while its parameter goes from 0 to 1, and its first derivative at a station
+gives a direction and a speed. Where one span is longer than the next, a curve that crosses the
+station at a steady pace needs a larger derivative in the longer span, in proportion to its length.
+
+Two decided rules give that derivative. A side of a station whose controls the designer sets uses them
+as written: the same derivative toward both neighbors, whatever the spans' lengths. A side left
+blank is solved with each span counted by its length (OQ-DES-OML32), because counting every span
+alike makes the surface overshoot beside a short span and, at about 2 to 1, run backward.
+
+A station may set some sides and leave others blank. Around the corner between a set side and a
+blank one the derivative changes gradually from one side's to the other's. Where the two sides' ratios
+between the two spans differ, so do the directions the gradual change gives in the two spans, and the
+surface has a crease across the station at that corner.
+
+Nothing decides what is done. The loft built by IP-OML-34 avoids the crease by counting the two spans
+alike on every side of such a station, its blank sides included. That brings back the defect
+OQ-DES-OML32 removed: with the top and bottom of a middle station set and its sides blank, a body
+whose spans are 20 mm and 80 mm long runs backward and is refused.
+
+Only a station that sets some sides and leaves others blank, between spans of unequal length, is
+affected. Today's nose and tail set everything. The fully set and the fully blank station each have one
+rule all around.
+
+**Alternatives**
+
+1. **The spans counted alike on every side of such a station,** as built now.
+   *Benefits.* No crease, and the lowest degree, 7 in the bodies measured.
+   *Drawbacks.* Departs from OQ-DES-OML32 on the blank sides: 7 of the 11 bodies measured run backward
+   and are refused, every one at 4 to 1 or more that is curvature continuous.
+   *Prerequisites.* None.
+2. **Each side by its own rule,** the difference left in the corner.
+   *Benefits.* Both decided rules hold exactly on the sides.
+   *Drawbacks.* A crease across the station at the corners: 1.8° with spans of 30 mm and 60 mm, 4.4°
+   with 20 mm and 80 mm, 13° with 10 mm and 90 mm. The station is stated smooth.
+   *Prerequisites.* None.
+3. **The set values scaled by the span's length** at such a station: as written toward the shorter
+   span, and the direction times the length ratio, the curvature times its square, toward the longer.
+   *Benefits.* No crease, at degree 7. The angle set is kept.
+   *Drawbacks.* A set strength and curvature are no longer used as written, and they change when a
+   neighboring side is set or cleared. The set top moves by up to 3.6 mm with no curvature set, and
+   by 9.4 mm with a curvature of 0.5.
+   *Prerequisites.* None.
+4. **Each side by its own rule, and the ratio between the two spans changed gradually around the
+   corner.** At each point of the corner the two spans' derivatives point the same way; their ratio
+   goes from 1 at the set side to the lengths' ratio at the blank one, by the same smooth polynomial
+   the controls use.
+   *Benefits.* Both decided rules hold exactly on the sides, and there is no crease: the direction, and
+   at a C2 station the curvature, match across the station at every point of the corner.
+   *Drawbacks.* The corner patches have a higher degree, 17 instead of 7 at a C2 station and 12 at a C1
+   one, which leaves less room below FreeCAD's limit of 25 in longer runs.
+   *Prerequisites.* On a circle, the change must be spread as OQ-DES-OML77's alternative 2 or 3 says;
+   its alternative 1 is already at the limit.
+
+**Recommendation**
+
+Alternative 4. It is the only one that keeps both decided rules and the stated continuity. It built
+every body measured except the one where the blank sides' own curve runs backward, which alternatives 2
+and 3 refuse too.
+
+**Evidence**
+
+*2026-12-18.* Three squares of 100, 90 and 60 mm with 10 mm corners, the middle one's top and bottom
+set at −5° with curvature 0 and everything else blank, the middle station stated curvature continuous
+([oml78_unequal_spans.csv](../data/oml78_unequal_spans.csv)). The crease is the largest angle
+between the two spans' normals along the middle station:
+
+| Spans | Alternative 1 | Alternative 2: crease | Alternative 3: the set top moves | Alternative 4: crease |
+| --- | --- | --- | --- | --- |
+| 50 mm, 50 mm | builds | 0.10° | 0.18 mm | 0.000001° |
+| 30 mm, 60 mm | builds | 1.8° | 1.9 mm | 0.000001° |
+| 60 mm, 30 mm | builds | 3.0° | 0.04 mm | 0.000001° |
+| 20 mm, 80 mm | runs backward | 4.4° | 2.2 mm | 0.000001° |
+| 80 mm, 20 mm | runs backward | 9.6° | 0.51 mm | 0.000001° |
+| 10 mm, 90 mm | runs backward | 13° | 2.2 mm | 0.000001° |
+| 90 mm, 10 mm | runs backward | runs backward | runs backward | runs backward |
+
+Four of the bodies were built in FreeCAD under each alternative (30 and 60 mm, 20 and 80 mm, 10 and
+90 mm, and 20 and 80 mm with a curvature of 0.5 set). Every one not refused above is one valid
+closed solid, and alternative 4's are free of creases to 0.0000015°. In two runs of four stations on
+today's tail with one station partly set, alternative 4's largest degree was again 17.
+
 ## Test Strategy
 
 ### Unit Tests
@@ -10143,7 +10464,7 @@ The wall of a printed part, an inward offset of such a body, was not built.
 | `test_oml_definition_copy_planes_held_in_axis_order` | Copy planes written z before x | Held x before z, the order the import produces |
 | `test_oml_definition_round_run_reads_and_round_trips` | A segment with `round = true`: a point and circles on its axis, each control the same on all sides | Read as round, written back with `round = true`, equal after the trip |
 | `test_oml_definition_not_round_by_default` | A segment with no `round` key | Not round; nothing written |
-| `test_oml_definition_round_run_refusal_named` | A round segment with a rounded rectangle, a circle off the axis, controls that differ by side, or a blank curvature | Each refused, naming the station and the field |
+| `test_oml_definition_round_run_refusal_named` | A round segment with a rounded rectangle, a circle off the axis, or controls that differ by side | Each refused, naming the station and the field |
 | `test_oml_definition_round_run_takes_a_cap` | A round segment ending in an edge, a sharp and a round cap | Each read, round, with its cap |
 | `test_oml_definition_round_not_boolean_refused` | `round = 1` | Refused, naming `round` |
 | `test_oml_export_writes_tessellation` | A definition of 201 points around and 50, 50 and 2 along, exported | OpenVSP's `Tess_W` and each span's `SectTess_U` read back as the definition's |
@@ -10275,10 +10596,27 @@ The wall of a printed part, an inward offset of such a body, was not built.
 | `test_oml_loft_no_edge_at_joints` | Ruled lofts from the 100 mm square to keystones 0.4 and 0.3, and from the 85 mm circle to each, built in FreeCAD | The normal from FreeCAD's own first derivatives is continuous across every seam to rounding |
 | `test_oml_loft_station_continuous_across_spans` | A rounded rectangle and a circle each between two spans, under each setting of their controls, built in FreeCAD | At one point the two faces agree in point, first and second derivative and normal to rounding, though they differ at equal $v$; the sewn shell is valid with only its end edges free |
 | `test_oml_loft_keeps_shared_symmetry` | Spans between stations sharing mirror planes or rotations, two circles among them, every control set | Each section, mapped by every symmetry both stations share, lies on itself; between two circles, every section is round (§3.4 item 7) |
-| `test_oml_loft_blank_run_keeps_run_symmetry` | Today's nose with its 85 mm circle's controls blank, at C2 | The body keeps its three mirror planes exactly; the span between the two circles is out of round by 0.0181 mm within 0.001 mm, not forced round ([oml42_run_symmetry.csv](../data/oml42_run_symmetry.csv)) |
+| `test_oml_loft_blank_run_keeps_run_symmetry` | Today's nose with its 85 mm circle's controls blank, at C2 | The body keeps its three mirror planes exactly; the span between the two circles is out of round by 0.157 mm within 5 %, not forced round ([oml42_run_symmetry.csv](../data/oml42_run_symmetry.csv)) |
+| `test_oml_lengthwise_freedom_counts` | The settings of [oml57_freedom.csv](../data/oml57_freedom.csv) | The free parameters and the spans they touch are the file's |
+| `test_oml_lengthwise_meets_conditions_at_unequal_spans` | Runs of very unequal spans | Every station, set value and stated continuity met to rounding |
+| `test_oml_lengthwise_reversed_run_is_the_same_curve` | A run and the same run from the other end | The same curve |
+| `test_oml_lengthwise_moves_with_the_body` | A run moved as a whole, spans up to 1000:1 | The curve moves with it; the weights on the points sum to zero |
+| `test_oml_loft_blank_controls_exact` | Bodies with each kind of blank station | Every patch equals the weighted sums evaluated directly, to rounding |
+| `test_oml_loft_set_controls_need_no_solve` | Today's nose and tail | No run is solved |
+| `test_oml_loft_blank_run_no_edge_at_joints` | Bodies with blank stations at C1 and C2 | No crease along a joint or across a station |
+| `test_oml_loft_circles_agree_with_openvsp_where_nothing_is_free` | Circles with every control set, or every station C0, built in OpenVSP | The two surfaces agree within OpenVSP's own approximation of a circle |
+| `test_oml_loft_freedom_report_names_run_and_side` | A body with free spans | Each record names its side and stations, its free parameters, the spans they touch and the distances |
+| `test_oml_loft_blank_run_above_degree_limit_refused` | A blank run above degree 25 | Refused, naming the span |
+| `test_oml_loft_blank_span_running_backward_refused` | A solved span whose surface runs backward | Refused, naming the span |
+| `test_oml_loft_square_corner_beside_blank_side_closes` | A 100 mm square to an 80 mm square, square corners, the top and bottom of both at −5° and the sides blank | The sides meet at each corner all along the span; no section crosses itself; the blank sides' scaling reported |
+| `test_oml_loft_square_corner_in_blank_run_no_fold` | Blank runs whose middle station has square corners and others rounded ones | No gap at a corner and no section crossing itself |
+| `test_oml_loft_square_corner_found_second_derivatives_differ_refused` | Three squares with square corners, the middle one's top and bottom set, the rest blank | Refused, naming the station, the sides and OQ-DES-OML71 |
+| `test_oml_loft_square_taper_blank_is_a_frustum`, `test_oml_solid_square_taper_blank` | A 100 mm square to an 80 mm square, square corners, every control blank | An exact frustum; one valid closed solid of 813,333.3 mm³ |
+| `test_oml_solid_blank_controls_valid` | Bodies with each kind of blank station, built in FreeCAD | Each one valid closed solid |
+| `test_oml_solid_round_run_with_blank_controls` | A round run with blank controls, open and capped | One valid closed solid of the lofted body's volume |
 | `test_oml_loft_free_form_span_joins_equal_t` | Today's tail's two end stations written as `bezier_spline`s with every control set, angle and curvature zero; today's nose with its first 100 mm square written by hand as a 12-segment `bezier_spline` whose `t` is OpenVSP's layout of the rounded square | The tail span is within 0.001 mm of OpenVSP's surface of the same stations (measured 0.0000 mm); the hand square's span to the identical square is within 0.003 mm and 0.1° of today's exact nose (measured 0.0027 mm and 0.07°) ([oml34_edit_curve_layout.csv](../data/oml34_edit_curve_layout.csv), [oml34_hand_authored.csv](../data/oml34_hand_authored.csv)) |
 | `test_oml_loft_free_form_refuses_unmeasured_neighbor` | A `bezier_spline` station next to a point, an ellipse and a spiral rounded rectangle in turn, and one whose four sides carry different controls | Each is refused, naming the span |
-| `test_oml_loft_blank_two_sided_station_is_local` | Today's nose with its 85 mm circle replaced by the export's 48-segment `bezier_spline` of it and its first 100 mm square blank at C2 | One valid closed solid with no crease across the square; the square's solved controls equal those found with the circle exact (angle 3.853°, strength 1.3305, curvature −0.3069); the span beyond the square is unchanged within 0.0001 mm ([oml34_two_sided.csv](../data/oml34_two_sided.csv)) |
+| `test_oml_loft_blank_two_sided_station_is_local` | Today's nose with its 85 mm circle replaced by the export's 48-segment `bezier_spline` of it and its first 100 mm square blank at C2 | One valid closed solid with no crease across the square; the square's solved controls equal those found with the circle exact (angle 4.292°, strength 1.2998, curvature −0.2684); the span beyond the square is unchanged within 0.0001 mm ([oml34_two_sided.csv](../data/oml34_two_sided.csv)) |
 | `test_oml_t_tool_rule_g_joins_corner_to_corner` | Today's tail with its 100 mm × 100 mm station written as a 12-segment `bezier_spline`, labeled by the tool against the 30 mm × 60 mm station, every control blank | No point moves; the corner's knots are labeled 0.333 to 0.833 in the first quarter, within 0.001; the loft is within 0.08 mm and 1.7° of the exact loft (measured 0.072 mm and 1.6°) ([oml38_t_tool.csv](../data/oml38_t_tool.csv)) |
 | `test_oml_t_tool_sharp_knot_takes_bisector` | A 30 mm × 60 mm rectangle and a 100 mm square, each written as a `polygon`, labeled by the tool against the 30 mm × 60 mm rounded rectangle with 10 mm corners | Each vertex labeled $t = q + 0.5$ in its quarter $q$, the middle of the neighbor's corner, to 1e-9 |
 | `test_oml_t_tool_knot_facing_stretch_takes_middle` | A 30 mm × 60 mm rectangle written as a `polygon`, labeled by the tool against the same rectangle with each corner cut by a 10 mm chamfer | Each vertex labeled the $t$ of its chamfer's middle, to 1e-9; no fallback to rule L reported |

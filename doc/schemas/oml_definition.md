@@ -361,7 +361,7 @@ keys:
 from the neighboring stations so that `continuity` holds
 ([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)).
 OpenVSP's values for such controls are outputs of its own solve, and an import does not write them.
-The FreeCAD loft does not yet build blank controls or a slew, and refuses them. Under a mirror plane a
+The FreeCAD loft builds blank controls; it does not yet build a slew, and refuses it. Under a mirror plane a
 nonzero `slew_rad` on a side whose middle the plane crosses is not allowed, since the slew would
 break the body's symmetry about the plane; a station's own named symmetry sets no such limit
 ([oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored)). With `continuity` ≥ 1 the two directions' angle, strength and slew must be equal, and
@@ -414,14 +414,14 @@ index if the name is the problem) and the field. Beyond the per-field constraint
   so that every segment's placement composes up a chain that ends;
 - in a segment with `round = true`: every station is a `circle`, or a `point` at an end; every
   station has the first station's `y_m` and `z_m`, so that all are centered on the segment's axis;
-  toward each neighbor every side's controls are the same, and none leaves `angle_rad` or
-  `curvature` blank (blank controls are not solved yet, oml.md plan IP-OML-34). Any `closure`
+  toward each neighbor every side's controls are the same, set or blank. Any `closure`
   is taken; an edge, sharp or round cap is built from its patches and fused to the revolved loft
   (oml.md §3.9).
 
 The loft refuses a `rounded_rectangle` corner of radius zero that a mirror plane crosses, naming the
 station and the plane, since a square corner cannot meet the plane square
-([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)); it does not build square corners yet.
+([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)). It builds other square
+corners, except where the two sides' second derivatives along the body differ ([OQ-DES-OML71](../design/oml.md#open-questions)).
 
 `read()` enforces the `tessellation` and `points_along` constraints above, naming the file, the
 station and the field (oml.md plan IP-OML-30).

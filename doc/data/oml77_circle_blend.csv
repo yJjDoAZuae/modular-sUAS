@@ -1,0 +1,16 @@
+body,alternative,degree around,in FreeCAD,"largest crease, deg","volume, mm^3","distance from alternative 1, mm","tightest section curvature, 1/mm"
+"100 mm square set at -8 deg top and bottom and -3 deg at the sides, blank 80 mm circle, blank square",1,24,valid closed solid,1.5e-06,707740.2,0.0000,0.1387
+"100 mm square set at -8 deg top and bottom and -3 deg at the sides, blank 80 mm circle, blank square",2,9,valid closed solid,1.5e-06,707786.3,0.3021,0.1489
+"100 mm square set at -8 deg top and bottom and -3 deg at the sides, blank 80 mm circle, blank square",3,14,valid closed solid,1.5e-06,707742.5,0.0304,0.1386
+"today's tail, a blank 70 mm circle added at 0.3",1,27,refused above degree 25,-,-,0.0000,0.2478
+"today's tail, a blank 70 mm circle added at 0.3",2,12,valid closed solid,1.5e-06,435291.6,0.3683,0.2478
+"today's tail, a blank 70 mm circle added at 0.3",3,17,valid closed solid,1.5e-06,435366.9,0.1401,0.2478
+"the same circle, its bottom side's direction set",1,27,refused above degree 25,-,-,0.0000,0.2565
+"the same circle, its bottom side's direction set",2,12,valid closed solid,1.5e-06,414174.5,0.2990,0.2565
+"the same circle, its bottom side's direction set",3,17,valid closed solid,1.5e-06,414177.2,0.1168,0.2565
+"a point, its top side set, then two rounded rectangles",1,29,refused above degree 25,-,-,0.0000,2.1855
+"a point, its top side set, then two rounded rectangles",2,17,valid closed solid,1.5e-06,995485.0,4.2026,3.3154
+"a point, its top side set, then two rounded rectangles",3,22,valid closed solid,1.5e-06,995074.2,3.5268,0.6985
+"today's nose, 85 mm circle blank, the square after it with only its top set",1,24,valid closed solid,1.2e-06,922270.3,0.0000,0.1378
+"today's nose, 85 mm circle blank, the square after it with only its top set",2,9,valid closed solid,1.5e-06,922274.5,0.1795,0.1378
+"today's nose, 85 mm circle blank, the square after it with only its top set",3,14,valid closed solid,1.2e-06,922270.4,0.0039,0.1378

@@ -1,0 +1,30 @@
+# Found second derivatives at square corners whose two sides are solved differently, measured 2026-12-18 for oml.md OQ-DES-OML71.
+# Squares with square corners 50 mm apart unless the body says otherwise; controls not named are blank; first derivatives already scaled to equal speeds. move_mm: the largest distance of the side's profile along its middle from its profile with the second derivative its solve finds. gap_mm: the largest gap between neighboring patches' edges.
+body,alternative,top_move_mm,side_move_mm,gap_mm,section_crossings,note
+"item test: 100 to 80 square, top set -5",1 mean part along the body,0.0000,0.0000,1.2e-14,0,
+"item test: 100 to 80 square, top set -5",2 scaled,0.0000,0.0000,1.2e-14,0,
+"item test: 100 to 80 square, top set -5",3 no part along the body,0.0000,0.0000,1.2e-14,0,
+top set -5 on the first only,1 mean part along the body,0.0052,0.0045,1.4e-14,0,
+top set -5 on the first only,2 scaled,,,,,cannot: one side's part is zero
+top set -5 on the first only,3 no part along the body,0.0104,0.0000,1.3e-14,0,
+"rounded with top set, square blank, square blank",1 mean part along the body,0.0001,0.0001,1.1e-13,0,
+"rounded with top set, square blank, square blank",2 scaled,,,,,cannot: one side's part is zero
+"rounded with top set, square blank, square blank",3 no part along the body,0.0002,0.0000,1.1e-13,0,
+"rounded, square, square, blank",1 mean part along the body,0.0000,0.0000,1.2e-13,0,
+"rounded, square, square, blank",2 scaled,0.0000,0.0000,1.2e-13,0,
+"rounded, square, square, blank",3 no part along the body,0.0000,0.0000,1.2e-13,0,
+"rounded, square, rounded, blank",1 mean part along the body,0.0000,0.0000,1.2e-13,0,
+"rounded, square, rounded, blank",2 scaled,0.0000,0.0000,1.2e-13,0,
+"rounded, square, rounded, blank",3 no part along the body,0.0000,0.0000,1.2e-13,0,
+"square, middle with top set, square",1 mean part along the body,0.0153,0.0154,6.4e-14,0,
+"square, middle with top set, square",2 scaled,,,,,cannot: one side's part is zero
+"square, middle with top set, square",3 no part along the body,0.0471,0.0310,6.1e-14,0,
+top set with K 0.3 in the middle,1 mean part along the body,0.0175,0.0151,6.1e-14,0,
+top set with K 0.3 in the middle,2 scaled,1.7563,0.0151,5.7e-14,0,
+top set with K 0.3 in the middle,3 no part along the body,0.0483,0.0310,6.1e-14,0,
+"middle set at -20, spans 40 and 90",1 mean part along the body,0.1237,0.1352,8.7e-13,0,
+"middle set at -20, spans 40 and 90",2 scaled,,,,,cannot: one side's part is zero
+"middle set at -20, spans 40 and 90",3 no part along the body,0.4268,0.2538,8.8e-13,0,
+"square, middle C1 with top angle only",1 mean part along the body,0.0113,0.0112,6.9e-15,0,
+"square, middle C1 with top angle only",2 scaled,1.2114,0.0112,1.0e-14,0,
+"square, middle C1 with top angle only",3 no part along the body,0.0516,0.0330,6.9e-15,0,

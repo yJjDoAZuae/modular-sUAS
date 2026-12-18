@@ -882,16 +882,11 @@ def test_oml_definition_not_round_by_default():
             "aft",
             "controls.previous",
         ),
-        (
-            ROUND.replace(AFT_CONTROLS, AFT_CONTROLS.replace("curvature = 0.0\n", "")),
-            "aft",
-            "controls.previous",
-        ),
     ],
-    ids=["not a circle", "off the axis", "controls differ by side", "blank control"],
+    ids=["not a circle", "off the axis", "controls differ by side"],
 )
 def test_oml_definition_round_run_refusal_named(text, station, field):
-    """A round segment whose stations are not circles on its axis with the same, set controls on
+    """A round segment whose stations are not circles on its axis with the same controls on
     all sides is refused naming the station and field (oml.md section 3.9)."""
     assert text != ROUND
     error = _refused(text)

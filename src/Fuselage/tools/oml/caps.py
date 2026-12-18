@@ -53,14 +53,31 @@ class CapRefused(ValueError):
     """An end cap the construction does not build, with why."""
 
 
+def _one_degree(t: loft.PieceTerms) -> loft.PieceTerms:
+    """The terms with points and weights at one degree, a column for each: a line's weight is a
+    constant, raised to its points' degree."""
+    degree = max(len(t.c), len(t.w)) - 1
+    return loft.PieceTerms(*(loft.elevate(x, degree) for x in (t.c, t.d, t.e, t.w)))
+
+
 def _end_station_terms(
     definition: od.Segment, end: int
 ) -> tuple[od.Station, list[loft.PieceTerms], sec.Section]:
-    """The end station's pieces with its field, in each piece's own parameter."""
+    """The end station's pieces with its field, in each piece's own parameter; or, where it leaves a
+    control blank, as the loft lays the station out in its end span, the one layout in which the
+    field the loft finds is written (oml.md section 3.3)."""
     st = definition.stations[end]
     toward = od.Direction.NEXT if end == FIRST_END else od.Direction.PREVIOUS
     label = f"end cap at station {st.name!r}"
-    sides = loft._controls(st, toward, label)
+    given = loft.given_controls(st, toward, label)
+    if not given.whole:
+        span = loft.layout(definition, 0 if end == FIRST_END else len(definition.stations) - 2)
+        laid = span.a if end == FIRST_END else span.b
+        return (
+            st,
+            [_one_degree(loft.piece_terms(laid, k)) for k in range(len(laid.pieces))],
+            laid.section,
+        )
     if isinstance(st.section, od.Circle):
         third = math.pi / 6
         section = loft.divided_circle(st.section.diameter_m, [(third, third)] * 4)
@@ -72,17 +89,13 @@ def _end_station_terms(
         st,
         section,
         pieces,
-        sides,
+        given.sides,
         loft.length_scale_m(definition, index),
         isinstance(st.section, od.Circle),
     )
     out = []
     for k in range(len(pieces)):
-        t = loft.piece_terms(ss, k)
-        degree = len(t.c) - 1
-        if len(t.w) - 1 != degree:  # a line's weight is a constant: raise it to its points'
-            t = loft.PieceTerms(t.c, t.d, t.e, loft.elevate(t.w[:, None], degree)[:, 0])
-        out.append(t)
+        out.append(_one_degree(loft.piece_terms(ss, k)))
     return st, out, section
 
 

@@ -13,10 +13,10 @@ control and it is the one that cannot be regenerated — see Phase 0.
 Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; Phases 4 through 7
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
-**Status summary, 2026-12-17.** Counted from the implementation plans, which are the accurate
-record: **292 of 368 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 66 live and unfinished (10 active, 12 to do, 44 blocked), 10
-superseded or withdrawn. The OML plan alone holds 22 of the 60. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
+**Status summary, 2026-12-18.** Counted from the implementation plans, which are the accurate
+record: **294 of 371 work items done** across the six plans in
+[PLANS.md](implementation/PLANS.md), 67 live and unfinished (10 active, 13 to do, 44 blocked), 10
+superseded or withdrawn. The OML plan alone holds 29 of the 67. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
 questions in [cowl.md](design/cowl.md).
@@ -401,13 +401,16 @@ the cowls quietly excluded.
       radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
       authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). Decided 2026-12-18: every
       OpenVSP cross-section type is supported at a station, replacing the deferral of the
-      superellipse. Six questions are open: which superellipse exponents are built and how §3.5's
+      superellipse. Nine questions are open: which superellipse exponents are built and how §3.5's
       curvature limit applies next to the axes, which blocks the Cobra's solid and the superellipse
       section (OQ-DES-OML70); how the sides at a square corner share a second derivative whose parts
       along the body differ (OQ-DES-OML71); which types hold OpenVSP's general fuselage, file and
       pilot-view sections (OQ-DES-OML72); how a joint between curved segments is rounded
-      (OQ-DES-OML73); how the loft lays out sections without sides (OQ-DES-OML74); and how a cusp is
-      lofted (OQ-DES-OML75).
+      (OQ-DES-OML73); how the loft lays out sections without sides (OQ-DES-OML74); how a cusp is
+      lofted (OQ-DES-OML75); whether the crease a rectangle's angle leaves along its corner joints is
+      corrected (OQ-DES-OML76); how a circle or point spreads solved controls that differ by side
+      (OQ-DES-OML77); and how a partly set station's speed is shared between spans of unequal length
+      (OQ-DES-OML78).
       Four were filed and decided 2026-12-17: a segment without stations is judged over its whole
       surface against the at-stations tolerance (OQ-DES-OML68); the Cobra is judged as any other
       difference, so an exported Cobra fails where OpenVSP's surface leaves its own formula, at the
@@ -421,7 +424,7 @@ the cowls quietly excluded.
       optionally relative to a parent segment, so that an airframe can be assembled from placed
       pieces (IP-OML-69, done); and a round run of circles takes every end cap (IP-OML-66, done).
 
-      **Delivered for today's shapes, 50 of 78 items:** the definition file and its schema, a list
+      **Delivered for today's shapes, 52 of 81 items:** the definition file and its schema, a list
       of segments each holding its copies; the import and export of today's model with its
       analysis tessellation, carrying each segment as a component and its copies as OpenVSP's
       symmetry flags; the FreeCAD solid, every segment with its copies fused into one (the views

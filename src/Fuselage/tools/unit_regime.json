@@ -1205,8 +1205,32 @@
    "reason": "a count of samples",
    "unit": "none"
   },
+  "oml.lengthwise.HERMITE": {
+   "reason": "a polynomial basis's coefficients",
+   "unit": "none"
+  },
+  "oml.lengthwise.LEAST_DEGREE": {
+   "reason": "orders of differentiation",
+   "unit": "none"
+  },
+  "oml.lengthwise.LEAST_JERK": {
+   "reason": "orders of differentiation",
+   "unit": "none"
+  },
+  "oml.lengthwise.VALUES": {
+   "reason": "a count of derivatives a station has",
+   "unit": "none"
+  },
+  "oml.lengthwise.ZERO_MEASURE": {
+   "reason": "a ratio of eigenvalues",
+   "unit": "none"
+  },
   "oml.loft.AXIS": {
    "reason": "a unit vector",
+   "unit": "none"
+  },
+  "oml.loft.BACKWARD": {
+   "reason": "a fraction of the span's fastest rate along the body",
    "unit": "none"
   },
   "oml.loft.BISECTION_STEPS": {
@@ -1229,12 +1253,24 @@
    "reason": "the turn of each of a circle's equal arcs",
    "unit": "rad"
   },
+  "oml.loft.FREEDOM_SAMPLES": {
+   "reason": "sample counts",
+   "unit": "none"
+  },
   "oml.loft.LOFT_SCALE_MIN_M": {
    "reason": "OpenVSP's floor on a station's length scale",
    "unit": "m"
   },
   "oml.loft.MAX_DEGREE": {
    "reason": "a polynomial degree",
+   "unit": "none"
+  },
+  "oml.loft.NO_SPEED": {
+   "reason": "a fraction of a speed",
+   "unit": "none"
+  },
+  "oml.loft.NO_WEIGHT": {
+   "reason": "a weight of order 1",
    "unit": "none"
   },
   "oml.loft.ON_PLANE_M": {
@@ -1255,6 +1291,10 @@
   },
   "oml.loft.SAME_PART": {
    "reason": "a fraction of a station's length scale",
+   "unit": "none"
+  },
+  "oml.loft.SAME_WEIGHT": {
+   "reason": "a relative closeness of two weights",
    "unit": "none"
   },
   "oml.loft.SIDE_ANGLES_RAD": {
@@ -3056,8 +3096,12 @@
    "allowed": 6,
    "reason": "dimensionless: parameter-range ends, and the 1 of a parameter range divided into grid cells"
   },
+  "oml.lengthwise": {
+   "allowed": 3,
+   "reason": "dimensionless: equal speeds of 1 on a station's two sides, and a free parameter's own factor of 1"
+  },
   "oml.loft": {
-   "allowed": 33,
+   "allowed": 43,
    "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
   },
   "oml.sections": {

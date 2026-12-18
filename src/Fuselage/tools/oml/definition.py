@@ -403,9 +403,9 @@ def round_refusal(stations: Sequence[Station]) -> tuple[str, str, str] | None:
 
     Each station must be a circle, or a point at an end, centered on the segment's axis, the line
     through the first station's center along x; and toward each neighbor every side must carry the
-    same controls, each set, since blank controls are not solved yet (IP-OML-34). Then the loft is
-    the same in every direction about the axis, and its outline on one side, revolved, is the whole
-    lofted surface. Any closure is taken: an edge, sharp or round cap, which is not round about the
+    same controls. One it leaves blank is found alike on every side, since every station of the run
+    is a circle. Then the loft is the same in every direction about the axis, and its outline on one
+    side, revolved, is the whole lofted surface. Any closure is taken: an edge, sharp or round cap, which is not round about the
     axis in general, is built from its patches and fused to the revolved loft (OQ-DES-OML65)."""
     axis = (stations[0].y_m, stations[0].z_m)
     last = len(stations) - 1
@@ -435,14 +435,6 @@ def round_refusal(stations: Sequence[Station]) -> tuple[str, str, str] | None:
                     "controls." + d.value,
                     "differ by side; a round segment's controls are the same on all sides "
                     "(oml.md section 3.9)",
-                )
-            (c,) = sides
-            if c.angle_rad is None or c.curvature is None:
-                return (
-                    st.name,
-                    "controls." + d.value,
-                    "leave the angle or the curvature blank; a round segment's controls are "
-                    "each set until blank controls are solved (oml.md section 3.9)",
                 )
     return None
 
