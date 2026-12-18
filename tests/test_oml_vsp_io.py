@@ -14,7 +14,7 @@ import numpy as np
 import oml_export
 import pytest
 from oml import definition as od
-from oml import equivalence, vsp_io
+from oml import equivalence, loft, vsp_io
 from oml import placement as pl
 
 #: Today's nose (cad/modular_sUAS_nose_tail.vsp3, `Nose`, at U = 1) as a definition file: a 60 mm
@@ -106,12 +106,12 @@ def test_oml_export_positions_are_fractions_of_the_length():
 
 def test_oml_export_unset_controls_carry_only_their_flags():
     text = NOSE.replace(
-        "[segment.station.controls.both.all_sides]\nangle_rad = 0.0\nstrength = 1.25\n",
-        "[segment.station.controls.both.all_sides]\n",
+        "[segment.station.controls.both.all_sides]\nangle_rad = 0.0\nstrength = 1.25\ncurvature = 0.0\n",
+        "",
     )
     square = vsp_io.station_parms(od.only_segment(od.parse(text, "nose.toml")))[2]
     assert square["TopLAngleSet"] == 0.0 and "TopLAngle" not in square
-    assert square["TopLCurveSet"] == 1.0
+    assert square["TopLCurveSet"] == 0.0 and "TopLCurve" not in square
 
 
 def test_oml_export_spiral_as_cubic_edit_curve():
@@ -249,13 +249,39 @@ def test_oml_import_reads_flags_not_unset_values(vsp, tmp_path: Path):
     """An unset control's value in a .vsp3 is OpenVSP's solve output, and stays out."""
     text = NOSE.replace(
         "[segment.station.controls.both.all_sides]\nangle_rad = 0.0\nstrength = 1.25\ncurvature = 0.0\n",
-        "[segment.station.controls.both.all_sides]\ncurvature = 0.0\n",
+        "",
     )
     original = od.parse(text, "nose.toml")
     vsp_io.export(vsp, original, tmp_path / "unset.vsp3")
     imported = vsp_io.import_model(vsp, "Nose", [("Nose", ())])
     square = od.only_segment(imported).stations[2].controls[od.Direction.NEXT][od.Side.TOP]
-    assert square == od.SideControls(None, None, None, 0.0)
+    assert square == od.UNSET
+
+
+@pytest.mark.parametrize("continuity", [1, 2])
+@pytest.mark.parametrize(
+    "controls",
+    [
+        od.UNSET,
+        od.SideControls(0.1, 1.0, 0.0, None),
+        od.SideControls(None, None, None, 5.0),
+        od.SideControls(0.1, 1.0, 0.0, 5.0),
+    ],
+    ids=["blank", "angle", "curvature", "both"],
+)
+def test_oml_export_smooth_station_holds_whatever_is_blank(vsp, continuity, controls):
+    """OpenVSP ties a smooth station's two directions only where the control is set, so a station
+    that leaves some or all of them blank reads back as written."""
+    body = _five_circles()
+    station = replace(
+        body.stations[2],
+        continuity=continuity,
+        controls={d: dict.fromkeys(od.Side, controls) for d in od.Direction},
+    )
+    body = replace(body, stations=(*body.stations[:2], station, *body.stations[3:]))
+    vsp.ClearVSPModel()
+    geom = vsp_io.build(vsp, body)
+    assert vsp_io.readback_errors(vsp, geom, body) == []
 
 
 def test_oml_import_ellipse_round_trips(vsp, tmp_path: Path):
@@ -741,3 +767,116 @@ def test_oml_import_capped_round_run_round_trips(vsp, tmp_path: Path):
     assert original.segments[0].stations[-1].closure.type is od.ClosureType.ROUND
     vsp_io.export(vsp, original, tmp_path / "nose.vsp3")
     assert vsp_io.import_model(vsp, "Nose", [("Nose", (Y0, Z0))]) == _renamed(original)
+
+
+#: OpenVSP's surface sampled this many times along the body and around it.
+REBUILD_GRID = 25
+#: How far a rebuilt surface may lie from the first one (m).
+REBUILD_M = 1e-9
+
+
+def _curvature_only(sections, places_m) -> od.Segment:
+    """Stations 20 mm or more apart whose two ends set a curvature of 0.2 on every side and leave
+    everything else blank, as the stations between do."""
+    curved = dict.fromkeys(od.Side, od.SideControls(None, None, None, 0.2))
+    blank = dict.fromkeys(od.Side, od.UNSET)
+    last = len(sections) - 1
+    stations = tuple(
+        od.Station(
+            f"s{k}",
+            *place,
+            0 if k in (0, last) else 2,
+            section,
+            dict.fromkeys(od.Direction, curved if k in (0, last) else blank),
+            od.OPEN,
+            None if k == 0 else 11,
+        )
+        for k, (section, place) in enumerate(zip(sections, places_m, strict=True))
+    )
+    (like,) = _nose().segments
+    return replace(like, name="Curved", stations=stations, mirror_planes=())
+
+
+def _five_circles() -> od.Segment:
+    """The circles of oml33_curvature_alone.csv, 20 mm apart."""
+    diameters = (0.06, 0.08, 0.085, 0.07, 0.072)
+    return _curvature_only(
+        [od.Circle(d) for d in diameters], [(0.02 * k, 0.0, 0.0) for k in range(5)]
+    )
+
+
+def _swept_rectangles() -> od.Segment:
+    """Four rounded rectangles whose centers move across the body and up it, so that the surface
+    leaves every side's middle partly along the side."""
+    square = replace(_nose().segments[0].stations[2].section, height_m=0.08)
+    places = [(0.0, 0.0, 0.0), (0.05, 0.01, 0.004), (0.1, 0.025, 0.012), (0.15, 0.03, 0.03)]
+    return _curvature_only([square] * 4, places)
+
+
+def _surface(vsp, geom: str) -> np.ndarray:
+    grid = np.linspace(0.0, 1.0, REBUILD_GRID)
+    points = [vsp.CompPnt01(geom, 0, u, w) for u in grid for w in grid]
+    return np.array([[p.x(), p.y(), p.z()] for p in points])
+
+
+def test_oml_export_curvature_alone_holds_when_rebuilt(vsp, tmp_path: Path):
+    """Five circles whose ends set a curvature and leave the direction blank: the export writes the
+    direction the loft finds as set, so OpenVSP gives the same surface after a station is changed
+    and changed back, twice, and after the file is saved and reopened; left blank, it moved by up
+    to 0.256 mm (oml33_curvature_alone.csv; oml.md section 5)."""
+    body = _five_circles()
+    vsp.ClearVSPModel()
+    geom = vsp_io.build(vsp, body)
+    first = _surface(vsp, geom)
+    diameter = vsp.GetXSecParm(vsp.GetXSec(vsp.GetXSecSurf(geom, 0), 2), "Circle_Diameter")
+    for _ in range(2):
+        vsp.SetParmVal(diameter, 0.09)
+        vsp.Update()
+        assert np.abs(_surface(vsp, geom) - first).max() > REBUILD_M
+        vsp.SetParmVal(diameter, 0.085)
+        vsp.Update()
+        assert np.abs(_surface(vsp, geom) - first).max() < REBUILD_M
+    path = tmp_path / "curved.vsp3"
+    vsp.WriteVSPFile(str(path))
+    vsp.ClearVSPModel()
+    vsp.ReadVSPFile(str(path))
+    vsp.Update()
+    (geom,) = vsp.FindGeoms()
+    assert np.abs(_surface(vsp, geom) - first).max() < REBUILD_M
+    assert vsp_io.readback_errors(vsp, geom, body) == []
+
+
+@pytest.mark.parametrize("body", [_five_circles(), _swept_rectangles()], ids=["circles", "swept"])
+def test_oml_export_curvature_alone_writes_the_found_direction(vsp, body):
+    """OpenVSP's surface leaves the middle of each side of both ends in the direction the loft
+    finds there: its angle, and on a body whose centers move sideways its slew, with OpenVSP's
+    signs on all four sides."""
+    vsp.ClearVSPModel()
+    geom = vsp_io.build(vsp, body)
+    last = len(body.stations) - 1
+    step = 1e-5
+
+    def at(u: float, w: float) -> np.ndarray:
+        p = vsp.CompPnt01(geom, 0, u, w)
+        return np.array([p.x(), p.y(), p.z()])
+
+    for k, toward, u, du in (
+        (0, od.Direction.NEXT, 0.0, step),
+        (last, od.Direction.PREVIOUS, 1.0, -step),
+    ):
+        span = loft.layout(body, 0 if k == 0 else last - 1)
+        for q, side in enumerate(od.Side):
+            piece = q * (len(span.a.pieces) // 4)
+            h = 1e-6
+            s = 0.0 if k == 0 else 1.0
+            mine = loft.defining_point(span, piece, s + math.copysign(h, du), 0.0)
+            mine = (mine - loft.defining_point(span, piece, s, 0.0)) / math.copysign(h, du)
+            theirs = (at(u + du, q / 4) - at(u, q / 4)) / du
+            cosine = mine @ theirs / np.linalg.norm(mine) / np.linalg.norm(theirs)
+            assert math.degrees(math.acos(min(1.0, cosine))) < 0.05
+            angle, slew, strength = loft.found_direction(body, k, toward, side)
+            assert strength > 0.0
+            written = vsp_io.for_openvsp(body).stations[k].controls[toward][side]
+            assert written.angle_rad == angle
+            assert written.slew_rad == pytest.approx(slew, abs=1e-12)
+            assert written.curvature == 0.2

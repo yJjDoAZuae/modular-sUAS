@@ -71,9 +71,10 @@ SIDE_PREFIX = {
 }
 LR = {od.Direction.PREVIOUS: "L", od.Direction.NEXT: "R"}
 #: The left and right ties OpenVSP turns on, whatever is written, at each continuity: C1 needs the
-#: two sides' angle, slew and strength equal, C2 their curvature too (measured 2026-12-08). The
-#: definition already requires those controls equal there (oml_definition.md), so writing the ties
-#: on loses nothing, and the export's read-back holds.
+#: two sides' angle, slew and strength equal, C2 their curvature too (measured 2026-12-08). It holds
+#: each tie off where the control it ties is blank, the slew and strength following the angle
+#: (measured 2026-12-18; `_held_ties`). The definition already requires those controls equal there
+#: (oml_definition.md), so writing the ties on loses nothing, and the export's read-back holds.
 TIED_BY_CONTINUITY = {
     0: (),
     1: ("AngleEq", "SlewEq", "StrengthEq"),
@@ -332,12 +333,43 @@ def spiral_edit_curve(s: od.SpiralRoundedRectangle, station: str, tol_m: float) 
     return od.BezierSpline(s.width_m, s.height_m, tuple(points), tuple(u), (True,) * len(u))
 
 
+def _direction_written(definition: od.Segment) -> od.Segment:
+    """The definition with the direction the loft finds set wherever a side sets a curvature and
+    leaves its direction blank. OpenVSP reads the angle stored in the blank field there and then
+    overwrites it, so that one file gives a new surface each time it is rebuilt; written set, the
+    direction holds (oml.md section 5, OQ-DES-OML33)."""
+    last = len(definition.stations) - 1
+    stations = []
+    for k, st in enumerate(definition.stations):
+        controls = {d: dict(sides) for d, sides in st.controls.items()}
+        for d, sides in st.controls.items():
+            if k == (0 if d is od.Direction.PREVIOUS else last):
+                continue
+            for side, c in sides.items():
+                if c.curvature is None or c.angle_rad is not None:
+                    continue
+                angle, slew, strength = loft.found_direction(definition, k, d, side)
+                if strength <= loft.NO_SPEED:
+                    raise ValueError(
+                        f"{definition.name!r}: station {st.name!r}'s {side.value} side sets a "
+                        "curvature and leaves its direction blank, and the loft finds no speed "
+                        "there, so there is no direction to write"
+                    )
+                if abs(slew) <= loft.SAME_PART:
+                    slew = 0.0
+                controls[d][side] = od.SideControls(angle, strength, slew, c.curvature)
+        stations.append(replace(st, controls=controls))
+    return replace(definition, stations=tuple(stations))
+
+
 def for_openvsp(definition: od.Segment) -> od.Segment:
-    """The definition as OpenVSP receives it: each spiral section replaced by its cubic edit curve,
-    split finely enough to hold the section within the distance tolerance at the stations (oml.md
-    sections 3.6 and 6). A pod has no stations and goes unchanged."""
+    """The definition as OpenVSP receives it: the direction the loft finds set wherever a side sets
+    only a curvature (`_direction_written`), and each spiral section replaced by its cubic edit
+    curve, split finely enough to hold the section within the distance tolerance at the stations
+    (oml.md sections 3.6 and 6). A pod has no stations and goes unchanged."""
     if definition.kind is not None:
         return definition
+    definition = _direction_written(definition)
     tol_m = eq.AT_STATIONS_FRACTION * eq.body_size_m(definition, eq.CHECK_UNIT_SIZE)
     stations = tuple(
         replace(st, section=spiral_edit_curve(st.section, st.name, tol_m))
@@ -362,6 +394,17 @@ def body_extent_m(definition: od.Segment) -> tuple[float, float]:
     if length <= 0.0:
         raise ValueError(f"{definition.name!r} has no length: every station is at x = {x0!r}")
     return x0, length
+
+
+def _held_ties(st: od.Station, side: od.Side) -> tuple[str, ...]:
+    """The left and right ties OpenVSP holds on at one side of a station, whatever is written. Both
+    directions' controls are equal wherever the continuity ties any, so one of them decides."""
+    controls = st.controls[od.Direction.NEXT][side]
+    return tuple(
+        tie
+        for tie in TIED_BY_CONTINUITY[st.continuity]
+        if (controls.curvature if tie == "CurveEq" else controls.angle_rad) is not None
+    )
 
 
 def station_parms(definition: od.Segment) -> list[dict[str, float]]:
@@ -391,8 +434,9 @@ def station_parms(definition: od.Segment) -> list[dict[str, float]]:
             p["SectTess_U"] = float(st.points_along)
         p.update(_section_parms(st))
         for side, name in SIDE_PREFIX.items():
+            held = _held_ties(st, side)
             for tie in ("AngleEq", "SlewEq", "StrengthEq", "CurveEq"):
-                p[f"{name}LR{tie}"] = float(tie in TIED_BY_CONTINUITY[st.continuity])
+                p[f"{name}LR{tie}"] = float(tie in held)
             if i == 0:
                 sides = {"L": st.controls[od.Direction.NEXT][side], "R": od.UNSET}
             elif i == last:

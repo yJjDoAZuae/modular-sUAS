@@ -2060,6 +2060,27 @@ def _found(ss: SpanStation, piece: int, f: float, side: int) -> tuple[Vec, Vec]:
     return ss.paces[side] * d, e
 
 
+def found_direction(
+    definition: od.Segment, k: int, toward: od.Direction, side: od.Side
+) -> tuple[float, float, float]:
+    """The direction station k leaves in toward one neighbor at the middle of one side, set or
+    found, as a side's controls write it: the angle and the slew, in rad, and the strength (section
+    3.3, "The slew": entered negated on the bottom and left)."""
+    i = k - 1 if toward is od.Direction.PREVIOUS else k
+    span = layout(definition, i)
+    ss = span.a if toward is od.Direction.NEXT else span.b
+    q = _SIDES.index(side)
+    _, d, _ = _defined_terms(ss, q * (len(ss.pieces) // 4), 0.0)
+    out = SIDE_DIRECTIONS[q]
+    # The way the section parameter increases: right to bottom to left to top.
+    onward = SIDE_DIRECTIONS[(q + 1) % 4]
+    along, up, across = float(d[0]), float(d[1:] @ out), float(d[1:] @ onward)
+    slew = math.atan2(across, along)
+    if side in (od.Side.BOTTOM, od.Side.LEFT):
+        slew = -slew
+    return math.atan2(up, math.hypot(along, across)), slew, float(np.linalg.norm(d)) / ss.scale_m
+
+
 def defining_point(span: Span, piece: int, s: float, f: float) -> Vec:
     """The span's point by its definition, evaluated directly rather than through the patch: each
     station's point and derivatives (`_defined_terms`), combined by the quintic Hermite basis

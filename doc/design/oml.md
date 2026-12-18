@@ -56,8 +56,7 @@ stated as such, and what is not yet decided is an open question.
 One OML definition, read from or written to a `.vsp3`, from which FreeCAD builds the exact solid
 that the cowls are cut from. The equivalence check compares the solid with OpenVSP's own
 evaluation of the same `.vsp3`. The path below is built for today's section types, with
-controls set or left blank. Not yet built: the export of a curvature set with its direction
-left blank (IP-OML-61); a square corner whose two sides' second derivatives along the body differ
+controls set or left blank. Not yet built: a square corner whose two sides' second derivatives along the body differ
 (IP-OML-73, open in OQ-DES-OML71); spans touching a free-form station and the tool that writes its `t`
 (IP-OML-35, IP-OML-62); a station that holds only its symmetry cell's values, or names its own
 symmetry (IP-OML-56, IP-OML-58); the slew (IP-OML-60); the revolved cross-section and its
@@ -735,7 +734,9 @@ Confirmed later, on stations built through OpenVSP's API for the export study of
 - **Two API traps for anyone building stations.** Each side's `LRAngleEq`-style ties default to
   on and copy the L values over the R ones, so they must be cleared side by side; except that a
   station of continuity 1 holds its angle, slew and strength ties on whatever is written, and one
-  of continuity 2 its curvature tie too, so the export writes those on. A station's
+  of continuity 2 its curvature tie too, so the export writes those on. A tie whose control is
+  blank is the exception to that: OpenVSP holds it off, the slew and strength ties following the
+  angle (measured 2026-12-18), and the export writes it off. A station's
   position is clamped between its neighbors' last-updated positions, so positions must be set in
   order with an update after each.
 
@@ -1513,7 +1514,6 @@ distance from the least-degree curve. Built in FreeCAD, every kind of blank stat
 gives one valid closed solid, its patches within 10⁻¹³ mm of the weighted sums evaluated
 directly, with no crease above 2 × 10⁻⁶° except across a station stated C0 and along the joints
 [OQ-DES-OML76](#open-questions) describes.
-**Not yet implemented** (IP-OML-61): the export's use of the direction found.
 
 **The lengthwise derivative field is evaluated exactly, never sampled** (decided 2026-12-01).
 At every joined point, $\mathbf{D}$ and $\mathbf{E}$ are computed from the formula in §2.4, step 5,
@@ -3143,7 +3143,10 @@ the circumference (IP-OML-30). **Not yet implemented:** the added stations
 (IP-OML-13), whose count follows from the between-stations tolerance (§6). The export writes a `.vsp3` from the definition through the same API:
 each station, cross-section type and parameter, and loft control, set to the definition's
 values, with a side that sets a curvature and leaves its direction blank written with the
-direction the loft finds set (§3.3; **not yet implemented**, IP-OML-61), and the definition's copies
+direction the loft finds at that side's middle set (§3.3, IP-OML-61): its angle, its strength and,
+where the stations' centers move sideways, its slew, the part along the side. Measured in OpenVSP
+3.50.5, its surface then leaves all four sides in the direction found and does not move when it is
+rebuilt or reopened. The definition's copies are written
 as the component's symmetry flags, leaving `Sym_Ancestor` and its origin flag at OpenVSP's
 defaults, which copy a component with no parent about the model's origin (IP-OML-39), each segment as one fuselage component of its name (IP-OML-43), placed as §2.1 says: its parent's component created first, the child attached to it in translation and rotation, its location the segment's with its first station's position added along its turned axis, less the parent's first station's, so that the component's stations start at its origin, its rotations in degrees and `Origin` 0. A child with copies is written `Sym_Ancestor` 0, which copies it about the model's origin as the definition does (IP-OML-69). A shape that came in through §4 goes back out with the same values it came in with. The
 exported file is then opened again through the API and checked against the definition, so that
@@ -10560,6 +10563,8 @@ today's tail with one station partly set, alternative 4's largest degree was aga
 | `test_oml_export_first_station_lofts_from_its_l_controls` | The first station exported | Its controls are written to OpenVSP's left (L) fields, the right flags off |
 | `test_oml_export_last_station_lofts_from_its_l_controls` | The last station exported | As the first |
 | `test_oml_export_positions_are_fractions_of_the_length` | Today's nose exported | Station positions written as fractions of the body's length, 0, 0.06, 0.5 and 1 |
+| `test_oml_export_curvature_alone_holds_when_rebuilt` | Five circles 20 mm apart, a curvature of 0.2 set and the direction blank at both ends, exported, rebuilt twice in OpenVSP and reopened | The same surface each time within 10⁻⁹ m |
+| `test_oml_export_curvature_alone_writes_the_found_direction` | The same circles, and four rounded rectangles whose centers move across and up the body | OpenVSP's surface leaves the middle of each side of both ends within 0.05° of the direction the loft finds |
 | `test_oml_export_unset_controls_carry_only_their_flags` | A station with blank controls exported | Only the flags are written, no value |
 | `test_oml_export_spiral_as_cubic_edit_curve` | A spiral section exported | A cubic `EDIT_CURVE`, symmetry off, every point smooth, its segment ends at the side midpoints |
 | `test_oml_export_holds_every_value` | Today's nose exported to a file | The file is written; the export reads it back and checks every value before returning |
