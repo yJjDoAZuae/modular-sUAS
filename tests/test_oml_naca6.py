@@ -152,3 +152,25 @@ def test_oml_naca6_unknown_family_refused():
 def test_oml_naca6_mean_line_load_outside_chord_refused():
     with pytest.raises(ValueError, match="not at a = 1.2"):
         naca6.mean_line(np.array([0.5]), 1.2, 0.2)
+
+
+@pytest.mark.parametrize("family", ["63A", "64A", "65A"])
+def test_oml_naca6_six_a_sides_straight_to_a_round_end(family):
+    """Behind x = 0.85 a 6A form is NACA's: straight to the height the note gives
+    at x = 1, within the published ordinates' scatter, and closed there by a circle of about the
+    radius the note gives at 12 percent, touching the sides."""
+    for percent, form in naca6.published(family).items():
+        x, y = naca6.thickness_form(family, percent / 100.0, DENSE).T
+        at = np.array([0.96, 0.97, 0.98, 0.99, 0.999])
+        assert np.interp(at, x, y) == pytest.approx(np.interp(at, *form[-2:].T), abs=5e-5)
+        assert (x[-1], y[-1]) == (1.0, 0.0)
+        # three points on the end's circle, which is centered on the chord
+        behind = 1.0 - x[-40:-1]
+        radii = (behind**2 + y[-40:-1] ** 2) / (2.0 * behind)
+        assert np.ptp(radii) < 1e-9
+        if percent == 12:
+            assert radii[0] == pytest.approx(naca6.TRAILING_EDGE_RADIUS[family], rel=0.1)
+        # all but one direction where the side takes over from the mapping
+        slope = np.diff(y) / np.diff(x)
+        side = slope[(x[1:] > 0.84) & (x[1:] < 0.998)]
+        assert np.abs(np.diff(side)).max() < 1e-3

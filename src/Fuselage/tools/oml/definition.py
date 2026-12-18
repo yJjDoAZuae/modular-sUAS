@@ -422,8 +422,43 @@ class Wedge:
     inverted: bool = False
 
 
+class Curve(Enum):
+    """The curve drawn through an airfoil's points (oml.md section 3.10), which every section given
+    by points names."""
+
+    OPENVSP = "openvsp"
+    SPLINE = "spline"
+    FAIRING = "fairing"
+    CST = "cst"
+
+
+@dataclass(frozen=True, slots=True)
+class Naca6Series:
+    """A 6-series airfoil, whose ordinates are computed and then joined by the curve named."""
+
+    chord_m: float
+    series: str
+    thickness: float
+    lift_coefficient: float
+    #: Where the mean line's load stops being uniform, the NACA's a. None in a 6A series, whose mean
+    #: line is the one NACA gave it.
+    uniform_load_to: float | None
+    curve: Curve
+    #: How far a fairing may pass from a point.
+    distance: float | None = None
+    #: A CST fit's degree.
+    degree: int | None = None
+    inverted: bool = False
+
+
 NacaForm = Naca4Digit | Naca4DigitModified | Naca5Digit | Naca5DigitModified | Naca16Series
-Airfoil = NacaForm | Cst | Biconvex | Wedge
+Airfoil = NacaForm | Naca6Series | Cst | Biconvex | Wedge
+
+#: The 6-series published, in OpenVSP's order.
+SIX_SERIES = ("63", "64", "65", "66", "67", "63A", "64A", "65A")
+#: OpenVSP's limits on one's thickness and design lift coefficient.
+SIX_SERIES_MAX_THICKNESS = 0.5
+SIX_SERIES_MAX_LIFT = 2.0
 
 #: The positions of maximum thickness the NACA reports give the modified form's slope at the
 #: trailing edge for; at any other it is OpenVSP's fit (OQ-DES-OML50).
@@ -494,6 +529,7 @@ SECTION_TYPES: dict[str, type] = {
     "naca_5_digit": Naca5Digit,
     "naca_5_digit_modified": Naca5DigitModified,
     "naca_16_series": Naca16Series,
+    "naca_6_series": Naca6Series,
     "cst_airfoil": Cst,
     "biconvex": Biconvex,
     "wedge": Wedge,
@@ -1722,6 +1758,8 @@ class _Reader:
                 ("leading_edge_index", LEADING_EDGE_INDEX_RANGE),
             ):
                 held[key] = self.fraction(t, key, low, high)
+        elif cls is Naca6Series:
+            held |= self.six_series(t)
         elif cls is Cst:
             held |= {key: self.coefficients(t, key) for key in ("upper", "lower")}
         elif cls is Wedge:
@@ -1736,6 +1774,50 @@ class _Reader:
         if not low <= value <= high:
             raise self.fail("section." + key, f"must be from {low!r} to {high!r}, not {value!r}")
         return value
+
+    def six_series(self, t: Mapping[str, object]) -> dict[str, object]:
+        series = self.required(t, "series", "section.")
+        if series not in SIX_SERIES:
+            raise self.fail("section.series", f"must be one of {', '.join(SIX_SERIES)}")
+        if self.fraction(t, "thickness") > SIX_SERIES_MAX_THICKNESS:
+            raise self.fail("section.thickness", f"must be at most {SIX_SERIES_MAX_THICKNESS}")
+        load = None
+        if not str(series).endswith("A"):
+            load = self.fraction(t, "uniform_load_to")
+        elif "uniform_load_to" in t:
+            raise self.fail(
+                "section.uniform_load_to", f"does not belong to the {series} series' own mean line"
+            )
+        return {
+            "series": series,
+            "lift_coefficient": self.fraction(t, "lift_coefficient", high=SIX_SERIES_MAX_LIFT),
+            "uniform_load_to": load,
+            **self.curve(t),
+        }
+
+    def curve(self, t: Mapping[str, object]) -> dict[str, object]:
+        """The curve a section given by points names, and what that curve needs (OQ-DES-OML51)."""
+        name = self.required(t, "curve", "section.")
+        try:
+            curve = Curve(name)
+        except ValueError:
+            names = ", ".join(repr(c.value) for c in Curve)
+            raise self.fail("section.curve", f"must be one of {names}, not {name!r}") from None
+        held: dict[str, object] = {"curve": curve}
+        for key, owner in (("distance", Curve.FAIRING), ("degree", Curve.CST)):
+            if key in t and curve is not owner:
+                raise self.fail("section." + key, f"belongs to the {owner.value!r} curve only")
+        if curve is Curve.FAIRING:
+            held["distance"] = self.fraction(t, "distance")
+            if not held["distance"]:
+                raise self.fail("section.distance", "must be > 0")
+        if curve is Curve.CST:
+            degree = self.required(t, "degree", "section.")
+            low, high = CST_DEGREE_RANGE[0], CST_EXACT_DEGREE
+            if isinstance(degree, bool) or not isinstance(degree, int) or not low <= degree <= high:
+                raise self.fail("section.degree", f"must be a whole number from {low} to {high}")
+            held["degree"] = degree
+        return held
 
     def coefficients(self, t: Mapping[str, object], key: str) -> tuple[float, ...]:
         """A CST surface's coefficients, one more than its degree."""
@@ -2111,7 +2193,7 @@ def _airfoil_lines(section: Airfoil) -> list[str]:
     lines = []
     for name in type(section).__dataclass_fields__:
         value = getattr(section, name)
-        if name == "inverted" and not value:
+        if value is None or (name == "inverted" and not value):
             continue
         if isinstance(section, Wedge) and (
             (name in ("upper_flat", "lower_flat", "mean_height") and value == 0.0)
@@ -2123,6 +2205,10 @@ def _airfoil_lines(section: Airfoil) -> list[str]:
             continue
         if isinstance(value, bool):
             lines.append(f"{name} = {str(value).lower()}")
+        elif isinstance(value, int):
+            lines.append(f"{name} = {value}")
+        elif isinstance(value, str | Curve):
+            lines.append(f'{name} = "{value.value if isinstance(value, Curve) else value}"')
         elif isinstance(value, tuple):
             lines.append(f"{name} = [" + ", ".join(_number(v) for v in value) + "]")
         else:

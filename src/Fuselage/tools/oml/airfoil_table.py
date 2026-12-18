@@ -19,8 +19,6 @@ import math
 import numpy as np
 from numpy.typing import NDArray
 
-from oml import airfoil
-
 Vec = NDArray[np.float64]
 #: A table's lower and upper surfaces, each from the leading edge back, sharing their first point.
 Table = tuple[Vec, Vec]
@@ -233,13 +231,13 @@ def cst_coefficients(table: Table, degree: int) -> tuple[Vec, Vec]:
     return np.array([first, *c[1:count]]), np.array([c[0], *c[count:]])
 
 
-def cst_fit(table: Table, degree: int) -> Surfaces:
-    """The CST airfoil of `cst_coefficients`, between the table's own leading and trailing edges."""
+def cst_between(table: Table, lower: list[Vec], upper: list[Vec]) -> Surfaces:
+    """The CST surfaces of a chord of 1, sharp behind, carried to the table's own leading and trailing
+    edges: what `cst_coefficients` fits."""
     out = []
-    for points, coefficients in zip(table, cst_coefficients(table, degree), strict=True):
+    for points, (unit,) in zip(table, (lower, upper), strict=True):
         (x0, z0), (x1, z1) = points[0], points[-1]
-        (unit,) = airfoil.cst_surface([float(c) for c in coefficients])
         x, z = unit.T
-        out.append([np.array([x0 + (x1 - x0) * x, z0 + (x1 - x0) * z + (z1 - z0) * x]).T])
-        out[-1][0][-1] = points[-1]
-    return out[0], out[1]
+        out.append(np.array([x0 + (x1 - x0) * x, z0 + (x1 - x0) * z + (z1 - z0) * x]).T)
+        out[-1][-1] = points[-1]
+    return [out[0]], [out[1]]

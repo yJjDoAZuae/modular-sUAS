@@ -23,7 +23,7 @@ import numpy as np
 
 from oml import definition as od
 from oml import equivalence as eq
-from oml import loft, revolved, symmetry
+from oml import loft, naca6, revolved, symmetry
 from oml import placement as pl
 from oml import sections as sec
 
@@ -65,6 +65,7 @@ VSP_TYPE = {
     od.Naca5Digit: "XS_FIVE_DIGIT",
     od.Naca5DigitModified: "XS_FIVE_DIGIT_MOD",
     od.Naca16Series: "XS_ONE_SIX_SERIES",
+    od.Naca6Series: "XS_SIX_SERIES",
     od.Cst: "XS_CST_AIRFOIL",
     od.Biconvex: "XS_BICONVEX",
     od.Wedge: "XS_WEDGE",
@@ -218,6 +219,7 @@ AIRFOIL_PARMS = {
     "lower_flat": "FlatLow",
     "mean_height": "ZCamber",
     "inverted": "Invert",
+    "lift_coefficient": "IdealCl",
 }
 #: Each NACA type's camber, by the parameter that is 0 where there is none.
 CAMBER_PARM = {
@@ -248,6 +250,10 @@ def _airfoil_parms(s: od.Airfoil) -> dict[str, float]:
         out |= {"UpDegree": float(len(s.upper) - 1), "LowDegree": float(len(s.lower) - 1)}
         out |= {f"Au_{i}": a for i, a in enumerate(s.upper)}
         out |= {f"Al_{i}": a for i, a in enumerate(s.lower)}
+    if isinstance(s, od.Naca6Series):
+        out["Series"] = float(od.SIX_SERIES.index(s.series))
+        # a 6A series holds a = 0.8 whatever it is given
+        out["A"] = naca6.MODIFIED_LINE_A if s.uniform_load_to is None else s.uniform_load_to
     if isinstance(s, od.Wedge):
         u = [t / od.T_PERIOD for t in s.corner_t]
         front = 1 if s.lower_flat else 0
@@ -1169,6 +1175,11 @@ def _read_airfoil(curve: SectionCurve, cls: type[od.Airfoil], where: str) -> od.
         for field, degree, name in (("upper", "UpDegree", "Au"), ("lower", "LowDegree", "Al")):
             count = int(curve.get(degree)) + 1
             held[field] = tuple(curve.get(f"{name}_{i}") for i in range(count))
+    if cls is od.Naca6Series:
+        series = od.SIX_SERIES[int(curve.get("Series"))]
+        load = None if series.endswith("A") else curve.get("A")
+        # OpenVSP holds no name for a curve; this is the one it draws
+        held |= {"series": series, "uniform_load_to": load, "curve": od.Curve.OPENVSP}
     if cls is od.Wedge:
         low, up = curve.get("UForeLow"), curve.get("UForeUp")
         u = [low, up]

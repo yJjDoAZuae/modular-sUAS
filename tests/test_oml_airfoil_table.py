@@ -7,7 +7,9 @@ import math
 import numpy as np
 import oml_export
 import pytest
+from oml import airfoil
 from oml import airfoil_table as at
+from oml import definition as od
 
 #: OpenVSP's curve is ours but for the cubics it redraws its own with, to this much of the chord.
 OPENVSP = 3e-6
@@ -63,6 +65,10 @@ def _extrema(spans: list[np.ndarray], samples: int) -> int:
 def _loop(surfaces: at.Surfaces) -> list[np.ndarray]:
     lower, upper = surfaces
     return [s[::-1] for s in lower[::-1]] + upper
+
+
+def _cst(table: at.Table, degree: int) -> at.Surfaces:
+    return airfoil.through(table, od.Curve.CST, None, degree)
 
 
 def _points(surfaces: at.Surfaces) -> tuple[np.ndarray, np.ndarray]:
@@ -176,8 +182,8 @@ def test_oml_airfoil_table_waviness(tables):
         (at.fairing(table, 1e-5), 7, 0.05),
         (at.fairing(table, 1e-4), 3, 0.04),
         (at.fairing(table, 1e-3), 1, 0.01),
-        (at.cst_fit(table, 6), 1, 0.08),
-        (at.cst_fit(table, 10), 3, 0.05),
+        (_cst(table, 6), 1, 0.08),
+        (_cst(table, 10), 3, 0.05),
     ):
         for side in surfaces:
             assert _extrema(side, 60001 if len(side) == 1 else 1500) == extrema
@@ -190,7 +196,7 @@ def test_oml_airfoil_table_waviness(tables):
 def test_oml_airfoil_table_cst_fit(tables, name, degree):
     """The CST fit is one curve a surface, from the leading edge to the trailing edge's points, both
     of one nose radius, and reproduces a table made from a CST airfoil."""
-    surfaces = at.cst_fit(tables[name], degree)
+    surfaces = _cst(tables[name], degree)
     for side, points in zip(surfaces, tables[name], strict=True):
         assert len(side) == 1 and len(side[0]) == 2 * degree + 4
         assert side[0][0] == pytest.approx(points[0], abs=ROUNDING)
@@ -200,7 +206,7 @@ def test_oml_airfoil_table_cst_fit(tables, name, degree):
         np.array([_derivatives(side[0], np.array([u]))[0][0] for u in np.linspace(0, 1, 40)])
         for side in surfaces
     )
-    for side, again in zip(surfaces, at.cst_fit(made, degree), strict=True):
+    for side, again in zip(surfaces, _cst(made, degree), strict=True):
         assert again[0] == pytest.approx(side[0], abs=1e-9)
 
 
@@ -208,4 +214,4 @@ def test_oml_airfoil_table_cst_fit_needs_points(tables):
     """A degree with more coefficients than the points settle is refused."""
     lower, upper = tables["e205_Selig.dat"]
     with pytest.raises(ValueError, match="needs 8 points"):
-        at.cst_fit((lower[[0, 5, 9, 15, 20, 29]], upper), 6)
+        _cst((lower[[0, 5, 9, 15, 20, 29]], upper), 6)

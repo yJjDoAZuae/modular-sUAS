@@ -1081,6 +1081,10 @@
    "reason": "a fraction of the chord",
    "unit": "none"
   },
+  "oml.airfoil.SIX_SERIES_POINTS": {
+   "reason": "a count",
+   "unit": "none"
+  },
   "oml.airfoil_table.MAX_COORDINATE": {
    "reason": "a coordinate over the chord",
    "unit": "none"
@@ -1227,6 +1231,14 @@
   },
   "oml.definition.SAME_VALUE": {
    "reason": "how far a value may be from its image, each in its own unit, for a station to be symmetric",
+   "unit": "none"
+  },
+  "oml.definition.SIX_SERIES_MAX_LIFT": {
+   "reason": "a lift coefficient",
+   "unit": "none"
+  },
+  "oml.definition.SIX_SERIES_MAX_THICKNESS": {
+   "reason": "a fraction of the chord",
    "unit": "none"
   },
   "oml.definition.TABULATED_POSITIONS": {
@@ -1461,12 +1473,20 @@
    "reason": "a percentage of the chord",
    "unit": "none"
   },
+  "oml.naca6.SIDE_POINTS": {
+   "reason": "a count of points",
+   "unit": "none"
+  },
   "oml.naca6.SMOOTHING": {
    "reason": "a weight in a least squares of fractions of the chord",
    "unit": "none"
   },
   "oml.naca6.STEP_CONVERGED": {
    "reason": "a tolerance on the coefficients of a dimensionless function",
+   "unit": "none"
+  },
+  "oml.naca6.STRAIGHT_SIDE": {
+   "reason": "fractions of the chord",
    "unit": "none"
   },
   "oml.naca6.TRAILING_EDGE_RADIUS": {
@@ -3350,8 +3370,8 @@
    "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
   },
   "oml.naca6": {
-   "allowed": 40,
-   "reason": "dimensionless: the 1, 2 and 4 of the Joukowski transformation, of the mean line's formula and of a chord running from 0 to 1"
+   "allowed": 43,
+   "reason": "dimensionless: the 1, 2 and 4 of the Joukowski transformation, of the mean line's formula of a chord running from 0 to 1, and of a direction of slope m having the length of (1, m)"
   },
   "oml.sections": {
    "allowed": 10,

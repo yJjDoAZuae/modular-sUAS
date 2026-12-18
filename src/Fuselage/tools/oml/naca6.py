@@ -42,6 +42,15 @@ ORDINATES_CSV = Path(__file__).resolve().parent / "naca_6series_ordinates.csv"
 #: the sides would reach, not the round end's own, 0.
 TRAILING_EDGE_RADIUS = {"63A": 2.8e-4, "64A": 2.8e-4, "65A": 2.9e-4}
 
+#: The places the straight side of a 6A- form is drawn through, as fractions of the chord. The sides
+#: are straight from about 0.8, and 0.95 is the last station published ahead of the trailing edge:
+#: behind it no ordinate holds the mapping, which bulges up to 1.1e-3 of the chord off the side.
+STRAIGHT_SIDE = (0.85, 0.95)
+
+#: The points a 6A- form's heights at `STRAIGHT_SIDE` are read between: the form is all but straight
+#: there, so the error is far below the ordinates' rounding.
+SIDE_POINTS = 2001
+
 #: The thickness, in percent, whose psi and epsilon a family's coefficients are, where the family
 #: is published at it; else the thickest published.
 REFERENCE_THICKNESS_PERCENT = 12
@@ -327,9 +336,27 @@ def thickness_form(family: str, thickness: float, count: int) -> Vec:
     (x, y) over the chord at `count` points evenly spaced around the circle, from the leading
     edge, (0, 0), to the trailing edge, (1, 0). The lower surface is its image."""
     out = mapping(family).outline(thickness, np.linspace(0.0, math.pi, count))
+    if family in TRAILING_EDGE_RADIUS:
+        _straighten(out, mapping(family), thickness)
     out[0] = 0.0, 0.0
     out[-1] = 1.0, 0.0
     return out
+
+
+def _straighten(out: Vec, form: Mapping, thickness: float) -> None:
+    """Give a 6A- form's points the shape NACA describes behind the first of `STRAIGHT_SIDE`: the
+    straight side, and the round end that touches both sides and ends at x = 1."""
+    fine = form.outline(thickness, np.linspace(0.0, math.pi, SIDE_POINTS))
+    (x0, x1), (y0, y1) = STRAIGHT_SIDE, np.interp(STRAIGHT_SIDE, *fine.T)
+    slope = (y1 - y0) / (x1 - x0)
+    reached = y0 + slope * (1.0 - x0)  # the height the side would have at x = 1
+    length = math.hypot(1.0, slope)
+    radius = reached / (length + slope)
+    center = 1.0 - radius
+    x = out[:, 0]
+    side, end = x > x0, x > center - radius * slope / length
+    out[side, 1] = y0 + slope * (x[side] - x0)
+    out[end, 1] = np.sqrt(np.maximum(radius**2 - (x[end] - center) ** 2, 0.0))
 
 
 def mean_line(x: Vec, a: float, lift: float) -> tuple[Vec, Vec]:

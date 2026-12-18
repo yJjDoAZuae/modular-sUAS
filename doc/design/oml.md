@@ -58,8 +58,8 @@ that the cowls are cut from. The equivalence check compares the solid with OpenV
 evaluation of the same `.vsp3`. The path below is built for today's section types, with
 controls set or left blank. Not yet built: a square corner whose two sides' second derivatives along the body differ
 (IP-OML-73, open in OQ-DES-OML71); spans touching a free-form station and the tool that writes its `t`
-(IP-OML-35, IP-OML-62); the cambered, 6-series and table airfoils, and any airfoil at a station; stacks, a station's
-rotations and the Cobra (IP-OML-50 to IP-OML-52, IP-OML-78, IP-OML-55, IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
+(IP-OML-35, IP-OML-62); the other NACA airfoils' camber and the table airfoils, and any airfoil at a station; stacks, a station's
+rotations and the Cobra (IP-OML-50, IP-OML-52, IP-OML-78, IP-OML-55, IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
 exported file fails the equivalence check between its stations wherever the two lofts differ.
 
 ```mermaid
@@ -2842,8 +2842,8 @@ Data: [oml45_revolution.csv](../data/oml45_revolution.csv),
 **Decided 2026-12-15 ([OQ-DES-OML47](#open-questions), [OQ-DES-OML48](#open-questions),
 [OQ-DES-OML50](#open-questions), [OQ-DES-OML51](#open-questions),
 [OQ-DES-OML52](#open-questions)).** The airfoils listed as exact below are implemented for a
-revolved cross-section (IP-OML-48); the rest are **not yet implemented** (IP-OML-50 to IP-OML-52,
-IP-OML-78). A revolved
+revolved cross-section (IP-OML-48), and so is the 6-series (IP-OML-51); the rest are **not yet
+implemented** (IP-OML-50, IP-OML-52, IP-OML-78). A revolved
 cross-section (§3.9) may be an airfoil, of any type OpenVSP has, cambered or not, and so may a
 loft's station (§3.1, decided 2026-12-18; IP-OML-78):
 
@@ -2919,19 +2919,34 @@ mapping, Theodorsen and Garrick's method, and any thickness is made by the forwa
 (decided 2026-12-17, [OQ-DES-OML67](#open-questions)). The 1997 test release of TM-4741's program,
 whose tables hold the functions to five decimals, is adapted only to check the result. Report 824
 holds the 63- to 67- families; the 63A- to 65A- are from NACA Technical Note 1368 (Loftin, 1947),
-where they were first published. The section is built from the ordinates as a table (**not yet
-implemented**, IP-OML-51).
+where they were first published. The section joins the ordinates, 201 on each surface evenly spaced
+around the circle, by the one of a table's four curves (below) that it names. OpenVSP has no
+parameter for the curve and draws its own, so the import writes that one.
 
 The ordinates are computed by `oml/naca6.py` from the published ones, held in
 `naca_6series_ordinates.csv`
 ([naca_6series.md §1](../algorithms/naca_6series.md#1-the-thickness-form)). The recovered forms miss
 the published ordinates by at most 1.1 × 10⁻³ of the thickness, which at 12 % thickness is at most
 6.5 × 10⁻⁵ of the chord. The test release's forms miss them by up to 8.5 × 10⁻⁵ at that thickness
-and 3.4 × 10⁻⁴ over all. The two lie within 1.1 × 10⁻⁴ of the chord of each other at 12 %, and
-within 3.7 × 10⁻⁴ at every published thickness. The mean lines are the published ones: uniform load to a
+and 3.4 × 10⁻⁴ over all. For the 63- to 67- families the two lie within 1.1 × 10⁻⁴ of the chord of
+each other at 12 %. The mean lines are the published ones: uniform load to a
 stated fraction of the chord, and the 6A-series' modified a = 0.8 line
 ([naca_6series.md §2](../algorithms/naca_6series.md#2-the-mean-lines)), whose published parts do not
-meet ([OQ-DES-OML81](#open-questions)).
+meet ([OQ-DES-OML81](#open-questions)); a cambered 6A airfoil is refused when it is built until that
+is decided.
+
+The NACA describes the 6A- sides as straight from about 80 % of the chord to a rounded trailing edge.
+No ordinate between 0.95 and 1 says so to the recovered mapping, which bulged up to 1.1 × 10⁻³ of the
+chord off the straight side there, as the test release's forms do by up to 1.0 × 10⁻³. Behind 0.85 the
+form is therefore the straight side through the mapping's own points at 0.85 and 0.95, closed by the
+circle that touches both sides
+([naca_6series.md §1.3](../algorithms/naca_6series.md#13-the-6a-series-straight-sides-and-round-end)).
+That lies within 3.4 × 10⁻⁵ of the published sides.
+
+OpenVSP's 6-series airfoil lies within 5 × 10⁻⁵ of the chord of this one for a 64-012, within
+1.2 × 10⁻⁴ for any of the 63- to 67- families at 12 %, and within 3.4 × 10⁻⁴ up to 21 %. For the 6A-
+families it is 2.7 × 10⁻⁴ at 12 % and 3.7 × 10⁻⁴ at 15 %, at 98 % of the chord, where OpenVSP's surfaces are
+not straight.
 
 **A table** is built by the construction the section names, one of four. The constructions and the
 reading of a coordinate file, in the Selig or the Lednicer layout, are implemented
@@ -2983,6 +2998,7 @@ Data: [oml47_airfoil_sections.csv](../data/oml47_airfoil_sections.csv),
 [oml48_table_airfoils.csv](../data/oml48_table_airfoils.csv),
 [oml49_naca_6series.csv](../data/oml49_naca_6series.csv),
 [oml50_naca_published.csv](../data/oml50_naca_published.csv),
+[oml51_naca_6series_openvsp.csv](../data/oml51_naca_6series_openvsp.csv),
 [oml52_fairing_measures.csv](../data/oml52_fairing_measures.csv),
 [oml87_table_constructions.csv](../data/oml87_table_constructions.csv).
 
@@ -10906,6 +10922,10 @@ curvature at the nose, over the chord:
 | `test_oml_naca6_form_is_as_thick_as_asked` | The 65A- family at 3, 12, 13.7 and 24 % thickness | Exactly that thickness, from a leading edge at 0 to a trailing edge at 1 |
 | `test_oml_naca6_functions_are_conjugate`, `test_oml_naca6_blunt_trailing_edge_radius` | The 66- family's mapping; the 64A012's trailing edge | Its two functions conjugate; the published radius |
 | `test_oml_naca6_modified_mean_line_is_published_table` | The 6A-series' mean line at the 24 published stations | The published heights to their last digit, the slopes within 1.5 × 10⁻⁵ |
+| `test_oml_naca6_six_a_sides_straight_to_a_round_end` | Every published thickness of the 63A-, 64A- and 65A- families, behind 0.85 of the chord | Within 5 × 10⁻⁵ of the published straight sides; the end a circle, its radius within 10 % of the published one at 12 %; no step in slope above 10⁻³ |
+| `test_oml_airfoil_six_series_is_its_points_joined` | A 6-series section as a spline, a fairing and a CST fit, the first two cambered | The spline passes through its computed points and the fairing within its distance of them; all three hold the two ends, and read back from the file equal |
+| `test_oml_airfoil_six_series_comes_back_with_openvsps_curve` | A cambered 6-series section drawn by a spline, exported and imported | The same parameters, with OpenVSP's curve |
+| `test_oml_airfoil_six_a_cambered_refused_when_built` | A 65A- section with a lift coefficient | Refused when built, naming OQ-DES-OML81 |
 | `test_oml_naca6_mean_line_slope_is_its_derivative`, `test_oml_naca6_uniform_load_line_height` | The mean line for a load uniform to 0, 0.3, 0.5, 0.8 and 1 of the chord | Its slope is its height's derivative, its ends at 0; the uniform line's height at mid-chord is c ln 2 / 4π |
 | `test_oml_naca6_cambered_surfaces_straddle_mean_line` | A cambered 65- section | Its surfaces are the thickness form's height either side of the mean line |
 | `test_oml_naca6_unknown_family_refused`, `test_oml_naca6_mean_line_load_outside_chord_refused` | A 62- family; a load ending behind the trailing edge | Refused, naming the families there are; refused |

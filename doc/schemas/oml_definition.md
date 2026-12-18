@@ -161,8 +161,8 @@ the airfoils listed here ([oml.md §3.10](../design/oml.md#310-airfoil-sections)
 and read from OpenVSP's type of the same name. An airfoil lies along its chord with its leading
 edge at the segment's origin. At a loft's station an airfoil is refused: it is not built there yet.
 
-The NACA forms are the symmetric ones. A cambered one read from OpenVSP is refused, naming its
-camber, until cambered airfoils are built.
+The NACA forms are the symmetric ones, apart from the 6-series. A cambered one of the others read
+from OpenVSP is refused, naming its camber, until those are built.
 
 Every airfoil holds these two keys:
 
@@ -190,6 +190,23 @@ same shape; they differ only in their mean lines.
 
 A NACA section whose values the NACA reports do not cover, a sharp trailing edge among them, is
 written with a comment above it for each such value, beginning `# OpenVSP's, not NACA's:`.
+
+**`naca_6_series`.** Its ordinates are computed and then joined by the curve named here.
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `series` | string | — | `"63"`, `"64"`, `"65"`, `"66"`, `"67"`, `"63A"`, `"64A"` or `"65A"` | The family (OpenVSP's `Series`) |
+| `thickness` | float | — | ∈ (0, 0.5] | The greatest thickness (OpenVSP's `ThickChord`) |
+| `lift_coefficient` | float | — | ∈ [0, 2] | The design lift coefficient, which sets the camber; 0 is symmetric (OpenVSP's `IdealCl`) |
+| `uniform_load_to` | float | — | ∈ [0, 1]; required, and refused in a 6A series | How far behind the leading edge the mean line's load stays uniform, the NACA's $a$ (OpenVSP's `A`). A 6A series has one mean line, the NACA's own |
+| `curve` | string | — | `"openvsp"`, `"spline"`, `"fairing"` or `"cst"`; required | The curve through the computed points ([oml.md §3.10](../design/oml.md#310-airfoil-sections)) |
+| `distance` | float | — | ∈ (0, 1]; required with the `fairing`, refused with any other curve | How far the fairing may pass from a point |
+| `degree` | integer | — | ∈ [2, 11]; required with the `cst` curve, refused with any other | The degree of the CST fit |
+
+OpenVSP draws its 6-series with its own curve and has no parameter for another, so an airfoil read
+from OpenVSP has `curve = "openvsp"` whatever it was exported with. A cambered 6A series is read and
+carried to and from OpenVSP, and refused when the body is built
+([OQ-DES-OML81](../design/oml.md#open-questions)).
 
 **`cst_airfoil`.** Each surface's height is $\sqrt{x}\,(1 - x)$ times the sum of its coefficients, each with
 its Bernstein polynomial in $x$, the distance behind the leading edge.

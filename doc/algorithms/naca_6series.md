@@ -51,7 +51,8 @@ $$
 \varepsilon(\varphi) = \sum_{n=1}^{N} a_n \sin n\varphi .
 $$
 
-The coefficients $a_n$ therefore hold the whole airfoil. Its chord is $C$, measured between the
+The coefficients $a_n$ therefore hold the whole airfoil, apart from the rear of a 6A-series one
+(§1.3). Its chord is $C$, measured between the
 ends, where $\sin\theta = 0$:
 
 $$
@@ -157,6 +158,66 @@ the fit, taken over the eight families.
   other thicknesses are untested.
 - **Leading-edge radius.** The published radii were not used: above $t = 0.15$ they are up to a
   quarter smaller than the radius of the published ordinates' own mapping.
+
+### 1.3 The 6A-series' straight sides and round end
+
+The rear of a 6A-series thickness form, which the recovered mapping does not hold.
+
+#### Problem Statement
+
+NACA describes the 6A-series' surfaces as straight from about $x = 0.8$ to the trailing edge, which is
+rounded. The last ordinates published are at $x = 0.95$ and $x = 1$, the second being the height the
+straight side would have there and not a point of the airfoil. Behind $x = 0.95$ no ordinate therefore
+holds the mapping of §1.2, and it bulges off the straight side by up to $1.1 \times 10^{-3}$ of the chord.
+Given the mapping's height $y(x)$, find the straight side and the round end that replace it, all
+lengths being fractions of the chord.
+
+#### Derivation
+
+The side is the line through the form's own points at two places $x_a < x_b$, so its slope and its
+height at $x = 1$ are
+
+$$
+m = \frac{y(x_b) - y(x_a)}{x_b - x_a}, \qquad y_1 = y(x_a) + m\,(1 - x_a).
+$$
+
+The round end is a circle of radius $r$. By symmetry its center is on the chord, and it ends at $x = 1$,
+so its center is at $(1 - r,\, 0)$. It touches the side when its center is $r$ from that line:
+
+$$
+\frac{y_1 - m r}{\sqrt{1 + m^2}} = r
+\quad\Rightarrow\quad
+r = \frac{y_1}{\sqrt{1 + m^2} + m} .
+$$
+
+It touches at the place $r$ from the center along the side's normal, $(-m, 1)/\sqrt{1 + m^2}$:
+
+$$
+x_t = 1 - r - \frac{m r}{\sqrt{1 + m^2}} .
+$$
+
+#### Parameterization
+
+The places are $x_a = 0.85$ and $x_b = 0.95$. The form is
+
+$$
+y(x) = \begin{cases}
+\text{the mapping's} & x \le x_a \\
+y(x_a) + m\,(x - x_a) & x_a < x \le x_t \\
+\sqrt{r^2 - (x - 1 + r)^2} & x_t < x \le 1 .
+\end{cases}
+$$
+
+#### Bounds and Degenerate Cases
+
+- **Agreement with the published sides.** Behind $x = 0.95$ the form is within $3.4 \times 10^{-5}$ of the
+  published straight sides at every published thickness, $0.06$ to $0.15$.
+- **The join at $x_a$.** The height is continuous. The direction changes by up to $7 \times 10^{-4}$ rad within the
+  published thicknesses, and by more beyond them: $3.5 \times 10^{-3}$ rad at $t = 0.24$ and $0.033$ rad at
+  $t = 0.5$.
+- **The radius** at $t = 0.12$ is $3.0 \times 10^{-4}$, where the published ones are $2.8 \times 10^{-4}$ and
+  $2.9 \times 10^{-4}$.
+- **The side must reach $x = 1$ above the chord,** $y_1 > 0$. It does at every thickness from $0.01$ to $0.5$.
 
 ---
 

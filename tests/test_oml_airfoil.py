@@ -51,6 +51,12 @@ SECTIONS = {
     "five_digit": (od.Naca5Digit(1.0, 0.2, True), 2e-6),
     "five_digit_modified": (od.Naca5DigitModified(1.0, 0.2, 0.3, 4.0, False), 1e-4),
     "sixteen": (od.Naca16Series(1.0, 0.12, False), 3e-5),
+    "six_64_012": (od.Naca6Series(0.5, "64", 0.12, 0.0, 1.0, od.Curve.OPENVSP), 6e-5),
+    "six_66_cambered": (
+        od.Naca6Series(1.0, "66", 0.21, 0.6, 0.0, od.Curve.OPENVSP, None, None, True),
+        2e-4,
+    ),
+    "six_65a": (od.Naca6Series(1.0, "65A", 0.1, 0.0, None, od.Curve.OPENVSP), 2.5e-4),
     "cst": (CST, 1e-5),
     "cst_11": (CST_11, 3e-5),
     "cst_level_nose": (od.Cst(1.0, (0.0, 0.0, 0.2), (-0.2, -0.1, -0.1)), 1e-5),
@@ -235,6 +241,42 @@ def test_oml_airfoil_file_says_what_is_openvsps():
     assert marks(NACA_0012) == marks(MODIFIED) == marks(CST) == []
 
 
+SIX = od.Naca6Series(1.0, "64", 0.12, 0.2, 0.5, od.Curve.SPLINE)
+FAIRED = od.Naca6Series(1.0, "64", 0.12, 0.2, 0.5, od.Curve.FAIRING, distance=1e-4)
+FITTED = od.Naca6Series(1.0, "65A", 0.12, 0.0, None, od.Curve.CST, degree=10)
+
+
+@pytest.mark.parametrize("section", [SIX, FAIRED, FITTED])
+def test_oml_airfoil_six_series_is_its_points_joined(section):
+    """A 6-series section is the curve it names through the routine's points, as near them as that
+    curve is to pass, and comes back from OpenVSP and the file as each can hold it."""
+    for side, points in zip(
+        airfoil.surfaces(section), airfoil.six_series_points(section), strict=True
+    ):
+        ends = np.array([side[0][0], *(s[-1] for s in side)])
+        assert ends[[0, -1]] == pytest.approx(points[[0, -1]], abs=FORMULA)
+        if section.curve is not od.Curve.CST:
+            off = np.hypot(*(ends - points).T).max()
+            assert off <= (section.distance or FORMULA)
+    text = od.dumps(od.Definition("S", (_segment(section, ring=True),), None))
+    assert od.parse(text, "s.toml").segments[0].kind.section == section
+
+
+def test_oml_airfoil_six_series_comes_back_with_openvsps_curve(vsp, tmp_path: Path):
+    """OpenVSP has no name for a curve, so a spline's section comes back with every parameter and the
+    curve OpenVSP draws."""
+    vsp_io.export(vsp, od.Definition("S", (_segment(SIX, ring=True),), None), tmp_path / "s.vsp3")
+    back = vsp_io.import_segment(vsp, vsp_io.find_geom(vsp, "S"), ()).kind.section
+    assert back == od.Naca6Series(1.0, "64", 0.12, 0.2, 0.5, od.Curve.OPENVSP)
+
+
+def test_oml_airfoil_six_a_cambered_refused_when_built():
+    """A cambered 6A section is read, and refused when built while its mean line is open."""
+    section = od.Naca6Series(1.0, "64A", 0.1, 0.2, None, od.Curve.SPLINE)
+    with pytest.raises(ValueError, match="OML81"):
+        airfoil.surfaces(section)
+
+
 FILE = """format = 1
 name = "S"
 
@@ -250,6 +292,13 @@ mode = "upper"
 
 [segment.revolved.section]
 """
+SIX_TEXT = """type = "naca_6_series"
+chord_m = 1.0
+series = "64"
+thickness = 0.12
+lift_coefficient = 0.2
+uniform_load_to = 0.5
+curve = "spline\""""
 
 
 @pytest.mark.parametrize(
@@ -270,6 +319,16 @@ mode = "upper"
             "sharp_trailing_edge = true\nthickness_position = 0.7\nleading_edge_index = 6.0",
             "thickness_position",
         ),
+        (SIX_TEXT.replace('"64"', '"62"'), "series"),
+        (SIX_TEXT.replace('"64"', '"64A"'), "uniform_load_to"),
+        (SIX_TEXT.replace("uniform_load_to = 0.5\n", ""), "uniform_load_to"),
+        (SIX_TEXT.replace("thickness = 0.12", "thickness = 0.6"), "thickness"),
+        (SIX_TEXT.replace('curve = "spline"', ""), "curve"),
+        (SIX_TEXT.replace('"spline"', '"smooth"'), "curve"),
+        (SIX_TEXT.replace('"spline"', '"fairing"'), "distance"),
+        (SIX_TEXT.replace('"spline"', '"cst"'), "degree"),
+        (SIX_TEXT.replace('"spline"', '"cst"\ndegree = 12'), "degree"),
+        (SIX_TEXT + "\ndegree = 6", "degree"),
         ('type = "cst_airfoil"\nchord_m = 1.0\nupper = [0.1, 0.1]\nlower = [0.1, 0.1]', "upper"),
         (
             'type = "wedge"\nchord_m = 1.0\nthickness = 0.1\nupper_position = 0.5\n'
@@ -314,8 +373,10 @@ def test_oml_airfoil_solids_exact(fc):
             try:
                 spans = revolved.outline(segment.kind, "S")
             except ValueError:
-                # half of a blunt trailing edge ends off the axis (OQ-DES-OML80)
-                assert not ring and not section.sharp_trailing_edge, name
+                # half of a blunt trailing edge ends off the axis, and a cambered section's lower
+                # surface crosses it (OQ-DES-OML80)
+                assert not ring, name
+                assert name == "six_66_cambered" or not section.sharp_trailing_edge, name
                 continue
             exact_m3 = 0.0
             for span in spans:

@@ -20,6 +20,7 @@ from fractions import Fraction
 import numpy as np
 from numpy.typing import NDArray
 
+from oml import airfoil_table, naca6
 from oml import definition as od
 
 Vec = NDArray[np.float64]
@@ -52,6 +53,9 @@ D1_FIT = (0.244364095382286, -0.677199764201376, 1.609809719636767, -0.672612098
 #: The 16-series is the modified form at this position of maximum thickness and this index.
 SIXTEEN_POSITION = 0.5
 SIXTEEN_INDEX = 4.0
+#: The points of a 6-series airfoil computed on each surface, evenly spaced around the circle it is
+#: mapped from. Near a 6A series' round end, 3e-4 of the chord across, they are 1e-4 apart.
+SIX_SERIES_POINTS = 201
 
 
 def _bernstein(coefficients: Sequence[Fraction], a: Fraction, b: Fraction, degree: int) -> Poly:
@@ -264,6 +268,42 @@ def _wedge(w: od.Wedge) -> tuple[list[Vec], list[Vec]]:
     return lower, upper
 
 
+def six_series_points(section: od.Naca6Series) -> airfoil_table.Table:
+    """The airfoil's points, fractions of the chord."""
+    if section.uniform_load_to is None and section.lift_coefficient:
+        raise ValueError(
+            f"a cambered {section.series} series airfoil: the two parts of its published mean line "
+            "do not meet, and how they are joined is open (oml.md OQ-DES-OML81)"
+        )
+    upper, lower = naca6.ordinates(
+        section.series,
+        section.thickness,
+        section.uniform_load_to,
+        section.lift_coefficient,
+        SIX_SERIES_POINTS,
+    )
+    return lower, upper
+
+
+def through(
+    points: airfoil_table.Table, curve: od.Curve, distance: float | None, degree: int | None
+) -> airfoil_table.Surfaces:
+    """The curve a section given by points names, through them."""
+    if curve is od.Curve.OPENVSP:
+        return airfoil_table.openvsp_curve(points)
+    if curve is od.Curve.SPLINE:
+        return airfoil_table.spline(points)
+    if curve is od.Curve.FAIRING:
+        assert distance is not None  # the reader requires it
+        return airfoil_table.fairing(points, distance)
+    assert degree is not None
+    low, high = (
+        cst_surface([float(c) for c in side])
+        for side in airfoil_table.cst_coefficients(points, degree)
+    )
+    return airfoil_table.cst_between(points, low, high)
+
+
 def surfaces(section: od.Airfoil) -> tuple[list[Vec], list[Vec]]:
     """The lower and the upper surface, each a run of Bezier spans from the leading edge to the
     trailing edge, as rows of poles (x, z) in m with the leading edge at the origin."""
@@ -274,6 +314,9 @@ def surfaces(section: od.Airfoil) -> tuple[list[Vec], list[Vec]]:
         c, t = section.chord_m, section.thickness
         upper = [c * np.array([[0.0, 0.0], [0.5, t], [1.0, 0.0]])]
         lower = [s * [1.0, -1.0] for s in upper]
+    elif isinstance(section, od.Naca6Series):
+        found = through(six_series_points(section), section.curve, section.distance, section.degree)
+        lower, upper = ([section.chord_m * s for s in side] for side in found)
     else:
         low, high = _heights(section)
         lower, upper = _surface(low, section.chord_m), _surface(high, section.chord_m)
