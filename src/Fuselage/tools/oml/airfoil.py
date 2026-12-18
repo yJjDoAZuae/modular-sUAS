@@ -1,0 +1,280 @@
+"""Airfoil sections whose published formula is a polynomial, built exactly (oml.md section 3.10).
+
+An airfoil's formula gives its height over its chord as a function of x, the distance behind its
+leading edge, with a square root of x that makes the nose round. Written in s, where x = s^2, the
+root is s and the height a polynomial, so each surface is one or two Bezier spans with no
+approximation. A part with no square root is a polynomial in x already and is built in x. The NACA
+forms are the reports' (Abbott and von Doenhoff, Theory of Wing Sections, 1959, chapter 6); where
+those are silent the form is OpenVSP's, and `definition.openvsp_extensions` says so.
+
+Coefficients are converted in exact arithmetic, so a span of high degree carries only the rounding
+of its poles.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Sequence
+from fractions import Fraction
+
+import numpy as np
+from numpy.typing import NDArray
+
+from oml import definition as od
+
+Vec = NDArray[np.float64]
+#: A polynomial's coefficients, the constant first.
+Poly = list[Fraction]
+
+#: The thickness the NACA forms' coefficients are given for; others are in proportion.
+REFERENCE_THICKNESS = 0.2
+#: The 4-digit form's coefficients of x^(1/2), x, x^2, x^3 and x^4.
+FOUR_DIGIT = (0.2969, -0.1260, -0.3516, 0.2843, -0.1015)
+#: Where OpenVSP holds the 4-digit form's height and slope when it closes the trailing edge.
+SHARP_FORWARD_X = 0.1
+SHARP_MIDDLE_X = 0.3
+
+#: The modified form's leading-edge radius over the chord is this times the square of
+#: thickness times index / 6.
+LE_RADIUS = 1.1019
+NORMAL_INDEX = 6.0
+#: The index whose radius is three times the normal one, and the last the square law holds to.
+LARGE_INDEX = 9.0
+LAST_SQUARE_INDEX = 8.0
+LARGE_INDEX_RADIUS = 3.0
+#: The modified form's half-thickness at a blunt trailing edge, over the thickness.
+BLUNT_HALF = 0.01
+#: The modified form's trailing-edge slope d1 at the reports' five positions of maximum thickness.
+D1 = dict(zip(od.TABULATED_POSITIONS, (0.200, 0.234, 0.315, 0.465, 0.700), strict=True))
+#: OpenVSP's fit to it at any other position (Code-Eli's `four_digit_mod_thickness.hpp`):
+#: (c1 + c2 m + c3 m^2) / (1 + c4 m).
+D1_FIT = (0.244364095382286, -0.677199764201376, 1.609809719636767, -0.672612098884539)
+#: The 16-series is the modified form at this position of maximum thickness and this index.
+SIXTEEN_POSITION = 0.5
+SIXTEEN_INDEX = 4.0
+
+
+def _bernstein(coefficients: Sequence[Fraction], a: Fraction, b: Fraction, degree: int) -> Poly:
+    """A polynomial's Bernstein coefficients at `degree` over the interval a to b."""
+    # p(a + (b - a) u) in powers of u, by Horner's rule on the shifted variable
+    shifted: Poly = [Fraction(0)]
+    for c in reversed(coefficients):
+        longer = [Fraction(0)] * (len(shifted) + 1)
+        for i, v in enumerate(shifted):
+            longer[i] += a * v
+            longer[i + 1] += (b - a) * v
+        longer[0] += c
+        shifted = longer
+    while len(shifted) > degree + 1 and shifted[-1] == 0:
+        shifted.pop()
+    shifted += [Fraction(0)] * (degree + 1 - len(shifted))
+    return [
+        sum(
+            (Fraction(math.comb(i, k), math.comb(degree, k)) * shifted[k] for k in range(i + 1)),
+            Fraction(0),
+        )
+        for i in range(degree + 1)
+    ]
+
+
+def _in_s(powers_of_x: Sequence[float], root: float = 0.0) -> Poly:
+    """root x^(1/2) + c0 + c1 x + c2 x^2 ... as a polynomial in s."""
+    out = [Fraction(0)] * (2 * len(powers_of_x))
+    for k, c in enumerate(powers_of_x):
+        out[2 * k] += Fraction(c)
+    out[1] += Fraction(root)
+    return out
+
+
+def four_digit_coefficients(sharp: bool) -> tuple[float, ...]:
+    """The 4-digit form's five coefficients. Sharp, they are OpenVSP's: solved again for no
+    thickness at the trailing edge, with the published form's slope there, its height at 0.1 and
+    its height and slope at 0.3 of the chord kept."""
+    if not sharp:
+        return FOUR_DIGIT
+
+    def height(x: float) -> list[float]:
+        return [math.sqrt(x), x, x**2, x**3, x**4]
+
+    def slope(x: float) -> list[float]:
+        return [0.5 / math.sqrt(x), 1.0, 2 * x, 3 * x**2, 4 * x**3]
+
+    a = np.array(
+        [
+            height(1.0),
+            slope(1.0),
+            height(SHARP_FORWARD_X),
+            height(SHARP_MIDDLE_X),
+            slope(SHARP_MIDDLE_X),
+        ]
+    )
+    kept = a @ np.array(FOUR_DIGIT)
+    kept[0] = 0.0
+    return tuple(float(v) for v in np.linalg.solve(a, kept))
+
+
+def modified_coefficients(
+    position: float, index: float, sharp: bool
+) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """The modified form's coefficients, at the reference thickness: ahead of the maximum thickness
+    those of x^(1/2), x, x^2 and x^3, and behind it those of 1, (1 - x), (1 - x)^2 and (1 - x)^3.
+    The slope at the trailing edge is given, the maximum is at `position`, and the two parts share
+    their curvature there."""
+    t, m = REFERENCE_THICKNESS, position
+
+    def radius(i: float) -> float:
+        return LE_RADIUS * (t * i / NORMAL_INDEX) ** 2
+
+    if index <= LAST_SQUARE_INDEX:
+        r = radius(index)
+    else:
+        # between the two whole indices, along the line between their radii
+        part = (index - LAST_SQUARE_INDEX) / (LARGE_INDEX - LAST_SQUARE_INDEX)
+        r8, r9 = radius(LAST_SQUARE_INDEX), LARGE_INDEX_RADIUS * radius(NORMAL_INDEX)
+        r = r8 + part * (r9 - r8)
+    a0 = math.sqrt(2 * r)
+
+    d0 = 0.0 if sharp else BLUNT_HALF * t
+    tabulated = od.tabulated_position(m)
+    if tabulated is not None:
+        d1 = D1[tabulated]
+    else:
+        c1, c2, c3, c4 = D1_FIT
+        d1 = (c1 + c2 * m + c3 * m**2) / (1.0 + c4 * m)
+    # behind: half the thickness and no slope at m
+    back = 1.0 - m
+    rise = t / 2 - d0 - d1 * back
+    d3 = -(2 * rise / back + d1) / back**2
+    d2 = rise / back**2 - d3 * back
+    bend = 2 * d2 + 6 * d3 * back
+    # ahead: the same half thickness, no slope and the same curvature at m
+    root = math.sqrt(m)
+    a = np.array([[m, m**2, m**3], [1.0, 2 * m, 3 * m**2], [0.0, 2.0, 6 * m]])
+    wanted = [t / 2 - a0 * root, -0.5 * a0 / root, bend + 0.25 * a0 / (m * root)]
+    a1, a2, a3 = (float(v) for v in np.linalg.solve(a, np.array(wanted)))
+    return (a0, a1, a2, a3), (d0, d1, d2, d3)
+
+
+#: A surface's height over the chord as polynomials in s, each with where it starts and ends.
+Pieces = list[tuple[Poly, float, float]]
+
+
+def _four_digit(thickness: float, sharp: bool) -> Pieces:
+    root, *rest = four_digit_coefficients(sharp)
+    scale = Fraction(thickness / REFERENCE_THICKNESS)
+    return [([scale * c for c in _in_s([0.0, *rest], root)], 0.0, 1.0)]
+
+
+def _modified(thickness: float, position: float, index: float, sharp: bool) -> Pieces:
+    (root, *ahead), behind = modified_coefficients(position, index, sharp)
+    scale = Fraction(thickness / REFERENCE_THICKNESS)
+    # (1 - x)^k in powers of x
+    powers = [0.0] * 4
+    for k, d in enumerate(behind):
+        for j in range(k + 1):
+            powers[j] += d * math.comb(k, j) * (-1) ** j
+    joint = math.sqrt(position)
+    return [
+        ([scale * c for c in _in_s([0.0, *ahead], root)], 0.0, joint),
+        ([scale * c for c in _in_s(powers)], joint, 1.0),
+    ]
+
+
+def _cst(coefficients: Sequence[float]) -> Pieces:
+    """x^(1/2) (1 - x) times the sum of the coefficients each with its Bernstein polynomial in x."""
+    n = len(coefficients) - 1
+    shape = [Fraction(0)] * (n + 2)
+    for i, a in enumerate(coefficients):
+        for j in range(n - i + 1):
+            c = Fraction(a) * math.comb(n, i) * math.comb(n - i, j) * (-1) ** j
+            # times (1 - x)
+            shape[i + j] += c
+            shape[i + j + 1] -= c
+    in_s = [Fraction(0)] * (2 * len(shape))
+    for k, c in enumerate(shape):
+        in_s[2 * k + 1] = c
+    return [(in_s, 0.0, 1.0)]
+
+
+def _heights(section: od.Airfoil) -> tuple[Pieces, Pieces]:
+    """The lower and upper surfaces' heights over the chord, before any inversion."""
+    if isinstance(section, od.Cst):
+        return _cst(section.lower), _cst(section.upper)
+    if isinstance(section, od.Naca4DigitModified | od.Naca5DigitModified):
+        upper = _modified(
+            section.thickness,
+            section.thickness_position,
+            section.leading_edge_index,
+            section.sharp_trailing_edge,
+        )
+    elif isinstance(section, od.Naca16Series):
+        upper = _modified(
+            section.thickness, SIXTEEN_POSITION, SIXTEEN_INDEX, section.sharp_trailing_edge
+        )
+    else:
+        assert isinstance(section, od.Naca4Digit | od.Naca5Digit)
+        upper = _four_digit(section.thickness, section.sharp_trailing_edge)
+    return [([-c for c in p], a, b) for p, a, b in upper], upper
+
+
+def _surface(pieces: Pieces, chord_m: float) -> list[Vec]:
+    """One surface from the leading edge back, as Bezier poles (x, z) in m from the leading edge."""
+    out = []
+    for in_s, start, end in pieces:
+        p, a, b, power = in_s, Fraction(start), Fraction(end), 2
+        if not any(p[1::2]):
+            # With no square root the height is a polynomial in x itself. Written in s the curve
+            # would stop at the leading edge, with no tangent there, and FreeCAD can't revolve it.
+            p, a, b, power = p[::2], a**2, b**2, 1
+        degree = max(power, max((k for k, c in enumerate(p) if c != 0), default=0))
+        if degree > od.MAX_DEGREE:
+            raise ValueError(
+                f"a curve of degree {degree}, past the {od.MAX_DEGREE} FreeCAD takes; a CST airfoil "
+                f"of degree above {od.CST_EXACT_DEGREE} is built by approximation, not built yet "
+                "(oml.md section 3.10, IP-OML-52)"
+            )
+        x = _bernstein([Fraction(0)] * power + [Fraction(1)], a, b, degree)
+        z = _bernstein(p, a, b, degree)
+        out.append(chord_m * np.array([[float(u), float(v)] for u, v in zip(x, z, strict=True)]))
+    for before, after in zip(out[:-1], out[1:], strict=True):
+        after[0] = before[-1]  # the same point, each rounded its own way
+    return out
+
+
+def _wedge(w: od.Wedge) -> tuple[list[Vec], list[Vec]]:
+    """The wedge's lines, each surface from the leading edge back."""
+    half, c = w.thickness / 2, w.chord_m
+
+    def surface(position: float, flat: float, height: float) -> list[Vec]:
+        corners = [(0.0, 0.0), (position, height)]
+        if flat:
+            corners.append((position + flat, height))
+        corners.append((1.0, 0.0))
+        return [
+            c * np.array([p, q]) for p, q in zip(corners[:-1], corners[1:], strict=True) if p != q
+        ]
+
+    lower = surface(w.lower_position, w.lower_flat, w.mean_height - half)
+    upper = surface(w.upper_position, w.upper_flat, w.mean_height + half)
+    return lower, upper
+
+
+def surfaces(section: od.Airfoil) -> tuple[list[Vec], list[Vec]]:
+    """The lower and the upper surface, each a run of Bezier spans from the leading edge to the
+    trailing edge, as rows of poles (x, z) in m with the leading edge at the origin."""
+    if isinstance(section, od.Wedge):
+        lower, upper = _wedge(section)
+    elif isinstance(section, od.Biconvex):
+        # z = 2 t x (1 - x), a parabola: its middle pole is where its end tangents meet
+        c, t = section.chord_m, section.thickness
+        upper = [c * np.array([[0.0, 0.0], [0.5, t], [1.0, 0.0]])]
+        lower = [s * [1.0, -1.0] for s in upper]
+    else:
+        low, high = _heights(section)
+        lower, upper = _surface(low, section.chord_m), _surface(high, section.chord_m)
+        if isinstance(section, od.Cst) or section.sharp_trailing_edge:
+            for surface in (lower, upper):
+                surface[-1][-1, 1] = 0.0  # on the chord, but for the coefficients' rounding
+    if section.inverted:
+        lower, upper = [s * [1.0, -1.0] for s in upper], [s * [1.0, -1.0] for s in lower]
+    return lower, upper
