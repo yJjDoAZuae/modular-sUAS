@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 import tempfile
 import xml.etree.ElementTree as ET
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 from types import ModuleType
@@ -60,6 +60,14 @@ VSP_TYPE = {
     od.Polygon: "XS_EDIT_CURVE",
     od.HermiteSpline: "XS_EDIT_CURVE",
     od.BezierSpline: "XS_EDIT_CURVE",
+    od.Naca4Digit: "XS_FOUR_SERIES",
+    od.Naca4DigitModified: "XS_FOUR_DIGIT_MOD",
+    od.Naca5Digit: "XS_FIVE_DIGIT",
+    od.Naca5DigitModified: "XS_FIVE_DIGIT_MOD",
+    od.Naca16Series: "XS_ONE_SIX_SERIES",
+    od.Cst: "XS_CST_AIRFOIL",
+    od.Biconvex: "XS_BICONVEX",
+    od.Wedge: "XS_WEDGE",
 }
 
 #: The `CurveType` of the `EDIT_CURVE` each free-form section is written as: OpenVSP's LINEAR,
@@ -120,6 +128,8 @@ CLOSURE_OF_OPTION = {v: k for k, v in od.CLOSURE_OPTION.items()}
 
 #: The parameter group a body of revolution's section is in.
 XSEC_CURVE = "XSecCurve"
+#: A CST airfoil's coefficients are each in their surface's own group instead.
+COEFFICIENT_GROUP = {"Au_": "UpperCoeff", "Al_": "LowerCoeff"}
 
 #: How closely a value read back from a reopened file must match the one written. The file stores
 #: doubles as decimal text, so it round-trips them to about 1e-15 relative; this is far above that
@@ -187,9 +197,66 @@ def _section_parms(station: od.Station, cell: symmetry.Cell) -> dict[str, float]
             "CloseFlag": 1.0,
             "CurveType": float(CURVE_TYPE[type(s)]),
         }
+    if isinstance(s, od.Airfoil):
+        return _airfoil_parms(s)
     raise ValueError(
         f"station {station.name!r}: a {od.TYPE_NAMES[type(s)]} section cannot be exported yet"
     )
+
+
+#: OpenVSP's names for the airfoils' parameters, by the definition's fields. A CST's coefficients and
+#: a wedge's corners, which are not one parameter each, are apart.
+AIRFOIL_PARMS = {
+    "chord_m": "Chord",
+    "thickness": "ThickChord",
+    "thickness_position": "ThickLoc",
+    "leading_edge_index": "LERadIndx",
+    "sharp_trailing_edge": "SharpTEFlag",
+    "upper_position": "ThickLoc",
+    "lower_position": "ThickLocLow",
+    "upper_flat": "FlatUp",
+    "lower_flat": "FlatLow",
+    "mean_height": "ZCamber",
+    "inverted": "Invert",
+}
+#: Each NACA type's camber, by the parameter that is 0 where there is none.
+CAMBER_PARM = {
+    od.Naca4Digit: "Camber",
+    od.Naca4DigitModified: "Camber",
+    od.Naca5Digit: "IdealCl",
+    od.Naca5DigitModified: "IdealCl",
+    od.Naca16Series: "IdealCl",
+}
+
+
+def _airfoil_parms(s: od.Airfoil) -> dict[str, float]:
+    """The airfoil's parameters, its switches first: OpenVSP copies one value to another by them on
+    update, the upper surface's to a wedge's lower one and a CST's first coefficient."""
+    out: dict[str, float] = {}
+    if isinstance(s, od.Naca4Digit | od.Naca4DigitModified):
+        out["CamberInputFlag"] = 0.0
+    if type(s) in CAMBER_PARM:
+        out[CAMBER_PARM[type(s)]] = 0.0
+    if isinstance(s, od.Wedge):
+        out["SymmThick"] = 0.0
+    if isinstance(s, od.Cst):
+        out["ContLERad"] = 0.0
+    for field in type(s).__dataclass_fields__:
+        if field in AIRFOIL_PARMS:
+            out[AIRFOIL_PARMS[field]] = float(getattr(s, field))
+    if isinstance(s, od.Cst):
+        out |= {"UpDegree": float(len(s.upper) - 1), "LowDegree": float(len(s.lower) - 1)}
+        out |= {f"Au_{i}": a for i, a in enumerate(s.upper)}
+        out |= {f"Al_{i}": a for i, a in enumerate(s.lower)}
+    if isinstance(s, od.Wedge):
+        u = [t / od.T_PERIOD for t in s.corner_t]
+        front = 1 if s.lower_flat else 0
+        out |= {"UForeLow": u[front], "UForeUp": u[front + 1]}
+        if s.lower_flat:
+            out["DuLow"] = u[front] - u[0]
+        if s.upper_flat:
+            out["DuUp"] = u[-1] - u[front + 1]
+    return out
 
 
 def edit_points(ec: od.FreeForm) -> tuple[list[float], list[tuple[float, float]]]:
@@ -636,6 +703,11 @@ def tess_parms(definition: od.Segment) -> dict[str, float]:
     return parms
 
 
+def _section_parm(vsp: ModuleType, geom: str, name: str) -> str:
+    """The id of a parameter of a body of revolution's section."""
+    return str(vsp.FindParm(geom, name, COEFFICIENT_GROUP.get(name[:3], XSEC_CURVE)))
+
+
 def revolved_section_parms(kind: od.Revolved, name: str) -> dict[str, float]:
     """A revolved cross-section's parameters in OpenVSP's names. No mirror plane passes through the
     section, so nothing in it is tied."""
@@ -684,14 +756,25 @@ def _build_revolved_section(vsp: ModuleType, geom: str, kind: od.Revolved, name:
 
     def put(parms: dict[str, float]) -> None:
         for parm, value in parms.items():
-            vsp.SetParmVal(vsp.FindParm(geom, parm, XSEC_CURVE), value)
+            vsp.SetParmVal(_section_parm(vsp, geom, parm), value)
 
     vsp.ChangeBORXSecShape(geom, getattr(vsp, VSP_TYPE[type(kind.section)]))
     vsp.Update()
     parms = revolved_section_parms(kind, name)
-    if not isinstance(kind.section, od.FreeForm):
-        put(parms)
+    if isinstance(kind.section, od.Cst):
+        # makes as many coefficients as each degree has, which setting the degree does not
+        put({"ContLERad": parms["ContLERad"]})
+        for make, coefficients in (
+            (vsp.SetBORUpperCST, kind.section.upper),
+            (vsp.SetBORLowerCST, kind.section.lower),
+        ):
+            make(geom, len(coefficients) - 1, list(coefficients))
         vsp.Update()
+    if not isinstance(kind.section, od.FreeForm):
+        # twice, since OpenVSP sets some parameters' limits from others' values on update
+        for _ in range(2):
+            put(parms)
+            vsp.Update()
         return
     for parm in ("SymType", "CloseFlag", "CurveType", "Width", "Height"):
         put({parm: parms[parm]})
@@ -706,7 +789,7 @@ def _build_revolved_section(vsp: ModuleType, geom: str, kind: od.Revolved, name:
         put(points)
         vsp.Update()
         if not any(
-            _read_differs(vsp.GetParmVal(vsp.FindParm(geom, parm, XSEC_CURVE)), value)
+            _read_differs(vsp.GetParmVal(_section_parm(vsp, geom, parm)), value)
             for parm, value in points.items()
         ):
             break
@@ -998,7 +1081,7 @@ class SectionCurve:
     def get(self, name: str) -> float:
         if not self.revolved:
             return _get(self.vsp, self.id, name)
-        parm = self.vsp.FindParm(self.id, name, XSEC_CURVE)
+        parm = _section_parm(self.vsp, self.id, name)
         if not parm:
             raise KeyError(f"OpenVSP has no section parameter {name!r}")
         return float(self.vsp.GetParmVal(parm))
@@ -1055,11 +1138,50 @@ def _read_section(vsp: ModuleType, curve: SectionCurve, where: str) -> od.Sectio
         )
     if shape == vsp.XS_EDIT_CURVE:
         return _read_edit_curve(curve, where)
+    airfoil = next(
+        (c for c, n in VSP_TYPE.items() if getattr(vsp, n) == shape and issubclass(c, od.Airfoil)),
+        None,
+    )
+    if airfoil is not None and curve.revolved:
+        return _read_airfoil(curve, airfoil, where)
     names = {getattr(vsp, n): n for n in dir(vsp) if n.startswith("XS_")}
     raise ModelRefused(
         f"{where}: cross-section type {names.get(shape, shape)} is not supported "
         "(oml.md section 3.1)"
     )
+
+
+def _read_airfoil(curve: SectionCurve, cls: type[od.Airfoil], where: str) -> od.Airfoil:
+    camber = CAMBER_PARM.get(cls)
+    if camber is not None and curve.get(camber) != 0.0:
+        raise ModelRefused(
+            f"{where}: {camber} is {curve.get(camber)!r}; a cambered {od.TYPE_NAMES[cls]} is not "
+            "built yet (oml.md section 3.10, IP-OML-52)"
+        )
+    held: dict[str, object] = {}
+    for field in cls.__dataclass_fields__:
+        if field in AIRFOIL_PARMS:
+            held[field] = curve.get(AIRFOIL_PARMS[field])
+    for field in ("sharp_trailing_edge", "inverted"):
+        if field in held:
+            held[field] = bool(held[field])
+    if cls is od.Cst:
+        for field, degree, name in (("upper", "UpDegree", "Au"), ("lower", "LowDegree", "Al")):
+            count = int(curve.get(degree)) + 1
+            held[field] = tuple(curve.get(f"{name}_{i}") for i in range(count))
+    if cls is od.Wedge:
+        low, up = curve.get("UForeLow"), curve.get("UForeUp")
+        u = [low, up]
+        for field in ("lower_flat", "upper_flat"):
+            if curve.get(AIRFOIL_PARMS[field]) <= od.WEDGE_MIN_FLAT:
+                held[field] = 0.0  # OpenVSP draws no level stretch so short
+        if held["lower_flat"]:
+            u.insert(0, low - curve.get("DuLow"))
+        if held["upper_flat"]:
+            u.append(up + curve.get("DuUp"))
+        held["corner_t"] = tuple(od.T_PERIOD * v for v in u)
+    make: Callable[..., od.Airfoil] = cls
+    return make(**held)
 
 
 def _read_edit_curve(curve: SectionCurve, where: str) -> od.FreeForm:

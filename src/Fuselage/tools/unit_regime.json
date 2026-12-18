@@ -1025,6 +1025,62 @@
    "reason": "multipliers on the construction's own first sample count, so nondimensional by construction",
    "unit": "none"
   },
+  "oml.airfoil.BLUNT_HALF": {
+   "reason": "a half thickness over the thickness",
+   "unit": "none"
+  },
+  "oml.airfoil.D1": {
+   "reason": "slopes by fraction of the chord",
+   "unit": "none"
+  },
+  "oml.airfoil.D1_FIT": {
+   "reason": "a fit's coefficients, slope against fraction of the chord",
+   "unit": "none"
+  },
+  "oml.airfoil.FOUR_DIGIT": {
+   "reason": "a form's coefficients in fractions of the chord",
+   "unit": "none"
+  },
+  "oml.airfoil.LARGE_INDEX": {
+   "reason": "the NACA leading-edge index, dimensionless",
+   "unit": "none"
+  },
+  "oml.airfoil.LARGE_INDEX_RADIUS": {
+   "reason": "a ratio of two radii",
+   "unit": "none"
+  },
+  "oml.airfoil.LAST_SQUARE_INDEX": {
+   "reason": "the NACA leading-edge index, dimensionless",
+   "unit": "none"
+  },
+  "oml.airfoil.LE_RADIUS": {
+   "reason": "a factor on a radius over the chord",
+   "unit": "none"
+  },
+  "oml.airfoil.NORMAL_INDEX": {
+   "reason": "the NACA leading-edge index, dimensionless",
+   "unit": "none"
+  },
+  "oml.airfoil.REFERENCE_THICKNESS": {
+   "reason": "a thickness over the chord",
+   "unit": "none"
+  },
+  "oml.airfoil.SHARP_FORWARD_X": {
+   "reason": "a fraction of the chord",
+   "unit": "none"
+  },
+  "oml.airfoil.SHARP_MIDDLE_X": {
+   "reason": "a fraction of the chord",
+   "unit": "none"
+  },
+  "oml.airfoil.SIXTEEN_INDEX": {
+   "reason": "the NACA leading-edge index, dimensionless",
+   "unit": "none"
+  },
+  "oml.airfoil.SIXTEEN_POSITION": {
+   "reason": "a fraction of the chord",
+   "unit": "none"
+  },
   "oml.caps.CAP_PLANES": {
    "reason": "unit normals",
    "unit": "none"
@@ -1081,6 +1137,14 @@
    "reason": "the range of a Cobra's superellipse exponents, dimensionless",
    "unit": "none"
   },
+  "oml.definition.CST_DEGREE_RANGE": {
+   "reason": "degrees of a polynomial",
+   "unit": "none"
+  },
+  "oml.definition.CST_EXACT_DEGREE": {
+   "reason": "the degree of a polynomial",
+   "unit": "none"
+  },
   "oml.definition.DEFAULT_KEYSTONE": {
    "reason": "OpenVSP's keystone fraction for a rectangle, dimensionless",
    "unit": "none"
@@ -1113,6 +1177,14 @@
    "reason": "the step between counts OpenVSP takes around a pod or an ellipsoid",
    "unit": "none"
   },
+  "oml.definition.LEADING_EDGE_INDEX_RANGE": {
+   "reason": "the NACA leading-edge index, dimensionless",
+   "unit": "none"
+  },
+  "oml.definition.MAX_DEGREE": {
+   "reason": "the degree of a curve",
+   "unit": "none"
+  },
   "oml.definition.NORMAL_TOL": {
    "reason": "a tolerance on a unit normal's length and direction, dimensionless",
    "unit": "none"
@@ -1133,12 +1205,36 @@
    "reason": "the step between counts OpenVSP takes around a section",
    "unit": "none"
   },
+  "oml.definition.SAME_POSITION": {
+   "reason": "a tolerance on a fraction of the chord",
+   "unit": "none"
+  },
   "oml.definition.SAME_VALUE": {
    "reason": "how far a value may be from its image, each in its own unit, for a station to be symmetric",
    "unit": "none"
   },
+  "oml.definition.TABULATED_POSITIONS": {
+   "reason": "fractions of the chord",
+   "unit": "none"
+  },
+  "oml.definition.THICKNESS_POSITION_RANGE": {
+   "reason": "fractions of the chord",
+   "unit": "none"
+  },
   "oml.definition.T_PERIOD": {
    "reason": "the range of OpenVSP's dimensionless section parameter t",
+   "unit": "none"
+  },
+  "oml.definition.WEDGE_FLAT_T": {
+   "reason": "OpenVSP's parameter around a section, 0 to 4",
+   "unit": "none"
+  },
+  "oml.definition.WEDGE_FRONT_T": {
+   "reason": "OpenVSP's parameter around a section, 0 to 4",
+   "unit": "none"
+  },
+  "oml.definition.WEDGE_MIN_FLAT": {
+   "reason": "a fraction of the chord",
    "unit": "none"
   },
   "oml.equivalence.AT_STATIONS_FRACTION": {
@@ -3209,6 +3305,10 @@
    "allowed": 1,
    "reason": "the numerator of a reciprocal -- curvature is 1/length, so `1.0 / kappa` is the radius. The classifier reads it as a dimension because no structural marker fits a reciprocal, which is the case its own docstring says it is most likely to get wrong"
   },
+  "oml.airfoil": {
+   "allowed": 5,
+   "reason": "dimensionless: the end 1 of a chord running from 0 to 1, a power's slope there, and the 1 of a fit's denominator"
+  },
   "oml.caps": {
    "allowed": 16,
    "reason": "dimensionless: the 1 of clamped cosines, of a unit sign, of a relative tolerance's floor and of patch parameter ranges"
@@ -3218,8 +3318,8 @@
    "reason": "dimensionless: the 1 of the superellipse (x/a)^p + (r/b)^p = 1 and of its exponent 1/p, and of the cosine blend between the nose and aft exponents"
   },
   "oml.definition": {
-   "allowed": 6,
-   "reason": "dimensionless numbers: the smoothstep polynomials' coefficients and ends, a unit normal's length 1, and the keystone's open interval (0, 1)"
+   "allowed": 7,
+   "reason": "dimensionless numbers: the smoothstep polynomials' coefficients and ends, a unit normal's length 1, and the keystone's open interval (0, 1), and a fraction of the chord's upper end"
   },
   "oml.equivalence": {
    "allowed": 6,

@@ -152,7 +152,67 @@ when the file is read (oml.md OQ-DES-OML80).
 | `mode` | string | — | `"upper"`, `"lower"` or `"flow_through"` | Which part of the section is swept: the half above its horizontal center line, which lies on the axis, the half below it, or all of it, held off the axis (OpenVSP's `Mode`) |
 | `diameter_m` | float | m | ≥ 0; required in the `flow_through` mode, refused in the others | The ring's diameter, across the axis between the middles of the section's left-hand edge (OpenVSP's `Diameter`) |
 | `angle_rad` | float | rad | ∈ [−π, π]; optional, default 0; refused outside the `flow_through` mode | The section's tilt about the middle of its left-hand edge, positive turning its far end toward the axis (OpenVSP's `Angle`, in degrees) |
-| `section` | table | — | Required | The section, with the keys of a station's section below, all of them held: no mirror plane or symmetry leaves any out. A `point` is refused |
+| `section` | table | — | Required | The section, with the keys of a station's section below, all of them held: no mirror plane or symmetry leaves any out. A `point` is refused, and an airfoil is taken, with the keys below |
+
+### `[segment.revolved.section]`: the airfoils
+
+A revolved cross-section takes every type of `[segment.station.section]` below but the `point`, and
+the airfoils listed here ([oml.md §3.10](../design/oml.md#310-airfoil-sections)), each written to
+and read from OpenVSP's type of the same name. An airfoil lies along its chord with its leading
+edge at the segment's origin. At a loft's station an airfoil is refused: it is not built there yet.
+
+The NACA forms are the symmetric ones. A cambered one read from OpenVSP is refused, naming its
+camber, until cambered airfoils are built.
+
+Every airfoil holds these two keys:
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `chord_m` | float | m | > 0 | The chord (OpenVSP's `Chord`) |
+| `inverted` | boolean | — | Optional, default `false` | The airfoil turned upside down (OpenVSP's `Invert`) |
+
+Every position, thickness and height below is a fraction of the chord.
+
+**`naca_4_digit`, `naca_5_digit`, `naca_16_series`.** The symmetric 4-digit and 5-digit forms are the
+same shape; they differ only in their mean lines.
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `thickness` | float | — | ∈ (0, 1] | The greatest thickness (OpenVSP's `ThickChord`) |
+| `sharp_trailing_edge` | boolean | — | Required | `false` is the NACA reports' trailing edge, which has a thickness; `true` is OpenVSP's form closed to a point there (OpenVSP's `SharpTE`) |
+
+**`naca_4_digit_modified`, `naca_5_digit_modified`** hold the two keys above and:
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `thickness_position` | float | — | ∈ [0.2, 0.6] | Where the greatest thickness is (OpenVSP's `ThickLoc`). At 0.2, 0.3, 0.4, 0.5 and 0.6 the form is the reports'; elsewhere the slope at its trailing edge is OpenVSP's fit |
+| `leading_edge_index` | float | — | ∈ [0, 9] | The reports' index of the nose radius, 6 for the 4-digit form's own and 0 for a sharp nose (OpenVSP's `LERadIndx`). Between whole numbers the radius is OpenVSP's |
+
+A NACA section whose values the NACA reports do not cover, a sharp trailing edge among them, is
+written with a comment above it for each such value, beginning `# OpenVSP's, not NACA's:`.
+
+**`cst_airfoil`.** Each surface's height is $\sqrt{x}\,(1 - x)$ times the sum of its coefficients, each with
+its Bernstein polynomial in $x$, the distance behind the leading edge.
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `upper` | array of floats | — | 3 to 31 numbers | The upper surface's coefficients, one more than its degree (OpenVSP's `Au_0` and on) |
+| `lower` | array of floats | — | 3 to 31 numbers | The lower surface's, negative where it lies below the chord (OpenVSP's `Al_0` and on) |
+
+A surface of degree above 11 is read and carried to and from OpenVSP, and refused when the body is
+built: its curve is past the degree 25 FreeCAD holds exactly.
+
+**`biconvex`**, two parabolic arcs, holds `thickness`, ∈ (0, 1].
+
+**`wedge`**, straight lines between sharp edges:
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `thickness` | float | — | ∈ (0, 1] | The distance between the two surfaces' greatest heights (OpenVSP's `ThickChord`) |
+| `upper_position`, `lower_position` | float | — | ∈ [0, 1] | Where each surface first reaches its full height (`ThickLoc`, `ThickLocLow`) |
+| `upper_flat`, `lower_flat` | float | — | Optional, default 0; > 0.001, and ending within the chord | How far each surface stays level from there (`FlatUp`, `FlatLow`). OpenVSP draws none of 0.001 or less |
+| `mean_height` | float | — | ∈ [0, 1]; optional, default 0 | The height of the middle between the two surfaces' full heights (`Camber`) |
+| `corner_t` | array of floats | — | Optional; one for each corner, rising from 0 to 4, the lower surface's below 2 and the upper's above | OpenVSP's parameter $t$ at each corner, around from the trailing edge under to the leading edge and back over. Not part of the shape. Left out, it is OpenVSP's own |
 
 ### `[segment.tessellation]`
 

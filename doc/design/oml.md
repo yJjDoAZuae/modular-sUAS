@@ -58,8 +58,8 @@ that the cowls are cut from. The equivalence check compares the solid with OpenV
 evaluation of the same `.vsp3`. The path below is built for today's section types, with
 controls set or left blank. Not yet built: a square corner whose two sides' second derivatives along the body differ
 (IP-OML-73, open in OQ-DES-OML71); spans touching a free-form station and the tool that writes its `t`
-(IP-OML-35, IP-OML-62); the airfoil sections, stacks, a station's
-rotations and the Cobra (IP-OML-48 to IP-OML-52, IP-OML-55, IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
+(IP-OML-35, IP-OML-62); the cambered, 6-series and table airfoils, and any airfoil at a station; stacks, a station's
+rotations and the Cobra (IP-OML-50 to IP-OML-52, IP-OML-78, IP-OML-55, IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
 exported file fails the equivalence check between its stations wherever the two lofts differ.
 
 ```mermaid
@@ -2777,8 +2777,8 @@ OpenVSP's re-approximation of the section adds to both. Data:
 ### 3.9 Bodies of revolution
 
 **Decided 2026-12-15 ([OQ-DES-OML45](#open-questions)).** The round run of circles is implemented
-(IP-OML-45), and so is the revolved cross-section (IP-OML-46, IP-OML-47); its airfoils are
-**not yet implemented** (IP-OML-48). A segment may be a body of revolution,
+(IP-OML-45), and so is the revolved cross-section (IP-OML-46, IP-OML-47), with the airfoils §3.10
+lists as exact (IP-OML-48). A segment may be a body of revolution,
 round about its own axis, of either of two kinds. Each kind is built the same way whether it is one segment among several or the whole body,
 which is a definition of one segment. The two kinds differ in what the designer writes to give
 the body's outline along its axis (its *meridian*), and so in which outlines they can give:
@@ -2841,7 +2841,9 @@ Data: [oml45_revolution.csv](../data/oml45_revolution.csv),
 
 **Decided 2026-12-15 ([OQ-DES-OML47](#open-questions), [OQ-DES-OML48](#open-questions),
 [OQ-DES-OML50](#open-questions), [OQ-DES-OML51](#open-questions),
-[OQ-DES-OML52](#open-questions)); not yet implemented** (IP-OML-48 to IP-OML-51). A revolved
+[OQ-DES-OML52](#open-questions)).** The airfoils listed as exact below are implemented for a
+revolved cross-section (IP-OML-48); the rest are **not yet implemented** (IP-OML-50 to IP-OML-52,
+IP-OML-78). A revolved
 cross-section (§3.9) may be an airfoil, of any type OpenVSP has, cambered or not, and so may a
 loft's station (§3.1, decided 2026-12-18; IP-OML-78):
 
@@ -2875,7 +2877,27 @@ s, which FreeCAD holds exactly. That makes exact:
 
 | Exact (polynomial in s) | Built as the approximated class (§3.5) |
 | --- | --- |
-| symmetric NACA 4-digit, modified 4-digit and 16-series; CST; biconvex; wedge | every cambered NACA airfoil; the VKT |
+| symmetric NACA 4-digit, modified 4-digit, 5-digit, modified 5-digit and 16-series; CST up to degree 11; biconvex; wedge | every cambered NACA airfoil; the VKT; CST above degree 11 |
+
+Each surface is one Bézier span of degree 8 in s for the 4-digit form, and for the modified form one
+of degree 6 ahead of the maximum thickness and one of degree 3 in x behind it, where its formula has
+no square root. A part with no square root is always built in x: written in s the curve would stop at
+the nose, with no tangent there, and FreeCAD refuses to revolve it, as it did the modified form of
+index 0. A CST surface of degree n is of degree 2n + 3 in s, so FreeCAD's limit of degree 25 holds it
+exactly up to n = 11, and a higher one belongs to the approximated class. The biconvex is a parabola
+on each side and the wedge is lines. The coefficients are converted in exact arithmetic, so each
+surface is its formula within 10⁻¹² of the chord
+([`oml/airfoil.py`](../../src/Fuselage/tools/oml/airfoil.py)).
+
+A blunt trailing edge, the NACA reports' own, leaves the two surfaces' ends apart. Swept into a ring,
+they are joined by a straight line. The half of such a section used in the upper or lower mode ends
+off the axis by half that edge's thickness, so it waits on [OQ-DES-OML80](#open-questions); a
+sharp trailing edge does not.
+
+OpenVSP's curve of each lies within 10⁻⁶ to 9 × 10⁻⁵ of the chord of it: the modified forms' slope at the
+trailing edge is OpenVSP's fit there and the reports' value here, and OpenVSP joins 101 computed points. The
+file marks each value the NACA reports do not cover with a comment, `# OpenVSP's, not NACA's: …`.
+Until the cambered forms are built, OpenVSP's airfoil with a camber is refused on import, naming it.
 
 A cambered NACA airfoil lays its thickness perpendicular to the mean line, which divides by
 √(1 + y_c′²), where y_c′ is the mean line's slope, so it is not a polynomial; a cubic B-spline in s
@@ -10583,7 +10605,10 @@ rounded rectangle without vertical skew does. But the file allows sections that 
 - **A half that ends off the center line.** A rounded rectangle with vertical skew has its left and
   right middles at different heights, and a free-form section may put the point that divides its two
   halves anywhere. The outline then stops at a radius above zero, or ends beyond the axis.
-- **A half that dips across the center line,** which only a free-form section can do.
+- **A half of an airfoil with a blunt trailing edge,** as every NACA airfoil is published. It ends
+  off the axis by half that edge's thickness, 0.13 % of the chord for a NACA 0012.
+- **A half that dips across the center line,** which only a free-form section, an airfoil or a
+  wedge can do.
 - **A ring too small for its section,** or tilted until the section reaches the axis.
 
 OpenVSP draws each of these by sweeping the outline as it stands, through the axis where it crosses
@@ -10596,7 +10621,8 @@ off the axis it reaches.
 
 1. **Refused,** as now.
    *Benefits.* No body is built that the designer may not have meant.
-   *Drawbacks.* Vertical skew cannot be used in the upper and lower modes at all, and an OpenVSP
+   *Drawbacks.* Vertical skew, and a NACA airfoil's published trailing edge, cannot be used in the
+   upper and lower modes at all, and an OpenVSP
    file holding one of these sections cannot be built in FreeCAD.
    *Prerequisites.* None.
 2. **Only the part on the section's own side.** The body is what the outline and the axis enclose on
@@ -10622,19 +10648,21 @@ off the axis it reaches.
 
 Alternative 3. The revolved cross-section is meant to be one to one with OpenVSP's, and this is the
 only alternative whose outside is OpenVSP's surface in every case. For a rounded rectangle with
-vertical skew, the likeliest case, it gives the same body as alternative 2.
+vertical skew and an airfoil with a blunt trailing edge, the likeliest cases, it gives the same body as
+alternative 2.
 
 **Evidence**
 
 *2026-12-18.* Each body was built in FreeCAD both ways, from the exact outline cut where it crosses
-the axis, and each part was one valid solid. Sections 200 mm long and 100 mm high, and 100 mm
-circles ([oml80_axis_crossing.csv](../data/oml80_axis_crossing.csv)):
+the axis, and each part was one valid solid. Sections 200 mm long and 100 mm high, 100 mm
+circles and an airfoil ([oml80_axis_crossing.csv](../data/oml80_axis_crossing.csv)):
 
 | Section | Alternative 2 | Alternative 3 | OpenVSP's volume |
 | --- | --- | --- | --- |
 | Front end 10 mm above the center line, upper half | 1,066,151 mm³ | the same | 1,066,186 mm³ |
 | The same, lower half: the end is 10 mm beyond the axis | 1,031,826 mm³ | 1,031,883 mm³ | 1,031,911 mm³ |
 | Rounded rectangle, vertical skew 0.2, upper half | 1,539,294 mm³ | the same | 1,518,382 mm³, its open end's disc missing |
+| NACA 0012, 200 mm chord, blunt trailing edge, upper half | 49,833 mm³ | the same | 49,835 mm³ |
 | Top pressed 10 mm below the center line, upper half | 14,193 mm³, 2 solids | 31,684 mm³, 3 solids | 31,681 mm³ |
 | 100 mm circle, ring of 80 mm diameter | 1,984,287 mm³ | the same | 1,974,054 mm³, the part beyond the axis subtracted |
 | 100 mm circle, ring of 100 mm diameter, touching the axis | 2,467,401 mm³ | the same | 2,467,568 mm³ |
@@ -10756,6 +10784,12 @@ distance from the published line is 9.4 × 10⁻⁴ of the chord, where that lin
 | `test_oml_revolved_import_moved_section_refused`, `test_oml_revolved_import_point_refused` | OpenVSP's body with its section moved, turned or scaled in each way it can be; with a point | Refused, naming the section and the parameter; refused |
 | `test_oml_revolved_import_folds_rotation_center` | OpenVSP's ring 3 m long, tilted 30°, turned half a turn about $z$ at `Origin` 0.5 | Imported at $x$ = 3 m, turned the same |
 | `test_oml_revolved_import_absolute_display_is_the_same` | An edit curve with OpenVSP's `AbsoluteFlag` off and on | The same section and the same surface |
+| `test_oml_airfoil_four_digit_is_published_form`, `test_oml_airfoil_modified_form_meets_the_reports_conditions`, `test_oml_airfoil_sixteen_series_is_modified_form`, `test_oml_airfoil_cst_is_its_formula`, `test_oml_airfoil_biconvex_and_wedge_are_their_formulas` | Each exact airfoil | Every point of its spans within 10⁻¹² of the chord of its published formula; the 0012 within Report 824's ordinates' last digit; the modified form's nose radius, maximum, shared curvature and trailing edge the reports' |
+| `test_oml_airfoil_is_openvsp_curve_and_round_trips` | Each exact airfoil exported, at tabulated and other positions, whole and fractional indices, 0 and 9 among them | OpenVSP's curve within the distance stated for each, 1 × 10⁻⁴ of the chord at most; imported with the same parameters |
+| `test_oml_airfoil_cst_past_exact_degree_refused`, `test_oml_airfoil_cst_past_exact_degree_still_round_trips` | A CST of degree 12 | Refused when built, naming IP-OML-52; carried to OpenVSP and back unchanged |
+| `test_oml_airfoil_import_cambered_refused` | OpenVSP's cambered NACA forms | Refused, naming the camber |
+| `test_oml_airfoil_reads_and_round_trips`, `test_oml_airfoil_refused`, `test_oml_airfoil_file_says_what_is_openvsps` | The file's keys, each out of its range, missing or unknown | Read and written back equal; refused naming the key; a comment for each value the reports do not cover |
+| `test_oml_airfoil_half_on_the_axis_refused` | Half a CST whose coefficients are all 0 | Refused, naming OQ-DES-OML80 |
 | `test_oml_pod_outline_is_openvsp_spans` | A pod 4 m long of fineness 5 | Its outline's control points are `PodGeom.cpp`'s, scaled by 4 m along and 0.8 m out |
 | `test_oml_pod_export_import_round_trip` | A pod and a pod placed in its frame, turned and copied | Exported as OpenVSP pods; imported back with the same length, fineness, tessellation, placement, parent and copies |
 | `test_oml_ellipsoid_reads_and_round_trips` | An ellipsoid of radii 1, 0.5 and 0.3 m | Read with no stations and those radii; written back to an equal definition |
@@ -10978,6 +11012,7 @@ distance from the published line is 9.4 × 10⁻⁴ of the chord, where that lin
 | `test_oml_solid_round_run_reaches_sphere` | A 100 mm sphere as a round run of 16 spans, points at the ends | Valid; every sampled surface point within 0.0075 mm of the sphere |
 | `test_oml_revolved_solids_exact` | A circle's half, an ellipse's, and a circle swept into a ring, level and tilted | A sphere, a spheroid and two rings: each one valid solid of the exact volume within 10⁻⁹ of it, with no planar face |
 | `test_oml_revolved_solid_on_openvsp_surface` | Each body of the outline test, in FreeCAD and in OpenVSP | Every point of OpenVSP's surface within 2.1 × 10⁻⁴ of the largest radius of the solid |
+| `test_oml_airfoil_solids_exact` | Each exact airfoil's half, and swept into a tilted ring | One valid closed solid of the volume its outline sweeps within 10⁻⁹ of it; a half with a blunt trailing edge refused |
 | `test_oml_pod_solid_is_spans_revolved` | A pod 4 m long of fineness 5 | One valid closed solid; every sampled surface point on the spans revolved within 10⁻¹² m; volume the spans' exact one within 10⁻⁹ of it |
 | `test_oml_pod_solid_on_openvsp_surface` | The same pod in FreeCAD and in OpenVSP | Each surface within 1.6 × 10⁻⁴ m of the other, both ways |
 | `test_oml_ellipsoid_solid_on_equation` | An ellipsoid of radii 1, 0.5 and 0.3 m | One valid closed solid; every sampled surface point on the equation within 10⁻¹² of the radius; from $x$ = 0 to 2 m |

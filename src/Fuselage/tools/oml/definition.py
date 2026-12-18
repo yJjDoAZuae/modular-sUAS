@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 import tomllib
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from enum import Enum
 from functools import cache
@@ -324,7 +324,160 @@ def _free_form(cls: type, w: float, h: float, ring: symmetry.Stretch) -> FreeFor
     return (Polygon if cls is Polygon else HermiteSpline)(w, h, ring.points, ring.t)
 
 
-Section = Point | Circle | Ellipse | RoundedRectangle | SpiralRoundedRectangle | FreeForm
+# The airfoils (oml.md section 3.10), each OpenVSP's type of the same name, held by its formula's own
+# parameters. Every one lies along its chord with its leading edge at the front; `thickness`, a
+# position along it and a height are fractions of the chord, and `inverted` turns it upside down,
+# OpenVSP's `Invert`. A NACA form's published trailing edge is blunt, and a sharp one is OpenVSP's.
+
+
+@dataclass(frozen=True, slots=True)
+class Naca4Digit:
+    chord_m: float
+    thickness: float
+    sharp_trailing_edge: bool
+    inverted: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Naca4DigitModified:
+    """The 4-digit form with its maximum thickness moved and its nose radius set by an index, 6 for
+    the 4-digit form's own."""
+
+    chord_m: float
+    thickness: float
+    thickness_position: float
+    leading_edge_index: float
+    sharp_trailing_edge: bool
+    inverted: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Naca5Digit:
+    """The 4-digit form's thickness; the two differ only in their mean lines."""
+
+    chord_m: float
+    thickness: float
+    sharp_trailing_edge: bool
+    inverted: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Naca5DigitModified:
+    """The modified 4-digit form's thickness."""
+
+    chord_m: float
+    thickness: float
+    thickness_position: float
+    leading_edge_index: float
+    sharp_trailing_edge: bool
+    inverted: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Naca16Series:
+    chord_m: float
+    thickness: float
+    sharp_trailing_edge: bool
+    inverted: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Cst:
+    """A class-shape-transformation airfoil: each surface's height over the chord is
+    x^(1/2) (1 - x) times the sum of its coefficients, each with its Bernstein polynomial in x. The
+    lower surface's coefficients are negative where it lies below the chord."""
+
+    chord_m: float
+    upper: tuple[float, ...]
+    lower: tuple[float, ...]
+    inverted: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Biconvex:
+    """Two parabolic arcs, sharp at both ends."""
+
+    chord_m: float
+    thickness: float
+    inverted: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Wedge:
+    """Straight lines from a sharp leading edge to a level stretch on each surface, or a corner
+    where it has no length, and on to a sharp trailing edge."""
+
+    chord_m: float
+    thickness: float
+    #: Where each surface first reaches its full height, and how far it stays level.
+    upper_position: float
+    lower_position: float
+    upper_flat: float
+    lower_flat: float
+    #: The height of the middle of the two level stretches.
+    mean_height: float
+    #: OpenVSP's parameter at the corners, in its order around from the trailing edge: the lower
+    #: surface's from the rear, then the upper's from the front. Not part of the shape.
+    corner_t: tuple[float, ...]
+    inverted: bool = False
+
+
+NacaForm = Naca4Digit | Naca4DigitModified | Naca5Digit | Naca5DigitModified | Naca16Series
+Airfoil = NacaForm | Cst | Biconvex | Wedge
+
+#: The positions of maximum thickness the NACA reports give the modified form's slope at the
+#: trailing edge for; at any other it is OpenVSP's fit (OQ-DES-OML50).
+TABULATED_POSITIONS = (0.2, 0.3, 0.4, 0.5, 0.6)
+#: How close a position is to a tabulated one to be it: rounding.
+SAME_POSITION = 1e-12
+#: The ranges of the modified form's position and leading-edge index, OpenVSP's.
+THICKNESS_POSITION_RANGE = (0.2, 0.6)
+LEADING_EDGE_INDEX_RANGE = (0.0, 9.0)
+#: OpenVSP's range of a CST surface's degree.
+CST_DEGREE_RANGE = (2, 30)
+#: The highest degree of curve FreeCAD holds, and the highest CST degree whose curve, 2 n + 3 in s,
+#: stays within it.
+MAX_DEGREE = 25
+CST_EXACT_DEGREE = (MAX_DEGREE - 3) // 2
+#: The shortest level stretch OpenVSP draws on a wedge: it takes any no longer as none.
+WEDGE_MIN_FLAT = 0.001
+#: OpenVSP's parameter at a wedge's front corners, lower and upper, and from there to the rear ones,
+#: unless the designer moves them.
+WEDGE_FRONT_T = (1.0, 3.0)
+WEDGE_FLAT_T = 0.4
+
+
+def tabulated_position(position: float) -> float | None:
+    """The reports' position of maximum thickness this is, or None where it is none of them."""
+    return next((m for m in TABULATED_POSITIONS if abs(m - position) <= SAME_POSITION), None)
+
+
+def openvsp_extensions(section: Section) -> list[str]:
+    """What of the section is OpenVSP's choice where the NACA reports give none (oml.md section
+    3.10, OQ-DES-OML50). The file says so beside it."""
+    out = []
+    if isinstance(section, NacaForm) and section.sharp_trailing_edge:
+        out.append("the sharp trailing edge")
+    if isinstance(section, Naca4DigitModified | Naca5DigitModified):
+        if tabulated_position(section.thickness_position) is None:
+            out.append("the slope at the trailing edge for this thickness_position")
+        if not float(section.leading_edge_index).is_integer():
+            out.append("the nose radius between whole numbers of leading_edge_index")
+    return out
+
+
+def wedge_corner_t(lower_flat: float, upper_flat: float) -> tuple[float, ...]:
+    """OpenVSP's own parameters at a wedge's corners."""
+    lower, upper = WEDGE_FRONT_T
+    return (
+        *((lower - WEDGE_FLAT_T,) if lower_flat else ()),
+        lower,
+        upper,
+        *((upper + WEDGE_FLAT_T,) if upper_flat else ()),
+    )
+
+
+Section = Point | Circle | Ellipse | RoundedRectangle | SpiralRoundedRectangle | FreeForm | Airfoil
 
 #: The file's name for each type. A name outside this table is refused (oml.md section 3.1).
 SECTION_TYPES: dict[str, type] = {
@@ -336,6 +489,14 @@ SECTION_TYPES: dict[str, type] = {
     "polygon": Polygon,
     "hermite_spline": HermiteSpline,
     "bezier_spline": BezierSpline,
+    "naca_4_digit": Naca4Digit,
+    "naca_4_digit_modified": Naca4DigitModified,
+    "naca_5_digit": Naca5Digit,
+    "naca_5_digit_modified": Naca5DigitModified,
+    "naca_16_series": Naca16Series,
+    "cst_airfoil": Cst,
+    "biconvex": Biconvex,
+    "wedge": Wedge,
 }
 TYPE_NAMES = {cls: name for name, cls in SECTION_TYPES.items()}
 
@@ -1156,7 +1317,9 @@ class _Reader:
         self.keys(t, ("mode", "diameter_m", "angle_rad", "section"), "revolved.")
         # The one section is its own, with no mirror plane of the body through it.
         self.cell = symmetry.cell(())
-        section = self.section(self.required(t, "section", "revolved."), True, limits)
+        held = self.required(t, "section", "revolved.")
+        airfoil = self.airfoil(self.table(held, "section"))
+        section = self.section(held, True, limits) if airfoil is None else airfoil
         if isinstance(section, Point):
             raise self.fail("section.type", "a point has no outline to revolve")
         if not ring:
@@ -1505,6 +1668,12 @@ class _Reader:
                 "section.type",
                 f"{type_name!r} is not a supported type; supported: {list(SECTION_TYPES)}",
             )
+        if issubclass(SECTION_TYPES[type_name], Airfoil):
+            raise self.fail(
+                "section.type",
+                f"{type_name!r} at a loft's station is not built yet; a revolved cross-section "
+                "takes it (oml.md section 3.10, IP-OML-78)",
+            )
         if type_name == "point":
             self.keys(t, ("type",), "section.")
             if not end:
@@ -1526,6 +1695,89 @@ class _Reader:
         if type_name == "spiral_rounded_rectangle":
             return self.spiral(t, limits)
         return self.free_form(t, SECTION_TYPES[type_name])
+
+    def airfoil(self, t: Mapping[str, object]) -> Airfoil | None:
+        """The section if it is an airfoil, or None if it is of another type or of none."""
+        cls = SECTION_TYPES.get(str(t.get("type")))
+        if cls is None or not issubclass(cls, Airfoil):
+            return None
+        names = cls.__dataclass_fields__
+        self.keys(t, ("type", *names), "section.")
+        held: dict[str, object] = {"chord_m": self.dimension(t, "chord_m")}
+        for key in ("sharp_trailing_edge", "inverted"):
+            if key in names:
+                value = (
+                    t.get(key, False) if key == "inverted" else self.required(t, key, "section.")
+                )
+                if not isinstance(value, bool):
+                    raise self.fail("section." + key, "must be true or false")
+                held[key] = value
+        if "thickness" in names:
+            held["thickness"] = self.fraction(t, "thickness")
+            if not held["thickness"]:
+                raise self.fail("section.thickness", "must be > 0")
+        if issubclass(cls, Naca4DigitModified | Naca5DigitModified):
+            for key, (low, high) in (
+                ("thickness_position", THICKNESS_POSITION_RANGE),
+                ("leading_edge_index", LEADING_EDGE_INDEX_RANGE),
+            ):
+                held[key] = self.fraction(t, key, low, high)
+        elif cls is Cst:
+            held |= {key: self.coefficients(t, key) for key in ("upper", "lower")}
+        elif cls is Wedge:
+            held |= self.wedge(t)
+        make: Callable[..., Airfoil] = cls
+        return make(**held)
+
+    def fraction(
+        self, t: Mapping[str, object], key: str, low: float = 0.0, high: float = 1.0
+    ) -> float:
+        value = self.number(self.required(t, key, "section."), "section." + key)
+        if not low <= value <= high:
+            raise self.fail("section." + key, f"must be from {low!r} to {high!r}, not {value!r}")
+        return value
+
+    def coefficients(self, t: Mapping[str, object], key: str) -> tuple[float, ...]:
+        """A CST surface's coefficients, one more than its degree."""
+        field = "section." + key
+        raw = self.required(t, key, "section.")
+        low, high = CST_DEGREE_RANGE
+        if not isinstance(raw, list) or not low < len(raw) <= high + 1:
+            raise self.fail(field, f"must be a list of {low + 1} to {high + 1} numbers")
+        return tuple(self.number(v, field) for v in raw)
+
+    def wedge(self, t: Mapping[str, object]) -> dict[str, object]:
+        held: dict[str, float] = {}
+        for side in ("upper", "lower"):
+            position = held[f"{side}_position"] = self.fraction(t, f"{side}_position")
+            key = f"{side}_flat"
+            flat = held[key] = self.fraction(t, key) if key in t else 0.0
+            if 0.0 < flat <= WEDGE_MIN_FLAT:
+                raise self.fail(
+                    "section." + key,
+                    f"is {flat!r}; OpenVSP draws none of {WEDGE_MIN_FLAT!r} or less, so leave it out",
+                )
+            if position + flat > 1.0:
+                raise self.fail("section." + key, f"ends at {position + flat!r} of the chord")
+        held["mean_height"] = self.fraction(t, "mean_height") if "mean_height" in t else 0.0
+        default = wedge_corner_t(held["lower_flat"], held["upper_flat"])
+        raw = t.get("corner_t")
+        if raw is None:
+            return {**held, "corner_t": default}
+        field = "section.corner_t"
+        if not isinstance(raw, list) or len(raw) != len(default):
+            raise self.fail(field, f"must be a list of {len(default)} numbers, one for each corner")
+        corner_t = tuple(self.number(v, field) for v in raw)
+        half = T_PERIOD / 2
+        split = 2 if held["lower_flat"] else 1
+        around = (0.0, *corner_t[:split], half, *corner_t[split:], T_PERIOD)
+        if any(a >= b for a, b in zip(around[:-1], around[1:], strict=True)):
+            raise self.fail(
+                field,
+                f"must rise from 0 to {T_PERIOD}, the lower surface's below {half} and the upper's "
+                "above",
+            )
+        return {**held, "corner_t": corner_t}
 
     def dimension(self, t: Mapping[str, object], key: str) -> float:
         return self.positive(self.required(t, key, "section."), "section." + key)
@@ -1855,10 +2107,38 @@ def _per_corner(values: Mapping[Corner, float], cell: symmetry.Cell) -> str:
     return "{ " + ", ".join(f"{c.value} = {_number(values[c])}" for c in held) + " }"
 
 
+def _airfoil_lines(section: Airfoil) -> list[str]:
+    lines = []
+    for name in type(section).__dataclass_fields__:
+        value = getattr(section, name)
+        if name == "inverted" and not value:
+            continue
+        if isinstance(section, Wedge) and (
+            (name in ("upper_flat", "lower_flat", "mean_height") and value == 0.0)
+            or (
+                name == "corner_t"
+                and value == wedge_corner_t(section.lower_flat, section.upper_flat)
+            )
+        ):
+            continue
+        if isinstance(value, bool):
+            lines.append(f"{name} = {str(value).lower()}")
+        elif isinstance(value, tuple):
+            lines.append(f"{name} = [" + ", ".join(_number(v) for v in value) + "]")
+        else:
+            lines.append(f"{name} = {_number(value)}")
+    return lines
+
+
 def _section_lines(section: Section, cell: symmetry.Cell) -> list[str]:
     """The section's keys in the symmetry cell, in the order the schema lists them, defaults left
     out."""
     lines = [f"type = {_string(TYPE_NAMES[type(section)])}"]
+    if isinstance(section, Airfoil):
+        return [f"# OpenVSP's, not NACA's: {what}" for what in openvsp_extensions(section)] + [
+            *lines,
+            *_airfoil_lines(section),
+        ]
     if isinstance(section, Ellipse | RoundedRectangle | SpiralRoundedRectangle | FreeForm):
         lines.append(f"width_m = {_number(section.width_m)}")
         if not cell.diagonal and not (cell.oblique and isinstance(section, Ellipse)):

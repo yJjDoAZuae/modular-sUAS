@@ -16,14 +16,17 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
+from oml import airfoil, sections
 from oml import definition as od
-from oml import sections
 
 Vec = NDArray[np.float64]
 
 #: How close to the axis, as a fraction of the section's size, a point of the outline is on it:
 #: rounding only, since a section's midpoints are placed on its center line exactly.
 ON_AXIS_TOL = 1e-12
+#: How close to a span's end, in its parameter, a place where the radius is level is the end itself:
+#: the radius there differs from the end's by the square of this, rounding.
+AT_END = math.sqrt(ON_AXIS_TOL)
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,34 +38,44 @@ class Span:
 
     def radii(self) -> Vec:
         """The radius at the span's start, at each place inside it where the radius is level, and
-        at its end: between them they hold its smallest and its largest. The radius is a ratio of
-        polynomials n / d, level where n' d - n d' = 0."""
-        num = _power(self.poles[:, 1] * self.weights)
-        den = _power(self.weights)
-        level = num.deriv() * den - num * den.deriv()
-        inside = [
-            float(r.real)
-            for r in _trimmed(level).roots()
-            if abs(r.imag) <= ON_AXIS_TOL and 0 < float(r.real) < 1
-        ]
-        at = np.array([0.0, *sorted(inside), 1.0])
-        return np.asarray(num(at) / den(at))
+        at its end: between them they hold its smallest and its largest.
+
+        The radius is a ratio of polynomials n / d, level where n' d - n d' = 0. An end tangent to
+        the axis is a repeated root there, which rounding would scatter into the span, so the zeros
+        at the two ends are divided out: n = t^j (1 - t)^k q, level inside where
+        (j (1 - t) - k t) q d + t (1 - t) (q' d - q d') = 0. The roots are taken from that
+        polynomial's Chebyshev series, since powers of the parameter lose nine digits at degree
+        25."""
+        num, den = self.poles[:, 1] * self.weights, self.weights
+        n = len(den) - 1
+        off = np.flatnonzero(np.abs(num) > ON_AXIS_TOL * np.abs(num).max())
+        if not len(off):
+            return np.array([self.poles[0, 1], self.poles[-1, 1]])
+        j, k = int(off[0]), n - int(off[-1])
+        m = n - j - k
+        q = np.array([num[i + j] * math.comb(n, i + j) / math.comb(m, i) for i in range(m + 1)])
+        dq = m * np.diff(q) if m else np.zeros(1)
+        dd = n * np.diff(den)
+
+        def level(x: Vec) -> Vec:
+            t = (np.asarray(x) + 1) / 2
+            qt, dt = _bernstein_at(q, t), _bernstein_at(den, t)
+            slope = _bernstein_at(dq, t) * dt - qt * _bernstein_at(dd, t)
+            return (j * (1 - t) - k * t) * qt * dt + t * (1 - t) * slope
+
+        series = np.polynomial.Chebyshev.interpolate(level, m + n + 1)
+        roots = series.trim(float(np.abs(series.coef).max()) * ON_AXIS_TOL).roots()
+        places = [(float(r.real) + 1) / 2 for r in roots if abs(r.imag) <= ON_AXIS_TOL]
+        at = np.array(sorted(t for t in places if AT_END < t < 1 - AT_END))
+        between = _bernstein_at(num, at) / _bernstein_at(den, at)
+        return np.array([self.poles[0, 1], *between, self.poles[-1, 1]])
 
 
-def _trimmed(p: np.polynomial.Polynomial) -> np.polynomial.Polynomial:
-    """The polynomial without leading terms that are only rounding: they cancel exactly for an arc
-    or an unweighted span, and a root cannot be found through a zero one."""
-    return p.trim(float(np.abs(p.coef).max()) * ON_AXIS_TOL)
-
-
-def _power(bernstein: Vec) -> np.polynomial.Polynomial:
-    """A polynomial from its Bernstein coefficients on 0 to 1."""
-    n = len(bernstein) - 1
-    t = np.polynomial.Polynomial([0.0, 1.0])
-    out = np.polynomial.Polynomial([0.0])
-    for i, b in enumerate(bernstein):
-        out = out + float(b) * math.comb(n, i) * t**i * (1 - t) ** (n - i)
-    return out
+def _bernstein_at(coefficients: Vec, t: Vec) -> Vec:
+    """A polynomial's values at `t` from its Bernstein coefficients."""
+    n = len(coefficients) - 1
+    terms = (math.comb(n, i) * c * t**i * (1 - t) ** (n - i) for i, c in enumerate(coefficients))
+    return np.asarray(sum(terms, np.zeros_like(t)))
 
 
 def _span(segment: sections.Segment) -> Span:
@@ -88,7 +101,14 @@ def _split(span: Span, fraction: float) -> tuple[Span, Span]:
 
 def _halves(section: od.Section, name: str) -> tuple[list[Span], list[Span]]:
     """The section's spans from its right-hand middle through the bottom to its left-hand middle,
-    t = 0 to 2, and back over the top, t = 2 to 4."""
+    t = 0 to 2, and back over the top, t = 2 to 4. An airfoil's is from its trailing edge under to
+    its leading edge and back over."""
+    if isinstance(section, od.Airfoil):
+        under, over = airfoil.surfaces(section)
+        half = section.chord_m / 2
+        # about the middle of the chord, as every section's poles are about its own center
+        low = [Span(p[::-1] - [half, 0.0], np.ones(len(p))) for p in under[::-1]]
+        return low, [Span(p - [half, 0.0], np.ones(len(p))) for p in over]
     station = od.Station(name, 0.0, 0.0, 0.0, 0, section, {})
     pieces = sections.build(station).segments
     half = od.T_PERIOD / 2
@@ -119,6 +139,8 @@ def _halves(section: od.Section, name: str) -> tuple[list[Span], list[Span]]:
 def width_m(section: od.Section) -> float:
     """The section's width, which lies along the axis from the segment's origin."""
     assert not isinstance(section, od.Point)  # the reader refuses one
+    if isinstance(section, od.Airfoil):
+        return section.chord_m
     return section.diameter_m if isinstance(section, od.Circle) else section.width_m
 
 
@@ -147,6 +169,10 @@ def outline(kind: od.Revolved, name: str) -> list[Span]:
     ring = kind.mode is od.RevolvedMode.FLOW_THROUGH
     if ring:
         half = lower + upper
+        end, start = half[-1].poles[-1], half[0].poles[0]
+        if not np.array_equal(end, start) and isinstance(kind.section, od.Airfoil):
+            # a blunt trailing edge is the straight line between the two surfaces' ends
+            half = [*half, Span(np.array([end, start]), np.ones(2))]
     elif kind.mode is od.RevolvedMode.UPPER:
         half = upper
     else:
@@ -165,6 +191,9 @@ def outline(kind: od.Revolved, name: str) -> list[Span]:
         for s, row in ((spans[0], 0), (spans[-1], -1)):
             s.poles[row, 1] = 0.0
     inside = np.concatenate(radii) if ring else np.concatenate(radii)[1:-1]
+    if not ring and not len(inside):
+        # one span with no level place between its ends lies wholly on the axis
+        inside = np.zeros(1)
     if len(inside) and float(inside.min()) <= tol:
         where = "section" if ring else f"{kind.mode.value} half of its section"
         raise ValueError(

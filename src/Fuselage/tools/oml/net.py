@@ -47,6 +47,8 @@ def _scaled_section(s: od.Section, u: float) -> od.Section:
             height_m=s.height_m * u,
             corner_radius_m={c: r * u for c, r in s.corner_radius_m.items()},
         )
+    if isinstance(s, od.Airfoil):
+        return replace(s, chord_m=s.chord_m * u)  # the rest are fractions of the chord
     if isinstance(s, od.SpiralRoundedRectangle):
         return od.SpiralRoundedRectangle(
             s.width_m * u,
