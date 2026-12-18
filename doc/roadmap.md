@@ -14,9 +14,9 @@ Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; 
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
 **Status summary, 2026-12-18.** Counted from the implementation plans, which are the accurate
-record: **297 of 372 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 65 live and unfinished (10 active, 13 to do, 42 blocked), 10
-superseded or withdrawn. The OML plan alone holds 27 of the 65. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
+record: **298 of 372 work items done** across the six plans in
+[PLANS.md](implementation/PLANS.md), 64 live and unfinished (10 active, 12 to do, 42 blocked), 10
+superseded or withdrawn. The OML plan alone holds 26 of the 64. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
 questions in [cowl.md](design/cowl.md).
@@ -424,7 +424,7 @@ the cowls quietly excluded.
       optionally relative to a parent segment, so that an airframe can be assembled from placed
       pieces (IP-OML-69, done); and a round run of circles takes every end cap (IP-OML-66, done).
 
-      **Delivered for today's shapes, 55 of 82 items:** the definition file and its schema, a list
+      **Delivered for today's shapes, 56 of 82 items:** the definition file and its schema, a list
       of segments each holding its copies; the import and export of today's model with its
       analysis tessellation, carrying each segment as a component and its copies as OpenVSP's
       symmetry flags; the FreeCAD solid, every segment with its copies fused into one (the views

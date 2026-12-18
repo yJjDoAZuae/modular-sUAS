@@ -1,0 +1,17 @@
+section,cap,end_controls,openvsp_points,openvsp_depth_mm,max_mm,rms_mm
+100 x 60 rectangle,edge,"20 deg angle, all sides",897,28.1908,0.8611,0.2229
+100 x 60 rectangle,edge,"10 deg angle, right and left",897,30.0000,1.245,0.3216
+100 x 60 rectangle,edge,"10 deg slew, one turn around",897,29.5442,1.827,0.5148
+100 x 60 rectangle,edge,"10 deg slew, right and left",897,30.0000,1.278,0.3006
+100 x 60 rectangle,round,"20 deg angle, all sides",897,22.1096,1.103,0.3764
+100 x 60 rectangle,round,"10 deg angle, right and left",897,30.0000,1.626,0.5906
+100 x 60 rectangle,round,"10 deg slew, one turn around",897,29.5442,1.542,0.5186
+100 x 60 rectangle,round,"10 deg slew, right and left",897,30.0000,0.9128,0.2757
+100 mm square,edge,"20 deg angle, all sides",897,46.9846,2.644,0.5441
+100 mm square,edge,"10 deg angle, right and left",897,50.0000,3.425,0.7276
+100 mm square,edge,"10 deg slew, one turn around",897,49.2404,3.044,0.8448
+100 mm square,edge,"10 deg slew, right and left",897,50.0000,2.129,0.4976
+100 mm square,round,"20 deg angle, all sides",897,36.8923,2.19,0.7628
+100 mm square,round,"10 deg angle, right and left",897,50.0000,3.315,1.131
+100 mm square,round,"10 deg slew, one turn around",897,49.2404,2.638,0.8611
+100 mm square,round,"10 deg slew, right and left",897,50.0000,1.494,0.4748

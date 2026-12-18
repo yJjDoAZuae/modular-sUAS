@@ -9,7 +9,11 @@ where the section curves: OpenVSP builds its cap on the control points of its ow
 re-approximation of the section, the construction on the exact section's; and OpenVSP's round cap
 is two cubics where the construction's is an exact arc.
 
-Writes doc/data/oml23_cap_vs_openvsp.csv, anchored to this file.
+A body that leaves the capped end at an angle or a slew is measured too, since a cap starts along the
+body's own direction: the loft holds that direction along a flat side and turns it at the corner,
+where OpenVSP turns it all along the side (oml.md section 3.3), so the two caps start apart.
+
+Writes doc/data/oml23_cap_vs_openvsp.csv and oml60_cap_directions.csv, anchored to this file.
 
     uv run python src/Fuselage/tools/oml_station_study/cap_vs_openvsp.py
 """
@@ -17,8 +21,10 @@ Writes doc/data/oml23_cap_vs_openvsp.csv, anchored to this file.
 from __future__ import annotations
 
 import csv
+import math
 import sys
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -48,6 +54,28 @@ CLOSURES = {
     "round": 'type = "round"',
     "round L 0.5": 'type = "round", length = 0.5',
 }
+#: The end station's controls the directions are measured at: the field, and its value on the right,
+#: bottom, left and top.
+_TEN, _TWENTY = math.radians(10), math.radians(20)
+DIRECTIONS = {
+    "20 deg angle, all sides": ("angle_rad", (_TWENTY,) * 4),
+    "10 deg angle, right and left": ("angle_rad", (_TEN, 0.0, _TEN, 0.0)),
+    "10 deg slew, one turn around": ("slew_rad", (_TEN, -_TEN, -_TEN, _TEN)),
+    "10 deg slew, right and left": ("slew_rad", (_TEN, 0.0, _TEN, 0.0)),
+}
+
+
+def directed(definition: od.Segment, field: str, values_rad: tuple[float, ...]) -> od.Segment:
+    """The body with its first station's `field` set side by side."""
+    first, *others = definition.stations
+    sides = {
+        side: replace(c, **{field: value})
+        for (side, c), value in zip(
+            first.controls[od.Direction.NEXT].items(), values_rad, strict=True
+        )
+    }
+    first = replace(first, controls={**first.controls, od.Direction.NEXT: sides})
+    return replace(definition, stations=(first, *others))
 
 
 def body(section: str, closure: str) -> od.Segment:
@@ -77,37 +105,49 @@ def openvsp_cap_points(vsp, definition: od.Segment, tmp: Path) -> np.ndarray:
     return verts[verts[:, 0] < -1e-9]
 
 
+def measure(vsp, solid, definition: od.Segment, tmp: Path) -> list[str]:
+    """OpenVSP's cap against the construction's: its points, depth and the distance, in mm."""
+    pts = openvsp_cap_points(vsp, definition, tmp)
+    patches = [
+        {"poles": (1000 * p.poles).tolist(), "weights": p.weights.tolist()}
+        for p in caps.cap_patches(definition, caps.FIRST_END)
+    ]
+    dist = np.array(solid.distances_to_patches_mm(patches, (1000 * pts).tolist()))
+    depth = -1000 * pts[:, 0].min()
+    return [
+        str(len(pts)),
+        f"{depth:.4f}",
+        f"{dist.max():.4g}",
+        f"{np.sqrt(np.mean(dist**2)):.4g}",
+    ]
+
+
+def write(name: str, header: list[str], rows: list[list[str]]) -> None:
+    _DATA.mkdir(parents=True, exist_ok=True)
+    with (_DATA / name).open("w", newline="") as fh:
+        out = csv.writer(fh)
+        out.writerow(header)
+        out.writerows(rows)
+
+
 def main() -> int:
     vsp, _ = import_vsp()
-    rows = []
+    rows, directions = [], []
     with tempfile.TemporaryDirectory() as tmp, freecad_session() as fc:
         solid = fc.module("oml_solid")
         for sname, section in SECTIONS.items():
             for cname, closure in CLOSURES.items():
-                d = body(section, closure)
-                pts = openvsp_cap_points(vsp, d, Path(tmp))
-                patches = [
-                    {"poles": (1000 * p.poles).tolist(), "weights": p.weights.tolist()}
-                    for p in caps.cap_patches(d, caps.FIRST_END)
-                ]
-                dist = np.array(solid.distances_to_patches_mm(patches, (1000 * pts).tolist()))
-                depth = -1000 * pts[:, 0].min()
-                row = [
-                    sname,
-                    cname,
-                    len(pts),
-                    f"{depth:.4f}",
-                    f"{dist.max():.4g}",
-                    f"{np.sqrt(np.mean(dist**2)):.4g}",
-                ]
-                rows.append(row)
-                print(*row, sep=" | ")
-    _DATA.mkdir(parents=True, exist_ok=True)
-    path = _DATA / "oml23_cap_vs_openvsp.csv"
-    with path.open("w", newline="") as fh:
-        out = csv.writer(fh)
-        out.writerow(["section", "cap", "openvsp_points", "openvsp_depth_mm", "max_mm", "rms_mm"])
-        out.writerows(rows)
+                rows.append([sname, cname, *measure(vsp, solid, body(section, closure), Path(tmp))])
+                print(*rows[-1], sep=" | ")
+        for sname in ("100 x 60 rectangle", "100 mm square"):
+            for cname in ("edge", "round"):
+                for dname, (field, values_rad) in DIRECTIONS.items():
+                    d = directed(body(SECTIONS[sname], CLOSURES[cname]), field, values_rad)
+                    directions.append([sname, cname, dname, *measure(vsp, solid, d, Path(tmp))])
+                    print(*directions[-1], sep=" | ")
+    measures = ["openvsp_points", "openvsp_depth_mm", "max_mm", "rms_mm"]
+    write("oml23_cap_vs_openvsp.csv", ["section", "cap", *measures], rows)
+    write("oml60_cap_directions.csv", ["section", "cap", "end_controls", *measures], directions)
     return 0
 
 

@@ -1574,6 +1574,10 @@
    "reason": "OCCT's Precision::Confusion in FreeCAD's model unit, inside FreeCAD",
    "unit": "mm"
   },
+  "oml_station_study.cap_vs_openvsp.DIRECTIONS": {
+   "reason": "the end controls measured, angles and slews",
+   "unit": "rad"
+  },
   "oml_station_study.cap_vs_openvsp._DATA": {
    "reason": "a path, not a quantity",
    "unit": "none"

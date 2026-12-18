@@ -58,8 +58,8 @@ that the cowls are cut from. The equivalence check compares the solid with OpenV
 evaluation of the same `.vsp3`. The path below is built for today's section types, with
 controls set or left blank. Not yet built: a square corner whose two sides' second derivatives along the body differ
 (IP-OML-73, open in OQ-DES-OML71); spans touching a free-form station and the tool that writes its `t`
-(IP-OML-35, IP-OML-62); the slew (IP-OML-60); the revolved cross-section and its airfoils, stacks,
-a station's rotations and the Cobra (IP-OML-46 to IP-OML-52, IP-OML-55, IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
+(IP-OML-35, IP-OML-62); the revolved cross-section and its airfoils, stacks, a station's
+rotations and the Cobra (IP-OML-46 to IP-OML-52, IP-OML-55, IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
 exported file fails the equivalence check between its stations wherever the two lofts differ.
 
 ```mermaid
@@ -1266,7 +1266,13 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
     no other: a cap on a body with a diagonal mirror plane, or with an offset on a body mirrored
     top to bottom, is refused, naming the station and the plane. Measured against OpenVSP's own
     caps (§3.8), the construction lies within 0.0005 mm of an edge or sharp cap and 0.010 mm of a
-    round one on a rounded rectangle, and within 0.016 mm on a circle.
+    round one on a rounded rectangle, and within 0.016 mm on a circle, where the body leaves the
+    end straight along x. Where it leaves at an angle or a slew the two caps are 0.9 mm to 3.4 mm
+    apart on a 100 mm section (angles of 10° and 20°, slews of 10°, measured 2026-12-18,
+    [oml60_cap_directions.csv](../data/oml60_cap_directions.csv)): each cap starts along its own
+    body's direction, and the loft holds that direction along a flat side and turns it at the corner,
+    where OpenVSP turns it gradually all along the side, by up to 12° from the loft's where the side
+    meets the corner. The directions agree at the middle of each side and of each corner.
 
 What remains, and whether it is removed is [OQ-DES-OML76](#open-questions): where a rounded
 rectangle carries a nonzero angle or curvature beside a station whose
@@ -1527,8 +1533,8 @@ At a station that sets some sides and leaves others blank, the blank sides for n
 spans alike, as the set sides do, so that the corner between them has no crease; how they are to
 be counted is [OQ-DES-OML78](#open-questions).
 
-The loft refuses, naming the span or station: a run whose patches exceed degree 25; a solved span
-whose surface runs backward along the body; and a slew (IP-OML-60). `loft.freedom_report` returns, for
+The loft refuses, naming the span or station: a run whose patches exceed degree 25, and a solved span
+whose surface runs backward along the body. `loft.freedom_report` returns, for
 each run and side, the free parameters, the spans each touches and each free span's largest
 distance from the least-degree curve. Built in FreeCAD, every kind of blank station measured
 gives one valid closed solid, its patches within 10⁻¹³ mm of the weighted sums evaluated
@@ -2070,8 +2076,27 @@ Left: the right side seen from +y, its lofting lines without a slew (gray) and w
 stations (red). Right: the section by x = 20 mm near the bottom right corner without the slew
 (dashed) and with it (red), and the top right corner's, mirrored in z = 0 onto it (purple): a slew
 on the right side breaks the symmetry about z = 0, which is why a mirror plane there allows none
-(§3.2). **Not yet implemented** (IP-OML-60); until then the loft refuses a slew, naming the span,
-the station and the side.
+(§3.2).
+
+Built by IP-OML-60 in [`oml/loft.py`](../../src/Fuselage/tools/oml/loft.py). The derivative's part
+along $\hat{\mathbf{t}}$ is spread around the section like its parts along the axis and the normal,
+each by the corner's quintic. Along the middle of each side the surface is OpenVSP's, to
+3 × 10⁻¹⁷ m on six bodies with a different slew on every side. Three places follow from rules
+already decided:
+
+- **A point station.** Each of a quarter's two sides adds $\ell S\cos\theta\sin\varphi\,p$ along the
+  circle at that side's middle, with $p$ the circle's component toward that side, so the part
+  across the body stays one linear map of $\mathbf{p}$ within the quarter, as item 10's ellipse is.
+- **A square corner.** Both sides take the one derivative whose parts along their normals are each
+  side's own (oml_loft.md §4.5), which fixes the part along each side, so a slew does not slide the
+  corner. It lowers the side's speed along the body by $\cos\varphi$, which the sides the corner
+  joins then share.
+- **An end cap** rises from the station's field, the slew with it (item 12).
+
+A section's way around counts in item 7: the same entered value on all four sides turns the right
+and top one way and the bottom and left the other, so two circles with it in one span are refused
+as circles whose sides differ. Entered negated on the bottom and left, it is one turn all the way
+around, and they are built.
 
 #### Stations inside a body
 
@@ -10601,6 +10626,13 @@ every body is the same to 0.0001 mm.
 | `test_oml_export_implied_settings_leave_todays_surface` | Today's nose and tail with the settings their planes imply, and without | OpenVSP's surface moves 0 m |
 | `test_oml_export_edit_curve_without_points_at_its_halves_is_not_tied` | A Hermite spline with no point at its top | Its edit-curve symmetry is left off, its side ties on |
 | `test_oml_import_settings_that_no_symmetry_matches_are_not_named` | A skewed rectangle with every OpenVSP tie on | Imported whole, naming no symmetry |
+| `test_oml_loft_slewed_patches_are_the_defining_formula` | Squares, circles, a pointed tip, square corners and stations left blank, with a different slew on every side | Each patch is the span's definition evaluated point by point, within 10⁻¹⁴ m |
+| `test_oml_loft_slew_is_openvsp_at_the_middle_of_each_side` | The bodies above that set every control, exported | Along the middle of each side, OpenVSP's surface within 10⁻¹² m |
+| `test_oml_loft_slew_keeps_panels_flat_and_moves_corners_out` | A 10° slew all around between two 100 mm squares | The panels stay flat; the corners move outward by 0.32 mm |
+| `test_oml_loft_equal_right_and_left_slews_are_symmetric` | Equal right and left slews, whole and under the plane y = 0 | The body is its own image in y = 0 within 10⁻¹² m, and the cell is half of it |
+| `test_oml_loft_named_symmetry_slew_builds_as_the_station_whole` | A station naming both symmetries with a right-side slew | The same patches as the station written whole |
+| `test_oml_solid_slewed_bodies` | Every body of the first slew test | Each one valid closed solid |
+| `test_oml_solid_slewed_body_and_its_copy` | An unevenly slewed body with a copy across y = 0 | One valid closed solid, larger than the body and symmetric about the copy's plane |
 | `test_oml_import_slew_breaking_plane_refused` | A `.vsp3` with OpenVSP's default ties and a right-side slew, imported with the plane z = 0 | Import refuses, naming the station, the side and the plane |
 | `test_oml_free_form_exports_as_edit_curve_and_imports_as_itself` | Each free-form type exported to a `.vsp3` and imported | Written as an `EDIT_CURVE` of its curve type; read back as the same type with its points, parameters and smooth flags unchanged |
 | `test_oml_spiral_corner_curvature_profile` | A spiral-transition rounded rectangle at several radii and transition sizes | Curvature zero on the sides, monotone in each transition, exactly 1/R on the arc, never above 1/R, continuous at every joint |

@@ -235,7 +235,7 @@ def test_oml_corner_controls_quintic():
             if loft.is_corner(k):
                 # The arc's parameter is the piece's: a corner is not reparameterized.
                 g = od.corner_spread(f)
-                cp, cn, ep, en = (1 - g) * first.components + g * second.components
+                cp, cn, _, ep, en, _ = (1 - g) * first.components + g * second.components
                 hom = loft.bernstein_eval(
                     np.hstack(
                         [
@@ -247,7 +247,7 @@ def test_oml_corner_controls_quintic():
                 )
                 n = (hom[:2] / hom[2] - seg.center) / seg.radius_m
             else:
-                cp, cn, ep, en = first.components
+                cp, cn, _, ep, en, _ = first.components
                 n = seg.normal(0.0)
             n3 = np.array([0.0, *n])
             assert np.allclose(d, ss.scale_m * (cp * loft.AXIS + cn * n3), atol=1e-15, rtol=0)

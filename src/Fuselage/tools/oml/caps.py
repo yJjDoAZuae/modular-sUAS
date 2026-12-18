@@ -68,8 +68,7 @@ def _end_station_terms(
     field the loft finds is written (oml.md section 3.3)."""
     st = definition.stations[end]
     toward = od.Direction.NEXT if end == FIRST_END else od.Direction.PREVIOUS
-    label = f"end cap at station {st.name!r}"
-    given = loft.given_controls(st, toward, label)
+    given = loft.given_controls(st, toward)
     if not given.whole:
         span = loft.layout(definition, 0 if end == FIRST_END else len(definition.stations) - 2)
         laid = span.a if end == FIRST_END else span.b

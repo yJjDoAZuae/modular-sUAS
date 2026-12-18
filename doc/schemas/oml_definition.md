@@ -428,8 +428,9 @@ keys:
 from the neighboring stations so that `continuity` holds
 ([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)).
 OpenVSP's values for such controls are outputs of its own solve, and an import does not write them.
-The FreeCAD loft builds blank controls; it does not yet build a slew, and refuses it. Under a mirror plane a
-nonzero `slew_rad` on a side whose middle the plane crosses is not allowed, since the slew would
+The FreeCAD loft builds blank controls and the slew
+([oml.md §3.3](../design/oml.md#the-slew)). A positive `slew_rad` turns the tangent toward the bottom
+on the right and left sides and toward the right on the top and bottom. Under a mirror plane a nonzero `slew_rad` on a side whose middle the plane crosses is not allowed, since the slew would
 break the body's symmetry about the plane; a station's own named symmetry sets no such limit
 ([oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored)). With `continuity` ≥ 1 the two directions' angle, strength and slew must be equal, and
 with `continuity` = 2 their curvature too.

@@ -14,7 +14,7 @@ that its station's parameter speed is continuous at every joint (item 4). At a j
 corner, the forward station's pieces are reparameterized by the exact rational-linear (Moebius)
 map, chosen so that the two stations' speed ratios across the joint agree (items 8 and 9). The
 lengthwise derivatives are the field of section 2.4, step 5, measured from each section's true
-outward normal, its components blended across each corner by the quintic smoothstep in the corner's
+outward normal and turned about it by the slew, its components blended across each corner by the quintic smoothstep in the corner's
 own parameter psi: an arc's rational parameter on a plain corner, and on a spiral corner linear in
 each piece with its rate matched at the inner joints (section 3.3).
 
@@ -30,7 +30,7 @@ A point station's derivatives are the differential ellipse of section 3.3 item 1
 circle laid out as a circle station in the same span would be. Refused by name: a point lying flat
 in its neighbor's plane, written as the neighbor's flat closure instead (section 2.3); spans
 touching an ellipse or a free-form section (polygon, Hermite spline, Bezier spline; their layouts
-are not built); and a slew (IP-OML-60).
+are not built).
 
 A control left blank is found, not refused (section 3.3, "How blank controls are found"). The spans
 on either side of a station that leaves a derivative they share are one run. A run is solved whole,
@@ -58,6 +58,7 @@ from numpy.typing import NDArray
 from oml import definition as od
 from oml import lengthwise as lw
 from oml import sections as sec
+from oml import symmetry
 
 Vec = NDArray[np.float64]
 
@@ -189,23 +190,34 @@ def moebius(c: np.ndarray, mu: float) -> np.ndarray:
 
 @dataclass(frozen=True, slots=True)
 class SideControl:
-    """One side's controls toward a span: angle (rad), strength and curvature (dimensionless)."""
+    """One side's controls toward a span: angle (rad), strength and curvature (dimensionless), and
+    how far the slew turns the derivatives about the outward normal, toward the way the section
+    parameter increases (rad): the slew as entered, negated on the bottom and left. `parts` holds
+    which of the derivatives' parts are kept, those along the axis and the normal and the one along
+    the outline, 1 or 0 each."""
 
     angle_rad: float
     strength: float
     curvature: float
+    turn_rad: float = 0.0
+    parts: tuple[float, float] = (1.0, 1.0)
 
     @property
     def components(self) -> Vec:
-        """The derivatives' coefficients on the body axis and the normal: S cos, S sin, -K sin,
-        K cos (section 3.3)."""
-        a = self.angle_rad
+        """The derivatives' coefficients on the body axis, the normal and the outline's direction,
+        the first's then the second's (section 3.3, "The slew")."""
+        across, slid = self.parts
+        ahead, aside = across * math.cos(self.turn_rad), slid * math.sin(self.turn_rad)
+        level = self.strength * math.cos(self.angle_rad)
+        bend = -self.curvature * math.sin(self.angle_rad)
         return np.array(
             [
-                self.strength * math.cos(a),
-                self.strength * math.sin(a),
-                -self.curvature * math.sin(a),
-                self.curvature * math.cos(a),
+                level * ahead,
+                across * self.strength * math.sin(self.angle_rad),
+                level * aside,
+                bend * ahead,
+                across * self.curvature * math.cos(self.angle_rad),
+                bend * aside,
             ]
         )
 
@@ -357,22 +369,18 @@ class Given:
         return all(self.direction) and all(self.curvature)
 
 
-def given_controls(st: od.Station, toward: od.Direction, label: str) -> Given:
-    """The station's controls toward one neighbor. A slew is refused, naming the station."""
+def given_controls(st: od.Station, toward: od.Direction) -> Given:
+    """The station's controls toward one neighbor."""
     out = []
     controls = [st.controls[toward][side] for side in od.Side]
-    for side, c in zip(od.Side, controls, strict=True):
-        if c.slew_rad:
-            raise LoftRefused(
-                f"{label}: station {st.name!r} has a slew on its {side.value} side, which the "
-                "FreeCAD loft does not build yet (IP-OML-60)"
-            )
+    for sign, c in zip(symmetry.SLEW_SIGN, controls, strict=True):
         strength = od.DEFAULT_STRENGTH if c.strength is None else c.strength
         out.append(
             SideControl(
                 0.0 if c.angle_rad is None else c.angle_rad,
                 0.0 if c.angle_rad is None else strength,
                 0.0 if c.curvature is None else c.curvature,
+                sign * c.slew_rad if c.slew_rad else 0.0,
             )
         )
     return Given(
@@ -916,6 +924,23 @@ def _form(seg: sec.Segment) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     raise TypeError(f"the loft has no {type(seg).__name__} piece")
 
 
+def _slid(num_n: np.ndarray) -> np.ndarray:
+    """The outline's direction, the way the section parameter increases, from the outward normal's
+    numerators in (y, z): the normal turned a quarter turn, over the same weight."""
+    return np.column_stack([num_n[:, 1], -num_n[:, 0]])
+
+
+def _field(coefficients: Sequence[np.ndarray], w: np.ndarray, num_n: np.ndarray) -> np.ndarray:
+    """A derivative's numerators in 3D from its coefficients on the axis, the normal and the
+    outline's direction, each a polynomial or a constant, over the weight `w`."""
+    still = np.zeros((len(num_n), 1))
+    out = bernstein_product(coefficients[0], np.hstack([w[:, None], np.zeros((len(w), 2))]))
+    out = _sum(out, bernstein_product(coefficients[1], np.hstack([still, num_n])))
+    if np.any(coefficients[2]):
+        out = _sum(out, bernstein_product(coefficients[2], np.hstack([still, _slid(num_n)])))
+    return out
+
+
 def _blend(values: tuple[float, float], spread: np.ndarray) -> np.ndarray:
     a, b = values
     if a == b:
@@ -927,7 +952,7 @@ def piece_terms(ss: SpanStation, piece: int) -> PieceTerms:
     """A piece's terms in its own parameter with the field on it, then reparameterized: by its
     polynomial on a half side, by its Moebius factor on a corner piece.
 
-    The field's four coefficients are constant along a side; across a corner whose sides differ,
+    The field's six coefficients are constant along a side; across a corner whose sides differ,
     each follows the quintic smoothstep in the corner spread's parameter psi, linear in the piece's
     own parameter, so the field there is rational of degree 5 more than the piece's own form
     (section 3.3)."""
@@ -957,15 +982,12 @@ def piece_terms(ss: SpanStation, piece: int) -> PieceTerms:
         spread = compose(QUINTIC_SPREAD, np.array(p.psi))
     else:
         spread = np.array([0.0])
-    cp, cn, ep, en = (_blend((first.components[k], second.components[k]), spread) for k in range(4))
-    axis = np.hstack([w[:, None], np.zeros((len(w), 2))])
-    normal = np.hstack([np.zeros((len(num_n), 1)), num_n])
+    blended = [_blend((first.components[k], second.components[k]), spread) for k in range(6)]
     offset = np.outer(w, [st.y_m, st.z_m])
     position = np.hstack(
         [elevate(st.x_m * w, len(num_p) - 1)[:, None], num_p + elevate(offset, len(num_p) - 1)]
     )
-    d = ss.scale_m * _sum(bernstein_product(cp, axis), bernstein_product(cn, normal))
-    e = ss.scale_m * _sum(bernstein_product(ep, axis), bernstein_product(en, normal))
+    d, e = (ss.scale_m * _field(x, w, num_n) for x in (blended[:3], blended[3:]))
     extra = next((x for x in ss.added if x.segment is p.segment), None)
     if extra is not None:
         # A half side beside a square corner: the part the shared direction adds along it, linear
@@ -1066,19 +1088,15 @@ def _differing_circle_terms(
     first, second = ss.sides[q], ss.sides[(q + 1) % 4]
     coeffs = [
         first.components[k] * denom5 + (second.components[k] - first.components[k]) * spread
-        for k in range(4)
+        for k in range(6)
     ]
     st = ss.station
-    axis = np.hstack([w[:, None], np.zeros((len(w), 2))])
-    normal = np.hstack([np.zeros((len(num_n), 1)), num_n])
     offset = np.outer(w, [st.y_m, st.z_m])
     position = np.hstack(
         [elevate(st.x_m * w, len(num_p) - 1)[:, None], num_p + elevate(offset, len(num_p) - 1)]
     )
     position = bernstein_product(denom5, position)
-    cp, cn, ep, en = coeffs
-    d = ss.scale_m * _sum(bernstein_product(cp, axis), bernstein_product(cn, normal))
-    e = ss.scale_m * _sum(bernstein_product(ep, axis), bernstein_product(en, normal))
+    d, e = (ss.scale_m * _field(x, w, num_n) for x in (coeffs[:3], coeffs[3:]))
     return position, d, e, bernstein_product(denom5, w)
 
 
@@ -1095,7 +1113,8 @@ def _point_terms(
     """A point's terms on one piece of its unit circle, over the circle's weight squared (item 10):
     the point itself, and the differential ellipse stretched by the quarter's two sides' controls,
     the parts along the axis blended by the squared components of the circle's point along those
-    sides' directions."""
+    sides' directions. A slew's part leaves each side along the circle, so the whole is one linear
+    map of the circle's point within the quarter, as the ellipse is."""
     st = ss.station
     mid = bernstein_eval(num_c, 0.5) / float(bernstein_eval(wc, 0.5))
     wp = bernstein_product(wc, wc)
@@ -1107,10 +1126,12 @@ def _point_terms(
         direction = SIDE_DIRECTIONS[side]
         along = num_c @ direction
         sq = bernstein_product(along, along)
-        lat = np.outer(bernstein_product(along, wc), direction)
-        cp, cn, ep, en = ss.sides[side].components
+        lat = bernstein_product(along, wc)
+        cp, cn, ct, ep, en, et = ss.sides[side].components
+        onward = SIDE_DIRECTIONS[(side + 1) % 4]
         axial_d, axial_e = axial_d + cp * sq, axial_e + ep * sq
-        across_d, across_e = across_d + cn * lat, across_e + en * lat
+        across_d = across_d + np.outer(lat, cn * direction + ct * onward)
+        across_e = across_e + np.outer(lat, en * direction + et * onward)
     position = np.outer(wp, [st.x_m, st.y_m, st.z_m])
     d = ss.scale_m * np.column_stack([axial_d, across_d])
     e = ss.scale_m * np.column_stack([axial_e, across_e])
@@ -1149,16 +1170,38 @@ def _own_curve(ss: SpanStation, piece: int) -> Curve:
     return _tidy(terms.c, terms.w)
 
 
-def _one_side(ss: SpanStation, side: int) -> SpanStation:
+#: Every part of the derivatives a side sets, and those along its axis and normal, and its outline.
+ALL_PARTS, ACROSS, SLID = (1.0, 1.0), (1.0, 0.0), (0.0, 1.0)
+
+
+def _one_side(ss: SpanStation, side: int, parts: tuple[float, float] = ALL_PARTS) -> SpanStation:
     """The station with one side's controls all the way around, as that side's solve reads it."""
-    return replace(ss, sides=(ss.sides[side],) * 4, solved=None)
+    return replace(ss, sides=(replace(ss.sides[side], parts=parts),) * 4, solved=None)
+
+
+def _run_slews(ss: SpanStation, sides: Sequence[int]) -> bool:
+    """Whether any station of a solved station's run has a slew on one of these sides."""
+    if ss.solved is None:
+        return False
+    return any(
+        there.sides[side].turn_rad
+        for towards in ss.solved.run
+        for there in towards
+        if there is not None
+        for side in sides
+    )
 
 
 def _solved_parts(
-    ss: SpanStation, piece: int, side: int, order: int
+    ss: SpanStation,
+    piece: int,
+    side: int,
+    order: int,
+    kept: tuple[float, float] = ALL_PARTS,
 ) -> list[tuple[float, np.ndarray, np.ndarray]]:
     """Derivative `order` (0 the first, 1 the second) toward the span on one side, as the weighted
-    curves of the run it is the sum of (section 3.3; oml_loft.md section 6.7)."""
+    curves of the run it is the sum of (section 3.3; oml_loft.md section 6.7), with `kept` of the
+    set values' parts; the slew's alone has none of the run's points."""
     solved = ss.solved
     if solved is None:
         raise AssertionError("a station with every control set has nothing to solve")
@@ -1166,7 +1209,7 @@ def _solved_parts(
     n = len(solved.run)
     parts = []
     for k, towards in enumerate(solved.run):
-        if abs(row[k]) > NO_WEIGHT:
+        if abs(row[k]) > NO_WEIGHT and kept != SLID:
             key = (k, piece)
             if key not in solved.cache:
                 own = next(x for x in towards if x is not None)
@@ -1179,9 +1222,9 @@ def _solved_parts(
                     continue
                 if there is None:
                     raise AssertionError("a run's end has a weight on the side it does not have")
-                key = (k, piece, s, side)
+                key = (k, piece, s, side, kept)
                 if key not in solved.cache:
-                    solved.cache[key] = piece_terms(_one_side(there, side), piece)
+                    solved.cache[key] = piece_terms(_one_side(there, side, kept), piece)
                 terms = solved.cache[key]
                 parts.append((weight, *_tidy((terms.d, terms.e)[o], terms.w)))
     return parts
@@ -1203,7 +1246,7 @@ def _solved_alike(ss: SpanStation, a: int, b: int) -> bool:
                 if there is None or used <= NO_WEIGHT:
                     continue
                 first, second = there.sides[a].components, there.sides[b].components
-                if not np.array_equal(first[2 * o : 2 * o + 2], second[2 * o : 2 * o + 2]):
+                if not np.array_equal(first[3 * o : 3 * o + 3], second[3 * o : 3 * o + 3]):
                     return False
     return True
 
@@ -1251,10 +1294,13 @@ def _solved_terms(ss: SpanStation, piece: int) -> PieceTerms:
             spread_w = np.ones(1)
     blended = circle is not None or len(spread) > 1
     extra_part = next((x for x in ss.added if x.segment is p.segment), None)
+    # At a point blended between its sides, what a slew gives is found apart from the rest.
+    apart = circle is not None and _run_slews(ss, sides)
     parts = {
-        (side, order): _solved_parts(ss, piece, side, order)
+        (side, order, kept): _solved_parts(ss, piece, side, order, kept)
         for side in (set(sides) if blended else {sides[0]})
         for order in (0, 1)
+        for kept in ((ACROSS, SLID) if apart else (ALL_PARTS,))
     }
     denominators = [own]
     for group in parts.values():
@@ -1270,9 +1316,11 @@ def _solved_terms(ss: SpanStation, piece: int) -> PieceTerms:
                 num = bernstein_product(x, num)
         return num
 
-    def derivative(side: int, order: int) -> np.ndarray:
+    def derivative(
+        side: int, order: int, kept: tuple[float, float] = ACROSS if apart else ALL_PARTS
+    ) -> np.ndarray:
         total = np.zeros((1, 3))
-        for weight, num, w in parts[side, order]:
+        for weight, num, w in parts[side, order, kept]:
             total = _sum(total, weight * over_all(num, w))
         return total * ss.paces[side] if order == 0 else total
 
@@ -1303,10 +1351,14 @@ def _solved_terms(ss: SpanStation, piece: int) -> PieceTerms:
             direction = SIDE_DIRECTIONS[side]
             along = circle[:, :2] @ direction
             axial = bernstein_product(bernstein_product(along, along), value[:, :1])
-            across = bernstein_product(
-                bernstein_product(circle[:, 2], circle[:, 2]), value[:, 1:] @ direction
-            )
+            whole = bernstein_product(circle[:, 2], circle[:, 2])
+            across = bernstein_product(whole, value[:, 1:] @ direction)
             total = _sum(total, np.column_stack([axial, np.outer(across, direction)]))
+            if apart:
+                # A slew's part leaves each side along the circle, as `_point_terms` has it.
+                onward = SIDE_DIRECTIONS[(side + 1) % 4]
+                slid = bernstein_product(whole, derivative(side, order, SLID)[:, 1:] @ onward)
+                total = _sum(total, np.outer(slid, [0.0, *onward]))
         out.append(total)
     if blended:
         extra = spread_w if circle is None else bernstein_product(circle[:, 2], circle[:, 2])
@@ -1514,10 +1566,10 @@ def sharp_points(
     if not any(square):
         return sides, (), (), []
     refuse_corner_on_plane(definition, st, section, label)
-    speeds = [c.strength * math.cos(c.angle_rad) for c in sides]
+    speeds = [float(c.components[0]) for c in sides]
     paces = _equal_speeds(st, square, speeds, label)
     out = tuple(
-        c if pace == 1.0 else SideControl(c.angle_rad, c.strength * pace, c.curvature)
+        c if pace == 1.0 else replace(c, strength=c.strength * pace)
         for c, pace in zip(sides, paces, strict=True)
     )
     notes = [
@@ -1531,8 +1583,12 @@ def sharp_points(
     for q, quarter in enumerate(quarters):
         for side, n in ((q, quarter[0].normal(1.0)), ((q + 1) % 4, quarter[-1].normal(0.0))):
             if square[q]:
-                cp, cn, ep, en = scale_m * out[side].components
-                at[q, side] = np.array([cp, *(cn * n)]), np.array([ep, *(en * n)])
+                cp, cn, ct, ep, en, et = scale_m * out[side].components
+                t = np.array([n[1], -n[0]])
+                at[q, side] = (
+                    np.array([cp, *(cn * n + ct * t)]),
+                    np.array([ep, *(en * n + et * t)]),
+                )
     sharp, added = _shared_at_corners(st, quarters, square, at, scale_m, label)
     return out, sharp, added, notes
 
@@ -1764,7 +1820,7 @@ def layout(definition: od.Segment, i: int) -> Span:
         """Station k laid out toward one neighbor, and whether it sets every control toward it."""
         st = definition.stations[k]
         own, section = pieces[k - first], sections[k - first]
-        given = given_controls(st, toward, label)
+        given = given_controls(st, toward)
         scale = length_scale_m(definition, k)
         sides: tuple[SideControl, ...] = given.sides
         sharp: tuple[SharpPoint, ...] = ()
@@ -1978,14 +2034,21 @@ def _defined_terms(ss: SpanStation, piece: int, f: float) -> tuple[Vec, Vec, Vec
         d, e = np.zeros(3), np.zeros(3)
         for side in _quarter_sides(q):
             direction = np.array([0.0, *SIDE_DIRECTIONS[side]])
+            onward = np.array([0.0, *SIDE_DIRECTIONS[(side + 1) % 4]])
             along = float(q @ SIDE_DIRECTIONS[side])
             if ss.solved is not None:
-                for out, value in zip((d, e), _found(ss, piece, f, side), strict=True):
+                for out, value, slid in zip(
+                    (d, e),
+                    _found(ss, piece, f, side, ACROSS),
+                    _found(ss, piece, f, side, SLID),
+                    strict=True,
+                ):
                     out += along**2 * value[0] * AXIS + float(value @ direction) * direction
+                    out += float(slid @ onward) * onward
                 continue
-            cp, cn, ep, en = ss.scale_m * ss.sides[side].components
-            d += cp * along**2 * AXIS + cn * along * direction
-            e += ep * along**2 * AXIS + en * along * direction
+            cp, cn, ct, ep, en, et = ss.scale_m * ss.sides[side].components
+            d += cp * along**2 * AXIS + along * (cn * direction + ct * onward)
+            e += ep * along**2 * AXIS + along * (en * direction + et * onward)
         return c, d, e
     sharp = next((x for x in ss.sharp if x.segment is seg), None)
     if sharp is not None:
@@ -2011,9 +2074,9 @@ def _defined_terms(ss: SpanStation, piece: int, f: float) -> tuple[Vec, Vec, Vec
         d, e = (1 - spread) * da + spread * db, (1 - spread) * ea + spread * eb
     else:
         first, second = (ss.sides[side].components for side in sides)
-        cp, cn, ep, en = ss.scale_m * ((1 - spread) * first + spread * second)
-        n3 = np.array([0.0, n[0], n[1]])
-        d, e = cp * AXIS + cn * n3, ep * AXIS + en * n3
+        frame = np.array([AXIS, [0.0, n[0], n[1]], [0.0, n[1], -n[0]]])
+        parts = ss.scale_m * ((1 - spread) * first + spread * second)
+        d, e = parts[:3] @ frame, parts[3:] @ frame
     extra = next((x for x in ss.added if x.segment is seg), None)
     if extra is not None:
         along3 = np.array([0.0, *extra.tangent])
@@ -2035,28 +2098,40 @@ def _turned_from(quarter: int, direction: Vec) -> tuple[int, float]:
     return quarter, min(1.0, max(0.0, turned / (math.pi / 2)))
 
 
-def _run_values(solved: Solved, piece: int, f: float, side: int) -> np.ndarray:
+def _run_values(
+    solved: Solved,
+    piece: int,
+    f: float,
+    side: int,
+    kept: tuple[float, float] = ALL_PARTS,
+) -> np.ndarray:
     """The run's points and one side's set derivatives at one point of the section, in the order
-    `lengthwise.weights` takes them."""
+    `lengthwise.weights` takes them, with `kept` of the set values' parts."""
     n = len(solved.run)
     values = np.zeros(((1 + lw.VALUES) * n, 3))
     for k, towards in enumerate(solved.run):
         for s, there in enumerate(towards):
             if there is None:
                 continue
-            c, d, e = _defined_terms(_one_side(there, side), piece, f)
-            values[k] = c
+            c, d, e = _defined_terms(_one_side(there, side, kept), piece, f)
+            values[k] = np.zeros(3) if kept == SLID else c
             values[n + lw.VALUES * k + s] = d
             values[n + lw.VALUES * k + 2 + s] = e
     return values
 
 
-def _found(ss: SpanStation, piece: int, f: float, side: int) -> tuple[Vec, Vec]:
+def _found(
+    ss: SpanStation,
+    piece: int,
+    f: float,
+    side: int,
+    kept: tuple[float, float] = ALL_PARTS,
+) -> tuple[Vec, Vec]:
     """A blank station's derivatives as one side's solve gives them, summed point by point, the
     first at the side's pace."""
     if ss.solved is None:
         raise AssertionError("a station with every control set has nothing to solve")
-    d, e = ss.solved.rows[side] @ _run_values(ss.solved, piece, f, side)
+    d, e = ss.solved.rows[side] @ _run_values(ss.solved, piece, f, side, kept)
     return ss.paces[side] * d, e
 
 
