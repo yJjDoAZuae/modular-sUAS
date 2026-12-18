@@ -15,6 +15,7 @@ import tomllib
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from enum import Enum
+from functools import cache
 from pathlib import Path
 
 from oml import spiral, symmetry
@@ -339,6 +340,29 @@ SECTION_TYPES: dict[str, type] = {
 TYPE_NAMES = {cls: name for name, cls in SECTION_TYPES.items()}
 
 
+class StationSymmetry(Enum):
+    """A section's own symmetry, about the vertical and level lines through its center, as OpenVSP
+    holds it per station (oml.md section 2.3)."""
+
+    LEFT_RIGHT = "left_right"
+    TOP_BOTTOM = "top_bottom"
+    BOTH = "both"
+
+
+#: The normals' (y, z) of the planes each names, through the section's own center.
+STATION_PLANES: dict[StationSymmetry, tuple[tuple[float, float], ...]] = {
+    StationSymmetry.LEFT_RIGHT: ((1.0, 0.0),),
+    StationSymmetry.TOP_BOTTOM: ((0.0, 1.0),),
+    StationSymmetry.BOTH: ((1.0, 0.0), (0.0, 1.0)),
+}
+#: The single symmetries each names.
+_PARTS = {
+    StationSymmetry.LEFT_RIGHT: (StationSymmetry.LEFT_RIGHT,),
+    StationSymmetry.TOP_BOTTOM: (StationSymmetry.TOP_BOTTOM,),
+    StationSymmetry.BOTH: (StationSymmetry.LEFT_RIGHT, StationSymmetry.TOP_BOTTOM),
+}
+
+
 @dataclass(frozen=True, slots=True)
 class Station:
     name: str
@@ -352,6 +376,9 @@ class Station:
     #: OpenVSP's analysis facets along the span from the previous station; None on the first
     #: station, which has no such span. Not part of the shape (oml.md section 2.1).
     points_along: int | None = None
+    #: The symmetry the station names beyond what the body's mirror planes give it. Its values are
+    #: held whole here; the file holds only those of the cell the two leave.
+    symmetry: StationSymmetry | None = None
 
 
 def is_flat_point_end(point: Station, neighbor: Station, toward_neighbor: Direction) -> bool:
@@ -377,10 +404,21 @@ class MirrorPlane:
     normal: tuple[float, float, float]
 
 
-def cell_of(planes: Sequence[MirrorPlane]) -> symmetry.Cell:
-    """The symmetry cell the planes leave (oml.md section 2.3); `symmetry.CellError` where they
-    leave none the body can be built from."""
-    return symmetry.cell([(p.name, (p.normal[1], p.normal[2])) for p in planes])
+@cache
+def cell_of(planes: tuple[MirrorPlane, ...], named: StationSymmetry | None = None) -> symmetry.Cell:
+    """The symmetry cell a body's planes leave, or with `named` the one they and a station's own
+    symmetry leave together (oml.md section 2.3); `symmetry.CellError` where they leave none the
+    body can be built from."""
+    ties = () if named is None else STATION_PLANES[named]
+    return symmetry.cell(
+        [(f"mirror plane {p.name!r}", (p.normal[1], p.normal[2])) for p in planes],
+        [(f"the station's symmetry {named.value!r}", n) for n in ties] if named else (),
+    )
+
+
+def given_by_planes(cell: symmetry.Cell) -> set[StationSymmetry]:
+    """Which of a section's two symmetries the cell's planes give."""
+    return {s for s in _PARTS[StationSymmetry.BOTH] if cell.reflects(STATION_PLANES[s][0])}
 
 
 @dataclass(frozen=True, slots=True)
@@ -672,12 +710,14 @@ _SIDES = tuple(Side)
 _CORNERS = tuple(Corner)
 
 
-def _from_cell(st: Station, cell: symmetry.Cell) -> Station:
+def _from_cell(st: Station, planes: tuple[MirrorPlane, ...]) -> Station:
     """The station its cell's values make, every other value the reflection of one of them. A
-    rectangle's skews and keystone, which the planes fix, are left for the reader to check."""
+    rectangle's skews and keystone, which the planes fix, are left for the reader to check. The
+    center is held by the body's planes only, since a station's own symmetry is about its center."""
+    cell = cell_of(planes, st.symmetry)
     if cell.whole:
         return st
-    (y, z), _ = cell.center(st.y_m, st.z_m)
+    (y, z), _ = cell_of(planes).center(st.y_m, st.z_m)
     sc = st.section
     if isinstance(sc, Ellipse | RoundedRectangle | SpiralRoundedRectangle | FreeForm) and (
         cell.diagonal or (cell.oblique and isinstance(sc, Ellipse))
@@ -706,22 +746,24 @@ def _sides_from_cell(
 ) -> dict[Side, SideControls]:
     out = {}
     for k, side in enumerate(_SIDES):
-        held, sign = cell.side_source(k)
+        held, sign = cell.side_sources[k]
         c = sides[_SIDES[held]]
         slew = c.slew_rad
         out[side] = c if not slew or sign > 0 else replace(c, slew_rad=-slew)
     return out
 
 
-def _planes_refusal(st: Station, cell: symmetry.Cell) -> tuple[str, str] | None:
-    """What of a station's own values its mirror planes do not allow, as the field and the reason:
-    a center off a plane, a rectangle skewed or keystoned about one, a slew a plane crosses."""
-    _, fixed = cell.center(st.y_m, st.z_m)
+def _planes_refusal(st: Station, planes: tuple[MirrorPlane, ...]) -> tuple[str, str] | None:
+    """What of a station's own values its mirror planes and its own symmetry do not allow, as the
+    field and the reason: a center off a plane, a rectangle skewed or keystoned about one, a slew a
+    plane crosses."""
+    cell, body = cell_of(planes, st.symmetry), cell_of(planes)
+    _, fixed = body.center(st.y_m, st.z_m)
     for k, field in enumerate(("y_m", "z_m")):
         value = (st.y_m, st.z_m)[k]
-        if k in fixed and cell.center(st.y_m, st.z_m)[0][k] != value:
+        if k in fixed and body.center(st.y_m, st.z_m)[0][k] != value:
             return field, (
-                f"is {value!r}, off mirror plane {fixed[k]!r}: every plane passes through the "
+                f"is {value!r}, off {fixed[k]}: every mirror plane passes through the "
                 "segment's x axis, and the section's center must lie on it (oml.md section 3.2)"
             )
     sc = st.section
@@ -733,35 +775,35 @@ def _planes_refusal(st: Station, cell: symmetry.Cell) -> tuple[str, str] | None:
         for field, skew in (("skew", sc.skew), ("vskew", sc.vskew)):
             if skew != 0.0 and upright:
                 return "section." + field, (
-                    f"is {skew!r}, and mirror plane {upright!r} allows only 0: a skewed rectangle "
+                    f"is {skew!r}, and {upright} allows only 0: a skewed rectangle "
                     "is not symmetric about it"
                 )
         if cell.diagonal and sc.vskew != sc.skew:
             return "section.vskew", (
-                f"is {sc.vskew!r} and skew {sc.skew!r}; mirror plane {cell.diagonal!r} exchanges "
+                f"is {sc.vskew!r} and skew {sc.skew!r}; {cell.diagonal} exchanges "
                 "the two, so they must be equal"
             )
         if sc.keystone != DEFAULT_KEYSTONE and (level or cell.diagonal):
             return "section.keystone", (
-                f"is {sc.keystone!r}, and mirror plane {level or cell.diagonal!r} allows only "
+                f"is {sc.keystone!r}, and {level or cell.diagonal} allows only "
                 f"{DEFAULT_KEYSTONE!r}: a section whose top and bottom widths differ is not "
                 "symmetric about it"
             )
     for d in Direction:
         for k, side in enumerate(_SIDES):
-            plane = cell.no_slew(k)
+            plane = cell.no_slew[k]
             if plane and st.controls[d][side].slew_rad:
                 return f"controls.{d.value}.{side.value}.slew_rad", (
-                    f"is {st.controls[d][side].slew_rad!r}, and mirror plane {plane!r} crosses the "
-                    f"{side.value} side's middle, where a slew would carry the loft off the plane; "
-                    "it must be 0 there (oml.md section 3.2)"
+                    f"is {st.controls[d][side].slew_rad!r}, and {plane} allows the {side.value} "
+                    "side none: a slew there would carry the loft off the plane (oml.md section "
+                    "3.2)"
                 )
     return None
 
 
 def _oblique_rectangle(plane: str) -> str:
     return (
-        f"is a rectangle, which is not symmetric about mirror plane {plane!r}: only the planes "
+        f"is a rectangle, which is not symmetric about {plane}: only the planes "
         "through its side midpoints, or a square's through its corners, can be given"
     )
 
@@ -771,20 +813,71 @@ def mirrored(segment: Segment) -> Segment:
     of those inside, for an import, whose source gives both and rounds them apart. A free-form
     section's Bezier segments are cut where a plane crosses them, which moves nothing. Raises
     ValueError, naming the station, where the cell's values themselves break a plane's symmetry."""
-    cell = cell_of(segment.mirror_planes)
+    cell = cell_of(segment.mirror_planes)  # the body's, which holds the stations' centers
     out = []
     for st in segment.stations:
         center, _ = cell.center(st.y_m, st.z_m)
         if max(abs(center[0] - st.y_m), abs(center[1] - st.z_m)) <= CENTER_ROUNDING_M:
             st = replace(st, y_m=center[0], z_m=center[1])
-        refusal = _planes_refusal(st, cell)
+        refusal = _planes_refusal(st, segment.mirror_planes)
         if refusal is not None:
             raise ValueError(f"station {st.name!r}: {refusal[0]}: {refusal[1]}")
         try:
-            out.append(_from_cell(st, cell))
+            out.append(_from_cell(st, segment.mirror_planes))
         except symmetry.CellError as e:
             raise ValueError(f"station {st.name!r}: section.{e.field} {e}") from e
     return replace(segment, stations=tuple(out))
+
+
+#: How far, in its own unit, a value may lie from its image for a station to be symmetric: far
+#: above a `.vsp3`'s rounding, far below any difference a designer would mean.
+SAME_VALUE = 1e-12
+
+
+def _same_section(a: Section, b: Section) -> bool:
+    """Whether `b`, the section `a`'s cell makes, is `a` to rounding. A Bezier ring may have gained
+    ends where planes cut it, so `a`'s ends are looked for among `b`'s."""
+    if isinstance(a, FreeForm) and isinstance(b, FreeForm):
+        step = 3 if isinstance(a, BezierSpline) else 1
+        ends = [(t, *b.points[step * k]) for k, t in enumerate(b.t)]
+        return all(
+            any(
+                max(abs(u - v) for u, v in zip((t, *a.points[step * k]), end, strict=True))
+                <= SAME_VALUE
+                for end in ends
+            )
+            for k, t in enumerate(a.t)
+        )
+    flat = []
+    for section in (a, b):
+        values: list[float] = []
+        for field in getattr(type(section), "__dataclass_fields__", {}):
+            v = getattr(section, field)
+            values += [v[c] for c in Corner] if isinstance(v, Mapping) else [float(v)]
+        flat.append(values)
+    return all(abs(u - v) <= SAME_VALUE for u, v in zip(*flat, strict=True))
+
+
+def named_symmetry(
+    st: Station, planes: tuple[MirrorPlane, ...], tied: set[StationSymmetry]
+) -> Station:
+    """The station naming those of the symmetries `tied` in its source that the body's planes do
+    not give it already and its own values have. A source may tie only some of a section's values,
+    as OpenVSP does: a skewed rectangle with its radii tied has no symmetry to name."""
+    left = tied - given_by_planes(cell_of(planes))
+    for named in (StationSymmetry.BOTH, *_PARTS[StationSymmetry.BOTH]):
+        if not set(_PARTS[named]) <= left:
+            continue
+        out = replace(st, symmetry=named)
+        try:
+            if _planes_refusal(out, planes) is not None:
+                continue
+            made = _from_cell(out, planes)
+        except symmetry.CellError:
+            continue  # this symmetry and the body's planes leave no cell
+        if made.controls == st.controls and _same_section(st.section, made.section):
+            return out
+    return st
 
 
 # ------------------------------------------------------------------------------------- reading
@@ -797,13 +890,14 @@ class _Reader:
         self.source = source
         self.segment: str | None = None
         self.station: str | None = None
-        self.cell = symmetry.cell(())
+        #: The body's mirror planes, their cell, and the cell of the station being read.
+        self.planes: tuple[MirrorPlane, ...] = ()
+        self.body_cell = self.cell = symmetry.cell(())
 
     def outside(self, field: str, plane: str, why: str) -> DefinitionError:
         return self.fail(
             field,
-            f"is outside the symmetry cell: mirror plane {plane!r} {why}; remove it "
-            "(oml.md section 2.3)",
+            f"is outside the symmetry cell: {plane} {why}; remove it (oml.md section 2.3)",
         )
 
     def fail(self, field: str | None, message: str) -> DefinitionError:
@@ -969,7 +1063,7 @@ class _Reader:
             )
         points_round = self.tessellation(self.required(t, "tessellation", ""))
         try:
-            self.cell = cell_of(planes)
+            self.planes, self.body_cell = planes, cell_of(planes)
         except symmetry.CellError as e:
             raise self.fail("mirror_plane", str(e)) from e
         raw = t["station"]
@@ -1202,12 +1296,15 @@ class _Reader:
                 "z_m",
                 "continuity",
                 "points_along",
+                "symmetry",
                 "section",
                 "controls",
                 "closure",
             ),
             "",
         )
+        named = self.station_symmetry(t["symmetry"]) if "symmetry" in t else None
+        self.cell = cell_of(self.planes, named)
         points_along = None
         if index == 0:
             if "points_along" in t:
@@ -1223,10 +1320,10 @@ class _Reader:
             raise self.fail("x_m", f"{x!r} is behind the previous station's {before[-1].x_m!r}")
         y = self.number(t.get("y_m", 0.0), "y_m")
         z = self.number(t.get("z_m", 0.0), "z_m")
-        if self.cell.inclined:
+        if self.body_cell.inclined:
             if "z_m" in t:
-                raise self.outside("z_m", self.cell.inclined, "gives it from y_m")
-            (_, z), _ = self.cell.center(y, z)
+                raise self.outside("z_m", self.body_cell.inclined, "gives it from y_m")
+            (_, z), _ = self.body_cell.center(y, z)
         continuity = t.get("continuity", 0)
         if isinstance(continuity, bool) or continuity not in (0, 1, 2):
             raise self.fail("continuity", f"must be 0, 1 or 2, not {continuity!r}")
@@ -1249,11 +1346,32 @@ class _Reader:
             controls[Direction.PREVIOUS] = dict.fromkeys(Side, UNSET)
         if index == count - 1:
             controls[Direction.NEXT] = dict.fromkeys(Side, UNSET)
-        out = Station(name, x, y, z, int(continuity), section, controls, closure, points_along)
-        refusal = _planes_refusal(out, self.cell)
+        out = Station(
+            name, x, y, z, int(continuity), section, controls, closure, points_along, named
+        )
+        refusal = _planes_refusal(out, self.planes)
         if refusal is not None:
             raise self.fail(*refusal)
         return out
+
+    def station_symmetry(self, value: object) -> StationSymmetry:
+        names = [s.value for s in StationSymmetry]
+        if value not in names:
+            raise self.fail("symmetry", f"{value!r} is not one of {names}")
+        named = StationSymmetry(value)
+        given = given_by_planes(self.body_cell)
+        repeated = [p.value for p in _PARTS[named] if p in given]
+        if repeated:
+            raise self.fail(
+                "symmetry",
+                f"names {repeated}, which the segment's mirror planes give every station; "
+                "name only what they do not (oml.md section 2.3)",
+            )
+        try:
+            cell_of(self.planes, named)
+        except symmetry.CellError as e:
+            raise self.fail("symmetry", str(e)) from e
+        return named
 
     def closure(self, value: object) -> Closure:
         t = self.table(value, "closure")
@@ -1569,7 +1687,7 @@ class _Reader:
             plane = self.cell.side_outside(k)
             if plane is not None:
                 if side.value in t:
-                    source = _SIDES[self.cell.side_source(k)[0]].value
+                    source = _SIDES[self.cell.side_sources[k][0]].value
                     raise self.outside(
                         f"{prefix}.{side.value}", plane, f"gives it from the {source} side's"
                     )
@@ -1577,13 +1695,12 @@ class _Reader:
             merged = dict(common)
             merged.update(self.side_table(t.get(side.value, {}), f"{prefix}.{side.value}"))
             out[side] = self.side_controls(merged)
-            crossing = self.cell.no_slew(k)
+            crossing = self.cell.no_slew[k]
             if crossing is not None and out[side].slew_rad:
                 raise self.fail(
                     merged["slew_rad"][1],
-                    f"is {out[side].slew_rad!r} on the {side.value} side, whose middle mirror "
-                    f"plane {crossing!r} crosses: a slew there would carry the loft off the plane, "
-                    "so it must be 0 (oml.md section 3.2)",
+                    f"is {out[side].slew_rad!r}, and {crossing} allows the {side.value} side none: "
+                    "a slew there would carry the loft off the plane (oml.md section 3.2)",
                 )
         return _sides_from_cell(out, self.cell)
 
@@ -1775,12 +1892,15 @@ def _segment_lines(segment: Segment) -> list[str]:
             lines.append(f"axis = {_vector(segment.copies.axis)}")
             lines.append(f"axis_count = {segment.copies.axis_count}")
     # A kind without stations needs no cell, and takes planes a loft's cell does not.
-    cell = cell_of(segment.mirror_planes if segment.stations else ())
+    planes = segment.mirror_planes if segment.stations else ()
+    inclined = cell_of(planes).inclined
     for st in segment.stations:
-        if _from_cell(st, cell) != st:
+        cell = cell_of(planes, st.symmetry)
+        if _from_cell(st, planes) != st:
             raise ValueError(
                 f"station {st.name!r} of segment {segment.name!r} does not mirror across the "
-                "segment's mirror planes, and the file holds its symmetry cell's values only "
+                "segment's mirror planes and its own symmetry, and the file holds its symmetry "
+                "cell's values only "
                 "(oml.md section 2.3)"
             )
         lines += [
@@ -1791,12 +1911,14 @@ def _segment_lines(segment: Segment) -> list[str]:
         ]
         if st.y_m != 0.0:
             lines.append(f"y_m = {_number(st.y_m)}")
-        if st.z_m != 0.0 and not cell.inclined:
+        if st.z_m != 0.0 and not inclined:
             lines.append(f"z_m = {_number(st.z_m)}")
         if st.continuity != 0:
             lines.append(f"continuity = {st.continuity}")
         if st.points_along is not None:
             lines.append(f"points_along = {st.points_along}")
+        if st.symmetry is not None:
+            lines.append(f"symmetry = {_string(st.symmetry.value)}")
         lines += ["", "[segment.station.section]", *_section_lines(st.section, cell)]
         if st.closure != OPEN:
             lines += ["", "[segment.station.closure]", f"type = {_string(st.closure.type.value)}"]

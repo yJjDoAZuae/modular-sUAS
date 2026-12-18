@@ -58,9 +58,8 @@ that the cowls are cut from. The equivalence check compares the solid with OpenV
 evaluation of the same `.vsp3`. The path below is built for today's section types, with
 controls set or left blank. Not yet built: a square corner whose two sides' second derivatives along the body differ
 (IP-OML-73, open in OQ-DES-OML71); spans touching a free-form station and the tool that writes its `t`
-(IP-OML-35, IP-OML-62); a station that names its own symmetry (IP-OML-58); the slew (IP-OML-60); the revolved cross-section and its
-airfoils, stacks, a station's rotations and the Cobra (IP-OML-46 to IP-OML-52, IP-OML-55,
-IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
+(IP-OML-35, IP-OML-62); the slew (IP-OML-60); the revolved cross-section and its airfoils, stacks,
+a station's rotations and the Cobra (IP-OML-46 to IP-OML-52, IP-OML-55, IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
 exported file fails the equivalence check between its stations wherever the two lofts differ.
 
 ```mermaid
@@ -358,7 +357,15 @@ plane. A mirror plane of the body allows no such slew (§3.2). The diagonal plan
 a station, since OpenVSP has no setting for it. The import reads OpenVSP's settings into the station's symmetry, keeping
 those OpenVSP turns on for a new section; the export writes the station's named symmetry together
 with the settings the body's planes imply, which on today's nose and tail moves OpenVSP's surface
-by 0 m and keeps OpenVSP mirroring the designer's edits. **Not yet implemented** (IP-OML-58).
+by 0 m and keeps OpenVSP mirroring the designer's edits. The station's symmetry is about its own
+center, so it places no limit on `y_m` and `z_m`. One setting is left off where OpenVSP's would
+change the shape: an edit curve's left-to-right symmetry makes OpenVSP add points at the section's
+top and bottom, which moves a Hermite spline 100 mm wide by 4 mm, so it is written only where the
+section has points there. Because OpenVSP ties a new section's radii and sides whether or not its
+shape is symmetric, the import names a symmetry only where the section's own values have it: a
+skewed rectangle is imported whole. Today's tail names one, `top_bottom` on its 100 mm square.
+Built by IP-OML-58 in [`oml/definition.py`](../../src/Fuselage/tools/oml/definition.py) and
+[`oml/vsp_io.py`](../../src/Fuselage/tools/oml/vsp_io.py).
 
 **Each end records its OpenVSP closure** (decided 2026-12-07, [OQ-DES-OML22](#open-questions)).
 A first or last station that is not a point may carry a closure, one to one with OpenVSP's
@@ -3596,6 +3603,7 @@ judged (§6).
 | OQ-DES-OML76 | Is the crease a rounded rectangle's angle leaves along its corner joints, beside a station whose sides are not parallel to its own, removed by a correction or accepted? | Blocking IP-OML-80 |
 | OQ-DES-OML77 | How does a circle or point whose blank controls are found differently on different sides change from one side's values to the next, within FreeCAD's degree limit? | Blocking IP-OML-81 |
 | OQ-DES-OML78 | At a station that sets some sides and leaves others blank, between spans of unequal length, how is the speed along the body shared between the spans around the corner from a set side to a blank one? | Blocking IP-OML-82 |
+| OQ-DES-OML79 | How does the export write a station that sets some sides and leaves others blank, which OpenVSP cannot hold? | Blocking IP-OML-83 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -10394,6 +10402,87 @@ Four of the bodies were built in FreeCAD under each alternative (30 and 60 mm, 2
 closed solid, and alternative 4's are free of creases to 0.0000015°. In two runs of four stations on
 today's tail with one station partly set, alternative 4's largest degree was again 17.
 
+### OQ-DES-OML79 — How a station with some sides blank is written to OpenVSP — OPEN
+
+**Problem**
+
+Each station (cross-section) of the body has four sides: right, bottom, left and top. On each the
+designer may set the direction the surface leaves in and its curvature, or leave them blank, and the
+loft then finds them from the neighboring stations. The definition takes any mix, so a station may
+set its top and bottom and leave its right and left blank.
+
+OpenVSP has a setting per side that says whether its values are set. But each time it rebuilds the
+body it copies the top side's setting onto the other three, whatever else is set
+(measured 2026-12-18, in version 3.50.5). So in OpenVSP a station's four sides are all set or all
+blank:
+
+- with the top set, the blank sides become set, to whatever numbers were stored for them: OpenVSP's
+  surface is then 2.3 mm to 18.9 mm from the FreeCAD loft's on a 100 mm body;
+- with the top blank, the sides the designer set become blank and their values are dropped: 1.5 mm to
+  3.6 mm.
+
+The export reads back every value it wrote, finds these changed, and stops with a list of them. So
+a body with such a station cannot be exported, and the message does not say why.
+
+Only such stations are affected. Today's nose and tail set every side. An import never meets one,
+since no OpenVSP file can hold it. A station that sets only a curvature on a side is written with
+the direction the loft finds there (OQ-DES-OML33); that stays as decided, and a station that does so
+on some sides and leaves others wholly blank is part of this question.
+
+The export is also to add stations inside a span where the two programs' surfaces differ by more
+than the tolerance (IP-OML-13). It then leaves the span's end stations blank toward the span, and
+the added stations carry the shape. This question is about the station when a span beside it gets
+none.
+
+**Alternatives**
+
+1. **Refused,** naming the station, its blank sides and the reason.
+   *Benefits.* The file never holds a value the designer did not give, nor loses one.
+   *Drawbacks.* A body that FreeCAD builds cannot be taken to OpenVSP for analysis.
+   *Prerequisites.* None.
+2. **The whole station written blank.** OpenVSP finds all four sides.
+   *Benefits.* The sides the designer left blank stay blank in OpenVSP.
+   *Drawbacks.* The values the designer set are not in the file. OpenVSP's surface is 1.5 mm to 4.0 mm
+   from the loft's in the bodies measured.
+   *Prerequisites.* None.
+3. **The blank sides written with the values the loft finds at their middles:** the angle, the slew,
+   the strength and the curvature, set.
+   *Benefits.* Every value the designer set is in the file, and the surface is the closest of the
+   three: 0.8 mm to 1.9 mm. It is what OQ-DES-OML33 decided for a side that sets only a curvature.
+   *Drawbacks.* The sides left blank come back from OpenVSP set. One value per side does not follow
+   how the found direction varies around a corner, which is what is left of the difference.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 3. It loses nothing the designer wrote, gives OpenVSP the closest surface, and extends a
+rule already decided. The difference left is of the size of the one at a wholly blank station, 0.1 mm
+to 1.9 mm, which the export's added stations are there to remove.
+
+**Evidence**
+
+*2026-12-18.* Three squares of 100, 90 and 60 mm with 10 mm corners, the middle one partly set, exported
+each way and compared with the FreeCAD loft
+([oml79_partly_set_export.csv](../data/oml79_partly_set_export.csv)). Each figure is the largest
+distance from the loft's surface to OpenVSP's:
+
+| Middle station sets | Written as now | Alternative 2 | Alternative 3 |
+| --- | --- | --- | --- |
+| top and bottom at −5°, the end stations blank | 18.9 mm | 3.0 mm | 1.9 mm |
+| top and bottom at −5° | 7.7 mm | 3.6 mm | 1.4 mm |
+| top and bottom at −5°, C1, no curvature | 2.3 mm | 4.0 mm | 1.3 mm |
+| top and bottom at −20° | 7.7 mm | 1.5 mm | 0.8 mm |
+| left and right at −5° | 3.6 mm | 3.6 mm | 1.4 mm |
+| left and right at −20° | 1.5 mm | 1.5 mm | 0.8 mm |
+| bottom alone at −5° | 3.6 mm | 3.6 mm | 1.6 mm |
+| top and bottom at −5°, spans of 30 mm and 60 mm | 5.0 mm | 2.3 mm | 1.2 mm |
+| top and bottom at −5°, on an 85 mm circle | 8.4 mm | 3.3 mm | 1.3 mm |
+
+For scale, with the middle station wholly blank in both programs the surfaces are 0.1 mm to 1.9 mm
+apart, and with every side set 0.2 mm to 1.1 mm, all of it at the corners' joints. Writing the found
+values separately toward each neighbor, with the station's continuity given up, changes nothing:
+every body is the same to 0.0001 mm.
+
 ## Test Strategy
 
 ### Unit Tests
@@ -10503,7 +10592,15 @@ today's tail with one station partly set, alternative 4's largest degree was aga
 | `test_oml_symmetry_bezier_cut_at_a_plane_keeps_its_curve` | A whole Bezier section with a segment across y = 0, as an import reads it | Cut on the plane, its curve unchanged to 10⁻¹⁵ m, and written as the cell's |
 | `test_oml_symmetry_cell_exports_whole_and_imports_as_its_cell` | The nose with a rounded rectangle, a polygon, a Hermite and a Bezier spline under y = 0 | Exported whole, imported as the cell's values, OpenVSP's surface unchanged within 10⁻⁹ m |
 | `test_oml_definition_nose_outside_its_cell_refused` | Today's nose file with a second corner radius, a height, or the top side's controls | Each refused, naming the field and the plane |
-| `test_oml_definition_named_symmetry_holds_crossed_slew` | A station naming top-to-bottom symmetry with a right-side slew, no mirror planes | The slew is held as the right side's own value, and the station builds as the same station written whole |
+| `test_oml_definition_named_symmetry_holds_crossed_slew` | A station naming both symmetries with a right-side slew, no mirror planes | The slew is the right side's own value and the left side's too; the station equals the same one written whole |
+| `test_oml_definition_mirror_plane_allows_no_crossed_slew` | The same slew under the plane z = 0 | Refused, naming the field |
+| `test_oml_station_symmetry_holds_its_cell_and_is_written_back` | Rectangles, circles, polygons, Hermite and Bezier splines naming a symmetry | Each section is symmetric about its own lines and is written back as it was read |
+| `test_oml_definition_todays_tail_square_holds_one_radius` | Today's tail with its square's one radius written as a table, and with a second one | Read the same, and built as the station written whole; the second refused, naming the field and the symmetry |
+| `test_oml_definition_bad_station_symmetry_refused` | A diagonal, a boolean, a symmetry the planes already give, one that leaves no cell with an inclined plane | Each refused, naming the station and `symmetry` |
+| `test_oml_export_named_symmetry_moves_nothing_and_imports` | Each station above exported | OpenVSP's surface within 10⁻¹² m of the station written without its settings; imported with the same symmetry |
+| `test_oml_export_implied_settings_leave_todays_surface` | Today's nose and tail with the settings their planes imply, and without | OpenVSP's surface moves 0 m |
+| `test_oml_export_edit_curve_without_points_at_its_halves_is_not_tied` | A Hermite spline with no point at its top | Its edit-curve symmetry is left off, its side ties on |
+| `test_oml_import_settings_that_no_symmetry_matches_are_not_named` | A skewed rectangle with every OpenVSP tie on | Imported whole, naming no symmetry |
 | `test_oml_import_slew_breaking_plane_refused` | A `.vsp3` with OpenVSP's default ties and a right-side slew, imported with the plane z = 0 | Import refuses, naming the station, the side and the plane |
 | `test_oml_free_form_exports_as_edit_curve_and_imports_as_itself` | Each free-form type exported to a `.vsp3` and imported | Written as an `EDIT_CURVE` of its curve type; read back as the same type with its points, parameters and smooth flags unchanged |
 | `test_oml_spiral_corner_curvature_profile` | A spiral-transition rounded rectangle at several radii and transition sizes | Curvature zero on the sides, monotone in each transition, exactly 1/R on the arc, never above 1/R, continuous at every joint |

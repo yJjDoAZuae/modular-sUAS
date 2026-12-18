@@ -21,7 +21,7 @@ import numpy as np
 
 from oml import definition as od
 from oml import equivalence as eq
-from oml import loft
+from oml import loft, symmetry
 from oml import placement as pl
 from oml import sections as sec
 
@@ -52,6 +52,9 @@ CURVE_TYPE = {od.Polygon: 0, od.HermiteSpline: 1, od.BezierSpline: 2}
 
 #: OpenVSP's `SYM_NONE` for an edit curve: every point is the designer's, none mirrored.
 EDIT_SYMMETRY_NONE = 0
+#: and `SYM_RL`: the left half mirrors the right. An edit curve has no top-to-bottom setting
+#: (its upper limit is `SYM_RL`, OpenVSP 3.50.5).
+EDIT_SYMMETRY_LEFT_RIGHT = 1
 
 #: OpenVSP's names for the rounded rectangle's corner radii. The unsuffixed one is the top right,
 #: measured 2026-12-02 by evaluating a section built with four different radii.
@@ -81,8 +84,15 @@ TIED_BY_CONTINUITY = {
     2: ("AngleEq", "SlewEq", "StrengthEq", "CurveEq"),
 }
 
-#: OpenVSP's `SYM_NONE`: the four corner radii are independent.
-RADIUS_SYMMETRY_NONE = 0
+_LR, _TB = od.StationSymmetry.LEFT_RIGHT, od.StationSymmetry.TOP_BOTTOM
+#: OpenVSP's setting tying a rounded rectangle's four corner radii (`SYM_NONE`, `SYM_RL`, `SYM_TB`,
+#: `SYM_ALL`), by the symmetries of the section it stands for.
+RADIUS_SYMMETRY: dict[frozenset[od.StationSymmetry], int] = {
+    frozenset(): 0,
+    frozenset({_LR}): 1,
+    frozenset({_TB}): 2,
+    frozenset({_LR, _TB}): 3,
+}
 
 #: A fuselage's end-cap parameters, at its first station (`CapUMin...`) and its last
 #: (`CapUMax...`), in OpenVSP's `EndCap` group (oml.md section 2.3).
@@ -118,7 +128,15 @@ def _side_parms(prefix: str, controls: od.SideControls) -> dict[str, float]:
     return out
 
 
-def _section_parms(station: od.Station) -> dict[str, float]:
+def _halves_meet_at_points(t: Sequence[float]) -> bool:
+    """Whether a free-form section has points at its bottom and top, where its left half meets its
+    right, t = 1 and 3. Given OpenVSP's left-to-right edit-curve symmetry without them, it adds them, which moves
+    a curve through its points: 4 mm on a Hermite spline 100 mm wide (OpenVSP 3.50.5)."""
+    return all(any(abs(v - half) < symmetry.SAME_T for v in t) for half in (1, 3))
+
+
+def _section_parms(station: od.Station, cell: symmetry.Cell) -> dict[str, float]:
+    tied = frozenset(od.given_by_planes(cell))
     s = station.section
     if isinstance(s, od.Point):
         return {}
@@ -130,7 +148,7 @@ def _section_parms(station: od.Station) -> dict[str, float]:
         out = {
             "RoundedRect_Width": s.width_m,
             "RoundedRect_Height": s.height_m,
-            "RoundedRect_RadiusSymmetryType": float(RADIUS_SYMMETRY_NONE),
+            "RoundedRect_RadiusSymmetryType": float(RADIUS_SYMMETRY[tied]),
             "RoundRect_Skew": s.skew,
             "RoundRect_VSkew": s.vskew,
             "RoundRect_Keystone": s.keystone,
@@ -142,7 +160,11 @@ def _section_parms(station: od.Station) -> dict[str, float]:
         return {
             "Width": s.width_m,
             "Height": s.height_m,
-            "SymType": float(EDIT_SYMMETRY_NONE),
+            "SymType": float(
+                EDIT_SYMMETRY_LEFT_RIGHT
+                if _LR in tied and _halves_meet_at_points(s.t)
+                else EDIT_SYMMETRY_NONE
+            ),
             "CloseFlag": 1.0,
             "CurveType": float(CURVE_TYPE[type(s)]),
         }
@@ -396,6 +418,20 @@ def body_extent_m(definition: od.Segment) -> tuple[float, float]:
     return x0, length
 
 
+def _side_ties(st: od.Station, cell: symmetry.Cell) -> dict[str, float]:
+    """OpenVSP's ties of one side's controls to another's, as the body's mirror planes and the
+    station's own symmetry make them, so that OpenVSP mirrors a designer's edits (oml.md section
+    2.3). `AllSym` gives every side the top's values, its slew too, which a diagonal plane reverses
+    from side to side, so it is set only where the four are the same."""
+    tied = od.given_by_planes(cell)
+    alike = all(len(set(st.controls[d].values())) == 1 for d in od.Direction)
+    return {
+        "AllSym": float(cell.exchanges and len(tied) == 2 and alike),
+        "TBSym": float(_TB in tied),
+        "RLSym": float(_LR in tied),
+    }
+
+
 def _held_ties(st: od.Station, side: od.Side) -> tuple[str, ...]:
     """The left and right ties OpenVSP holds on at one side of a station, whatever is written. Both
     directions' controls are equal wherever the continuity ties any, so one of them decides."""
@@ -419,20 +455,19 @@ def station_parms(definition: od.Segment) -> list[dict[str, float]]:
     last = len(definition.stations) - 1
     out = []
     for i, st in enumerate(definition.stations):
+        cell = od.cell_of(definition.mirror_planes, st.symmetry)
         p = {
             "XLocPercent": (st.x_m - x0) / length,
             "YLocPercent": st.y_m / length,
             "ZLocPercent": st.z_m / length,
             "ContinuityTop": float(st.continuity),
-            "AllSym": 0.0,
-            "TBSym": 0.0,
-            "RLSym": 0.0,
+            **_side_ties(st, cell),
         }
         if i > 0:
             if st.points_along is None:
                 raise ValueError(f"station {st.name!r} has no points_along for its span")
             p["SectTess_U"] = float(st.points_along)
-        p.update(_section_parms(st))
+        p.update(_section_parms(st, cell))
         for side, name in SIDE_PREFIX.items():
             held = _held_ties(st, side)
             for tie in ("AngleEq", "SlewEq", "StrengthEq", "CurveEq"):
@@ -1039,6 +1074,35 @@ def read_segment(
     )
 
 
+def _read_ties(vsp: ModuleType, geom: str) -> dict[str, set[od.StationSymmetry]]:
+    """Each station's symmetries as OpenVSP's settings tie them, by the name the import gives the
+    station: those every setting OpenVSP has for the section agrees on, its side ties and a rounded
+    rectangle's radii or an edit curve's halves. An edit curve has no top-to-bottom setting, so its
+    side ties alone say that one."""
+    out = {}
+    surf = vsp.GetXSecSurf(geom, 0)
+    for i in range(vsp.GetNumXSec(surf)):
+        xs = vsp.GetXSec(surf, i)
+        tied = {
+            s
+            for s, parm in ((_LR, "RLSym"), (_TB, "TBSym"))
+            if _get(vsp, xs, "AllSym") or _get(vsp, xs, parm)
+        }
+        shape = vsp.GetXSecShape(xs)
+        if shape == vsp.XS_ROUNDED_RECTANGLE:
+            setting = int(_get(vsp, xs, "RoundedRect_RadiusSymmetryType"))
+            tied &= next(s for s, v in RADIUS_SYMMETRY.items() if v == setting)
+        # Off on an edit curve that could have it on, its setting says the halves are apart.
+        if (
+            shape == vsp.XS_EDIT_CURVE
+            and not _get(vsp, xs, "SymType")
+            and _halves_meet_at_points([od.T_PERIOD * u for u in vsp.GetEditXSecUVec(xs)])
+        ):
+            tied.discard(_LR)
+        out[f"station_{i}"] = tied
+    return out
+
+
 def _read_kind(vsp: ModuleType, geom: str, kind: str) -> od.Kind:
     """The kind's own parameters from OpenVSP's `Design` group."""
     if kind == VSP_KIND_NAME[od.Pod]:
@@ -1256,7 +1320,17 @@ def import_segment(
             )
     # The surface mirrors, so what is kept is the cell's values, the rest following from them
     # exactly rather than as the file rounds them (oml.md section 2.3).
+    # A station then names what OpenVSP ties and the planes do not already give.
     try:
+        segment = od.mirrored(segment)
+        if segment.stations:
+            ties = _read_ties(vsp, geom)
+            segment = replace(
+                segment,
+                stations=tuple(
+                    od.named_symmetry(st, mirror_planes, ties[st.name]) for st in segment.stations
+                ),
+            )
         return od.mirrored(segment)
     except ValueError as e:
         raise ModelRefused(f"{segment.name!r}: {e}") from e

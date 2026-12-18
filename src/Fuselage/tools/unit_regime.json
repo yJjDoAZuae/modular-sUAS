@@ -1133,6 +1133,10 @@
    "reason": "the step between counts OpenVSP takes around a section",
    "unit": "none"
   },
+  "oml.definition.SAME_VALUE": {
+   "reason": "how far a value may be from its image, each in its own unit, for a station to be symmetric",
+   "unit": "none"
+  },
   "oml.definition.T_PERIOD": {
    "reason": "the range of OpenVSP's dimensionless section parameter t",
    "unit": "none"
@@ -1377,6 +1381,10 @@
    "reason": "the motion that leaves everything where it is: a matrix, a sign and a section parameter",
    "unit": "none"
   },
+  "oml.symmetry.NO_PLANE": {
+   "reason": "no plane: an empty name and a zero normal",
+   "unit": "none"
+  },
   "oml.symmetry.ON_PLANE": {
    "reason": "a fraction of a section's size, and an angle's sine",
    "unit": "none"
@@ -1413,6 +1421,10 @@
    "reason": "OpenVSP enum values",
    "unit": "none"
   },
+  "oml.vsp_io.EDIT_SYMMETRY_LEFT_RIGHT": {
+   "reason": "an OpenVSP enum value",
+   "unit": "none"
+  },
   "oml.vsp_io.EDIT_SYMMETRY_NONE": {
    "reason": "an OpenVSP enum value",
    "unit": "none"
@@ -1431,10 +1443,6 @@
   },
   "oml.vsp_io.MAX_CUBICS_PER_SEGMENT": {
    "reason": "the most cubics one arc or transition is split into before the export refuses it",
-   "unit": "none"
-  },
-  "oml.vsp_io.RADIUS_SYMMETRY_NONE": {
-   "reason": "an OpenVSP enum value",
    "unit": "none"
   },
   "oml.vsp_io.READBACK_TOL": {

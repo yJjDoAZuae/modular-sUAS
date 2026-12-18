@@ -90,6 +90,7 @@ class Motion:
         return 0.0 if T_ROUND - out < SAME_T else out
 
 
+NO_PLANE = ("", (0.0, 0.0))
 IDENTITY = Motion(((1.0, 0.0), (0.0, 1.0)), 1, 0.0)
 
 
@@ -129,7 +130,8 @@ class Stretch:
 
 @dataclass(frozen=True, slots=True)
 class Cell:
-    """The cell of a set of planes, each by its name and its normal's (y, z), turned to face it."""
+    """The cell of a set of planes, each by the words a refusal names it with and its normal's
+    (y, z), turned to face it."""
 
     planes: tuple[tuple[str, Pair], ...]
     motions: tuple[Motion, ...]
@@ -137,13 +139,17 @@ class Cell:
     #: and the planes bounding it, empty for a body with none.
     t_start: float
     t_end: float
-    start_plane: str
-    end_plane: str
+    start_plane: tuple[str, Pair]
+    end_plane: tuple[str, Pair]
     #: A plane that turns sides into neither sides nor themselves, so that every side's controls
     #: must be the same and no rectangle is symmetric about it.
     oblique: str | None
     #: A plane that exchanges width and height.
     diagonal: str | None
+    #: For each side, the held side whose controls it takes and the sign its slew takes from it.
+    side_sources: tuple[tuple[int, int], ...]
+    #: For each side, the plane that allows it no slew, or None.
+    no_slew: tuple[str | None, ...]
 
     @property
     def whole(self) -> bool:
@@ -157,16 +163,20 @@ class Cell:
             return None
         return self.planes[0][0]
 
+    def reflects(self, normal: Pair) -> bool:
+        """Whether the planes make every section symmetric about the one with this normal."""
+        want = _reflection(normal).matrix
+        return any(_same_matrix(m.matrix, want) for m in self.motions)
+
+    @property
+    def exchanges(self) -> bool:
+        """Whether the planes make every side a reflection of every other."""
+        return len({held for held, _ in self.side_sources}) == 1
+
     def plane_outside(self, direction: Pair) -> str | None:
         """The first plane `direction` lies beyond, or None where it is in the cell."""
         for name, n in self.planes:
             if n[0] * direction[0] + n[1] * direction[1] < -SAME:
-                return name
-        return None
-
-    def plane_through(self, direction: Pair) -> str | None:
-        for name, n in self.planes:
-            if abs(n[0] * direction[0] + n[1] * direction[1]) <= SAME:
                 return name
         return None
 
@@ -179,18 +189,6 @@ class Cell:
     def corner_outside(self, corner: int) -> str | None:
         return self.plane_outside(CORNERS[corner])
 
-    def side_source(self, side: int) -> tuple[int, int]:
-        """The held side whose controls this one's are, and the sign its slew takes."""
-        if self.oblique is not None:
-            return 0, 1
-        for m in self.motions:
-            for held in range(4):
-                if self.side_outside(held) is None and (
-                    _index(SIDES, _apply(m.matrix, SIDES[held])) == side
-                ):
-                    return held, m.turn * SLEW_SIGN[held] * SLEW_SIGN[side]
-        raise CellError(f"no side of the cell gives side {side}")
-
     def corner_source(self, corner: int) -> int:
         for m in self.motions:
             for held in range(4):
@@ -199,12 +197,6 @@ class Cell:
                 ):
                     return held
         raise CellError(f"no corner of the cell gives corner {corner}")
-
-    def no_slew(self, side: int) -> str | None:
-        """The plane that crosses this side's middle, where a slew would break the symmetry about
-        it (oml.md section 3.2); an oblique plane makes every side's controls one, so that none may
-        slew."""
-        return self.oblique or self.plane_through(SIDES[side])
 
     def center(self, y: float, z: float) -> tuple[Pair, dict[int, str]]:
         """The section center the planes leave of (y, z), and the plane that fixes each coordinate
@@ -236,15 +228,15 @@ class Cell:
         a plane is the difference of two mirrored points, square to it whatever they are."""
         for t in stretch.t:
             if t < self.t_start - SAME_T:
-                raise CellError(self._beyond(t, self.start_plane), "t")
+                raise CellError(self._beyond(t, self.start_plane[0]), "t")
             if t > self.t_end + SAME_T:
-                raise CellError(self._beyond(t, self.end_plane), "t")
+                raise CellError(self._beyond(t, self.end_plane[0]), "t")
         if T_ROUND not in stretch.t:
             raise CellError(
                 f"must hold {T_ROUND}, the right side's middle, where OpenVSP starts a section",
                 "t",
             )
-        for at_start, name, limit in (
+        for at_start, (name, n), limit in (
             (True, self.start_plane, self.t_start),
             (False, self.end_plane, self.t_end),
         ):
@@ -254,16 +246,14 @@ class Cell:
                 if stretch.smooth is not None:
                     raise CellError(
                         f"must run from {self.t_start!r} to {self.t_end!r}, the cell's, with a "
-                        f"segment end on each plane; it stops at {t!r} short of plane {name!r}",
+                        f"segment end on each plane; it stops at {t!r} short of {name}",
                         "t",
                     )
                 continue
-            n = next(n for p, n in self.planes if p == name)
             p = (points[0][0] * width, points[0][1] * height)
             if abs(n[0] * p[0] + n[1] * p[1]) > ON_PLANE * max(width, height):
                 raise CellError(
-                    f"puts t = {limit!r}, which lies on mirror plane {name!r}, at "
-                    f"{list(points[0])}, off it",
+                    f"puts t = {limit!r}, which lies on {name}, at {list(points[0])}, off it",
                     "points",
                 )
             for q in points[1:] if handles else ():
@@ -272,7 +262,7 @@ class Cell:
                 if size > ON_PLANE * max(width, height):
                     if abs(n[0] * v[1] - n[1] * v[0]) > ON_PLANE * size:
                         raise CellError(
-                            f"leave {list(points[0])} on mirror plane {name!r} other than square "
+                            f"leave {list(points[0])} on {name} other than square "
                             "to it, which would make an edge there (oml.md section 3.4 item 3)",
                             "points",
                         )
@@ -280,8 +270,8 @@ class Cell:
 
     def _beyond(self, t: float, plane: str) -> str:
         return (
-            f"holds {t!r}, outside the symmetry cell's {self.t_start!r} to {self.t_end!r}: mirror "
-            f"plane {plane!r} gives the points beyond it; remove them"
+            f"holds {t!r}, outside the symmetry cell's {self.t_start!r} to {self.t_end!r}: "
+            f"{plane} gives the points beyond it; remove them"
         )
 
     def unfold(self, stretch: Stretch, width: float, height: float) -> Stretch:
@@ -378,8 +368,39 @@ def _cut_at(ring: Stretch, t: float) -> Stretch:
     )
 
 
-def cell(planes: Sequence[tuple[str, Pair]]) -> Cell:
-    """The cell of planes given by name and by their normals' (y, z).
+def _side_rules(
+    facing: Sequence[tuple[str, Pair]], ties: int, held: Sequence[int]
+) -> tuple[tuple[tuple[int, int], ...], tuple[str | None, ...]]:
+    """Each side's source among those held with its slew's sign, and the plane that allows it no
+    slew. The last `ties` planes are a station's own symmetry, which ties values as OpenVSP's side
+    ties do: a side such a plane crosses keeps its own slew (oml.md section 2.3). A mirror plane
+    allows a side it crosses none, nor a side whose slew it and the others would make its own
+    opposite."""
+    sources: dict[int, tuple[int, int]] = {}
+    still: dict[int, str] = {}
+    for first in held:
+        sources.setdefault(first, (first, 1))
+        group = [first]
+        for i in group:  # grows as it is read
+            for k, (name, n) in enumerate(facing):
+                j = _index(SIDES, _apply(_reflection(n).matrix, SIDES[i]))
+                assert j is not None
+                tied = k >= len(facing) - ties
+                sign = sources[i][1] * (1 if i == j and tied else -SLEW_SIGN[i] * SLEW_SIGN[j])
+                if j not in sources:
+                    sources[j] = (first, sign)
+                    group.append(j)
+                elif sources[j] != (first, sign):
+                    still.setdefault(first, name)
+        for i in group:
+            if first in still:
+                still[i] = still[first]
+    return tuple(sources[i] for i in range(4)), tuple(still.get(i) for i in range(4))
+
+
+def cell(planes: Sequence[tuple[str, Pair]], ties: Sequence[tuple[str, Pair]] = ()) -> Cell:
+    """The cell of a body's mirror planes and of a station's own symmetry, `ties`, each given by the
+    words a refusal names it with and by its normal's (y, z).
 
     The body is built in the cell and repeated across each plane in turn (oml.md section 3.2), so
     each plane doubles what there is. That covers the section exactly once only where the planes
@@ -387,11 +408,14 @@ def cell(planes: Sequence[tuple[str, Pair]]) -> Cell:
     apart. Other sets are refused here rather than built as overlapping or open bodies."""
     reference = (math.cos(REFERENCE_RAD), math.sin(REFERENCE_RAD))
     facing = []
-    for name, n in planes:
+    for name, n in (*planes, *ties):
         sign = math.copysign(1.0, n[0] * reference[0] + n[1] * reference[1])
         facing.append((name, (sign * n[0] + 0.0, sign * n[1] + 0.0)))
     if not facing:
-        return Cell((), (IDENTITY,), 0.0, T_ROUND, "", "", None, None)
+        whole = tuple((i, 1) for i in range(4))
+        return Cell(
+            (), (IDENTITY,), 0.0, T_ROUND, NO_PLANE, NO_PLANE, None, None, whole, (None,) * 4
+        )
     reflections = [_reflection(n) for _, n in facing]
     motions = [IDENTITY]
     wanted = 2 ** len(facing)
@@ -406,7 +430,7 @@ def cell(planes: Sequence[tuple[str, Pair]]) -> Cell:
     for name, n in facing:
         for d in ((n[1], -n[0]), (-n[1], n[0])):
             if all(m[0] * d[0] + m[1] * d[1] > -SAME for _, m in facing):
-                bounds.append((math.atan2(d[1], d[0]), name))
+                bounds.append((math.atan2(d[1], d[0]), (name, n)))
     # The cell holds the reference, just above +y, so its lower edge is at or below +y.
     below = max(((a, p) for a, p in bounds if a <= SAME), default=None)
     above = min(((a, p) for a, p in bounds if a > SAME), default=None)
@@ -420,7 +444,7 @@ def cell(planes: Sequence[tuple[str, Pair]]) -> Cell:
         or abs((above[0] - below[0]) * wanted - 2 * math.pi) > SAME * wanted
     ):
         raise CellError(
-            f"{[name for name, _ in facing]} do not divide the section into 2^k equal parts for "
+            f"{', '.join(name for name, _ in facing)}: these do not divide the section into 2^k equal parts for "
             f"k = {wanted.bit_length() - 1} planes, so mirroring the part between them across each "
             "in turn would not cover it once: give one plane, two at right angles, or three 45 "
             "degrees apart such as y = 0, z = 0 and y = z (oml.md section 3.2)"
@@ -437,6 +461,16 @@ def cell(planes: Sequence[tuple[str, Pair]]) -> Cell:
             diagonal = diagonal or name
         elif min(abs(ny), abs(nz)) > SAME:
             oblique = oblique or name
+    if oblique is None:
+        held = [
+            i
+            for i, d in enumerate(SIDES)
+            if all(n[0] * d[0] + n[1] * d[1] >= -SAME for _, n in facing)
+        ]
+        sources, no_slew = _side_rules(facing, len(ties), held)
+    else:
+        # Every side's controls are the right side's, and a slew would have to be its own opposite.
+        sources, no_slew = ((0, 1),) * 4, (oblique,) * 4
     return Cell(
         tuple(facing),
         tuple(motions),
@@ -446,4 +480,6 @@ def cell(planes: Sequence[tuple[str, Pair]]) -> Cell:
         below[1],
         oblique,
         diagonal,
+        sources,
+        no_slew,
     )

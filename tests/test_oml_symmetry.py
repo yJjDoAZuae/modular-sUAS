@@ -94,7 +94,7 @@ def _mirror_gap_m(st: od.Station, normal) -> float:
 @pytest.mark.parametrize("planes", list(STRETCH))
 def test_oml_symmetry_cell_covers_the_section_once(planes):
     """Repeated across its planes the cell covers the section once: 2^k parts for k planes."""
-    cell = od.cell_of([od.MirrorPlane(str(i), n) for i, n in enumerate(PLANES[planes])])
+    cell = od.cell_of(tuple(od.MirrorPlane(str(i), n) for i, n in enumerate(PLANES[planes])))
     assert (cell.t_start, cell.t_end) == STRETCH[planes]
     assert (cell.t_end - cell.t_start) * 2 ** len(PLANES[planes]) == 4.0
     assert len(cell.motions) == 2 ** len(PLANES[planes])
@@ -338,7 +338,7 @@ def test_oml_symmetry_free_form_reflects(case):
         ("polygon on both", "[0.0, 0.5]", "[0.1, 0.5]", "section.points", "off it"),
         ("polygon on both", "[0.3, 0.5]", "[0.3, 0.4]", "section.points", "square"),
         ("bezier both", "[0.3, 0.5]", "[0.3, 0.45]", "section.points", "square"),
-        ("bezier both", "[3.0, 4.0]", "[3.1, 4.0]", "section.t", "short of plane 'p0'"),
+        ("bezier both", "[3.0, 4.0]", "[3.1, 4.0]", "section.t", "short of mirror plane 'p0'"),
         ("bezier both", "[[0.0, 0.5], ", "[[0.0, 0.5], [0.1, 0.5], ", "section.points", "one more"),
     ],
 )

@@ -209,6 +209,20 @@ The body is built in the cell and mirrored across each plane in turn
 where $k$ planes leave $1/2^k$ of it. A loft's planes are therefore one, two at right angles, or
 three 45° apart such as $y = 0$, $z = 0$ and $y = z$; another set is refused, naming its planes.
 
+**A station may name its own symmetry**, `symmetry`, about the vertical and level lines through its
+own center: `left_right`, `top_bottom` or `both`. The station then holds only the values of the
+cell its symmetry and the segment's planes leave together, under the table and rules above, with
+two differences. The symmetry says nothing about the center, so `y_m` and `z_m` are given. And it
+sets no limit on a slew: the `slew_rad` of a side it crosses is that side's own value, as
+OpenVSP's ties leave it, so the surface need not be symmetric there. A symmetry the segment's planes
+already give every station is refused, as is one that with an inclined plane leaves no cell.
+
+It is OpenVSP's own settings: the ties of the loft controls (`RLSym`, `TBSym`), a rounded
+rectangle's radius symmetry and an edit curve's left-to-right symmetry. The import names what
+every setting OpenVSP has for the section agrees on and the section's own values have; OpenVSP
+turns them on for a new section, so an imported station may name a symmetry nobody chose. A
+diagonal has no setting in OpenVSP and cannot be named.
+
 ### `[segment.copies]`
 
 OpenVSP's component symmetry: copies of the whole segment reflected in planes (`Sym_Planar_Flag`)
@@ -248,6 +262,7 @@ the cowls refuse a segment with copies (cowl.md OQ-DES-CW44).
 | `x_m` | float | m | Not less than the previous station's | Position along the segment's own $x$ axis, from its origin. Two stations may share it. The import starts a segment's stations at 0 and carries where the first one sits in `location_m` |
 | `y_m` | float | m | Optional, default 0 | Section center's offset toward $+y$ |
 | `z_m` | float | m | Optional, default 0 | Section center's offset upward |
+| `symmetry` | string | — | ∈ {`left_right`, `top_bottom`, `both`}; optional, default none; not what the segment's mirror planes already give | The section's own symmetry, whose values the reader derives (`[[segment.mirror_plane]]`, above) |
 | `continuity` | integer | — | ∈ {0, 1, 2}; 0 at the first and last station; optional, default 0 | Parametric continuity along the body at this station (OpenVSP's `ContinuityTop`) |
 | `points_along` | integer | — | ∈ [2, 1000]; required on every station but the first, refused on the first | Points along the span from the previous station to this one (OpenVSP's `SectTess_U` on this station's cross-section). Where an export adds stations inside the span, it divides these among the span's segments ([oml.md §5](../design/oml.md#5-export-to-openvsp--5)) |
 | `section` | table | — | Required | The cross-section, below |

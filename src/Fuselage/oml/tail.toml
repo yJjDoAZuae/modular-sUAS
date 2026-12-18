@@ -15,6 +15,7 @@ normal = [0.0, 1.0, 0.0]
 [[segment.station]]
 name = "station_1"
 x_m = 0.0
+symmetry = "top_bottom"
 
 [segment.station.section]
 type = "rounded_rectangle"

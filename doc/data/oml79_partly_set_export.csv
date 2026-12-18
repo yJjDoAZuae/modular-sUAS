@@ -1,0 +1,13 @@
+# How far OpenVSP 3.50.5's surface is from the FreeCAD loft's at a station that sets some sides and leaves others blank, for ways of writing it, measured 2026-12-18 for oml.md OQ-DES-OML79.
+# Squares of 100, 90 and 60 mm with 10 mm corners at x = 0, 50 and 100 mm unless the body says otherwise, no mirror plane; the middle one C2 and set as named, with curvature 0 (C1 and no curvature where it says so); the end ones every side at 0 and -10 deg with curvature 0, or blank.
+# Each distance is the largest from 240 points of each span of the loft's surface, 5 along it at each of 48 around it, to the nearest of OpenVSP's, by its own projection. The last two columns change the middle station itself, on both sides of the comparison.
+body,"parameters that read back changed, as written now","as written now, mm","written wholly blank, mm","blank sides set to the values found, mm","the same, its own values toward each neighbor, mm","for scale: every side blank in both, mm","for scale: every side set in both, mm"
+"top and bottom set at -5 deg, ends blank",24,18.852,3.0242,1.8852,1.8852,0.1379,0.7514
+"top and bottom set at -5 deg, ends set",24,7.702,3.6315,1.4235,1.4235,0.7156,0.1821
+"top and bottom set at -5 deg, C1, ends set",18,2.287,4.0317,1.3023,1.3023,1.8958,1.1276
+"top and bottom set at -20 deg, ends set",24,7.702,1.4925,0.8264,0.8264,0.7156,0.1821
+"left and right set at -5 deg, ends set",36,3.632,3.6315,1.4235,1.4235,0.7156,0.1821
+"left and right set at -20 deg, ends set",36,1.493,1.4925,0.8264,0.8264,0.7156,0.1821
+"bottom alone set at -5 deg, ends set",18,3.632,3.6315,1.5888,1.5888,0.7156,0.1821
+"top and bottom set at -5 deg, spans 30 and 60 mm, ends set",24,4.961,2.2598,1.2032,1.2032,0.4497,0.2484
+"top and bottom set at -5 deg, 85 mm circle, ends set",24,8.378,3.3007,1.3264,1.3264,1.7115,0.2076
