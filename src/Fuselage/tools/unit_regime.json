@@ -1253,6 +1253,10 @@
    "reason": "a fraction of a length",
    "unit": "none"
   },
+  "oml.loft.SAME_PART": {
+   "reason": "a fraction of a station's length scale",
+   "unit": "none"
+  },
   "oml.loft.SIDE_ANGLES_RAD": {
    "reason": "each side's midpoint direction",
    "unit": "rad"
@@ -3053,7 +3057,7 @@
    "reason": "dimensionless: parameter-range ends, and the 1 of a parameter range divided into grid cells"
   },
   "oml.loft": {
-   "allowed": 29,
+   "allowed": 33,
    "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
   },
   "oml.sections": {

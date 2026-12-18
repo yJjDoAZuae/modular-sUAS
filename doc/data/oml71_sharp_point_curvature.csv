@@ -1,0 +1,27 @@
+# Second derivatives at a square corner whose sides' parts along the body differ, measured 2026-12-18 for oml.md OQ-DES-OML71.
+# The span from the 100 mm square to the 80 mm square 50 mm on, square corners, l = 50.99 mm, the top and bottom at one angle and the sides at another, every side's curvature K; strengths already scaled to equal speeds. Each side is a flat wrap, so its surface is one profile (x, nu) along the body: the quintic Hermite of its stations' positions, first and second derivatives. move_mm: the largest distance of the side's profile under the alternative from its profile with its curvature as set.
+case,curvature_K,alternative,top_move_mm,side_move_mm,note
+top -2.0 sides -5.0,0.5,1 mean part along the body,0.0069,0.0061,
+top -2.0 sides -5.0,0.5,2 curvature scaled,0.5698,0.2338,
+top -2.0 sides -5.0,0.5,3 none along the body,0.0092,0.0203,
+top -2.0 sides -5.0,1.0,1 mean part along the body,0.0141,0.0126,
+top -2.0 sides -5.0,1.0,2 curvature scaled,1.1407,0.4677,
+top -2.0 sides -5.0,1.0,3 none along the body,0.0189,0.0419,
+top -3.0 sides -15.0,0.5,1 mean part along the body,0.0260,0.0132,
+top -3.0 sides -15.0,0.5,2 curvature scaled,1.5170,0.3154,
+top -3.0 sides -15.0,0.5,3 none along the body,0.0132,0.0331,
+top -3.0 sides -15.0,1.0,1 mean part along the body,0.0533,0.0309,
+top -3.0 sides -15.0,1.0,2 curvature scaled,3.0376,0.6309,
+top -3.0 sides -15.0,1.0,3 none along the body,0.0270,0.0771,
+top 0.0 sides -5.0,0.5,1 mean part along the body,0.0124,0.0101,
+top 0.0 sides -5.0,0.5,2 curvature scaled,,,refused: a side with no part along the body cannot be scaled to one
+top 0.0 sides -5.0,0.5,3 none along the body,0.0000,0.0203,
+top 0.0 sides -5.0,1.0,1 mean part along the body,0.0253,0.0210,
+top 0.0 sides -5.0,1.0,2 curvature scaled,,,refused: a side with no part along the body cannot be scaled to one
+top 0.0 sides -5.0,1.0,3 none along the body,0.0000,0.0419,
+top 5.0 sides -5.0,0.5,1 mean part along the body,0.0291,0.0203,
+top 5.0 sides -5.0,0.5,2 curvature scaled,0.6923,0.7800,
+top 5.0 sides -5.0,0.5,3 none along the body,0.0291,0.0203,
+top 5.0 sides -5.0,1.0,1 mean part along the body,0.0587,0.0418,
+top 5.0 sides -5.0,1.0,2 curvature scaled,1.3849,1.5599,
+top 5.0 sides -5.0,1.0,3 none along the body,0.0587,0.0418,

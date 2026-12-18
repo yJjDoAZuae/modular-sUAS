@@ -1,0 +1,14 @@
+case,kink_deg_equal_t,largest_curvature_ratio_equal_t,least_curvature_ratio_equal_t,kink_deg_pieces,largest_curvature_ratio_pieces,least_curvature_ratio_pieces
+"100x60 mm, 10 mm corners, to 100x60 n 2",2.80,0.70,0.046,0.02,0.78,0.050
+"100x60 mm, 10 mm corners, to 100x60 n 3",3.30,0.73,0.000,0.03,0.83,0.000
+"100x60 mm, 10 mm corners, to 100x60 n 4",3.93,0.89,0.000,0.04,0.88,0.000
+"100x100 mm, 10 mm corners, to 100x60 n 2",3.12,0.87,0.046,0.02,0.93,0.038
+"100x100 mm, 5 mm corners, to 80x80 n 4",2.02,0.72,0.000,0.04,0.83,0.000
+"100x60 mm, 10 mm corners, to 100x60 n 1.5",3.51,0.62,0.003,0.02,0.55,0.004
+"100x60 mm, 10 mm corners, to a general fuselage section 100x60 mm, default strengths, upper quarter",2.83,0.71,0.047,0.02,0.78,0.049
+"100x60 mm, 10 mm corners, to a general fuselage section 100x60 mm, strengths 1.2, upper quarter",2.11,0.88,0.015,0.03,0.83,0.011
+"100x60 mm, 10 mm corners, to a general fuselage section 100x60 mm, widest point 12 mm low, upper quarter",2.22,0.62,0.062,0.02,0.66,0.083
+"100x60 mm, 10 mm corners, to a symmetric NACA 4-digit 12% thick, 100 mm chord, trailing half",6.14,0.80,0.003,0.02,1.05,0.005
+"100x60 mm, 10 mm corners, to a symmetric NACA 4-digit 12% thick, 100 mm chord, leading half",6.26,0.42,0.001,0.02,0.32,0.001
+"100x60 mm, 10 mm corners, to a symmetric NACA 4-digit 30% thick, 100 mm chord, trailing half",5.18,0.74,0.008,0.02,0.91,0.011
+"100x60 mm, 10 mm corners, to a symmetric NACA 4-digit 30% thick, 100 mm chord, leading half",4.88,0.76,0.014,0.03,0.92,0.019

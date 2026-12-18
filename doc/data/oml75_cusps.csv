@@ -1,0 +1,19 @@
+handle_length_over_radius,angle_deg,direction_at_cusp,sides_apart_mm,closed,valid,self_intersection_check,volume_mm3,volume_by_slices_mm3
+0.3333,-5.0,shared,0.00e+00,True,True,True,67883.561,67883.615
+0.3333,-5.0,each side's own,1.28e+00,False,False,False,0.000,67752.437
+0.3333,5.0,shared,0.00e+00,True,True,fails: face self-intersects,68056.925,68056.977
+0.3333,5.0,each side's own,1.28e+00,False,False,False,0.000,68126.904
+0.3333,-20.0,shared,0.00e+00,True,True,True,67599.058,67599.113
+0.3333,-20.0,each side's own,5.02e+00,False,False,False,0.000,66736.387
+0.6,-5.0,shared,0.00e+00,True,True,True,115732.251,115732.296
+0.6,-5.0,each side's own,1.28e+00,False,False,False,0.000,115638.580
+0.6,5.0,shared,0.00e+00,True,True,True,115918.228,115918.272
+0.6,5.0,each side's own,1.28e+00,False,False,False,0.000,115945.219
+0.6,-20.0,shared,0.00e+00,True,True,True,115462.386,115462.432
+0.6,-20.0,each side's own,5.02e+00,False,False,False,0.000,114713.659
+0.1,-5.0,shared,0.00e+00,True,True,True,33153.076,33153.123
+0.1,-5.0,each side's own,1.28e+00,False,False,False,0.000,32989.621
+0.1,5.0,shared,0.00e+00,True,True,True,33314.627,33314.673
+0.1,5.0,each side's own,1.28e+00,False,False,False,0.000,33422.664
+0.1,-20.0,shared,0.00e+00,True,True,True,32851.227,32851.275
+0.1,-20.0,each side's own,5.02e+00,False,False,False,0.000,31895.856

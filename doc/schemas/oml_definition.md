@@ -291,8 +291,9 @@ A tool writes `t` from the neighbors, with a weight between them that the design
 stays the designer's to edit. The FreeCAD loft does not yet build spans touching a free-form
 station, and refuses them.
 
-`super_ellipse`, `file_fuse` and every type not listed here are refused, naming the station and
-the type ([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean)).
+Every OpenVSP cross-section type is to be supported at a station. Those not listed here, the
+superellipse, the general fuselage, file and pilot-view sections and the airfoils, are refused until
+they are added, naming the station and the type ([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean)).
 
 **No spread rule.** A section has no key choosing how its loft controls change across a corner.
 Every corner spreads its sides' controls by the same quintic rule

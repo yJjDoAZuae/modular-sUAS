@@ -15,7 +15,13 @@ import pytest
 from conftest import requires_freecad  # noqa: E402
 from oml import caps, loft, net
 from oml import definition as od
-from test_oml_loft import _derivatives, _tip_body  # noqa: E402
+from test_oml_loft import (  # noqa: E402
+    STRAIGHT_TAPER_RAD,
+    _derivatives,
+    _tip_body,
+    square_corner_body,
+    square_corner_checks,
+)
 
 pytestmark = requires_freecad
 
@@ -498,3 +504,40 @@ def test_oml_solid_placed_segments_move_rigidly(solid):
         r, t = pl.placement(definition, segment)
         moved = points @ r.T + t * net.MM_PER_M
         assert max(solid.distances_to_solid_mm(built, moved.tolist())) < PLACED_SURFACE_MM
+
+
+#: The frustum between the 100 mm and 80 mm squares 50 mm apart, in mm^3: h (A0 + A1 + sqrt(A0 A1)) / 3.
+FRUSTUM_MM3 = 50.0 * (100.0**2 + 80.0**2 + 100.0 * 80.0) / 3.0
+
+
+@pytest.mark.parametrize("angle", [math.radians(-5.0), STRAIGHT_TAPER_RAD], ids=["-5", "taper"])
+def test_oml_loft_square_corner_shared_direction_closes(solid, angle):
+    """A 100 mm square to an 80 mm square 50 mm on, both with square corners, every side at the
+    same angle: one valid closed solid, every side its own flat wrap, and at the straight taper
+    the exact frustum (oml.md section 3.3; oml59_square_corner.csv)."""
+    body = square_corner_body((0.0, 0.0), angle, closed=True)
+    assert square_corner_checks(body)["spread"] < 1e-9
+    got = solid.summary(solid.build(net.control_net(body, 1.0)))
+    assert got["valid"] and got["closed"] and got["solids"] == 1
+    if angle == STRAIGHT_TAPER_RAD:
+        assert got["volume_mm3"] == pytest.approx(FRUSTUM_MM3, rel=1e-9)
+
+
+@pytest.mark.parametrize("angle_deg", [-5.0, -10.0])
+def test_oml_loft_square_to_rounded_corner_no_fold(solid, angle_deg):
+    """A 100 mm square with square corners to an 80 mm square with 10 mm corners: one valid closed
+    solid, and no corner patch runs back over itself, its direction around the body agreeing at
+    every point along it with the rounded corner's (oml59_square_corner.csv)."""
+    body = square_corner_body((0.0, 0.01), math.radians(angle_deg), closed=True)
+    got = square_corner_checks(body)
+    assert got["definition"] < 1e-15 and got["gap"] < 1e-15
+    corners = [p for p in got["patches"] if got["span"].a.pieces[p.piece].is_corner]
+    assert corners
+    for p in corners:
+        for s in np.linspace(0.01, 1.0, 50):
+            for f in np.linspace(0.05, 0.95, 19):
+                here = _derivatives(p, s, f)[1]
+                far = _derivatives(p, 1.0, f)[1]
+                assert here @ far > 0.0
+    summary = solid.summary(solid.build(net.control_net(body, 1.0)))
+    assert summary["valid"] and summary["closed"] and summary["solids"] == 1

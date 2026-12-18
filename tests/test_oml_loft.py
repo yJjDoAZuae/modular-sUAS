@@ -650,3 +650,174 @@ def test_oml_loft_patch_normal_is_exact():
             expected = np.cross(ds, df)
             expected /= np.linalg.norm(expected)
             assert loft.patch_normal(patch, s, f) == pytest.approx(expected, abs=1e-12)
+
+
+# ------------------------------------------------------------------------------- square corners
+
+
+def square_corner_body(
+    corner_radii_m: tuple[float, float],
+    angle_rad: float,
+    top_angle_rad: float | None = None,
+    planes: str = "",
+    closed: bool = False,
+) -> od.Segment:
+    """A 100 mm square to an 80 mm square 50 mm on (oml59_square_corner.csv), each with the given
+    corner radius, every side at `angle_rad` toward the span but the top and bottom, which take
+    `top_angle_rad` where it is given; `closed` closes both ends flat."""
+    text = (
+        'format = 1\nname = "Body"\n[[segment]]\nname = "Body"\n[segment.tessellation]\n'
+        "points_round = 17\n" + planes
+    )
+    for i, (width, radius) in enumerate(zip((0.1, 0.08), corner_radii_m, strict=True)):
+        along = "points_along = 10\n" if i else ""
+        along += 'closure = { type = "flat" }\n' if closed else ""
+        text += (
+            f'\n[[segment.station]]\nname = "s{i}"\nx_m = {0.05 * i!r}\n{along}'
+            f'[segment.station.section]\ntype = "rounded_rectangle"\nwidth_m = {width!r}\n'
+            f"height_m = {width!r}\ncorner_radius_m = {radius!r}\n"
+            "[segment.station.controls.both.all_sides]\n"
+            f"angle_rad = {angle_rad!r}\nstrength = 1.0\ncurvature = 0.0\n"
+        )
+        if top_angle_rad is not None:
+            for side in ("top", "bottom"):
+                text += f"[segment.station.controls.both.{side}]\nangle_rad = {top_angle_rad!r}\n"
+    return od.only_segment(od.parse(text, "body.toml"))
+
+
+#: The straight taper from the 100 mm square to the 80 mm one 50 mm on: atan(0.2).
+STRAIGHT_TAPER_RAD = -math.atan(0.2)
+
+
+def _side_patches(patches: list[loft.Patch], axis: int) -> list[loft.Patch]:
+    """The patches of the side facing +y (axis 1) or +z (axis 2): their middles lie farther out
+    along it than across."""
+    out = []
+    for p in patches:
+        mid = loft.patch_point(p, 0.5, 0.5)
+        if mid[axis] > abs(mid[3 - axis]) + 1e-6:
+            out.append(p)
+    return out
+
+
+def square_corner_checks(body: od.Segment) -> dict:
+    """What the square-corner tests measure on the span's exact patches: their largest distance
+    from the definition, the largest gap between neighboring patches, and each side's largest
+    spread across it, at one point along the body, along its normal (zero on a flat wrap)."""
+    span = loft.layout(body, 0)
+    patches = loft.span_patches(body, 0)
+    grid = np.linspace(0.0, 1.0, 9)
+    worst = 0.0
+    for p in patches:
+        lo, hi = p.v_range
+        for s in grid:
+            for f in grid:
+                want = loft.defining_point(span, p.piece, s, lo + (hi - lo) * f)
+                worst = max(worst, float(np.linalg.norm(loft.patch_point(p, s, f) - want)))
+    gap = max(
+        float(np.linalg.norm(loft.patch_point(p, s, 1.0) - loft.patch_point(q, s, 0.0)))
+        for p, q in zip(patches, patches[1:] + patches[:1], strict=True)
+        for s in grid
+    )
+    spread = 0.0
+    for axis in (1, 2):
+        for p in _side_patches(patches, axis):
+            for s in grid:
+                values = [loft.patch_point(p, s, f)[axis] for f in grid]
+                spread = max(spread, max(values) - min(values))
+    return {"patches": patches, "span": span, "definition": worst, "gap": gap, "spread": spread}
+
+
+def test_oml_loft_square_corner_patches_exact_and_closed():
+    """Between two squares with square corners each corner piece has no area and is dropped, the
+    sides meet at the corners, the patches are the definition to rounding, and every side is its
+    own flat wrap (oml.md section 3.3; oml_loft.md section 4.5)."""
+    for angle in (math.radians(-5.0), STRAIGHT_TAPER_RAD):
+        got = square_corner_checks(square_corner_body((0.0, 0.0), angle))
+        assert len(got["patches"]) == 8
+        assert got["definition"] < 1e-15 and got["gap"] < 1e-15
+        assert got["spread"] < 1e-9
+
+
+def _to_polyline(points: np.ndarray, q: np.ndarray) -> float:
+    """The distance from `q` to the polyline through `points`, onto its nearest segments."""
+    k = int(np.argmin(np.linalg.norm(points - q, axis=1)))
+    best = math.inf
+    for j in (k - 1, k):
+        if 0 <= j < len(points) - 1:
+            u = points[j + 1] - points[j]
+            t = min(1.0, max(0.0, float((q - points[j]) @ u / (u @ u))))
+            best = min(best, float(np.linalg.norm(points[j] + t * u - q)))
+    return best
+
+
+def test_oml_loft_square_corner_equal_speeds():
+    """The square span with the top and bottom at -2 degrees and the sides at -5: each station's
+    sides take the mean speed along the body, the top and bottom by strength 0.9984 and the sides
+    1.0016, each change reported naming the station and the side; each side moves less than
+    0.003 mm from the surface its strength as set gives it (oml59_sharp_point_cases.csv)."""
+    body = square_corner_body((0.0, 0.0), math.radians(-5.0), math.radians(-2.0))
+    got = square_corner_checks(body)
+    span = got["span"]
+    for ss in (span.a, span.b):
+        strengths = [c.strength for c in ss.sides]
+        assert strengths == pytest.approx([1.0016, 0.9984, 1.0016, 0.9984], abs=5e-5)
+    assert len(span.notes) == 8
+    assert all("'s0'" in n or "'s1'" in n for n in span.notes)
+    assert {n.split(" the ")[1].split(" side")[0] for n in span.notes} == {
+        "right",
+        "bottom",
+        "left",
+        "top",
+    }
+    assert got["definition"] < 1e-15 and got["gap"] < 1e-15
+    # Each side against its profile with its strength as set: the quintic Hermite of its station
+    # positions and derivatives, the same for every point across a flat wrap.
+    scale = loft.length_scale_m(body, 0)
+    for axis, angle in ((1, math.radians(-5.0)), (2, math.radians(-2.0))):
+        d = scale * np.array([math.cos(angle), math.sin(angle)])
+        s = np.linspace(0.0, 1.0, 2001)
+        h0, h1 = 1 - 10 * s**3 + 15 * s**4 - 6 * s**5, s - 6 * s**3 + 8 * s**4 - 3 * s**5
+        h4, h5 = -4 * s**3 + 7 * s**4 - 3 * s**5, 10 * s**3 - 15 * s**4 + 6 * s**5
+        start, end = np.array([0.0, 0.05]), np.array([0.05, 0.04])
+        profile = np.outer(h0, start) + np.outer(h1, d) + np.outer(h4, d) + np.outer(h5, end)
+        for p in _side_patches(got["patches"], axis):
+            for sf in np.linspace(0.0, 1.0, 11):
+                for f in np.linspace(0.0, 1.0, 5):
+                    q = loft.patch_point(p, sf, f)
+                    assert _to_polyline(profile, np.array([q[0], q[axis]])) < 3e-6
+
+
+def test_oml_loft_square_corner_on_mirror_plane_refused():
+    """A square station with square corners under the diagonal plane, which crosses its corners
+    and cannot meet them square, is refused, naming the station and the plane (section 3.4 item
+    3)."""
+    diagonal = (
+        '[[segment.mirror_plane]]\nname = "diagonal"\n'
+        f"normal = [0.0, {math.sqrt(0.5)!r}, {-math.sqrt(0.5)!r}]\n"
+    )
+    body = square_corner_body((0.0, 0.01), -0.1, planes=diagonal)
+    with pytest.raises(loft.LoftRefused, match="station 's0'.*mirror plane 'diagonal'"):
+        loft.layout(body, 0)
+
+
+def test_oml_loft_square_corner_differing_second_derivatives_refused():
+    """Square corners whose sides have a curvature and leave at different angles have second
+    derivatives whose parts along the body differ, which no one second derivative gives both
+    sides: refused, naming the station and the two sides, while OQ-DES-OML71 is open."""
+    body = square_corner_body((0.0, 0.0), math.radians(-5.0), math.radians(-2.0))
+    curved = replace(
+        body,
+        stations=tuple(
+            replace(
+                st,
+                controls={
+                    d: {side: replace(c, curvature=0.5) for side, c in sides.items()}
+                    for d, sides in st.controls.items()
+                },
+            )
+            for st in body.stations
+        ),
+    )
+    with pytest.raises(loft.LoftRefused, match=r"station 's0'.*sides.*OQ-DES-OML71"):
+        loft.layout(curved, 0)

@@ -1,0 +1,8 @@
+openvsp_section,departure_from_even_length_per_quarter_in_t,departure_from_even_length_per_half_in_t,departure_from_even_eccentric_angle_in_t
+ELLIPSE 2.5 x 1.5,0.0775,0.0775,0.0046
+SUPER_ELLIPSE 2.5 x 1.5 n 4,0.0000,0.0000,0.1066
+"SUPER_ELLIPSE n 4, top 2",0.0000,0.0001,0.1066
+FOUR_SERIES 12 %,0.0000,0.0000,
+CST_AIRFOIL,0.0000,0.0001,
+WEDGE,0.0000,0.0000,
+BICONVEX,0.0000,0.0000,

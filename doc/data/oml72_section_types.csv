@@ -1,0 +1,7 @@
+openvsp_type,case,openvsp_to_curve,curve_to_openvsp,section_size
+GENERAL_FUSE,default,7.02e-16,7.02e-16,3
+GENERAL_FUSE,"angles 60 and 110, width low, strengths 0.5 to 1.2",8.01e-16,8.01e-16,3
+FILE_FUSE,"20 points, the closed cubic with central-difference slopes",7.11e-06,7.17e-06,3
+FILE_FUSE,"40 points, the closed cubic with central-difference slopes",4.89e-06,4.86e-06,3
+AC25_773,"CockpitSide 1, a polygon",2.56e-14,2.27e-14,140
+AC25_773,"CockpitSide 2, a polygon",2.27e-14,2.27e-14,140
