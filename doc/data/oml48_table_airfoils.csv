@@ -1,5 +1,6 @@
 # Constructions of a smooth curve from an airfoil coordinate table (oml.md OQ-DES-OML48). Measured 2026-12-15 on the upper surfaces of OpenVSP 3.50.5's example tables n0012.dat, clarky_Lednicer.dat and e205_Selig.dat.
 # Curvature extrema: local maxima and minima of the analytic curvature between 0.5 % and 99 % of the chord. Distances as fractions of the chord. smooth: Reinsch smoothing spline (bending penalty); faired: cubic B-spline with a knot at each point and a penalty on the squared third derivative; both with the largest penalty that keeps every point within the stated distance. The exact shape is the NACA 0012 open-edge formula.
+# Superseded 2026-12-18 by oml87_table_constructions.csv for the constructions built: these curves were of the upper surface alone, ending at the nose, and OpenVSP's takes its slopes from the parabola through three points, not from the chord between the neighbors as drawn here.
 table,construction,upper_points,decimal_places,curvature_extrema_x_0.005_to_0.99,largest_distance_to_table,largest_distance_to_exact_shape,largest_curvature_jump_at_a_point
 n0012.dat,exact shape,66,7,1,,,
 n0012.dat,OpenVSP's: C1 cubic Hermite through every point,66,7,86,0.0e+00,8.7e-05,0.64

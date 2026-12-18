@@ -1,0 +1,46 @@
+# The curves oml/airfoil_table.py draws through a table of airfoil coordinates (oml.md section 3.10), measured 2026-12-18 on OpenVSP 3.50.5's n0012.dat, clarky_Lednicer.dat and e205_Selig.dat. Each is one curve around both surfaces, held at the leading and trailing edges.
+# curvature_extrema: local extrema of the analytic curvature from 0.5 % to 99 % of the chord. Distances and curvatures over the chord. The exact NACA 0012 has 1 extremum and a nose curvature of 63.0. largest_curvature_step: at a point of the table, over the same stretch.
+# Supersedes the figures of oml48_table_airfoils.csv and oml52_fairing_measures.csv for these constructions: those drew the upper surface alone, with an end at the nose, and drew OpenVSP's curve with another rule for its slopes.
+table,construction,surface,curvature_extrema,largest_distance_from_points,largest_distance_from_exact_shape,nose_curvature,largest_curvature_step
+n0012.dat,openvsp,lower,115,0.0e+00,6.9e-06,70.6,24
+n0012.dat,openvsp,upper,115,0.0e+00,6.9e-06,70.6,24
+n0012.dat,spline,lower,10,0.0e+00,1.1e-06,64.8,0
+n0012.dat,spline,upper,10,0.0e+00,1.1e-06,64.8,0
+n0012.dat,fairing within 1e-05,lower,7,6.7e-06,6.8e-06,65.7,0
+n0012.dat,fairing within 1e-05,upper,7,6.7e-06,6.8e-06,65.7,0
+n0012.dat,fairing within 0.0001,lower,3,5.0e-05,5.4e-05,65.4,0
+n0012.dat,fairing within 0.0001,upper,3,5.0e-05,5.4e-05,65.4,0
+n0012.dat,fairing within 0.001,lower,1,4.3e-04,4.3e-04,62.7,0
+n0012.dat,fairing within 0.001,upper,1,4.3e-04,4.3e-04,62.7,0
+n0012.dat,cst degree 6,lower,1,8.2e-05,8.2e-05,67.4,0
+n0012.dat,cst degree 6,upper,1,8.2e-05,8.2e-05,67.4,0
+n0012.dat,cst degree 10,lower,3,3.0e-05,3.0e-05,66.0,0
+n0012.dat,cst degree 10,upper,3,3.0e-05,3.0e-05,66.0,0
+clarky_Lednicer.dat,openvsp,lower,76,0.0e+00,,97.1,26
+clarky_Lednicer.dat,openvsp,upper,100,0.0e+00,,108.3,19
+clarky_Lednicer.dat,spline,lower,22,0.0e+00,,95.5,0
+clarky_Lednicer.dat,spline,upper,12,0.0e+00,,95.5,0
+clarky_Lednicer.dat,fairing within 1e-05,lower,22,6.5e-06,,94.6,0
+clarky_Lednicer.dat,fairing within 1e-05,upper,12,8.6e-06,,94.6,0
+clarky_Lednicer.dat,fairing within 0.0001,lower,20,7.5e-05,,87.7,0
+clarky_Lednicer.dat,fairing within 0.0001,upper,14,8.5e-05,,87.7,0
+clarky_Lednicer.dat,fairing within 0.001,lower,11,4.2e-04,,72.9,0
+clarky_Lednicer.dat,fairing within 0.001,upper,8,8.2e-04,,72.9,0
+clarky_Lednicer.dat,cst degree 6,lower,3,6.4e-04,,77.1,0
+clarky_Lednicer.dat,cst degree 6,upper,4,1.2e-03,,77.1,0
+clarky_Lednicer.dat,cst degree 10,lower,8,9.0e-04,,82.5,0
+clarky_Lednicer.dat,cst degree 10,upper,6,8.5e-04,,82.5,0
+e205_Selig.dat,openvsp,lower,50,0.0e+00,,200.7,69
+e205_Selig.dat,openvsp,upper,54,0.0e+00,,242.0,25
+e205_Selig.dat,spline,lower,6,0.0e+00,,165.4,0
+e205_Selig.dat,spline,upper,7,0.0e+00,,165.4,0
+e205_Selig.dat,fairing within 1e-05,lower,6,2.6e-06,,165.0,0
+e205_Selig.dat,fairing within 1e-05,upper,7,6.8e-06,,165.0,0
+e205_Selig.dat,fairing within 0.0001,lower,6,2.7e-05,,160.9,0
+e205_Selig.dat,fairing within 0.0001,upper,6,7.0e-05,,160.9,0
+e205_Selig.dat,fairing within 0.001,lower,6,4.1e-04,,133.9,0
+e205_Selig.dat,fairing within 0.001,upper,8,6.6e-04,,133.9,0
+e205_Selig.dat,cst degree 6,lower,5,1.8e-03,,124.4,0
+e205_Selig.dat,cst degree 6,upper,4,1.6e-03,,124.4,0
+e205_Selig.dat,cst degree 10,lower,6,6.6e-04,,138.8,0
+e205_Selig.dat,cst degree 10,upper,6,5.0e-04,,138.8,0

@@ -241,6 +241,11 @@ def _surface(pieces: Pieces, chord_m: float) -> list[Vec]:
     return out
 
 
+def cst_surface(coefficients: Sequence[float]) -> list[Vec]:
+    """A CST surface of a chord of 1, sharp at the trailing edge, as `surfaces` gives one."""
+    return _surface(_cst(coefficients), 1.0)
+
+
 def _wedge(w: od.Wedge) -> tuple[list[Vec], list[Vec]]:
     """The wedge's lines, each surface from the leading edge back."""
     half, c = w.thickness / 2, w.chord_m

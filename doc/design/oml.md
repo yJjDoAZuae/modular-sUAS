@@ -2933,14 +2933,19 @@ stated fraction of the chord, and the 6A-series' modified a = 0.8 line
 ([naca_6series.md §2](../algorithms/naca_6series.md#2-the-mean-lines)), whose published parts do not
 meet ([OQ-DES-OML81](#open-questions)).
 
-**A table** is built by the construction the section names, one of four:
+**A table** is built by the construction the section names, one of four. The constructions and the
+reading of a coordinate file, in the Selig or the Lednicer layout, are implemented
+([`oml/airfoil_table.py`](../../src/Fuselage/tools/oml/airfoil_table.py), IP-OML-87); the section
+that names one is **not yet implemented** (IP-OML-50), since how the definition holds a table
+([OQ-DES-OML82](#open-questions)) and OpenVSP's change of its thickness
+([OQ-DES-OML83](#open-questions)) are open.
 
-| Construction | NACA 0012 table: curvature extrema (exact shape: 1) | Distance from the points |
-| --- | --- | --- |
-| OpenVSP's curve: a cubic through every point matching slope only (C1) | 86 | 0 |
-| A C2 spline through every point | 10 | 0 |
-| A fairing within a stated distance (10⁻⁵, 10⁻⁴, 10⁻³ of the chord) | 9, 3, 1 | up to the distance |
-| A CST fit of a stated degree (6, 10) | 1, 3 | 1.4 × 10⁻⁴, 5.9 × 10⁻⁵ |
+| Construction | NACA 0012 table: curvature extrema on each surface (exact shape: 1) | Nose curvature over the chord (exact shape: 63.0) | Largest distance from the points |
+| --- | --- | --- | --- |
+| OpenVSP's curve: a cubic between each two points, matching slope only (C1) | 115 | 70.6 | 0 |
+| A C2 spline through every point | 10 | 64.8 | 0 |
+| A fairing within a stated distance (10⁻⁵, 10⁻⁴, 10⁻³ of the chord) | 7, 3, 1 | 65.7, 65.4, 62.7 | up to the distance |
+| A CST fit of a stated degree (6, 10) | 1, 3 | 67.4, 66.0 | 8.2 × 10⁻⁵, 3.0 × 10⁻⁵ |
 
 A *curvature extremum* is a local maximum or minimum of the curve's curvature; each one beyond the
 shape's own is a ripple that the boundary layer feels. OpenVSP's curve is the one OpenVSP draws,
@@ -2948,20 +2953,38 @@ and the CST fit is exported as OpenVSP's CST type; OpenVSP draws any other const
 with its own C1 curve. **Every table section names its construction, with no default**, and the
 fairing its distance and the CST fit its degree; a definition file that omits one is refused,
 naming the section (decided 2026-12-15, [OQ-DES-OML51](#open-questions)). The import writes
-OpenVSP's C1 curve for a `.vsp3` file airfoil, since that is what OpenVSP draws. **The fairing is
-a cubic B-spline with a single knot at every point**, parameterized by chord length, minimizing
-the integral of its squared third derivative in that parameter while keeping every point within
-the stated distance (decided 2026-12-15, [OQ-DES-OML52](#open-questions)). It is linear, solved
-directly, and curvature-continuous; along the arc its measure is close to the integral of
-κ′² + κ⁴, the curvature's change plus a term that grows only where the curve bends hard. Every
-fairing rounds the leading edge as the distance grows: within 10⁻³ of the chord the NACA 0012's
-leading-edge radius about doubles.
+OpenVSP's C1 curve for a `.vsp3` file airfoil, since that is what OpenVSP draws.
+
+**Each curve but the CST fit is one run around both surfaces**, from the trailing edge under the
+section to the nose and back over it, so it is as smooth at the nose as everywhere else (§3.3). Its
+parameter is the length of the straight lines that join the points.
+
+- **OpenVSP's curve** takes its slope at each point from the parabola through that point and its two
+  neighbors, and at the trailing edge from the parabola through the last three. Its parameter runs
+  from 0 to 2 under the section and from 2 to 4 over it. It lies within 1.8 × 10⁻⁶ of the chord of
+  OpenVSP's own on the three tables measured.
+- **The C2 spline** has no curvature at the trailing edge.
+- **The fairing is a cubic B-spline with a single knot at every point**, parameterized by chord
+  length, minimizing the integral of its squared third derivative in that parameter while keeping
+  every point within the stated distance (decided 2026-12-15, [OQ-DES-OML52](#open-questions)). It
+  is linear, solved directly, and curvature-continuous; along the arc its measure is close to the
+  integral of κ′² + κ⁴, the curvature's change plus a term that grows only where the curve bends
+  hard. The leading edge and the trailing edge's points are held.
+- **The CST fit** is one curve a surface, fitted to the points' heights by least squares. The two
+  surfaces share the nose's radius, so its curvature is continuous there. A trailing edge with a
+  thickness is reached by adding a straight line to each surface, as OpenVSP's own fit closes one.
+
+The fairing keeps the nose: within 10⁻³ of the chord the NACA 0012's nose curvature is 0.5 % from
+the exact shape's. The measurement it was decided on, which drew the upper surface alone and ended it
+at the nose, had about doubled the nose's radius there. A sharply curved nose with few points near it
+still loses some: the E205's falls from 165 to 134, with 10⁻³.
 
 Data: [oml47_airfoil_sections.csv](../data/oml47_airfoil_sections.csv),
 [oml48_table_airfoils.csv](../data/oml48_table_airfoils.csv),
 [oml49_naca_6series.csv](../data/oml49_naca_6series.csv),
 [oml50_naca_published.csv](../data/oml50_naca_published.csv),
-[oml52_fairing_measures.csv](../data/oml52_fairing_measures.csv).
+[oml52_fairing_measures.csv](../data/oml52_fairing_measures.csv),
+[oml87_table_constructions.csv](../data/oml87_table_constructions.csv).
 
 ### 3.11 Other OpenVSP bodies
 
@@ -3707,6 +3730,8 @@ judged (§6).
 | OQ-DES-OML79 | How does the export write a station that sets some sides and leaves others blank, which OpenVSP cannot hold? | Blocking IP-OML-83 |
 | OQ-DES-OML80 | What solid does a revolved cross-section make where its outline ends off the axis or crosses it? | Blocking IP-OML-85 |
 | OQ-DES-OML81 | How are the two published parts of the 6A-series' mean line joined, which are 5.9 × 10⁻⁴ of the chord apart at a lift coefficient of 1? | Blocking IP-OML-86 |
+| OQ-DES-OML82 | Does the definition file hold a table airfoil's coordinates, or name the coordinate file they come from? | Blocking IP-OML-50 |
+| OQ-DES-OML83 | How is a table airfoil built that OpenVSP has made thicker or thinner than its table? | Blocking IP-OML-50 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -8226,7 +8251,9 @@ recommendation's reasons are inferred to be theirs.
 
 - Every measure rounds the leading edge as the distance grows: on the NACA 0012 the faired curve's
   largest curvature is 0.96, 0.85 and 0.46 of the exact shape's within 10⁻⁵, 10⁻⁴ and 10⁻³ of the
-  chord, so a fairing within 10⁻³ about doubles the leading-edge radius.
+  chord, so a fairing within 10⁻³ about doubles the leading-edge radius. Corrected 2026-12-18: that
+  was of the upper surface drawn alone; drawn around both surfaces, as built, the nose's curvature is
+  within 5 % of the exact shape's at all three (§3.10).
 - The curvature's rate of change steps at every knot; only a quintic would make it continuous.
 
 **Where it is recorded**
@@ -10746,6 +10773,117 @@ a lift coefficient of 1. It is the scaled a = 0.8 line to 82 % of the chord with
 83 % its height is 0.2377 times the distance to the trailing edge at every point read. Its largest
 distance from the published line is 9.4 × 10⁻⁴ of the chord, where that line steps at 87.4 %.
 
+### OQ-DES-OML82 — Where a table airfoil's coordinates are held — OPEN
+
+**Problem**
+
+An airfoil may be given as a table: a list of 60 to 130 points on its two surfaces, published by
+airfoil databases as a small text file. The definition file is the designer's own text file that
+describes the whole body. Nothing decided says whether the definition holds a table's points itself or
+names the file they are in.
+
+It matters in both directions. A designer starts from a downloaded file. But a body read from an
+OpenVSP model has no such file: OpenVSP copies the points into its model and keeps only the airfoil's
+name. Where a point list in the definition and a separate file differ in effect is what happens
+later: a file that is named can be moved, or edited, and the body changes or can no longer be built.
+
+Only airfoils given as tables are affected. The other airfoils are given by a few numbers.
+
+**Alternatives**
+
+1. **The definition holds the points.** The section has a list for each surface and the airfoil's
+   name. A command reads a coordinate file and prints the section to paste in.
+   *Benefits.* A definition is complete in itself, as it is for a free-form section, whose points it
+   holds now. An OpenVSP model's table is imported like any other section.
+   *Drawbacks.* A definition grows by a line for each point, and using a downloaded file takes a
+   step.
+   *Prerequisites.* None.
+2. **The definition names a coordinate file,** found from the definition's own folder.
+   *Benefits.* A downloaded file is used as it is, and the definition stays short.
+   *Drawbacks.* A body is then several files that must be kept together, and changing one changes the
+   body without any change to its definition. The import must write a coordinate file beside the
+   definition for each table it finds.
+   *Prerequisites.* None.
+3. **Either,** one or the other in each section. The import writes the points.
+   *Benefits.* Both starting points work directly.
+   *Drawbacks.* Two ways to say one thing, and alternative 2's loose files wherever a file is named.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 1. The definition is the one record of a shape, and a free-form section already holds its
+points this way. The added step for a downloaded file is one command.
+
+**Evidence**
+
+*2026-12-18.* OpenVSP 3.50.5's example tables have 62 points (E205), 122 (Clark Y) and 132 (NACA
+0012), so at one point a line alternative 1 adds that many lines to a definition. OpenVSP reads a
+coordinate file in single precision, which moves a point by up to 6 × 10⁻⁸ of the chord; points set
+through its interface keep every digit, so a definition's points round-trip exactly under any
+alternative.
+
+### OQ-DES-OML83 — How a table airfoil made thicker or thinner than its table is built — OPEN
+
+**Problem**
+
+OpenVSP lets a designer make an airfoil given as a table thicker or thinner without changing the
+table: the section has a thickness of its own beside the table's. A model may therefore hold a table
+and a curve that does not pass through its points. The definition has no way to say this, so such a
+model cannot be imported, and nothing decided says what is built.
+
+OpenVSP's rule takes the point of each surface at the same fraction of that surface's length, and
+moves the two apart or together about the middle between them, by the ratio of the thicknesses. The
+distance is scaled along the chord as well as across it. The rule can be followed exactly.
+
+The choice arises because a table section names one of four curves: OpenVSP's own, a spline with
+continuous curvature, a smoothed curve within a stated distance of the points, and a fitted CST
+formula. OpenVSP's rule applied to a curve with continuous curvature leaves a step in curvature at
+the nose, since the two surfaces have different lengths. On the Clark Y made half as thick the
+curvature is 6 % higher below the nose than above it. The OML's curvature is to be continuous
+except where the designer says otherwise.
+
+**Alternatives**
+
+1. **Refused.** A model whose thickness differs from its table's is refused, naming both.
+   *Benefits.* Nothing to hold or build.
+   *Drawbacks.* An OpenVSP airfoil that is in ordinary use cannot be read.
+   *Prerequisites.* None.
+2. **The ratio is held, and OpenVSP's rule is applied to the finished curve,** whichever of the four
+   it is.
+   *Benefits.* One rule. With OpenVSP's own curve it is what OpenVSP draws.
+   *Drawbacks.* The spline and the smoothed curve lose continuous curvature at the nose, by up to
+   7 % at half or twice the thickness; a CST airfoil is no longer one.
+   *Prerequisites.* None.
+3. **The ratio is held. OpenVSP's rule is applied to the finished curve for OpenVSP's own, and to the
+   table's points for the other three,** whose curve is then drawn through or fitted to the moved
+   points. Where the rule needs the other surface between its points, it is read from the spline
+   through the table.
+   *Benefits.* The imported section is what OpenVSP draws, and every other keeps the property it was
+   chosen for: continuous curvature, its stated distance, or an exact CST.
+   *Drawbacks.* Two applications of one rule. Where the table has few points the moved points' spline
+   lies up to 2.3 × 10⁻⁴ of the chord from the moved curve (E205, twice the thickness).
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 3. The ratio is needed to read OpenVSP's models, and only this alternative leaves the
+curvature continuous in the constructions that were chosen for it.
+
+**Evidence**
+
+*2026-12-18.* Three of OpenVSP 3.50.5's example tables, each made 0.5, 0.8, 1.25 and 2 times as
+thick ([oml83_table_thickness.csv](../data/oml83_table_thickness.csv)). The rule applied to
+OpenVSP's curve lies within 2.9 × 10⁻⁶ of the chord of the curve OpenVSP draws. For the spline, the
+curvature at the nose, over the chord:
+
+| Table | Ratio | Alternative 2, below and above | Alternative 3 | Alternative 3 from 2 |
+| --- | --- | --- | --- | --- |
+| NACA 0012 | 0.5 | 259.1, 259.1 | 280.2 | 5.9 × 10⁻⁶ |
+| Clark Y | 0.5 | 393.7, 370.7 | 403.9 | 6.6 × 10⁻⁶ |
+| Clark Y | 1.25 | 60.5, 61.6 | 60.4 | 1.7 × 10⁻⁶ |
+| E205 | 0.5 | 679.7, 644.4 | 687.0 | 2.0 × 10⁻⁴ |
+| E205 | 2 | 40.2, 42.4 | 38.3 | 2.3 × 10⁻⁴ |
+
 ## Test Strategy
 
 ### Unit Tests
@@ -10790,6 +10928,11 @@ distance from the published line is 9.4 × 10⁻⁴ of the chord, where that lin
 | `test_oml_airfoil_import_cambered_refused` | OpenVSP's cambered NACA forms | Refused, naming the camber |
 | `test_oml_airfoil_reads_and_round_trips`, `test_oml_airfoil_refused`, `test_oml_airfoil_file_says_what_is_openvsps` | The file's keys, each out of its range, missing or unknown | Read and written back equal; refused naming the key; a comment for each value the reports do not cover |
 | `test_oml_airfoil_half_on_the_axis_refused` | Half a CST whose coefficients are all 0 | Refused, naming OQ-DES-OML80 |
+| `test_oml_airfoil_table_reads_both_layouts`, `test_oml_airfoil_table_refused` | One airfoil in a Selig and a Lednicer file; files with no points, a word, a wrong count, too few points, a point too far out, one given twice, two leading edges | The same table; each refused naming the file and what is wrong |
+| `test_oml_airfoil_table_openvsp_curve_is_openvsps` | OpenVSP's `n0012.dat`, `clarky_Lednicer.dat` and `e205_Selig.dat` in OpenVSP | OpenVSP's curve within 3 × 10⁻⁶ of the chord of ours |
+| `test_oml_airfoil_table_spline_passes_with_one_curvature`, `test_oml_airfoil_table_fairing_keeps_its_distance` | The same tables; distances of 10⁻⁵, 10⁻⁴ and 10⁻³ | Through every point, or within the distance and using all of it, the ends held; curvature continuous at every point, the nose among them |
+| `test_oml_airfoil_table_waviness` | The NACA 0012's table | The curvature extrema and nose curvature of §3.10's table |
+| `test_oml_airfoil_table_cst_fit`, `test_oml_airfoil_table_cst_fit_needs_points` | The same tables at degrees 6 and 10; a table made from a CST airfoil; too few points | One curve a surface, its ends the table's and its nose's curvature continuous; the same airfoil again; refused |
 | `test_oml_pod_outline_is_openvsp_spans` | A pod 4 m long of fineness 5 | Its outline's control points are `PodGeom.cpp`'s, scaled by 4 m along and 0.8 m out |
 | `test_oml_pod_export_import_round_trip` | A pod and a pod placed in its frame, turned and copied | Exported as OpenVSP pods; imported back with the same length, fineness, tessellation, placement, parent and copies |
 | `test_oml_ellipsoid_reads_and_round_trips` | An ellipsoid of radii 1, 0.5 and 0.3 m | Read with no stations and those radii; written back to an equal definition |

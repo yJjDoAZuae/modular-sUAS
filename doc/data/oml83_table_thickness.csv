@@ -1,0 +1,15 @@
+# A table airfoil made thicker or thinner by OpenVSP's rule, half the difference of its two surfaces at equal parameter times a ratio (oml.md OQ-DES-OML83), measured 2026-12-18 against OpenVSP 3.50.5, its ThickChord set. Distances and curvatures over the chord.
+# openvsp_distance: OpenVSP's curve from the rule applied to the same C1 curve. The nose curvatures are of the curvature-continuous spline made thicker or thinner by the rule; equal ones mean no step at the nose. moved_points: the rule applied to the table's points, the other surface read from the spline at equal parameter, and the spline drawn through the moved points; its nose has one curvature, and the last column is how far it lies from the rule applied to the curve.
+table,ratio,openvsp_distance,spline_nose_curvature_lower,spline_nose_curvature_upper,moved_points_nose_curvature,moved_points_from_rule
+n0012.dat,0.5,1.3e-06,259.1,259.1,280.2,5.9e-06
+n0012.dat,0.8,1.5e-06,101.2,101.2,102.9,8.2e-07
+n0012.dat,1.25,1.8e-06,41.5,41.5,41.0,4.9e-07
+n0012.dat,2.0,2.7e-06,16.2,16.2,15.9,9.4e-07
+clarky_Lednicer.dat,0.5,1.3e-06,393.7,370.7,403.9,6.6e-06
+clarky_Lednicer.dat,0.8,1.4e-06,150.5,147.8,151.6,2.2e-06
+clarky_Lednicer.dat,1.25,2.1e-06,60.5,61.6,60.4,1.7e-06
+clarky_Lednicer.dat,2.0,2.9e-06,23.1,24.6,23.2,6.7e-06
+e205_Selig.dat,0.5,1.1e-06,679.7,644.4,687.0,2.0e-04
+e205_Selig.dat,0.8,1.5e-06,260.5,256.4,264.0,7.3e-05
+e205_Selig.dat,1.25,2.0e-06,105.0,106.7,103.1,7.5e-05
+e205_Selig.dat,2.0,2.4e-06,40.2,42.4,38.3,2.3e-04

@@ -1081,6 +1081,22 @@
    "reason": "a fraction of the chord",
    "unit": "none"
   },
+  "oml.airfoil_table.MAX_COORDINATE": {
+   "reason": "a coordinate over the chord",
+   "unit": "none"
+  },
+  "oml.airfoil_table.MIN_POINTS": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.airfoil_table.WEIGHT_RANGE": {
+   "reason": "a weight between two dimensionless sums",
+   "unit": "none"
+  },
+  "oml.airfoil_table.WEIGHT_STEPS": {
+   "reason": "a count",
+   "unit": "none"
+  },
   "oml.caps.CAP_PLANES": {
    "reason": "unit normals",
    "unit": "none"
@@ -3306,8 +3322,8 @@
    "reason": "the numerator of a reciprocal -- curvature is 1/length, so `1.0 / kappa` is the radius. The classifier reads it as a dimension because no structural marker fits a reciprocal, which is the case its own docstring says it is most likely to get wrong"
   },
   "oml.airfoil": {
-   "allowed": 5,
-   "reason": "dimensionless: the end 1 of a chord running from 0 to 1, a power's slope there, and the 1 of a fit's denominator"
+   "allowed": 6,
+   "reason": "dimensionless: the end 1 of a chord running from 0 to 1, a power's slope there, and the 1 of a fit's denominator, and a chord of 1"
   },
   "oml.caps": {
    "allowed": 16,
