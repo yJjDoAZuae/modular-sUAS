@@ -1465,6 +1465,26 @@
    "reason": "a count of samples",
    "unit": "none"
   },
+  "oml.free_form.CORNER_FRACTION": {
+   "reason": "fractions of a quarter of the section parameter",
+   "unit": "none"
+  },
+  "oml.free_form.NO_LENGTH": {
+   "reason": "a fraction of the section's size",
+   "unit": "none"
+  },
+  "oml.free_form.SAME_T": {
+   "reason": "a difference in OpenVSP's section parameter, in quarters of a turn",
+   "unit": "none"
+  },
+  "oml.free_form.SHARP_SINE": {
+   "reason": "the sine of an angle",
+   "unit": "none"
+  },
+  "oml.free_form.SIDES": {
+   "reason": "unit vectors",
+   "unit": "none"
+  },
   "oml.lengthwise.HERMITE": {
    "reason": "a polynomial basis's coefficients",
    "unit": "none"
@@ -1643,6 +1663,26 @@
   },
   "oml.placement.X_AXIS": {
    "reason": "the unit vector along the body axis",
+   "unit": "none"
+  },
+  "oml.plane_sections.AT_JOINT": {
+   "reason": "a fraction of a piece's parameter",
+   "unit": "none"
+  },
+  "oml.plane_sections.EXTREME_SAMPLES": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml.plane_sections.HALVINGS": {
+   "reason": "a count of steps",
+   "unit": "none"
+  },
+  "oml.plane_sections.SAME_HEIGHT": {
+   "reason": "a fraction of the section's size",
+   "unit": "none"
+  },
+  "oml.plane_sections.SEGMENTS_PER_PIECE": {
+   "reason": "a count of segments",
    "unit": "none"
   },
   "oml.pod.NOSE_SPAN": {
@@ -3497,12 +3537,16 @@
    "allowed": 6,
    "reason": "dimensionless: parameter-range ends, and the 1 of a parameter range divided into grid cells"
   },
+  "oml.free_form": {
+   "allowed": 5,
+   "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
+  },
   "oml.lengthwise": {
    "allowed": 3,
    "reason": "dimensionless: equal speeds of 1 on a station's two sides, and a free parameter's own factor of 1"
   },
   "oml.loft": {
-   "allowed": 43,
+   "allowed": 44,
    "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
   },
   "oml.mean_line": {
@@ -3512,6 +3556,10 @@
   "oml.naca6": {
    "allowed": 43,
    "reason": "dimensionless: the 1, 2 and 4 of the Joukowski transformation, of the mean line's formula of a chord running from 0 to 1, and of a direction of slope m having the length of (1, m)"
+  },
+  "oml.plane_sections": {
+   "allowed": 6,
+   "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
   },
   "oml.sections": {
    "allowed": 10,

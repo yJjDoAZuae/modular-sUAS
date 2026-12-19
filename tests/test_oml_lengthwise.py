@@ -167,3 +167,18 @@ def test_oml_lengthwise_runs_end_where_nothing_is_shared():
     w = lw.weights(settings, [1.0] * 6)
     assert np.all(w[4 * 1 : 4 * 2, 3:7] == 0.0)
     assert np.all(w[4 * 4 : 4 * 5, [0, 1, 2, 6]] == 0.0)
+
+
+@pytest.mark.parametrize("toward", [(True, False), (False, True)], ids=["previous", "next"])
+def test_oml_lengthwise_control_set_toward_one_neighbor_carries(toward):
+    """At a C2 station a derivative set toward one neighbor holds toward the other too, so the run
+    goes on through it (regression: the run ended there and the other side was solved by itself)."""
+    settings = [_station(0, *ALL), _station(2, toward, toward), _station(0, *ALL)]
+    assert lw.joins(settings[1])
+    given = 0 if toward[0] else 1
+    values = np.zeros((3 + lw.VALUES * 3, 1))
+    values[:3, 0] = 1.0, 1.2, 1.1
+    values[3 + lw.VALUES + given] = 0.7
+    values[3 + lw.VALUES + 2 + given] = -0.4
+    rows = (lw.weights(settings, [1.0, 1.0], lw.LEAST_JERK) @ values).ravel()
+    assert rows[lw.VALUES : 2 * lw.VALUES] == pytest.approx([0.7, 0.7, -0.4, -0.4], abs=1e-12)

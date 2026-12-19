@@ -173,14 +173,8 @@ def test_oml_loft_two_differing_circles_refused():
 
 def test_oml_loft_undecided_type_refused():
     ellipse = 'type = "ellipse"\nwidth_m = 0.1\nheight_m = 0.06\n'
-    edit = (
-        'type = "polygon"\nwidth_m = 0.1\nheight_m = 0.06\n'
-        "points = [[0.5, 0.1], [0.2, -0.5], [-0.4, -0.3], [-0.5, 0.2], [0.1, 0.5]]\n"
-        "t = [0.0, 0.9, 1.7, 2.6, 3.3]\n"
-    )
-    for section, kind in ((ellipse, "ellipse"), (edit, "polygon")):
-        with pytest.raises(loft.LoftRefused, match=f"span 's0' to 's1'.*{kind}"):
-            loft.layout(_body(SQUARE, section), 0)
+    with pytest.raises(loft.LoftRefused, match="span 's0' to 's1'.*ellipse"):
+        loft.layout(_body(SQUARE, ellipse), 0)
     # A keystone so strong that the top corners' arcs pass the top side's midpoint.
     body = _body(SQUARE, SQUARE)
     rr = replace(body.stations[1].section, keystone=0.02)

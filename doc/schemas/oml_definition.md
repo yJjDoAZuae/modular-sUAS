@@ -471,8 +471,9 @@ laid out in OpenVSP's parameter $t$ and joined at equal $t$, so labels that do n
 neighbor's corresponding points twist the span
 ([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)).
 A tool writes `t` from the neighbors, with a weight between them that the designer gives; the field
-stays the designer's to edit. The FreeCAD loft does not yet build spans touching a free-form
-station, and refuses them.
+stays the designer's to edit. The FreeCAD loft refuses a free-form station whose four sides carry
+different controls, one next to a point, an ellipse or a spiral rounded rectangle, and one with a
+cusp.
 
 Every OpenVSP cross-section type is to be supported at a station. Those not listed here, the
 superellipse, the general fuselage, file and pilot-view sections and the airfoils, are refused until

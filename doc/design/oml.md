@@ -57,8 +57,8 @@ One OML definition, read from or written to a `.vsp3`, from which FreeCAD builds
 that the cowls are cut from. The equivalence check compares the solid with OpenVSP's own
 evaluation of the same `.vsp3`. The path below is built for today's section types, with
 controls set or left blank. Not yet built: a square corner whose two sides' second derivatives along the body differ
-(IP-OML-73, open in OQ-DES-OML71); spans touching a free-form station and the tool that writes its `t`
-(IP-OML-35, IP-OML-62); the table airfoils, the cambered 16-series, the Kármán–Trefftz airfoil and some 4-digit mean lines
+(IP-OML-73, open in OQ-DES-OML71); the tool that writes a free-form station's `t`
+(IP-OML-62); the table airfoils, the cambered 16-series, the Kármán–Trefftz airfoil and some 4-digit mean lines
 (IP-OML-88 to IP-OML-90), and any airfoil at a station; stacks, a station's
 rotations and the Cobra (IP-OML-50, IP-OML-78, IP-OML-55, IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
 exported file fails the equivalence check between its stations wherever the two lofts differ.
@@ -1361,8 +1361,12 @@ Each station is corrected by itself, after the run is solved, so a square corner
 the run's other stations. Square corners whose two sides' second derivatives along the body differ
 are refused, naming the station and the sides, while [OQ-DES-OML71](#open-questions) is open
 (IP-OML-73). That is the case where set sides have a curvature and different angles, and in nearly
-every run where a station sets some sides and leaves others blank. **Not yet implemented**
-(IP-OML-35): a `polygon` vertex and a `bezier_spline` point.
+every run where a station sets some sides and leaves others blank. At a free-form station, whose
+controls are the same all the way around, a `polygon` vertex and a sharp spline point take the
+shared direction from the same controls on both sides, so neither its speeds nor its second
+derivatives can differ there. Straight segments that run on in one line count as one side, along
+which the added part is linear in length. Two directions within $10^{-9}$ (the sine of the angle between them) are one,
+and the point is smooth.
 
 **A span touching a free-form station is laid out in OpenVSP's parameter $t$** (decided
 2026-12-16, [OQ-DES-OML34](#open-questions)). A free-form station has no sides or corners for item
@@ -1396,12 +1400,28 @@ controls are found" says (below).
 Which points are joined is then decided by the `t` the designer writes. Labels that do not mark the
 neighbor's corresponding points twist the span: by 4.1° between two identical rounded squares when
 the free-form one's segments are labeled evenly, a third of a quarter each, and not at all when
-they are labeled with OpenVSP's layout above. A free-form station whose four sides carry different
-controls, and one next to a point, an ellipse or a spiral rounded rectangle, whose layouts in $t$
+they are labeled with OpenVSP's layout above. Two stations' boundaries within $10^{-7}$ of each
+other in $t$ are one boundary: a file holds labels to about eight digits, and two digits' rounding
+must not cut a sliver of a patch. Such points are joined where each is, and nothing is moved. Two
+points of one station that close are refused, naming the station.
+
+A rounded rectangle that does not key its corners (`key_corner` false) has its corner's two halves
+meet not at $t$ = 0.5 of the quarter but at the first half side's share of the quarter's two half
+sides, kept between 0.001 and 0.999, as OpenVSP does.
+
+A free-form station whose four sides carry different
+controls, or whose four sides are found different in a blank run, and one next to a point, an ellipse or a spiral rounded rectangle, whose layouts in $t$
 have not been measured, are refused, naming the span. A `polygon`'s vertex and a `bezier_spline`
 point whose two handles do not lie on one line on opposite sides of it take the shared direction
-of a sharp point (above). **Not yet implemented**
-(IP-OML-35): the loft still refuses every span that touches a free-form station.
+of a sharp point (above). A free-form section with a cusp is refused whatever its controls, since
+[OQ-DES-OML75](#open-questions) is open.
+
+[`oml/free_form.py`](../../src/Fuselage/tools/oml/free_form.py) gives each section's segments their
+stretches of $t$, cuts them, and finds the quintic speed and the sharp points;
+[`oml/loft.py`](../../src/Fuselage/tools/oml/loft.py) builds the patches. On the bodies the export
+writes of today's nose and tail, read back, the surface is within 0.0003 mm (nose) and 0.015 mm
+(tail with 8 added stations) of OpenVSP's surface of the same stations, and within 0.0012 mm and
+0.085 mm of today's exact bodies.
 
 **A tool writes a free-form station's `t` from a neighbor** (decided 2026-12-16,
 [OQ-DES-OML38](#open-questions)), so that the designer need not know OpenVSP's layouts. It moves no
@@ -1503,8 +1523,11 @@ A station that is not free-form, between a span touching a free-form station and
 has no one layout for the run through it (decided 2026-12-16, [OQ-DES-OML37](#open-questions)).
 On each of its sides left blank, that run is solved along the lengthwise lines through the side
 midpoints only, which need no layout. The direction and curvature found there at the station
-become its angle, strength and curvature on that side, with the part of the curvature vector along
-the direction, which a set curvature cannot express, dropped. The station is then built as if they
+become its angle, strength, slew and curvature on that side. A set curvature acts across the
+direction, in its plane with the normal, so the other two parts of the curvature vector, along the
+direction and out of that plane, are dropped. At a C2 station between spans of different lengths the
+strength differs toward the two by the ratio of the lengths, and the curvature by its square, since
+the derivatives there go as the spans' lengths. The station is then built as if they
 were set, and the runs before and after it end there and are solved separately. The ordinary span
 is then unchanged by the free-form station (0.0000 mm on today's nose with its first circle made
 free-form), but one value per side does not follow a section that changes shape: on that nose the
@@ -1581,8 +1604,9 @@ derivatives at both ends. Its direction is the true normal's everywhere and its 
 a knot line and lies within 0.00002 mm of the true-normal surface. A segment whose quintic is not
 positive everywhere is refused, naming the station. Every other cubic free-form station keeps its
 segments' polynomial form. Where both stations of a span use it the patch is degree 13 around the
-body ([oml_loft.md §3.4](../algorithms/oml_loft.md#34-a-stand-in-for-the-unit-normal-on-a-cubic-segment)); above FreeCAD's limit of 25 the loft refuses the patch, naming it. **Not yet implemented**
-(IP-OML-35).
+body ([oml_loft.md §3.4](../algorithms/oml_loft.md#34-a-stand-in-for-the-unit-normal-on-a-cubic-segment)); above FreeCAD's limit of 25 the loft refuses the patch, naming it. A segment with a handle of zero
+length has no speed at that end and is refused the same way. A slew's part runs along the segment's
+own direction, the same derivative over the same quintic.
 
 **Each control is constant along each straight side.** A station's four values of each control
 apply along the whole straight run of their side, and change only across the corners. OpenVSP
@@ -3323,8 +3347,7 @@ controls and C2, and today's nose comes back with its 4 stations as `bezier_spli
 intended: a file that was not edited in OpenVSP has no reason to be imported, and one that was comes
 back as the designer saw it there. Such a definition's free-form spans are laid out in OpenVSP's
 parameter $t$ ([OQ-DES-OML34](#open-questions)), with a set angle on a cubic section measured from
-the direction [OQ-DES-OML35](#open-questions) decided (§3.3); the loft refuses them until IP-OML-35
-is done.
+the direction [OQ-DES-OML35](#open-questions) decided (§3.3).
 
 ---
 
@@ -11411,7 +11434,7 @@ twice the limit. Over the last 0.1 % it is up to 0.3° and 8.6 × 10⁻⁷.
 | `test_oml_loft_two_differing_circles_refused` | A span between two circles whose sides' controls differ | Refused, naming the span |
 | `test_oml_loft_differing_circle_spread_within_limit` | A circle whose sides' controls differ, beside a rounded rectangle | The controls spread across each quarter in the quarter's own parameter; every patch is within FreeCAD's degree limit, at most 24 (§3.3 item 7) |
 | `test_oml_loft_spiral_inner_joint_reweighted` | A span between a spiral-transition rounded rectangle and a plain one whose speed ratios across the inner joints differ, with the controls constant and with the spread | Each transition's weights are its own times $\mu^i$; its shape and field are unchanged to rounding; no edge at the inner joints; every patch within FreeCAD's degree limit |
-| `test_oml_loft_undecided_type_refused` | Spans touching an ellipse, and a rounded rectangle whose corner arc passes a side's midpoint | Each refused, naming the span and the type (until IP-OML-35 the test also refuses a `polygon`, which §3.3 lays out in $t$) |
+| `test_oml_loft_undecided_type_refused` | Spans touching an ellipse, and a rounded rectangle whose corner arc passes a side's midpoint | Each refused, naming the span and the type |
 | `test_oml_loft_shares_by_averaged_length` | Today's nose and tail spans | Each piece's range of $v$ is its two stations' lengths averaged, over the sum, and equal on both stations |
 | `test_oml_loft_point_patches_are_the_defining_formula` | Spans from a point station to a rounded rectangle and to a circle, pointed and blunt, with the point's sides equal and differing | Every patch equals the span's defining formula of §3.3 item 10, evaluated independently, to rounding, at a degree within FreeCAD's limit |
 | `test_oml_loft_blunt_tip_one_curvature` | Blunt tips (angle ±90°) with the point's sides equal, with their strengths differing, and with their curvatures differing, opposite sides equal | Close to the point the two principal curvatures tend, at every $v$, to $K_y/(S_y^2\ell)$ and $K_z/(S_z^2\ell)$ |
@@ -11518,7 +11541,15 @@ twice the limit. Over the last 0.1 % it is up to 0.3° and 8.6 × 10⁻⁷.
 | `test_oml_solid_round_run_with_blank_controls` | A round run with blank controls, open and capped | One valid closed solid of the lofted body's volume |
 | `test_oml_loft_free_form_span_joins_equal_t` | Today's tail's two end stations written as `bezier_spline`s with every control set, angle and curvature zero; today's nose with its first 100 mm square written by hand as a 12-segment `bezier_spline` whose `t` is OpenVSP's layout of the rounded square | The tail span is within 0.001 mm of OpenVSP's surface of the same stations (measured 0.0000 mm); the hand square's span to the identical square is within 0.003 mm and 0.1° of today's exact nose (measured 0.0027 mm and 0.07°) ([oml34_edit_curve_layout.csv](../data/oml34_edit_curve_layout.csv), [oml34_hand_authored.csv](../data/oml34_hand_authored.csv)) |
 | `test_oml_loft_free_form_refuses_unmeasured_neighbor` | A `bezier_spline` station next to a point, an ellipse and a spiral rounded rectangle in turn, and one whose four sides carry different controls | Each is refused, naming the span |
-| `test_oml_loft_blank_two_sided_station_is_local` | Today's nose with its 85 mm circle replaced by the export's 48-segment `bezier_spline` of it and its first 100 mm square blank at C2 | One valid closed solid with no crease across the square; the square's solved controls equal those found with the circle exact (angle 4.292°, strength 1.2998, curvature −0.2684); the span beyond the square is unchanged within 0.0001 mm ([oml34_two_sided.csv](../data/oml34_two_sided.csv)) |
+| `test_oml_loft_blank_two_sided_station_is_local` | Today's nose with its 85 mm circle replaced by the export's 48-segment `bezier_spline` of it and its first 100 mm square blank at C2 | One valid closed solid with no crease across the square; the square's solved controls are those recorded (angle 4.292°, and toward the circle strength 1.2998 and curvature −0.2684; toward the end the strength times the ratio of the two spans' lengths and the curvature times its square); the span beyond the square is unchanged within 0.0001 mm ([oml34_two_sided.csv](../data/oml34_two_sided.csv)) |
+| `test_oml_loft_blank_two_sided_station_builds` | The same body, built in FreeCAD | One valid closed solid with no edge across the square |
+| `test_oml_loft_control_set_toward_one_neighbor_no_crease`, `test_oml_lengthwise_control_set_toward_one_neighbor_carries` | Today's nose with its 85 mm circle at C2 and set toward one neighbor only; the weights of such a station | The value holds toward the other neighbor too, and the surface does not turn at the station (it creased by 24° before 2026-12-18) |
+| `test_oml_free_form_rectangle_laid_out_as_openvsp`, `test_oml_free_form_circle_even_in_angle` | A rounded rectangle without keyed corners; a circle beside a `polygon` | Each joint is at the $t$ OpenVSP's surface has it at; the circle's joints are even in angle |
+| `test_oml_free_form_patches_meet_and_equal_the_definition` | Polygons, splines, square corners and circles in nine bodies, with every control set, blank, or differing by side on the neighbor | Neighboring patches share their edge, and every patch is its definition's surface, within 10⁻¹⁴ m |
+| `test_oml_free_form_quintic_speed_matches_to_second_order`, `test_oml_free_form_steep_quintic_refused`, `test_oml_free_form_zero_handle_refused_only_where_normal_needed` | Cubic segments, one doubling back and one with a handle of zero length | The quintic matches the speed to second order at both ends; the one not positive is refused, naming the station; a zero handle is refused only with an angle, slew or curvature set |
+| `test_oml_free_form_sharp_point_shares_direction`, `test_oml_free_form_cusp_refused_naming_point` | A square `polygon` with its sides at an angle; a `polygon` with a spike of no width | Both sides leave the vertex along the shared direction; the cusp is refused, naming the station and the point |
+| `test_oml_free_form_export_near_openvsp_and_exact`, `test_oml_free_form_export_one_valid_solid` | Today's tail with 8 stations added and today's nose, as the export writes them, each also with its own end stations kept | Each is within 0.025 mm (tail) or 0.03 mm (the others) of OpenVSP's surface of the stations; the tail is within 0.09 mm and the nose within 0.005 mm of today's exact body; each builds as one valid closed solid |
+| `test_oml_plane_section_lies_on_the_loft` | A plane's section of today's nose and tail inside their last spans, as the export draws it | 48 cubics whose ends are on the loft, and whose middles are within 0.01 mm of it |
 | `test_oml_t_tool_rule_g_joins_corner_to_corner` | Today's tail with its 100 mm × 100 mm station written as a 12-segment `bezier_spline`, labeled by the tool against the 30 mm × 60 mm station, every control blank | No point moves; the corner's knots are labeled 0.333 to 0.833 in the first quarter, within 0.001; the loft is within 0.08 mm and 1.7° of the exact loft (measured 0.072 mm and 1.6°) ([oml38_t_tool.csv](../data/oml38_t_tool.csv)) |
 | `test_oml_t_tool_sharp_knot_takes_bisector` | A 30 mm × 60 mm rectangle and a 100 mm square, each written as a `polygon`, labeled by the tool against the 30 mm × 60 mm rounded rectangle with 10 mm corners | Each vertex labeled $t = q + 0.5$ in its quarter $q$, the middle of the neighbor's corner, to 1e-9 |
 | `test_oml_t_tool_knot_facing_stretch_takes_middle` | A 30 mm × 60 mm rectangle written as a `polygon`, labeled by the tool against the same rectangle with each corner cut by a 10 mm chamfer | Each vertex labeled the $t$ of its chamfer's middle, to 1e-9; no fallback to rule L reported |

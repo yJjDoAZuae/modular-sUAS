@@ -60,10 +60,11 @@ class Setting:
 
 
 def joins(setting: Setting) -> bool:
-    """Whether an interior station leaves a derivative its two spans share, so that they are solved
-    together; where not, a run ends there (oml_loft.md section 6.5, cuts)."""
-    return (setting.continuity >= 1 and not any(setting.direction)) or (
-        setting.continuity >= 2 and not any(setting.curvature)
+    """Whether an interior station has a derivative its two spans share: continuous there, and not
+    set toward both, so that they are solved together, and one set toward a single neighbor holds
+    toward the other too. Where there is none, a run ends (oml_loft.md section 6.5, cuts)."""
+    return (setting.continuity >= 1 and not all(setting.direction)) or (
+        setting.continuity >= 2 and not all(setting.curvature)
     )
 
 

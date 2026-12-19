@@ -29,8 +29,15 @@ Everything is SI. Nothing here imports FreeCAD: the patches are poles and weight
 A point station's derivatives are the differential ellipse of section 3.3 item 10, on a unit
 circle laid out as a circle station in the same span would be. Refused by name: a point lying flat
 in its neighbor's plane, written as the neighbor's flat closure instead (section 2.3); spans
-touching an ellipse or a free-form section (polygon, Hermite spline, Bezier spline; their layouts
-are not built).
+touching an ellipse, whose layout is not decided.
+
+A span that touches a free-form section (polygon, Hermite spline, Bezier spline), which has no sides
+or corners, is laid out instead in OpenVSP's section parameter t (section 3.3; `oml.free_form`): both
+its stations are cut at every boundary either has, and points of equal t are joined. Its pieces keep
+their own parameters. A cubic segment's outward normal is not rational, so where a control is
+measured from it, it is the turned derivative over a quintic equal to the speed to second order at
+both ends. A blank station between such a span and an ordinary one has no one layout: its controls
+are found at its sides' middles and set (`as_built`).
 
 A control left blank is found, not refused (section 3.3, "How blank controls are found"). The spans
 on either side of a station that leaves a derivative they share are one run. A run is solved whole,
@@ -48,6 +55,7 @@ sides' derivatives there are the ones their solves find.
 
 from __future__ import annotations
 
+import functools
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -56,6 +64,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from oml import definition as od
+from oml import free_form as ff
 from oml import lengthwise as lw
 from oml import sections as sec
 from oml import symmetry
@@ -226,13 +235,15 @@ class SideControl:
 class Piece:
     """One piece of a station in a span: the part of `segment`'s own parameter from `t0` to `t1`,
     the sides its two ends belong to, and, on a corner, the corner spread's parameter psi at its two
-    ends (None on a half side)."""
+    ends (None on a half side). `psi` is linear in the piece's own parameter between them, or where
+    `psi_middle` gives its value at the piece's middle, the rational-linear map through the three."""
 
     segment: sec.Segment
     t0: float
     t1: float
     sides: tuple[int, int]
     psi: tuple[float, float] | None
+    psi_middle: float | None = None
 
     @property
     def is_corner(self) -> bool:
@@ -246,7 +257,9 @@ class SpanStation:
     by side (right, bottom, left, top), its length scale, and each piece's reparameterization: the
     end slopes of a half side's polynomial, (1, 1) on a corner, and the Moebius factor of a corner
     piece, 1 where it keeps its own parameter. Where a derivative is solved, `paces` scales each
-    side's first one, so that the sides its square corners join leave at one speed."""
+    side's first one, so that the sides its square corners join leave at one speed. `t` holds the
+    pieces' boundaries in OpenVSP's section parameter where the span is laid out in it, because it
+    touches a free-form station; it is empty in every other span."""
 
     station: od.Station
     section: sec.Section
@@ -261,6 +274,7 @@ class SpanStation:
     added: tuple[SideAddition, ...] = ()
     solved: Solved | None = None
     paces: tuple[float, ...] = (1.0, 1.0, 1.0, 1.0)
+    t: tuple[float, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -291,12 +305,13 @@ class SharpPoint:
 
 @dataclass(frozen=True, slots=True)
 class SideAddition:
-    """What a half side beside a square corner adds to its derivatives along the body: `tau` to
-    the first and `kappa` to the second, each along the side's unit direction `tangent` and linear
-    in the half side's own parameter from its start to its end (m)."""
+    """What a segment beside a sharp point adds to its derivatives along the body: `tau` to the
+    first and `kappa` to the second, each along the segment's own direction and linear in its own
+    parameter from its start to its end (m). `tangent` is a straight segment's direction; a cubic's
+    turns along it, and is its derivative over the quintic standing in for its speed."""
 
-    segment: sec.Line
-    tangent: Vec
+    segment: sec.Line | sec.Bezier
+    tangent: Vec | None
     tau: tuple[float, float]
     kappa: tuple[float, float]
 
@@ -533,22 +548,17 @@ def run_sections(definition: od.Segment, first: int, last: int) -> tuple[sec.Sec
                     "2.3)"
                 )
         for st in (a, b):
-            if isinstance(st.section, od.Ellipse | od.FreeForm):
+            if isinstance(st.section, od.Ellipse):
                 kind = od.TYPE_NAMES[type(st.section)]
                 raise LoftRefused(
                     f"{label}: a {kind} station's pieces are not decided ({st.name!r})"
                 )
-    built: list[sec.Section | None] = []
-    for k, st in enumerate(stations):
-        if isinstance(st.section, od.Circle | od.Point):
-            built.append(None)
-            continue
-        try:
-            built.append(with_square_corners(sec.build(st)))
-        except sec.SectionRefused as e:
-            kind = od.TYPE_NAMES[type(st.section)]
-            label = _span_label(*stations[max(k - 1, 0) : max(k - 1, 0) + 2])
-            raise LoftRefused(f"{label}: a {kind} station cannot be lofted: {e}") from e
+    built = [
+        None
+        if isinstance(st.section, od.Circle | od.Point)
+        else _built(st, _span_label(*stations[max(k - 1, 0) : max(k - 1, 0) + 2]))
+        for k, st in enumerate(stations)
+    ]
     if None not in built:
         return tuple(x for x in built if x is not None)
     turns = circle_layout(definition, first, last)
@@ -560,6 +570,81 @@ def run_sections(definition: od.Segment, first: int, last: int) -> tuple[sec.Sec
             diameter = st.section.diameter_m if isinstance(st.section, od.Circle) else 2.0
             out.append(divided_circle(diameter, turns))
     return tuple(out)
+
+
+def _built(st: od.Station, label: str) -> sec.Section:
+    """A station's exact section, or the span refused, naming it. A free-form section has no
+    quarters, so its sharp points have no corner pieces."""
+    try:
+        section = sec.build(st)
+        return section if isinstance(st.section, od.FreeForm) else with_square_corners(section)
+    except sec.SectionRefused as e:
+        kind = od.TYPE_NAMES[type(st.section)]
+        raise LoftRefused(f"{label}: a {kind} station cannot be lofted: {e}") from e
+
+
+def touches_free_form(definition: od.Segment, i: int) -> bool:
+    """Whether span i has a free-form station at either end, and so is laid out in OpenVSP's section
+    parameter t (section 3.3, OQ-DES-OML34). It goes by the span's own two stations alone, so that a
+    free-form station changes no span that does not touch it."""
+    return any(isinstance(st.section, od.FreeForm) for st in definition.stations[i : i + 2])
+
+
+def run_in_t(
+    definition: od.Segment, first: int, last: int
+) -> tuple[tuple[sec.Section, ...], tuple[tuple[Piece, ...], ...], tuple[float, ...]]:
+    """The stations of a run of spans that touch free-form stations, from `first` to `last`: their
+    sections, their pieces, and the boundaries in t the pieces lie between. Every station is cut at
+    every boundary any of them has, so that piece k of each covers one interval of t, in its
+    segment's own parameter (section 3.3; oml_loft.md section 4.3)."""
+    stations = definition.stations[first : last + 1]
+    sections, laid = [], []
+    for k, st in enumerate(stations):
+        j = max(k - 1, 0)
+        label = _span_label(*stations[j : j + 2])
+        if not isinstance(st.section, od.FreeForm | od.RoundedRectangle | od.Circle):
+            near = next(x for x in stations[max(k - 1, 0) : k + 2] if x is not st)
+            raise LoftRefused(
+                f"{label}: {st.name!r} is a {od.TYPE_NAMES[type(st.section)]} next to the "
+                f"free-form station {near.name!r}, and how it is laid out in OpenVSP's section "
+                "parameter there is not decided (oml.md section 3.3)"
+            )
+        section = _built(st, label)
+        try:
+            if isinstance(st.section, od.FreeForm):
+                ff.additions(section, st.name)  # a cusp is refused whatever the controls
+            laid.append(ff.stretches(st, section))
+        except ff.FreeFormRefused as e:
+            raise LoftRefused(f"{label}: {e}") from e
+        sections.append(section)
+    at = ff.boundaries(laid)
+    pieces = []
+    for st, own in zip(stations, laid, strict=True):
+        try:
+            parts = ff.cut(st, own, at)
+        except ff.FreeFormRefused as e:
+            raise LoftRefused(f"{_span_label(stations[0], stations[-1])}: {e}") from e
+        pieces.append(tuple(_piece_in_t(x) for x in parts))
+    return tuple(sections), tuple(pieces), tuple(at)
+
+
+def _piece_in_t(part: ff.Part) -> Piece:
+    """One part of a stretch of t as a piece: t runs evenly with a line's and a cubic's own
+    parameter and evenly in angle along an arc."""
+    g = part.stretch
+    seg = g.segment
+    q, after = g.quarter, (g.quarter + 1) % 4
+    if not isinstance(seg, sec.Arc):
+        return Piece(seg, part.f0, part.f1, (q, q), None)
+    t0, t1 = (_rational_turn_param(seg.turn_rad, f) for f in (part.f0, part.f1))
+    if g.corner is None:  # a circle's, whose controls spread across its whole quarter (item 7)
+        return Piece(seg, t0, t1, (q, after), None)
+    lo, hi, turn = g.corner
+
+    def psi(t: float) -> float:
+        return _rational_turn_param(turn, lo + (hi - lo) * _arc_angle_fraction(seg, t))
+
+    return Piece(seg, t0, t1, (q, after), (psi(t0), psi(t1)), psi((t0 + t1) / 2))
 
 
 def span_sections(definition: od.Segment, i: int) -> tuple[sec.Section, sec.Section]:
@@ -921,7 +1006,22 @@ def _form(seg: sec.Segment) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         deriv = 5 * np.diff(seg.poles, axis=0)
         outward = np.column_stack([-deriv[:, 1], deriv[:, 0]])
         return bernstein_product(seg.poles, speed), outward, speed
+    if isinstance(seg, sec.Bezier):
+        return seg.poles, np.zeros((1, 2)), np.ones(1)
     raise TypeError(f"the loft has no {type(seg).__name__} piece")
+
+
+def _cubic_form(seg: sec.Bezier, name: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """A cubic segment's form where a derivative has a part along its normal or its outline: over the
+    quintic that stands in for its speed, as `_form` gives a transition over its own (section 3.3;
+    oml_loft.md section 3.4). Where none has, it keeps its polynomial form, `_form`'s."""
+    try:
+        speed = ff.quintic_speed(seg, name)
+    except ff.FreeFormRefused as e:
+        raise LoftRefused(str(e)) from e
+    deriv = 3 * np.diff(seg.poles, axis=0)
+    outward = np.column_stack([-deriv[:, 1], deriv[:, 0]])
+    return bernstein_product(seg.poles, speed), outward, speed
 
 
 def _slid(num_n: np.ndarray) -> np.ndarray:
@@ -968,7 +1068,11 @@ def piece_terms(ss: SpanStation, piece: int) -> PieceTerms:
         return _reparameterized(ss, piece, point, sharp.d[None, :], sharp.e[None, :], np.ones(1))
     if ss.solved is not None:
         return _solved_terms(ss, piece)
-    num_p, num_n, w = _form(p.segment)
+    turned = any(np.any(ss.sides[i].components[[1, 2, 4, 5]]) for i in p.sides)
+    if isinstance(p.segment, sec.Bezier) and turned:
+        num_p, num_n, w = _cubic_form(p.segment, st.name)
+    else:
+        num_p, num_n, w = _form(p.segment)
     if (p.t0, p.t1) != (0.0, 1.0):
         num_p, num_n, w = (subdivide(x, p.t0, p.t1) for x in (num_p, num_n, w))
     if ss.is_point:
@@ -978,6 +1082,10 @@ def piece_terms(ss: SpanStation, piece: int) -> PieceTerms:
         c, d, e, w = _differing_circle_terms(ss, p, num_p, num_n, w)
         return _reparameterized(ss, piece, c, d, e, w)
     first, second = (ss.sides[i] for i in p.sides)
+    if p.psi_middle is not None and first != second:
+        spread, over = _psi_spread(p)
+        c, d, e, w = _spread_terms(ss, (first, second), spread, over, num_p, num_n, w)
+        return _reparameterized(ss, piece, c, d, e, w)
     if p.psi is not None and first != second:
         spread = compose(QUINTIC_SPREAD, np.array(p.psi))
     else:
@@ -990,12 +1098,22 @@ def piece_terms(ss: SpanStation, piece: int) -> PieceTerms:
     d, e = (ss.scale_m * _field(x, w, num_n) for x in (blended[:3], blended[3:]))
     extra = next((x for x in ss.added if x.segment is p.segment), None)
     if extra is not None:
-        # A half side beside a square corner: the part the shared direction adds along it, linear
-        # in its own parameter; a half side's weight is 1.
-        along = np.array([0.0, *extra.tangent])
-        d = _sum(d, np.outer(extra.tau, along))
-        e = _sum(e, np.outer(extra.kappa, along))
+        # Beside a sharp point: the part the shared direction adds along the segment, linear in its
+        # own parameter. A straight segment's weight is 1, and a cubic's turned normal is its
+        # direction over the same quintic as the rest.
+        if extra.tangent is not None:
+            along = np.array([[0.0, *extra.tangent]])
+        else:
+            slid = _slid(num_n)
+            along = np.hstack([np.zeros((len(slid), 1)), slid])
+        d = _sum(d, bernstein_product(_part(extra.tau, p), along))
+        e = _sum(e, bernstein_product(_part(extra.kappa, p), along))
     return _reparameterized(ss, piece, position, d, e, w)
+
+
+def _part(ends: tuple[float, float], p: Piece) -> np.ndarray:
+    """What is linear along a segment from one end to the other, on the piece's part of it."""
+    return np.array([ends[0] + (ends[1] - ends[0]) * t for t in (p.t0, p.t1)])
 
 
 def _reparameterized(
@@ -1056,7 +1174,12 @@ def _circle_spread(p: Piece, num_p: np.ndarray, w: np.ndarray) -> tuple[int, Vec
         fraction = min(1.0, max(0.0, turned / (math.pi / 2)))
         return _rational_turn_param(math.pi / 2, fraction)
 
-    psi0, psi_mid, psi1 = psi_at(0.0), psi_at(0.5), psi_at(1.0)
+    return q, *_moebius_spread(psi_at(0.0), psi_at(0.5), psi_at(1.0))
+
+
+def _moebius_spread(psi0: float, psi_mid: float, psi1: float) -> tuple[Vec, Vec]:
+    """The quintic smoothstep of the rational-linear map of a piece's own parameter that takes these
+    values at its start, middle and end, as a numerator and a denominator of degree 5."""
     # A piece of zero length, a circle's corner in a square corner's proportions, is at one psi.
     mu = (psi_mid - psi0) / (psi1 - psi_mid) if psi1 != psi_mid else 1.0
     numer = np.array([psi0, mu * psi1])  # N(t), Bernstein degree 1
@@ -1075,7 +1198,14 @@ def _circle_spread(p: Piece, num_p: np.ndarray, w: np.ndarray) -> tuple[int, Vec
             spread = spread + coeff * math.comb(5, i) * bernstein_product(
                 power(numer, i), power(rest, 5 - i)
             )
-    return q, spread, power(denom, 5)
+    return spread, power(denom, 5)
+
+
+def _psi_spread(p: Piece) -> tuple[Vec, Vec]:
+    """`_moebius_spread` across a corner piece that gives its spread's parameter at three points."""
+    if p.psi is None or p.psi_middle is None:
+        raise AssertionError("a piece whose spread's parameter is not given at its middle")
+    return _moebius_spread(p.psi[0], p.psi_middle, p.psi[1])
 
 
 def _differing_circle_terms(
@@ -1085,7 +1215,22 @@ def _differing_circle_terms(
     coefficient spread across the whole quarter, whose denominator of degree 5 every term of the
     piece takes on."""
     q, spread, denom5 = _circle_spread(p, num_p, w)
-    first, second = ss.sides[q], ss.sides[(q + 1) % 4]
+    sides = (ss.sides[q], ss.sides[(q + 1) % 4])
+    return _spread_terms(ss, sides, spread, denom5, num_p, num_n, w)
+
+
+def _spread_terms(
+    ss: SpanStation,
+    sides: tuple[SideControl, SideControl],
+    spread: np.ndarray,
+    denom5: np.ndarray,
+    num_p: np.ndarray,
+    num_n: np.ndarray,
+    w: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """An arc piece's terms with its two sides' control coefficients spread by `spread` over
+    `denom5`, which every term of the piece takes on."""
+    first, second = sides
     coeffs = [
         first.components[k] * denom5 + (second.components[k] - first.components[k]) * spread
         for k in range(6)
@@ -1176,7 +1321,13 @@ ALL_PARTS, ACROSS, SLID = (1.0, 1.0), (1.0, 0.0), (0.0, 1.0)
 
 def _one_side(ss: SpanStation, side: int, parts: tuple[float, float] = ALL_PARTS) -> SpanStation:
     """The station with one side's controls all the way around, as that side's solve reads it."""
-    return replace(ss, sides=(replace(ss.sides[side], parts=parts),) * 4, solved=None)
+    uniform = (replace(ss.sides[side], parts=parts),) * 4
+    if ss.t:
+        # In a span laid out in t no piece stands for a sharp point, so each side's solve takes the
+        # one direction its sides share there, and what every station finds from it is one too.
+        added = uniform_additions(ss.section, uniform[0], ss.scale_m, ss.station.name)
+        return replace(ss, sides=uniform, sharp=(), added=added, solved=None)
+    return replace(ss, sides=uniform, solved=None)
 
 
 def _run_slews(ss: SpanStation, sides: Sequence[int]) -> bool:
@@ -1262,6 +1413,29 @@ def _in_run_parameter(ss: SpanStation, piece: int, c: np.ndarray) -> np.ndarray:
     return moebius(c, factor) if factor != 1.0 else c
 
 
+def uniform_additions(
+    section: sec.Section, control: SideControl, scale_m: float, name: str
+) -> tuple[SideAddition, ...]:
+    """What the segments beside each sharp point of a section add to its derivatives where one
+    control holds all the way around (section 3.3; oml_loft.md section 4.5)."""
+    _, cn, ct, _, en, et = scale_m * control.components
+    if not np.any([cn, ct, en, et]):
+        return ()
+    out = []
+    for x in ff.additions(section, name):
+        tau, kappa = (
+            (n * x.normal[0] + t * x.outline[0], n * x.normal[1] + t * x.outline[1])
+            for n, t in ((cn, ct), (en, et))
+        )
+        if isinstance(x.segment, sec.Line):
+            out.append(SideAddition(x.segment, x.segment.direction, tau, kappa))
+        elif isinstance(x.segment, sec.Bezier):
+            out.append(SideAddition(x.segment, None, tau, kappa))
+        else:
+            raise AssertionError("a sharp point beside an arc")
+    return tuple(out)
+
+
 def _solved_terms(ss: SpanStation, piece: int) -> PieceTerms:
     """A piece's terms where its station leaves some derivative toward the span blank: each side's
     solve gives it as a weighted sum of the run's curves, over the product of their different
@@ -1287,6 +1461,8 @@ def _solved_terms(ss: SpanStation, piece: int) -> PieceTerms:
             if not _solved_alike(ss, *sides):
                 spread = _in_run_parameter(ss, piece, num_g)
                 spread_w = _in_run_parameter(ss, piece, den_g)
+    elif p.psi_middle is not None and not _solved_alike(ss, *sides):
+        spread, spread_w = _psi_spread(p)
     elif p.psi is not None and not _solved_alike(ss, *sides):
         spread = _in_run_parameter(ss, piece, compose(QUINTIC_SPREAD, np.array(p.psi)))
         spread_w = _in_run_parameter(ss, piece, np.ones(len(spread)))
@@ -1334,7 +1510,9 @@ def _solved_terms(ss: SpanStation, piece: int) -> PieceTerms:
         if not blended:
             if extra_part is not None:
                 # Beside a square corner: the part the shared direction adds along the half side.
-                ends = np.array((extra_part.tau, extra_part.kappa)[order])
+                ends = _part((extra_part.tau, extra_part.kappa)[order], p)
+                if extra_part.tangent is None:
+                    raise AssertionError("a cubic segment whose sides are solved apart")
                 along = np.outer(
                     _in_run_parameter(ss, piece, ends), np.array([0.0, *extra_part.tangent])
                 )
@@ -1463,9 +1641,24 @@ def _circle_point(ss: SpanStation, piece: int, f: float) -> Vec:
     return seg.point(_arc_angle_fraction(seg, own_parameter(ss, piece, f))) - seg.center
 
 
+@functools.cache
+def _basis(count: int) -> np.ndarray:
+    """The Bernstein basis of `count` coefficients at the samples mirror planes are looked for by."""
+    f = np.linspace(0.0, 1.0, CROSSING_SAMPLES + 1)
+    n = count - 1
+    return np.column_stack([math.comb(n, i) * f**i * (1 - f) ** (n - i) for i in range(count)])
+
+
 def _breakpoints(ss: SpanStation, piece: int, normals: Sequence[Vec], cache: dict) -> list[float]:
     grid = np.linspace(0.0, 1.0, CROSSING_SAMPLES + 1)
-    values = np.array([_plane_values(ss, piece, float(f), normals, cache) for f in grid])
+    if ss.is_point:
+        values = np.array([_plane_values(ss, piece, float(f), normals, cache) for f in grid])
+    else:
+        # All the samples at once: they are most of a body's time where it has many patches.
+        _plane_values(ss, piece, 0.0, normals, cache)
+        terms = cache[id(ss), piece]
+        yz = (_basis(len(terms.c)) @ terms.c)[:, 1:] / (_basis(len(terms.w)) @ terms.w)[:, None]
+        values = yz @ np.array([n[1:] for n in normals]).reshape(-1, 2).T
     out = {0.0, 1.0}
     for j in range(len(normals)):
         col = values[:, j]
@@ -1684,6 +1877,13 @@ def _shared_at_corners(
     return tuple(sharp), tuple(added)
 
 
+def _both_ways(pieces: Sequence[Piece]) -> tuple[list[tuple[int, Piece]], list[tuple[int, Piece]]]:
+    """The pieces numbered, backward and forward: keyed by segment, the first keeps each segment's
+    first piece and the second its last."""
+    forward = list(enumerate(pieces))
+    return forward[::-1], forward
+
+
 def solved_sharp_points(
     definition: od.Segment, ss: SpanStation, label: str
 ) -> tuple[SpanStation, list[str]]:
@@ -1696,15 +1896,17 @@ def solved_sharp_points(
     if not any(square):
         return ss, []
     refuse_corner_on_plane(definition, ss.station, ss.section, label)
-    piece_of = {id(p.segment): k for k, p in enumerate(ss.pieces)}
-    speeds = [float(_found(ss, piece_of[id(quarters[k][0])], 0.0, k)[0][0]) for k in range(4)]
+    # The piece a half side starts on and the one it ends on: one, unless the span cuts it.
+    starts, ends = ({id(p.segment): k for k, p in order} for order in _both_ways(ss.pieces))
+    speeds = [float(_found(ss, starts[id(quarters[k][0])], 0.0, k)[0][0]) for k in range(4)]
     paces = _equal_speeds(ss.station, square, speeds, label)
     ss = replace(ss, paces=paces)
     at = {}
     for q, quarter in enumerate(quarters):
-        for side, seg, f in ((q, quarter[0], 1.0), ((q + 1) % 4, quarter[-1], 0.0)):
-            if square[q]:
-                at[q, side] = _found(ss, piece_of[id(seg)], f, side)
+        if square[q]:
+            at[q, q] = _found(ss, ends[id(quarter[0])], 1.0, q)
+            after = (q + 1) % 4
+            at[q, after] = _found(ss, starts[id(quarter[-1])], 0.0, after)
     sharp, added = _shared_at_corners(ss.station, quarters, square, at, ss.scale_m, label)
     notes = [
         f"{label}: at station {ss.station.name!r} the {_SIDES[k].value} side's direction is scaled "
@@ -1739,13 +1941,15 @@ class Patch:
 
 @dataclass(frozen=True, slots=True)
 class Span:
-    """One span laid out: its two stations, ready to build, and the label refusals name it by."""
+    """One span laid out: its two stations, ready to build, and the label refusals name it by.
+    `found` says one of them has controls the loft found at its sides' middles (`as_built`)."""
 
     index: int
     a: SpanStation
     b: SpanStation
     label: str
     notes: tuple[str, ...] = ()
+    found: bool = False
 
 
 def line_settings(definition: od.Segment) -> tuple[list[lw.Setting], ...]:
@@ -1805,50 +2009,196 @@ def _run_shares(
     return [m / total for m in mean]
 
 
+def as_built(definition: od.Segment) -> tuple[od.Segment, frozenset[int]]:
+    """The definition with every blank control the loft finds at the sides' middles set, and which
+    stations those are (section 3.3, "How blank controls are found"; OQ-DES-OML37).
+
+    A station between a span that touches a free-form station and one that does not has two layouts,
+    so a run through it has none. On each side that shares a derivative across it, the whole run is
+    solved along the line through the sides' middles alone, which needs no layout. The direction
+    found there becomes the side's angle, strength and slew, and the part of the second derivative a
+    curvature can express, across the direction and in its plane with the normal, its curvature."""
+    settings = line_settings(definition)
+    spans = [touches_free_form(definition, i) for i in range(len(definition.stations) - 1)]
+    two_sided = [
+        k
+        for k in range(1, len(spans))
+        if spans[k - 1] != spans[k] and any(lw.joins(line[k]) for line in settings)
+    ]
+    if not two_sided:
+        return definition, frozenset()
+    stations = list(definition.stations)
+    for k in two_sided:
+        first, last = layout_run(settings, k)
+        weights = run_weights(definition, settings, first, last)
+        st = definition.stations[k]
+        controls = {d: dict(sides) for d, sides in st.controls.items()}
+        scale = length_scale_m(definition, k)
+        for q, side in enumerate(od.Side):
+            if not lw.joins(settings[q][k]):
+                continue
+            rows = weights[q] @ _middle_values(definition, first, last, q)
+            _, normal, along = ff.middle(st, sec.Section(()), q)
+            for d, direction in enumerate((od.Direction.PREVIOUS, od.Direction.NEXT)):
+                at = lw.VALUES * (k - first) + d
+                was = controls[direction][side]
+                found = _as_controls(rows[at], rows[at + 2], normal, along, scale)
+                if found is None:
+                    raise LoftRefused(
+                        f"{_span_label(definition.stations[k - 1 + d], definition.stations[k + d])}: "
+                        f"the loft finds no speed forward along the body at the middle of "
+                        f"{st.name!r}'s {side.value} side; set a control, or move a station"
+                    )
+                if was.angle_rad is not None:
+                    found = replace(was, curvature=found.curvature)
+                elif side in (od.Side.BOTTOM, od.Side.LEFT):
+                    # A slew is entered negated there (section 3.3, "The slew").
+                    found = replace(found, slew_rad=-(found.slew_rad or 0.0))
+                if was.curvature is not None:
+                    found = replace(found, curvature=was.curvature)
+                controls[direction][side] = found
+        stations[k] = replace(st, controls=controls)
+    return replace(definition, stations=tuple(stations)), frozenset(two_sided)
+
+
+def _as_controls(d: Vec, e: Vec, normal: Vec, along: Vec, scale_m: float) -> od.SideControls | None:
+    """A first and a second derivative along the body as the controls that give them, the slew as it
+    turns toward the way the section runs; None where the first does not run forward."""
+    forward, up = float(d[0]), float(d[1:] @ normal)
+    aside = float(d[1:] @ along)
+    speed = float(np.linalg.norm([forward, up, aside]))
+    if forward <= NO_SPEED * scale_m:
+        return None
+    level = math.hypot(forward, aside)
+    angle, slew = math.atan2(up, level), math.atan2(aside, forward)
+    if abs(slew) <= SAME_PART:
+        slew = 0.0
+    # The unit vector a curvature acts along: across the direction, in its plane with the normal.
+    curvature = (
+        math.cos(angle) * float(e[1:] @ normal)
+        - math.sin(angle) * (math.cos(slew) * float(e[0]) + math.sin(slew) * float(e[1:] @ along))
+    ) / scale_m
+    return od.SideControls(angle, speed / scale_m, slew, curvature)
+
+
+def _middle_values(definition: od.Segment, first: int, last: int, side: int) -> np.ndarray:
+    """The run's points and set derivatives at the middle of one side, in the order
+    `lengthwise.weights` takes them."""
+    n = last - first + 1
+    values = np.zeros(((1 + lw.VALUES) * n, 3))
+    for k in range(n):
+        st = definition.stations[first + k]
+        center = np.array([st.x_m, st.y_m, st.z_m])
+        if isinstance(st.section, od.Point):
+            point, normal, along = (
+                np.zeros(2),
+                SIDE_DIRECTIONS[side],
+                SIDE_DIRECTIONS[(side + 1) % 4],
+            )
+        else:
+            near = min(max(first + k - 1, first), last - 1)
+            label = _span_label(*definition.stations[near : near + 2])
+            section = _built(st, label) if isinstance(st.section, od.FreeForm) else sec.Section(())
+            point, normal, along = ff.middle(st, section, side)
+        frame = np.array([AXIS, [0.0, *normal], [0.0, *along]])
+        values[k] = center + np.array([0.0, *point])
+        scale = length_scale_m(definition, first + k)
+        for d, direction in enumerate((od.Direction.PREVIOUS, od.Direction.NEXT)):
+            parts = scale * given_controls(st, direction).sides[side].components
+            values[n + lw.VALUES * k + d] = parts[:3] @ frame
+            values[n + lw.VALUES * k + 2 + d] = parts[3:] @ frame
+    return values
+
+
+@dataclass(frozen=True, slots=True)
+class _Run:
+    """The run of spans one layout serves: its first station, every station's section and pieces, and
+    either, for a run that touches free-form stations, the pieces' boundaries in t, or the pieces
+    whose speeds the others match and the shares of v."""
+
+    first: int
+    sections: tuple[sec.Section, ...]
+    pieces: tuple[tuple[Piece, ...], ...]
+    t: tuple[float, ...] = ()
+    reference: tuple[Piece, ...] = ()
+    share: tuple[float, ...] = ()
+
+
+def _run(definition: od.Segment, first: int, last: int, in_t: bool) -> _Run:
+    if in_t:
+        sections, pieces, t = run_in_t(definition, first, last)
+        return _Run(first, sections, pieces, t)
+    sections = run_sections(definition, first, last)
+    pieces = run_pieces(sections)
+    share = _run_shares(definition, first, pieces)
+    return _Run(first, sections, pieces, (), tuple(_speed_reference(pieces)), tuple(share))
+
+
+def _laid_station(
+    definition: od.Segment, run: _Run, k: int, toward: od.Direction, label: str
+) -> tuple[SpanStation, bool, list[str]]:
+    """Station k of a run laid out toward one neighbor, whether it sets every control toward it, and
+    what was changed to build it."""
+    st = definition.stations[k]
+    own, section = run.pieces[k - run.first], run.sections[k - run.first]
+    given = given_controls(st, toward)
+    scale = length_scale_m(definition, k)
+    sides: tuple[SideControl, ...] = given.sides
+    sharp: tuple[SharpPoint, ...] = ()
+    added: tuple[SideAddition, ...] = ()
+    said: list[str] = []
+    if isinstance(st.section, od.FreeForm):
+        if any(len(set(x)) > 1 for x in (given.sides, given.direction, given.curvature)):
+            raise _differing_free_form(st, label)
+        added = uniform_additions(section, sides[0], scale, st.name)
+    elif given.whole:
+        sides, sharp, added, said = sharp_points(definition, st, section, sides, scale, label)
+    factors: Sequence[float] = ()
+    slopes: tuple[tuple[float, float], ...] = ()
+    if not run.t:
+        factors = corner_factors(own, run.reference, label)
+        slopes, _ = end_slopes(own, own, label, factors, run.share)
+    return (
+        SpanStation(
+            st,
+            section,
+            own,
+            sides,
+            scale,
+            isinstance(st.section, od.Circle),
+            slopes,
+            tuple(factors) if any(m != 1.0 for m in factors) else (),
+            isinstance(st.section, od.Point),
+            sharp,
+            added,
+            t=run.t,
+        ),
+        given.whole,
+        said,
+    )
+
+
+def _differing_free_form(st: od.Station, label: str) -> LoftRefused:
+    return LoftRefused(
+        f"{label}: {st.name!r} is a {od.TYPE_NAMES[type(st.section)]} whose four sides carry "
+        "different controls, set or found, and how they are spread around a section without corners "
+        "is not decided (oml.md section 3.3)"
+    )
+
+
 def layout(definition: od.Segment, i: int) -> Span:
     """Span i of the definition, laid out by the decided rules, or refused naming it."""
     label = _span_label(definition.stations[i], definition.stations[i + 1])
+    definition, found_at = as_built(definition)
     settings = line_settings(definition)
     first, last = layout_run(settings, i)
-    sections = run_sections(definition, first, last)
-    pieces = run_pieces(sections)
-    reference = _speed_reference(pieces)
-    share = _run_shares(definition, first, pieces)
+    run = _run(definition, first, last, touches_free_form(definition, i))
     notes: list[str] = []
-
-    def station(k: int, toward: od.Direction) -> tuple[SpanStation, bool]:
-        """Station k laid out toward one neighbor, and whether it sets every control toward it."""
-        st = definition.stations[k]
-        own, section = pieces[k - first], sections[k - first]
-        given = given_controls(st, toward)
-        scale = length_scale_m(definition, k)
-        sides: tuple[SideControl, ...] = given.sides
-        sharp: tuple[SharpPoint, ...] = ()
-        added: tuple[SideAddition, ...] = ()
-        if given.whole:
-            sides, sharp, added, said = sharp_points(definition, st, section, sides, scale, label)
-            if k in (i, i + 1) and (k == i) == (toward is od.Direction.NEXT):
-                notes.extend(said)
-        factors = corner_factors(own, reference, label)
-        slopes, _ = end_slopes(own, own, label, factors, share)
-        return (
-            SpanStation(
-                st,
-                section,
-                own,
-                sides,
-                scale,
-                isinstance(st.section, od.Circle),
-                slopes,
-                tuple(factors) if any(m != 1.0 for m in factors) else (),
-                isinstance(st.section, od.Point),
-                sharp,
-                added,
-            ),
-            given.whole,
-        )
-
-    ends = [station(i, od.Direction.NEXT), station(i + 1, od.Direction.PREVIOUS)]
+    ends = []
+    for k, toward in ((i, od.Direction.NEXT), (i + 1, od.Direction.PREVIOUS)):
+        ss, whole, said = _laid_station(definition, run, k, toward, label)
+        ends.append((ss, whole))
+        notes.extend(said)
     for ss, whole in ends:
         if whole and ss.is_circle and len(set(ss.sides)) > 1 and all(x.is_circle for x, _ in ends):
             raise LoftRefused(
@@ -1857,14 +2207,18 @@ def layout(definition: od.Segment, i: int) -> Span:
             )
     if not all(whole for _, whole in ends):
         n = last - first + 1
-        run = tuple(
+        laid = tuple(
             (
-                station(k, od.Direction.PREVIOUS)[0] if k > first else None,
-                station(k, od.Direction.NEXT)[0] if k < last else None,
+                _laid_station(definition, run, k, od.Direction.PREVIOUS, label)[0]
+                if k > first
+                else None,
+                _laid_station(definition, run, k, od.Direction.NEXT, label)[0]
+                if k < last
+                else None,
             )
             for k in range(first, last + 1)
         )
-        found = run_weights(definition, settings, first, last)
+        weights = run_weights(definition, settings, first, last)
         cache: dict = {}
         for e, (ss, whole) in enumerate(ends):
             if whole:
@@ -1873,13 +2227,22 @@ def layout(definition: od.Segment, i: int) -> Span:
             rows = (
                 [at + lw.D_PREVIOUS, at + lw.E_PREVIOUS] if e else [at + lw.D_NEXT, at + lw.E_NEXT]
             )
-            if any(w.shape != (lw.VALUES * n, (1 + lw.VALUES) * n) for w in found):
+            if any(w.shape != (lw.VALUES * n, (1 + lw.VALUES) * n) for w in weights):
                 raise AssertionError("the run's weights are not the run's size")
-            solved = Solved(run, tuple(w[rows] for w in found), cache)
-            joined, said = solved_sharp_points(definition, replace(ss, solved=solved), label)
+            solved = replace(
+                ss, added=(), solved=Solved(laid, tuple(w[rows] for w in weights), cache)
+            )
+            if isinstance(ss.station.section, od.FreeForm):
+                # Every side's solve already leaves each sharp point in one direction.
+                if not all(_solved_alike(solved, 0, side) for side in range(1, 4)):
+                    raise _differing_free_form(ss.station, label)
+                ends[e] = (solved, whole)
+                continue
+            joined, said = solved_sharp_points(definition, solved, label)
             ends[e] = (joined, whole)
             notes.extend(said)
-    return Span(i, ends[0][0], ends[1][0], label, tuple(notes))
+    found = bool(found_at & {i, i + 1})
+    return Span(i, ends[0][0], ends[1][0], label, tuple(notes), found)
 
 
 def run_weights(
@@ -1946,7 +2309,8 @@ def span_patches(definition: od.Segment, i: int) -> list[Patch]:
                 f"{span.label}: piece {piece}'s patch has degree {patch.degrees}, above "
                 f"FreeCAD's {MAX_DEGREE}"
             )
-        if any(ss.solved is not None for ss in (span.a, span.b)) and runs_backward(patch):
+        blank = span.found or any(ss.solved is not None for ss in (span.a, span.b))
+        if blank and runs_backward(patch):
             raise LoftRefused(
                 f"{span.label}: with its blank controls found, the surface runs backward along "
                 f"the body on piece {piece}; set a control, or move a station"
@@ -2055,7 +2419,14 @@ def _defined_terms(ss: SpanStation, piece: int, f: float) -> tuple[Vec, Vec, Vec
         return np.array([st.x_m, seg.center[0] + st.y_m, seg.center[1] + st.z_m]), sharp.d, sharp.e
     t = own_parameter(ss, piece, f)
     g = _arc_angle_fraction(seg, t) if isinstance(seg, sec.Arc) else t
-    point, n = seg.point(g), seg.normal(g)
+    point = seg.point(g)
+    if not isinstance(seg, sec.Bezier):
+        n = seg.normal(g)
+    elif ss.solved is None and any(np.any(ss.sides[i].components[[1, 2, 4, 5]]) for i in p.sides):
+        rate = _bernstein_derivative_eval(seg.poles, t)
+        n = np.array([-rate[1], rate[0]]) / bernstein_eval(ff.quintic_speed(seg, st.name), t)
+    else:
+        n = np.zeros(2)
     c = np.array([st.x_m, point[0] + st.y_m, point[1] + st.z_m])
     sides, psi = p.sides, 0.0
     if isinstance(seg, sec.Arc) and ss.is_circle:
@@ -2068,6 +2439,9 @@ def _defined_terms(ss: SpanStation, piece: int, f: float) -> tuple[Vec, Vec, Vec
     elif p.psi is not None:
         local = (t - p.t0) / (p.t1 - p.t0)
         psi = p.psi[0] + (p.psi[1] - p.psi[0]) * local
+        if p.psi_middle is not None:
+            mu = (p.psi_middle - p.psi[0]) / (p.psi[1] - p.psi_middle)
+            psi = ((1 - local) * p.psi[0] + mu * local * p.psi[1]) / (1 - local + mu * local)
     spread = od.corner_spread(min(1.0, max(0.0, psi)))
     if ss.solved is not None:
         (da, ea), (db, eb) = (_found(ss, piece, f, side) for side in sides)
@@ -2079,7 +2453,8 @@ def _defined_terms(ss: SpanStation, piece: int, f: float) -> tuple[Vec, Vec, Vec
         d, e = parts[:3] @ frame, parts[3:] @ frame
     extra = next((x for x in ss.added if x.segment is seg), None)
     if extra is not None:
-        along3 = np.array([0.0, *extra.tangent])
+        tangent = np.array([n[1], -n[0]]) if extra.tangent is None else extra.tangent
+        along3 = np.array([0.0, *tangent])
         d = d + (extra.tau[0] + (extra.tau[1] - extra.tau[0]) * t) * along3
         e = e + (extra.kappa[0] + (extra.kappa[1] - extra.kappa[0]) * t) * along3
     return c, d, e
@@ -2135,6 +2510,15 @@ def _found(
     return ss.paces[side] * d, e
 
 
+def side_middle(ss: SpanStation, side: int) -> tuple[int, float]:
+    """The piece and the fraction along it where a side's middle is."""
+    if not ss.t:
+        return side * (len(ss.pieces) // 4), 0.0
+    piece = next(k for k, t in enumerate(ss.t[1:]) if side < t - ff.SAME_T)
+    lo, hi = ss.t[piece], ss.t[piece + 1]
+    return piece, max(0.0, (side - lo) / (hi - lo))
+
+
 def found_direction(
     definition: od.Segment, k: int, toward: od.Direction, side: od.Side
 ) -> tuple[float, float, float]:
@@ -2145,7 +2529,7 @@ def found_direction(
     span = layout(definition, i)
     ss = span.a if toward is od.Direction.NEXT else span.b
     q = _SIDES.index(side)
-    _, d, _ = _defined_terms(ss, q * (len(ss.pieces) // 4), 0.0)
+    _, d, _ = _defined_terms(ss, *side_middle(ss, q))
     out = SIDE_DIRECTIONS[q]
     # The way the section parameter increases: right to bottom to left to top.
     onward = SIDE_DIRECTIONS[(q + 1) % 4]
@@ -2196,6 +2580,7 @@ class Freedom:
 def freedom_report(definition: od.Segment) -> list[Freedom]:
     """What the loft chose in each run of each side that leaves it a choice. A free span is built,
     never refused: the report is information."""
+    definition, _ = as_built(definition)
     settings = line_settings(definition)
     grid_s = np.linspace(0.0, 1.0, FREEDOM_SAMPLES[0])
     basis = np.power.outer(grid_s, np.arange(6)) @ lw.HERMITE.T

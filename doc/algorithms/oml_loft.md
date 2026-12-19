@@ -886,8 +886,12 @@ $$
 
 so the first straight part runs from 0 to $t_1$ and the second from $t_2$ to 1. The corner takes
 the rest, in two halves that meet at $t = 0.5$: the first turns 45° evenly in angle over
-$[t_1, 0.5]$, the second over $[0.5, t_2]$. A circle is the case $H = W = r$, where
-$t_1 = t_2 = 0.5$ and $t$ runs evenly in angle.
+$[t_1, 0.5]$, the second over $[0.5, t_2]$. A circle is the case $H = W = r$, where $t_1 = 0$,
+$t_2 = 1$ and $t$ runs evenly in angle. Where the corner is not a right angle, $r$ in $t_1$ and
+$t_2$ is the corner's setback, the length its arc takes from each side measured from the sharp
+corner, and each half turns half of the arc's angle. Where the corner is placed by length instead,
+the halves meet at the first half side's share $H/(H + W)$, kept between 0.001 and 0.999, in place
+of 0.5, and each half side keeps its own rate up to it.
 
 **A free-form section's $t$** is its knots' labels, and $t$ runs evenly with each segment's own
 parameter between them.
