@@ -15,7 +15,7 @@ Everything is SI.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -38,6 +38,9 @@ HALVINGS = 80
 #: How close, as a fraction of the section's size, a side's middle must be to the section's highest
 #: or lowest point to be taken for it: a straight side has no one such point.
 SAME_HEIGHT = 1e-12
+#: How close, as a fraction of the section's size, two spans' joints on the station they share are
+#: one point: each span finds its own by dividing the station's section.
+SAME_PLACE = 1e-9
 #: A quarter point this close to one of the loft's joints, in pieces, is at it.
 AT_JOINT = 1e-9
 #: The least t between two knots. OpenVSP 3.50.5 keeps an edit curve's points 4e-4 apart in t, and
@@ -62,9 +65,13 @@ class PlaneSection:
 
 class SpanSections:
     """Sections of one span of the loft by planes across the body. Around a section, `g` counts the
-    loft's pieces: piece k runs from g = k to k + 1."""
+    loft's pieces: piece k runs from g = k to k + 1. `middles` holds the joints at the sides'
+    middles, from the right side's around to it again. They need not be evenly spaced: a corner that
+    is square at both stations has no piece, and one that is not has.
 
-    def __init__(self, definition: od.Segment, i: int, joint_t: JointLabels | None = None) -> None:
+    `mirrored` asks for the joints' t to be alike top and bottom, as a capped end's must be."""
+
+    def __init__(self, definition: od.Segment, i: int, mirrored: bool = False) -> None:
         whole = replace(definition, mirror_planes=())
         span = loft.layout(whole, i)
         self.label = span.label
@@ -76,56 +83,155 @@ class SpanSections:
         ]
         self.pieces = len(self._hom)
         self._in_t: list[float] = []
+        self._mirrored = mirrored
         self.joint_t: JointLabels = {}
+        self.middles: tuple[int, ...] = ()
         if span.a.t:
             self._in_t = [span.a.t[p.piece] for p in patches] + [od.T_PERIOD]
             return
-        if self.pieces % 4:
-            raise ValueError(f"{span.label}: a section of {self.pieces} pieces has no four sides")
+        self.middles = loft.side_starts([span.a.pieces[p.piece] for p in patches])
         # A piece without a patch, between two square corners, has no length and so no share.
         shares = loft.shares(span.a.pieces, span.b.pieces)
         kept = [shares[p.piece] for p in patches]
         self._v = np.concatenate([[0.0], np.cumsum(kept) / sum(kept)])
-        self.joint_t = self._own_labels() if joint_t is None else joint_t
+        self.joint_t = self._own_labels()
 
     def _own_labels(self) -> JointLabels:
         """The joints' t by this span's own shares: in each quarter, between whole values at the
-        sides' middles, the share of the quarter passed."""
-        n, v = self.pieces, self._v
+        sides' middles, the share of the quarter passed. For a capped end each is averaged with its
+        mirror image's where the two quarters have the same pieces: OpenVSP's cap joins t on the
+        bottom to 4 - t on the top, and so joins the points the solid's cap does."""
+        v = self._v
         out = {}
-        for k in range(n):
-            q, i = divmod(k, n // 4)
-            if i:
-                start, end = v[q * n // 4], v[(q + 1) * n // 4]
-                out[k] = q + float((v[k] - start) / (end - start))
+        for q, (start, end) in enumerate(zip(self.middles, self.middles[1:], strict=False)):
+            for k in range(start + 1, end):
+                out[k] = q + float((v[k] - v[start]) / (v[end] - v[start]))
+        counts = np.diff(self.middles)
+        if self._mirrored and np.array_equal(counts, counts[::-1]):
+            n = self.pieces
+            out = {k: (t + od.T_PERIOD - out[n - k]) / 2 for k, t in out.items()}
         return out
 
-    def joints(self, x_m: float) -> dict[int, Vec]:
-        """The section's joints between the sides' middles, as points in (y, z)."""
-        return {
-            k: self._point(x_m, float(k))[0] for k in range(self.pieces) if k % (self.pieces // 4)
-        }
+    def _joints_by_point(self, x_m: float) -> list[tuple[Vec, list[int]]]:
+        """The section's joints by the point they are at, in order around it. Two or more are at
+        one point where the pieces between them have no length there: a corner that is square at
+        this station and round at the span's other one."""
+        n = self.pieces
+        points = [self._point(x_m, float(k))[0] for k in range(n)]
+        within = SAME_HEIGHT * float(np.ptp(points, axis=0).max())
+        apart = [float(np.linalg.norm(points[k] - points[k - 1])) > within for k in range(n)]
+        starts = [k for k in range(n) if apart[k]]
+        stops = [*starts[1:], starts[0] + n]
+        return [(points[a], list(range(a, b))) for a, b in zip(starts, stops, strict=True)]
 
-    def labels_at(self, x_m: float, points: dict[int, Vec]) -> JointLabels:
-        """What t this span's section by the plane at `x_m` gives each of `points`, which lie on it:
-        the neighboring span's joints on the station the two share."""
-        t = self._t_of if self._in_t else self._labeling(x_m)[0]
+    def _joints_at(self, x_m: float, point: Vec) -> list[int]:
+        """The joints at a point of the section, if any."""
+        runs = self._joints_by_point(x_m)
+        size = float(np.ptp([p for p, _ in runs], axis=0).max())
+        gaps = [float(np.linalg.norm(p - point)) for p, _ in runs]
+        j = int(np.argmin(gaps))
+        return runs[j][1] if gaps[j] <= SAME_PLACE * size else []
+
+    def _place(self, x_m: float, point: Vec) -> float:
+        """Where around the section a point on it is."""
         grid = np.arange(self.pieces * MATCH_SAMPLES) / MATCH_SAMPLES
         cloud = np.array([self._point(x_m, float(g))[0] for g in grid])
-        size = float(np.ptp(cloud, axis=0).max())
-        out = {}
-        for k, point in points.items():
-            gaps = np.linalg.norm(cloud - point, axis=1)
-            g = float(grid[int(np.argmin(gaps))])
-            if gaps.min() > SAME_HEIGHT * size:
-                lo, hi = g - 1.0 / MATCH_SAMPLES, g + 1.0 / MATCH_SAMPLES
-                for _ in range(HALVINGS):
-                    mid = (lo + hi) / 2
-                    at, along = self._point(x_m, mid)
-                    lo, hi = (mid, hi) if float((point - at) @ along) > 0.0 else (lo, mid)
-                g = (lo + hi) / 2
-            out[k] = t(g if g >= 0.0 else g + self.pieces) % od.T_PERIOD
-        return out
+        gaps = np.linalg.norm(cloud - point, axis=1)
+        g = float(grid[int(np.argmin(gaps))])
+        if gaps.min() > SAME_HEIGHT * float(np.ptp(cloud, axis=0).max()):
+            lo, hi = g - 1.0 / MATCH_SAMPLES, g + 1.0 / MATCH_SAMPLES
+            for _ in range(HALVINGS):
+                mid = (lo + hi) / 2
+                at, along = self._point(x_m, mid)
+                lo, hi = (mid, hi) if float((point - at) @ along) > 0.0 else (lo, mid)
+            g = (lo + hi) / 2
+        return g if g >= 0.0 else g + self.pieces
+
+    def match(self, other: SpanSections, x_m: float) -> bool:
+        """Give this span as many joints as `other` has at each point of the station they share, by
+        pieces of no length, and say whether any were missing.
+
+        The station has one section, whose corner covers a stretch of t where `other` rounds it
+        farther along. OpenVSP joins equal t, so this span's sections must stay at their own point
+        for that stretch too."""
+        missing = False
+        for point, theirs in other._joints_by_point(x_m):
+            if len(theirs) < 2:
+                continue
+            mine = self._joints_at(x_m, point) or [self._split(self._place(x_m, point))]
+            turn = [other.pieces * (k // other.pieces) for k in theirs]
+            t = [other._joint_label(k - n) for k, n in zip(theirs, turn, strict=True)]
+            gaps = [(b - a) % od.T_PERIOD for a, b in zip(t, t[1:], strict=False)]
+            # A side of no length has its middle at the corner too: match each side of it.
+            there, here = other._middle_among(theirs), self._middle_among(mine)
+            before = 0 if there is None or here is None else max(0, there - here)
+            after = max(0, len(theirs) - len(mine) - before)
+            if after:
+                self._stand(mine[-1] % self.pieces, gaps[len(gaps) - after :], False)
+            if before:
+                self._stand(mine[0] % self.pieces or self.pieces, gaps[:before], True)
+            missing |= bool(before or after)
+        if missing and self.middles:
+            self.joint_t = self._own_labels()
+        return missing
+
+    def _middle_among(self, joints: Sequence[int]) -> int | None:
+        """Which of some joints, counted from 0, is at the middle of a side, if any."""
+        return next((j for j, k in enumerate(joints) if k % self.pieces in self.middles), None)
+
+    def _joint_label(self, k: int) -> float:
+        """The t this span gives its joint k by itself."""
+        if self._in_t:
+            return self._in_t[k]
+        return float(self.middles.index(k)) if k in self.middles else self.joint_t[k]
+
+    def _split(self, g: float) -> int:
+        """Make a joint of a place within a piece, and return its number."""
+        k, f = int(g), g - int(g)
+        around = np.moveaxis(self._hom[k], 1, 0)
+        self._hom[k : k + 1] = [
+            np.moveaxis(loft.subdivide(around, lo, hi), 0, 1) for lo, hi in ((0, f), (f, 1))
+        ]
+        if self._in_t:
+            self._in_t.insert(k + 1, self._in_t[k] + (self._in_t[k + 1] - self._in_t[k]) * f)
+        else:
+            self._v = np.insert(self._v, k + 1, self._v[k] + (self._v[k + 1] - self._v[k]) * f)
+        self.middles = tuple(m + (m > k) for m in self.middles)
+        self.pieces += 1
+        return k + 1
+
+    def _stand(self, k: int, widths: Sequence[float], before: bool) -> None:
+        """Put pieces of no length, `widths` in t, at joint k: after it, or `before` it."""
+        count, total = len(widths), sum(widths)
+        point = self._hom[k - 1][:, -1:]
+        self._hom[k:k] = [np.repeat(point, 2, axis=1)] * count
+        steps = np.concatenate([[0.0], np.cumsum(widths)])
+        if self._in_t:
+            at = self._in_t
+            # The stretch is centered on the corner, and leaves room on both sides of it.
+            room = min(at[k] - at[k - 1], at[k + 1] - at[k]) if 0 < k < self.pieces else 0.0
+            scale = min(total, room) / total
+            at[k : k + 1] = [at[k] + scale * float(w - total / 2) for w in steps]
+        else:
+            q = next(
+                j for j in range(4) if k <= self.middles[j + 1] - (not before)
+            )  # the quarter the pieces are in
+            steps *= self._v[self.middles[q + 1]] - self._v[self.middles[q]]
+            v = np.concatenate([self._v[:k], self._v[k] + steps, self._v[k + 1 :] + steps[-1]])
+            self._v = v / v[-1]
+            self.middles = tuple(m + count * (m > k or (before and m == k)) for m in self.middles)
+        self.pieces += count
+
+    def take_labels(self, other: SpanSections, x_m: float) -> None:
+        """Give the joints the t that `other`'s section has at each, on the station they share."""
+        t = other._t_of if other._in_t else other._labeling(x_m)[0]
+        for point, mine in self._joints_by_point(x_m):
+            theirs: Sequence[float] = other._joints_at(x_m, point)
+            if len(theirs) != len(mine):
+                theirs = [other._place(x_m, point)] * len(mine)
+            for k, g in zip(mine, theirs, strict=True):
+                if k % self.pieces not in self.middles:
+                    self.joint_t[k % self.pieces] = t(g % other.pieces) % od.T_PERIOD
 
     def surface_point(self, piece: int, f: float, s: float) -> Vec:
         """The loft's point (x, y, z) on a piece, at fraction `f` around it and `s` along the span."""
@@ -172,14 +278,16 @@ class SpanSections:
         slope = pf - ps * (pf[0] / ps[0]) if pf[0] else pf
         return p[1:], slope[1:]
 
+    def _beside(self, side: int) -> tuple[int, int, int]:
+        """The joints at the middles of the side before this one, this one, and the side after."""
+        m, n = self.middles, self.pieces
+        return m[side - 1] if side else m[3] - n, m[side], m[side + 1]
+
     def _extreme(self, x_m: float, side: int, sign: float) -> float:
         """Where the section is lowest (sign -1) or highest (+1), near the middle of that side."""
-        middle = side * self.pieces // 4
-        grid = np.linspace(
-            middle - self.pieces / 4,
-            middle + self.pieces / 4,
-            1 + 2 * EXTREME_SAMPLES * (self.pieces // 4),
-        )
+        before, middle, after = self._beside(side)
+        # Even in each piece, so that a sample falls on every joint.
+        grid = np.linspace(before, after, 1 + EXTREME_SAMPLES * (after - before))
         height = [sign * self._point(x_m, float(g))[0][1] for g in grid]
         j = int(np.argmax(height))
         size = max(height) - min(height)
@@ -191,12 +299,13 @@ class SpanSections:
             lo, hi = (mid, hi) if sign * self._point(x_m, mid)[1][1] > 0.0 else (lo, mid)
         return (lo + hi) / 2
 
-    def _at_height(self, x_m: float, z_m: float, middle: float, rising: bool) -> float:
+    def _at_height(self, x_m: float, z_m: float, side: int, rising: bool) -> float:
         """Where the section crosses a height beside a side's middle, the middle itself where it is
         at that height."""
+        before, middle, after = self._beside(side)
         if abs(self._point(x_m, middle)[0][1] - z_m) <= SAME_HEIGHT * max(abs(z_m), 1e-3):
-            return middle
-        lo, hi = middle - self.pieces / 4, middle + self.pieces / 4
+            return float(middle)
+        lo, hi = float(before), float(after)
         for _ in range(HALVINGS):
             mid = (lo + hi) / 2
             below = self._point(x_m, mid)[0][1] < z_m
@@ -210,7 +319,7 @@ class SpanSections:
         low, high = self._extreme(x_m, 1, -1.0), self._extreme(x_m, 3, 1.0)
         bottom, top = (float(self._point(x_m, g)[0][1]) for g in (low, high))
         z = (bottom + top) / 2
-        right, left = self._at_height(x_m, z, 0.0, False), self._at_height(x_m, z, n / 2, True)
+        right, left = self._at_height(x_m, z, 0, False), self._at_height(x_m, z, 2, True)
         low, high, right, left = (
             float(round(g)) if abs(g - round(g)) <= AT_JOINT else g
             for g in (low, high, right, left)

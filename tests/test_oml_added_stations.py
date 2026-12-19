@@ -291,6 +291,162 @@ def test_oml_export_chooses_the_fewest(vsp, fc):
     assert distance > 0.1 or angle > 3.0
 
 
+def _between(first: od.Section, middle: od.Section, controls: dict, last: od.Section) -> od.Segment:
+    level = _set(0.0)
+    return _flat_ended(_body((first, level), (middle, controls), (last, level)))
+
+
+#: Two square corners and two round ones, so that a quarter has fewer pieces than its neighbor.
+MIXED = replace(
+    rectangle(0.015),
+    corner_radius_m=dict(zip(od.Corner, (0.0, 0.015, 0.0, 0.015), strict=True)),
+)
+CURVED = _both(od.SideControls(None, None, None, 0.4))
+KEYSTONE = replace(rectangle(0.015), keystone=0.4)
+FOUND = {
+    "curvature alone on a circle": _between(CIRCLE, od.Circle(0.092), CURVED, od.Circle(0.064)),
+    "curvature alone on a polygon": _between(CIRCLE, PENTAGON, CURVED, od.Circle(0.064)),
+    "square and round corners": _between(CIRCLE, MIXED, _set(-0.12), od.Circle(0.064)),
+}
+
+
+@requires_freecad
+@pytest.mark.parametrize("name", FOUND)
+def test_oml_export_holds_where_the_coverage_review_found_it_did_not(vsp, fc, name):
+    """Stations cut after a blank direction was written in lay on another surface, 2.6 to 4.8 mm off
+    the solid whatever their number (IP-OML-98); and none could be cut beside a section that mixes
+    square and round corners (IP-OML-99)."""
+    body = FOUND[name]
+    chosen = ads.choose(vsp, body, fc)
+    limit = eq.tolerances(body, eq.CHECK_UNIT_SIZE)["between_stations_mm"]
+    assert max(chosen.distance_mm) <= limit and math.degrees(max(chosen.angle_rad)) <= 3.0
+    assert max(chosen.counts) <= 10
+
+
+def test_oml_export_capped_end_labels_mirror():
+    """OpenVSP's cap joins t on the bottom to 4 - t on the top. A keystone's bottom and top corners
+    lie at other shares of their quarters, so their knots are labeled alike where a cap needs it
+    (IP-OML-102), and only there."""
+    body = _body((KEYSTONE, _set(0.0)), (CIRCLE, _set(0.0)))
+    for closure, alike in ((od.ClosureType.ROUND, True), (od.ClosureType.FLAT, False)):
+        stations = list(body.stations)
+        stations[0] = replace(stations[0], closure=od.closure(closure))
+        t = np.array(_written(replace(body, stations=tuple(stations)), 2).stations[0].section.t)
+        inner = t[t > 0.0]
+        assert np.allclose(inner, od.T_PERIOD - inner[::-1], atol=1e-12) == alike
+
+
+def _standstills(curve: od.BezierSpline) -> list[tuple[float, float]]:
+    """The stretches of t over which an edit curve stays at one point."""
+    out: list[tuple[float, float]] = []
+    knots = [np.array(p) for p in curve.points[::3]]
+    for a, b, ta, tb in zip(knots, knots[1:], curve.t, curve.t[1:], strict=False):
+        if np.linalg.norm(b - a) < 1e-9:
+            out.append((out.pop()[0], tb) if out and out[-1][1] == ta else (ta, tb))
+    return out
+
+
+@pytest.mark.parametrize("first", [CIRCLE, PENTAGON], ids=["circle", "pentagon"])
+def test_oml_export_square_corner_beside_a_round_one(first):
+    """A corner square at the station two spans share, and round beyond it, covers a stretch of t
+    there. Every section of the span on the other side covers the same one (IP-OML-99)."""
+    body = _between(first, rectangle(0.0), _set(-0.12), rectangle(0.01, 0.07))
+    cuts = ads._cuts(body, ads.ways(body, frozenset({0, 1})))
+    a, b, _ = (st.x_m for st in body.stations)
+    want = _standstills(cuts[1].at(b).curve)
+    assert len(want) == 4 and min(t1 - t0 for t0, t1 in want) > 0.05
+    for x in (a, (a + b) / 2, b):
+        assert np.array(_standstills(cuts[0].at(x).curve)) == pytest.approx(
+            np.array(want), abs=1e-9
+        )
+
+
+def test_oml_projection_walks_along_a_crease(vsp):
+    """Points beside a flat cap's rim and a corner's crease: steps in u and w alone crept along it,
+    3.6 million evaluations for one point, and stopped up to 1.5 mm short (IP-OML-109)."""
+    rounded, smaller = rectangle(0.015), rectangle(0.012, 0.08)
+    body = _between(rounded, KEYSTONE, _set(0.0), smaller)
+    segment = ads.written(body, ads.ways(body, frozenset({0, 1})), (8, 8))
+    geom = vsp_io.build(vsp, segment)
+    project = eq.Projection(vsp, geom, len(segment.stations) + 1)
+
+    class Counting:
+        points = 0
+
+        def __getattr__(self, name):
+            return getattr(vsp, name)
+
+        def CompPnt01(self, *args):
+            self.points += 1
+            return vsp.CompPnt01(*args)
+
+        def CompVecPnt01(self, geom, surface, us, ws):
+            self.points += len(us)
+            return vsp.CompVecPnt01(geom, surface, us, ws)
+
+    project._vsp = counting = Counting()
+    samples = np.array(
+        [
+            loft.patch_point(p, s, f)
+            for p in loft.loft(body)
+            for s in (0.03, 0.97)
+            for f in (0.2, 0.8)
+        ]
+    )
+    d, _, _ = project(samples)
+    assert MM * d.max() < 0.1
+    assert counting.points < 10_000 * len(samples)
+
+
+def _sized(width_m: float, height_m: float, radius_m: float) -> od.RoundedRectangle:
+    corners = dict.fromkeys(od.Corner, radius_m)
+    return replace(rectangle(0.01), width_m=width_m, height_m=height_m, corner_radius_m=corners)
+
+
+def _points_of(vsp, geom, uw):
+    return np.array([[q.x(), q.y(), q.z()] for q in vsp.CompVecPnt01(geom, 0, *uw.T.tolist())])
+
+
+def test_oml_projection_beside_a_corner_narrowed_to_a_point(vsp):
+    """Many samples lie at the one place of a square corner. The search started from six samples,
+    which beside a corner were all there, and stayed 3 mm from the nearest point. OpenVSP's own
+    search, which it used, also ended the process from one start on such a body, and not from one
+    2e-17 m away, so no test can show that (IP-OML-109)."""
+    sections = od.Circle(0.08), _sized(0.08, 0.064, 0.0), _sized(0.09, 0.072, 0.0135)
+    body = _between(*sections[:2], _set(0.0), sections[2])
+    xs = (0.0, 0.03, 0.06)
+    body = replace(
+        body,
+        stations=tuple(replace(st, x_m=x) for st, x in zip(body.stations, xs, strict=True)),
+    )
+    segment = ads.written(body, ads.ways(body, frozenset({0, 1})), (4, 4))
+    geom = vsp_io.build(vsp, segment)
+    spans = len(segment.stations) + 1
+    us = [(6 + k) / spans for k in (-1.0, -0.6, -0.2, 0.2, 0.6, 1.0)]
+    uw = np.array([(u, w) for u in us for w in np.linspace(0.0, 1.0, 60, endpoint=False)])
+    project = eq.Projection(vsp, geom, spans)
+    d, _, _ = project(_points_of(vsp, geom, uw))
+    assert d.max() < 1e-7
+    corner = np.array([0.03, 0.04, 0.032])
+    for starts in project._starts(corner + 1e-4):
+        places = {tuple(np.round(project._points[k], 9)) for k in starts}
+        assert len(places) == eq.PROJECTION_STARTS
+
+
+def test_oml_projection_just_inside_a_flat_end(vsp):
+    """A point of the body near the rim of a flat end lies nearest to samples on the end, and the
+    search from those stops on the end: it read 0.25 mm for points on the surface (IP-OML-109)."""
+    ends = (_sized(0.1, 0.08, 0.015), _set(0.0)), (_sized(0.08, 0.064, 0.012), _set(0.0))
+    body = _flat_ended(_body(*ends))
+    geom = vsp_io.build(vsp, body)
+    spans = len(body.stations) + 1
+    uw = np.array(
+        [(u, w) for u in (0.335, 0.665) for w in np.linspace(0.0, 1.0, 97, endpoint=False)]
+    )
+    d, _, _ = eq.Projection(vsp, geom, spans)(_points_of(vsp, geom, uw))
+    assert d.max() < 1e-7
+
+
 # --------------------------------------------------------------------- imported back (section 4)
 
 

@@ -1743,28 +1743,27 @@ def largest_asymmetry_m(
 ) -> float:
     """How far OpenVSP's surface lies from its own image in `plane`, at its worst sample.
 
-    Each image is projected onto the surface by OpenVSP's local search, started at the image's
-    expected parameters: a full search costs 0.1 s a point, 16 times the local one (measured
-    2026-12-02). A search that settles in the wrong place can only report a larger distance, so it
-    can refuse a symmetric body but never pass an asymmetric one.
+    Each image is projected onto the surface by a search started at the image's expected parameters. A
+    search that settles in the wrong place can only report a larger distance, so it can refuse a
+    symmetric body but never pass an asymmetric one.
 
     The plane is the segment's own, so each point is taken back to the segment's frame by its
     `placement` in the model, reflected there, and placed again (oml.md section 2.1).
     """
     n = np.array(plane.normal)
     r, t = placement
-    worst = 0.0
+    images, expected = [], []
     for k in range(SYMMETRY_U_SAMPLES):
         u = (k + 0.5) / SYMMETRY_U_SAMPLES
         for j in range(SYMMETRY_W_SAMPLES):
             w = j / SYMMETRY_W_SAMPLES
             p = vsp.CompPnt01(geom, 0, u, w)
             own = r.T @ (np.array([p.x(), p.y(), p.z()]) - t)
-            reflected = r @ (own - 2 * float(own @ n) * n) + t
-            image = vsp.vec3d(*(float(c) for c in reflected))
-            distance, _u, _w = vsp.ProjPnt01Guess(geom, 0, image, u, mirrored_w(plane, w))
-            worst = max(worst, float(distance))
-    return worst
+            images.append(r @ (own - 2 * float(own @ n) * n) + t)
+            expected.append((u, mirrored_w(plane, w)))
+    cell = (1 / SYMMETRY_U_SAMPLES, 1 / SYMMETRY_W_SAMPLES)
+    distances, _ = eq.searched(vsp, geom, np.array(images), np.array(expected), cell)
+    return float(distances.max())
 
 
 def import_segment(

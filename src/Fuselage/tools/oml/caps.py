@@ -67,6 +67,11 @@ def _end_station_terms(
     control blank, as the loft lays the station out in its end span, the one layout in which the
     field the loft finds is written (oml.md section 3.3)."""
     st = definition.stations[end]
+    if isinstance(st.section, od.FreeForm):
+        raise CapRefused(
+            f"station {st.name!r}: how a round, edge or sharp cap is built on a free-form section "
+            "is not decided (OQ-DES-OML96)"
+        )
     toward = od.Direction.NEXT if end == FIRST_END else od.Direction.PREVIOUS
     given = loft.given_controls(st, toward)
     if not given.whole:
@@ -81,16 +86,23 @@ def _end_station_terms(
         third = math.pi / 6
         section = loft.divided_circle(st.section.diameter_m, [(third, third)] * 4)
     else:
-        section = sec.build(st)
+        section = loft.with_square_corners(sec.build(st))
     pieces, _ = loft.span_pieces(section, section)
     index = 0 if end == FIRST_END else len(definition.stations) - 1
+    scale = loft.length_scale_m(definition, index)
+    # A square corner's two sides take one direction there, as in the span beside it.
+    sides, sharp, added, _ = loft.sharp_points(
+        definition, st, section, given.sides, scale, f"station {st.name!r}"
+    )
     ss = loft.SpanStation(
         st,
         section,
         pieces,
-        given.sides,
-        loft.length_scale_m(definition, index),
+        sides,
+        scale,
         isinstance(st.section, od.Circle),
+        sharp=sharp,
+        added=added,
     )
     out = []
     for k in range(len(pieces)):
@@ -100,6 +112,12 @@ def _end_station_terms(
 
 def _cartesian(hom: np.ndarray, w: np.ndarray) -> np.ndarray:
     return hom / w[:, None]
+
+
+def _is_point(t: loft.PieceTerms) -> bool:
+    """Whether a piece has no length, as a square corner's has none."""
+    points = _cartesian(t.c, t.w)
+    return float(np.max(np.abs(points - points[0]))) <= MIRROR_TOL_M
 
 
 def _profile(
@@ -180,19 +198,21 @@ def cap_patches(definition: od.Segment, end: int) -> list[loft.Patch]:
     out = []
     for k in range(n // 2):
         bottom, top = terms[k], terms[n - 1 - k]
+        if _is_point(bottom) and _is_point(top):
+            continue  # two square corners: their pieces have no length, and no cap between them
         top_c, top_d, top_w = top.c[::-1], top.d[::-1], top.w[::-1]
         weight_tol = MIRROR_WEIGHT_TOL * max(1.0, float(np.max(np.abs(bottom.w))))
         if len(top_w) != len(bottom.w) or np.max(np.abs(top_w - bottom.w)) > weight_tol:
             raise CapRefused(
                 f"station {st.name!r}: piece {k} and its mirror carry different weights, for which "
-                "no rule is set (oml.md section 3.3 item 12)"
+                "no rule is set (OQ-DES-OML96)"
             )
         pdn = _cartesian(bottom.c, bottom.w)
         pup = _cartesian(top_c, top_w)
         if np.max(np.abs(pdn[:, :2] - pup[:, :2])) > MIRROR_TOL_M:
             raise CapRefused(
                 f"station {st.name!r}: piece {k} is not mirrored top to bottom, which a cap on this "
-                "construction needs (oml.md section 3.3 item 12)"
+                "construction needs (OQ-DES-OML96)"
             )
         tdn = sign * _cartesian(bottom.d, bottom.w)
         tup = sign * _cartesian(top_d, top_w)

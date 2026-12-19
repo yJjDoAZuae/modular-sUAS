@@ -227,7 +227,6 @@ def test_oml_loft_free_form_refuses_unmeasured_neighbor():
         0.1, 0.08, dict.fromkeys(od.Corner, 0.01), dict.fromkeys(od.Corner, 0.004)
     )
     for other, kind in (
-        (od.Point(), "point"),
         (od.Ellipse(0.1, 0.06), "ellipse"),
         (spiral, "spiral_rounded_rectangle"),
     ):
@@ -481,3 +480,48 @@ def test_oml_plane_section_lies_on_the_loft(body):
     far = _farthest_mm(ends, surface), _farthest_mm(middles, surface)
     assert far[0] < 1e-6
     assert far[1] < 0.01
+
+
+# ------------------------------------------------------------------------------------- tips
+
+TIPS = {
+    "pointed": _both(od.SideControls(0.5, 1.0, 0.0, 0.2)),
+    "blunt": _both(od.SideControls(math.pi / 2, 1.0, 0.0, 0.0)),
+    "blank": BLANK,
+}
+TIP_SECTIONS = {"polygon": (PENTAGON, 5), "hermite": (HERMITE, 7), "bezier": (BEZIER, 7)}
+
+
+def _tip(tip: str, section: str) -> od.Segment:
+    body = _body((od.Point(), TIPS[tip]), (TIP_SECTIONS[section][0], ZERO))
+    return _with_station(body, 1, closure=od.closure(od.ClosureType.FLAT))
+
+
+@pytest.mark.parametrize("section", TIP_SECTIONS)
+@pytest.mark.parametrize("tip", TIPS)
+def test_oml_loft_tip_beside_free_form(tip, section):
+    """A point is laid out as a circle there is: quarters at whole values of t."""
+    body = _tip(tip, section)
+    span = loft.layout(body, 0)
+    patches = loft.loft(body)
+    assert max(p.degrees[1] for p in patches) <= TIP_SECTIONS[section][1]
+    for p in patches:
+        for s in (0.0, 0.3, 1.0):
+            got = loft.patch_point(p, s, 0.4)
+            assert np.linalg.norm(got - loft.defining_point(span, p.piece, s, 0.4)) < 1e-14
+
+
+def test_oml_loft_flat_tip_beside_free_form_refused():
+    body = _with_station(_tip("blunt", "polygon"), 0, x_m=0.05)
+    body = _with_station(body, 1, controls=TIPS["blunt"])
+    with pytest.raises(loft.LoftRefused, match="s0.*flat"):
+        loft.layout(body, 0)
+
+
+@requires_freecad
+@pytest.mark.parametrize("section", TIP_SECTIONS)
+@pytest.mark.parametrize("tip", ["pointed", "blunt"])
+def test_oml_solid_tip_beside_free_form(fc, tip, section):
+    solid = fc.module("oml_solid")
+    s = solid.summary(solid.build(net.control_net(_tip(tip, section), 1.0)))
+    assert s["valid"] and s["closed"] and s["solids"] == 1

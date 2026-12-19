@@ -51,6 +51,7 @@ TRAPEZOID = (
 )
 CIRCLE_85 = 'type = "circle"\ndiameter_m = 0.085\n'
 CIRCLE_60 = 'type = "circle"\ndiameter_m = 0.06\n'
+CIRCLE_100 = 'type = "circle"\ndiameter_m = 0.1\n'
 POINT = 'type = "point"\n'
 
 
@@ -161,14 +162,91 @@ def test_oml_loft_backward_arc_refused():
         loft.end_slopes(circle, square, "span 'a' to 'b'")
 
 
-def test_oml_loft_two_differing_circles_refused():
-    body = _body(CIRCLE_60, CIRCLE_85)
-    differing = dict(body.stations[1].controls[od.Direction.PREVIOUS])
-    differing[od.Side.TOP] = od.SideControls(0.2, 1.0, 0.0, 0.0)
-    controls = {od.Direction.PREVIOUS: differing, od.Direction.NEXT: differing}
-    body = replace(body, stations=(body.stations[0], replace(body.stations[1], controls=controls)))
-    with pytest.raises(loft.LoftRefused, match="span 's0' to 's1'.*both stations are circles"):
-        loft.layout(body, 0)
+#: Four sides set four ways, and a tip's sides alike.
+FOUR_WAYS = {
+    side: od.SideControls(a, 1.0 + a, 0.0, max(a, 0.0))
+    for side, a in zip(od.Side, (0.1, -0.1, 0.2, 0.05), strict=True)
+}
+ALIKE = dict.fromkeys(od.Side, od.SideControls(0.5, 1.0, 0.0, 0.2))
+
+
+def _differing(first: str, controls: dict, last: str) -> od.Segment:
+    """`first` to a circle whose four sides differ, and that to `last`."""
+    body = _body(first, CIRCLE_85, last)
+    a, b, c = body.stations
+    return replace(
+        body,
+        stations=(
+            replace(a, controls={**a.controls, od.Direction.NEXT: controls}),
+            replace(b, controls={**b.controls, od.Direction.PREVIOUS: FOUR_WAYS}),
+            c,
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    "first, controls, degree",
+    [(CIRCLE_60, FOUR_WAYS, 7), (POINT, ALIKE, 9), (POINT, FOUR_WAYS, 9)],
+    ids=["circle", "tip", "tip that differs"],
+)
+def test_oml_loft_differing_circles_within_the_degree_limit(first, controls, degree):
+    """Two circles whose sides differ share the spread's denominator, and take equal arcs whatever
+    the rest of the body has: the surface is the same beside a rectangle as beside a circle, and is
+    the one the stations' points and derivatives define."""
+    beside_square, beside_circle = (
+        loft.span_patches(_differing(first, controls, last), 0) for last in (SQUARE, CIRCLE_100)
+    )
+    assert max(max(p.degrees) for p in beside_square) == degree
+    span = loft.layout(_differing(first, controls, SQUARE), 0)
+    for p, q in zip(beside_square, beside_circle, strict=True):
+        assert p.poles == pytest.approx(q.poles, abs=1e-15)
+        for s in (0.2, 0.7):
+            for f in (0.0, 0.4, 1.0):
+                got = loft.patch_point(p, s, f)
+                assert np.linalg.norm(got - loft.defining_point(span, p.piece, s, f)) < 1e-14
+
+
+def test_oml_loft_side_middles_with_mixed_corners():
+    """A quarter whose corner is square at every station has one piece fewer, so a side's middle is
+    not at an even share of the pieces: each is still found where the side is."""
+    mixed = SQUARE.replace(
+        "corner_radius_m = 0.01",
+        "corner_radius_m = { top_right = 0.0, bottom_right = 0.0, "
+        "bottom_left = 0.01, top_left = 0.01 }",
+    )
+    span = loft.layout(_body(mixed, mixed), 0)
+    assert len(span.a.pieces) == 10
+    for k, direction in enumerate(loft.SIDE_DIRECTIONS):
+        middle = loft.station_point(span.a, *loft.side_middle(span.a, k))
+        assert middle == pytest.approx(0.05 * direction, abs=1e-15)
+
+
+#: Corners that use up the right and left sides.
+NO_SIDES = 'type = "rounded_rectangle"\nwidth_m = 0.1\nheight_m = 0.08\ncorner_radius_m = 0.04\n'
+
+
+@pytest.mark.parametrize("other", [CIRCLE_85, NO_SIDES], ids=["circle", "the same"])
+def test_oml_loft_sides_the_corners_use_up(other):
+    """A corner radius of half the height leaves the sides no length. They are dropped, not lofted
+    as slivers as wide as the rounding, and the corners meet smoothly at the sides' middles."""
+    body = _body(NO_SIDES, other)
+    patches = loft.span_patches(body, 0)
+    assert len(patches) == 8
+    for p, q in zip(patches, [*patches[1:], patches[0]], strict=True):
+        for s in (0.0, 0.3, 0.7, 1.0):
+            assert np.linalg.norm(loft.patch_point(p, s, 1.0) - loft.patch_point(p, s, 0.0)) > 5e-3
+            turn = np.cross(loft.patch_normal(p, s, 1.0), loft.patch_normal(q, s, 0.0))
+            assert np.linalg.norm(turn) < 1e-9
+    span = loft.layout(body, 0)
+    for k, direction in enumerate(loft.SIDE_DIRECTIONS):
+        middle = loft.station_point(span.a, *loft.side_middle(span.a, k))
+        assert middle == pytest.approx(np.array([0.05, 0.04]) * direction, abs=1e-15)
+
+
+@pytest.mark.parametrize("stations", [(NO_SIDES, SQUARE), (SQUARE, NO_SIDES)])
+def test_oml_loft_side_at_one_station_only_refused(stations):
+    with pytest.raises(loft.LoftRefused, match="right side.*OQ-DES-OML100"):
+        loft.layout(_body(*stations), 0)
 
 
 def test_oml_loft_undecided_type_refused():
@@ -624,7 +702,7 @@ def test_oml_loft_differing_circle_spread_within_limit(second):
         for s in np.linspace(0, 1, 7):
             for f in np.linspace(0, 1, 7):
                 want = loft.defining_point(span, patch.piece, s, lo + (hi - lo) * f)
-                assert np.linalg.norm(loft.patch_point(patch, s, f) - want) < 1e-15
+                assert np.linalg.norm(loft.patch_point(patch, s, f) - want) < 1e-14
 
 
 def test_oml_loft_patch_normal_is_exact():

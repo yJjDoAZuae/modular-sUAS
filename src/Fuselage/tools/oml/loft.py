@@ -87,6 +87,8 @@ PIECES_PER_QUARTER = 3
 EQUAL_SIDE_TURN_RAD = math.pi / 6
 #: Joints of two corners this close, as a fraction of their length, are one joint.
 SAME_JOINT = 1e-12
+#: An end slope this close to 1 is 1, its difference rounding.
+SAME_SLOPE = 1e-12
 #: A point this close to a mirror plane, in m, lies on it.
 ON_PLANE_M = 1e-12
 #: Two pieces' weights this close, relative to their first, are one denominator.
@@ -236,7 +238,8 @@ class SideControl:
 class Piece:
     """One piece of a station in a span: the part of `segment`'s own parameter from `t0` to `t1`,
     the sides its two ends belong to, and, on a corner, the corner spread's parameter psi at its two
-    ends (None on a half side). `psi` is linear in the piece's own parameter between them, or where
+    ends (None on a half side). `quarter` is the one of the four it is in, from the right side's
+    middle to the bottom's and so on, unless the span is laid out in t. `psi` is linear in the piece's own parameter between them, or where
     `psi_middle` gives its value at the piece's middle, the rational-linear map through the three."""
 
     segment: sec.Segment
@@ -245,6 +248,7 @@ class Piece:
     sides: tuple[int, int]
     psi: tuple[float, float] | None
     psi_middle: float | None = None
+    quarter: int = 0
 
     @property
     def is_corner(self) -> bool:
@@ -433,7 +437,7 @@ def _arc(center: Vec, radius_m: float, start_rad: float, turn_rad: float) -> sec
 
 def divided_circle(diameter_m: float, side_turns: Sequence[tuple[float, float]]) -> sec.Section:
     """A circle with the rounded rectangle's twelve pieces, each half side an arc of the circle
-    turning as given and each corner the arc between them, so that no piece has zero length."""
+    turning as given and each corner the arc between them."""
     base = sec.circle(diameter_m)
     radius = diameter_m / 2
     out: list[sec.Segment] = []
@@ -447,8 +451,8 @@ def divided_circle(diameter_m: float, side_turns: Sequence[tuple[float, float]])
         # drops with the square corner's piece (section 3.3).
         if abs(inner) <= SAME_JOINT * abs(corner.turn_rad):
             inner = 0.0
-        if inner * sign < 0.0 or min(before, after) <= 0.0:
-            raise ValueError("each half side's arc must turn, and the corner's must not turn back")
+        if inner * sign < 0.0 or min(before, after) < 0.0:
+            raise ValueError("no half side's arc, and no corner's, may turn back")
         out += [
             _arc(corner.center, radius, first, b),
             _arc(corner.center, radius, first + b, inner),
@@ -534,24 +538,29 @@ def _quarters(section: sec.Section) -> list[list[sec.Segment]]:
     return quarters
 
 
+def _refuse_point_span(a: od.Station, b: od.Station, label: str) -> None:
+    """Refuse a span between two points, and one to a point lying flat in its neighbor's plane."""
+    points = [isinstance(st.section, od.Point) for st in (a, b)]
+    if all(points):
+        raise LoftRefused(f"{label}: a span between two points has no section to loft")
+    if any(points):
+        point, neighbor = (a, b) if points[0] else (b, a)
+        toward = od.Direction.NEXT if points[0] else od.Direction.PREVIOUS
+        if od.is_flat_point_end(point, neighbor, toward):
+            raise LoftRefused(
+                f"{label}: point {point.name!r} lies flat in the plane of {neighbor.name!r}, "
+                "which lofted folds; write it as the neighbor's flat closure (oml.md section "
+                "2.3)"
+            )
+
+
 def run_sections(definition: od.Segment, first: int, last: int) -> tuple[sec.Section, ...]:
     """The stations of the run of spans from `first` to `last`, built, every circle divided as the
     run requires. A point is its unit circle, divided as a circle there would be (item 10)."""
     stations = definition.stations[first : last + 1]
     for a, b in zip(stations, stations[1:], strict=False):
         label = _span_label(a, b)
-        points = [isinstance(st.section, od.Point) for st in (a, b)]
-        if all(points):
-            raise LoftRefused(f"{label}: a span between two points has no section to loft")
-        if any(points):
-            point, neighbor = (a, b) if points[0] else (b, a)
-            toward = od.Direction.NEXT if points[0] else od.Direction.PREVIOUS
-            if od.is_flat_point_end(point, neighbor, toward):
-                raise LoftRefused(
-                    f"{label}: point {point.name!r} lies flat in the plane of {neighbor.name!r}, "
-                    "which lofted folds; write it as the neighbor's flat closure (oml.md section "
-                    "2.3)"
-                )
+        _refuse_point_span(a, b, label)
         for st in (a, b):
             if isinstance(st.section, od.Ellipse):
                 kind = od.TYPE_NAMES[type(st.section)]
@@ -566,7 +575,12 @@ def run_sections(definition: od.Segment, first: int, last: int) -> tuple[sec.Sec
     ]
     if None not in built:
         return tuple(x for x in built if x is not None)
-    turns = circle_layout(definition, first, last)
+    if all(x is None for x in built) and _sides_differ(definition, first, last):
+        # Among circles and points the layout changes no surface, and equal arcs need no
+        # reparameterization, which would multiply the spread's degree (item 7).
+        turns = [(EQUAL_SIDE_TURN_RAD, EQUAL_SIDE_TURN_RAD)] * 4
+    else:
+        turns = circle_layout(definition, first, last)
     out = []
     for st, section in zip(stations, built, strict=True):
         if section is not None:
@@ -575,6 +589,17 @@ def run_sections(definition: od.Segment, first: int, last: int) -> tuple[sec.Sec
             diameter = st.section.diameter_m if isinstance(st.section, od.Circle) else 2.0
             out.append(divided_circle(diameter, turns))
     return tuple(out)
+
+
+def _sides_differ(definition: od.Segment, first: int, last: int) -> bool:
+    """Whether any station of a run sets its four sides differently, toward a neighbor in it."""
+    towards = [(k, od.Direction.NEXT) for k in range(first, last)]
+    towards += [(k, od.Direction.PREVIOUS) for k in range(first + 1, last + 1)]
+    for k, toward in towards:
+        given = given_controls(definition.stations[k], toward)
+        if any(len(set(x)) > 1 for x in (given.sides, given.direction, given.curvature)):
+            return True
+    return False
 
 
 def _built(st: od.Station, label: str) -> sec.Section:
@@ -607,14 +632,17 @@ def run_in_t(
     for k, st in enumerate(stations):
         j = max(k - 1, 0)
         label = _span_label(*stations[j : j + 2])
-        if not isinstance(st.section, od.FreeForm | od.RoundedRectangle | od.Circle):
+        if k:
+            _refuse_point_span(stations[j], st, label)
+        if not isinstance(st.section, od.FreeForm | od.RoundedRectangle | od.Circle | od.Point):
             near = next(x for x in stations[max(k - 1, 0) : k + 2] if x is not st)
             raise LoftRefused(
                 f"{label}: {st.name!r} is a {od.TYPE_NAMES[type(st.section)]} next to the "
                 f"free-form station {near.name!r}, and how it is laid out in OpenVSP's section "
                 "parameter there is not decided (oml.md section 3.3)"
             )
-        section = _built(st, label)
+        # A point is its unit circle, laid out as a circle there would be (item 10).
+        section = sec.circle(2) if isinstance(st.section, od.Point) else _built(st, label)
         try:
             if isinstance(st.section, od.FreeForm):
                 ff.additions(section, st.name)  # a cusp is refused whatever the controls
@@ -777,16 +805,22 @@ def run_pieces(sections: Sequence[sec.Section]) -> tuple[tuple[Piece, ...], ...]
             if not merged or fr - merged[-1] > SAME_JOINT:
                 merged.append(fr)
         for x, corner, pieces in zip(quarters, corners, out, strict=True):
-            pieces.append(Piece(x[q][0], 0.0, 1.0, (q, q), None))
-            pieces += _cut_corner(corner, merged, sides)
-            pieces.append(Piece(x[q][-1], 0.0, 1.0, (sides[1], sides[1]), None))
+            pieces += [
+                replace(p, quarter=q)
+                for p in (
+                    Piece(x[q][0], 0.0, 1.0, (q, q), None),
+                    *_cut_corner(corner, merged, sides),
+                    Piece(x[q][-1], 0.0, 1.0, (sides[1], sides[1]), None),
+                )
+            ]
     if len({len(pieces) for pieces in out}) != 1:
         raise AssertionError("the stations' corners were cut into different numbers of pieces")
-    # A corner piece of zero length at every station, square corners all, has no area: dropped.
+    # A piece of zero length at every station has no area: dropped. It is a corner square at them
+    # all, or half a side that the corners leave nothing of.
     keep = [
         k
         for k, column in enumerate(zip(*out, strict=True))
-        if not all(p.is_corner and piece_length(p) == 0.0 for p in column)
+        if not all(piece_length(p) == 0.0 for p in column)
     ]
     return tuple(tuple(pieces[k] for k in keep) for pieces in out)
 
@@ -938,7 +972,12 @@ def end_slopes(
         moving = [min(a, b) for a, b, sq in zip(start, end, square, strict=True) if not sq]
         if min(moving) <= 0.0:
             k = int(np.argmin(np.where(square, np.inf, np.minimum(start, end))))
-            raise LoftRefused(f"{label}: piece {k} has zero length, so no speed to match")
+            side = list(od.Side)[pieces[k].sides[0]].value
+            raise LoftRefused(
+                f"{label}: the corners leave no straight part of the {side} side at one station "
+                "and some at the other, and how the side opens out between them is not decided "
+                "(OQ-DES-OML100)"
+            )
         slopes = []
         for k, p in enumerate(pieces):
             if p.is_corner:
@@ -962,7 +1001,8 @@ def end_slopes(
                     f"{max(s0, s1):.3f}, above {CUBIC_SLOPE_LIMIT}: its reparameterization "
                     "would run backward"
                 )
-            slopes.append((s0, s1))
+            # A slope of 1 but for rounding is 1: the piece keeps its own parameter and its degree.
+            slopes.append(tuple(x if abs(x - 1) > SAME_SLOPE else round(x) for x in (s0, s1)))
         out.append(tuple(slopes))
     return out[0], out[1]
 
@@ -985,8 +1025,9 @@ def reparameterization(alpha: float, beta: float) -> np.ndarray:
 class PieceTerms:
     """A station piece's position and its first and second derivatives along the body, in 3D, as
     homogeneous Bernstein numerators in v of one degree, over the weight `w`. Where the station's
-    derivatives are solved, `denominators` are the factors `w` is the product of, so that a patch
-    need take one that both its stations have only once."""
+    derivatives are solved, and on a point or a circle whose sides differ, `denominators` are the
+    factors `w` is the product of, up to a constant, so that a patch need take one that both its
+    stations have only once."""
 
     c: np.ndarray
     d: np.ndarray
@@ -1081,11 +1122,13 @@ def piece_terms(ss: SpanStation, piece: int) -> PieceTerms:
     if (p.t0, p.t1) != (0.0, 1.0):
         num_p, num_n, w = (subdivide(x, p.t0, p.t1) for x in (num_p, num_n, w))
     if ss.is_point:
-        c, d, e, w = _point_terms(ss, p, num_p, w)
-        return _reparameterized(ss, piece, c, d, e, w)
+        c, d, e, wp = _point_terms(ss, p, num_p, w)
+        return _factored(_reparameterized(ss, piece, c, d, e, wp), ss, piece, (w, w))
     if ss.is_circle and len(set(ss.sides)) > 1:
-        c, d, e, w = _differing_circle_terms(ss, p, num_p, num_n, w)
-        return _reparameterized(ss, piece, c, d, e, w)
+        q, spread, over = _circle_spread(p, num_p, w)
+        around = ss.sides[q], ss.sides[(q + 1) % 4]
+        c, d, e, whole = _spread_terms(ss, around, spread, over, num_p, num_n, w)
+        return _factored(_reparameterized(ss, piece, c, d, e, whole), ss, piece, (over, w))
     first, second = (ss.sides[i] for i in p.sides)
     if p.psi_middle is not None and first != second:
         spread, over = _psi_spread(p)
@@ -1137,6 +1180,17 @@ def _reparameterized(
         degree = max(len(x) - 1 for x in (c, w))
         c, d, e, w = (moebius(elevate(x, degree), factor) for x in (c, d, e, w))
     return PieceTerms(c, d, e, w)
+
+
+def _factored(
+    t: PieceTerms, ss: SpanStation, piece: int, factors: tuple[np.ndarray, ...]
+) -> PieceTerms:
+    """The terms with the factors their weight was made of, in the run's parameter; without them
+    beside a Moebius factor, which raises the weight's degree apart from theirs."""
+    if ss.factors and ss.factors[piece] != 1:
+        return t
+    taken = (_tidy(x, x)[1] for x in (_in_run_parameter(ss, piece, f) for f in factors))
+    return replace(t, denominators=tuple(x for x in taken if len(x) > 1))
 
 
 #: The angle in (y, z) of each side's midpoint direction, in the order of `od.Side`. A section's
@@ -1211,17 +1265,6 @@ def _psi_spread(p: Piece) -> tuple[Vec, Vec]:
     if p.psi is None or p.psi_middle is None:
         raise AssertionError("a piece whose spread's parameter is not given at its middle")
     return _moebius_spread(p.psi[0], p.psi_middle, p.psi[1])
-
-
-def _differing_circle_terms(
-    ss: SpanStation, p: Piece, num_p: np.ndarray, num_n: np.ndarray, w: np.ndarray
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """A circle piece's terms where the circle's sides' controls differ (item 7): each control
-    coefficient spread across the whole quarter, whose denominator of degree 5 every term of the
-    piece takes on."""
-    q, spread, denom5 = _circle_spread(p, num_p, w)
-    sides = (ss.sides[q], ss.sides[(q + 1) % 4])
-    return _spread_terms(ss, sides, spread, denom5, num_p, num_n, w)
 
 
 def _spread_terms(
@@ -1572,9 +1615,9 @@ def _first_weight_one(t: PieceTerms) -> PieceTerms:
 
 def _missing_factors(ta: PieceTerms, tb: PieceTerms) -> tuple[np.ndarray, np.ndarray]:
     """What each station's numerators of a span are multiplied by so that both are over one
-    denominator: each the other's weight, where both stations set every control; where one is
-    solved, only the factors of the other's it does not have already, since a run's stations share
-    most of theirs. The surface is the same and its degree lower."""
+    denominator: each the other's weight, or, where one's factors are known (`PieceTerms`), only the
+    factors of the other's it does not have already: a run's stations share most of theirs, and two
+    circles divided alike share all. The surface is the same and its degree lower."""
     if not ta.denominators and not tb.denominators:
         return tb.w, ta.w
     has = []
@@ -1606,8 +1649,8 @@ def span_patch(a: SpanStation, b: SpanStation, piece: int) -> tuple[np.ndarray, 
     common denominator, w_a w_b where both set every control, each is a polynomial in v."""
     ta, tb = piece_terms(a, piece), piece_terms(b, piece)
     for_a, for_b = _missing_factors(ta, tb)
-    # Two given stations keep the weights they are written with; a shared factor is matched with
-    # its first coefficient 1, so where one is solved the numerators are scaled to that too.
+    # Two stations without known factors keep the weights they are written with; a shared factor is
+    # matched with its first coefficient 1, so where one has any the numerators are scaled to that.
     if ta.denominators or tb.denominators:
         ta, tb = _first_weight_one(ta), _first_weight_one(tb)
     ca, da, ea = (bernstein_product(x, for_a) for x in (ta.c, ta.d, ta.e))
@@ -2248,12 +2291,6 @@ def layout(definition: od.Segment, i: int) -> Span:
         ss, whole, said = _laid_station(definition, run, k, toward, label)
         ends.append((ss, whole))
         notes.extend(said)
-    for ss, whole in ends:
-        if whole and ss.is_circle and len(set(ss.sides)) > 1 and all(x.is_circle for x, _ in ends):
-            raise LoftRefused(
-                f"{label}: both stations are circles and {ss.station.name!r}'s sides' controls "
-                "differ, which no patch within the degree limit can hold (item 7)"
-            )
     if not all(whole for _, whole in ends):
         n = last - first + 1
         laid = tuple(
@@ -2566,10 +2603,18 @@ def _found(
     return ss.paces[side] * d, e
 
 
+def side_starts(pieces: Sequence[Piece]) -> tuple[int, ...]:
+    """The piece that starts at each side's middle, from the right side's, and the number of pieces.
+    The quarters need not have as many pieces each: a corner that is square at every station has
+    none, nor has half a side that the corners leave nothing of."""
+    out = [next(k for k, p in enumerate(pieces) if p.quarter == q) for q in range(4)]
+    return (*out, len(pieces))
+
+
 def side_middle(ss: SpanStation, side: int) -> tuple[int, float]:
     """The piece and the fraction along it where a side's middle is."""
     if not ss.t:
-        return side * (len(ss.pieces) // 4), 0.0
+        return side_starts(ss.pieces)[side], 0.0
     piece = next(k for k, t in enumerate(ss.t[1:]) if side < t - ff.SAME_T)
     lo, hi = ss.t[piece], ss.t[piece + 1]
     return piece, max(0.0, (side - lo) / (hi - lo))

@@ -79,17 +79,29 @@ LEAST_W_STEP = 1e-4
 #: between the two that is one. `CompNorm01` mixes the two faces' normals within about 3e-5 of it.
 CREASE_W = 1e-4
 CREASE_ANGLE_RAD = 0.01
-#: How many samples of OpenVSP's surface a point's projection onto it is started from.
-PROJECTION_STARTS = 6
+#: How many places of each part of OpenVSP's surface, its body and its two ends, a point's projection
+#: onto it is started from, and how near one another two samples are one place, as a fraction of the
+#: surface's size.
+PROJECTION_STARTS = 4
+PROJECTION_SAME = 1e-9
+#: The step in u and w that a surface's directions at a point are taken over.
+PROJECTION_DELTA = 1e-7
+#: A projection's steps are kept within this fraction of a cell of the samples, which starts at 1, is
+#: divided by `PROJECTION_SHRINK` where no step comes nearer, and ends the search at the last.
+PROJECTION_SHRINK = 4
+PROJECTION_LEAST_REACH = 1e-6
+#: A step that comes nearer by less than this fraction of the distance counts as none.
+PROJECTION_GAIN = 1e-4
+#: The parts of each step tried. Where the surface's two directions are almost parallel the whole step
+#: overshoots, and the search would creep on the small gains of the steps along one direction.
+PROJECTION_PARTS = (1.0, 0.5, 0.25)
+#: The most steps one search takes. Nearly all end within 20; the rest creep along an edge, and the
+#: walk below takes over from them.
+PROJECTION_ROUNDS = 100
 #: A point found farther from the surface than this fraction of the body's length is looked for
 #: again by walking, in steps down to the second number in u and w.
 PROJECTION_FAR = 1e-4
 PROJECTION_LEAST_STEP = 1e-9
-#: A point this near the surface, as a fraction of its size, is not looked for on a flat cap too:
-#: its distance is then overstated by this much at most.
-PROJECTION_NEAR = 1e-5
-#: How far from one plane, as a fraction of the surface's size, the samples of a flat end cap are.
-PROJECTION_FLAT = 1e-9
 
 #: The search for the largest distance between the grid points (oml.md section 6; IP-OML-33): from
 #: each of the `SEARCH_STARTS` largest grid values, a square of (2 `SEARCH_STEPS` + 1)^2 points
@@ -184,95 +196,215 @@ def _section_points(st: od.Station) -> np.ndarray:
     return np.array([[st.x_m, pts[i][0] + st.y_m, pts[i][1] + st.z_m] for i in idx])
 
 
-class Projection:
-    """Points projected onto OpenVSP's surface: the nearest of what its local search finds from
-    each of the `PROJECTION_STARTS` samples of the surface closest to the point, and of those samples
-    themselves. Its own global search (`ProjPnt01I`) settles in the wrong place on a surface with
-    sharp edges, and takes far longer.
+#: The steps in u and w to the eight points around one, and those to its four corners.
+AROUND = tuple((i, j) for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j)
+DIAGONALS = tuple((i, j) for i, j in AROUND if i and j)
+#: Two directions whose plane is narrower than this, as a squared sine, give no plane.
+NO_PLANE = 1e-14
 
-    A sample on a flat end cap is never given to its local search, which in OpenVSP 3.50.5 reads
-    outside its memory and ends the process from some of them. There the search starts just inside
-    the body at the cap's rim, and the cap itself is walked over."""
+
+def _on_plane(along: np.ndarray, aside: np.ndarray, to: np.ndarray) -> tuple:
+    """The multiples of two directions that come nearest to `to`; none of either where the two
+    make no plane. Each may be a row of vectors."""
+
+    def dot(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+        return np.sum(a * b, axis=-1)
+
+    aa, bb, ab = dot(along, along), dot(aside, aside), dot(along, aside)
+    det = aa * bb - ab * ab
+    plane = det > NO_PLANE * aa * bb
+    det = np.where(plane, det, 1)
+    ta, tb = dot(along, to), dot(aside, to)
+    return plane * (bb * ta - ab * tb) / det, plane * (aa * tb - ab * ta) / det
+
+
+def _on_line(along: np.ndarray, to: np.ndarray) -> np.ndarray:
+    """The multiple of a direction that comes nearest to `to`, 0 of one without length."""
+    length = np.sum(along * along, axis=-1)
+    return np.sum(along * to, axis=-1) / np.where(length > 0.0, length, 1)
+
+
+def _surface_at(vsp: ModuleType, geom: str, uw: np.ndarray) -> np.ndarray:
+    """OpenVSP's surface at rows of u, kept to its ends, and w, which goes around."""
+    u, w = np.clip(uw[:, 0], 0.0, 1.0), uw[:, 1] % 1.0
+    found = vsp.CompVecPnt01(geom, 0, u.tolist(), w.tolist())
+    return np.array([[q.x(), q.y(), q.z()] for q in found])
+
+
+def searched(
+    vsp: ModuleType, geom: str, p: np.ndarray, uw: np.ndarray, cell: tuple[float, float]
+) -> tuple[np.ndarray, np.ndarray]:
+    """Each point's nearest distance in m and its u and w, searched for from the row of `uw` beside
+    it, in steps of at most `cell` in u and in w.
+
+    OpenVSP's own local search, `ProjPnt01Guess` in OpenVSP 3.50.5, is not used: it reads outside
+    its memory and ends the process from some starts, on a flat end cap and where a corner has
+    narrowed almost to a point (IP-OML-109).
+
+    Each step tries the nearest point of the plane through the surface's directions in u and w,
+    and of the line along each, on each side of the point apart: a crease has other directions
+    on its two sides, and those of the loft run along u or along w."""
+    uw, here = uw.copy(), _surface_at(vsp, geom, uw)
+    d = np.linalg.norm(here - p, axis=1)
+    reach = np.ones(len(p))
+    # A distance this short is none: the search would go on halving it.
+    nothing = PROJECTION_SAME * float(np.ptp(here, axis=0).max())
+    for _ in range(PROJECTION_ROUNDS):
+        live = np.flatnonzero(reach > PROJECTION_LEAST_REACH)
+        if not len(live):
+            break
+        at, to = uw[live], p[live] - here[live]
+        sides = []
+        for axis in (0, 1):
+            for sign in (-1, 1):
+                step = np.zeros(2)
+                step[axis] = sign * PROJECTION_DELTA
+                sides.append(
+                    (_surface_at(vsp, geom, at + step) - here[live]) / (sign * PROJECTION_DELTA)
+                )
+        none = np.zeros_like(sides[0])
+        tried = [(a, b) for a in (*sides[:2], none) for b in (*sides[2:], none)][:-1]
+        nearest = d[live].copy()
+        best_uw, best_at = at.copy(), here[live].copy()
+        longest = np.zeros(len(live))
+        for along, aside in tried:
+            one = along is none or aside is none
+            steps = (
+                np.stack(_on_plane(along, aside, to), axis=1)
+                if not one
+                else np.stack([_on_line(along, to), _on_line(aside, to)], axis=1)
+            )
+            farthest = np.abs(steps / np.array(cell)).max(axis=1)
+            longest = np.maximum(longest, farthest)
+            steps *= (reach[live] / np.maximum(farthest, reach[live]))[:, None]
+            for part in PROJECTION_PARTS:
+                to_uw = at + part * steps
+                to_uw[:, 0] = np.clip(to_uw[:, 0], 0.0, 1.0)
+                points = _surface_at(vsp, geom, to_uw)
+                gaps = np.linalg.norm(points - p[live], axis=1)
+                better = gaps < nearest
+                nearest = np.where(better, gaps, nearest)
+                best_uw[better], best_at[better] = to_uw[better], points[better]
+        gained = d[live] - nearest > PROJECTION_GAIN * np.maximum(d[live], nothing)
+        uw[live], here[live], d[live] = best_uw, best_at, nearest
+        reach[live] = np.where(
+            gained, reach[live], np.minimum(reach[live], longest) / PROJECTION_SHRINK
+        )
+    uw[:, 1] %= 1.0
+    return d, uw
+
+
+class Projection:
+    """Points projected onto OpenVSP's surface: the nearest of what a search over the surface finds
+    from the `PROJECTION_STARTS` places closest to the point, of those sampled on its body and on each
+    of its ends. A point just inside the body at the rim of a flat end has its nearest samples on the
+    end, from where no search crosses the rim to the nearer body.
+
+    OpenVSP's own global search (`ProjPnt01I`) is not used: it settles in the wrong place on a surface
+    with sharp edges, and takes far longer."""
 
     def __init__(self, vsp: ModuleType, geom: str, spans: int = 1) -> None:
         self._vsp, self._geom = vsp, geom
-        us = np.linspace(0.0, 1.0, max(U_SAMPLES, SPAN_U_SAMPLES * spans + 1))
-        # Both sides of the seam, w = 0 and 1, which the local search does not cross.
-        ws = [*_spread_ws(vsp, geom), 1.0]
-        self._uw = [(float(u), float(w)) for u in us for w in ws]
-        self._cell = (float(us[1] - us[0]), max(b - a for a, b in zip(ws, ws[1:], strict=False)))
-        self._points = np.concatenate([_openvsp_points(vsp, geom, float(u), ws) for u in us])
-        size = float(np.ptp(self._points, axis=0).max())
-        self._far_m, self._near_m = PROJECTION_FAR * size, PROJECTION_NEAR * size
-        self._body_u = self._within(us, self._points.reshape(len(us), len(ws), 3), size)
+        # A sample at every boundary between spans, so at every crease around the body.
+        along = max(SPAN_U_SAMPLES, math.ceil((U_SAMPLES - 1) / spans))
+        us = np.linspace(0.0, 1.0, along * spans + 1)
+        ws = np.array([*_spread_ws(vsp, geom), 1.0])
+        self._cell = (float(us[1]), float(np.diff(ws).max()))
+        uw = np.stack(np.meshgrid(us, ws, indexing="ij"), axis=-1)
+        points = _surface_at(vsp, geom, uw.reshape(-1, 2)).reshape(*uw.shape[:2], 3)
+        self._size = float(np.ptp(points.reshape(-1, 3), axis=0).max())
+        # Where the surface stands still around the body, at a pole or along a corner that is
+        # square at a station, the samples inside that stretch lead nowhere: only its ends stay.
+        still = np.linalg.norm(np.diff(points, axis=1), axis=2) <= PROJECTION_SAME * self._size
+        stays = np.ones(uw.shape[:2], dtype=bool)
+        stays[:, 1:-1] = ~(still[:, 1:] & still[:, :-1])
+        self._uw, self._points = uw[stays], points[stays]
+        # OpenVSP gives the first and the last span of u to the surface's ends.
+        ends = self._uw[:, 0] <= us[along], self._uw[:, 0] >= us[-1 - along]
+        body = (self._uw[:, 0] >= us[along]) & (self._uw[:, 0] <= us[-1 - along])
+        parts = (*ends, body) if spans > 2 else (np.ones(len(self._uw), dtype=bool),)
+        self._parts = [np.flatnonzero(part) for part in parts]
 
-    @staticmethod
-    def _within(us: np.ndarray, rings: np.ndarray, size: float) -> tuple[float, float]:
-        """The u just inside each end of the body, past the rim of a flat cap: where the rings of
-        samples from that end leave their first one's plane. Beyond 0 and 1 where no cap is flat."""
-
-        def flat_rings(rings: np.ndarray) -> int:
-            for k in range(2, len(rings) + 1):
-                cloud = rings[:k].reshape(-1, 3)
-                off = np.linalg.svd(cloud - cloud.mean(axis=0), compute_uv=False)[-1]
-                if off > PROJECTION_FLAT * size * math.sqrt(len(cloud)):
-                    return k - 1
-            return 1
-
-        first, last = flat_rings(rings), flat_rings(rings[::-1])
-        low = us[first - 1] + PROJECTION_LEAST_STEP if first > 1 else -1.0
-        high = us[-last] - PROJECTION_LEAST_STEP if last > 1 else 2.0
-        return float(low), float(high)
-
-    def _local(self, target, u: float, w: float) -> tuple[float, float, float]:
-        d, u, w = self._vsp.ProjPnt01Guess(self._geom, 0, target, u, w)
-        return float(d), float(u), float(w)
+    def _starts(self, p: np.ndarray) -> list[list[int]]:
+        """The samples at the places nearest a point, on each part of the surface. Samples at one
+        place count once: a square corner covers a stretch of w, and would otherwise be the only
+        place the search starts."""
+        out = []
+        for part in self._parts:
+            places: list[np.ndarray] = []
+            found = []
+            for k in part[np.argsort(np.linalg.norm(self._points[part] - p, axis=1))]:
+                here = self._points[k]
+                if all(math.dist(here, q) > PROJECTION_SAME * self._size for q in places):
+                    if len(places) == PROJECTION_STARTS:
+                        break
+                    places.append(here)
+                found.append(int(k))
+            out.append(found)
+        return out
 
     def _walked(self, p: np.ndarray, start: tuple[float, float, float]) -> tuple:
         """The nearest point a walk over the surface reaches from `start`, its steps halved where
-        none of the eight around it is nearer. OpenVSP's own search stops short at the rim of an
-        end cap, where u cannot be followed across."""
+        none of the points it tries is nearer. It crosses creases that run across u and w.
+
+        It tries the eight points around it; the nearest point of the plane through it and its
+        neighbors in u and w, on each of its four sides apart, since a crease has a plane on each
+        side; and as far again as it has come since its steps were halved. The eight alone creep
+        along a crease that runs across u and w: they stopped 1.5 mm short of the nearest point
+        after 400,000 steps (IP-OML-109)."""
+
+        def at(u: float, w: float) -> np.ndarray:
+            q = self._vsp.CompPnt01(self._geom, 0, u, w)
+            return np.array([q.x(), q.y(), q.z()])
+
+        def moved(i: float, j: float) -> tuple[float, float]:
+            return min(max(u + i * du, 0.0), 1.0), (w + j * dw) % 1.0
+
         (d, u, w), (du, dw) = start, self._cell
+        here, (u0, w0), moves = at(u, w), (u, w), 0
         while max(du, dw) > PROJECTION_LEAST_STEP:
-            around = [
-                (min(max(u + i * du, 0.0), 1.0), (w + j * dw) % 1.0)
-                for i in (-1, 0, 1)
-                for j in (-1, 0, 1)
-                if i or j
-            ]
-            points = [self._vsp.CompPnt01(self._geom, 0, *at) for at in around]
-            gaps = [math.dist((q.x(), q.y(), q.z()), p) for q in points]
-            best = min(range(len(gaps)), key=gaps.__getitem__)
-            if gaps[best] < d:
-                d, (u, w) = gaps[best], around[best]
+            around = {ij: moved(*ij) for ij in AROUND}
+            points = {ij: at(*uw) for ij, uw in around.items()}
+            tried = [(math.dist(points[ij], p), around[ij], points[ij]) for ij in AROUND]
+            for i, j in DIAGONALS:
+                a, b = _on_plane(points[i, 0] - here, points[0, j] - here, p - here)
+                if abs(a) * du <= self._cell[0] and abs(b) * dw <= self._cell[1]:
+                    uw = moved(a * i, b * j)
+                    point = at(*uw)
+                    tried.append((math.dist(point, p), uw, point))
+            if moves > 1:
+                turned = (w - w0 + 0.5) % 1.0 - 0.5  # the short way around
+                uw = min(max(2 * u - u0, 0.0), 1.0), (w + turned) % 1.0
+                point = at(*uw)
+                tried.append((math.dist(point, p), uw, point))
+            nearest = min(tried, key=lambda x: x[0])
+            if nearest[0] < d:
+                d, (u, w), here = nearest
+                moves += 1
             else:
                 du, dw = du / 2, dw / 2
+                (u0, w0), moves = (u, w), 0
         return d, u, w
 
     def __call__(self, points: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Each point's distance in m, and the u and w it projects to."""
+        points = np.asarray(points, dtype=float)
+        # One group of starts for each part of the surface, each point's together.
+        groups = [group for p in points for group in self._starts(p)]
+        of = np.repeat(np.arange(len(groups)), [len(g) for g in groups])
+        rows = [k for g in groups for k in g]
+        d, uw = searched(
+            self._vsp, self._geom, points[of // len(self._parts)], self._uw[rows], self._cell
+        )
+        first = np.concatenate([[0], np.cumsum([len(g) for g in groups])])
         out = []
-        for p in points:
-            gaps = np.linalg.norm(self._points - p, axis=1)
-            near = np.argpartition(gaps, PROJECTION_STARTS)[:PROJECTION_STARTS]
-            target = self._vsp.vec3d(*map(float, p))
+        for i, p in enumerate(points):
             found = []
-            on_cap = []
-            for k in near:
-                u, w = self._uw[k]
-                found.append((float(gaps[k]), u, w))
-                inside = min(max(u, self._body_u[0]), self._body_u[1])
-                if inside != u:
-                    on_cap.append(found[-1])
-                found.append(self._local(target, inside, w))
-            if on_cap and min(found)[0] > self._near_m:
-                found.append(self._walked(p, min(on_cap)))
-            if min(found)[0] > self._far_m:
-                for k in near:
-                    walked = self._walked(p, (float(gaps[k]), *self._uw[k]))
-                    found.append(walked)
-                    if self._body_u[0] <= walked[1] <= self._body_u[1]:
-                        found.append(self._local(target, *walked[1:]))
+            for j in range(i * len(self._parts), (i + 1) * len(self._parts)):
+                k = first[j] + int(np.argmin(d[first[j] : first[j + 1]]))
+                found.append((float(d[k]), float(uw[k, 0]), float(uw[k, 1])))
+            if min(found)[0] > PROJECTION_FAR * self._size:
+                found += [self._walked(p, start) for start in found]
             out.append(min(found))
         return tuple(np.array(column) for column in zip(*out, strict=True))  # type: ignore
 

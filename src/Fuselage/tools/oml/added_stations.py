@@ -46,6 +46,8 @@ LABEL_PLACES = 9
 LEAST_STEP_T = 4.1e-4
 #: The fewest points along a span OpenVSP takes (`SectTess_U`).
 LEAST_POINTS_ALONG = 2
+#: The caps that join the section's bottom to its top by a profile.
+PROFILED = (od.ClosureType.ROUND, od.ClosureType.EDGE, od.ClosureType.SHARP)
 BLANK = dict.fromkeys(od.Side, od.UNSET)
 
 
@@ -118,16 +120,16 @@ def _is_rounded(definition: od.Segment, i: int) -> bool:
 def _rounded_at(cut: plane_sections.SpanSections, s: float) -> bool:
     """Whether the loft's section at lengthwise parameter `s` is planar, with straight sides and
     round corners."""
-    quarter = cut.pieces // 4
-    sides = [cut.surface_point(q * quarter, 0.0, s) for q in range(4)]
+    middles = cut.middles
+    sides = [cut.surface_point(k, 0.0, s) for k in middles[:4]]
     center = np.array([sides[0][1] + sides[2][1], sides[1][2] + sides[3][2]]) / 2
     half = np.array([sides[0][1] - sides[2][1], sides[3][2] - sides[1][2]]) / 2
     allowed = SAME_SECTION * 2 * float(half.max())
     for q, sign in enumerate(QUARTER_SIGNS):
         # The half side leaving a side's middle ends where the corner starts.
-        end = cut.surface_point(q * quarter, 1.0, s)[1:]
+        end = cut.surface_point(middles[q], 1.0, s)[1:]
         radius = float(np.linalg.norm(center + half * sign - end))
-        for k in range(q * quarter, (q + 1) * quarter):
+        for k in range(middles[q], middles[q + 1]):
             for f in np.linspace(0, 1, TEST_SAMPLES):
                 x, *p = cut.surface_point(k, float(f), s)
                 inside = (np.array(p) - center) * sign - (half - radius)
@@ -169,21 +171,31 @@ def ways(definition: od.Segment, converted: frozenset[int] = frozenset()) -> tup
 def _cuts(definition: od.Segment, way: Sequence[SpanWay]) -> dict[int, plane_sections.SpanSections]:
     """Every span written with edit curves, ready to cut, its joints labeled so that each station's
     one section serves both its spans. A span that touches a free-form station has OpenVSP's own
-    labels; the spans between take theirs from such a neighbor, or, with none, from the first."""
-    out = {
-        i: plane_sections.SpanSections(definition, i)
-        for i, w in enumerate(way)
-        if w is SpanWay.FREE_FORM
+    labels; the spans between take theirs from such a neighbor, or, with none, from the first, or
+    from one with a capped end, whose labels are alike top and bottom."""
+    capped = {
+        i
+        for i, st in ((0, definition.stations[0]), (len(way) - 1, definition.stations[-1]))
+        if st.closure.type in PROFILED
     }
-    todo = [i for i, w in enumerate(way) if w is SpanWay.EDIT_CURVE]
+    cuts = {
+        i: plane_sections.SpanSections(definition, i, mirrored=i in capped)
+        for i, w in enumerate(way)
+        if w in (SpanWay.EDIT_CURVE, SpanWay.FREE_FORM)
+    }
+    # A corner square at a station and round beyond it is two joints at one point there, and every
+    # span of cut sections that the station reaches needs both.
+    pairs = [(i, j) for i in cuts for j in (i - 1, i + 1) if j in cuts]
+    while any([cuts[i].match(cuts[j], definition.stations[max(i, j)].x_m) for i, j in pairs]):
+        pass
+    out = {i: cut for i, cut in cuts.items() if way[i] is SpanWay.FREE_FORM}
+    todo = sorted((i for i in cuts if i not in out), key=lambda i: i not in capped)
     while todo:
         i, other = next(((i, j) for i in todo for j in (i - 1, i + 1) if j in out), (todo[0], None))
         todo.remove(i)
-        out[i] = plane_sections.SpanSections(definition, i)
+        out[i] = cuts[i]
         if other is not None:
-            x = definition.stations[max(i, other)].x_m
-            labels = out[other].labels_at(x, out[i].joints(x))
-            out[i] = plane_sections.SpanSections(definition, i, labels)
+            out[i].take_labels(out[other], definition.stations[max(i, other)].x_m)
     return out
 
 
@@ -241,12 +253,16 @@ def written(definition: od.Segment, way: Sequence[SpanWay], counts: Sequence[int
 
     A span with stations added stands alone in OpenVSP: the stations at its ends are written with
     continuity 0, so whatever the loft found on their other side by continuity is written there as
-    values, and every control is rescaled to the station's new length scale."""
+    values, and every control is rescaled to the station's new length scale.
+
+    The added stations are cut from, and the values found on, the surface the definition itself
+    gives. Writing a direction found at a side's middle (`vsp_io.direction_written`) sets it along
+    the whole side, which is another surface, up to 4.8 mm away (IP-OML-98)."""
     if all(w in (SpanWay.OWN, SpanWay.ROUNDED_RECTANGLE) for w in way) and not any(counts):
         return definition
     source = vsp_io.direction_written(definition)
     old = source.stations
-    cuts = _cuts(source, way)
+    cuts = _cuts(definition, way)
     stations: list[od.Station] = []
     place: list[int] = []  # where each of the definition's stations went
     for k, st in enumerate(old):
@@ -291,7 +307,7 @@ def written(definition: od.Segment, way: Sequence[SpanWay], counts: Sequence[int
             )
 
     stations = _agreeing(stations)
-    settings = loft.line_settings(source)
+    settings = loft.line_settings(definition)
     for k, st in enumerate(old):
         scale = loft.length_scale_m(source, k) / loft.stations_length_scale_m(stations, place[k])
         ends = [i for i in (k - 1, k) if 0 <= i < len(counts) and counts[i]]
@@ -303,7 +319,7 @@ def written(definition: od.Segment, way: Sequence[SpanWay], counts: Sequence[int
                 continue
             controls[toward] = {
                 side: _scaled(
-                    loft.found_controls(source, k, toward, side)
+                    loft.found_controls(definition, k, toward, side)
                     if ends and 0 <= i < len(counts) and lw.joins(settings[q][k])
                     else sides[side],
                     scale,

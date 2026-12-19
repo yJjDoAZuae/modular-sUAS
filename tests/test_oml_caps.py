@@ -1,12 +1,14 @@
 """OpenVSP's edge, sharp and round end caps on the FreeCAD section (oml.md section 3.3 item 12;
-IP-OML-25), measured on their exact patches. FreeCAD is not needed: test_oml_solid builds them.
+IP-OML-25), measured on their exact patches; test_oml_solid builds them; here FreeCAD
+builds only those on square corners.
 """
 
 import math
 
 import numpy as np
 import pytest
-from oml import caps, loft
+from conftest import requires_freecad
+from oml import caps, loft, net
 from oml import definition as od
 
 Y0Z0 = (
@@ -130,3 +132,41 @@ def test_oml_cap_cell_holds_the_quarter():
     for patch in cell:
         center = loft.patch_point(patch, 0.5, 0.5)
         assert center[1] > 0 and center[2] > 0
+
+
+SQUARE_CORNERS = {
+    "four": 'type = "rounded_rectangle", width_m = 0.1, height_m = 0.08, corner_radius_m = 0.0',
+    "two": 'type = "rounded_rectangle", width_m = 0.1, height_m = 0.08, '
+    "corner_radius_m = { top_right = 0.0, bottom_right = 0.0, bottom_left = 0.015, top_left = 0.015 }",
+}
+
+
+@pytest.mark.parametrize("corners, count", [("four", 8), ("two", 10)])
+def test_oml_cap_on_square_corners_is_closed(corners, count):
+    """A square corner has no cap patch of its own: the patches either side of it meet along one
+    edge, from the corner on the bottom to the one on the top (IP-OML-97)."""
+    body = _capped('type = "round"', SQUARE_CORNERS[corners], planes="")
+    patches = caps.cap_patches(body, caps.FIRST_END)
+    assert len(patches) == count
+    tops = patches[::2]
+    for a, b in zip(tops, tops[1:], strict=False):
+        for s in np.linspace(0, 1, 7):
+            assert np.linalg.norm(loft.patch_point(a, s, 1.0) - loft.patch_point(b, s, 0.0)) < 1e-15
+
+
+def test_oml_cap_on_a_free_form_section_names_its_question():
+    section = 'type = "polygon", width_m = 0.1, height_m = 0.08, ' + (
+        "points = [[0.5, 0.0], [0.0, -0.5], [-0.5, 0.0], [0.0, 0.5]], t = [0.0, 1.0, 2.0, 3.0]"
+    )
+    with pytest.raises(caps.CapRefused, match="s0.*OQ-DES-OML96"):
+        caps.cap_patches(_capped('type = "round"', section, planes=""), caps.FIRST_END)
+
+
+@requires_freecad
+@pytest.mark.parametrize("corners", SQUARE_CORNERS)
+@pytest.mark.parametrize("closure", ["round", "edge", "sharp"])
+def test_oml_solid_cap_on_square_corners(fc, corners, closure):
+    solid = fc.module("oml_solid")
+    body = _capped(f'type = "{closure}"', SQUARE_CORNERS[corners], planes="")
+    s = solid.summary(solid.build(net.control_net(body, 1.0)))
+    assert s["valid"] and s["closed"] and s["solids"] == 1

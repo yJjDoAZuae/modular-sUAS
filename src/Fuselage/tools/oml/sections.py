@@ -315,6 +315,14 @@ def _corner_arc(before: Vec, vertex: Vec, after: Vec, radius_m: float) -> tuple[
     return start, end, Arc(center, radius_m, angle, turn, vertex)
 
 
+def _half_side(a: Vec, b: Vec, direction: Vec, size_m: float) -> Line:
+    """Half a side from a to b. One its corner leaves nothing of but rounding has no length at all,
+    so that the loft can tell."""
+    if abs(float((b - a) @ direction)) <= SPLIT_TOL * size_m:
+        return Line(a, a, direction)
+    return Line(a, b, direction)
+
+
 def rounded_rectangle(rr: od.RoundedRectangle, station: str) -> Section:
     """The rounded rectangle exactly: straight sides and circular corner arcs tangent to them.
 
@@ -348,10 +356,10 @@ def rounded_rectangle(rr: od.RoundedRectangle, station: str) -> Section:
                 )
         into = (vertex - mid) / np.linalg.norm(vertex - mid)
         out_of = (next_mid - vertex) / np.linalg.norm(next_mid - vertex)
-        segments.append(Line(mid, start, into))
+        segments.append(_half_side(mid, start, into, size))
         if arc is not None:
             segments.append(arc)
-        segments.append(Line(end, next_mid, out_of))
+        segments.append(_half_side(end, next_mid, out_of, size))
     return Section(tuple(segments))
 
 
@@ -399,7 +407,7 @@ def _spiral_corner(
     bisector = (e_out - e_in) / np.linalg.norm(e_out - e_in)
     rel = first - vertex
     mirrored = (vertex + 2.0 * np.outer(rel @ bisector, bisector) - rel)[::-1]
-    segments: list[Segment] = [Line(mid, start, e_in), PHQuintic(first, speed)]
+    segments: list[Segment] = [_half_side(mid, start, e_in, radius_m), PHQuintic(first, speed)]
     if shape.arc_turn > 0.0:
         x, y = tr.end
         center = place(radius_m * np.array([x - math.sin(tr.turn), y + math.cos(tr.turn)]))
@@ -413,7 +421,7 @@ def _spiral_corner(
         segments.append(arc)
     segments += [
         PHQuintic(mirrored, speed[::-1].copy()),
-        Line(vertex + e_out * setback, next_mid, e_out),
+        _half_side(vertex + e_out * setback, next_mid, e_out, radius_m),
     ]
     return segments
 
