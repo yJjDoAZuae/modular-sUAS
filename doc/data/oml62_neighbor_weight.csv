@@ -1,0 +1,11 @@
+# The labels the tool writes between two neighbors, and the surface they give (oml.md section 3.3, OQ-DES-OML38 and OQ-DES-OML39). Measured 2026-12-18 with src/Fuselage/tools/oml/t_labels.py and the production loft, U = 1.
+# Case: today's nose with its 100 mm square at x = 50 mm written by hand as a 12-segment bezier_spline, every control set as today's nose sets it; reference today's exact nose. The neighbor before the station is the 85 mm circle (rule L), the one after an identical square (rule G).
+# Corrects the rule L rows of oml38_t_tool.csv, oml39_neighbor_weight.csv and oml39_distance_weight.csv against the circle: the prototype put the corner's first knot at t = 0.4136, but the half side is 40 mm of a quarter 95.71 mm long, a fraction of 0.4179. The w = 1 row, which the circle does not enter, is the same in both.
+# t_first_quarter: the first four knots' t. span1 is circle to square (6 to 50 mm), span2 square to square (50 to 100 mm): largest distance and normal angle from the reference, 81 points per patch projected onto it.
+w,t_first_quarter,span1_mm,span1_deg,span2_mm,span2_deg
+0.00,0 0.4179 0.5821 1,0.0180,0.951,0.0251,1.809
+0.25,0 0.4134 0.5866 1,0.0493,0.708,0.0142,1.350
+0.50,0 0.4090 0.5910 1,0.0920,1.161,0.0063,0.896
+0.75,0 0.4045 0.5955 1,0.1352,1.667,0.0027,0.446
+0.90,0 0.4018 0.5982 1,0.1610,1.988,0.0027,0.178
+1.00,0 0.4000 0.6000 1,0.1782,2.200,0.0027,0.072

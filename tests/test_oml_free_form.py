@@ -82,6 +82,7 @@ def _body(*stations: tuple) -> od.Segment:
                 section=section,
                 controls=controls,
                 continuity=0 if i in (0, last) else 2,
+                points_along=None if i == 0 else NOSE.stations[2].points_along,
             )
             for i, (section, controls) in enumerate(stations)
         ),

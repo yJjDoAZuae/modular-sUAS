@@ -984,9 +984,16 @@ $$
 
 and one between $p^\ast$ and $p_b$ the same with $p_b$, $\tau_b$ in place of $p_a$, $\tau_a$. Arc length
 increases strictly along $F$, so these labels increase strictly from $\tau_a$ through $t^\ast$ to
-$\tau_b$. Where $F$ and $R$ both have a straight stretch with the
+$\tau_b$. Where another sharp point of $R$ has its own $p^\ast$ nearer than $p_a$ or $p_b$, that point
+and its $t$ take the place of the farther knot, so that the order is kept. A sharp knot of $F$ takes
+the one label its own bisector names: it is $p^\ast$ only for the sharp point its bisector faces, and
+another sharp point of $R$ that it also brackets has no $p^\ast$.
+
+Where $F$ and $R$ both have a straight stretch with the
 same $\beta$, the knot at fraction $\lambda$ of $F$'s stretch length is given the $t$ at fraction
-$\lambda$ of $R$'s stretch. Where $F$ has a straight stretch and $R$ none with its normal, every
+$\lambda$ of $R$'s stretch. A smooth knot at the end of $F$'s stretch, where a curve goes on from it,
+is instead one of the knots facing a sharp point if $R$'s stretch ends at one: at $\lambda = 1$ it would
+take the sharp point's own $t$, and so would every other knot of the curve. Where $F$ has a straight stretch and $R$ none with its normal, every
 knot of the stretch would receive one value, so the labels would not increase strictly and the rule
 fails.
 

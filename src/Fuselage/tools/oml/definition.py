@@ -29,9 +29,6 @@ NORMAL_TOL = 1e-9
 #: A cross-section's section parameter t runs from 0 to this, once around (oml.md section 2.4).
 T_PERIOD = 4.0
 
-#: The bound on a free-form section's normalized coordinates: points are fractions of width and
-#: height.
-FREE_FORM_POINT_LIMIT = 0.5
 
 #: The defaults a designer may leave out: OpenVSP's own, a rectangle's keystone and unit strength.
 DEFAULT_KEYSTONE = 0.5
@@ -2095,10 +2092,9 @@ class _Reader:
         for p in raw_points:
             if not isinstance(p, list) or len(p) != 2:
                 raise self.fail("section.points", f"{p!r} is not a pair of numbers")
-            xy = (self.number(p[0], "section.points"), self.number(p[1], "section.points"))
-            if any(abs(c) > FREE_FORM_POINT_LIMIT for c in xy):
-                raise self.fail("section.points", f"{list(xy)} lies outside [-0.5, 0.5]")
-            points.append(xy)
+            points.append(
+                (self.number(p[0], "section.points"), self.number(p[1], "section.points"))
+            )
         if bezier:
             over = 0 if whole else 1
             if len(points) % 3 != over:
@@ -2143,9 +2139,6 @@ class _Reader:
             ring = self.cell.unfold(ring, w, h)
             if len(ring.points) < 3:
                 raise self.fail("section.points", "and their reflections are fewer than three")
-            for xy in ring.points:
-                if any(abs(c) > FREE_FORM_POINT_LIMIT for c in xy):
-                    raise self.fail("section.points", f"reflect to {list(xy)}, outside [-0.5, 0.5]")
         return _free_form(cls, w, h, ring)
 
     # --------------------------------------------------------------------------- loft controls
@@ -2342,6 +2335,11 @@ def _section_lines(section: Section, cell: symmetry.Cell) -> list[str]:
         if held.smooth is not None and not all(held.smooth):
             lines.append("smooth = [" + ", ".join(str(s).lower() for s in held.smooth) + "]")
     return lines
+
+
+def section_text(station: Station, planes: tuple[MirrorPlane, ...]) -> str:
+    """A station's section as its definition file holds it, the keys of its section table."""
+    return "\n".join(_section_lines(station.section, cell_of(planes, station.symmetry)))
 
 
 def _side_lines(c: SideControls) -> list[str]:

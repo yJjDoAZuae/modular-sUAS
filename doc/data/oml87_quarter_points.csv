@@ -1,0 +1,29 @@
+# Where a free-form section's quarters are taken to start when it has no point labeled t = 1, 2 or 3, and it is labeled by length fraction against a circle (oml.md OQ-DES-OML87). Measured 2026-12-18.
+# Sections: an octagon 100 mm across its flats, with a point at the middle of its right side and none at the middle of the other three flats; an egg of six sides and a pentagon of no symmetry, each 100 x 60 mm, beside a 100 mm circle (octagon) or an 80 mm circle (the others). "by angle": the designer's labels roughly mark each point's polar angle; "even": equal steps of t.
+# rule: 2 = at the present labels' t = 1, 2, 3; 3 = where the outline crosses the section's center lines; 4 = where it reaches farthest down, left and up; 5 = no quarters, the whole outline's length at once.
+# sideways_mm: the largest distance, around the body, from a knot to the point it is joined to, the change of size left out; slant_deg: that distance over a 50 mm span.
+section,labels,rule,sideways_mm,slant_deg
+octagon,by angle,2,0.00,0.0
+octagon,by angle,3,0.00,0.0
+octagon,by angle,4,0.00,0.0
+octagon,by angle,5,0.00,0.0
+octagon,even,2,8.74,9.9
+octagon,even,3,0.00,0.0
+octagon,even,4,0.00,0.0
+octagon,even,5,0.00,0.0
+egg,by angle,2,5.69,6.5
+egg,by angle,3,4.10,4.7
+egg,by angle,4,31.53,32.2
+egg,by angle,5,3.79,4.3
+egg,even,2,8.02,9.1
+egg,even,3,4.10,4.7
+egg,even,4,31.53,32.2
+egg,even,5,3.79,4.3
+pentagon,by angle,2,7.84,8.9
+pentagon,by angle,3,3.21,3.7
+pentagon,by angle,4,22.01,23.8
+pentagon,by angle,5,3.87,4.4
+pentagon,even,2,7.25,8.2
+pentagon,even,3,3.21,3.7
+pentagon,even,4,22.01,23.8
+pentagon,even,5,3.87,4.4

@@ -1305,10 +1305,6 @@
    "reason": "the definition file's layout version",
    "unit": "none"
   },
-  "oml.definition.FREE_FORM_POINT_LIMIT": {
-   "reason": "a bound on a free-form section's coordinates as fractions of width and height",
-   "unit": "none"
-  },
   "oml.definition.KAPPA_RANGE": {
    "reason": "over the mapping's own length",
    "unit": "none"
@@ -1771,6 +1767,18 @@
   },
   "oml.symmetry.T_ROUND": {
    "reason": "OpenVSP's section parameter t once around a section",
+   "unit": "none"
+  },
+  "oml.t_labels.HALVINGS": {
+   "reason": "a count of steps",
+   "unit": "none"
+  },
+  "oml.t_labels.SAME_DIRECTION_RAD": {
+   "reason": "an angle between two directions",
+   "unit": "rad"
+  },
+  "oml.t_labels.TURN_PIECES": {
+   "reason": "a count of pieces",
    "unit": "none"
   },
   "oml.vsp_io.ATTACH_COMPONENT": {
@@ -3568,6 +3576,10 @@
   "oml.spiral": {
    "allowed": 18,
    "reason": "dimensionless: the 2 and 4 of the Pythagorean-hodograph curvature and of a quadratic's discriminant, parameter ends, and multiples of a penalty"
+  },
+  "oml.t_labels": {
+   "allowed": 6,
+   "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
   },
   "oml.vsp_io": {
    "allowed": 4,

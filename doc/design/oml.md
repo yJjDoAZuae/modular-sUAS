@@ -57,8 +57,7 @@ One OML definition, read from or written to a `.vsp3`, from which FreeCAD builds
 that the cowls are cut from. The equivalence check compares the solid with OpenVSP's own
 evaluation of the same `.vsp3`. The path below is built for today's section types, with
 controls set or left blank. Not yet built: a square corner whose two sides' second derivatives along the body differ
-(IP-OML-73, open in OQ-DES-OML71); the tool that writes a free-form station's `t`
-(IP-OML-62); the table airfoils, the cambered 16-series, the Kármán–Trefftz airfoil and some 4-digit mean lines
+(IP-OML-73, open in OQ-DES-OML71); the table airfoils, the cambered 16-series, the Kármán–Trefftz airfoil and some 4-digit mean lines
 (IP-OML-88 to IP-OML-90), and any airfoil at a station; stacks, a station's
 rotations and the Cobra (IP-OML-50, IP-OML-78, IP-OML-55, IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
 exported file fails the equivalence check between its stations wherever the two lofts differ.
@@ -871,13 +870,14 @@ along $y$ by $\Delta y$, and its vertical skew $k_v$ shifts its right side along
 $\Delta z$, as fractions of its width $w$ and height $h$ (m). Its keystone $k \in (0, 1)$ sets the
 top and bottom widths, 0.5 for a rectangle (§3.8;
 [oml_definition.md](../schemas/oml_definition.md)). A free-form section's points $(p_y, p_z)$ are
-fractions of the station's width and height (§3.1). OpenVSP's re-approximation tolerance is
+fractions of the station's width and height (§3.1), −0.5 to 0.5 on a section that fills them; a
+spline's handles may lie outside, and OpenVSP sets no limit (its source allows ±10¹²). OpenVSP's re-approximation tolerance is
 relative to the section's size (§2.4, step 1):
 
 $$
 \Delta y = k_s\,w, \qquad
 \Delta z = k_v\,h, \qquad
-(y, z) = (w\,p_y,\; h\,p_z),\ \ p_y, p_z \in [-0.5, 0.5], \qquad
+(y, z) = (w\,p_y,\; h\,p_z), \qquad
 \epsilon = 10^{-6}\sqrt{w^2 + h^2} .
 $$
 
@@ -1465,10 +1465,20 @@ calls for, the quarter points staying at 0, 1, 2 and 3 (decided 2026-12-16,
 [OQ-DES-OML39](#open-questions)). A station has one set of labels and two spans, so where its two
 neighbors are laid out differently no weight removes the twist; the weight places it. On today's
 nose with its first square written by hand, between the 85 mm circle and an identical square,
-$w$ = 0 leaves 0.70° in the span from the circle and 1.35° in the span to the square, $w$ = 1 leaves
-2.20° and 0.07°, and the angles move at a nearly steady rate between. An end station takes no
-weight; a weight outside 0 to 1, or a missing one where it is needed, is refused, naming the
-station. **Not yet implemented** (IP-OML-62).
+$w$ = 0 leaves 0.95° in the span from the circle and 1.81° in the span to the square and $w$ = 1
+leaves 2.20° and 0.07°; the second falls steadily between, and the first is least, 0.71°, near
+$w$ = ¼ ([oml62_neighbor_weight.csv](../data/oml62_neighbor_weight.csv)). An end station takes no
+weight; at $w$ = 0 or 1 the neighbor that has no say is not looked at; a weight outside 0 to 1, or a missing one where it is needed, is refused, naming the
+station.
+
+The tool is [`oml_t_labels.py`](../../src/Fuselage/tools/oml_t_labels.py), built on
+[`oml/t_labels.py`](../../src/Fuselage/tools/oml/t_labels.py). It writes the labeled definition to a
+new file, since a designer's comments live in the original (§2.3), and prints the labels for pasting.
+It labels against whatever the loft lays out in $t$: a circle, a rounded rectangle or another
+free-form station. Two directions within $10^{-6}$ rad are one to it, so that a side typed to eight
+digits still matches its neighbor's. Rule L goes by quarters, which a section with no point labeled
+$t$ = 1, 2 or 3 does not show; such a station is refused where rule L is needed, naming it
+([OQ-DES-OML87](#open-questions)).
 
 OpenVSP's lengthwise controls are applied along the body, with the meaning §2.4 gives them.
 
@@ -3825,6 +3835,7 @@ judged (§6).
 | OQ-DES-OML84 | How is a cambered 16-series airfoil built, whose mean line is infinitely steep at both ends? | Blocking IP-OML-88 |
 | OQ-DES-OML85 | How is a cambered 4-digit airfoil built whose surfaces have a corner too sharp for the fit's limits? | Blocking IP-OML-89 |
 | OQ-DES-OML86 | Which limits does the fit of a Kármán–Trefftz airfoil meet at its trailing edge, where the curvature is infinite? | Blocking IP-OML-90 |
+| OQ-DES-OML87 | Where do the quarters of a free-form section start, when the tool labels it by length and it has no point labeled $t$ = 1, 2 or 3? | Blocking IP-OML-91 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -7221,6 +7232,10 @@ OpenVSP's layouts to get an untwisted span, and should always get a `t` to start
 - Rule G keeps the speed steps of OQ-DES-OML34's layout: up to 2.5° along the body on the tail.
 - The `t` written is a field of the definition, which the designer can still edit; the loft is
   unchanged.
+- The prototype's rule L was inaccurate against the circle: it put the corner's first knot at
+  $t$ = 0.4136, where the length fraction is 0.4179. Measured again with the tool on 2026-12-18, rule L
+  leaves 0.018 mm and 0.95° in the span from the circle and 0.025 mm and 1.81° in the span to the square
+  ([oml62_neighbor_weight.csv](../data/oml62_neighbor_weight.csv)), in place of the figures above.
 
 **Where it is recorded**
 
@@ -7407,9 +7422,14 @@ it without grounds or without the information.
 **Caveats**
 
 - No weight removes the twist; it only places it. On today's nose the two spans' largest angles
-  add to between 2.05° and 2.27° at every weight.
+  add to between 2.05° and 2.76° at every weight.
 - The balanced weight, where the two spans' largest angles are equal, is not offered; on today's
-  nose it is about 0.24, which a designer can write.
+  nose it is about 0.42, which a designer can write.
+- The figures above against the circle come from the prototype's inaccurate rule L (see
+  [OQ-DES-OML38](#open-questions)'s caveats). With the tool, the two spans' angles at $w$ = 0, ¼, ½, ¾,
+  0.9 and 1 are 0.95° and 1.81°, 0.71° and 1.35°, 1.16° and 0.90°, 1.67° and 0.45°, 1.99° and 0.18°, and
+  2.20° and 0.07° ([oml62_neighbor_weight.csv](../data/oml62_neighbor_weight.csv)): the trade is the same,
+  and no alternative's merits change.
 
 **Where it is recorded**
 
@@ -11225,6 +11245,87 @@ through 201. For alternative 2, on three sections with edges of 5, 10 and 30°, 
 of the chord lies up to 1.1° from the edge's stated direction on each surface, and 4.0 × 10⁻⁵ of the chord from the formula,
 twice the limit. Over the last 0.1 % it is up to 0.3° and 8.6 × 10⁻⁷.
 
+### OQ-DES-OML87 — Where a free-form section's quarters start when no point marks them — OPEN
+
+**Problem**
+
+A free-form section is a closed outline through points a designer writes, and each point carries a
+label $t$ that counts quarters of a turn: 0 at the middle of the right side, 1 at the bottom, 2 at the
+left, 3 at the top. The loft joins two stations at equal $t$, and a tool writes a station's labels so
+that they mark the neighbor's corresponding points. Its first rule matches outward normals. Where
+that fails, as for any flat side beside a circle, the tool uses its second rule: each point gets the
+neighbor's $t$ at the same fraction of the same quarter's length.
+
+The second rule needs to know where each quarter of the section starts and ends. Where the section has
+a point labeled exactly 1, 2 and 3, those are the ends. The definition file does not require such points:
+only the first point's label is fixed, at 0. An octagon with a point at the middle of its right side and
+otherwise only its eight corners is a valid section, and so is a pentagon. Nothing says where their
+quarters start. The tool refuses these sections when it needs the second rule, so beside a circle
+the designer must label them by hand or add points. Sections the first rule labels, such as a
+polygon beside a rectangle or any smooth curve beside a circle, are not affected, and neither is
+any section with points at its four quarters.
+
+The choice moves the joined points by up to 32 mm on a 100 mm × 60 mm section, a slant of 32° over a 50 mm span.
+
+**Alternatives**
+
+1. **Refuse.** The designer adds a point at the middle of each side, or labels the section by hand.
+   *Benefits.* Nothing is guessed. Adding a point to a straight side does not move the outline.
+   *Drawbacks.* The tool gives no labels for a plain octagon or pentagon beside a circle, the case in
+   which a designer is least likely to know the right ones. On a curved side a point cannot be added
+   without splitting the curve by hand.
+   *Prerequisites.* None; this is what the tool does now.
+2. **At the present labels.** A quarter starts at the place on the outline where the labels already
+   there, run evenly along each segment, reach 1, 2 and 3.
+   *Benefits.* Follows the section's own layout, which is what the loft uses today.
+   *Drawbacks.* The result depends on the labels the tool is asked to replace: an octagon labeled in equal
+   steps is joined 8.7 mm off, where every other rule joins it exactly. Running the tool twice can give two
+   answers.
+   *Prerequisites.* None.
+3. **Where the outline crosses the center lines.** The quarters start where the outline crosses the
+   section's vertical and horizontal center lines: straight below, left of and above the point the
+   section's coordinates are measured from.
+   *Benefits.* Does not depend on the old labels. Exact on every section that is symmetric
+   about both center lines, and within 4.1 mm on the two lopsided sections measured. Agrees with points at
+   the middles of the sides wherever the designer would put them.
+   *Drawbacks.* An outline that does not enclose its center, or crosses a center line more than once, has no
+   one such point and must still be refused.
+   *Prerequisites.* None.
+4. **Where the outline reaches farthest.** The quarters start at the lowest, leftmost and highest points,
+   a flat side counting by its middle.
+   *Benefits.* Does not depend on the old labels; agrees with matching normals.
+   *Drawbacks.* On a lopsided section the lowest point can be far to one side: 31.5 mm off on the egg, 22.0 mm on
+   the pentagon.
+   *Prerequisites.* None.
+5. **No quarters.** Each point takes the neighbor's $t$ at the same fraction of the whole outline's length,
+   counted from the first point.
+   *Benefits.* Always defined, whatever the outline's shape; about as close as alternative 3 on the sections measured.
+   *Drawbacks.* Length missing in one quarter shifts every point after it, so one long side moves the labels of the side
+   opposite. A section with points at its quarters is labeled by a different rule from one without.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 3, refusing only an outline that crosses a center line more than once on one side or does not
+enclose its center. It is exact on symmetric sections whatever their old labels, close on lopsided ones, and is what
+the labels 1, 2 and 3 already mean.
+
+**Evidence**
+
+*2026-12-18.* Three sections were labeled by each rule against a circle, an octagon 100 mm across its
+flats, and a six-sided egg and a pentagon of no symmetry, each 100 mm × 60 mm. Each was given two sets of starting labels: one
+that roughly follows each point's angle, and one in equal steps. The table gives the largest distance around the body from a point to the point it
+is joined to ([oml87_quarter_points.csv](../data/oml87_quarter_points.csv)).
+
+| Section, starting labels | 2, present labels | 3, center lines | 4, farthest points | 5, whole length |
+| --- | --- | --- | --- | --- |
+| Octagon, by angle | 0.0 mm | 0.0 mm | 0.0 mm | 0.0 mm |
+| Octagon, even | 8.7 mm | 0.0 mm | 0.0 mm | 0.0 mm |
+| Egg, by angle | 5.7 mm | 4.1 mm | 31.5 mm | 3.8 mm |
+| Egg, even | 8.0 mm | 4.1 mm | 31.5 mm | 3.8 mm |
+| Pentagon, by angle | 7.8 mm | 3.2 mm | 22.0 mm | 3.9 mm |
+| Pentagon, even | 7.3 mm | 3.2 mm | 22.0 mm | 3.9 mm |
+
 ## Test Strategy
 
 ### Unit Tests
@@ -11554,9 +11655,12 @@ twice the limit. Over the last 0.1 % it is up to 0.3° and 8.6 × 10⁻⁷.
 | `test_oml_t_tool_sharp_knot_takes_bisector` | A 30 mm × 60 mm rectangle and a 100 mm square, each written as a `polygon`, labeled by the tool against the 30 mm × 60 mm rounded rectangle with 10 mm corners | Each vertex labeled $t = q + 0.5$ in its quarter $q$, the middle of the neighbor's corner, to 1e-9 |
 | `test_oml_t_tool_knot_facing_stretch_takes_middle` | A 30 mm × 60 mm rectangle written as a `polygon`, labeled by the tool against the same rectangle with each corner cut by a 10 mm chamfer | Each vertex labeled the $t$ of its chamfer's middle, to 1e-9; no fallback to rule L reported |
 | `test_oml_t_tool_corner_facing_sharp_point_straddles_it` | A 100 mm square with 10 mm corners written as a `bezier_spline` with knots at each arc's ends and middle, labeled by the tool against a 30 mm × 60 mm `polygon` | Labels strictly increasing; each arc's middle labeled the vertex's $t$, its ends on either side of it by length fraction to the quarter points (polar angles 59.1° and 67.3° to 0.1°); no fallback to rule L reported |
-| `test_oml_t_tool_falls_back_to_rule_l` | Today's nose with its first 100 mm square written as a 12-segment `bezier_spline`, labeled by the tool against the 85 mm circle | The tool says it used rule L, naming the station; no point moves; the span from the circle is within 0.05 mm and 0.75° of today's exact nose (measured 0.048 mm and 0.70°) |
+| `test_oml_t_tool_falls_back_to_rule_l` | Today's nose with its first 100 mm square written as a 12-segment `bezier_spline`, labeled by the tool against the 85 mm circle | The tool says it used rule L, naming the station; no point moves; the first corner starts at its length fraction, $t$ = 0.4179; the span from the circle is within 0.03 mm of today's exact nose (measured 0.018 mm) ([oml62_neighbor_weight.csv](../data/oml62_neighbor_weight.csv)) |
 | `test_oml_t_tool_converts_hermite_spline` | A `hermite_spline` through 16 points of a 100 mm square with 10 mm corners, labeled by the tool | Written back as a `bezier_spline` whose curve equals the original's to rounding, every point smooth, and the tool says so, naming the station ([oml40_hermite_t.csv](../data/oml40_hermite_t.csv)) |
-| `test_oml_t_tool_weighs_two_neighbors` | Today's nose with its first 100 mm square written as a 12-segment `bezier_spline`, labeled by the tool at weights 0, ½ and 1; the same with no weight, and with 1.5 | No point moves; at 0, ½ and 1 the span from the circle is within 0.75°, 1.45° and 2.25° of today's exact nose and the span to the square within 1.40°, 0.70° and 0.08° (measured 0.70°, 1.39°, 2.20° and 1.35°, 0.67°, 0.07°); no weight and 1.5 are each refused, naming the station ([oml39_neighbor_weight.csv](../data/oml39_neighbor_weight.csv)) |
+| `test_oml_t_tool_weighs_two_neighbors` | The same station labeled at weights 0, ¼, ½ and 1; with no weight, 1.5, −0.1 and not a number; an end station given a weight | Each label is the weighted mean of the two neighbors' to rounding and the quarter points stay; each wrong or missing weight is refused, naming the station |
+| `test_oml_t_tool_unmeasured_and_unlabeled_refused`, `test_oml_t_tool_round_neighbor_by_normal` | A circle to be labeled; a point and an ellipse as the neighbor; a `polygon` with no point at $t$ = 1 beside a circle; a smooth spline beside a circle | Each of the first four refused, naming the station; the spline's knots go to the circle's points with their normals |
+| `test_oml_t_tool_command_writes_a_new_file` | The command run on a definition file | A new file holds the labels, which are also printed; an existing file is never written over |
+| `test_oml_free_form_handle_outside_its_box_as_openvsp` | A `bezier_spline` with handles outside its width and height | Read and written back equal, and the same curve as OpenVSP's |
 | `test_oml_loft_square_corner_patches_exact_and_closed` | The same square span, square corners, θ = −5° and −11.31°, measured on its patches | Eight patches, the corner pieces dropped; every patch within 10⁻¹⁵ m of the definition and of its neighbors; every side within 10⁻⁹ m of its own flat wrap |
 | `test_oml_loft_square_corner_shared_direction_closes` | A 100 mm square to an 80 mm square 50 mm on, square corners, θ = −5° at both stations, and the same at the straight taper, −11.31°, built in FreeCAD | One valid closed solid each; every side within 10⁻⁹ m of its own flat wrap; at −11.31° the exact frustum, its volume within 10⁻⁹ of 406 666.7 mm³ ([oml59_square_corner.csv](../data/oml59_square_corner.csv)) |
 | `test_oml_loft_square_to_rounded_corner_no_fold` | A 100 mm square with square corners to an 80 mm square with 10 mm corners, θ = −5° and −10° | One valid closed solid each, no section across the body crossing itself |

@@ -446,7 +446,7 @@ circle OpenVSP assumes.
 | --- | --- | --- | --- | --- |
 | `width_m` | float | m | > 0 | Width the points are scaled by |
 | `height_m` | float | m | > 0 | Height the points are scaled by |
-| `points` | array of [float, float] | — | Each coordinate ∈ [−0.5, 0.5]; at least 3; for `bezier_spline` a multiple of 3 | Points as fractions of width ($y$) and height ($z$), in the order of increasing `t` |
+| `points` | array of [float, float] | — | At least 3; for `bezier_spline` a multiple of 3 | Points as fractions of width ($y$) and height ($z$), in the order of increasing `t`. A section that fills its width and height runs from −0.5 to 0.5; a point may lie outside that, as a spline's handles often do, and OpenVSP sets no limit either |
 | `t` | array of floats | — | One per point, or for `bezier_spline` one per segment end; from 0, strictly increasing, below 4 | Each point's section parameter $t$ |
 | `smooth` | array of booleans | — | `bezier_spline` only, where it is optional, default all true; same length as `t` | Whether the curve is tangent-continuous at each segment end (OpenVSP's G1 flag), in which case its two handles must lie on one line with it, on opposite sides; handles on the same side make a cusp, which is not smooth |
 
@@ -470,7 +470,8 @@ point's own image. Today's square under $y = 0$ as a `polygon`, its corners at $
 laid out in OpenVSP's parameter $t$ and joined at equal $t$, so labels that do not mark the
 neighbor's corresponding points twist the span
 ([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)).
-A tool writes `t` from the neighbors, with a weight between them that the designer gives; the field
+A tool, [`oml_t_labels.py`](../../src/Fuselage/tools/oml_t_labels.py), writes `t` from the
+neighbors into a new definition file, with a weight between them that the designer gives; the field
 stays the designer's to edit. The FreeCAD loft refuses a free-form station whose four sides carry
 different controls, one next to a point, an ellipse or a spiral rounded rectangle, and one with a
 cusp.
