@@ -67,6 +67,7 @@ VSP_TYPE = {
     od.Naca16Series: "XS_ONE_SIX_SERIES",
     od.Naca6Series: "XS_SIX_SERIES",
     od.Cst: "XS_CST_AIRFOIL",
+    od.KarmanTrefftz: "XS_VKT_AIRFOIL",
     od.Biconvex: "XS_BICONVEX",
     od.Wedge: "XS_WEDGE",
 }
@@ -220,14 +221,10 @@ AIRFOIL_PARMS = {
     "mean_height": "ZCamber",
     "inverted": "Invert",
     "lift_coefficient": "IdealCl",
-}
-#: Each NACA type's camber, by the parameter that is 0 where there is none.
-CAMBER_PARM = {
-    od.Naca4Digit: "Camber",
-    od.Naca4DigitModified: "Camber",
-    od.Naca5Digit: "IdealCl",
-    od.Naca5DigitModified: "IdealCl",
-    od.Naca16Series: "IdealCl",
+    "camber": "Camber",
+    "camber_position": "CamberLoc",
+    "epsilon": "Epsilon",
+    "kappa": "Kappa",
 }
 
 
@@ -237,19 +234,19 @@ def _airfoil_parms(s: od.Airfoil) -> dict[str, float]:
     out: dict[str, float] = {}
     if isinstance(s, od.Naca4Digit | od.Naca4DigitModified):
         out["CamberInputFlag"] = 0.0
-    if type(s) in CAMBER_PARM:
-        out[CAMBER_PARM[type(s)]] = 0.0
     if isinstance(s, od.Wedge):
         out["SymmThick"] = 0.0
     if isinstance(s, od.Cst):
         out["ContLERad"] = 0.0
     for field in type(s).__dataclass_fields__:
-        if field in AIRFOIL_PARMS:
+        if field in AIRFOIL_PARMS and getattr(s, field) is not None:
             out[AIRFOIL_PARMS[field]] = float(getattr(s, field))
     if isinstance(s, od.Cst):
         out |= {"UpDegree": float(len(s.upper) - 1), "LowDegree": float(len(s.lower) - 1)}
         out |= {f"Au_{i}": a for i, a in enumerate(s.upper)}
         out |= {f"Al_{i}": a for i, a in enumerate(s.lower)}
+    if isinstance(s, od.KarmanTrefftz):
+        out["Tau"] = math.degrees(s.trailing_edge_angle_rad)
     if isinstance(s, od.Naca6Series):
         out["Series"] = float(od.SIX_SERIES.index(s.series))
         # a 6A series holds a = 0.8 whatever it is given
@@ -1158,12 +1155,6 @@ def _read_section(vsp: ModuleType, curve: SectionCurve, where: str) -> od.Sectio
 
 
 def _read_airfoil(curve: SectionCurve, cls: type[od.Airfoil], where: str) -> od.Airfoil:
-    camber = CAMBER_PARM.get(cls)
-    if camber is not None and curve.get(camber) != 0.0:
-        raise ModelRefused(
-            f"{where}: {camber} is {curve.get(camber)!r}; a cambered {od.TYPE_NAMES[cls]} is not "
-            "built yet (oml.md section 3.10, IP-OML-52)"
-        )
     held: dict[str, object] = {}
     for field in cls.__dataclass_fields__:
         if field in AIRFOIL_PARMS:
@@ -1171,6 +1162,10 @@ def _read_airfoil(curve: SectionCurve, cls: type[od.Airfoil], where: str) -> od.
     for field in ("sharp_trailing_edge", "inverted"):
         if field in held:
             held[field] = bool(held[field])
+    if "camber_position" in held:
+        _check_camber(held, where)
+    if cls is od.KarmanTrefftz:
+        held["trailing_edge_angle_rad"] = math.radians(curve.get("Tau"))
     if cls is od.Cst:
         for field, degree, name in (("upper", "UpDegree", "Au"), ("lower", "LowDegree", "Al")):
             count = int(curve.get(degree)) + 1
@@ -1193,6 +1188,26 @@ def _read_airfoil(curve: SectionCurve, cls: type[od.Airfoil], where: str) -> od.
         held["corner_t"] = tuple(od.T_PERIOD * v for v in u)
     make: Callable[..., od.Airfoil] = cls
     return make(**held)
+
+
+def _check_camber(held: dict[str, object], where: str) -> None:
+    """Refuse a mean line at the end of OpenVSP's range its equations have no line for, and drop
+    the place of one with no height, which OpenVSP holds and does not draw."""
+    if not held.get("camber", held.get("lift_coefficient")):
+        held["camber_position"] = None
+    elif held.get("camber") == od.CAMBER_LIMIT:
+        raise ModelRefused(
+            f"{where}: Camber is {od.CAMBER_LIMIT}, the end of its range, where OpenVSP draws the "
+            "airfoil with no camber; set it just below, or to 0"
+        )
+    elif "lift_coefficient" in held:
+        place = held["camber_position"]
+        assert isinstance(place, float)
+        if not 0.0 < place < od.FIVE_DIGIT_POSITION_LIMIT:
+            raise ModelRefused(
+                f"{where}: CamberLoc is {place!r}; a 5-digit mean line is highest between 0 and "
+                f"{od.FIVE_DIGIT_POSITION_LIMIT!r} of the chord"
+            )
 
 
 def _read_edit_curve(curve: SectionCurve, where: str) -> od.FreeForm:

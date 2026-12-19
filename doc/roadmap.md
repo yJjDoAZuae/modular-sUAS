@@ -14,9 +14,9 @@ Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; 
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
 **Status summary, 2026-12-18.** Counted from the implementation plans, which are the accurate
-record: **305 of 377 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 62 live and unfinished (10 active, 12 to do, 40 blocked), 10
-superseded or withdrawn. The OML plan alone holds 23 of the 62. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
+record: **306 of 380 work items done** across the six plans in
+[PLANS.md](implementation/PLANS.md), 64 live and unfinished (10 active, 11 to do, 43 blocked), 10
+superseded or withdrawn. The OML plan alone holds 25 of the 64. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
 questions in [cowl.md](design/cowl.md).
@@ -424,7 +424,7 @@ the cowls quietly excluded.
       optionally relative to a parent segment, so that an airframe can be assembled from placed
       pieces (IP-OML-69, done); and a round run of circles takes every end cap (IP-OML-66, done).
 
-      **Delivered for today's shapes, 63 of 86 items:** the definition file and its schema, a list
+      **Delivered for today's shapes, 64 of 89 items:** the definition file and its schema, a list
       of segments each holding its copies; the import and export of today's model with its
       analysis tessellation, carrying each segment as a component and its copies as OpenVSP's
       symmetry flags; the FreeCAD solid, every segment with its copies fused into one (the views
@@ -432,7 +432,8 @@ the cowls quietly excluded.
       revolution built by revolving its outline, with any end cap; every segment placed by a
       location, a rotation and an optional parent, through the import, the export and the
       FreeCAD solid; OpenVSP's pod, ellipsoid and body of revolution, each built exactly and carried through the import
-      and export, the last with every airfoil whose formula is a polynomial and the NACA 6-series; OpenVSP's Cobra as its formula, read, written and carried through OpenVSP, its
+      and export, the last with every airfoil whose formula is a polynomial, the NACA 6-series, and the cambered
+      NACA 4- and 5-digit forms fitted to theirs; OpenVSP's Cobra as its formula, read, written and carried through OpenVSP, its
       FreeCAD solid not yet built; the import's refusal of
       what the definition cannot hold, the exact sections and loft for today's section types
       with every loft control set, a rounded rectangle's square corners, the end caps, the FreeCAD solid, the equivalence check's
@@ -443,10 +444,11 @@ the cowls quietly excluded.
 
       **Not delivered:** free-form stations (`polygon` and spline sections)
       and the tool that writes their `t` labels; sharp points other than a set rounded rectangle's
-      square corner; stacks, the Cobra's solid; the other NACA airfoils' camber, a cambered 6A-series airfoil and the table airfoils; OpenVSP's superellipse, general
+      square corner; stacks, the Cobra's solid; the cambered 16-series and 6A-series airfoils, 4-digit airfoils with a sharp corner at maximum
+      camber, the Kármán–Trefftz airfoil and the table airfoils; OpenVSP's superellipse, general
       fuselage, file and pilot-view sections, and a loft to an ellipse or an airfoil; and the export's added stations, without which an exported file fails the
       equivalence check between its stations where the two lofts differ. The equivalence check cannot
-      judge a Cobra until its solid is built. 4 items are to do and 19 blocked.
+      judge a Cobra until its solid is built. 3 items are to do and 22 blocked.
 - [ ] **UC-2 — native FreeCAD solids.** `.FCStd` per part from the sweep.
 - [ ] **UC-3 — STEP export.** Neutral solid geometry for other CAD systems. IP-FC-15,
       **blocked on IP-FC-13.**
@@ -568,7 +570,7 @@ on the fuselage keeps what it will need.
       OpenVSP airfoil type is wanted, cambered or not, each from its published definition, the
       6-series from the published NACA routine (NASA TM-4741). The airfoil sections themselves
       are part of the fuselage work: designed in [oml.md §3.10](design/oml.md#310-airfoil-sections)
-      for bodies of revolution and planned as IP-OML-48 to IP-OML-52 in
+      for bodies of revolution and planned as IP-OML-48 to IP-OML-52 and IP-OML-88 to IP-OML-90 in
       [oml.md](implementation/oml.md), with nothing in them particular to bodies. **The surfaces
       have no design document** — planform, twist, dihedral and how a wing meets the fuselage are
       undecided.

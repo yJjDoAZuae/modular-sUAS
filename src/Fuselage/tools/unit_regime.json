@@ -1057,6 +1057,10 @@
    "reason": "a factor on a radius over the chord",
    "unit": "none"
   },
+  "oml.airfoil.MM_PER_M": {
+   "reason": "the equivalence report's distances are in mm",
+   "unit": "none"
+  },
   "oml.airfoil.NORMAL_INDEX": {
    "reason": "the NACA leading-edge index, dimensionless",
    "unit": "none"
@@ -1085,6 +1089,10 @@
    "reason": "a count",
    "unit": "none"
   },
+  "oml.airfoil.SMOOTHING_SHARES": {
+   "reason": "shares of the distance allowed",
+   "unit": "none"
+  },
   "oml.airfoil_table.MAX_COORDINATE": {
    "reason": "a coordinate over the chord",
    "unit": "none"
@@ -1098,6 +1106,102 @@
    "unit": "none"
   },
   "oml.airfoil_table.WEIGHT_STEPS": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.approximate.BESIDE": {
+   "reason": "a share of the parameter",
+   "unit": "none"
+  },
+  "oml.approximate.CHECKED_PER_SPAN": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.approximate.CHECKS": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.approximate.COUNTED": {
+   "reason": "a share of the largest curvature",
+   "unit": "none"
+  },
+  "oml.approximate.COUNT_BAND": {
+   "reason": "a ratio",
+   "unit": "none"
+  },
+  "oml.approximate.COUNT_CLOSENESS": {
+   "reason": "a ratio",
+   "unit": "none"
+  },
+  "oml.approximate.CURVATURE_KNOT": {
+   "reason": "a knot's multiplicity",
+   "unit": "none"
+  },
+  "oml.approximate.CURVATURE_LIMIT": {
+   "reason": "a share of the largest curvature",
+   "unit": "none"
+  },
+  "oml.approximate.DEGREE": {
+   "reason": "a degree",
+   "unit": "none"
+  },
+  "oml.approximate.DISTANCE_LIMIT": {
+   "reason": "a share of the body's size",
+   "unit": "none"
+  },
+  "oml.approximate.EVEN_STEP": {
+   "reason": "a polynomial's coefficients, from 0 to 1 over -1 to 1",
+   "unit": "none"
+  },
+  "oml.approximate.FADING": {
+   "reason": "polynomials' coefficients, over 0 to 1",
+   "unit": "none"
+  },
+  "oml.approximate.FIRST_SPAN": {
+   "reason": "a share of the parameter's range",
+   "unit": "none"
+  },
+  "oml.approximate.FITTED_PER_SPAN": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.approximate.GRADING": {
+   "reason": "a ratio of lengths",
+   "unit": "none"
+  },
+  "oml.approximate.HALVINGS": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.approximate.MAX_POLES": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.approximate.MOVED_AT": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.approximate.NARROWEST": {
+   "reason": "a share of the parameter's range",
+   "unit": "none"
+  },
+  "oml.approximate.PACED_OVER": {
+   "reason": "a share of the parameter's range over a rate along it",
+   "unit": "none"
+  },
+  "oml.approximate.PLACES": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.approximate.WIDEST": {
+   "reason": "a share of the parameter's range",
+   "unit": "none"
+  },
+  "oml.approximate.WINDOW_DEGREE": {
+   "reason": "a degree",
+   "unit": "none"
+  },
+  "oml.approximate.WINDOW_HALVINGS": {
    "reason": "a count",
    "unit": "none"
   },
@@ -1131,6 +1235,14 @@
   },
   "oml.definition.AXIS_COUNT_RANGE": {
    "reason": "counts of OpenVSP copies about an axis (Sym_Rot_N)",
+   "unit": "none"
+  },
+  "oml.definition.CAMBER_LIMIT": {
+   "reason": "a share of the chord",
+   "unit": "none"
+  },
+  "oml.definition.CAMBER_POSITION_RANGE": {
+   "reason": "shares of the chord",
    "unit": "none"
   },
   "oml.definition.CENTER_ROUNDING_M": {
@@ -1177,6 +1289,14 @@
    "reason": "the superellipse exponent of an ellipse, dimensionless",
    "unit": "none"
   },
+  "oml.definition.EPSILON_RANGE": {
+   "reason": "over the mapping's own length",
+   "unit": "none"
+  },
+  "oml.definition.FIVE_DIGIT_POSITION_LIMIT": {
+   "reason": "a share of the chord",
+   "unit": "none"
+  },
   "oml.definition.FIXED_STRENGTH": {
    "reason": "the strength OpenVSP fixes per closure type",
    "unit": "none"
@@ -1187,6 +1307,10 @@
   },
   "oml.definition.FREE_FORM_POINT_LIMIT": {
    "reason": "a bound on a free-form section's coordinates as fractions of width and height",
+   "unit": "none"
+  },
+  "oml.definition.KAPPA_RANGE": {
+   "reason": "over the mapping's own length",
    "unit": "none"
   },
   "oml.definition.KIND_POINTS_ROUND_RANGE": {
@@ -1203,6 +1327,10 @@
   },
   "oml.definition.MAX_DEGREE": {
    "reason": "the degree of a curve",
+   "unit": "none"
+  },
+  "oml.definition.MAX_LIFT": {
+   "reason": "a lift coefficient",
    "unit": "none"
   },
   "oml.definition.NORMAL_TOL": {
@@ -1435,6 +1563,10 @@
   },
   "oml.loft.SIDE_DIRECTIONS": {
    "reason": "unit vectors",
+   "unit": "none"
+  },
+  "oml.mean_line.HALVINGS": {
+   "reason": "a count",
    "unit": "none"
   },
   "oml.naca6.CONVERGED": {
@@ -3266,7 +3398,7 @@
    "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
   },
   "draw_oml_approximated": {
-   "allowed": 25,
+   "allowed": 50,
    "reason": "page coordinates, label positions and plotted ranges in a declared presentation module, in the drawing's own normalized units"
   },
   "draw_oml_end_caps": {
@@ -3342,8 +3474,12 @@
    "reason": "the numerator of a reciprocal -- curvature is 1/length, so `1.0 / kappa` is the radius. The classifier reads it as a dimension because no structural marker fits a reciprocal, which is the case its own docstring says it is most likely to get wrong"
   },
   "oml.airfoil": {
-   "allowed": 6,
-   "reason": "dimensionless: the end 1 of a chord running from 0 to 1, a power's slope there, and the 1 of a fit's denominator, and a chord of 1"
+   "allowed": 24,
+   "reason": "dimensionless: the end 1 of a chord running from 0 to 1, a power's slope there, the 1 of a fit's denominator, a chord of 1, the sides 1 and -1 of a mean line, and the factors of a product's and a power's derivatives"
+  },
+  "oml.approximate": {
+   "allowed": 8,
+   "reason": "dimensionless: the end 1 of a parameter running from 0 to 1, and a sign"
   },
   "oml.caps": {
    "allowed": 16,
@@ -3368,6 +3504,10 @@
   "oml.loft": {
    "allowed": 43,
    "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
+  },
+  "oml.mean_line": {
+   "allowed": 13,
+   "reason": "dimensionless: the NACA mean lines' published coefficients, of a chord running from 0 to 1"
   },
   "oml.naca6": {
    "allowed": 43,

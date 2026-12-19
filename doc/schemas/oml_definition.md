@@ -161,9 +161,6 @@ the airfoils listed here ([oml.md §3.10](../design/oml.md#310-airfoil-sections)
 and read from OpenVSP's type of the same name. An airfoil lies along its chord with its leading
 edge at the segment's origin. At a loft's station an airfoil is refused: it is not built there yet.
 
-The NACA forms are the symmetric ones, apart from the 6-series. A cambered one of the others read
-from OpenVSP is refused, naming its camber, until those are built.
-
 Every airfoil holds these two keys:
 
 | Key | Type | Unit | Constraint | Description |
@@ -173,8 +170,8 @@ Every airfoil holds these two keys:
 
 Every position, thickness and height below is a fraction of the chord.
 
-**`naca_4_digit`, `naca_5_digit`, `naca_16_series`.** The symmetric 4-digit and 5-digit forms are the
-same shape; they differ only in their mean lines.
+**`naca_4_digit`, `naca_5_digit`, `naca_16_series`.** The 4-digit and 5-digit forms have the same
+thickness; they differ in their mean lines.
 
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
@@ -187,6 +184,21 @@ same shape; they differ only in their mean lines.
 | --- | --- | --- | --- | --- |
 | `thickness_position` | float | — | ∈ [0.2, 0.6] | Where the greatest thickness is (OpenVSP's `ThickLoc`). At 0.2, 0.3, 0.4, 0.5 and 0.6 the form is the reports'; elsewhere the slope at its trailing edge is OpenVSP's fit |
 | `leading_edge_index` | float | — | ∈ [0, 9] | The reports' index of the nose radius, 6 for the 4-digit form's own and 0 for a sharp nose (OpenVSP's `LERadIndx`). Between whole numbers the radius is OpenVSP's |
+
+**The mean line** that cambers each of these is set by keys that depend on the form. All are
+optional, and left out the section is symmetric:
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `camber` | float | — | ∈ [0, 0.09); the two 4-digit forms only | The mean line's greatest height (OpenVSP's `Camber`). OpenVSP draws no camber at 0.09 itself |
+| `lift_coefficient` | float | — | ∈ [0, 1]; the two 5-digit forms and the 16-series only | The lift coefficient the mean line is designed for, 0.3 for a 230 line (OpenVSP's `IdealCl`) |
+| `camber_position` | float | — | Required where `camber`, or a 5-digit form's `lift_coefficient`, is above 0, and refused elsewhere. ∈ [0.1, 0.9] for a 4-digit form; ∈ (0, 0.42265), up to $1 - \sqrt{1/3}$, for a 5-digit one | Where the mean line is highest, 0.15 for a 230 line (OpenVSP's `CamberLoc`) |
+
+A cambered section is fitted to its formula within the limits of
+[oml.md §3.5](../design/oml.md#35-approximated-cross-sections--the-superellipse). Two kinds are read and
+carried to and from OpenVSP, and refused when the body is built: a cambered `naca_16_series`
+([OQ-DES-OML84](../design/oml.md#open-questions)), and a 4-digit form whose mean line turns too
+sharply where it is highest ([OQ-DES-OML85](../design/oml.md#open-questions)).
 
 A NACA section whose values the NACA reports do not cover, a sharp trailing edge among them, is
 written with a comment above it for each such value, beginning `# OpenVSP's, not NACA's:`.
@@ -216,8 +228,18 @@ its Bernstein polynomial in $x$, the distance behind the leading edge.
 | `upper` | array of floats | — | 3 to 31 numbers | The upper surface's coefficients, one more than its degree (OpenVSP's `Au_0` and on) |
 | `lower` | array of floats | — | 3 to 31 numbers | The lower surface's, negative where it lies below the chord (OpenVSP's `Al_0` and on) |
 
-A surface of degree above 11 is read and carried to and from OpenVSP, and refused when the body is
-built: its curve is past the degree 25 FreeCAD holds exactly.
+A surface of degree above 11 is past the degree 25 FreeCAD holds exactly, and is fitted to its
+formula within the limits of [oml.md §3.5](../design/oml.md#35-approximated-cross-sections--the-superellipse).
+
+**`karman_trefftz`.** The image of a circle that passes through 1 in the plane it is mapped from. It
+is read and carried to and from OpenVSP, and refused when the body is built
+([OQ-DES-OML86](../design/oml.md#open-questions)).
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `epsilon` | float | — | ∈ [0, 10] | The circle's center lies at minus this along the chord's direction, in units of the distance from the origin to 1; it sets the thickness (OpenVSP's `Epsilon`) |
+| `kappa` | float | — | ∈ [−5, 5] | The center's height, in the same units; it sets the camber (OpenVSP's `Kappa`) |
+| `trailing_edge_angle_rad` | float | rad | ∈ [0, π] | The angle between the two surfaces at the trailing edge (OpenVSP's `Tau`, in degrees) |
 
 **`biconvex`**, two parabolic arcs, holds `thickness`, ∈ (0, 1].
 

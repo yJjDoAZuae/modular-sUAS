@@ -638,6 +638,8 @@ def _check_kind(
         },
         **_totals(summary, theirs_totals),
     }
+    if isinstance(definition.kind, od.Revolved):
+        report["approximated"] = revolved.approximations(definition.kind)
     report.update(judge(report, source))
     return report
 

@@ -16,7 +16,7 @@ import oml_export
 import pytest
 from conftest import requires_freecad  # noqa: E402
 from oml import definition as od
-from oml import equivalence, vsp_io
+from oml import equivalence, revolved, vsp_io
 from oml import placement as pl
 
 pytestmark = requires_freecad
@@ -279,6 +279,27 @@ def test_oml_equivalence_kind_whole_surface(vsp, fc, tmp_path: Path, name):
         # gives no normal along its front and rear edges, where it bunches its parameter
         assert report["normal_angle"][way]["skipped"] > 0
     assert report["verdict"] == "pass", report["verdicts"]
+
+
+def test_oml_equivalence_lists_approximated_sections(vsp, fc, tmp_path: Path):
+    """A section fitted to its formula is listed as approximated, with how far the fit is from it
+    and where it smooths the formula's step in curvature (OQ-DES-OML58); an exact one is not."""
+    section = od.Naca4Digit(1.0, 0.12, True, 0.02, 0.4)
+    kind = od.Revolved(od.RevolvedMode.FLOW_THROUGH, section, 2.0, 0.0)
+    segment = od.Segment("Duct", (), (), None, 33, kind=kind, points_along=25)
+    definition = od.Definition("Duct", (segment,), None)
+    vsp_io.export(vsp, definition, tmp_path / "duct.vsp3")
+    report = _check(vsp, definition, fc, equivalence.Source.EXPORTED)
+    assert report["verdict"] == "pass", report["verdicts"]
+    assert [f["surface"] for f in report["approximated"]] == ["lower", "upper"]
+    for fitted in report["approximated"]:
+        assert 6 < fitted["poles"] < 40
+        assert 0.0 < fitted["distance_mm"] <= 2e-5 * report["tolerances"]["size_m"] * 1e3
+        assert 0.0 < fitted["curvature"] <= 0.01
+        assert 0.0 < fitted["step"] < 0.01
+        assert 0.0 < fitted["smoothed_over_mm"] < 200.0
+    exact = od.Revolved(od.RevolvedMode.FLOW_THROUGH, od.Naca4Digit(1.0, 0.12, True), 2.0, 0.0)
+    assert revolved.approximations(exact) == []
 
 
 def test_oml_equivalence_kind_sizes():

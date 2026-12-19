@@ -1,4 +1,5 @@
-"""Airfoil sections whose published formula is a polynomial, built exactly (oml.md section 3.10).
+"""Airfoil sections built from their published formulas (oml.md section 3.10), exactly where the
+formula is a polynomial.
 
 An airfoil's formula gives its height over its chord as a function of x, the distance behind its
 leading edge, with a square root of x that makes the nose round. Written in s, where x = s^2, the
@@ -9,6 +10,10 @@ those are silent the form is OpenVSP's, and `definition.openvsp_extensions` says
 
 Coefficients are converted in exact arithmetic, so a span of high degree carries only the rounding
 of its poles.
+
+A cambered NACA airfoil's thickness is laid perpendicular to its mean line, which divides by the
+length of a direction, and a CST surface above degree 11 is past the degree FreeCAD holds. Those are
+fitted (`approximate`), from the same formulas.
 """
 
 from __future__ import annotations
@@ -16,11 +21,12 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from fractions import Fraction
+from functools import lru_cache
 
 import numpy as np
 from numpy.typing import NDArray
 
-from oml import airfoil_table, naca6
+from oml import airfoil_table, approximate, mean_line, naca6
 from oml import definition as od
 
 Vec = NDArray[np.float64]
@@ -56,6 +62,12 @@ SIXTEEN_INDEX = 4.0
 #: The points of a 6-series airfoil computed on each surface, evenly spaced around the circle it is
 #: mapped from. Near a 6A series' round end, 3e-4 of the chord across, they are 1e-4 apart.
 SIX_SERIES_POINTS = 201
+#: The equivalence report's distances are in mm.
+MM_PER_M = 1e3
+#: The part of the distance a fitted airfoil may be from its formula that smoothing a step in its
+#: curvature may use, the rest being the fit's own. The second is for a step whose corner the first
+#: is too little to round, and leaves a fit of more poles.
+SMOOTHING_SHARES = (0.5, 0.9)
 
 
 def _bernstein(coefficients: Sequence[Fraction], a: Fraction, b: Fraction, degree: int) -> Poly:
@@ -200,25 +212,181 @@ def _cst(coefficients: Sequence[float]) -> Pieces:
     return [(in_s, 0.0, 1.0)]
 
 
-def _heights(section: od.Airfoil) -> tuple[Pieces, Pieces]:
-    """The lower and upper surfaces' heights over the chord, before any inversion."""
-    if isinstance(section, od.Cst):
-        return _cst(section.lower), _cst(section.upper)
+def _thickness(section: od.NacaForm) -> Pieces:
+    """Half the thickness over the chord, along it."""
     if isinstance(section, od.Naca4DigitModified | od.Naca5DigitModified):
-        upper = _modified(
+        return _modified(
             section.thickness,
             section.thickness_position,
             section.leading_edge_index,
             section.sharp_trailing_edge,
         )
-    elif isinstance(section, od.Naca16Series):
-        upper = _modified(
+    if isinstance(section, od.Naca16Series):
+        return _modified(
             section.thickness, SIXTEEN_POSITION, SIXTEEN_INDEX, section.sharp_trailing_edge
         )
-    else:
-        assert isinstance(section, od.Naca4Digit | od.Naca5Digit)
-        upper = _four_digit(section.thickness, section.sharp_trailing_edge)
+    return _four_digit(section.thickness, section.sharp_trailing_edge)
+
+
+def _heights(section: od.NacaForm | od.Cst) -> tuple[Pieces, Pieces]:
+    """The lower and upper surfaces' heights over the chord, before any inversion."""
+    if isinstance(section, od.Cst):
+        return _cst(section.lower), _cst(section.upper)
+    upper = _thickness(section)
     return [([-c for c in p], a, b) for p, a, b in upper], upper
+
+
+def _mean_line(section: od.Airfoil) -> mean_line.MeanLine | None:
+    """The 4- or 5-digit section's mean line, or None where it has none of either."""
+    if isinstance(section, od.Naca4Digit | od.Naca4DigitModified) and section.camber:
+        assert section.camber_position is not None  # the reader requires it
+        return mean_line.four_digit(section.camber, section.camber_position)
+    if isinstance(section, od.Naca5Digit | od.Naca5DigitModified) and section.lift_coefficient:
+        assert section.camber_position is not None
+        return mean_line.five_digit(section.lift_coefficient, section.camber_position)
+    return None
+
+
+def approximated(section: od.Airfoil) -> bool:
+    """Whether the section is fitted to its formula, not built exactly."""
+    if isinstance(section, od.Cst):
+        return max(len(section.lower), len(section.upper)) - 1 > od.CST_EXACT_DEGREE
+    return _mean_line(section) is not None
+
+
+def _laid(line: np.polynomial.Polynomial, half: Pieces, side: float) -> approximate.Formula:
+    """The surface that lies `half` the thickness from the mean line, perpendicular to it, above
+    it where `side` is 1 and below where it is -1. Its parameter is s, where x = s^2, or x itself
+    where the thickness has no square root."""
+    power = _power(half)
+    pieces = [np.polynomial.Polynomial([float(c) for c in p[:: 3 - power]]) for p, _, _ in half]
+    joints = [b ** (3 - power) for _, _, b in half[:-1]]
+
+    def jets(u: Vec) -> approximate.Jets:
+        which = np.searchsorted(joints, u, side="right")
+        h, h1, h2 = (side * np.choose(which, [p.deriv(k)(u) for p in pieces]) for k in range(3))
+        x, x1, x2 = u**power, power * u ** (power - 1), np.full(len(u), power * (power - 1.0))
+        y, slope, bend, bend1 = mean_line.heights(line, x)
+        # the direction's angle and its rates along the parameter
+        turn, turn1 = bend * x1, bend1 * x1**2 + bend * x2
+        square = 1.0 + slope**2
+        rate = turn / square
+        rate1 = turn1 / square - 2.0 * slope * turn**2 / square**2
+        length = np.sqrt(square)
+        along = np.column_stack([1.0 / length, slope / length])
+        across = np.column_stack([-slope / length, 1.0 / length])
+
+        def times(a: Vec, v: Vec) -> Vec:
+            return a[:, None] * v
+
+        return (
+            np.column_stack([x, y]) + times(h, across),
+            np.column_stack([x1, slope * x1]) + times(h1, across) - times(h * rate, along),
+            np.column_stack([x2, slope * x2 + turn * x1])
+            + times(h2 - h * rate**2, across)
+            - times(2.0 * h1 * rate + h * rate1, along),
+        )
+
+    return jets
+
+
+def _power(pieces: Pieces) -> int:
+    """The power of the parameter x is: 2 where a height has a square root of x, or 1."""
+    return 2 if any(any(p[1::2]) for p, _, _ in pieces) else 1
+
+
+def _cst_formula(coefficients: Sequence[float]) -> approximate.Formula:
+    """A CST surface in s, where x = s^2, from its Bernstein polynomials themselves: the powers of x
+    that `_cst` takes would lose every digit at OpenVSP's highest degrees."""
+    series = [np.array(coefficients, dtype=float)]
+    for _ in range(2):
+        series.append((len(series[-1]) - 1) * np.diff(series[-1]))
+
+    def jets(s: Vec) -> approximate.Jets:
+        x = s**2
+        shape, shape1, shape2 = (_bernstein_sum(c, x) for c in series)
+        of_s, of_s1 = 2.0 * s * shape1, 4.0 * x * shape2 + 2.0 * shape1
+        front, front1, front2 = s - s**3, 1.0 - 3.0 * x, -6.0 * s
+        one = np.ones(len(s))
+        return (
+            np.column_stack([x, front * shape]),
+            np.column_stack([2.0 * s, front1 * shape + front * of_s]),
+            np.column_stack([2.0 * one, front2 * shape + 2.0 * front1 * of_s + front * of_s1]),
+        )
+
+    return jets
+
+
+def _bernstein_sum(coefficients: Vec, x: Vec) -> Vec:
+    """The coefficients each with its Bernstein polynomial at x."""
+    n = len(coefficients) - 1
+    terms = (math.comb(n, i) * c * x**i * (1.0 - x) ** (n - i) for i, c in enumerate(coefficients))
+    return np.asarray(sum(terms, np.zeros(len(x))))
+
+
+def _formulas(section: od.Airfoil) -> tuple[approximate.Formula, approximate.Formula]:
+    """The lower and upper surfaces' own formulas, over the chord, for a section that is fitted."""
+    if isinstance(section, od.Cst):
+        return _cst_formula(section.lower), _cst_formula(section.upper)
+    line = _mean_line(section)
+    assert line is not None and isinstance(section, od.NacaForm)
+    half = _thickness(section)
+    joint = line.joint ** (1.0 / _power(half))
+    low, high = (
+        approximate.joined(_laid(line.ahead, half, side), _laid(line.behind, half, side), joint)
+        for side in (-1.0, 1.0)
+    )
+    return low, high
+
+
+def formula_points(section: od.Airfoil) -> Vec:
+    """Points (x, z) in m all round a fitted section, from its formula."""
+    u = np.linspace(0.0, 1.0, approximate.CHECKS)
+    points = np.concatenate([f(u)[0] for f in _formulas(section)]) * section.chord_m
+    return points * [1.0, -1.0] if section.inverted else points
+
+
+@lru_cache
+def fits(
+    section: od.Airfoil, distance: float
+) -> tuple[approximate.Fit | None, approximate.Fit | None]:
+    """The lower and the upper surface of a section that is not exact, over its chord and before any
+    inversion, no farther than `distance` from the formula. None for a surface that is exact."""
+    formulas = _formulas(section)
+    u = np.linspace(0.0, 1.0, approximate.CHECKS)
+    largest = max(float(np.abs(approximate.curvature(*f(u)[1:])).max()) for f in formulas)
+    if isinstance(section, od.Cst):
+        low, high = (
+            approximate.fit(f, largest, distance) if len(c) - 1 > od.CST_EXACT_DEGREE else None
+            for f, c in zip(formulas, (section.lower, section.upper), strict=True)
+        )
+        return low, high
+    line = _mean_line(section)
+    assert line is not None and isinstance(section, od.NacaForm)
+    half = _thickness(section)
+    root = 1.0 / _power(half)
+    # the thickness's two parts share their curvature, and no more
+    joints = {b ** (2.0 * root): approximate.CURVATURE_KNOT for _, _, b in half[:-1]}
+    at = line.joint**root
+    out = []
+    for formula, side, name in zip(formulas, (-1.0, 1.0), ("lower", "upper"), strict=True):
+        refused: approximate.NotFitted | None = None
+        for share in SMOOTHING_SHARES:
+            try:
+                step, target = None, formula
+                if line.step():
+                    parts = _laid(line.ahead, half, side), _laid(line.behind, half, side)
+                    formula, target, step = approximate.smoothed(*parts, at, share * distance)
+                out.append(approximate.fit(formula, largest, distance, joints, step, target))
+                break
+            except approximate.NotFitted as e:
+                refused = e
+        else:
+            raise ValueError(
+                f"the {name} surface of a {od.TYPE_NAMES[type(section)]} airfoil: {refused} "
+                "(oml.md OQ-DES-OML85)"
+            )
+    return out[0], out[1]
 
 
 def _surface(pieces: Pieces, chord_m: float) -> list[Vec]:
@@ -234,8 +402,7 @@ def _surface(pieces: Pieces, chord_m: float) -> list[Vec]:
         if degree > od.MAX_DEGREE:
             raise ValueError(
                 f"a curve of degree {degree}, past the {od.MAX_DEGREE} FreeCAD takes; a CST airfoil "
-                f"of degree above {od.CST_EXACT_DEGREE} is built by approximation, not built yet "
-                "(oml.md section 3.10, IP-OML-52)"
+                f"of degree above {od.CST_EXACT_DEGREE} is fitted, not built as its formula"
             )
         x = _bernstein([Fraction(0)] * power + [Fraction(1)], a, b, degree)
         z = _bernstein(p, a, b, degree)
@@ -304,9 +471,56 @@ def through(
     return airfoil_table.cst_between(points, low, high)
 
 
-def surfaces(section: od.Airfoil) -> tuple[list[Vec], list[Vec]]:
+def _infinite(section: od.Airfoil) -> tuple[str, str] | None:
+    """What in the section's formula has an infinite curvature, if anything does, and the open
+    question of how it is fitted."""
+    if isinstance(section, od.Naca16Series) and section.lift_coefficient:
+        return "a cambered 16-series airfoil's mean line", "OQ-DES-OML84"
+    if isinstance(section, od.KarmanTrefftz):
+        return "a Kármán–Trefftz airfoil's trailing edge", "OQ-DES-OML86"
+    return None
+
+
+def _distance(section: od.Airfoil, size_m: float | None) -> float:
+    """How far a fit of the section may be from its formula, over the chord."""
+    size = section.chord_m if size_m is None else size_m
+    return approximate.DISTANCE_LIMIT * size / section.chord_m
+
+
+def approximations(section: od.Airfoil, size_m: float | None = None) -> list[dict[str, object]]:
+    """What the equivalence report says of each of the section's surfaces that is fitted, not built
+    exactly: how far the fit is from its formula, in distance and in curvature, the second over the
+    section's largest; and where the formula's curvature steps, the size of the step, over the same,
+    and how far along the surface the fit is smoothing it."""
+    if not approximated(section):
+        return []
+    out: list[dict[str, object]] = []
+    to_mm = MM_PER_M * section.chord_m
+    for name, f in zip(("lower", "upper"), fits(section, _distance(section, size_m)), strict=True):
+        if f is None:
+            continue
+        found: dict[str, object] = {
+            "surface": name,
+            "poles": f.poles,
+            "distance_mm": f.distance * to_mm,
+            "curvature": f.curvature,
+        }
+        if f.step is not None:
+            found |= {"step": f.step[0], "smoothed_over_mm": f.step[1] * to_mm}
+        out.append(found)
+    return out
+
+
+def surfaces(section: od.Airfoil, size_m: float | None = None) -> tuple[list[Vec], list[Vec]]:
     """The lower and the upper surface, each a run of Bezier spans from the leading edge to the
-    trailing edge, as rows of poles (x, z) in m with the leading edge at the origin."""
+    trailing edge, as rows of poles (x, z) in m with the leading edge at the origin. `size_m` is the
+    size of the body the section is part of, which the distance a fit is held to is in proportion
+    to; left out, it is the chord."""
+    if infinite := _infinite(section):
+        what, question = infinite
+        raise ValueError(
+            f"{what} has an infinite curvature, and how it is fitted is open (oml.md {question})"
+        )
     if isinstance(section, od.Wedge):
         lower, upper = _wedge(section)
     elif isinstance(section, od.Biconvex):
@@ -318,8 +532,16 @@ def surfaces(section: od.Airfoil) -> tuple[list[Vec], list[Vec]]:
         found = through(six_series_points(section), section.curve, section.distance, section.degree)
         lower, upper = ([section.chord_m * s for s in side] for side in found)
     else:
-        low, high = _heights(section)
-        lower, upper = _surface(low, section.chord_m), _surface(high, section.chord_m)
+        assert isinstance(section, od.NacaForm | od.Cst)
+        fitted: tuple[approximate.Fit | None, approximate.Fit | None] = None, None
+        if approximated(section):
+            fitted = fits(section, _distance(section, size_m))
+        lower, upper = (
+            [section.chord_m * p for p in f.spans]
+            if f is not None
+            else _surface(_heights(section)[side], section.chord_m)
+            for side, f in enumerate(fitted)
+        )
         if isinstance(section, od.Cst) or section.sharp_trailing_edge:
             for surface in (lower, upper):
                 surface[-1][-1, 1] = 0.0  # on the chord, but for the coefficients' rounding

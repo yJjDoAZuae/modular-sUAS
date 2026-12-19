@@ -58,8 +58,9 @@ that the cowls are cut from. The equivalence check compares the solid with OpenV
 evaluation of the same `.vsp3`. The path below is built for today's section types, with
 controls set or left blank. Not yet built: a square corner whose two sides' second derivatives along the body differ
 (IP-OML-73, open in OQ-DES-OML71); spans touching a free-form station and the tool that writes its `t`
-(IP-OML-35, IP-OML-62); the other NACA airfoils' camber and the table airfoils, and any airfoil at a station; stacks, a station's
-rotations and the Cobra (IP-OML-50, IP-OML-52, IP-OML-78, IP-OML-55, IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
+(IP-OML-35, IP-OML-62); the table airfoils, the cambered 16-series, the Kármán–Trefftz airfoil and some 4-digit mean lines
+(IP-OML-88 to IP-OML-90), and any airfoil at a station; stacks, a station's
+rotations and the Cobra (IP-OML-50, IP-OML-78, IP-OML-55, IP-OML-57, IP-OML-59); and the export's added stations (IP-OML-13, IP-OML-15), without which an
 exported file fails the equivalence check between its stations wherever the two lofts differ.
 
 ```mermaid
@@ -1704,9 +1705,8 @@ The OML solid must:
 
 ### 3.5 Approximated cross-sections — the superellipse
 
-**Not implemented.** Required for the superellipse as a fuselage section, decided 2026-12-18
-(§3.1; IP-OML-77), for cambered airfoils and the VKT (§3.10), and for the Cobra (§3.11), both decided
-2026-12-15 (IP-OML-52, IP-OML-72). No FreeCAD curve type represents a superellipse exactly, but for a
+**Implemented for airfoils** (§3.10, IP-OML-52), **not yet for the superellipse** as a fuselage
+section, decided 2026-12-18 (§3.1; IP-OML-77), **or the Cobra** (§3.11, IP-OML-72). No FreeCAD curve type represents a superellipse exactly, but for a
 few exponents: in general it is not a ratio of polynomials, so no NURBS reproduces it. These
 sections form a second class, **approximated to a stated tolerance**, kept visibly separate from
 the exact types of §3.1:
@@ -1740,11 +1740,27 @@ the exact types of §3.1:
 
    The fit takes the fewest poles that pass, since more can add extrema; in practice it is quintic,
    since no cubic fit of a superellipse passed. For a surface fit, the Cobra, the checks apply to its
-   sections across the body and to its outlines. **Not yet implemented** (IP-OML-52, IP-OML-55).
+   sections across the body and to its outlines. **Not yet implemented** for a surface (IP-OML-72).
+
+   **How the fit is made** ([`oml/approximate.py`](../../src/Fuselage/tools/oml/approximate.py)).
+   The formula is given with its first two derivatives, so the checks use its own curvature. The fit is
+   a quintic, by least squares, holding the formula's point, direction and curvature at the nose,
+   where the two surfaces meet, and its point at the other end. Its knots start at the places where the formula changes; each
+   stretch between two knots that misses a check is halved, and so is any more than four times as long as its
+   neighbor, beside which the fit would ripple. That stops at the first set of knots that passes.
+   With a limit of 200 poles, an airfoil takes 9 to 40 in most cases and up to about 150 where its
+   curvature steps hard near the nose.
+
+   **At a step the fit is not drawn to the formula,** beside which any fit of few poles ripples, but to
+   a curve whose curvature goes evenly from one side's to the other's over the widest window that
+   keeps it within half of the distance allowed
+   ([curvature_steps.md §1](../algorithms/curvature_steps.md#1-two-curves-and-one-transition)). Where
+   half is too little it takes nine tenths.
 5. **Verified, and reported.** The section is checked against the formula by dense sampling of
    distance and curvature when it is built, and the equivalence report (§6) lists it as
    approximated, with the errors achieved and, at each step in the formula's curvature, the step's
-   size and the length the fit smooths it over.
+   size and the length the fit smooths it over, which is the length over which the fit's curvature
+   differs from the formula's by more than a quarter of the step.
 6. **Round trip.** The definition file and the export keep the superellipse as its formula's
    parameters, never as the approximation, so OpenVSP receives its native `SUPER_ELLIPSE`.
 
@@ -2841,9 +2857,13 @@ Data: [oml45_revolution.csv](../data/oml45_revolution.csv),
 
 **Decided 2026-12-15 ([OQ-DES-OML47](#open-questions), [OQ-DES-OML48](#open-questions),
 [OQ-DES-OML50](#open-questions), [OQ-DES-OML51](#open-questions),
-[OQ-DES-OML52](#open-questions)).** The airfoils listed as exact below are implemented for a
-revolved cross-section (IP-OML-48), and so is the 6-series (IP-OML-51); the rest are **not yet
-implemented** (IP-OML-50, IP-OML-52, IP-OML-78). A revolved
+[OQ-DES-OML52](#open-questions)).** Implemented for a revolved cross-section (IP-OML-48, IP-OML-51,
+IP-OML-52), but for three cases that are read, carried to OpenVSP and back, and refused when they are
+built, while open questions ask how: a cambered 16-series
+([OQ-DES-OML84](#open-questions)), a 4-digit mean line whose corner is too sharp for §3.5's limits
+([OQ-DES-OML85](#open-questions)) and the Kármán–Trefftz airfoil ([OQ-DES-OML86](#open-questions)).
+The table airfoil, and any airfoil at a loft's station, are **not yet implemented** (IP-OML-50,
+IP-OML-78). A revolved
 cross-section (§3.9) may be an airfoil, of any type OpenVSP has, cambered or not, and so may a
 loft's station (§3.1, decided 2026-12-18; IP-OML-78):
 
@@ -2897,17 +2917,48 @@ sharp trailing edge does not.
 OpenVSP's curve of each lies within 10⁻⁶ to 9 × 10⁻⁵ of the chord of it: the modified forms' slope at the
 trailing edge is OpenVSP's fit there and the reports' value here, and OpenVSP joins 101 computed points. The
 file marks each value the NACA reports do not cover with a comment, `# OpenVSP's, not NACA's: …`.
-Until the cambered forms are built, OpenVSP's airfoil with a camber is refused on import, naming it.
+The fitted airfoils' curves lie within 6 × 10⁻⁵ of the chord of OpenVSP's.
+
+**Two ends of OpenVSP's ranges draw no camber.** At a `Camber` of exactly 0.09, its largest, and at a
+5-digit `CamberLoc` of 0, OpenVSP 3.50.5 draws the airfoil with no camber and says nothing. A 5-digit
+mean line is highest ahead of 1 − √(1/3) = 0.42265 of the chord, and OpenVSP's range ends at 0.423. The
+import refuses a model at these values, naming the parameter, and so does the reader.
 
 A cambered NACA airfoil lays its thickness perpendicular to the mean line, which divides by
-√(1 + y_c′²), where y_c′ is the mean line's slope, so it is not a polynomial; a cubic B-spline in s
-fits the NACA 2412 within 1.2 × 10⁻⁴ of the chord with 8 poles and 7.3 × 10⁻⁶ with 24. A cambered
-4-digit or modified 4-digit section's curvature steps where its mean line's two parabolas meet, at
-maximum camber; the approximation, C2 throughout, smooths that step by design, which the project owner
-prefers for aerodynamics because it keeps the boundary layer attached better. A section that wanted
-the step would be built C1 to match it. The fit must smooth it with no curvature extremum the
-formula lacks (§3.5, [OQ-DES-OML58](#open-questions)); measured on the NACA 2412, fits that meet the
-distance limit smooth it over 2 to 5 % of the chord.
+√(1 + y_c′²), where y_c′ is the mean line's slope, so it is not a polynomial and is fitted. The mean
+lines are the reports' ([`oml/mean_line.py`](../../src/Fuselage/tools/oml/mean_line.py)), each two
+polynomials that meet at one place.
+
+**Where the two meet, the surfaces are not smooth.** A cambered 4-digit or modified 4-digit section's
+curvature steps there, at maximum camber; the approximation, C2 throughout, smooths that step by
+design, which the project owner prefers for aerodynamics because it keeps the boundary layer attached
+better. A section that wanted the step would be built C1 to match it. The fit must smooth it with no
+curvature extremum the formula lacks (§3.5, [OQ-DES-OML58](#open-questions)).
+
+The published surfaces also have a small **corner** there, which the first study of this class did not
+see. The mean line's second derivative steps, and the thickness is laid perpendicular to the line, so
+wherever the thickness is not level the surface changes direction
+([curvature_steps.md §2](../algorithms/curvature_steps.md#2-cambered-naca-airfoils)). It is 0.02° on a
+NACA 2412, whose maximum camber is close to its greatest thickness, 0.4° on a 4212 and 2.1° on a 2112.
+A smooth curve can take a corner in with no rise of curvature of its own by changing to the second
+curvature early, but that moves it off the formula by an amount that grows with the square of the
+angle. Within §3.5's distance, in a body as wide as the chord, that builds every 4-digit mean line
+highest at 30 to 50 % of the chord, and at 12 % thickness every one highest at 20 % and behind. The
+rest are refused, naming
+[OQ-DES-OML85](#open-questions). A 5-digit line has no corner: its third derivative is the first to
+step, which gives the surfaces a step in curvature alone, and every one tried is built.
+
+| Airfoil, chord-sized body | Poles, lower and upper | Step, over the largest curvature | Smoothed over, of the chord |
+| --- | --- | --- | --- |
+| NACA 2412 | 17, 17 | 0.002 | 2.6 % |
+| NACA 4412 | 19, 19 | 0.004 | 1.8 % |
+| NACA 4212 | 29, 28 | 0.028, 0.022 | 0.5 %, 0.6 % |
+| NACA 6212 | 29, 44 | 0.042, 0.029 | 0.6 %, 0.5 % |
+| NACA 23012 | 17, 18 | 0.001 | 1.1 %, 1.5 % |
+| CST of degree 30 | 37 | none | none |
+
+In the upper and lower modes the body is about as wide as the section is thick, not as its chord is
+long, so the distance allowed is about 8 times smaller for a 12 % section and fewer corners fit it.
 
 **The 6-series** is defined by ordinates the NACA computed by conformal mapping, with no closed
 form. A circle is mapped to a near-circle, described by two functions of the circle's angle,
@@ -3748,6 +3799,9 @@ judged (§6).
 | OQ-DES-OML81 | How are the two published parts of the 6A-series' mean line joined, which are 5.9 × 10⁻⁴ of the chord apart at a lift coefficient of 1? | Blocking IP-OML-86 |
 | OQ-DES-OML82 | Does the definition file hold a table airfoil's coordinates, or name the coordinate file they come from? | Blocking IP-OML-50 |
 | OQ-DES-OML83 | How is a table airfoil built that OpenVSP has made thicker or thinner than its table? | Blocking IP-OML-50 |
+| OQ-DES-OML84 | How is a cambered 16-series airfoil built, whose mean line is infinitely steep at both ends? | Blocking IP-OML-88 |
+| OQ-DES-OML85 | How is a cambered 4-digit airfoil built whose surfaces have a corner too sharp for the fit's limits? | Blocking IP-OML-89 |
+| OQ-DES-OML86 | Which limits does the fit of a Kármán–Trefftz airfoil meet at its trailing edge, where the curvature is infinite? | Blocking IP-OML-90 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -10900,6 +10954,254 @@ curvature at the nose, over the chord:
 | E205 | 0.5 | 679.7, 644.4 | 687.0 | 2.0 × 10⁻⁴ |
 | E205 | 2 | 40.2, 42.4 | 38.3 | 2.3 × 10⁻⁴ |
 
+### OQ-DES-OML84 — How a cambered 16-series airfoil is built, whose mean line is infinitely steep at its ends — OPEN
+
+**Problem**
+
+A cambered airfoil is its thickness laid either side of a curve, its *mean line*. The NACA 16-series
+airfoils use the line that carries the same load from the nose to the trailing edge. With
+$c_l$ the lift coefficient it is designed for and $x$ the distance behind the nose, both lengths over
+the chord, its height is
+
+$$
+y = -\frac{c_l}{4\pi}\,\bigl[(1 - x)\ln(1 - x) + x \ln x\bigr] .
+$$
+
+The height is ordinary everywhere, but the slope grows without limit toward both ends, and the
+curvature with it. The effect is confined to the ends: on a NACA 16-212 (12 % thick, $c_l$ = 0.2) the
+curvature at the trailing edge passes the nose's own only in the last 0.01 % of the chord. At the nose
+the line's steepness turns the thickness sideways, and the surface's curvature goes to infinity in the
+first 0.01 %.
+
+The design builds a section with no exact form as a smooth fitted curve, and holds the fit to three
+limits: its distance from the formula, at most 0.002 % of the body's size; its curvature, within 1 %
+of the largest curvature; and the same number of rises and falls of curvature. With an infinite
+curvature the second limit has no meaning, and no smooth curve can meet it.
+
+The NACA met the same difficulty. Its reports take the line's slope at 0.5 % of the chord as the
+direction of the nose, not the slope at the nose itself. They give no rule for the trailing edge.
+OpenVSP takes the slope at 0.0001 % of the chord and joins computed points.
+
+Every cambered 16-series airfoil is affected. The symmetric ones are built exactly. Until this is
+decided a cambered one is read, carried to OpenVSP and back, and refused when it is built.
+
+**Alternatives**
+
+1. **The mean line is held near its ends.** Within a stated distance of each end the published line is
+   replaced by the simplest curve, a quartic, that ends at the same point and meets the line with the same height, slope,
+   curvature and change of curvature. The distance is 0.5 % of the chord, the NACA's own station at
+   the nose. The airfoil then has an ordinary formula, and meets all three limits against it.
+   *Benefits.* The curvature is finite and checked everywhere, with nothing excepted. The nose is
+   close to the symmetric airfoil's. Every case tried is built, with 26 to 87 poles.
+   *Drawbacks.* The surface is not the published formula's in the last 0.5 % at each end. It lies up
+   to 2.4 × 10⁻⁵ of the chord from it on a 16-212 and 1 × 10⁻⁴ on a 21 % section at $c_l$ = 0.5, more than the fit's own limit
+   and less than the limit at a station. Holding the line at the trailing edge is this project's choice, not the NACA's.
+   *Prerequisites.* None.
+2. **The limits on curvature are dropped near the ends.** The fit follows the published formula, and
+   within a stated distance of each end only its distance from the formula is checked.
+   *Benefits.* Within the distance limit everywhere of the published formula.
+   *Drawbacks.* What the curvature does at the nose, where it matters most, is unchecked. It rose to
+   between 3 and 80 times the largest outside the excepted ends. It does not build every case: with 1 % excepted at each
+   end, a 16-612 in a chord-sized body was not reached with 200 poles, nor a 6 % section at $c_l$ = 1.
+   *Prerequisites.* None.
+3. **Points joined by a named curve,** as the 6-series is built: 201 points on each surface, and the
+   section names one of the four curves a table section may name.
+   *Benefits.* Already built for the 6-series, and one construction for both of the NACA's
+   low-drag families.
+   *Drawbacks.* The 16-series has a formula, so its points are a choice the reports do not make, and
+   the curvature between them at the nose depends on how many are taken. The section file gains a key with no default.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 1, with 0.5 % of the chord. The NACA itself did not use the slope at the nose, and took it
+at this station. It is the only alternative in which the curvature is finite and checked at the
+nose, and it builds every case tried. The distance it moves the surface is at most half of what the
+equivalence check allows at a station.
+
+**Evidence**
+
+*2026-12-18.* Each construction on sections of 6 to 21 % thickness with a sharp trailing edge
+([oml84_sixteen_series_ends.csv](../data/oml84_sixteen_series_ends.csv)). For alternative 1, in a
+chord-sized body, the poles on the lower and upper surfaces and the largest distance from the
+published formula, over the chord:
+
+| Section | Held within 0.1 % | Held within 0.5 % | Held within 1 % |
+| --- | --- | --- | --- |
+| 12 %, $c_l$ = 0.2 | not built, 1.1 × 10⁻⁵ | 32, 32, 2.4 × 10⁻⁵ | 27, 30, 3.5 × 10⁻⁵ |
+| 12 %, $c_l$ = 0.6 | not built, 2.7 × 10⁻⁵ | 63, 32, 6.5 × 10⁻⁵ | 32, 37, 9.6 × 10⁻⁵ |
+| 6 %, $c_l$ = 1 | 51, not built, 1.8 × 10⁻⁵ | 43, 33, 5.0 × 10⁻⁵ | 43, 32, 8.1 × 10⁻⁵ |
+| 21 %, $c_l$ = 0.5 | not built, 4.1 × 10⁻⁵ | 54, 87, 9.7 × 10⁻⁵ | 46, 52, 1.4 × 10⁻⁴ |
+
+Held within 0.5 %, the largest curvature of the 16-212 is 148 per chord, where the symmetric
+section's nose is 142. For alternative 3, a curvature-continuous spline through 201 points lies within 4.8 × 10⁻⁶ of
+the chord of the 16-212's formula and 1.2 × 10⁻⁵ of the 16-612's, with the formula's rises and falls of
+curvature between 0.5 and 99.5 % of the chord. Through 51 points it has one more on each surface.
+
+### OQ-DES-OML85 — How a cambered 4-digit airfoil whose surfaces have a sharp corner is built — OPEN
+
+**Problem**
+
+A cambered airfoil is its thickness laid either side of a curve, its *mean line*, perpendicular to
+it. The mean line of a NACA 4-digit airfoil is two parabolas that meet at its highest point. They
+have the same direction there and different curvatures. Because the thickness follows the line's
+direction, each surface of the airfoil then has a small corner at that place, unless the thickness is
+greatest just there. A corner is a sudden change of direction, which no value of curvature describes.
+
+The corner is small on the usual sections and grows as the highest point moves away from 30 % of the
+chord, where the thickness is greatest, and with camber and thickness. It is 0.02° on a NACA 2412,
+0.65° on a 6212 and 2.1° on a 2112.
+
+The design builds these airfoils as a smooth fitted curve, with a curvature that is continuous
+everywhere. The fit lies within 0.002 % of the body's size of the formula, and its curvature has no
+rise or fall that the formula's does not. The decision that set those limits was made for a step in
+curvature, and the corner was not known then. A smooth curve can take a corner in without a rise of its
+own, but has to leave the formula to do it, by about $\varphi^2/(4J)$, with $\varphi$ the corner's
+angle and $J$ the step in curvature beside it.
+
+For a section turned around a large ring, whose size is at least its chord, that distance is too large for 93 of the 288 sections
+tried, over OpenVSP's range of camber, of its position and 6 to 24 % thickness. They are highest at 10 or 20 % of
+the chord, or behind 60 %. In the modes that turn half a section about its own chord, the body
+is only as wide as the section is thick, and 163 of the 288 do not fit. They are refused when built.
+The other 4-digit airfoils, and every 5-digit one, are not affected.
+
+![The curvature of a NACA 1112's lower surface beside its corner: the formula's step, a smooth curve that takes the corner in, and one that rounds it](img/oml_approximated/corner.svg)
+
+*Figure 2. The curvature of a NACA 1112's lower surface near its corner, at 10 % of the chord. Black:
+the formula, which steps, with a corner of 0.96° at the step. Teal: a smooth curve that takes the corner in
+with no rise of its own. Red: one that rounds it with a rise of its own. Drawn by
+[draw_oml_approximated.py](../../src/Fuselage/tools/draw_oml_approximated.py).*
+
+**Alternatives**
+
+1. **Refused,** as now.
+   *Benefits.* Every section built meets the limits as they were decided.
+   *Drawbacks.* A third of the 4-digit sections OpenVSP holds cannot be built, some of them ordinary,
+   such as a 2112 or a 4218.
+   *Prerequisites.* None.
+2. **Rounded, with one rise of curvature at the corner.** Where a smooth curve cannot take the corner in, the limits allow
+   the fit one rise or fall of its own there, since the formula turns faster there than any curvature says. All the other limits hold,
+   the distance among them. The rounding is as long as the distance allows.
+   *Benefits.* Smooth everywhere, and within the distance limit of the published shape. Every section
+   is built but eight of the 288: six whose formula folds over itself, with no shape to build, and two that nearly do.
+   *Drawbacks.* The rise is a real feature of the surface, which a boundary layer feels. It is below
+   the nose's curvature for every corner under 2°, and above it for most sharper ones.
+   The sharpest corners need more than 200 poles on a surface, the cap the fitting code was given.
+   *Prerequisites.* None.
+3. **Taken in at whatever distance it needs.** The distance limit gives way, and the curvature goes from one side's to the other's with no
+   rise.
+   *Benefits.* The smoothest surface.
+   *Drawbacks.* Not the published airfoil: 9 × 10⁻⁵ of the chord away on a 2112, and 4.1 × 10⁻⁴ on
+   a 6112. For 32 of the 288 it is past 2 × 10⁻⁴, the equivalence check's limit at a station, and it
+   reaches 3 % of the chord.
+   *Prerequisites.* None.
+4. **The corner is kept.** Each surface is two smooth curves that meet at the corner, so the body has
+   an edge there.
+   *Benefits.* The published shape.
+   *Drawbacks.* An edge of up to several degrees along the body, where the project wants curvature to be
+   continuous except where the designer asks. A wing or a loft built from the section carries the edge along
+   its whole length. A section just inside the limits would be smooth and one just outside would have an edge.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 2. It is the only one that keeps both the published shape, within the distance already
+decided, and a continuous curvature. The rise it allows is where the published surface itself turns
+abruptly, so it is the formula's feature, spread over a short length, not a ripple of the fit. The airfoils
+that are built today do not change. The cap of 200 poles is the code's, not the design's, and would be raised.
+
+**Evidence**
+
+*2026-12-18.* The corner of each surface and the least distance at which it can be taken in, for
+thicknesses of 6, 12, 18 and 24 %, cambers of 1 to 9 % and eight positions
+([oml85_mean_line_corners.csv](../data/oml85_mean_line_corners.csv)). At 12 % thickness, the lower
+surface, over the chord:
+
+| Airfoil | Corner | Least distance, alternative 3 |
+| --- | --- | --- |
+| NACA 2412 | 0.02° | 1.8 × 10⁻⁷ |
+| NACA 4212 | 0.40° | 6.5 × 10⁻⁶ |
+| NACA 6212 | 0.65° | 1.0 × 10⁻⁵ |
+| NACA 1112 | 0.96° | 4.0 × 10⁻⁵ |
+| NACA 2112 | 2.1° | 9.0 × 10⁻⁵ |
+| NACA 6112 | 11.4° | 4.1 × 10⁻⁴ |
+
+The 93 sections that do not fit, rounded as alternative 2 does, on both surfaces, with half of the
+distance used by the rounding
+([oml85_rounded_corners.csv](../data/oml85_rounded_corners.csv)). Curvatures are per chord:
+
+| Airfoil, lower surface | Rise | The larger side | The nose | Rounded over | Poles |
+| --- | --- | --- | --- | --- | --- |
+| NACA 1112 | 3.75 | 1.6 | 65 | 0.8 % | 31 |
+| NACA 2112 | 19.5 | 2.6 | 69 | 0.38 % | 77 |
+| NACA 6112 | 593 | 22 | 98 | 0.073 % | 153 |
+| NACA 4218 | 3.84 | 1 | 31 | 0.79 % | 50 |
+| NACA 9918, camber 8.99 %, upper surface | 25.4 | 13 | 29 | 0.34 % | 83 |
+
+Of the 186 surfaces, 156 were fitted with at most 200 poles, half of them with 79 or fewer. Of the
+other 30, 22 were fitted with at most 800. In a body about as wide as the section is thick, where the distance is 2.4 × 10⁻⁶ of the
+chord, the rise is about 8 times larger: 34 on the 1112.
+
+### OQ-DES-OML86 — Which limits a Kármán–Trefftz airfoil's fit meets at its trailing edge — OPEN
+
+**Problem**
+
+A Kármán–Trefftz airfoil is the image of a circle under a formula, and OpenVSP offers it as one of its
+airfoil types, set by the circle's center and the angle of the trailing edge. Where the two surfaces
+meet at that edge, the curvature of each grows without limit, although the surface itself is
+ordinary and ends in the stated direction. The growth is confined to the edge: with the circle's
+center at (−0.1, 0.1) and an edge of 10°, the curvature passes the nose's, 51 per chord, only within the last
+0.0005 % of the chord.
+
+The design builds a section with no exact form as a smooth fitted curve, and holds the fit to three
+limits: its distance from the formula, at most 0.002 % of the body's size; its curvature, within 1 %
+of the largest curvature; and the same number of rises and falls of curvature. Where the curvature is
+infinite the second limit has no meaning, and a fitted curve, whose curvature is finite, cannot meet
+it. Every Kármán–Trefftz airfoil is affected, except one whose edge angle is 180°, a circle. Until
+this is decided they are read, carried to OpenVSP and back, and refused when they are built.
+
+**Alternatives**
+
+1. **The limits on curvature are dropped next to the edge.** Within a stated part of the chord of the
+   trailing edge only the distance is checked, and that the curve runs on to the edge without
+   turning back. Everywhere else all three limits hold, with the largest curvature taken outside that
+   part. The part is 0.1 % of the chord, or 1 % where a fit does not pass with that.
+   *Benefits.* The published formula, within the distance limit everywhere. Nearly every section of OpenVSP's
+   range is built, most with 9 to 30 poles.
+   *Drawbacks.* What the curvature does in the last thousandth of the chord is not checked.
+   *Prerequisites.* None.
+2. **The last part is straight.** Each surface ends in a straight line to the edge, from a stated
+   distance ahead of it, joined with continuous curvature.
+   *Benefits.* A finite curvature everywhere, checked everywhere.
+   *Drawbacks.* Changes the formula, with a distance and a way of joining that nobody has published. The
+   edge's angle becomes the straight parts' and not the one stated.
+   *Prerequisites.* None.
+3. **Points joined by a named curve,** as the 6-series is built: points evenly spaced around the
+   circle, and the section names one of the four curves a table section may name.
+   *Benefits.* Built already for the 6-series. A spline through 51 points has the formula's rises and falls up
+   to the last 0.5 % of the chord, and OpenVSP's curve is OpenVSP's own.
+   *Drawbacks.* The shape has a formula, so its points are a choice that nothing asks for. The section
+   file gains a key with no default, and the curvature next to the edge is no better known.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 1. The infinite curvature belongs to the shape, lies in a part of the chord too short to
+make, and is the only thing the limits cannot describe. Excepting that part leaves the published
+formula untouched and every other limit in force.
+
+**Evidence**
+
+*2026-12-18.* Alternative 1 on 48 sections, whose circle's center ranges over OpenVSP's, with edge
+angles of 0, 5, 10, 30, 90 and 180° ([oml86_karman_trefftz_tail.csv](../data/oml86_karman_trefftz_tail.csv)).
+Of the 96 surfaces 84 were fitted with 0.1 % excepted and 7 more with 1 %, all within 1.7 × 10⁻⁵ of the
+chord, with 9 to 112 poles. The five that 120 poles did not fit are far from airfoils: one 0.98 of its chord thick, and the lower
+surface of three 2.4 times their chord thick. For alternative 3, a
+curvature-continuous spline lies within 3.1 × 10⁻⁶ of the chord of the formula through 51 points and
+through 201. For alternative 2, on three sections with edges of 5, 10 and 30°, a straight line over the last 1 %
+of the chord lies up to 1.1° from the edge's stated direction on each surface, and 4.0 × 10⁻⁵ of the chord from the formula,
+twice the limit. Over the last 0.1 % it is up to 0.3° and 8.6 × 10⁻⁷.
+
 ## Test Strategy
 
 ### Unit Tests
@@ -10944,8 +11246,16 @@ curvature at the nose, over the chord:
 | `test_oml_revolved_import_absolute_display_is_the_same` | An edit curve with OpenVSP's `AbsoluteFlag` off and on | The same section and the same surface |
 | `test_oml_airfoil_four_digit_is_published_form`, `test_oml_airfoil_modified_form_meets_the_reports_conditions`, `test_oml_airfoil_sixteen_series_is_modified_form`, `test_oml_airfoil_cst_is_its_formula`, `test_oml_airfoil_biconvex_and_wedge_are_their_formulas` | Each exact airfoil | Every point of its spans within 10⁻¹² of the chord of its published formula; the 0012 within Report 824's ordinates' last digit; the modified form's nose radius, maximum, shared curvature and trailing edge the reports' |
 | `test_oml_airfoil_is_openvsp_curve_and_round_trips` | Each exact airfoil exported, at tabulated and other positions, whole and fractional indices, 0 and 9 among them | OpenVSP's curve within the distance stated for each, 1 × 10⁻⁴ of the chord at most; imported with the same parameters |
-| `test_oml_airfoil_cst_past_exact_degree_refused`, `test_oml_airfoil_cst_past_exact_degree_still_round_trips` | A CST of degree 12 | Refused when built, naming IP-OML-52; carried to OpenVSP and back unchanged |
-| `test_oml_airfoil_import_cambered_refused` | OpenVSP's cambered NACA forms | Refused, naming the camber |
+| `test_oml_airfoil_infinite_curvature_refused_when_built`, `test_oml_airfoil_infinite_curvature_still_round_trips` | A NACA 16-212 and a Kármán–Trefftz airfoil | Refused when built, naming the open question; read, written and carried to OpenVSP and back unchanged |
+| `test_oml_airfoil_import_mean_line_at_its_limit_refused` | OpenVSP's 4- and 5-digit forms at the ends of the ranges where it draws no camber | Refused, naming the parameter |
+| `test_oml_approximated_section_is_its_formula` | The NACA 2412 and 23012 | Within 0.002 % of the chord of the reports' equations, evaluated apart from the code's |
+| `test_oml_approximated_section_keeps_curvature_shape` | The NACA 2412, 23012 and a modified 2412, fitted as §3.5 decides | One curvature either side of every join and both sides of the nose, which has the published radius; the formula's curvature extrema and inflections, but for the pair the step itself makes |
+| `test_oml_approximated_curvature_is_the_derivatives` | The formulas of the same sections and of a CST of degree 30 | Their first and second derivatives are those of their points |
+| `test_oml_approximated_mean_lines_are_the_reports` | The 4- and 5-digit mean lines | The reports' constants for the 5-digit's; every derivative but the last shared where the two parts meet |
+| `test_oml_approximated_high_degree_cst` | A CST of degree 12 and one of 30 | Within 0.002 % of the chord of the formula; a side within degree 11 stays exact |
+| `test_oml_approximated_limit_follows_the_body` | One section in a thin body and in a wide ring | Fitted closer in the thin one, each within 0.002 % of the body's size |
+| `test_oml_approximated_corner_refused` | 4-digit mean lines highest at a tenth of the chord, and a thick one at two tenths | Refused, naming OQ-DES-OML85 |
+| `test_oml_approximated_turns` | A wave with a ripple smaller than the limit | The ripple is not counted |
 | `test_oml_airfoil_reads_and_round_trips`, `test_oml_airfoil_refused`, `test_oml_airfoil_file_says_what_is_openvsps` | The file's keys, each out of its range, missing or unknown | Read and written back equal; refused naming the key; a comment for each value the reports do not cover |
 | `test_oml_airfoil_half_on_the_axis_refused` | Half a CST whose coefficients are all 0 | Refused, naming OQ-DES-OML80 |
 | `test_oml_airfoil_table_reads_both_layouts`, `test_oml_airfoil_table_refused` | One airfoil in a Selig and a Lednicer file; files with no points, a word, a wrong count, too few points, a point too far out, one given twice, two leading edges | The same table; each refused naming the file and what is wrong |
@@ -11026,7 +11336,7 @@ curvature at the nose, over the chord:
 | `test_oml_definition_round_run_takes_a_cap` | A round segment ending in an edge, a sharp and a round cap | Each read, round, with its cap |
 | `test_oml_definition_round_not_boolean_refused` | `round = 1` | Refused, naming `round` |
 | `test_oml_export_writes_tessellation` | A definition of 201 points around and 50, 50 and 2 along, exported | OpenVSP's `Tess_W` and each span's `SectTess_U` read back as the definition's |
-| `test_oml_approximated_section_keeps_curvature_shape` | The NACA 2412's upper and lower surfaces, and a superellipse quarter with $n = 4$, fitted as §3.5 decides | Within 0.002 % of the size and 1 % of the largest curvature; the formula's curvature extrema and inflections, no more and no fewer; across the 2412's step at maximum camber, no extremum the formula lacks |
+| `test_oml_approximated_superellipse_keeps_curvature_shape` | A superellipse quarter with $n = 4$, fitted as §3.5 decides. **Not yet implemented** (IP-OML-77) | Within 0.002 % of the size and 1 % of the largest curvature; the formula's curvature extrema and inflections, no more and no fewer |
 | `test_oml_unsupported_types_refused` | A station of each type §3.1's table marks as not yet held, `SUPER_ELLIPSE` among them | Refused, naming the station and the type |
 | `test_oml_free_form_matches_openvsp` | A `polygon`, a `hermite_spline` and a `bezier_spline` station | The FreeCAD section and OpenVSP's agree to rounding for the polygon, and within OpenVSP's re-approximation tolerance for the two splines |
 | `test_oml_definition_free_form_reads_and_round_trips` | A `polygon` and a `hermite_spline` station, read and written back | Each reads as its own type and writes back equal; a decreasing `t` is refused, naming the field |

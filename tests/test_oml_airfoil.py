@@ -1,4 +1,4 @@
-"""Airfoil sections built exactly from their published formulas (oml.md section 3.10; IP-OML-48).
+"""Airfoil sections built from their published formulas (oml.md section 3.10; IP-OML-48, 52).
 
 Each surface is a polynomial in s, where x = s^2 along the chord, so its Bezier spans are measured
 against the formula itself, evaluated here from the NACA reports' equations apart from the code's
@@ -60,8 +60,19 @@ SECTIONS = {
     "cst": (CST, 1e-5),
     "cst_11": (CST_11, 3e-5),
     "cst_level_nose": (od.Cst(1.0, (0.0, 0.0, 0.2), (-0.2, -0.1, -0.1)), 1e-5),
+    "naca_2412": (od.Naca4Digit(1.0, 0.12, True, 0.02, 0.4), 6e-5),
+    "naca_23012": (od.Naca5Digit(2.0, 0.12, True, 0.3, 0.15, True), 6e-5),
+    "modified_2412": (od.Naca4DigitModified(1.0, 0.12, 0.35, 6.0, True, 0.02, 0.4), 6e-5),
+    "modified_23012": (od.Naca5DigitModified(1.0, 0.12, 0.35, 6.0, True, 0.3, 0.15), 6e-5),
+    "cst_12": (od.Cst(1.0, (0.2, *(0.1,) * 12), (-0.1,) * 13), 6e-5),
     "biconvex": (od.Biconvex(1.0, 0.1), 2e-6),
     "wedge": (WEDGE, FORMULA),
+}
+#: Sections whose formula has an infinite curvature, which the file and OpenVSP hold and nothing
+#: builds while how they are fitted is open, with the question that asks it.
+INFINITE = {
+    "naca_16_212": (od.Naca16Series(1.0, 0.12, True, 0.2), "OML84"),
+    "karman_trefftz": (od.KarmanTrefftz(1.0, 0.1, 0.1, math.radians(10.0), True), "OML86"),
 }
 
 
@@ -139,10 +150,11 @@ def test_oml_airfoil_cst_is_its_formula():
         assert z == pytest.approx(np.sqrt(x) * (1 - x) * shape, abs=FORMULA)
 
 
-def test_oml_airfoil_cst_past_exact_degree_refused():
-    """A CST of degree 12 is a curve of degree 27, past the 25 FreeCAD holds."""
-    with pytest.raises(ValueError, match="IP-OML-52"):
-        airfoil.surfaces(od.Cst(1.0, (0.2, *(0.1,) * 12), (-0.1,) * 13))
+@pytest.mark.parametrize("name", INFINITE)
+def test_oml_airfoil_infinite_curvature_refused_when_built(name):
+    section, question = INFINITE[name]
+    with pytest.raises(ValueError, match=question):
+        airfoil.surfaces(section)
 
 
 def test_oml_airfoil_biconvex_and_wedge_are_their_formulas():
@@ -190,35 +202,37 @@ def test_oml_airfoil_is_openvsp_curve_and_round_trips(vsp, tmp_path: Path, name)
     assert worst / section.chord_m < allowed
 
 
-def test_oml_airfoil_cst_past_exact_degree_still_round_trips(vsp, tmp_path: Path):
-    """What FreeCAD cannot build exactly the file and OpenVSP still hold."""
-    section = od.Cst(1.0, tuple(0.1 + 0.01 * i for i in range(20)), (-0.1,) * 3)
-    vsp_io.export(
-        vsp, od.Definition("S", (_segment(section, ring=True),), None), tmp_path / "s.vsp3"
-    )
+@pytest.mark.parametrize("name", INFINITE)
+def test_oml_airfoil_infinite_curvature_still_round_trips(vsp, tmp_path: Path, name):
+    """What nothing builds yet the file and OpenVSP still hold, every parameter."""
+    section, _question = INFINITE[name]
+    definition = od.Definition("S", (_segment(section, ring=True),), None)
+    assert od.parse(od.dumps(definition), "s.toml") == definition
+    vsp_io.export(vsp, definition, tmp_path / "s.vsp3")
     assert vsp_io.import_segment(vsp, vsp_io.find_geom(vsp, "S"), ()).kind.section == section
 
 
 @pytest.mark.parametrize(
-    ("shape", "parm"),
+    ("shape", "parms", "named"),
     [
-        ("XS_FOUR_SERIES", "Camber"),
-        ("XS_FOUR_DIGIT_MOD", "Camber"),
-        ("XS_FIVE_DIGIT", "IdealCl"),
-        ("XS_FIVE_DIGIT_MOD", "IdealCl"),
-        ("XS_ONE_SIX_SERIES", "IdealCl"),
+        ("XS_FOUR_SERIES", {"Camber": 0.09, "CamberLoc": 0.4}, "Camber is 0.09"),
+        ("XS_FOUR_DIGIT_MOD", {"Camber": 0.09, "CamberLoc": 0.4}, "Camber is 0.09"),
+        ("XS_FIVE_DIGIT", {"IdealCl": 0.3, "CamberLoc": 0.0}, "CamberLoc is 0.0"),
+        ("XS_FIVE_DIGIT_MOD", {"IdealCl": 0.3, "CamberLoc": 0.423}, "CamberLoc is 0.423"),
     ],
 )
-def test_oml_airfoil_import_cambered_refused(vsp, shape, parm):
-    """A cambered airfoil is refused naming the parameter, not read without its camber."""
+def test_oml_airfoil_import_mean_line_at_its_limit_refused(vsp, shape, parms, named):
+    """At the ends of its ranges OpenVSP draws no camber, or a line its equations do not give: the
+    model is refused naming the parameter, not read as an airfoil OpenVSP does not show."""
     vsp.ClearVSPModel()
     geom = vsp.AddGeom("BODYOFREVOLUTION")
     vsp.Update()
     vsp.ChangeBORXSecShape(geom, getattr(vsp, shape))
     vsp.Update()
-    vsp.SetParmVal(vsp.FindParm(geom, parm, vsp_io.XSEC_CURVE), 0.05)
+    for parm, value in parms.items():
+        vsp.SetParmVal(vsp.FindParm(geom, parm, vsp_io.XSEC_CURVE), value)
     vsp.Update()
-    with pytest.raises(vsp_io.ModelRefused, match=f"{parm} is 0.05.*IP-OML-52"):
+    with pytest.raises(vsp_io.ModelRefused, match=named):
         vsp_io.import_segment(vsp, geom, ())
 
 
@@ -312,7 +326,32 @@ curve = "spline\""""
         (
             'type = "naca_4_digit"\nchord_m = 1.0\nthickness = 0.1\nsharp_trailing_edge = true\n'
             "camber = 0.02",
-            "camber",
+            "camber_position",
+        ),
+        *(
+            (f'type = "{kind}"\nchord_m = 1.0\nthickness = 0.1\nsharp_trailing_edge = true\n{t}', f)
+            for kind, t, f in (
+                ("naca_4_digit", "camber = 0.09\ncamber_position = 0.4", "camber"),
+                ("naca_4_digit", "camber = 0.02\ncamber_position = 0.95", "camber_position"),
+                ("naca_4_digit", "camber_position = 0.4", "camber_position"),
+                ("naca_4_digit", "lift_coefficient = 0.3", "lift_coefficient"),
+                ("naca_5_digit", "lift_coefficient = 1.1", "lift_coefficient"),
+                (
+                    "naca_5_digit",
+                    "lift_coefficient = 0.3\ncamber_position = 0.43",
+                    "camber_position",
+                ),
+                (
+                    "naca_16_series",
+                    "lift_coefficient = 0.3\ncamber_position = 0.4",
+                    "camber_position",
+                ),
+            )
+        ),
+        (
+            'type = "karman_trefftz"\nchord_m = 1.0\nepsilon = 0.1\nkappa = 6.0\n'
+            "trailing_edge_angle_rad = 0.1",
+            "kappa",
         ),
         (
             'type = "naca_4_digit_modified"\nchord_m = 1.0\nthickness = 0.1\n'
@@ -373,10 +412,11 @@ def test_oml_airfoil_solids_exact(fc):
             try:
                 spans = revolved.outline(segment.kind, "S")
             except ValueError:
-                # half of a blunt trailing edge ends off the axis, and a cambered section's lower
-                # surface crosses it (OQ-DES-OML80)
+                # half of a blunt trailing edge ends off the axis, and an inverted cambered
+                # section's upper surface crosses it (OQ-DES-OML80)
                 assert not ring, name
-                assert name == "six_66_cambered" or not section.sharp_trailing_edge, name
+                crosses = name in ("six_66_cambered", "naca_23012")
+                assert crosses or not section.sharp_trailing_edge, name
                 continue
             exact_m3 = 0.0
             for span in spans:

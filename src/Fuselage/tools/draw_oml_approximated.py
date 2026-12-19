@@ -1,10 +1,14 @@
-"""The figure of OQ-DES-OML58 in `doc/design/oml.md`: why a curvature tolerance on an
-approximated section cannot be relative to the local curvature everywhere, nor met at a step.
+"""The figures of approximated sections in `doc/design/oml.md`: of OQ-DES-OML58, why a curvature
+tolerance cannot be relative to the local curvature everywhere, nor met at a step; and of
+OQ-DES-OML85, what can be done with a corner.
 
   * `curvature.svg` -- left, the NACA 2412's upper-surface curvature near its point of maximum
     camber, x = 0.4 of the chord, where the formula's curvature steps, beside a C2 cubic B-spline
     fitted to the surface with 24 poles, which smooths the step, as intended; right, a superellipse's curvature along
     its quarter from the axis, for exponents 2.5 and 4, zero at the axis.
+  * `corner.svg` -- the curvature of a NACA 1112's lower surface either side of its corner at
+    maximum camber: the formula's, a surface that takes the corner in with an even rise, and one
+    that rounds it with a rise of its own, from `doc/data/oml85_corner_curvature.csv`.
 
 All quantities are dimensionless: lengths are fractions of the chord, or of the semi-axis for the
 superellipse, and curvature is per chord or per semi-axis. The fit is the one recorded in
@@ -19,6 +23,7 @@ Writes `doc/design/img/oml_approximated/` by default.
 from __future__ import annotations
 
 import argparse
+import csv
 import sys
 from pathlib import Path
 
@@ -210,11 +215,49 @@ def fig_curvature(out: Path) -> Path:
     return svg.save(out, "curvature.svg")
 
 
+def fig_corner(out: Path) -> Path:
+    data = _HERE.parents[2] / "doc" / "data" / "oml85_corner_curvature.csv"
+    with data.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(line for line in f if not line.startswith("#")))
+    x, formula, absorbed, rounded = (
+        np.array([float(r[k]) for r in rows]) for k in ("x", "formula", "absorbed", "rounded")
+    )
+    svg = dl.Svg(760, 560, "a corner of a cambered airfoil, taken in or rounded")
+    step = int(np.argmax(np.diff(formula))) + 1
+    broken = np.insert(formula, step, np.nan)
+    to = _panel(
+        svg,
+        (90, 60, 620, 380),
+        [np.insert(x, step, x[step]), x, x],
+        [broken, absorbed, rounded],
+        ["ink", "teal", "red"],
+        (0.08, 0.12),
+        (-1.0, 6.0),
+        "x, fraction of the chord",
+        "lower surface's curvature, per chord",
+        (0.08, 0.09, 0.1, 0.11, 0.12),
+        (-1.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0),
+    )
+    svg.text(to(0.1035, 5.4), "rounded: one rise of its own,", "gclbl")
+    svg.text(to(0.1035, 5.05), "moved by 1.0 × 10⁻⁵ of the chord", "gclbl")
+    svg.text(to(0.0815, 2.6), "taken in: no rise of its own,", "plbl")
+    svg.text(to(0.0815, 2.25), "moved by 4.3 × 10⁻⁵", "plbl")
+    svg.text(to(0.1035, 0.75), "the formula: a step, and at it a", "klbl")
+    svg.text(to(0.1035, 0.4), "corner of 0.96° (not a curvature)", "klbl")
+    svg.text(
+        (30, 560 - 34),
+        "Each smooth curve turns by the corner's angle over its own window near x = 0.1.",
+        "lbl",
+    )
+    return svg.save(out, "corner.svg")
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=IMG_DIR)
     args = ap.parse_args(argv)
     print(fig_curvature(args.out))
+    print(fig_corner(args.out))
 
 
 if __name__ == "__main__":

@@ -99,12 +99,13 @@ def _split(span: Span, fraction: float) -> tuple[Span, Span]:
     return Span(a[:, :2] / a[:, 2:], a[:, 2]), Span(b[:, :2] / b[:, 2:], b[:, 2])
 
 
-def _halves(section: od.Section, name: str) -> tuple[list[Span], list[Span]]:
+def _halves(kind: od.Revolved, name: str) -> tuple[list[Span], list[Span]]:
     """The section's spans from its right-hand middle through the bottom to its left-hand middle,
     t = 0 to 2, and back over the top, t = 2 to 4. An airfoil's is from its trailing edge under to
     its leading edge and back over."""
+    section = kind.section
     if isinstance(section, od.Airfoil):
-        under, over = airfoil.surfaces(section)
+        under, over = airfoil.surfaces(section, size_m(kind))
         half = section.chord_m / 2
         # about the middle of the chord, as every section's poles are about its own center
         low = [Span(p[::-1] - [half, 0.0], np.ones(len(p))) for p in under[::-1]]
@@ -144,6 +145,22 @@ def width_m(section: od.Section) -> float:
     return section.diameter_m if isinstance(section, od.Circle) else section.width_m
 
 
+def size_m(kind: od.Revolved) -> float | None:
+    """The body's largest diameter where its section is fitted to a formula, which the fit's limit
+    is in proportion to. None where the section is exact."""
+    section = kind.section
+    if not isinstance(section, od.Airfoil) or not airfoil.approximated(section):
+        return None
+    points = airfoil.formula_points(section) - [section.chord_m / 2, 0.0]
+    return 2.0 * float(_placed(Span(points, np.ones(len(points))), kind).poles[:, 1].max())
+
+
+def approximations(kind: od.Revolved) -> list[dict[str, object]]:
+    """What the equivalence report says of the section's surfaces that are fitted to a formula."""
+    section = kind.section
+    return airfoil.approximations(section, size_m(kind)) if isinstance(section, od.Airfoil) else []
+
+
 def _placed(span: Span, kind: od.Revolved) -> Span:
     """The span in the plane through the axis, as (x, radius). The section's left-hand edge, half
     its width from its center, is at the segment's origin."""
@@ -165,7 +182,7 @@ def outline(kind: od.Revolved, name: str) -> list[Span]:
 
     What body an outline makes that does not keep to one side of the axis, touching it at its two
     ends only, is open (OQ-DES-OML80), so such a section is refused."""
-    lower, upper = _halves(kind.section, name)
+    lower, upper = _halves(kind, name)
     ring = kind.mode is od.RevolvedMode.FLOW_THROUGH
     if ring:
         half = lower + upper

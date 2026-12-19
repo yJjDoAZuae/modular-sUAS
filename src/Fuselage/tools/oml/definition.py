@@ -335,6 +335,9 @@ class Naca4Digit:
     chord_m: float
     thickness: float
     sharp_trailing_edge: bool
+    #: The mean line's greatest height and where it is; no place where it has no height.
+    camber: float = 0.0
+    camber_position: float | None = None
     inverted: bool = False
 
 
@@ -348,6 +351,9 @@ class Naca4DigitModified:
     thickness_position: float
     leading_edge_index: float
     sharp_trailing_edge: bool
+    #: The mean line's greatest height and where it is; no place where it has no height.
+    camber: float = 0.0
+    camber_position: float | None = None
     inverted: bool = False
 
 
@@ -358,6 +364,10 @@ class Naca5Digit:
     chord_m: float
     thickness: float
     sharp_trailing_edge: bool
+    #: The lift coefficient the mean line is designed for, and where it is highest; no place where
+    #: it is straight.
+    lift_coefficient: float = 0.0
+    camber_position: float | None = None
     inverted: bool = False
 
 
@@ -370,14 +380,21 @@ class Naca5DigitModified:
     thickness_position: float
     leading_edge_index: float
     sharp_trailing_edge: bool
+    #: The lift coefficient the mean line is designed for, and where it is highest; no place where
+    #: it is straight.
+    lift_coefficient: float = 0.0
+    camber_position: float | None = None
     inverted: bool = False
 
 
 @dataclass(frozen=True, slots=True)
 class Naca16Series:
+    """The modified form at half the chord, whose mean line carries the same load all along."""
+
     chord_m: float
     thickness: float
     sharp_trailing_edge: bool
+    lift_coefficient: float = 0.0
     inverted: bool = False
 
 
@@ -390,6 +407,19 @@ class Cst:
     chord_m: float
     upper: tuple[float, ...]
     lower: tuple[float, ...]
+    inverted: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class KarmanTrefftz:
+    """A Kármán–Trefftz airfoil, the image of a circle that passes through 1 in the plane it is
+    mapped from. The circle's center is at (-`epsilon`, `kappa`) there, in units of the distance
+    from the origin to 1: the first sets the thickness and the second the camber."""
+
+    chord_m: float
+    epsilon: float
+    kappa: float
+    trailing_edge_angle_rad: float
     inverted: bool = False
 
 
@@ -452,7 +482,7 @@ class Naca6Series:
 
 
 NacaForm = Naca4Digit | Naca4DigitModified | Naca5Digit | Naca5DigitModified | Naca16Series
-Airfoil = NacaForm | Naca6Series | Cst | Biconvex | Wedge
+Airfoil = NacaForm | Naca6Series | Cst | KarmanTrefftz | Biconvex | Wedge
 
 #: The 6-series published, in OpenVSP's order.
 SIX_SERIES = ("63", "64", "65", "66", "67", "63A", "64A", "65A")
@@ -468,6 +498,17 @@ SAME_POSITION = 1e-12
 #: The ranges of the modified form's position and leading-edge index, OpenVSP's.
 THICKNESS_POSITION_RANGE = (0.2, 0.6)
 LEADING_EDGE_INDEX_RANGE = (0.0, 9.0)
+#: OpenVSP's ranges of a 4-digit mean line's height and its place, and its largest design lift
+#: coefficient of a 5-digit or 16-series one. At a height of 0.09 itself OpenVSP draws no camber.
+CAMBER_LIMIT = 0.09
+CAMBER_POSITION_RANGE = (0.1, 0.9)
+MAX_LIFT = 1.0
+#: A 5-digit mean line is highest ahead of this: its place is m (1 - sqrt(m / 3)) for an m of at
+#: most the whole chord.
+FIVE_DIGIT_POSITION_LIMIT = 1.0 - math.sqrt(1.0 / 3.0)
+#: OpenVSP's ranges of a Kármán–Trefftz airfoil's parameters.
+EPSILON_RANGE = (0.0, 10.0)
+KAPPA_RANGE = (-5.0, 5.0)
 #: OpenVSP's range of a CST surface's degree.
 CST_DEGREE_RANGE = (2, 30)
 #: The highest degree of curve FreeCAD holds, and the highest CST degree whose curve, 2 n + 3 in s,
@@ -531,6 +572,7 @@ SECTION_TYPES: dict[str, type] = {
     "naca_16_series": Naca16Series,
     "naca_6_series": Naca6Series,
     "cst_airfoil": Cst,
+    "karman_trefftz": KarmanTrefftz,
     "biconvex": Biconvex,
     "wedge": Wedge,
 }
@@ -1107,6 +1149,11 @@ def named_symmetry(
 
 
 # ------------------------------------------------------------------------------------- reading
+
+
+#: The keys of a 5-digit or 16-series mean line's lift and of where a mean line is highest.
+LIFT = "lift_coefficient"
+CAMBER_AT = "camber_position"
 
 
 class _Reader:
@@ -1758,6 +1805,16 @@ class _Reader:
                 ("leading_edge_index", LEADING_EDGE_INDEX_RANGE),
             ):
                 held[key] = self.fraction(t, key, low, high)
+        if issubclass(cls, NacaForm):
+            held |= self.camber(t, cls)
+        elif cls is KarmanTrefftz:
+            held |= {
+                "epsilon": self.fraction(t, "epsilon", *EPSILON_RANGE),
+                "kappa": self.fraction(t, "kappa", *KAPPA_RANGE),
+                "trailing_edge_angle_rad": self.fraction(
+                    t, "trailing_edge_angle_rad", high=math.pi
+                ),
+            }
         elif cls is Naca6Series:
             held |= self.six_series(t)
         elif cls is Cst:
@@ -1774,6 +1831,36 @@ class _Reader:
         if not low <= value <= high:
             raise self.fail("section." + key, f"must be from {low!r} to {high!r}, not {value!r}")
         return value
+
+    def camber(self, t: Mapping[str, object], cls: type) -> dict[str, object]:
+        """A NACA form's mean line: how high, and where it is highest if it is curved at all."""
+        height = "camber" if issubclass(cls, Naca4Digit | Naca4DigitModified) else LIFT
+        if height not in t:
+            if CAMBER_AT in t:
+                raise self.fail("section." + CAMBER_AT, f"needs a {height}")
+            return {}
+        held: dict[str, object] = {}
+        if height == LIFT:
+            held[height] = self.fraction(t, height, high=MAX_LIFT)
+        else:
+            held[height] = self.fraction(t, height, high=CAMBER_LIMIT)
+            if held[height] == CAMBER_LIMIT:
+                raise self.fail(
+                    "section.camber", f"must be < {CAMBER_LIMIT}, where OpenVSP draws no camber"
+                )
+        if cls is Naca16Series or not held[height]:
+            if CAMBER_AT in t:
+                raise self.fail("section." + CAMBER_AT, "does not belong to this mean line")
+            return held
+        if height == LIFT:
+            place = self.fraction(t, CAMBER_AT, high=FIVE_DIGIT_POSITION_LIMIT)
+            if not 0.0 < place < FIVE_DIGIT_POSITION_LIMIT:
+                raise self.fail(
+                    "section." + CAMBER_AT, f"must be between 0 and {FIVE_DIGIT_POSITION_LIMIT!r}"
+                )
+        else:
+            place = self.fraction(t, CAMBER_AT, *CAMBER_POSITION_RANGE)
+        return held | {CAMBER_AT: place}
 
     def six_series(self, t: Mapping[str, object]) -> dict[str, object]:
         series = self.required(t, "series", "section.")
@@ -2194,6 +2281,8 @@ def _airfoil_lines(section: Airfoil) -> list[str]:
     for name in type(section).__dataclass_fields__:
         value = getattr(section, name)
         if value is None or (name == "inverted" and not value):
+            continue
+        if isinstance(section, NacaForm) and name in ("camber", LIFT) and not value:
             continue
         if isinstance(section, Wedge) and (
             (name in ("upper_flat", "lower_flat", "mean_height") and value == 0.0)
