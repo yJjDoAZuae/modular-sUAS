@@ -14,9 +14,9 @@ Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; 
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
 **Status summary, 2026-12-19.** Counted from the implementation plans, which are the accurate
-record: **312 of 399 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 77 live and unfinished (10 active, 15 to do, 52 blocked), 10
-superseded or withdrawn. The OML plan alone holds 38 of the 77. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
+record: **319 of 401 work items done** across the six plans in
+[PLANS.md](implementation/PLANS.md), 72 live and unfinished (10 active, 8 to do, 54 blocked), 10
+superseded or withdrawn. The OML plan alone holds 33 of the 72. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
 questions in [cowl.md](design/cowl.md).
@@ -401,11 +401,13 @@ the cowls quietly excluded.
       radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
       authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). Decided 2026-12-18: every
       OpenVSP cross-section type is supported at a station, replacing the deferral of the
-      superellipse. The questions still open, OQ-DES-OML70 to OQ-DES-OML92, are listed in
+      superellipse. The questions still open, OQ-DES-OML70 to OQ-DES-OML100, are listed in
       [oml.md](design/oml.md#open-questions) with what each blocks: the section types not yet built
       (70, 72 to 75), details of the loft beside square corners, rectangles and partly set stations
       (71, 76 to 78), the airfoils and bodies of revolution at their limits (80 to 87), and what an
-      export writes where OpenVSP cannot hold the definition as it stands (79, 88 to 92).
+      export writes where OpenVSP cannot hold the definition as it stands (79, 88 to 92),
+      creases and spirals that the check of every combination found (93 to 98), what the check asks of direction at a narrowing
+      corner (99), and a side the corners use up (100).
       Four were filed and decided 2026-12-17: a segment without stations is judged over its whole
       surface against the at-stations tolerance (OQ-DES-OML68); the Cobra is judged as any other
       difference, so an exported Cobra fails where OpenVSP's surface leaves its own formula, at the
@@ -444,13 +446,11 @@ the cowls quietly excluded.
       camber, the Kármán–Trefftz airfoil and the table airfoils; OpenVSP's superellipse, general
       fuselage, file and pilot-view sections, and a loft to an ellipse or an airfoil. The export adds the
       stations that hold OpenVSP's surface to the solid (IP-OML-13, done), but not yet in a span of
-      rounded rectangles, in one closing to a point, or at a round, edge or sharp cap on an angled
-      end. The equivalence check cannot
+      rounded rectangles, in one closing to a point, or at a round, edge or sharp cap. The equivalence check cannot
       judge a Cobra until its solid is built. On 2026-12-19 every section type was checked with every
       feature a body may have ([oml.md §3.12](design/oml.md#312-what-each-combination-of-features-does)). That
-      added to this list a circle or a point whose sides' controls differ, beside another; a tip or a spiral corner beside a
-      free-form station; round, edge and sharp caps on square-cornered, unmirrored and free-form ends; four
-      creases the definition does not ask for; and three defects in the export's added stations. 7 items are to do and 31 are blocked.
+      added to this list a spiral corner beside a free-form station; round, edge and sharp caps on unmirrored and free-form ends; four
+      creases the definition does not ask for; the direction beside a corner that narrows to a square one; and a section whose corners use up a side, beside one with a straight part there. Nothing is to do; 33 items are blocked on open questions.
 - [ ] **UC-2 — native FreeCAD solids.** `.FCStd` per part from the sweep.
 - [ ] **UC-3 — STEP export.** Neutral solid geometry for other CAD systems. IP-FC-15,
       **blocked on IP-FC-13.**

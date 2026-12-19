@@ -1,0 +1,306 @@
+# How far OpenVSP's round, edge or sharp end cap, and the span beside it, lie from the FreeCAD solid's, by how the capped end and its span are written (oml.md OQ-DES-OML90). Measured 2026-12-19 with OpenVSP 3.50.5 and the equivalence check's own projection, at 12 points on each patch of the cap and 77 on each patch of the span.
+# Bodies: one span with the cap at its last station, about 100 x 80 mm (a circle is 80 mm across), its other end flat. Straight ends: 60 mm long, the other end 0.9 of the size. Ends with an angle or a slew: 50 mm long, the other end 0.8 of the size, the same angle or slew on every side of both. Tolerances: 0.1 mm and 3 degrees.
+# The solid's cap on a keystone and on uneven corners is a proposed construction's, since OQ-DES-OML96 is open and the code refuses those caps.
+# spacing: even; gently crowded = the last gap at the cap about a third of the mean; as it is = the body's own two stations, nothing added.
+# capped end's controls: blank = none, as OQ-DES-OML30 decided (alternatives 1 and 2); kept, curvature blank = the definition's angle, slew and strength, the strength divided by the number of pieces the span is cut into (alternative 5); kept, with its curvature = all four, the curvature divided by that number squared.
+end section,other station,angle deg,slew deg,cap,spacing,capped end's controls,stations added,cap distance mm,cap angle deg,span distance mm,span angle deg
+circle,"the same, smaller",0,0,round,as it is,as it is,0,0.0118,0.09,0.0078,0.07
+circle,"the same, smaller",0,0,round,even,blank,8,0.3022,0.46,0.0082,0.30
+circle,"the same, smaller",0,0,round,even,"kept, curvature blank",8,0.0044,0.06,0.0078,0.14
+circle,"the same, smaller",0,0,round,even,"kept, with its curvature",8,0.0044,0.06,0.0078,0.14
+circle,"the same, smaller",0,0,round,even,blank,16,0.1018,0.20,0.0015,0.07
+circle,"the same, smaller",0,0,round,even,"kept, curvature blank",16,0.0044,0.06,0.0015,0.03
+circle,"the same, smaller",0,0,round,even,"kept, with its curvature",16,0.0044,0.06,0.0015,0.03
+circle,"the same, smaller",0,0,round,gently crowded,blank,16,0.0211,0.09,0.0051,0.08
+circle,"the same, smaller",0,0,round,gently crowded,"kept, curvature blank",16,0.0044,0.06,0.0051,0.08
+circle,"the same, smaller",0,0,round,gently crowded,"kept, with its curvature",16,0.0044,0.06,0.0054,0.14
+circle,"the same, smaller",0,0,edge,as it is,as it is,0,0.0074,0.08,0.0078,0.07
+circle,"the same, smaller",0,0,edge,even,blank,8,0.0982,0.44,0.0082,0.30
+circle,"the same, smaller",0,0,edge,even,"kept, curvature blank",8,0.0001,0.00,0.0078,0.14
+circle,"the same, smaller",0,0,edge,even,"kept, with its curvature",8,0.0001,0.00,0.0078,0.14
+circle,"the same, smaller",0,0,edge,even,blank,16,0.0333,0.15,0.0015,0.07
+circle,"the same, smaller",0,0,edge,even,"kept, curvature blank",16,0.0001,0.00,0.0015,0.03
+circle,"the same, smaller",0,0,edge,even,"kept, with its curvature",16,0.0001,0.00,0.0015,0.03
+circle,"the same, smaller",0,0,edge,gently crowded,blank,16,0.0068,0.03,0.0051,0.08
+circle,"the same, smaller",0,0,edge,gently crowded,"kept, curvature blank",16,0.0001,0.00,0.0051,0.08
+circle,"the same, smaller",0,0,edge,gently crowded,"kept, with its curvature",16,0.0001,0.00,0.0054,0.14
+circle,"the same, smaller",0,0,sharp,as it is,as it is,0,0.0078,0.07,0.0078,0.07
+circle,"the same, smaller",0,0,sharp,even,blank,8,0.1085,0.44,0.0082,0.30
+circle,"the same, smaller",0,0,sharp,even,"kept, curvature blank",8,0.0001,0.00,0.0078,0.14
+circle,"the same, smaller",0,0,sharp,even,"kept, with its curvature",8,0.0001,0.00,0.0078,0.14
+circle,"the same, smaller",0,0,sharp,even,blank,16,0.0368,0.15,0.0015,0.07
+circle,"the same, smaller",0,0,sharp,even,"kept, curvature blank",16,0.0001,0.00,0.0015,0.03
+circle,"the same, smaller",0,0,sharp,even,"kept, with its curvature",16,0.0001,0.00,0.0015,0.03
+circle,"the same, smaller",0,0,sharp,gently crowded,blank,16,0.0075,0.03,0.0051,0.08
+circle,"the same, smaller",0,0,sharp,gently crowded,"kept, curvature blank",16,0.0001,0.00,0.0051,0.08
+circle,"the same, smaller",0,0,sharp,gently crowded,"kept, with its curvature",16,0.0001,0.00,0.0054,0.14
+circle,"the same, smaller",10,0,round,as it is,as it is,0,0.0182,0.19,0.0085,0.08
+circle,"the same, smaller",10,0,round,even,blank,8,0.1085,0.22,0.0017,0.07
+circle,"the same, smaller",10,0,round,even,"kept, curvature blank",8,0.0243,0.18,0.0016,0.03
+circle,"the same, smaller",10,0,round,even,"kept, with its curvature",8,0.0243,0.18,0.0016,0.03
+circle,"the same, smaller",10,0,round,even,blank,16,0.0530,0.18,0.0004,0.02
+circle,"the same, smaller",10,0,round,even,"kept, curvature blank",16,0.0243,0.18,0.0003,0.01
+circle,"the same, smaller",10,0,round,even,"kept, with its curvature",16,0.0243,0.18,0.0003,0.01
+circle,"the same, smaller",10,0,round,gently crowded,blank,16,0.0301,0.18,0.0010,0.02
+circle,"the same, smaller",10,0,round,gently crowded,"kept, curvature blank",16,0.0243,0.18,0.0010,0.02
+circle,"the same, smaller",10,0,round,gently crowded,"kept, with its curvature",16,0.0243,0.18,0.0012,0.03
+circle,"the same, smaller",10,0,edge,as it is,as it is,0,0.0725,1.37,0.0085,0.08
+circle,"the same, smaller",10,0,edge,even,blank,8,0.0829,0.87,0.0017,0.07
+circle,"the same, smaller",10,0,edge,even,"kept, curvature blank",8,0.0690,0.87,0.0016,0.03
+circle,"the same, smaller",10,0,edge,even,"kept, with its curvature",8,0.0690,0.87,0.0016,0.03
+circle,"the same, smaller",10,0,edge,even,blank,16,0.0737,0.88,0.0004,0.02
+circle,"the same, smaller",10,0,edge,even,"kept, curvature blank",16,0.0690,0.87,0.0003,0.01
+circle,"the same, smaller",10,0,edge,even,"kept, with its curvature",16,0.0690,0.87,0.0003,0.01
+circle,"the same, smaller",10,0,edge,gently crowded,blank,16,0.0699,0.89,0.0010,0.02
+circle,"the same, smaller",10,0,edge,gently crowded,"kept, curvature blank",16,0.0690,0.87,0.0010,0.02
+circle,"the same, smaller",10,0,edge,gently crowded,"kept, with its curvature",16,0.0690,0.87,0.0012,0.03
+circle,"the same, smaller",10,0,sharp,as it is,as it is,0,0.0766,1.27,0.0085,0.08
+circle,"the same, smaller",10,0,sharp,even,blank,8,0.0971,0.88,0.0017,0.07
+circle,"the same, smaller",10,0,sharp,even,"kept, curvature blank",8,0.0798,0.88,0.0016,0.03
+circle,"the same, smaller",10,0,sharp,even,"kept, with its curvature",8,0.0798,0.88,0.0016,0.03
+circle,"the same, smaller",10,0,sharp,even,blank,16,0.0857,0.89,0.0004,0.02
+circle,"the same, smaller",10,0,sharp,even,"kept, curvature blank",16,0.0798,0.88,0.0003,0.01
+circle,"the same, smaller",10,0,sharp,even,"kept, with its curvature",16,0.0798,0.88,0.0003,0.01
+circle,"the same, smaller",10,0,sharp,gently crowded,blank,16,0.0810,0.90,0.0010,0.02
+circle,"the same, smaller",10,0,sharp,gently crowded,"kept, curvature blank",16,0.0798,0.88,0.0010,0.02
+circle,"the same, smaller",10,0,sharp,gently crowded,"kept, with its curvature",16,0.0798,0.88,0.0012,0.03
+circle,"the same, smaller",-20,0,round,as it is,as it is,0,0.0348,0.55,0.0085,0.09
+circle,"the same, smaller",-20,0,round,even,blank,8,1.6085,3.17,0.0532,2.24
+circle,"the same, smaller",-20,0,round,even,"kept, curvature blank",8,0.0476,0.55,0.0495,1.09
+circle,"the same, smaller",-20,0,round,even,"kept, with its curvature",8,0.0476,0.55,0.0494,1.09
+circle,"the same, smaller",-20,0,round,even,blank,16,0.5846,1.15,0.0104,0.57
+circle,"the same, smaller",-20,0,round,even,"kept, curvature blank",16,0.0476,0.55,0.0101,0.19
+circle,"the same, smaller",-20,0,round,even,"kept, with its curvature",16,0.0476,0.55,0.0110,0.30
+circle,"the same, smaller",-20,0,round,gently crowded,blank,16,0.1105,0.56,0.0329,0.68
+circle,"the same, smaller",-20,0,round,gently crowded,"kept, curvature blank",16,0.0476,0.55,0.0329,0.68
+circle,"the same, smaller",-20,0,round,gently crowded,"kept, with its curvature",16,0.0476,0.55,0.0332,1.48
+circle,"the same, smaller",-20,0,edge,as it is,as it is,0,0.1149,2.24,0.0085,0.09
+circle,"the same, smaller",-20,0,edge,even,blank,8,1.0643,3.45,0.0532,2.24
+circle,"the same, smaller",-20,0,edge,even,"kept, curvature blank",8,0.1022,1.27,0.0495,1.09
+circle,"the same, smaller",-20,0,edge,even,"kept, with its curvature",8,0.1022,1.27,0.0494,1.09
+circle,"the same, smaller",-20,0,edge,even,blank,16,0.4465,1.70,0.0104,0.57
+circle,"the same, smaller",-20,0,edge,even,"kept, curvature blank",16,0.1022,1.27,0.0101,0.19
+circle,"the same, smaller",-20,0,edge,even,"kept, with its curvature",16,0.1022,1.27,0.0110,0.30
+circle,"the same, smaller",-20,0,edge,gently crowded,blank,16,0.1734,1.29,0.0329,0.68
+circle,"the same, smaller",-20,0,edge,gently crowded,"kept, curvature blank",16,0.1022,1.27,0.0329,0.68
+circle,"the same, smaller",-20,0,edge,gently crowded,"kept, with its curvature",16,0.1022,1.27,0.0332,1.48
+circle,"the same, smaller",-20,0,sharp,as it is,as it is,0,0.1159,1.93,0.0085,0.09
+circle,"the same, smaller",-20,0,sharp,even,blank,8,1.1439,3.45,0.0532,2.24
+circle,"the same, smaller",-20,0,sharp,even,"kept, curvature blank",8,0.1065,1.13,0.0495,1.09
+circle,"the same, smaller",-20,0,sharp,even,"kept, with its curvature",8,0.1065,1.13,0.0494,1.09
+circle,"the same, smaller",-20,0,sharp,even,blank,16,0.4805,1.52,0.0104,0.57
+circle,"the same, smaller",-20,0,sharp,even,"kept, curvature blank",16,0.1065,1.13,0.0101,0.19
+circle,"the same, smaller",-20,0,sharp,even,"kept, with its curvature",16,0.1065,1.13,0.0110,0.30
+circle,"the same, smaller",-20,0,sharp,gently crowded,blank,16,0.1841,1.23,0.0329,0.68
+circle,"the same, smaller",-20,0,sharp,gently crowded,"kept, curvature blank",16,0.1065,1.13,0.0329,0.68
+circle,"the same, smaller",-20,0,sharp,gently crowded,"kept, with its curvature",16,0.1065,1.13,0.0332,1.48
+circle,"the same, smaller",0,10,round,as it is,as it is,0,0.6658,4.52,0.0158,0.14
+circle,"the same, smaller",0,10,round,even,blank,8,1.3583,5.19,0.0177,0.78
+circle,"the same, smaller",0,10,round,even,"kept, curvature blank",8,0.7008,4.53,0.0155,0.32
+circle,"the same, smaller",0,10,round,even,"kept, with its curvature",8,0.7008,4.53,0.0155,0.32
+circle,"the same, smaller",0,10,round,even,blank,16,2.2934,11.23,0.0036,0.17
+circle,"the same, smaller",0,10,round,even,"kept, curvature blank",16,0.7008,4.53,0.0036,0.12
+circle,"the same, smaller",0,10,round,even,"kept, with its curvature",16,0.7008,4.53,0.0036,0.16
+circle,"the same, smaller",0,10,round,gently crowded,blank,16,0.7439,4.57,0.0101,0.18
+circle,"the same, smaller",0,10,round,gently crowded,"kept, curvature blank",16,0.7008,4.53,0.0101,0.18
+circle,"the same, smaller",0,10,round,gently crowded,"kept, with its curvature",16,0.7008,4.53,0.0114,0.40
+circle,"the same, smaller",0,10,edge,as it is,as it is,0,0.1020,1.22,0.0158,0.14
+circle,"the same, smaller",0,10,edge,even,blank,8,0.6347,27.31,0.0177,0.78
+circle,"the same, smaller",0,10,edge,even,"kept, curvature blank",8,0.0767,0.88,0.0155,0.32
+circle,"the same, smaller",0,10,edge,even,"kept, with its curvature",8,0.0767,0.88,0.0155,0.32
+circle,"the same, smaller",0,10,edge,even,blank,16,1.7531,27.56,0.0036,0.17
+circle,"the same, smaller",0,10,edge,even,"kept, curvature blank",16,0.0767,0.88,0.0036,0.12
+circle,"the same, smaller",0,10,edge,even,"kept, with its curvature",16,0.0767,0.88,0.0036,0.16
+circle,"the same, smaller",0,10,edge,gently crowded,blank,16,0.3209,27.16,0.0101,0.18
+circle,"the same, smaller",0,10,edge,gently crowded,"kept, curvature blank",16,0.0767,0.88,0.0101,0.18
+circle,"the same, smaller",0,10,edge,gently crowded,"kept, with its curvature",16,0.0767,0.88,0.0114,0.40
+circle,"the same, smaller",0,10,sharp,as it is,as it is,0,0.0743,0.91,0.0158,0.14
+circle,"the same, smaller",0,10,sharp,even,blank,8,0.6090,5.65,0.0177,0.78
+circle,"the same, smaller",0,10,sharp,even,"kept, curvature blank",8,0.0621,2.03,0.0155,0.32
+circle,"the same, smaller",0,10,sharp,even,"kept, with its curvature",8,0.0621,2.03,0.0155,0.32
+circle,"the same, smaller",0,10,sharp,even,blank,16,1.9962,10.18,0.0036,0.17
+circle,"the same, smaller",0,10,sharp,even,"kept, curvature blank",16,0.0621,2.03,0.0036,0.12
+circle,"the same, smaller",0,10,sharp,even,"kept, with its curvature",16,0.0621,2.03,0.0036,0.16
+circle,"the same, smaller",0,10,sharp,gently crowded,blank,16,0.3431,2.19,0.0101,0.18
+circle,"the same, smaller",0,10,sharp,gently crowded,"kept, curvature blank",16,0.0621,2.03,0.0101,0.18
+circle,"the same, smaller",0,10,sharp,gently crowded,"kept, with its curvature",16,0.0621,2.03,0.0114,0.40
+rounded rectangle,"the same, smaller",0,0,round,as it is,as it is,0,0.0045,0.06,0.0007,0.01
+rounded rectangle,"the same, smaller",0,0,round,even,blank,8,0.3869,0.97,0.0123,0.44
+rounded rectangle,"the same, smaller",0,0,round,even,"kept, curvature blank",8,0.0055,0.07,0.0123,0.22
+rounded rectangle,"the same, smaller",0,0,round,even,"kept, with its curvature",8,0.0055,0.07,0.0123,0.22
+rounded rectangle,"the same, smaller",0,0,round,even,blank,16,0.1308,0.34,0.0033,0.13
+rounded rectangle,"the same, smaller",0,0,round,even,"kept, curvature blank",16,0.0055,0.07,0.0033,0.10
+rounded rectangle,"the same, smaller",0,0,round,even,"kept, with its curvature",16,0.0055,0.07,0.0033,0.10
+rounded rectangle,"the same, smaller",0,0,round,gently crowded,blank,16,0.0257,0.11,0.0084,0.14
+rounded rectangle,"the same, smaller",0,0,round,gently crowded,"kept, curvature blank",16,0.0055,0.07,0.0084,0.14
+rounded rectangle,"the same, smaller",0,0,round,gently crowded,"kept, with its curvature",16,0.0055,0.07,0.0084,0.22
+rounded rectangle,"the same, smaller",0,0,edge,as it is,as it is,0,0.0002,2.97,0.0007,0.01
+rounded rectangle,"the same, smaller",0,0,edge,even,blank,8,0.2421,1.09,0.0123,0.44
+rounded rectangle,"the same, smaller",0,0,edge,even,"kept, curvature blank",8,0.0016,0.03,0.0123,0.22
+rounded rectangle,"the same, smaller",0,0,edge,even,"kept, with its curvature",8,0.0016,0.03,0.0123,0.22
+rounded rectangle,"the same, smaller",0,0,edge,even,blank,16,0.0830,0.37,0.0033,0.13
+rounded rectangle,"the same, smaller",0,0,edge,even,"kept, curvature blank",16,0.0016,0.03,0.0033,0.10
+rounded rectangle,"the same, smaller",0,0,edge,even,"kept, with its curvature",16,0.0016,0.03,0.0033,0.10
+rounded rectangle,"the same, smaller",0,0,edge,gently crowded,blank,16,0.0180,0.07,0.0084,0.14
+rounded rectangle,"the same, smaller",0,0,edge,gently crowded,"kept, curvature blank",16,0.0016,0.03,0.0084,0.14
+rounded rectangle,"the same, smaller",0,0,edge,gently crowded,"kept, with its curvature",16,0.0016,0.03,0.0084,0.22
+rounded rectangle,"the same, smaller",0,0,sharp,as it is,as it is,0,0.0002,1.40,0.0007,0.01
+rounded rectangle,"the same, smaller",0,0,sharp,even,blank,8,0.2443,0.96,0.0123,0.44
+rounded rectangle,"the same, smaller",0,0,sharp,even,"kept, curvature blank",8,0.0016,0.03,0.0123,0.22
+rounded rectangle,"the same, smaller",0,0,sharp,even,"kept, with its curvature",8,0.0016,0.03,0.0123,0.22
+rounded rectangle,"the same, smaller",0,0,sharp,even,blank,16,0.0838,0.34,0.0033,0.13
+rounded rectangle,"the same, smaller",0,0,sharp,even,"kept, curvature blank",16,0.0016,0.03,0.0033,0.10
+rounded rectangle,"the same, smaller",0,0,sharp,even,"kept, with its curvature",16,0.0016,0.03,0.0033,0.10
+rounded rectangle,"the same, smaller",0,0,sharp,gently crowded,blank,16,0.0182,0.09,0.0084,0.14
+rounded rectangle,"the same, smaller",0,0,sharp,gently crowded,"kept, curvature blank",16,0.0016,0.03,0.0084,0.14
+rounded rectangle,"the same, smaller",0,0,sharp,gently crowded,"kept, with its curvature",16,0.0016,0.03,0.0084,0.22
+rounded rectangle,"the same, smaller",10,0,round,as it is,as it is,0,1.0009,6.75,0.1796,1.93
+rounded rectangle,"the same, smaller",10,0,round,even,blank,8,0.3650,1.64,0.0061,0.25
+rounded rectangle,"the same, smaller",10,0,round,even,"kept, curvature blank",8,1.4692,6.11,0.0333,1.41
+rounded rectangle,"the same, smaller",10,0,round,even,"kept, with its curvature",8,1.4692,6.11,0.1382,2.89
+rounded rectangle,"the same, smaller",10,0,round,even,blank,16,0.2069,1.04,0.0020,0.10
+rounded rectangle,"the same, smaller",10,0,round,even,"kept, curvature blank",16,1.4692,6.11,0.0174,0.94
+rounded rectangle,"the same, smaller",10,0,round,even,"kept, with its curvature",16,1.4692,6.11,0.0631,4.24
+rounded rectangle,"the same, smaller",10,0,round,gently crowded,blank,16,0.1424,0.80,0.0044,0.12
+rounded rectangle,"the same, smaller",10,0,round,gently crowded,"kept, curvature blank",16,1.4692,6.11,0.0150,2.67
+rounded rectangle,"the same, smaller",10,0,round,gently crowded,"kept, with its curvature",16,1.4692,6.11,0.0317,4.04
+rounded rectangle,"the same, smaller",10,0,edge,as it is,as it is,0,0.5520,5.31,0.1796,1.93
+rounded rectangle,"the same, smaller",10,0,edge,even,blank,8,0.1755,2.28,0.0061,0.25
+rounded rectangle,"the same, smaller",10,0,edge,even,"kept, curvature blank",8,0.4880,5.23,0.0333,1.41
+rounded rectangle,"the same, smaller",10,0,edge,even,"kept, with its curvature",8,0.4880,5.23,0.1382,2.89
+rounded rectangle,"the same, smaller",10,0,edge,even,blank,16,0.2274,2.35,0.0020,0.10
+rounded rectangle,"the same, smaller",10,0,edge,even,"kept, curvature blank",16,0.4880,5.23,0.0174,0.94
+rounded rectangle,"the same, smaller",10,0,edge,even,"kept, with its curvature",16,0.4880,5.23,0.0631,4.24
+rounded rectangle,"the same, smaller",10,0,edge,gently crowded,blank,16,0.2488,2.38,0.0044,0.12
+rounded rectangle,"the same, smaller",10,0,edge,gently crowded,"kept, curvature blank",16,0.4880,5.23,0.0150,2.67
+rounded rectangle,"the same, smaller",10,0,edge,gently crowded,"kept, with its curvature",16,0.4880,5.23,0.0317,4.04
+rounded rectangle,"the same, smaller",10,0,sharp,as it is,as it is,0,0.5530,6.40,0.1796,1.93
+rounded rectangle,"the same, smaller",10,0,sharp,even,blank,8,0.2013,1.67,0.0061,0.25
+rounded rectangle,"the same, smaller",10,0,sharp,even,"kept, curvature blank",8,0.5443,6.37,0.0333,1.41
+rounded rectangle,"the same, smaller",10,0,sharp,even,"kept, with its curvature",8,0.5443,6.37,0.1382,2.89
+rounded rectangle,"the same, smaller",10,0,sharp,even,blank,16,0.2659,1.82,0.0020,0.10
+rounded rectangle,"the same, smaller",10,0,sharp,even,"kept, curvature blank",16,0.5443,6.37,0.0174,0.94
+rounded rectangle,"the same, smaller",10,0,sharp,even,"kept, with its curvature",16,0.5443,6.37,0.0631,4.24
+rounded rectangle,"the same, smaller",10,0,sharp,gently crowded,blank,16,0.2925,1.88,0.0044,0.12
+rounded rectangle,"the same, smaller",10,0,sharp,gently crowded,"kept, curvature blank",16,0.5443,6.37,0.0150,2.67
+rounded rectangle,"the same, smaller",10,0,sharp,gently crowded,"kept, with its curvature",16,0.5443,6.37,0.0317,4.04
+rounded rectangle,"the same, smaller",-20,0,round,as it is,as it is,0,1.1473,8.67,0.3677,4.83
+rounded rectangle,"the same, smaller",-20,0,round,even,blank,8,1.6140,7.21,0.0601,2.51
+rounded rectangle,"the same, smaller",-20,0,round,even,"kept, curvature blank",8,1.5999,8.35,0.0666,2.70
+rounded rectangle,"the same, smaller",-20,0,round,even,"kept, with its curvature",8,1.5999,8.35,0.2475,7.90
+rounded rectangle,"the same, smaller",-20,0,round,even,blank,16,0.5902,8.83,0.0121,0.63
+rounded rectangle,"the same, smaller",-20,0,round,even,"kept, curvature blank",16,1.5999,8.35,0.0328,1.74
+rounded rectangle,"the same, smaller",-20,0,round,even,"kept, with its curvature",16,1.5999,8.35,0.1674,7.88
+rounded rectangle,"the same, smaller",-20,0,round,gently crowded,blank,16,0.2308,9.71,0.0379,0.77
+rounded rectangle,"the same, smaller",-20,0,round,gently crowded,"kept, curvature blank",16,1.5999,8.35,0.0379,6.63
+rounded rectangle,"the same, smaller",-20,0,round,gently crowded,"kept, with its curvature",16,1.5999,8.35,0.0379,7.72
+rounded rectangle,"the same, smaller",-20,0,edge,as it is,as it is,0,1.4477,19.35,0.3677,4.83
+rounded rectangle,"the same, smaller",-20,0,edge,even,blank,8,1.9229,29.35,0.0601,2.51
+rounded rectangle,"the same, smaller",-20,0,edge,even,"kept, curvature blank",8,1.8575,20.93,0.0666,2.70
+rounded rectangle,"the same, smaller",-20,0,edge,even,"kept, with its curvature",8,1.8575,20.93,0.2475,7.90
+rounded rectangle,"the same, smaller",-20,0,edge,even,blank,16,0.8559,15.47,0.0121,0.63
+rounded rectangle,"the same, smaller",-20,0,edge,even,"kept, curvature blank",16,1.8575,20.93,0.0328,1.74
+rounded rectangle,"the same, smaller",-20,0,edge,even,"kept, with its curvature",16,1.8575,20.93,0.1674,7.88
+rounded rectangle,"the same, smaller",-20,0,edge,gently crowded,blank,16,0.3819,7.88,0.0379,0.77
+rounded rectangle,"the same, smaller",-20,0,edge,gently crowded,"kept, curvature blank",16,1.8575,20.93,0.0379,6.63
+rounded rectangle,"the same, smaller",-20,0,edge,gently crowded,"kept, with its curvature",16,1.8575,20.93,0.0379,7.72
+rounded rectangle,"the same, smaller",-20,0,sharp,as it is,as it is,0,1.5648,17.09,0.3677,4.83
+rounded rectangle,"the same, smaller",-20,0,sharp,even,blank,8,1.9326,22.09,0.0601,2.51
+rounded rectangle,"the same, smaller",-20,0,sharp,even,"kept, curvature blank",8,1.9961,18.87,0.0666,2.70
+rounded rectangle,"the same, smaller",-20,0,sharp,even,"kept, with its curvature",8,1.9961,18.87,0.2475,7.90
+rounded rectangle,"the same, smaller",-20,0,sharp,even,blank,16,0.8588,12.43,0.0121,0.63
+rounded rectangle,"the same, smaller",-20,0,sharp,even,"kept, curvature blank",16,1.9961,18.87,0.0328,1.74
+rounded rectangle,"the same, smaller",-20,0,sharp,even,"kept, with its curvature",16,1.9961,18.87,0.1674,7.88
+rounded rectangle,"the same, smaller",-20,0,sharp,gently crowded,blank,16,0.3787,6.99,0.0379,0.77
+rounded rectangle,"the same, smaller",-20,0,sharp,gently crowded,"kept, curvature blank",16,1.9961,18.87,0.0379,6.63
+rounded rectangle,"the same, smaller",-20,0,sharp,gently crowded,"kept, with its curvature",16,1.9961,18.87,0.0379,7.72
+rounded rectangle,circle,0,0,round,as it is,as it is,0,0.0045,0.06,0.5604,3.55
+rounded rectangle,circle,0,0,round,even,blank,8,1.3914,4.19,0.0428,1.56
+rounded rectangle,circle,0,0,round,even,"kept, curvature blank",8,0.0055,0.07,0.0412,0.70
+rounded rectangle,circle,0,0,round,even,"kept, with its curvature",8,0.0055,0.07,0.0428,0.70
+rounded rectangle,circle,0,0,round,even,blank,16,0.4646,1.51,0.0077,0.35
+rounded rectangle,circle,0,0,round,even,"kept, curvature blank",16,0.0055,0.07,0.0070,0.16
+rounded rectangle,circle,0,0,round,even,"kept, with its curvature",16,0.0055,0.07,0.0070,0.29
+rounded rectangle,circle,0,0,round,gently crowded,blank,16,0.0926,0.34,0.0267,0.38
+rounded rectangle,circle,0,0,round,gently crowded,"kept, curvature blank",16,0.0055,0.07,0.0267,0.38
+rounded rectangle,circle,0,0,round,gently crowded,"kept, with its curvature",16,0.0055,0.07,0.0281,1.06
+rounded rectangle,circle,0,0,edge,as it is,as it is,0,0.0002,2.97,0.5604,3.55
+rounded rectangle,circle,0,0,edge,even,blank,8,0.8585,3.96,0.0428,1.56
+rounded rectangle,circle,0,0,edge,even,"kept, curvature blank",8,0.0016,0.03,0.0412,0.70
+rounded rectangle,circle,0,0,edge,even,"kept, with its curvature",8,0.0016,0.03,0.0428,0.70
+rounded rectangle,circle,0,0,edge,even,blank,16,0.2863,1.37,0.0077,0.35
+rounded rectangle,circle,0,0,edge,even,"kept, curvature blank",16,0.0016,0.03,0.0070,0.16
+rounded rectangle,circle,0,0,edge,even,"kept, with its curvature",16,0.0016,0.03,0.0070,0.29
+rounded rectangle,circle,0,0,edge,gently crowded,blank,16,0.0587,0.28,0.0267,0.38
+rounded rectangle,circle,0,0,edge,gently crowded,"kept, curvature blank",16,0.0016,0.03,0.0267,0.38
+rounded rectangle,circle,0,0,edge,gently crowded,"kept, with its curvature",16,0.0016,0.03,0.0281,1.06
+rounded rectangle,circle,0,0,sharp,as it is,as it is,0,0.0002,1.40,0.5604,3.55
+rounded rectangle,circle,0,0,sharp,even,blank,8,0.8663,3.65,0.0428,1.56
+rounded rectangle,circle,0,0,sharp,even,"kept, curvature blank",8,0.0016,0.03,0.0412,0.70
+rounded rectangle,circle,0,0,sharp,even,"kept, with its curvature",8,0.0016,0.03,0.0428,0.70
+rounded rectangle,circle,0,0,sharp,even,blank,16,0.2890,1.19,0.0077,0.35
+rounded rectangle,circle,0,0,sharp,even,"kept, curvature blank",16,0.0016,0.03,0.0070,0.16
+rounded rectangle,circle,0,0,sharp,even,"kept, with its curvature",16,0.0016,0.03,0.0070,0.29
+rounded rectangle,circle,0,0,sharp,gently crowded,blank,16,0.0592,0.25,0.0267,0.38
+rounded rectangle,circle,0,0,sharp,gently crowded,"kept, curvature blank",16,0.0016,0.03,0.0267,0.38
+rounded rectangle,circle,0,0,sharp,gently crowded,"kept, with its curvature",16,0.0016,0.03,0.0281,1.06
+keystone,"the same, smaller",0,0,round,as it is,as it is,0,0.2250,1.88,0.0009,0.01
+keystone,"the same, smaller",0,0,round,even,blank,8,0.4065,1.01,0.0140,0.48
+keystone,"the same, smaller",0,0,round,even,"kept, curvature blank",8,0.0448,0.27,0.0140,0.26
+keystone,"the same, smaller",0,0,round,even,"kept, with its curvature",8,0.0448,0.27,0.0140,0.26
+keystone,"the same, smaller",0,0,round,even,blank,16,0.1479,0.47,0.0043,0.18
+keystone,"the same, smaller",0,0,round,even,"kept, curvature blank",16,0.0448,0.27,0.0043,0.16
+keystone,"the same, smaller",0,0,round,even,"kept, with its curvature",16,0.0448,0.27,0.0043,0.16
+keystone,"the same, smaller",0,0,round,gently crowded,blank,16,0.0656,0.27,0.0099,0.19
+keystone,"the same, smaller",0,0,round,gently crowded,"kept, curvature blank",16,0.0448,0.27,0.0099,0.19
+keystone,"the same, smaller",0,0,round,gently crowded,"kept, with its curvature",16,0.0448,0.27,0.0099,0.26
+keystone,"the same, smaller",0,0,edge,as it is,as it is,0,0.5373,12.90,0.0009,0.01
+keystone,"the same, smaller",0,0,edge,even,blank,8,0.2478,1.10,0.0140,0.48
+keystone,"the same, smaller",0,0,edge,even,"kept, curvature blank",8,0.0312,0.18,0.0140,0.26
+keystone,"the same, smaller",0,0,edge,even,"kept, with its curvature",8,0.0312,0.18,0.0140,0.26
+keystone,"the same, smaller",0,0,edge,even,blank,16,0.0851,0.46,0.0043,0.18
+keystone,"the same, smaller",0,0,edge,even,"kept, curvature blank",16,0.0312,0.18,0.0043,0.16
+keystone,"the same, smaller",0,0,edge,even,"kept, with its curvature",16,0.0312,0.18,0.0043,0.16
+keystone,"the same, smaller",0,0,edge,gently crowded,blank,16,0.0311,0.20,0.0099,0.19
+keystone,"the same, smaller",0,0,edge,gently crowded,"kept, curvature blank",16,0.0312,0.18,0.0099,0.19
+keystone,"the same, smaller",0,0,edge,gently crowded,"kept, with its curvature",16,0.0312,0.18,0.0099,0.26
+keystone,"the same, smaller",0,0,sharp,as it is,as it is,0,0.3107,2.92,0.0009,0.01
+keystone,"the same, smaller",0,0,sharp,even,blank,8,0.2471,1.19,0.0140,0.48
+keystone,"the same, smaller",0,0,sharp,even,"kept, curvature blank",8,0.0391,0.22,0.0140,0.26
+keystone,"the same, smaller",0,0,sharp,even,"kept, with its curvature",8,0.0391,0.22,0.0140,0.26
+keystone,"the same, smaller",0,0,sharp,even,blank,16,0.0849,0.51,0.0043,0.18
+keystone,"the same, smaller",0,0,sharp,even,"kept, curvature blank",16,0.0391,0.22,0.0043,0.16
+keystone,"the same, smaller",0,0,sharp,even,"kept, with its curvature",16,0.0391,0.22,0.0043,0.16
+keystone,"the same, smaller",0,0,sharp,gently crowded,blank,16,0.0394,0.22,0.0099,0.19
+keystone,"the same, smaller",0,0,sharp,gently crowded,"kept, curvature blank",16,0.0391,0.22,0.0099,0.19
+keystone,"the same, smaller",0,0,sharp,gently crowded,"kept, with its curvature",16,0.0391,0.22,0.0099,0.26
+uneven corners,"the same, smaller",0,0,round,as it is,as it is,0,1.2795,6.45,0.0009,0.01
+uneven corners,"the same, smaller",0,0,round,even,blank,8,0.4960,3.39,0.0126,0.46
+uneven corners,"the same, smaller",0,0,round,even,"kept, curvature blank",8,0.0926,2.28,0.0123,0.23
+uneven corners,"the same, smaller",0,0,round,even,"kept, with its curvature",8,0.0926,2.28,0.0123,0.23
+uneven corners,"the same, smaller",0,0,round,even,blank,16,0.2296,2.61,0.0037,0.14
+uneven corners,"the same, smaller",0,0,round,even,"kept, curvature blank",16,0.0926,2.28,0.0037,0.11
+uneven corners,"the same, smaller",0,0,round,even,"kept, with its curvature",16,0.0926,2.28,0.0037,0.11
+uneven corners,"the same, smaller",0,0,round,gently crowded,blank,16,0.1203,2.34,0.0086,0.15
+uneven corners,"the same, smaller",0,0,round,gently crowded,"kept, curvature blank",16,0.0926,2.28,0.0086,0.15
+uneven corners,"the same, smaller",0,0,round,gently crowded,"kept, with its curvature",16,0.0926,2.28,0.0086,0.23
+uneven corners,"the same, smaller",0,0,edge,as it is,as it is,0,1.3298,15.96,0.0009,0.01
+uneven corners,"the same, smaller",0,0,edge,even,blank,8,0.2809,2.55,0.0126,0.46
+uneven corners,"the same, smaller",0,0,edge,even,"kept, curvature blank",8,0.0842,1.55,0.0123,0.23
+uneven corners,"the same, smaller",0,0,edge,even,"kept, with its curvature",8,0.0842,1.55,0.0123,0.23
+uneven corners,"the same, smaller",0,0,edge,even,blank,16,0.1338,1.71,0.0037,0.14
+uneven corners,"the same, smaller",0,0,edge,even,"kept, curvature blank",16,0.0842,1.55,0.0037,0.11
+uneven corners,"the same, smaller",0,0,edge,even,"kept, with its curvature",16,0.0842,1.55,0.0037,0.11
+uneven corners,"the same, smaller",0,0,edge,gently crowded,blank,16,0.0912,1.58,0.0086,0.15
+uneven corners,"the same, smaller",0,0,edge,gently crowded,"kept, curvature blank",16,0.0842,1.55,0.0086,0.15
+uneven corners,"the same, smaller",0,0,edge,gently crowded,"kept, with its curvature",16,0.0842,1.55,0.0086,0.23
+uneven corners,"the same, smaller",0,0,sharp,as it is,as it is,0,1.3217,8.60,0.0009,0.01
+uneven corners,"the same, smaller",0,0,sharp,even,blank,8,0.3037,2.91,0.0126,0.46
+uneven corners,"the same, smaller",0,0,sharp,even,"kept, curvature blank",8,0.0896,1.99,0.0123,0.23
+uneven corners,"the same, smaller",0,0,sharp,even,"kept, with its curvature",8,0.0896,1.99,0.0123,0.23
+uneven corners,"the same, smaller",0,0,sharp,even,blank,16,0.1522,2.30,0.0037,0.14
+uneven corners,"the same, smaller",0,0,sharp,even,"kept, curvature blank",16,0.0896,1.99,0.0037,0.11
+uneven corners,"the same, smaller",0,0,sharp,even,"kept, with its curvature",16,0.0896,1.99,0.0037,0.11
+uneven corners,"the same, smaller",0,0,sharp,gently crowded,blank,16,0.1022,2.06,0.0086,0.15
+uneven corners,"the same, smaller",0,0,sharp,gently crowded,"kept, curvature blank",16,0.0896,1.99,0.0086,0.15
+uneven corners,"the same, smaller",0,0,sharp,gently crowded,"kept, with its curvature",16,0.0896,1.99,0.0086,0.23

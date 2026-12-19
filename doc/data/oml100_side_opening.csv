@@ -1,0 +1,4 @@
+# The crease at the joints of a side that has no length at one station and some at the next, where the side keeps its own speed (oml.md OQ-DES-OML100, alternative 2), and with the side corrected (alternative 3). Measured 2026-12-19 on the loft's exact patches.
+# Bodies: a 100 x 80 mm rounded rectangle with 40 mm corners, then 60 mm on an 80 x 64 mm one with 12 mm corners (8 mm for the skew of 0.3, none for the square corners). Controls the same at both: square = leaving straight; angle = -0.12 rad; slew = 0.12 rad.
+# No correction is needed with square corners: the crease left there under a slew is OQ-DES-OML93's.
+next section,controls,"crease, side unmatched, deg","crease, side corrected, deg","moved by the correction, mm",degree around unmatched

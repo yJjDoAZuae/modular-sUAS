@@ -1,40 +1,137 @@
-# How far OpenVSP's surface lies from the FreeCAD loft on a span that closes to a point, by how the export writes the stations it adds (oml.md OQ-DES-OML89). Measured 2026-12-19 with OpenVSP 3.50.5 and the equivalence check's own measure.
+# How far OpenVSP's surface lies from the FreeCAD loft on a span that closes to a point, by how the export writes the stations it adds (oml.md OQ-DES-OML89). Measured 2026-12-19 with OpenVSP 3.50.5 and the equivalence check's own projection, at 77 points on each patch.
 # Bodies: one 50 mm span from a point to a section about 100 x 80 mm, closed by a flat end. Tolerances: 0.1 mm and 3 degrees. Added stations are edit curves of the loft's plane sections, with no controls and C2.
-# written as: own = the definition's stations and controls, none added; even = evenly spaced; crowded = at the squares of even fractions from the tip; surface = equal steps of length along the surface; + tip controls = the tip keeps its controls, rescaled; + tip angle = it keeps its angle alone.
-# An angle was not recorded where it was only read at the tip of a cone, which has no normal.
-body,written as,stations added,largest distance mm,largest angle deg
-blunt tip to circle,own,0,0.1734,1.03
-blunt tip to circle,even,4,1.9213,17.54
-blunt tip to circle,even,8,1.1705,9.35
-blunt tip to circle,crowded,4,0.1122,1.69
-blunt tip to circle,crowded,8,0.0434,1.13
-blunt tip to circle,surface,4,0.1206,1.63
-blunt tip to circle,surface,6,0.0664,1.68
-blunt tip to circle,surface,8,0.0601,1.39
-blunt tip to angled circle,own,0,0.1977,1.35
-blunt tip to angled circle,even,4,2.1308,20.08
-blunt tip to angled circle,even,8,1.2781,14.33
-blunt tip to angled circle,crowded,4,0.1242,2.22
-blunt tip to angled circle,crowded,6,0.0664,1.71
-blunt tip to angled circle,crowded,8,0.0412,1.35
-blunt tip to angled circle,crowded + tip controls,4,506.3488,89.18
-blunt tip to angled circle,crowded + tip angle,4,0.4102,7.81
-blunt tip to angled circle,surface,4,0.1322,1.85
-blunt tip to angled circle,surface,6,0.0970,1.07
-blunt tip to angled circle,surface,8,0.1006,1.52
-blunt tip to rounded rectangle,own,0,0.3362,7.95
-blunt tip to rounded rectangle,even,8,1.2595,10.40
-blunt tip to rounded rectangle,crowded,4,0.1194,1.78
-blunt tip to rounded rectangle,crowded,8,0.0737,1.76
-blunt tip to rounded rectangle,surface,4,0.1201,1.48
-blunt tip to rounded rectangle,surface,6,0.1091,2.47
-blunt tip to rounded rectangle,surface,8,0.0747,2.08
-pointed tip to circle,own,0,0.1122,3.03
-pointed tip to circle,even,4,0.2110,6.42
-pointed tip to circle,even,6,0.0627,1.92
-pointed tip to circle,even,8,0.0317,1.19
-pointed tip to circle,even + tip controls,4,83.8616,
-pointed tip to circle,crowded,4,0.3743,2.12
-pointed tip to circle,crowded,8,0.1433,3.10
-pointed tip to circle,surface,4,0.1924,3.56
-pointed tip to circle,surface,8,0.0566,1.81
+# spacing: own = the definition's two stations, none added; even = evenly spaced; crowded = at the squares of even fractions from the tip; surface = equal steps of length along the surface; parameter = equal steps of the loft's own parameter along the span.
+# tip's controls: blank = none; kept, curvature blank = the definition's angle, slew and strength, the strength rescaled to how far the spacing runs per station at the tip; kept, with its curvature = all four, the curvature rescaled by the square.
+body,spacing,tip's controls,stations added,largest distance mm,largest angle deg
+blunt tip to circle,own,as designed,0,0.1722,1.03
+blunt tip to circle,even,blank,4,1.9183,17.52
+blunt tip to circle,crowded,blank,4,0.1038,1.67
+blunt tip to circle,surface,blank,4,0.0959,1.62
+blunt tip to circle,surface,"kept, curvature blank",4,0.1527,2.31
+blunt tip to circle,surface,"kept, with its curvature",4,1.1695,60.47
+blunt tip to circle,parameter,blank,4,0.2155,7.08
+blunt tip to circle,parameter,"kept, curvature blank",4,0.1632,2.52
+blunt tip to circle,parameter,"kept, with its curvature",4,5.3299,56.28
+blunt tip to circle,even,blank,6,1.4379,14.71
+blunt tip to circle,crowded,blank,6,0.0625,1.02
+blunt tip to circle,surface,blank,6,0.0564,2.06
+blunt tip to circle,surface,"kept, curvature blank",6,0.0746,1.17
+blunt tip to circle,surface,"kept, with its curvature",6,6.4962,89.67
+blunt tip to circle,parameter,blank,6,0.1000,4.09
+blunt tip to circle,parameter,"kept, curvature blank",6,0.0739,1.10
+blunt tip to circle,parameter,"kept, with its curvature",6,6.4962,89.52
+blunt tip to circle,even,blank,8,1.1176,12.83
+blunt tip to circle,crowded,blank,8,0.0385,0.80
+blunt tip to circle,surface,blank,8,0.0592,2.46
+blunt tip to circle,surface,"kept, curvature blank",8,0.0412,0.64
+blunt tip to circle,surface,"kept, with its curvature",8,6.4962,89.52
+blunt tip to circle,parameter,blank,8,0.0515,2.50
+blunt tip to circle,parameter,"kept, curvature blank",8,0.0435,0.67
+blunt tip to circle,parameter,"kept, with its curvature",8,6.4962,89.52
+blunt tip to circle,even,blank,12,0.7354,10.44
+blunt tip to circle,crowded,blank,12,0.0291,0.73
+blunt tip to circle,surface,blank,12,0.0387,1.88
+blunt tip to circle,surface,"kept, curvature blank",12,0.0199,0.23
+blunt tip to circle,surface,"kept, with its curvature",12,12.6240,89.52
+blunt tip to circle,parameter,blank,12,0.0203,1.10
+blunt tip to circle,parameter,"kept, curvature blank",12,0.0172,0.06
+blunt tip to circle,parameter,"kept, with its curvature",12,16.5709,89.52
+blunt tip to angled circle,own,as designed,0,0.1930,1.34
+blunt tip to angled circle,even,blank,4,2.1306,20.06
+blunt tip to angled circle,crowded,blank,4,0.1141,2.21
+blunt tip to angled circle,surface,blank,4,0.1037,1.76
+blunt tip to angled circle,surface,"kept, curvature blank",4,0.1953,3.01
+blunt tip to angled circle,surface,"kept, with its curvature",4,3.9142,25.22
+blunt tip to angled circle,parameter,blank,4,0.2280,7.30
+blunt tip to angled circle,parameter,"kept, curvature blank",4,0.0369,0.59
+blunt tip to angled circle,parameter,"kept, with its curvature",4,5.6716,81.46
+blunt tip to angled circle,even,blank,6,1.5706,16.58
+blunt tip to angled circle,crowded,blank,6,0.0664,1.10
+blunt tip to angled circle,surface,blank,6,0.0971,3.51
+blunt tip to angled circle,surface,"kept, curvature blank",6,0.0774,1.24
+blunt tip to angled circle,surface,"kept, with its curvature",6,6.0172,88.51
+blunt tip to angled circle,parameter,blank,6,0.1082,4.30
+blunt tip to angled circle,parameter,"kept, curvature blank",6,0.0096,0.25
+blunt tip to angled circle,parameter,"kept, with its curvature",6,6.0172,88.11
+blunt tip to angled circle,even,blank,8,1.2022,14.32
+blunt tip to angled circle,crowded,blank,8,0.0376,0.86
+blunt tip to angled circle,surface,blank,8,0.1004,3.77
+blunt tip to angled circle,surface,"kept, curvature blank",8,0.0236,0.52
+blunt tip to angled circle,surface,"kept, with its curvature",8,6.6866,67.08
+blunt tip to angled circle,parameter,blank,8,0.0551,2.66
+blunt tip to angled circle,parameter,"kept, curvature blank",8,0.0043,0.14
+blunt tip to angled circle,parameter,"kept, with its curvature",8,6.0172,88.22
+blunt tip to angled circle,even,blank,12,0.8035,11.49
+blunt tip to angled circle,crowded,blank,12,0.0199,0.85
+blunt tip to angled circle,surface,blank,12,0.0507,2.46
+blunt tip to angled circle,surface,"kept, curvature blank",12,0.0039,0.19
+blunt tip to angled circle,surface,"kept, with its curvature",12,12.6458,82.23
+blunt tip to angled circle,parameter,blank,12,0.0219,1.18
+blunt tip to angled circle,parameter,"kept, curvature blank",12,0.0009,0.05
+blunt tip to angled circle,parameter,"kept, with its curvature",12,9.8622,76.31
+blunt tip to rounded rectangle,own,as designed,0,0.2967,6.82
+blunt tip to rounded rectangle,even,blank,4,2.1025,16.62
+blunt tip to rounded rectangle,crowded,blank,4,0.1052,1.67
+blunt tip to rounded rectangle,surface,blank,4,0.1063,1.59
+blunt tip to rounded rectangle,surface,"kept, curvature blank",4,0.1257,1.74
+blunt tip to rounded rectangle,surface,"kept, with its curvature",4,3.5158,73.81
+blunt tip to rounded rectangle,parameter,blank,4,0.2425,6.21
+blunt tip to rounded rectangle,parameter,"kept, curvature blank",4,0.2432,3.43
+blunt tip to rounded rectangle,parameter,"kept, with its curvature",4,6.2076,61.69
+blunt tip to rounded rectangle,even,blank,6,1.5742,13.76
+blunt tip to rounded rectangle,crowded,blank,6,0.0685,1.12
+blunt tip to rounded rectangle,surface,blank,6,0.0921,1.77
+blunt tip to rounded rectangle,surface,"kept, curvature blank",6,0.0921,1.27
+blunt tip to rounded rectangle,surface,"kept, with its curvature",6,7.6932,89.90
+blunt tip to rounded rectangle,parameter,blank,6,0.1140,3.46
+blunt tip to rounded rectangle,parameter,"kept, curvature blank",6,0.1141,1.54
+blunt tip to rounded rectangle,parameter,"kept, with its curvature",6,7.1561,86.93
+blunt tip to rounded rectangle,even,blank,8,1.2287,11.90
+blunt tip to rounded rectangle,crowded,blank,8,0.0652,0.79
+blunt tip to rounded rectangle,surface,blank,8,0.0663,1.96
+blunt tip to rounded rectangle,surface,"kept, curvature blank",8,0.0663,0.94
+blunt tip to rounded rectangle,surface,"kept, with its curvature",8,9.0414,83.98
+blunt tip to rounded rectangle,parameter,blank,8,0.0678,2.08
+blunt tip to rounded rectangle,parameter,"kept, curvature blank",8,0.0678,0.95
+blunt tip to rounded rectangle,parameter,"kept, with its curvature",8,7.0958,87.99
+blunt tip to rounded rectangle,even,blank,12,0.7958,9.57
+blunt tip to rounded rectangle,crowded,blank,12,0.0419,0.62
+blunt tip to rounded rectangle,surface,blank,12,0.0329,1.46
+blunt tip to rounded rectangle,surface,"kept, curvature blank",12,0.0314,0.25
+blunt tip to rounded rectangle,surface,"kept, with its curvature",12,14.1371,84.57
+blunt tip to rounded rectangle,parameter,blank,12,0.0271,0.90
+blunt tip to rounded rectangle,parameter,"kept, curvature blank",12,0.0271,0.14
+blunt tip to rounded rectangle,parameter,"kept, with its curvature",12,13.9671,83.98
+pointed tip to circle,own,as designed,0,0.1111,2.77
+pointed tip to circle,even,blank,4,0.2089,5.17
+pointed tip to circle,crowded,blank,4,0.3736,4.88
+pointed tip to circle,surface,blank,4,0.1798,2.67
+pointed tip to circle,surface,"kept, curvature blank",4,0.1809,2.68
+pointed tip to circle,surface,"kept, with its curvature",4,6.1882,88.65
+pointed tip to circle,parameter,blank,4,0.1544,2.97
+pointed tip to circle,parameter,"kept, curvature blank",4,0.1558,2.51
+pointed tip to circle,parameter,"kept, with its curvature",4,6.0678,89.04
+pointed tip to circle,even,blank,6,0.0592,2.00
+pointed tip to circle,crowded,blank,6,0.3071,4.29
+pointed tip to circle,surface,blank,6,0.0894,1.94
+pointed tip to circle,surface,"kept, curvature blank",6,0.0895,2.43
+pointed tip to circle,surface,"kept, with its curvature",6,6.1882,88.94
+pointed tip to circle,parameter,blank,6,0.0717,1.97
+pointed tip to circle,parameter,"kept, curvature blank",6,0.0718,2.42
+pointed tip to circle,parameter,"kept, with its curvature",6,6.1882,89.54
+pointed tip to circle,even,blank,8,0.0309,1.16
+pointed tip to circle,crowded,blank,8,0.1155,2.00
+pointed tip to circle,surface,blank,8,0.0523,1.32
+pointed tip to circle,surface,"kept, curvature blank",8,0.0523,2.35
+pointed tip to circle,surface,"kept, with its curvature",8,6.1882,88.58
+pointed tip to circle,parameter,blank,8,0.0433,1.27
+pointed tip to circle,parameter,"kept, curvature blank",8,0.0433,2.34
+pointed tip to circle,parameter,"kept, with its curvature",8,6.1882,87.63
+pointed tip to circle,even,blank,12,0.0110,0.47
+pointed tip to circle,crowded,blank,12,0.0493,0.83
+pointed tip to circle,surface,blank,12,0.0200,0.62
+pointed tip to circle,surface,"kept, curvature blank",12,0.0200,2.18
+pointed tip to circle,surface,"kept, with its curvature",12,9.5440,89.83
+pointed tip to circle,parameter,blank,12,0.0176,0.59
+pointed tip to circle,parameter,"kept, curvature blank",12,0.0176,2.16
+pointed tip to circle,parameter,"kept, with its curvature",12,8.8539,88.18

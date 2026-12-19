@@ -435,7 +435,7 @@ to the type is refused.
 | --- | --- | --- | --- | --- |
 | `width_m` | float | m | > 0 | Extent along $y$ |
 | `height_m` | float | m | > 0 | Extent along $z$ |
-| `corner_radius_m` | float or table | m | ≥ 0; each no more than half the shorter side it sits on | One radius for all four corners, or a table keyed by corner name giving each. A radius of zero is a square corner ([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)), which the loft does not yet build |
+| `corner_radius_m` | float or table | m | ≥ 0; each no more than half the shorter side it sits on | One radius for all four corners, or a table keyed by corner name giving each. A radius of zero is a square corner ([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)). Two radii that together use up a side leave it no length, which the loft builds where no neighboring station has a straight part there ([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)) |
 | `skew` | float | — | Optional, default 0 | OpenVSP's `RoundRect_Skew`: the top side's shift along $y$, as a fraction of the width |
 | `vskew` | float | — | Optional, default 0 | OpenVSP's `RoundRect_VSkew`: the right side's shift along $z$, as a fraction of the height |
 | `keystone` | float | — | ∈ (0, 1); optional, default 0.5 | OpenVSP's `RoundRect_Keystone`: how the top's width compares with the bottom's; 0.5 is a rectangle |
