@@ -12,20 +12,26 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 import numpy as np
 from numpy.typing import NDArray
 
-from oml import definition as od
+if TYPE_CHECKING:
+    from oml import definition as od
 
 Matrix = NDArray[np.float64]
 Vector = NDArray[np.float64]
+#: A rotation and the translation that follows it.
+Placement = tuple[Matrix, Vector]
 
 #: The body axis, along which a fuselage's stations and OpenVSP's rotation center lie.
 X_AXIS = np.array((1.0, 0.0, 0.0))
 
 #: The placement that leaves a segment where it is.
 IDENTITY: tuple[Matrix, Vector] = (np.eye(3), np.zeros(3))
+#: Below this cosine of the angle about y, the turns about x and z are about one line.
+SAME_LINE = 1e-12
 
 
 def _axis_rotation(axis: int, angle_rad: float) -> Matrix:
@@ -41,6 +47,40 @@ def rotation_matrix(rotation_rad: Sequence[float]) -> Matrix:
     of the fixed axes, as OpenVSP applies `Z_Rel_Rotation`, `Y_Rel_Rotation`, `X_Rel_Rotation`."""
     rx, ry, rz = rotation_rad
     return _axis_rotation(0, rx) @ _axis_rotation(1, ry) @ _axis_rotation(2, rz)
+
+
+def rotation_angles(r: Matrix) -> tuple[float, float, float]:
+    """The angles about x, y and z whose `rotation_matrix` is `r`: the one about y within a quarter
+    turn, and where it is a quarter turn exactly, so that the other two turn about one line, all of
+    their turn about x."""
+    across = math.hypot(r[0, 0], r[0, 1])
+    ry = math.atan2(r[0, 2], across)
+    if across <= SAME_LINE:
+        return math.atan2(r[2, 1], r[1, 1]), ry, 0.0
+    return math.atan2(-r[1, 2], r[2, 2]), ry, math.atan2(-r[0, 1], r[0, 0])
+
+
+def inverse(m: tuple[Matrix, Vector]) -> tuple[Matrix, Vector]:
+    """The placement that undoes `m`."""
+    r, t = m
+    return r.T, -r.T @ t
+
+
+def stations(segment: od.Segment) -> list[tuple[Matrix, Vector]]:
+    """Where each of a stack's sections sits in the segment's frame (oml.md section 3.11): each
+    moved from the one before by its offset and then turned about x, y and z in its own frame,
+    M_i = M_(i-1) T(delta) Rx Ry Rz, the first at the origin."""
+    out = [IDENTITY]
+    for st in segment.stations[1:]:
+        out.append(compose(out[-1], step(st.delta_m, st.rotation_rad)))
+    return out
+
+
+def step(delta_m: Sequence[float] | None, rotation_rad: Sequence[float]) -> tuple[Matrix, Vector]:
+    """One section of a stack's place in the frame of the section before it."""
+    if delta_m is None:
+        raise ValueError("a station without an offset is not a stack's")
+    return rotation_matrix(rotation_rad), np.array(delta_m, dtype=float)
 
 
 def own(segment: od.Segment) -> tuple[Matrix, Vector]:
@@ -66,6 +106,12 @@ def placement(definition: od.Definition, segment: od.Segment) -> tuple[Matrix, V
         out = compose(own(above), out)
         parent = above.parent
     return out
+
+
+def carried(m: Placement, points: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Points, one a row, moved by the placement."""
+    r, t = m
+    return points @ r.T + t
 
 
 def is_identity(m: tuple[Matrix, Vector]) -> bool:

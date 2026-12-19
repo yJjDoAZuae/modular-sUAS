@@ -77,6 +77,18 @@ def test_oml_export_ways_of_spans():
     assert ads.ways(plain, frozenset({0})) == (W.ROUNDED_RECTANGLE,)
 
 
+def test_oml_export_stack_keeps_its_own_stations():
+    """A plane across the body's axis cuts no section of a bent body, so none is added until
+    OQ-DES-OML92 says how, not even where a span is known to differ."""
+    assert W.OWN not in ads.ways(PENTAGON_TO_RECTANGLE)
+    stations = [
+        replace(st, delta_m=(st.x_m, 0.0, 0.0), x_m=st.x_m) for st in PENTAGON_TO_RECTANGLE.stations
+    ]
+    bent = replace(PENTAGON_TO_RECTANGLE, stations=tuple(stations), stack=od.StackPolicy.FREE)
+    assert ads.ways(bent) == (W.OWN,)
+    assert ads.written(bent, ads.ways(bent), (0,)) == bent
+
+
 def test_oml_export_span_ends_carry_no_control():
     """The added stations have no controls and are C2; the definition's own two have none on the
     side facing the span, and are C0."""

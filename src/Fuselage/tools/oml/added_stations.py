@@ -144,8 +144,13 @@ def ways(definition: od.Segment, converted: frozenset[int] = frozenset()) -> tup
     holds rounded rectangles throughout.
 
     Where one span has edit curves, every span that does not close to a point has them. The station
-    two spans share has one section, whose labels must serve both."""
+    two spans share has one section, whose labels must serve both.
+
+    A stack goes out with its own stations: its body bends, so a plane across its axis cuts no
+    section of it, and how it is cut is not decided (OQ-DES-OML92)."""
     spans = range(len(definition.stations) - 1)
+    if definition.stack is not None:
+        return (SpanWay.OWN,) * len(spans)
     open_spans = [i for i in spans if not _closes(definition, i)]
     chosen = [i for i in open_spans if i in converted or _departs(definition, i)]
     out = [SpanWay.OWN] * len(spans)
@@ -344,7 +349,7 @@ def choose(vsp: ModuleType, definition: od.Segment, fc) -> Choice:
             for i, (distance, angle) in worst.items()
             if i is not None and (distance > limits[0] or angle > limits[1])
         ]
-        fixable = [i for i in over if not _closes(bare, i)]
+        fixable = [i for i in over if bare.stack is None and not _closes(bare, i)]
         if not fixable:
             break
         changed = False

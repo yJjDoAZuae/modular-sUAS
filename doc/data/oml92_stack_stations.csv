@@ -1,0 +1,42 @@
+# How far OpenVSP's stack lies from the FreeCAD solid as the export adds stations to it (oml.md OQ-DES-OML92). Measured 2026-12-19 with OpenVSP 3.50.5 and the equivalence check's own measure, the worst of each body's three spans.
+# Bodies: four sections over 2.8 m, circles 0.4 to 0.3 m or rounded rectangles 0.5 x 0.3 to 0.4 x 0.25 m; circles to rectangles: circle, two rounded rectangles, circle. bent: the second to fourth sections turned -15, -20 and -10 degrees about y, the third also moved 0.1 m in z. twisted: turned 20 degrees about x at each, the third moved 0.1 m in y.
+# Controls: blank, C2 for circles and C1 for rectangles; square, angle 0 and strength 1 at every station; angled, an angle of -0.15 rad at every station.
+# own: the stack's own stations; found: the same with the controls the loft found written as values; tilted: the stations added to each span on planes whose frames turn in proportion between the span's two, every station an edit curve.
+# quarter points: OpenVSP's t = 0 to 3 at the section's highest, lowest, rightmost and leftmost points or at the middles of its four sides (OQ-DES-OML91). refused: a quarter point lies past a corner's joint.
+# tolerances of these bodies: 0.4 mm for the circles, 0.5 mm for the others, and 3 degrees.
+body,controls,stations,added per span,quarter points at,largest distance mm,largest angle deg
+circles bent,blank,own,0,,9.3892,3.19
+circles bent,blank,found,0,,2.1370,0.96
+circles bent,blank,tilted,2,extremes,0.2437,0.08
+circles bent,blank,tilted,4,extremes,0.0552,0.03
+circles bent,blank,tilted,2,side middles,0.2437,0.08
+circles bent,blank,tilted,4,side middles,0.0552,0.03
+rectangles bent,blank,own,0,,27.4656,25.97
+rectangles bent,blank,found,0,,5.1454,7.78
+rectangles bent,blank,tilted,1,extremes,0.2646,0.30
+rectangles bent,blank,tilted,2,extremes,0.0464,0.12
+rectangles bent,blank,tilted,4,extremes,0.0147,0.10
+rectangles bent,blank,tilted,8,extremes,0.0135,0.09
+rectangles bent,blank,tilted,2,side middles,0.0464,0.12
+rectangles bent,blank,tilted,4,side middles,0.0147,0.10
+rectangles twisted,square,own,0,,0.7474,2.75
+rectangles twisted,square,found,0,,0.7474,2.75
+rectangles twisted,square,tilted,1,extremes,14.6288,15.63
+rectangles twisted,square,tilted,2,extremes,refused,refused
+rectangles twisted,square,tilted,2,side middles,0.6063,0.65
+rectangles twisted,square,tilted,4,side middles,0.8219,0.88
+rectangles twisted,square,tilted,8,side middles,0.2375,0.50
+rectangles bent,angled,own,0,,4.0800,10.78
+rectangles bent,angled,found,0,,4.0800,10.78
+rectangles bent,angled,tilted,1,extremes,40.2819,25.13
+rectangles bent,angled,tilted,2,extremes,2.8185,2.67
+rectangles bent,angled,tilted,2,side middles,2.8185,2.67
+rectangles bent,angled,tilted,4,side middles,2.2756,1.58
+rectangles bent,angled,tilted,8,side middles,0.7183,0.75
+rectangles bent,angled,tilted,12,side middles,0.2787,0.44
+rectangles bent,angled,tilted,16,side middles,0.1339,0.29
+circles to rectangles bent,square,own,0,,6.8063,9.56
+circles to rectangles bent,square,found,0,,6.8063,9.56
+circles to rectangles bent,square,tilted,2,side middles,3.4388,3.00
+circles to rectangles bent,square,tilted,4,side middles,1.8622,1.75
+circles to rectangles bent,square,tilted,8,side middles,0.4262,0.46

@@ -44,6 +44,16 @@ VSP_KIND_NAME = {
     od.Revolved: "BodyOfRevolution",
 }
 
+#: A stack's component: a loft whose sections are each placed from the one before (oml.md section
+#: 3.11), and how OpenVSP ends the chain (`StackGeom.cpp`'s `STACK_FREE` and `STACK_LOOP`).
+STACK = "STACK"
+STACK_NAME = "Stack"
+STACK_RELATIVE = 1.0  # `vsp.REL`: placed by its offsets, not by where it ends up
+ORDER_POLICY = {od.StackPolicy.FREE: 0, od.StackPolicy.LOOP: 1}
+#: A stack's section's offset and turns from the one before, in meters and degrees.
+DELTA_PARMS = ("XDelta", "YDelta", "ZDelta")
+TURN_PARMS = ("XRotate", "YRotate", "ZRotate")
+
 #: OpenVSP's `Mode` of a body of revolution (`BOR_FLOWTHROUGH`, `BOR_UPPER`, `BOR_LOWER`).
 BOR_MODE = {
     od.RevolvedMode.FLOW_THROUGH: 0,
@@ -473,6 +483,13 @@ def direction_written(definition: od.Segment) -> od.Segment:
     return replace(definition, stations=tuple(stations))
 
 
+def _component_names(definition: od.Segment) -> tuple[str, str]:
+    """The component a segment becomes, as `AddGeom` and as `GetGeomTypeName` name it."""
+    if definition.stack is not None:
+        return STACK, STACK_NAME
+    return VSP_KIND[type(definition.kind)], VSP_KIND_NAME[type(definition.kind)]
+
+
 def for_openvsp(definition: od.Segment) -> od.Segment:
     """The definition as OpenVSP receives it: the direction the loft finds set wherever a side sets
     only a curvature (`direction_written`), and each spiral section replaced by its cubic edit
@@ -511,6 +528,8 @@ def body_extent_m(definition: od.Segment) -> tuple[float, float]:
         return 0.0, revolved.width_m(definition.kind.section)
     x0 = definition.stations[0].x_m
     length = definition.stations[-1].x_m - x0
+    if definition.stack is not None:
+        return x0, length
     if length <= 0.0:
         raise ValueError(f"{definition.name!r} has no length: every station is at x = {x0!r}")
     return x0, length
@@ -555,9 +574,7 @@ def station_parms(definition: od.Segment) -> list[dict[str, float]]:
     for i, st in enumerate(definition.stations):
         cell = od.cell_of(definition.mirror_planes, st.symmetry)
         p = {
-            "XLocPercent": (st.x_m - x0) / length,
-            "YLocPercent": st.y_m / length,
-            "ZLocPercent": st.z_m / length,
+            **(_stack_place(definition, i) if definition.stack else _place(st, x0, length)),
             "ContinuityTop": float(st.continuity),
             **_side_ties(st, cell),
         }
@@ -580,6 +597,31 @@ def station_parms(definition: od.Segment) -> list[dict[str, float]]:
                 p.update(_side_parms(name + lr, controls))
         out.append(p)
     return out
+
+
+def _place(st: od.Station, x0: float, length: float) -> dict[str, float]:
+    """A fuselage's station's center, which OpenVSP holds as fractions of the length."""
+    return {
+        "XLocPercent": (st.x_m - x0) / length,
+        "YLocPercent": st.y_m / length,
+        "ZLocPercent": st.z_m / length,
+    }
+
+
+def _stack_place(definition: od.Segment, i: int) -> dict[str, float]:
+    """A stack's section's offset and turns from the one before. OpenVSP holds the first at the
+    origin and places a loop's last itself, so neither is written."""
+    st = definition.stations[i]
+    closing = definition.stack is od.StackPolicy.LOOP and i == len(definition.stations) - 1
+    if st.delta_m is None:
+        raise ValueError(f"station {st.name!r} of a stack has no offset")
+    if i == 0 or closing:
+        return {}
+    return {
+        "XSAbsRelFlag": STACK_RELATIVE,
+        **dict(zip(DELTA_PARMS, st.delta_m, strict=True)),
+        **{n: math.degrees(a) for n, a in zip(TURN_PARMS, st.rotation_rad, strict=True)},
+    }
 
 
 def cap_parms(definition: od.Segment) -> dict[str, float]:
@@ -687,6 +729,8 @@ def design_parms(definition: od.Segment) -> dict[str, float]:
         for field, name in COBRA_PARMS.items():
             parms[name] = getattr(definition.kind, field)
         return parms
+    if definition.stack is not None:
+        return {"OrderPolicy": float(ORDER_POLICY[definition.stack])}
     return {"Length": body_extent_m(definition)[1]}
 
 
@@ -811,7 +855,7 @@ def build(
     """
     definition = for_openvsp(definition)
     _x0, length = body_extent_m(definition)
-    geom = vsp.AddGeom(VSP_KIND[type(definition.kind)], parent_geom)
+    geom = vsp.AddGeom(_component_names(definition)[0], parent_geom)
     vsp.SetGeomName(geom, definition.name)
     for name, value in design_parms(definition).items():
         vsp.SetParmVal(geom, name, "Design", value)
@@ -856,7 +900,8 @@ def build(
     for i, p in enumerate(parms):
         xs = vsp.GetXSec(surf, i)
         for name in ("XLocPercent", "YLocPercent", "ZLocPercent"):
-            _set(vsp, xs, name, p[name])
+            if name in p:
+                _set(vsp, xs, name, p[name])
         vsp.Update()
     for i, p in enumerate(parms):
         xs = vsp.GetXSec(surf, i)
@@ -869,6 +914,13 @@ def build(
     for name, value in cap_parms(definition).items():
         _set_cap(vsp, geom, name, value)
     vsp.Update()
+    if definition.stack is od.StackPolicy.LOOP:
+        # OpenVSP 3.50.5 scales the section before a loop's last by where the last one was an
+        # update ago (2026-12-19: 0.23 m off on a nacelle 1.9 m long). Opening the loop and closing
+        # it again leaves the last one in place both times.
+        for policy in (od.StackPolicy.FREE, od.StackPolicy.LOOP):
+            vsp.SetParmVal(geom, "OrderPolicy", "Design", float(ORDER_POLICY[policy]))
+            vsp.Update()
     return str(geom)
 
 
@@ -904,9 +956,9 @@ def readback_errors(
         got = vsp.GetParmVal(geom, name, "Sym")
         if got != value:
             errors.append(f"{name}: wrote {value!r}, read {got!r}")
-    kind = vsp.GetGeomTypeName(geom)
-    if kind != VSP_KIND_NAME[type(definition.kind)]:
-        return [f"it is a {kind}, not a {VSP_KIND_NAME[type(definition.kind)]}"]
+    kind, wrote_kind = vsp.GetGeomTypeName(geom), _component_names(definition)[1]
+    if kind != wrote_kind:
+        return [f"it is a {kind}, not a {wrote_kind}"]
     for name, value in design_parms(definition).items():
         got = vsp.GetParmVal(geom, name, "Design")
         if _read_differs(got, value):
@@ -1013,6 +1065,9 @@ SYMMETRY_W_SAMPLES = 32
 
 #: Cross-section placement OpenVSP allows and the definition does not hold (oml_definition.md).
 UNSUPPORTED_PLACEMENT = ("XRotate", "YRotate", "ZRotate", "Spin")
+#: The same of a stack's section, whose turns the definition holds; `VAlign` shifts its curve
+#: along its own vertical by a share of its height.
+STACK_UNSUPPORTED = ("Spin", "VAlign")
 
 #: A station's own move, turn and scale of its curve in the section's plane, at OpenVSP's defaults.
 #: Each moves OpenVSP's surface (by 0.014 to 0.021 m on today's nose, 2026-12-16) and the definition
@@ -1053,6 +1108,7 @@ ROTATION_PARMS = ("X_Rel_Rotation", "Y_Rel_Rotation", "Z_Rel_Rotation")
 #: and in rotation alike: the only attachment the definition holds (oml.md section 2.1).
 ATTACH_COMPONENT = 1.0
 ATTACH_FLAGS = ("Trans_Attach_Flag", "Rots_Attach_Flag")
+ZERO = (0.0, 0.0, 0.0)
 #: `GetGeomParent`'s answer for a component with no parent.
 NO_PARENT = ("", "NONE")
 
@@ -1327,10 +1383,10 @@ def read_segment(
     """
     name = vsp.GetGeomName(geom)
     kind = vsp.GetGeomTypeName(geom)
-    if kind not in VSP_KIND_NAME.values():
+    readable = (*VSP_KIND_NAME.values(), STACK_NAME)
+    if kind not in readable:
         raise ModelRefused(
-            f"{name!r} is a {kind}; the import reads {', '.join(VSP_KIND_NAME.values())} only "
-            "(oml.md section 4)"
+            f"{name!r} is a {kind}; the import reads {', '.join(readable)} only (oml.md section 4)"
         )
     if vsp.GetParmVal(geom, "Negative_Volume_Flag", "Negative_Volume_Props") != 0.0:
         raise ModelRefused(
@@ -1342,7 +1398,7 @@ def read_segment(
     location, rotation, parent = _read_placement(vsp, geom, name)
     copies = _read_copies(vsp, geom, name, mirror_planes)
     points_w = int(vsp.GetParmVal(geom, "Tess_W", "Shape"))
-    if kind != FUSELAGE_KIND:
+    if kind not in (FUSELAGE_KIND, STACK_NAME):
         points_u = int(vsp.GetParmVal(geom, "Tess_U", "Shape"))
         # A body of revolution's W runs along its section and its U around the axis.
         around, along = points_w, points_u
@@ -1365,18 +1421,23 @@ def read_segment(
             _read_kind(vsp, geom, kind),
             along,
         )
-    length = vsp.GetParmVal(geom, "Length", "Design")
+    stack = None
+    if kind == STACK_NAME:
+        setting = int(vsp.GetParmVal(geom, "OrderPolicy", "Design"))
+        stack = next(p for p, v in ORDER_POLICY.items() if v == setting)
+    length = 0.0 if stack else vsp.GetParmVal(geom, "Length", "Design")
     surf = vsp.GetXSecSurf(geom, 0)
     count = vsp.GetNumXSec(surf)
-    stations = []
+    stations: list[od.Station] = []
+    at = pl.IDENTITY
     for i in range(count):
         xs = vsp.GetXSec(surf, i)
         station = f"station_{i}"
-        for parm in UNSUPPORTED_PLACEMENT:
+        for parm in STACK_UNSUPPORTED if stack else UNSUPPORTED_PLACEMENT:
             if _get(vsp, xs, parm) != 0.0:
                 raise ModelRefused(
-                    f"station {station!r}: {parm} is not 0; a rotated cross-section is not "
-                    "supported"
+                    f"station {station!r}: {parm} is not 0, which the definition does not hold "
+                    "(oml.md section 4)"
                 )
         curve = SectionCurve(vsp, xs)
         _refuse_moved(curve, f"station {station!r}")
@@ -1399,12 +1460,30 @@ def read_segment(
         closure = od.OPEN
         if i in (0, count - 1) and not isinstance(section, od.Point):
             closure = _read_closure(vsp, geom, CAP_PREFIX[0 if i == 0 else -1], station)
+        if stack:
+            closing = stack is od.StackPolicy.LOOP and i == count - 1
+            if closing and closure != od.OPEN:
+                # OpenVSP caps both coincident ends of a loop, which leaves two bodies' worth of
+                # surface in one place; a ring has no end to close.
+                raise ModelRefused(
+                    f"station {station!r}: a looped stack has an end cap, and its ends are joined"
+                )
+            delta, turn = (
+                od.back_to_first(at) if closing else _read_step(vsp, xs) if i else (ZERO, ZERO)
+            )
+            x = stations[-1].x_m + math.hypot(*delta) if stations else 0.0
+            where = {"x_m": x, "y_m": 0.0, "z_m": 0.0, "delta_m": delta, "rotation_rad": turn}
+            at = pl.compose(at, pl.step(delta, turn))
+        else:
+            where = {
+                "x_m": _get(vsp, xs, "XLocPercent") * length,
+                "y_m": _get(vsp, xs, "YLocPercent") * length,
+                "z_m": _get(vsp, xs, "ZLocPercent") * length,
+            }
         stations.append(
             od.Station(
                 name=station,
-                x_m=_get(vsp, xs, "XLocPercent") * length,
-                y_m=_get(vsp, xs, "YLocPercent") * length,
-                z_m=_get(vsp, xs, "ZLocPercent") * length,
+                **where,
                 continuity=continuity,
                 section=section,
                 controls=controls,
@@ -1412,10 +1491,19 @@ def read_segment(
                 points_along=None if i == 0 else int(_get(vsp, xs, "SectTess_U")),
             )
         )
+    if stack:
+        _refuse_turned_point(name, stack, stations)
     kept = tuple(_flat_ends(stations))
+    if stack:
+        # A dropped first point leaves the next section at the origin, where the point was.
+        kept = (replace(kept[0], delta_m=ZERO, rotation_rad=ZERO), *kept[1:])
+        for st in kept[1:]:
+            refusal = od.off_planes(st, mirror_planes)
+            if refusal is not None:
+                raise ModelRefused(f"station {st.name!r}: {refusal[0]} {refusal[1]}")
     # A fuselage of circles on its axis with the same controls on all sides is read as round
     # (oml.md section 3.9): the same surface, built by revolving its outline.
-    is_round = od.round_refusal(kept) is None
+    is_round = stack is None and od.round_refusal(kept) is None
     return od.Segment(
         name,
         kept,
@@ -1427,7 +1515,33 @@ def read_segment(
         location,
         rotation,
         parent,
+        stack=stack,
     )
+
+
+def _read_step(
+    vsp: ModuleType, xs: str
+) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    """A stack's section's offset and turns from the one before. OpenVSP keeps them up to date
+    where the section is placed absolutely (`XSAbsRelFlag`), so they are read either way."""
+    x, y, z = (_get(vsp, xs, p) for p in DELTA_PARMS)
+    rx, ry, rz = (math.radians(_get(vsp, xs, p)) for p in TURN_PARMS)
+    return (x, y, z), (rx, ry, rz)
+
+
+def _refuse_turned_point(name: str, policy: od.StackPolicy, stations: Sequence[od.Station]) -> None:
+    """Refuse what closing an end by a flat point would lose: in a loop, whose last section would
+    repeat a point; and where the section after a first point is turned from it."""
+    first, second = stations[:2]
+    if policy is od.StackPolicy.LOOP and isinstance(first.section, od.Point):
+        raise ModelRefused(
+            f"{name!r}: a looped stack whose first section is a point closes nothing"
+        )
+    if od.is_flat_point_end(first, second, od.Direction.NEXT) and any(second.rotation_rad):
+        raise ModelRefused(
+            f"{name!r}: the section after the flat point at its start is turned from it; turn the "
+            "component instead, and leave the section as its first"
+        )
 
 
 def _read_ties(vsp: ModuleType, geom: str) -> dict[str, set[od.StationSymmetry]]:
@@ -1518,13 +1632,15 @@ def _component_length_m(vsp: ModuleType, geom: str) -> float:
     (measured 2026-12-17: at `Origin` 0.5 an ellipsoid turns about its center); and a Cobra's
     whole length, its nose and aft lengths, since it has none either (measured the same day). A body
     of revolution's is its section's width, along the axis, whatever its tilt (measured
-    2026-12-18)."""
+    2026-12-18). A stack has none: its `Origin` moves nothing (measured 2026-12-19)."""
     if vsp.GetGeomTypeName(geom) == VSP_KIND_NAME[od.Revolved]:
         return revolved.width_m(_read_revolved(vsp, geom, vsp.GetGeomName(geom)).section)
     if vsp.GetGeomTypeName(geom) == VSP_KIND_NAME[od.Ellipsoid]:
         return 2.0 * vsp.GetParmVal(geom, ELLIPSOID_RADII[0], "Design")
     if vsp.GetGeomTypeName(geom) == VSP_KIND_NAME[od.Cobra]:
         return vsp.GetParmVal(geom, "XradN", "Design") + vsp.GetParmVal(geom, "XlenA", "Design")
+    if vsp.GetGeomTypeName(geom) == STACK_NAME:
+        return 0.0  # a stack turns about its first section, whatever its `Origin`
     return vsp.GetParmVal(geom, "Length", "Design")
 
 

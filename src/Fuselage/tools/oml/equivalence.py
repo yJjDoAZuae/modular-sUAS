@@ -762,10 +762,12 @@ def check(
     # At the stations.
     exact_to_vsp, vsp_to_exact = [], []
     station_us: list[tuple[int, float]] = []
+    places = loft.station_places(definition)
     for k, st in enumerate(definition.stations):
         if isinstance(st.section, od.Point):
             continue
-        pts = _placed(_section_points(st), placement)
+        at = pl.compose(placement, places[k])
+        pts = _placed(_section_points(st), at)
         d, us, _ = projection(pts)
         exact_to_vsp.append(d)
         u = float(np.median(us))

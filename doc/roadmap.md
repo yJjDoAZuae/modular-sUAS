@@ -14,7 +14,7 @@ Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; 
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
 **Status summary, 2026-12-19.** Counted from the implementation plans, which are the accurate
-record: **310 of 385 work items done** across the six plans in
+record: **311 of 386 work items done** across the six plans in
 [PLANS.md](implementation/PLANS.md), 65 live and unfinished (10 active, 9 to do, 46 blocked), 10
 superseded or withdrawn. The OML plan alone holds 26 of the 65. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
@@ -401,11 +401,11 @@ the cowls quietly excluded.
       radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
       authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). Decided 2026-12-18: every
       OpenVSP cross-section type is supported at a station, replacing the deferral of the
-      superellipse. The questions still open, OQ-DES-OML70 to OQ-DES-OML91, are listed in
+      superellipse. The questions still open, OQ-DES-OML70 to OQ-DES-OML92, are listed in
       [oml.md](design/oml.md#open-questions) with what each blocks: the section types not yet built
       (70, 72 to 75), details of the loft beside square corners, rectangles and partly set stations
       (71, 76 to 78), the airfoils and bodies of revolution at their limits (80 to 87), and what an
-      export writes where OpenVSP cannot hold the definition as it stands (79, 88 to 91).
+      export writes where OpenVSP cannot hold the definition as it stands (79, 88 to 92).
       Four were filed and decided 2026-12-17: a segment without stations is judged over its whole
       surface against the at-stations tolerance (OQ-DES-OML68); the Cobra is judged as any other
       difference, so an exported Cobra fails where OpenVSP's surface leaves its own formula, at the
@@ -419,7 +419,7 @@ the cowls quietly excluded.
       optionally relative to a parent segment, so that an airframe can be assembled from placed
       pieces (IP-OML-69, done); and a round run of circles takes every end cap (IP-OML-66, done).
 
-      **Delivered for today's shapes, 68 of 94 items:** the definition file and its schema, a list
+      **Delivered for today's shapes, 69 of 95 items:** the definition file and its schema, a list
       of segments each holding its copies; the import and export of today's model with its
       analysis tessellation, carrying each segment as a component and its copies as OpenVSP's
       symmetry flags; the FreeCAD solid, every segment with its copies fused into one (the views
@@ -440,7 +440,7 @@ the cowls quietly excluded.
       shell's wall built by exact erosion.
 
       **Not delivered:** sharp points whose two
-      sides' second derivatives along the body differ, and cusps; stacks, the Cobra's solid; the cambered 16-series and 6A-series airfoils, 4-digit airfoils with a sharp corner at maximum
+      sides' second derivatives along the body differ, and cusps; the Cobra's solid; the cambered 16-series and 6A-series airfoils, 4-digit airfoils with a sharp corner at maximum
       camber, the Kármán–Trefftz airfoil and the table airfoils; OpenVSP's superellipse, general
       fuselage, file and pilot-view sections, and a loft to an ellipse or an airfoil. The export adds the
       stations that hold OpenVSP's surface to the solid (IP-OML-13, done), but not yet in a span of

@@ -160,10 +160,25 @@ def _free_edges(shape):
 
 
 def _on_plane(edge, x_mm):
+    """Whether the edge lies in the plane across the body at `x_mm`."""
+    return _in_plane(edge, App.Vector(x_mm, 0, 0), App.Vector(1, 0, 0))
+
+
+def _in_plane(edge, point, normal):
     points = [v.Point for v in edge.Vertexes] + [
         edge.valueAt(edge.FirstParameter * 0.5 + edge.LastParameter * 0.5)
     ]
-    return all(abs(p.x - x_mm) < END_PLANE_TOL_MM for p in points)
+    return all(abs((p - point).dot(normal)) < END_PLANE_TOL_MM for p in points)
+
+
+def _in(edges, point, normal):
+    return [e for e in edges if _in_plane(e, point, normal)]
+
+
+def _rim(edges, point):
+    """The edges as one wire, with how far its middle lies from the point."""
+    wire = Part.Wire(edges)
+    return (wire.BoundBox.Center - point).Length, wire
 
 
 def body_faces(net):
@@ -345,11 +360,15 @@ def body(net):
     shell.sewShape()
     shell = Part.Shell(shell.Faces)
     caps = []
-    for x_mm in net["flat_ends_mm"]:
-        rim = [e for e in _free_edges(shell) if _on_plane(e, x_mm)]
-        if not rim:
-            raise ValueError(f"{net['name']}: no free edges at the end x = {x_mm} mm to close")
-        caps.append(Part.Face(Part.Wire(Part.__sortEdges__(rim))))
+    open_edges = _free_edges(shell)
+    for end in net["flat_ends"]:
+        point, normal = App.Vector(*end["point"]), App.Vector(*end["normal"])
+        rims = [_rim(edges, point) for edges in Part.sortEdges(_in(open_edges, point, normal))]
+        if not rims:
+            at = ", ".join(f"{c:.6g}" for c in end["point"])
+            raise ValueError(f"{net['name']}: no free edges at the end at ({at}) mm to close")
+        # A stack can turn back so that both its ends lie in one plane.
+        caps.append(Part.Face(min(rims, key=lambda r: r[0])[1]))
     closed = Part.Shell(shell.Faces + caps)
     closed.sewShape()
     closed = Part.Shell(closed.Faces)

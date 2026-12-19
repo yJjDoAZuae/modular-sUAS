@@ -18,13 +18,18 @@ from enum import Enum
 from functools import cache
 from pathlib import Path
 
-from oml import spiral, symmetry
+import numpy as np
+
+from oml import placement, spiral, symmetry
 
 FORMAT = 1
 
 #: How far a mirror plane's normal may be from unit length, or from perpendicular to the body
 #: axis. Written by hand as decimals, so a tolerance far above rounding and far below a typo.
 NORMAL_TOL = 1e-9
+#: How far a stack's section may move off a mirror plane, as a fraction of its offset, or turn its
+#: normal: above rounding, since a loop's last offset and turns are computed, and below any intent.
+SAME_PLACE = 1e-9
 
 #: A cross-section's section parameter t runs from 0 to this, once around (oml.md section 2.4).
 T_PERIOD = 4.0
@@ -599,6 +604,18 @@ _PARTS = {
 }
 
 
+NO_ROTATION = (0.0, 0.0, 0.0)
+
+
+class StackPolicy(Enum):
+    """How a stack's chain of sections ends (OpenVSP's `OrderPolicy`; oml.md section 3.11)."""
+
+    #: At its last section, like a fuselage.
+    FREE = "free"
+    #: Back at its first, whose section and place the last one repeats: the surface is a ring.
+    LOOP = "loop"
+
+
 @dataclass(frozen=True, slots=True)
 class Station:
     name: str
@@ -615,6 +632,22 @@ class Station:
     #: The symmetry the station names beyond what the body's mirror planes give it. Its values are
     #: held whole here; the file holds only those of the cell the two leave.
     symmetry: StationSymmetry | None = None
+    #: In a stack, the section's offset from the one before, in that one's frame; None in a
+    #: fuselage. `x_m` is then the distance along the chain, where the loft is laid out before
+    #: each section is moved to its place (oml.md section 3.11).
+    delta_m: tuple[float, float, float] | None = None
+    #: In a stack, the section's turns about its own x, y and z after the offset, in that order.
+    rotation_rad: tuple[float, float, float] = NO_ROTATION
+
+
+def back_to_first(
+    at: placement.Placement,
+) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    """The offset and turns that bring a loop's last section, from `at` where the one before it
+    sits, back to the first one's place, as OpenVSP finds them."""
+    turn, offset = placement.inverse(at)
+    x, y, z = (float(v) + 0.0 for v in offset)
+    return (x, y, z), placement.rotation_angles(turn)
 
 
 def is_flat_point_end(point: Station, neighbor: Station, toward_neighbor: Direction) -> bool:
@@ -943,6 +976,8 @@ class Segment:
     #: OpenVSP's points along the whole body (`Tess_U`) of a kind without stations; a loft holds
     #: its points along on each span's last station instead.
     points_along: int | None = None
+    #: Set for a stack, whose stations are each placed from the one before (oml.md section 3.11).
+    stack: StackPolicy | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1072,6 +1107,22 @@ def crossed_slew(st: Station, cell: symmetry.Cell) -> tuple[str, str] | None:
     return None
 
 
+def off_planes(st: Station, planes: tuple[MirrorPlane, ...]) -> tuple[str, str] | None:
+    """Why a stack's section, placed from the one before, carries the body off a mirror plane, as
+    the field and what is wrong; None where it does not. Every section's place has to map each
+    plane to itself and each of its two sides to its own (oml.md section 3.11)."""
+    turn, offset = placement.step(st.delta_m, st.rotation_rad)
+    for plane in planes:
+        n = np.array(plane.normal)
+        moved = abs(float(offset @ n)) > SAME_PLACE * float(np.linalg.norm(offset))
+        if moved or float(np.linalg.norm(turn @ n - n)) > SAME_PLACE:
+            return "delta_m" if moved else "rotation_rad", (
+                f"moves the section off mirror plane {plane.name!r}; a stack's sections all stand "
+                "across its planes (oml.md section 3.11)"
+            )
+    return None
+
+
 def _oblique_rectangle(plane: str) -> str:
     return (
         f"is a rectangle, which is not symmetric about {plane}: only the planes "
@@ -1166,6 +1217,8 @@ class _Reader:
         self.source = source
         self.segment: str | None = None
         self.station: str | None = None
+        #: Whether the segment is a stack, whose sections may be left facing backward.
+        self.stack: StackPolicy | None = None
         #: The body's mirror planes, their cell, and the cell of the station being read.
         self.planes: tuple[MirrorPlane, ...] = ()
         self.body_cell = self.cell = symmetry.cell(())
@@ -1277,6 +1330,7 @@ class _Reader:
                 "tessellation",
                 "mirror_plane",
                 "copies",
+                "stack",
                 "station",
                 *KIND_TABLES,
             ),
@@ -1309,6 +1363,11 @@ class _Reader:
             raise self.fail(
                 "round", f"declares a round run of a loft's stations; a {kinds[0]} has none"
             )
+        self.stack = self.stack_policy(t["stack"]) if "stack" in t else None
+        if self.stack is not None and kinds:
+            raise self.fail("stack", f"places stations, and a {kinds[0]} has none")
+        if self.stack is not None and is_round:
+            raise self.fail("round", "declares a round run along one straight axis, not a stack")
         planes = self.mirror_planes(t.get("mirror_plane", []))
         copies = self.copies(t["copies"], planes) if "copies" in t else NO_COPIES
         if kinds:
@@ -1346,8 +1405,11 @@ class _Reader:
         if not isinstance(raw, list) or len(raw) < 2:
             raise self.fail("station", "must be an array of at least two stations")
         stations: list[Station] = []
+        at = placement.IDENTITY
         for i, entry in enumerate(raw):
-            stations.append(self.station_entry(entry, i, len(raw), stations, limits))
+            stations.append(self.station_entry(entry, i, len(raw), stations, limits, at))
+            if self.stack is not None and i:
+                at = placement.compose(at, self.step(stations[-1]))
         for point, neighbor, d in (
             (stations[0], stations[1], Direction.NEXT),
             (stations[-1], stations[-2], Direction.PREVIOUS),
@@ -1377,7 +1439,23 @@ class _Reader:
             location,
             rotation,
             parent,
+            stack=self.stack,
         )
+
+    def stack_policy(self, value: object) -> StackPolicy:
+        t = self.table(value, "stack")
+        self.keys(t, ("policy",), "stack.")
+        policy, names = t.get("policy", StackPolicy.FREE.value), [p.value for p in StackPolicy]
+        if policy not in names:
+            raise self.fail("stack.policy", f"{policy!r} is not one of {names}")
+        return StackPolicy(policy)
+
+    def step(self, st: Station) -> placement.Placement:
+        """The section's move from the one before, refused where it leaves a mirror plane."""
+        refusal = off_planes(st, self.planes)
+        if refusal is not None:
+            raise self.fail(*refusal)
+        return placement.step(st.delta_m, st.rotation_rad)
 
     def kind(self, table: str, value: object, limits: Limits | None) -> Kind:
         if table == "revolved":
@@ -1616,20 +1694,29 @@ class _Reader:
         count: int,
         before: Sequence[Station],
         limits: Limits | None,
+        at: placement.Placement = placement.IDENTITY,
     ) -> Station:
+        """The station at `index`; in a stack, `at` is where the section before it sits."""
         self.station = f"#{index}"
         t = self.table(entry, "station")
         name = self.string(self.required(t, "name", ""), "name")
         self.station = name
         if any(s.name == name for s in before):
             raise self.fail("name", "is used by an earlier station")
+        closing = self.stack is StackPolicy.LOOP and index == count - 1
+        if closing:
+            for key in ("section", "symmetry", "delta_m", "rotation_rad", "closure"):
+                if key in t:
+                    raise self.fail(
+                        key,
+                        "is not allowed on a loop's last station, which repeats the first one's "
+                        "section and place (oml.md section 3.11)",
+                    )
         self.keys(
             t,
             (
                 "name",
-                "x_m",
-                "y_m",
-                "z_m",
+                *(("x_m", "y_m", "z_m") if self.stack is None else ("delta_m", "rotation_rad")),
                 "continuity",
                 "points_along",
                 "symmetry",
@@ -1640,6 +1727,8 @@ class _Reader:
             "",
         )
         named = self.station_symmetry(t["symmetry"]) if "symmetry" in t else None
+        if closing:
+            named = before[0].symmetry
         self.cell = cell_of(self.planes, named)
         points_along = None
         if index == 0:
@@ -1651,9 +1740,14 @@ class _Reader:
             points_along = self.integer(
                 self.required(t, "points_along", ""), "points_along", POINTS_ALONG_RANGE
             )
-        x = self.number(self.required(t, "x_m", ""), "x_m")
-        if before and x < before[-1].x_m:
-            raise self.fail("x_m", f"{x!r} is behind the previous station's {before[-1].x_m!r}")
+        delta, turn = None, NO_ROTATION
+        if self.stack is not None:
+            delta, turn = self.move(t, index, at if closing else None)
+            x = before[-1].x_m + math.hypot(*delta) if before else 0.0
+        else:
+            x = self.number(self.required(t, "x_m", ""), "x_m")
+            if before and x < before[-1].x_m:
+                raise self.fail("x_m", f"{x!r} is behind the previous station's {before[-1].x_m!r}")
         y = self.number(t.get("y_m", 0.0), "y_m")
         z = self.number(t.get("z_m", 0.0), "z_m")
         if self.body_cell.inclined:
@@ -1666,7 +1760,12 @@ class _Reader:
         end = index in (0, count - 1)
         if end and continuity != 0:
             raise self.fail("continuity", "must be 0 at the first and last station")
-        section = self.section(self.required(t, "section", ""), end, limits)
+        if closing:
+            section = before[0].section
+        else:
+            section = self.section(self.required(t, "section", ""), end, limits)
+            if self.stack is StackPolicy.LOOP and isinstance(section, Point):
+                raise self.fail("section.type", "a loop has no end for a point to close")
         controls = self.controls(t.get("controls", {}), int(continuity))
         closure = OPEN
         if "closure" in t:
@@ -1675,6 +1774,8 @@ class _Reader:
                     "closure",
                     "is allowed only on the first or last station, and not on a point",
                 )
+            if self.stack is StackPolicy.LOOP:
+                raise self.fail("closure", "a loop closes on itself and has no end to close")
             closure = self.closure(t["closure"])
         # An end station has one span, so its controls toward the missing neighbor mean nothing;
         # they are dropped, so that a definition equals itself after a trip through a .vsp3.
@@ -1683,12 +1784,44 @@ class _Reader:
         if index == count - 1:
             controls[Direction.NEXT] = dict.fromkeys(Side, UNSET)
         out = Station(
-            name, x, y, z, int(continuity), section, controls, closure, points_along, named
+            name,
+            x,
+            y,
+            z,
+            int(continuity),
+            section,
+            controls,
+            closure,
+            points_along,
+            named,
+            delta,
+            turn,
         )
         refusal = _planes_refusal(out, self.planes)
         if refusal is not None:
             raise self.fail(*refusal)
         return out
+
+    def move(
+        self,
+        t: Mapping[str, object],
+        index: int,
+        closing: placement.Placement | None,
+    ) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+        """A stack's section's offset and turns from the one before: none on the first, and on a
+        loop's last, those back to the first from `closing`, where the one before it sits."""
+        if closing is not None:
+            return back_to_first(closing)
+        if index == 0:
+            for key in ("delta_m", "rotation_rad"):
+                if key in t:
+                    raise self.fail(key, "is not allowed on the first station: none is before it")
+            return NO_ROTATION, NO_ROTATION
+        delta = self.vector3(self.required(t, "delta_m", ""), "delta_m")
+        turn = self.vector3(t.get("rotation_rad", list(NO_ROTATION)), "rotation_rad")
+        if max(map(abs, turn)) > math.pi:
+            raise self.fail("rotation_rad", f"{turn!r} is outside [-pi, pi]")
+        return delta, turn
 
     def station_symmetry(self, value: object) -> StationSymmetry:
         names = [s.value for s in StationSymmetry]
@@ -2225,8 +2358,9 @@ class _Reader:
             curvature = given["curvature"][0] if "curvature" in given else None
             return SideControls(None, None, None, curvature)
         angle, field = given["angle_rad"]
-        if abs(angle) > math.pi / 2:
-            raise self.fail(field, f"{angle!r} is outside [-pi/2, pi/2]")
+        most, named = (math.pi / 2, "pi/2") if self.stack is None else (math.pi, "pi")
+        if abs(angle) > most:
+            raise self.fail(field, f"{angle!r} is outside [-{named}, {named}]")
         strength = DEFAULT_STRENGTH
         if "strength" in given:
             strength, field = given["strength"]
@@ -2406,6 +2540,8 @@ def _segment_lines(segment: Segment) -> list[str]:
         lines.append(f"rotation_rad = {_vector(segment.rotation_rad)}")
     if segment.parent is not None:
         lines.append(f"parent = {_string(segment.parent)}")
+    if segment.stack is not None:
+        lines += ["", "[segment.stack]", f"policy = {_string(segment.stack.value)}"]
     lines += ["", "[segment.tessellation]", f"points_round = {segment.points_round}"]
     if segment.points_along is not None:
         lines.append(f"points_along = {segment.points_along}")
@@ -2462,8 +2598,16 @@ def _segment_lines(segment: Segment) -> list[str]:
             "",
             "[[segment.station]]",
             f"name = {_string(st.name)}",
-            f"x_m = {_number(st.x_m)}",
         ]
+        closing = segment.stack is StackPolicy.LOOP and st is segment.stations[-1]
+        if segment.stack is None:
+            lines.append(f"x_m = {_number(st.x_m)}")
+        elif st is not segment.stations[0] and not closing:
+            if st.delta_m is None:
+                raise ValueError(f"station {st.name!r} of a stack has no offset")
+            lines.append(f"delta_m = {_vector(st.delta_m)}")
+            if st.rotation_rad != NO_ROTATION:
+                lines.append(f"rotation_rad = {_vector(st.rotation_rad)}")
         if st.y_m != 0.0:
             lines.append(f"y_m = {_number(st.y_m)}")
         if st.z_m != 0.0 and not inclined:
@@ -2472,9 +2616,10 @@ def _segment_lines(segment: Segment) -> list[str]:
             lines.append(f"continuity = {st.continuity}")
         if st.points_along is not None:
             lines.append(f"points_along = {st.points_along}")
-        if st.symmetry is not None:
+        if st.symmetry is not None and not closing:
             lines.append(f"symmetry = {_string(st.symmetry.value)}")
-        lines += ["", "[segment.station.section]", *_section_lines(st.section, cell)]
+        if not closing:
+            lines += ["", "[segment.station.section]", *_section_lines(st.section, cell)]
         if st.closure != OPEN:
             lines += ["", "[segment.station.closure]", f"type = {_string(st.closure.type.value)}"]
             used = CLOSURE_PARAMETERS[st.closure.type]

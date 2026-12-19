@@ -58,8 +58,8 @@ that the cowls are cut from. The equivalence check compares the solid with OpenV
 evaluation of the same `.vsp3`. The path below is built for today's section types, with
 controls set or left blank. Not yet built: a square corner whose two sides' second derivatives along the body differ
 (IP-OML-73, open in OQ-DES-OML71); the table airfoils, the cambered 16-series, the Kármán–Trefftz airfoil and some 4-digit mean lines
-(IP-OML-88 to IP-OML-90), and any airfoil at a station; stacks, a station's
-rotations and the Cobra (IP-OML-50, IP-OML-78, IP-OML-55, IP-OML-57, IP-OML-59); and an export that holds
+(IP-OML-88 to IP-OML-90), and any airfoil at a station; a fuselage station's
+rotations and the Cobra (IP-OML-50, IP-OML-78, IP-OML-55, IP-OML-59); and an export that holds
 the equivalence tolerances in a span of rounded rectangles, in a span closing to a point, and at a round, edge or
 sharp cap on an angled end, and one whose slew tips a section past its corner (IP-OML-92 to IP-OML-95, open in OQ-DES-OML88 to OQ-DES-OML91).
 
@@ -3279,8 +3279,19 @@ and the surface folds back past it, as OpenVSP's does.
 Measured against OpenVSP's stack on a bent duct, a twisted duct, a looped torus and a looped
 nacelle with a section stepped back, the construction adds nothing to the difference the same
 sections show as a fuselage, and every body builds as valid FreeCAD geometry
-([oml53_stack_prototype.csv](../data/oml53_stack_prototype.csv)). **Not yet implemented**
-(IP-OML-57).
+([oml53_stack_prototype.csv](../data/oml53_stack_prototype.csv)). **Implemented** (IP-OML-57):
+the tests hold the same five bodies to the prototype's figures, 3 × 10⁻⁵ to 1.2 × 10⁻⁴ m.
+
+A stack whose controls are blank differs from OpenVSP's by much more where its sections move
+sideways from one another: 9 to 74 mm on bent ducts 2.8 m long, by which controls are blank and the
+continuity ([oml57_stack_blank_controls.csv](../data/oml57_stack_blank_controls.csv)). This is the
+difference §3.3's solve was already decided to have from OpenVSP's, not one the stack adds:
+the same centers without turns are 4 to 29 mm apart as a fuselage, and OpenVSP's own stack and
+fuselage through them are one surface to 2 × 10⁻¹⁵ m.
+
+A loop gives neither its last station's section nor its place in the file, since both are the first's.
+A stack is refused the `round` declaration, since it has no one straight axis. Its angles may
+be up to ±π, twice a fuselage's limit, since OpenVSP's own nacelles turn back with angles of −165° and −180°.
 
 **A fuselage station may be rotated** (decided 2026-12-15, [OQ-DES-OML55](#open-questions)). It
 carries three rotations, one to one with OpenVSP's `XRotate`, `YRotate` and `ZRotate`, applied
@@ -3330,8 +3341,12 @@ The import reads a fuselage, a body of revolution (§3.9), and a pod, an ellipso
 void (`Negative_Volume_Flag`), and a station, or a body of revolution's section, that OpenVSP moves, turns or scales off its place
 (`DeltaX`, `DeltaY`, `Theta`, `Scale`, `ShiftLE`) or gives a chevron, since the definition holds
 none of these. **Implemented** (IP-OML-44). Each of the five moves OpenVSP's surface of today's nose
-by 0.014 to 0.021 m when set at one station; OpenVSP 3.50.5's fuselage section has no `DeltaZ`. The
-stack is read once its kind is built (IP-OML-57, [OQ-DES-OML53](#open-questions)).
+by 0.014 to 0.021 m when set at one station; OpenVSP 3.50.5's fuselage section has no `DeltaZ`.
+
+The import reads a stack (§3.11; IP-OML-57) with its offsets, turns and policy. It refuses, naming
+the station, what would move a section without the definition holding it: `Spin`, which renumbers the
+points around a section, a section's `VAlign`, and a turn on a point. A stack's `Origin` is left out, since
+OpenVSP 3.50.5 moves nothing by it.
 
 Before building, it checks that OpenVSP's own surface is symmetric about each specified plane,
 by evaluating it at mirrored points, and refuses the shape, naming the plane and the largest
@@ -3429,6 +3444,9 @@ definition's own stations go out with their own values; the added ones are gener
   different controls, as on today's tail, where a rounded rectangle departs from the section by up to
   0.81 mm, and where a circle meets a rounded rectangle, as on today's nose, where it departs by
   1.5 mm (measured 2026-12-11, [oml30_nose_controls.csv](../data/oml30_nose_controls.csv)).
+- **A stack is written with its own stations only** (IP-OML-57). The planes across the body above need one
+  straight axis, which a stack does not have. Its export is still checked, and reports a span over a
+  tolerance. How stations are added to it is [OQ-DES-OML92](#open-questions).
 - **Edit-curve spans** (decided 2026-12-10, [OQ-DES-OML27](#open-questions)). Every station of
   the span, the added ones and the definition's own two at its ends, is written as a closed
   cubic-Bézier edit curve of the loft's plane section, so that OpenVSP joins every pair of
@@ -3899,6 +3917,7 @@ judged (§6).
 | OQ-DES-OML89 | Where does the export put the stations it adds to a span that closes to a point? | Blocking IP-OML-93 |
 | OQ-DES-OML90 | How does the export hold a round, edge or sharp cap on an end the body leaves at an angle? | Blocking IP-OML-94 |
 | OQ-DES-OML91 | Where does the export put a section's four quarter points when its highest point has moved past a corner's joint? | Blocking IP-OML-95 |
+| OQ-DES-OML92 | How does the export add stations to a body whose sections do not stand across one straight axis: a stack, or a fuselage with a turned station? | Blocking IP-OML-96 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -8507,8 +8526,9 @@ recommendation's reasons are inferred to be theirs.
 
 **Caveats**
 
-- Blank controls are solved on the placed stations, not the straight axis; the solve keeps its
-  exactness under the move, but it has not been prototyped or compared with OpenVSP's (IP-OML-57).
+- Blank controls are solved on the placed stations, not the straight axis. Built and compared with
+  OpenVSP's since (IP-OML-57): they differ where sections move sideways, as a fuselage's do by the
+  solve already decided in §3.3 (§3.11).
 - Twist magnifies the difference between how the loft and OpenVSP pair the points of two different
   rounded rectangles (4.4 × 10⁻⁴ m on the measured duct, against 9.2 × 10⁻⁵ m untwisted); the
   equivalence check reports it (§6).
@@ -11654,6 +11674,67 @@ measured with the equivalence check ([oml91_quarter_points.csv](../data/oml91_qu
 | Circle to rounded rectangle, slew 10° | 6 | 0.076 mm, 2.5° | 0.076 mm, 2.5° |
 | Today's tail | 9 | 0.083 mm, 1.7° | 0.083 mm, 1.7° |
 
+### OQ-DES-OML92 — How the export adds stations to a body whose sections do not stand across one axis — OPEN
+
+**Problem**
+
+OpenVSP and this tool draw slightly different surfaces between the same cross-sections. The export therefore adds
+cross-sections (*stations*) inside a span, cut from the FreeCAD solid, until OpenVSP's surface is within the tolerances:
+0.1 % of the body's width or height, whichever is larger, and 3° between the surfaces' directions. It cuts them with planes square to the body's one
+straight axis.
+
+Two kinds of body have no such axis. A *stack* places and turns each section from the one before, so a duct can bend. A fuselage can also have
+a station turned about its center, for example to meet a sloping bulkhead. A plane square to a fixed axis then cuts
+such a body askew, crosses the neighboring stations, or misses it.
+
+The export therefore writes these bodies with the definition's own stations and no others. On five bent or twisted ducts 2.8 m long and 0.3
+to 0.5 m wide, whose distance tolerances are 0.4 and 0.5 mm, OpenVSP's surface is then 0.7 to 27 mm and 2.8° to 26° off. The check
+reports it, but nothing brings the file within tolerance. Bodies whose stations are all unturned are not
+affected, and today's nose and tail are among them.
+
+**Alternatives**
+
+1. **Write the body's own stations and let the check report,** as now.
+   *Benefits.* Nothing changes, and the file has only the stations the designer drew.
+   *Drawbacks.* None of the bodies measured is within its tolerances.
+   *Prerequisites.* None.
+2. **Write the loft's own controls as values, where the definition leaves them blank.** A blank control means "find a smooth
+   value", and the two tools find different ones.
+   *Benefits.* No station is added. On blank bent ducts the distance falls from 9.4 to 2.1 mm and from 27 to 5.1 mm.
+   *Drawbacks.* It still misses the distance tolerance, and it does nothing where the controls are already set. Blank controls no longer come back blank on import.
+   *Prerequisites.* None.
+3. **Cut the added stations with planes that turn gradually along the span.** A plane part way along the span stands through the middle of the surface
+   there, and its frame is turned from the first station's to the second's in the same proportion. The planes at the span's two ends are then the
+   stations' own. Each section, the two ends included, is written as a closed curve, and placed in OpenVSP by its
+   own offset and turns, which both kinds of body already hold. Stations are added until the check passes, as on other bodies.
+   *Benefits.* Every body measured comes within its tolerances: with 1 to 2 stations added to each span where the controls are blank, 8 to 12
+   where they are set.
+   *Drawbacks.* The file has many stations the designer did not draw. A span that turns sharply enough for neighboring
+   planes to meet inside the body cannot be cut, and would have to be refused.
+   *Prerequisites.* OQ-DES-OML91 decided for its alternative 2, the quarter points always at the middles of the sides. With the rule
+   in force, a twisted rounded rectangle is refused, or comes out 15 mm off.
+
+**Recommendation**
+
+Alternative 3. It is the only one that brings these bodies within tolerance, and it extends the method other bodies already use.
+
+**Evidence**
+
+*2026-12-19.* Five ducts of four sections each were exported as stacks, built in OpenVSP 3.50.5 and measured
+against the FreeCAD solid with the equivalence check ([oml92_stack_stations.csv](../data/oml92_stack_stations.csv)). Alternative 3 has the
+quarter points at the side middles. Stations are the number added to each span.
+
+| Body | Controls | Own stations (1) | Controls written (2) | Turning planes (3) |
+| --- | --- | --- | --- | --- |
+| Circles, bent | blank | 9.39 mm, 3.2° | 2.14 mm, 1.0° | 2 stations: 0.24 mm, 0.1° |
+| Rounded rectangles, bent | blank | 27.5 mm, 26° | 5.15 mm, 7.8° | 2 stations: 0.05 mm, 0.1° |
+| Rounded rectangles, twisted | square to the section | 0.75 mm, 2.8° | the same | 8 stations: 0.24 mm, 0.5° |
+| Rounded rectangles, bent | at an angle | 4.08 mm, 10.8° | the same | 8 stations: 0.72 mm, 0.8°; 12: 0.28 mm, 0.4° |
+| Circle to rounded rectangles to circle, bent | square to the section | 6.81 mm, 9.6° | the same | 8 stations: 0.43 mm, 0.5° |
+
+On the twisted duct 4 stations are worse than 2, 0.82 mm against 0.61 mm, so the count has to be found by
+measuring and not by halving an estimate.
+
 ## Test Strategy
 
 ### Unit Tests
@@ -11757,7 +11838,17 @@ measured with the equivalence check ([oml91_quarter_points.csv](../data/oml91_qu
 | `test_oml_import_axial_copy_round_trips` | Today's test nose with the YZ copy and three copies about $x$ | Exports to the YZ flag, the $x$ axis flag and a count of 3, and imports equal |
 | `test_oml_import_copy_in_component_frame_refused` | A copy with `Sym_Ancestor_Origin_Flag` off | Import refuses, naming the component and the frame |
 | `test_oml_import_copy_in_mirror_plane_refused` | A model copied in the XZ plane, imported with the mirror plane y = 0 | Import refuses, naming the plane |
-| `test_oml_import_other_kind_refused` | A stack | Import refuses it, naming its kind |
+| `test_oml_import_other_kind_refused` | A component of a kind the definition does not hold | Import refuses it, naming its kind |
+| `test_oml_stack_is_openvsp_stack` | The five bodies of OQ-DES-OML53: bent and twisted round ducts, a bent rounded-rectangle duct, a torus and a nacelle | Each moved loft lies on OpenVSP's stack, and its sections laid straight on OpenVSP's fuselage, within 1 % over the prototype's distance |
+| `test_oml_stack_without_turns_is_the_fuselage` | Sections offset and not turned, with set and with blank controls | The stack's surface is the fuselage's within 10⁻¹² m |
+| `test_oml_stack_blank_controls_do_not_depend_on_the_frame` | Circles in the same planes, each frame turned about its own axis | The same surface |
+| `test_oml_stack_joins_smoothly_at_its_sections`, `test_oml_stack_loop_closes_in_position` | The bent duct; the torus | One direction on both sides of each section; the last section's points are the first's, and no end is left to close |
+| `test_oml_stack_scales` | The bent duct at twice the unit size | Every point twice as far |
+| `test_oml_stack_definition_file_round_trips`, `test_oml_stack_export_and_import_keep_every_value` | The five bodies, through the file and through OpenVSP | Read back equal; every section and control equal and every offset and turn within 10⁻¹² |
+| `test_oml_stack_off_its_mirror_plane_refused`, `test_oml_stack_invalid_value_named` | A station stepped off a mirror plane; an unknown policy; a place given to the first station or a loop's last; `x_m` in a stack | Refused, naming the station and the key |
+| `test_oml_stack_import_moved_section_refused`, `test_oml_stack_import_capped_loop_refused`, `test_oml_stack_import_off_its_mirror_plane_refused` | A stack's section with `Spin` or `VAlign` set; a looped stack with an end cap; the torus with the plane y = 0 given | Import refuses, naming the section |
+| `test_oml_stack_round_cap_stands_on_a_bent_end` | The bent round duct, its last station closed by a round cap | The equivalence check passes, the caps within 0.1 mm |
+| `test_oml_stack_builds_and_passes_the_check` | The five bodies in FreeCAD | One valid closed solid each, the loops with no planar face, and the equivalence check passes |
 | `test_oml_import_void_refused` | A fuselage with `Negative_Volume_Flag` set | Import refuses, naming the component and the flag |
 | `test_oml_import_moved_station_refused` | A station with `DeltaX`, `DeltaY`, `Theta`, `Scale` or `ShiftLE` off OpenVSP's default, no mirror plane given | Import refuses, naming the station and the parameter |
 | `test_oml_import_chevron_refused` | A chevron on the last station | Import refuses, naming the station |
@@ -11821,6 +11912,7 @@ measured with the equivalence check ([oml91_quarter_points.csv](../data/oml91_qu
 | `test_oml_export_points_along_are_shared_out` | Today's tail with 10 points along its span and 3 stations added | 4 points on each of the four parts, 12 facets for the 9 the span had |
 | `test_oml_plane_section_lies_on_the_loft` | The section cut from today's tail at its first station | Each of its knots lies on that station's own section, within the 0.1 mm the check can resolve |
 | `test_oml_export_quarter_point_past_a_corner_refused` | A span of rounded rectangles with a slew of 5° at one end, cut as edit curves | Refused, naming the span and OQ-DES-OML91 |
+| `test_oml_export_stack_keeps_its_own_stations` | A bent stack measured over a tolerance | Written with its own stations and no others, and the report still names the span |
 | `test_oml_equivalence_skips_the_normal_at_a_point` | A pointed tip run to a circle, exported with no station added | The largest angle between the normals is under 5°, and not at the point, where it read 24.5° |
 | `test_oml_export_rounded_span_waits_for_its_question` | A span of rounded rectangles measured over a tolerance | Refused, naming the span and OQ-DES-OML88 |
 | `test_oml_openvsp_surface_passes_through_added_sections` | The pentagon span at several counts, built in OpenVSP | Its surface within 0.005 mm of every section written |

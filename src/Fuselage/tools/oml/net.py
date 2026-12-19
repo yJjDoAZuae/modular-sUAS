@@ -19,7 +19,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from oml import caps, loft, pod, revolved
+from oml import caps, loft, pod, revolved, stack
 from oml import definition as od
 from oml import placement as pl
 
@@ -59,6 +59,10 @@ def _scaled_section(s: od.Section, u: float) -> od.Section:
     return replace(s, width_m=s.width_m * u, height_m=s.height_m * u)
 
 
+def _times(v: tuple[float, float, float], u: float) -> tuple[float, float, float]:
+    return v[0] * u, v[1] * u, v[2] * u
+
+
 def scaled(definition: od.Segment, u: float) -> od.Segment:
     """The segment at unit size `u`: every length times `u`. Angles, and strengths and
     curvatures, which are multiples of each station's length scale (section 2.5), are unchanged, so
@@ -91,6 +95,7 @@ def scaled(definition: od.Segment, u: float) -> od.Segment:
             y_m=st.y_m * u,
             z_m=st.z_m * u,
             section=_scaled_section(st.section, u),
+            delta_m=None if st.delta_m is None else _times(st.delta_m, u),
         )
         for st in definition.stations
     )
@@ -107,11 +112,12 @@ def _plain(patch: loft.Patch) -> dict:
 
 
 def cell_patches(definition: od.Segment) -> list[loft.Patch]:
-    """Every patch of the symmetry cell, in m: the loft's, then the end caps'."""
+    """Every patch of the symmetry cell, in m, in the segment's frame: the loft's, then the end
+    caps'. A loop has no ends, so none."""
     out = loft.loft(definition)
     for end in (caps.FIRST_END, caps.LAST_END):
         out += caps.cell_cap_patches(definition, end)
-    return out
+    return stack.placed(definition, out)
 
 
 def outline(definition: od.Segment) -> list[dict]:
@@ -159,13 +165,18 @@ def round_caps(definition: od.Segment) -> list[dict]:
     return out
 
 
-def flat_ends_mm(definition: od.Segment) -> list[float]:
-    """Where each end that is not a point, and not a protruding cap, is closed by a planar face."""
-    out = []
+def flat_ends(definition: od.Segment) -> list[dict]:
+    """The plane of each end that is not a point and not a protruding cap, which a planar face
+    closes: a point of it, in mm, and its normal. A loop has none."""
+    out: list[dict] = []
+    if definition.stack is od.StackPolicy.LOOP:
+        return out
+    places = pl.stations(definition) if definition.stack is not None else None
     for end in (caps.FIRST_END, caps.LAST_END):
         st = definition.stations[end]
         if not isinstance(st.section, od.Point) and st.closure.type in PLANAR_CLOSURES:
-            out.append(st.x_m * MM_PER_M)
+            turn, at = places[end] if places else (np.eye(3), np.array([st.x_m, 0.0, 0.0]))
+            out.append({"point": (at * MM_PER_M).tolist(), "normal": turn[:, 0].tolist()})
     return out
 
 
@@ -213,7 +224,7 @@ def control_net(definition: od.Segment, u: float = 1.0, placement: tuple | None 
         if body.kind is not None or turned is not None
         else [_plain(p) for p in cell_patches(body)],
         "mirror_normals": [list(p.normal) for p in body.mirror_planes],
-        "flat_ends_mm": [] if body.kind is not None else flat_ends_mm(body),
+        "flat_ends": [] if body.kind is not None else flat_ends(body),
         "copies": {
             "planes": [list(n) for n in copies.planes],
             "axis": None if copies.axis is None else list(copies.axis),

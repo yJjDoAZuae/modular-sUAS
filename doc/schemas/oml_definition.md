@@ -49,7 +49,8 @@ that kind of OpenVSP body, which has no stations
 ([oml.md §3.11](../design/oml.md#311-other-openvsp-bodies)). A segment holds exactly one of
 `station` and a kind table: holding both, or neither, is refused, naming the segment. The kinds
 so far are the pod, `[segment.pod]`, the ellipsoid, `[segment.ellipsoid]`, the Cobra,
-`[segment.cobra]`, and the revolved cross-section, `[segment.revolved]`. Several segments are fused into one solid
+`[segment.cobra]`, and the revolved cross-section, `[segment.revolved]`. A stack keeps its stations and adds the table
+`[segment.stack]`, which says how each is placed. Several segments are fused into one solid
 where they overlap along the body ([oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored)),
 and the import and export carry each as a component of its name. Segments that do not meet are
 kept as one compound of separate solids (oml.md §3.2); the rendered views take one segment, and the cowls one
@@ -70,6 +71,7 @@ segment without copies (cowl.md OQ-DES-CW44).
 | `ellipsoid` | table | — | Not with `station` or another kind | The segment is OpenVSP's ellipsoid, below |
 | `cobra` | table | — | Not with `station` or another kind | The segment is OpenVSP's Cobra, below |
 | `revolved` | table | — | Not with `station` or another kind | The segment is one cross-section swept around its axis, below |
+| `stack` | table | — | Optional; only with `station`; not with `round` or a kind table | The segment is OpenVSP's stack: each station is placed from the one before, below |
 
 ### `limits`
 
@@ -253,6 +255,18 @@ is read and carried to and from OpenVSP, and refused when the body is built
 | `mean_height` | float | — | ∈ [0, 1]; optional, default 0 | The height of the middle between the two surfaces' full heights (`Camber`) |
 | `corner_t` | array of floats | — | Optional; one for each corner, rising from 0 to 4, the lower surface's below 2 and the upper's above | OpenVSP's parameter $t$ at each corner, around from the trailing edge under to the leading edge and back over. Not part of the shape. Left out, it is OpenVSP's own |
 
+### `[segment.stack]`
+
+OpenVSP's stack ([oml.md §3.11](../design/oml.md#311-other-openvsp-bodies)): a loft whose stations
+are each placed from the one before by an offset and three turns, instead of by a position along
+one straight axis. It is read and written as OpenVSP's `STACK` component. Its stations give
+`delta_m` and `rotation_rad` in place of `x_m`, `y_m` and `z_m`, and hold everything else a
+station holds.
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `policy` | string | — | ∈ {`free`, `loop`}; optional, default `free` | `free`: the stack ends at its last station, as a fuselage does. `loop`: it returns to its first station and closes into a ring (OpenVSP's `OrderPolicy`) |
+
 ### `[segment.tessellation]`
 
 The number of points OpenVSP's analysis tools facet the body with around it
@@ -375,9 +389,11 @@ the cowls refuse a segment with copies (cowl.md OQ-DES-CW44).
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
 | `name` | string | — | Unique among the segment's stations | How errors refer to the station |
-| `x_m` | float | m | Not less than the previous station's | Position along the segment's own $x$ axis, from its origin. Two stations may share it. The import starts a segment's stations at 0 and carries where the first one sits in `location_m` |
-| `y_m` | float | m | Optional, default 0 | Section center's offset toward $+y$ |
-| `z_m` | float | m | Optional, default 0 | Section center's offset upward |
+| `x_m` | float | m | Required, and not in a stack; not less than the previous station's | Position along the segment's own $x$ axis, from its origin. Two stations may share it. The import starts a segment's stations at 0 and carries where the first one sits in `location_m` |
+| `y_m` | float | m | Optional, default 0; not in a stack | Section center's offset toward $+y$ |
+| `z_m` | float | m | Optional, default 0; not in a stack | Section center's offset upward |
+| `delta_m` | array of 3 floats | m | Only in a stack, and required there, but for the first station and a loop's last, where it is refused; keeps the station on every mirror plane | Where this section's center is from the previous station's, in the previous station's own frame (OpenVSP's `XDelta`, `YDelta`, `ZDelta`) |
+| `rotation_rad` | array of 3 floats | rad | Only in a stack; optional, default `[0.0, 0.0, 0.0]`; each ∈ [−π, π]; refused where `delta_m` is; maps every mirror plane to itself | This section's turns from the previous station's frame, after the offset: about its own $x$, then its own $y$, then its own $z$ (OpenVSP's `XRotate`, `YRotate`, `ZRotate`, which are in degrees and converted at the file boundary) |
 | `symmetry` | string | — | ∈ {`left_right`, `top_bottom`, `both`}; optional, default none; not what the segment's mirror planes already give | The section's own symmetry, whose values the reader derives (`[[segment.mirror_plane]]`, above) |
 | `continuity` | integer | — | ∈ {0, 1, 2}; 0 at the first and last station; optional, default 0 | Parametric continuity along the body at this station (OpenVSP's `ContinuityTop`) |
 | `points_along` | integer | — | ∈ [2, 1000]; required on every station but the first, refused on the first | Points along the span from the previous station to this one (OpenVSP's `SectTess_U` on this station's cross-section). Where an export adds stations inside the span, it divides these among the span's segments ([oml.md §5](../design/oml.md#5-export-to-openvsp--5)) |
@@ -385,8 +401,12 @@ the cowls refuse a segment with copies (cowl.md OQ-DES-CW44).
 | `controls` | table | — | Optional | The loft controls, below |
 | `closure` | table | — | Optional; only on the first or last station, and not on a `point` | How OpenVSP closes the body at this end, below |
 
-A station rotated out of the body's plane is not representable. OpenVSP's rotations of a
-cross-section are not part of this layout, and the import refuses a model that uses them.
+A loop's last station is the first one again, so its section, symmetry, place and closure are the
+first's and the file may not give them; it keeps its own `name`, `points_along` and `controls`. No station
+of a loop has a `closure` or is a `point`.
+
+A fuselage's station cannot be rotated. OpenVSP's rotations of a fuselage's cross-section are not
+part of this layout, and the import refuses a model that uses them.
 
 ### `[segment.station.section]`
 
@@ -536,9 +556,9 @@ keys:
 
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
-| `angle_rad` | float | rad | ∈ [−π/2, π/2] | Angle of the lengthwise tangent from the body axis toward the section's outward normal. Present means set (OpenVSP's `AngleSet`) |
+| `angle_rad` | float | rad | ∈ [−π/2, π/2]; in a stack, ∈ [−π, π] | Angle of the lengthwise tangent from the body axis toward the section's outward normal. Present means set (OpenVSP's `AngleSet`) |
 | `strength` | float | — | > 0; requires `angle_rad` | Speed of the lengthwise curve, as a multiple of the station's length scale |
-| `slew_rad` | float | rad | ∈ [−π/2, π/2]; requires `angle_rad`; 0 on a side whose middle a mirror plane crosses | Turn of the tangent around the outward normal |
+| `slew_rad` | float | rad | ∈ [−π/2, π/2], in a stack ∈ [−π, π]; requires `angle_rad`; 0 on a side whose middle a mirror plane crosses | Turn of the tangent around the outward normal |
 | `curvature` | float | — | Any | Second lengthwise derivative, as a multiple of the length scale. Present means set (OpenVSP's `CurveSet`). Without `angle_rad`, the bend is along the section's outward normal ([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)) |
 
 `strength` defaults to 1 and `slew_rad` to 0 where `angle_rad` is present. A side with no

@@ -66,6 +66,7 @@ from numpy.typing import NDArray
 from oml import definition as od
 from oml import free_form as ff
 from oml import lengthwise as lw
+from oml import placement as pl
 from oml import sections as sec
 from oml import symmetry
 
@@ -289,6 +290,10 @@ class Solved:
 
     run: tuple[tuple[SpanStation | None, SpanStation | None], ...]
     rows: tuple[np.ndarray, ...]
+    #: In a stack, the move that takes each station of the run from where it is laid out to where
+    #: it sits from this one, so that what is found is in this station's own frame. Empty in a
+    #: fuselage, whose stations sit where they are laid out (section 3.11).
+    moves: tuple[pl.Placement, ...] = ()
     cache: dict = field(default_factory=dict, compare=False, repr=False)
 
 
@@ -1365,7 +1370,11 @@ def _solved_parts(
             if key not in solved.cache:
                 own = next(x for x in towards if x is not None)
                 solved.cache[key] = _own_curve(own, piece)
-            parts.append((float(row[k]), *solved.cache[key]))
+            num, w = solved.cache[key]
+            if solved.moves:
+                turn, shift = solved.moves[k]
+                num = _sum(num @ turn.T, np.outer(w, shift))
+            parts.append((float(row[k]), num, w))
         for s, there in enumerate(towards):
             for o in (0, 1):
                 weight = float(row[n + lw.VALUES * k + 2 * o + s])
@@ -1377,7 +1386,10 @@ def _solved_parts(
                 if key not in solved.cache:
                     solved.cache[key] = piece_terms(_one_side(there, side, kept), piece)
                 terms = solved.cache[key]
-                parts.append((weight, *_tidy((terms.d, terms.e)[o], terms.w)))
+                num, w = _tidy((terms.d, terms.e)[o], terms.w)
+                if solved.moves:
+                    num = num @ solved.moves[k][0].T
+                parts.append((weight, num, w))
     return parts
 
 
@@ -2037,7 +2049,9 @@ def as_built(definition: od.Segment) -> tuple[od.Segment, frozenset[int]]:
         for q, side in enumerate(od.Side):
             if not lw.joins(settings[q][k]):
                 continue
-            rows = weights[q] @ _middle_values(definition, first, last, q)
+            rows = weights[q] @ _seen_from(
+                definition, k, first, last, _middle_values(definition, first, last, q)
+            )
             _, normal, along = ff.middle(st, sec.Section(()), q)
             for d, direction in enumerate((od.Direction.PREVIOUS, od.Direction.NEXT)):
                 at = lw.VALUES * (k - first) + d
@@ -2079,6 +2093,46 @@ def _as_controls(d: Vec, e: Vec, normal: Vec, along: Vec, scale_m: float) -> od.
         - math.sin(angle) * (math.cos(slew) * float(e[0]) + math.sin(slew) * float(e[1:] @ along))
     ) / scale_m
     return od.SideControls(angle, speed / scale_m, slew, curvature)
+
+
+def _moves_from(definition: od.Segment, k: int, first: int, last: int) -> tuple[pl.Placement, ...]:
+    """In a stack, the move of each station from `first` to `last` from where the loft lays it out
+    to where it sits from station k, in the frame station k is laid out in; none in a fuselage."""
+    if definition.stack is None:
+        return ()
+    at = stack_moves(definition)
+    back = pl.inverse(at[k])
+    return tuple(pl.compose(back, at[j]) for j in range(first, last + 1))
+
+
+def stack_moves(definition: od.Segment) -> list[pl.Placement]:
+    """For each station of a stack, the move from where the loft lays it out, at its distance along
+    a straight axis, to its place (oml.md section 3.11)."""
+    return [
+        pl.compose(at, (np.eye(3), np.array([-st.x_m, -st.y_m, -st.z_m])))
+        for at, st in zip(pl.stations(definition), definition.stations, strict=True)
+    ]
+
+
+def station_places(definition: od.Segment) -> list[pl.Placement]:
+    """For each station, the move from where the loft lays it out to where it sits in the segment:
+    none in a fuselage."""
+    if definition.stack is None:
+        return [pl.IDENTITY] * len(definition.stations)
+    return stack_moves(definition)
+
+
+def _seen_from(
+    definition: od.Segment, k: int, first: int, last: int, values: np.ndarray
+) -> np.ndarray:
+    """A run's points and derivatives, ordered as `lengthwise.weights` takes them, in the frame of
+    station k."""
+    n, out = last - first + 1, values.copy()
+    for j, (turn, shift) in enumerate(_moves_from(definition, k, first, last)):
+        of_j = slice(n + lw.VALUES * j, n + lw.VALUES * (j + 1))
+        out[j] = turn @ values[j] + shift
+        out[of_j] = values[of_j] @ turn.T
+    return out
 
 
 def _middle_values(definition: od.Segment, first: int, last: int, side: int) -> np.ndarray:
@@ -2229,9 +2283,13 @@ def layout(definition: od.Segment, i: int) -> Span:
             )
             if any(w.shape != (lw.VALUES * n, (1 + lw.VALUES) * n) for w in weights):
                 raise AssertionError("the run's weights are not the run's size")
-            solved = replace(
-                ss, added=(), solved=Solved(laid, tuple(w[rows] for w in weights), cache)
+            found = Solved(
+                laid,
+                tuple(w[rows] for w in weights),
+                _moves_from(definition, i + e, first, last),
+                cache,
             )
+            solved = replace(ss, added=(), solved=found)
             if isinstance(ss.station.section, od.FreeForm):
                 # Every side's solve already leaves each sharp point in one direction.
                 if not all(_solved_alike(solved, 0, side) for side in range(1, 4)):
@@ -2241,8 +2299,7 @@ def layout(definition: od.Segment, i: int) -> Span:
             joined, said = solved_sharp_points(definition, solved, label)
             ends[e] = (joined, whole)
             notes.extend(said)
-    found = bool(found_at & {i, i + 1})
-    return Span(i, ends[0][0], ends[1][0], label, tuple(notes), found)
+    return Span(i, ends[0][0], ends[1][0], label, tuple(notes), bool(found_at & {i, i + 1}))
 
 
 def run_weights(
@@ -2310,7 +2367,8 @@ def span_patches(definition: od.Segment, i: int) -> list[Patch]:
                 f"FreeCAD's {MAX_DEGREE}"
             )
         blank = span.found or any(ss.solved is not None for ss in (span.a, span.b))
-        if blank and runs_backward(patch):
+        # A stack may turn back on itself, so its surface has no one way forward.
+        if definition.stack is None and blank and runs_backward(patch):
             raise LoftRefused(
                 f"{span.label}: with its blank controls found, the surface runs backward along "
                 f"the body on piece {piece}; set a control, or move a station"
@@ -2489,6 +2547,9 @@ def _run_values(
             if there is None:
                 continue
             c, d, e = _defined_terms(_one_side(there, side, kept), piece, f)
+            if solved.moves:
+                turn, shift = solved.moves[k]
+                c, d, e = turn @ c + shift, turn @ d, turn @ e
             values[k] = np.zeros(3) if kept == SLID else c
             values[n + lw.VALUES * k + s] = d
             values[n + lw.VALUES * k + 2 + s] = e
