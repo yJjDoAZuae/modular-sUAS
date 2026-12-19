@@ -1,7 +1,9 @@
-"""Where a stack's sections carry its loft (oml.md section 3.11; IP-OML-57).
+"""Where a stack's sections, or a fuselage's turned ones, carry its loft (oml.md section 3.11;
+IP-OML-57, IP-OML-59).
 
 A stack is lofted as if its sections stood along one straight axis, each as far from the one before
-as their centers are apart, and each span is then moved into place: of the six rows of control
+as their centers are apart, and a fuselage as if none of its stations were turned. Each span is then
+moved into place: of the six rows of control
 points a span has along the body, the three at a station are a point of its section and that
 station's own directions and curvatures, so they go where the station goes. A rigid motion keeps
 points, vectors and weights, so the patches stay exact.
@@ -22,10 +24,10 @@ ROWS_OF_A_STATION = 3
 
 
 def placed(segment: od.Segment, patches: list[loft.Patch]) -> list[loft.Patch]:
-    """A loft's patches, or its end caps', where the stack puts them; a fuselage's as they are."""
-    if segment.stack is None:
+    """A loft's patches, or its end caps', where the segment's stations put them."""
+    if not segment.moved:
         return patches
-    at = loft.stack_moves(segment)
+    at = loft.station_places(segment)
     last = len(at) - 1
     out = []
     for patch in patches:

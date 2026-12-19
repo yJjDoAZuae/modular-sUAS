@@ -50,7 +50,8 @@ STACK = "STACK"
 STACK_NAME = "Stack"
 STACK_RELATIVE = 1.0  # `vsp.REL`: placed by its offsets, not by where it ends up
 ORDER_POLICY = {od.StackPolicy.FREE: 0, od.StackPolicy.LOOP: 1}
-#: A stack's section's offset and turns from the one before, in meters and degrees.
+#: A stack's section's offset from the one before, in meters, and any section's turns, in degrees:
+#: a stack's from the one before, a fuselage's about its center.
 DELTA_PARMS = ("XDelta", "YDelta", "ZDelta")
 TURN_PARMS = ("XRotate", "YRotate", "ZRotate")
 
@@ -605,7 +606,12 @@ def _place(st: od.Station, x0: float, length: float) -> dict[str, float]:
         "XLocPercent": (st.x_m - x0) / length,
         "YLocPercent": st.y_m / length,
         "ZLocPercent": st.z_m / length,
+        **_turns(st),
     }
+
+
+def _turns(st: od.Station) -> dict[str, float]:
+    return {n: math.degrees(a) for n, a in zip(TURN_PARMS, st.rotation_rad, strict=True)}
 
 
 def _stack_place(definition: od.Segment, i: int) -> dict[str, float]:
@@ -620,7 +626,7 @@ def _stack_place(definition: od.Segment, i: int) -> dict[str, float]:
     return {
         "XSAbsRelFlag": STACK_RELATIVE,
         **dict(zip(DELTA_PARMS, st.delta_m, strict=True)),
-        **{n: math.degrees(a) for n, a in zip(TURN_PARMS, st.rotation_rad, strict=True)},
+        **_turns(st),
     }
 
 
@@ -1064,9 +1070,9 @@ SYMMETRY_U_SAMPLES = 21
 SYMMETRY_W_SAMPLES = 32
 
 #: Cross-section placement OpenVSP allows and the definition does not hold (oml_definition.md).
-UNSUPPORTED_PLACEMENT = ("XRotate", "YRotate", "ZRotate", "Spin")
-#: The same of a stack's section, whose turns the definition holds; `VAlign` shifts its curve
-#: along its own vertical by a share of its height.
+UNSUPPORTED_PLACEMENT = ("Spin",)
+#: The same of a stack's section; `VAlign` shifts its curve along its own vertical by a share of
+#: its height.
 STACK_UNSUPPORTED = ("Spin", "VAlign")
 
 #: A station's own move, turn and scale of its curve in the section's plane, at OpenVSP's defaults.
@@ -1479,6 +1485,7 @@ def read_segment(
                 "x_m": _get(vsp, xs, "XLocPercent") * length,
                 "y_m": _get(vsp, xs, "YLocPercent") * length,
                 "z_m": _get(vsp, xs, "ZLocPercent") * length,
+                "rotation_rad": _read_turns(vsp, xs),
             }
         stations.append(
             od.Station(
@@ -1491,16 +1498,17 @@ def read_segment(
                 points_along=None if i == 0 else int(_get(vsp, xs, "SectTess_U")),
             )
         )
-    if stack:
-        _refuse_turned_point(name, stack, stations)
+    if stack is od.StackPolicy.LOOP and isinstance(stations[0].section, od.Point):
+        # The last section would repeat the point, and nothing would be closed.
+        raise ModelRefused(f"{name!r}: a looped stack's first section is a point")
     kept = tuple(_flat_ends(stations))
     if stack:
         # A dropped first point leaves the next section at the origin, where the point was.
         kept = (replace(kept[0], delta_m=ZERO, rotation_rad=ZERO), *kept[1:])
-        for st in kept[1:]:
-            refusal = od.off_planes(st, mirror_planes)
-            if refusal is not None:
-                raise ModelRefused(f"station {st.name!r}: {refusal[0]} {refusal[1]}")
+    for st in kept:
+        refusal = od.off_planes(st, mirror_planes)
+        if refusal is not None:
+            raise ModelRefused(f"station {st.name!r}: {refusal[0]} {refusal[1]}")
     # A fuselage of circles on its axis with the same controls on all sides is read as round
     # (oml.md section 3.9): the same surface, built by revolving its outline.
     is_round = stack is None and od.round_refusal(kept) is None
@@ -1525,23 +1533,12 @@ def _read_step(
     """A stack's section's offset and turns from the one before. OpenVSP keeps them up to date
     where the section is placed absolutely (`XSAbsRelFlag`), so they are read either way."""
     x, y, z = (_get(vsp, xs, p) for p in DELTA_PARMS)
-    rx, ry, rz = (math.radians(_get(vsp, xs, p)) for p in TURN_PARMS)
-    return (x, y, z), (rx, ry, rz)
+    return (x, y, z), _read_turns(vsp, xs)
 
 
-def _refuse_turned_point(name: str, policy: od.StackPolicy, stations: Sequence[od.Station]) -> None:
-    """Refuse what closing an end by a flat point would lose: in a loop, whose last section would
-    repeat a point; and where the section after a first point is turned from it."""
-    first, second = stations[:2]
-    if policy is od.StackPolicy.LOOP and isinstance(first.section, od.Point):
-        raise ModelRefused(
-            f"{name!r}: a looped stack whose first section is a point closes nothing"
-        )
-    if od.is_flat_point_end(first, second, od.Direction.NEXT) and any(second.rotation_rad):
-        raise ModelRefused(
-            f"{name!r}: the section after the flat point at its start is turned from it; turn the "
-            "component instead, and leave the section as its first"
-        )
+def _read_turns(vsp: ModuleType, xs: str) -> tuple[float, float, float]:
+    x, y, z = (math.radians(_get(vsp, xs, p)) for p in TURN_PARMS)
+    return x, y, z
 
 
 def _read_ties(vsp: ModuleType, geom: str) -> dict[str, set[od.StationSymmetry]]:

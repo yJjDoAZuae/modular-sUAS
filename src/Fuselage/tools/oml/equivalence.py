@@ -85,6 +85,11 @@ PROJECTION_STARTS = 6
 #: again by walking, in steps down to the second number in u and w.
 PROJECTION_FAR = 1e-4
 PROJECTION_LEAST_STEP = 1e-9
+#: A point this near the surface, as a fraction of its size, is not looked for on a flat cap too:
+#: its distance is then overstated by this much at most.
+PROJECTION_NEAR = 1e-5
+#: How far from one plane, as a fraction of the surface's size, the samples of a flat end cap are.
+PROJECTION_FLAT = 1e-9
 
 #: The search for the largest distance between the grid points (oml.md section 6; IP-OML-33): from
 #: each of the `SEARCH_STARTS` largest grid values, a square of (2 `SEARCH_STEPS` + 1)^2 points
@@ -183,7 +188,11 @@ class Projection:
     """Points projected onto OpenVSP's surface: the nearest of what its local search finds from
     each of the `PROJECTION_STARTS` samples of the surface closest to the point, and of those samples
     themselves. Its own global search (`ProjPnt01I`) settles in the wrong place on a surface with
-    sharp edges, and takes far longer."""
+    sharp edges, and takes far longer.
+
+    A sample on a flat end cap is never given to its local search, which in OpenVSP 3.50.5 reads
+    outside its memory and ends the process from some of them. There the search starts just inside
+    the body at the cap's rim, and the cap itself is walked over."""
 
     def __init__(self, vsp: ModuleType, geom: str, spans: int = 1) -> None:
         self._vsp, self._geom = vsp, geom
@@ -193,7 +202,27 @@ class Projection:
         self._uw = [(float(u), float(w)) for u in us for w in ws]
         self._cell = (float(us[1] - us[0]), max(b - a for a, b in zip(ws, ws[1:], strict=False)))
         self._points = np.concatenate([_openvsp_points(vsp, geom, float(u), ws) for u in us])
-        self._far_m = PROJECTION_FAR * float(np.ptp(self._points, axis=0).max())
+        size = float(np.ptp(self._points, axis=0).max())
+        self._far_m, self._near_m = PROJECTION_FAR * size, PROJECTION_NEAR * size
+        self._body_u = self._within(us, self._points.reshape(len(us), len(ws), 3), size)
+
+    @staticmethod
+    def _within(us: np.ndarray, rings: np.ndarray, size: float) -> tuple[float, float]:
+        """The u just inside each end of the body, past the rim of a flat cap: where the rings of
+        samples from that end leave their first one's plane. Beyond 0 and 1 where no cap is flat."""
+
+        def flat_rings(rings: np.ndarray) -> int:
+            for k in range(2, len(rings) + 1):
+                cloud = rings[:k].reshape(-1, 3)
+                off = np.linalg.svd(cloud - cloud.mean(axis=0), compute_uv=False)[-1]
+                if off > PROJECTION_FLAT * size * math.sqrt(len(cloud)):
+                    return k - 1
+            return 1
+
+        first, last = flat_rings(rings), flat_rings(rings[::-1])
+        low = us[first - 1] + PROJECTION_LEAST_STEP if first > 1 else -1.0
+        high = us[-last] - PROJECTION_LEAST_STEP if last > 1 else 2.0
+        return float(low), float(high)
 
     def _local(self, target, u: float, w: float) -> tuple[float, float, float]:
         d, u, w = self._vsp.ProjPnt01Guess(self._geom, 0, target, u, w)
@@ -228,14 +257,22 @@ class Projection:
             near = np.argpartition(gaps, PROJECTION_STARTS)[:PROJECTION_STARTS]
             target = self._vsp.vec3d(*map(float, p))
             found = []
+            on_cap = []
             for k in near:
                 u, w = self._uw[k]
                 found.append((float(gaps[k]), u, w))
-                found.append(self._local(target, u, w))
+                inside = min(max(u, self._body_u[0]), self._body_u[1])
+                if inside != u:
+                    on_cap.append(found[-1])
+                found.append(self._local(target, inside, w))
+            if on_cap and min(found)[0] > self._near_m:
+                found.append(self._walked(p, min(on_cap)))
             if min(found)[0] > self._far_m:
                 for k in near:
                     walked = self._walked(p, (float(gaps[k]), *self._uw[k]))
-                    found += [walked, self._local(target, *walked[1:])]
+                    found.append(walked)
+                    if self._body_u[0] <= walked[1] <= self._body_u[1]:
+                        found.append(self._local(target, *walked[1:]))
             out.append(min(found))
         return tuple(np.array(column) for column in zip(*out, strict=True))  # type: ignore
 

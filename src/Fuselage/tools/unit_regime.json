@@ -1489,8 +1489,16 @@
    "reason": "a distance as a fraction of the body's length",
    "unit": "none"
   },
+  "oml.equivalence.PROJECTION_FLAT": {
+   "reason": "a distance as a fraction of the surface's size",
+   "unit": "none"
+  },
   "oml.equivalence.PROJECTION_LEAST_STEP": {
    "reason": "a step of OpenVSP's surface parameters u and w",
+   "unit": "none"
+  },
+  "oml.equivalence.PROJECTION_NEAR": {
+   "reason": "a distance as a fraction of the surface's size",
    "unit": "none"
   },
   "oml.equivalence.PROJECTION_STARTS": {

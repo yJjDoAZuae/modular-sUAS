@@ -290,9 +290,9 @@ class Solved:
 
     run: tuple[tuple[SpanStation | None, SpanStation | None], ...]
     rows: tuple[np.ndarray, ...]
-    #: In a stack, the move that takes each station of the run from where it is laid out to where
-    #: it sits from this one, so that what is found is in this station's own frame. Empty in a
-    #: fuselage, whose stations sit where they are laid out (section 3.11).
+    #: The move that takes each station of the run from where it is laid out to where it sits from
+    #: this one, so that what is found is in this station's own frame. Empty where every station
+    #: sits where it is laid out, as in a fuselage with none turned (section 3.11).
     moves: tuple[pl.Placement, ...] = ()
     cache: dict = field(default_factory=dict, compare=False, repr=False)
 
@@ -2096,30 +2096,25 @@ def _as_controls(d: Vec, e: Vec, normal: Vec, along: Vec, scale_m: float) -> od.
 
 
 def _moves_from(definition: od.Segment, k: int, first: int, last: int) -> tuple[pl.Placement, ...]:
-    """In a stack, the move of each station from `first` to `last` from where the loft lays it out
-    to where it sits from station k, in the frame station k is laid out in; none in a fuselage."""
-    if definition.stack is None:
+    """The move of each station from `first` to `last` from where the loft lays it out to where it
+    sits from station k, in the frame station k is laid out in; empty where all sit where they are
+    laid out."""
+    if not definition.moved:
         return ()
-    at = stack_moves(definition)
+    at = station_places(definition)
     back = pl.inverse(at[k])
     return tuple(pl.compose(back, at[j]) for j in range(first, last + 1))
 
 
-def stack_moves(definition: od.Segment) -> list[pl.Placement]:
-    """For each station of a stack, the move from where the loft lays it out, at its distance along
-    a straight axis, to its place (oml.md section 3.11)."""
+def station_places(definition: od.Segment) -> list[pl.Placement]:
+    """For each station, the move from where the loft lays it out, unturned and, in a stack, at its
+    distance along a straight axis, to where it sits in the segment (oml.md section 3.11)."""
+    if not definition.moved:
+        return [pl.IDENTITY] * len(definition.stations)
     return [
         pl.compose(at, (np.eye(3), np.array([-st.x_m, -st.y_m, -st.z_m])))
         for at, st in zip(pl.stations(definition), definition.stations, strict=True)
     ]
-
-
-def station_places(definition: od.Segment) -> list[pl.Placement]:
-    """For each station, the move from where the loft lays it out to where it sits in the segment:
-    none in a fuselage."""
-    if definition.stack is None:
-        return [pl.IDENTITY] * len(definition.stations)
-    return stack_moves(definition)
 
 
 def _seen_from(
@@ -2367,8 +2362,8 @@ def span_patches(definition: od.Segment, i: int) -> list[Patch]:
                 f"FreeCAD's {MAX_DEGREE}"
             )
         blank = span.found or any(ss.solved is not None for ss in (span.a, span.b))
-        # A stack may turn back on itself, so its surface has no one way forward.
-        if definition.stack is None and blank and runs_backward(patch):
+        # With its stations turned a body may turn back on itself, so it has no one way forward.
+        if not definition.moved and blank and runs_backward(patch):
             raise LoftRefused(
                 f"{span.label}: with its blank controls found, the surface runs backward along "
                 f"the body on piece {piece}; set a control, or move a station"

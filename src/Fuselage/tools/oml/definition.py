@@ -636,7 +636,8 @@ class Station:
     #: fuselage. `x_m` is then the distance along the chain, where the loft is laid out before
     #: each section is moved to its place (oml.md section 3.11).
     delta_m: tuple[float, float, float] | None = None
-    #: In a stack, the section's turns about its own x, y and z after the offset, in that order.
+    #: The section's turns about its own x, y and z, in that order, after it is placed: in a stack
+    #: from the frame of the one before, in a fuselage about its center.
     rotation_rad: tuple[float, float, float] = NO_ROTATION
 
 
@@ -656,6 +657,13 @@ def is_flat_point_end(point: Station, neighbor: Station, toward_neighbor: Direct
     the way today's `.vsp3` writes it, which a definition writes as the neighbor's flat closure
     instead (oml.md section 2.3). Lofted, it folds (OQ-DES-OML21)."""
     if not isinstance(point.section, Point) or point.x_m != neighbor.x_m:
+        return False
+    # Turned from its neighbor, the point's angles of +-90 degrees are not in the neighbor's plane.
+    later = neighbor if toward_neighbor is Direction.NEXT else point
+    turned = later.rotation_rad != NO_ROTATION
+    if later.delta_m is None:
+        turned = point.rotation_rad != NO_ROTATION or neighbor.rotation_rad != NO_ROTATION
+    if turned:
         return False
     back = Direction.PREVIOUS if toward_neighbor is Direction.NEXT else Direction.NEXT
     for st, d in ((point, toward_neighbor), (neighbor, back)):
@@ -742,6 +750,13 @@ def round_refusal(stations: Sequence[Station]) -> tuple[str, str, str] | None:
                 "section.type",
                 f"is {TYPE_NAMES[type(st.section)]!r}; every station of a round segment is a "
                 "circle on its axis, or a point at an end (oml.md section 3.9)",
+            )
+        if st.rotation_rad != NO_ROTATION:
+            return (
+                st.name,
+                "rotation_rad",
+                f"is {st.rotation_rad!r}; a round segment's stations all face along its axis "
+                "(oml.md section 3.9)",
             )
         for field, value, want in (("y_m", st.y_m, axis[0]), ("z_m", st.z_m, axis[1])):
             if value != want:
@@ -979,6 +994,12 @@ class Segment:
     #: Set for a stack, whose stations are each placed from the one before (oml.md section 3.11).
     stack: StackPolicy | None = None
 
+    @property
+    def moved(self) -> bool:
+        """Whether any station sits other than where the loft lays it out: in a stack, or turned in
+        a fuselage (oml.md section 3.11)."""
+        return self.stack is not None or any(st.rotation_rad != NO_ROTATION for st in self.stations)
+
 
 @dataclass(frozen=True, slots=True)
 class Definition:
@@ -1108,17 +1129,17 @@ def crossed_slew(st: Station, cell: symmetry.Cell) -> tuple[str, str] | None:
 
 
 def off_planes(st: Station, planes: tuple[MirrorPlane, ...]) -> tuple[str, str] | None:
-    """Why a stack's section, placed from the one before, carries the body off a mirror plane, as
-    the field and what is wrong; None where it does not. Every section's place has to map each
-    plane to itself and each of its two sides to its own (oml.md section 3.11)."""
-    turn, offset = placement.step(st.delta_m, st.rotation_rad)
+    """Why a station's turns, or a stack's section's offset from the one before, carry the body off a
+    mirror plane, as the field and what is wrong; None where they do not. Every section's place has
+    to map each plane to itself and each of its two sides to its own (oml.md section 3.11)."""
+    turn, offset = placement.step(st.delta_m or NO_ROTATION, st.rotation_rad)
     for plane in planes:
         n = np.array(plane.normal)
         moved = abs(float(offset @ n)) > SAME_PLACE * float(np.linalg.norm(offset))
         if moved or float(np.linalg.norm(turn @ n - n)) > SAME_PLACE:
             return "delta_m" if moved else "rotation_rad", (
-                f"moves the section off mirror plane {plane.name!r}; a stack's sections all stand "
-                "across its planes (oml.md section 3.11)"
+                f"moves the section off mirror plane {plane.name!r}; every section has to stand "
+                "across the body's planes (oml.md section 3.11)"
             )
     return None
 
@@ -1408,8 +1429,9 @@ class _Reader:
         at = placement.IDENTITY
         for i, entry in enumerate(raw):
             stations.append(self.station_entry(entry, i, len(raw), stations, limits, at))
+            step = self.step(stations[-1])
             if self.stack is not None and i:
-                at = placement.compose(at, self.step(stations[-1]))
+                at = placement.compose(at, step)
         for point, neighbor, d in (
             (stations[0], stations[1], Direction.NEXT),
             (stations[-1], stations[-2], Direction.PREVIOUS),
@@ -1451,11 +1473,12 @@ class _Reader:
         return StackPolicy(policy)
 
     def step(self, st: Station) -> placement.Placement:
-        """The section's move from the one before, refused where it leaves a mirror plane."""
+        """A stack's section's move from the one before, refused where it, or a fuselage's station's
+        turn, leaves a mirror plane."""
         refusal = off_planes(st, self.planes)
         if refusal is not None:
             raise self.fail(*refusal)
-        return placement.step(st.delta_m, st.rotation_rad)
+        return placement.step(st.delta_m or NO_ROTATION, st.rotation_rad)
 
     def kind(self, table: str, value: object, limits: Limits | None) -> Kind:
         if table == "revolved":
@@ -1716,7 +1739,8 @@ class _Reader:
             t,
             (
                 "name",
-                *(("x_m", "y_m", "z_m") if self.stack is None else ("delta_m", "rotation_rad")),
+                *(("x_m", "y_m", "z_m") if self.stack is None else ("delta_m",)),
+                "rotation_rad",
                 "continuity",
                 "points_along",
                 "symmetry",
@@ -1748,6 +1772,7 @@ class _Reader:
             x = self.number(self.required(t, "x_m", ""), "x_m")
             if before and x < before[-1].x_m:
                 raise self.fail("x_m", f"{x!r} is behind the previous station's {before[-1].x_m!r}")
+            turn = self.turn(t)
         y = self.number(t.get("y_m", 0.0), "y_m")
         z = self.number(t.get("z_m", 0.0), "z_m")
         if self.body_cell.inclined:
@@ -1818,10 +1843,13 @@ class _Reader:
                     raise self.fail(key, "is not allowed on the first station: none is before it")
             return NO_ROTATION, NO_ROTATION
         delta = self.vector3(self.required(t, "delta_m", ""), "delta_m")
+        return delta, self.turn(t)
+
+    def turn(self, t: Mapping[str, object]) -> tuple[float, float, float]:
         turn = self.vector3(t.get("rotation_rad", list(NO_ROTATION)), "rotation_rad")
         if max(map(abs, turn)) > math.pi:
             raise self.fail("rotation_rad", f"{turn!r} is outside [-pi, pi]")
-        return delta, turn
+        return turn
 
     def station_symmetry(self, value: object) -> StationSymmetry:
         names = [s.value for s in StationSymmetry]
@@ -2606,8 +2634,8 @@ def _segment_lines(segment: Segment) -> list[str]:
             if st.delta_m is None:
                 raise ValueError(f"station {st.name!r} of a stack has no offset")
             lines.append(f"delta_m = {_vector(st.delta_m)}")
-            if st.rotation_rad != NO_ROTATION:
-                lines.append(f"rotation_rad = {_vector(st.rotation_rad)}")
+        if st.rotation_rad != NO_ROTATION and not closing:
+            lines.append(f"rotation_rad = {_vector(st.rotation_rad)}")
         if st.y_m != 0.0:
             lines.append(f"y_m = {_number(st.y_m)}")
         if st.z_m != 0.0 and not inclined:

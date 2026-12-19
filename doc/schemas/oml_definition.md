@@ -260,7 +260,7 @@ is read and carried to and from OpenVSP, and refused when the body is built
 OpenVSP's stack ([oml.md §3.11](../design/oml.md#311-other-openvsp-bodies)): a loft whose stations
 are each placed from the one before by an offset and three turns, instead of by a position along
 one straight axis. It is read and written as OpenVSP's `STACK` component. Its stations give
-`delta_m` and `rotation_rad` in place of `x_m`, `y_m` and `z_m`, and hold everything else a
+`delta_m` in place of `x_m`, `y_m` and `z_m`, and hold everything else a
 station holds.
 
 | Key | Type | Unit | Constraint | Description |
@@ -393,7 +393,7 @@ the cowls refuse a segment with copies (cowl.md OQ-DES-CW44).
 | `y_m` | float | m | Optional, default 0; not in a stack | Section center's offset toward $+y$ |
 | `z_m` | float | m | Optional, default 0; not in a stack | Section center's offset upward |
 | `delta_m` | array of 3 floats | m | Only in a stack, and required there, but for the first station and a loop's last, where it is refused; keeps the station on every mirror plane | Where this section's center is from the previous station's, in the previous station's own frame (OpenVSP's `XDelta`, `YDelta`, `ZDelta`) |
-| `rotation_rad` | array of 3 floats | rad | Only in a stack; optional, default `[0.0, 0.0, 0.0]`; each ∈ [−π, π]; refused where `delta_m` is; maps every mirror plane to itself | This section's turns from the previous station's frame, after the offset: about its own $x$, then its own $y$, then its own $z$ (OpenVSP's `XRotate`, `YRotate`, `ZRotate`, which are in degrees and converted at the file boundary) |
+| `rotation_rad` | array of 3 floats | rad | Optional, default `[0.0, 0.0, 0.0]`; each ∈ [−π, π]; in a stack, refused where `delta_m` is; maps every mirror plane to itself; not in a `round` segment | This section's turns about its own center, after it is placed: about its own $x$, then its own $y$, then its own $z$. A fuselage's section is turned from standing straight across the body, a stack's from the previous station's frame (OpenVSP's `XRotate`, `YRotate`, `ZRotate`, which are in degrees and converted at the file boundary) |
 | `symmetry` | string | — | ∈ {`left_right`, `top_bottom`, `both`}; optional, default none; not what the segment's mirror planes already give | The section's own symmetry, whose values the reader derives (`[[segment.mirror_plane]]`, above) |
 | `continuity` | integer | — | ∈ {0, 1, 2}; 0 at the first and last station; optional, default 0 | Parametric continuity along the body at this station (OpenVSP's `ContinuityTop`) |
 | `points_along` | integer | — | ∈ [2, 1000]; required on every station but the first, refused on the first | Points along the span from the previous station to this one (OpenVSP's `SectTess_U` on this station's cross-section). Where an export adds stations inside the span, it divides these among the span's segments ([oml.md §5](../design/oml.md#5-export-to-openvsp--5)) |
@@ -404,9 +404,6 @@ the cowls refuse a segment with copies (cowl.md OQ-DES-CW44).
 A loop's last station is the first one again, so its section, symmetry, place and closure are the
 first's and the file may not give them; it keeps its own `name`, `points_along` and `controls`. No station
 of a loop has a `closure` or is a `point`.
-
-A fuselage's station cannot be rotated. OpenVSP's rotations of a fuselage's cross-section are not
-part of this layout, and the import refuses a model that uses them.
 
 ### `[segment.station.section]`
 
@@ -621,7 +618,8 @@ index if the name is the problem) and the field. Beyond the per-field constraint
   definition, never the segment itself, and no chain of parents comes back to where it started,
   so that every segment's placement composes up a chain that ends;
 - in a segment with `round = true`: every station is a `circle`, or a `point` at an end; every
-  station has the first station's `y_m` and `z_m`, so that all are centered on the segment's axis;
+  station has the first station's `y_m` and `z_m` and no turn, so that all are centered on the segment's
+  axis and stand across it;
   toward each neighbor every side's controls are the same, set or blank. Any `closure`
   is taken; an edge, sharp or round cap is built from its patches and fused to the revolved loft
   (oml.md §3.9).

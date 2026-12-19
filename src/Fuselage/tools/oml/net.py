@@ -171,11 +171,11 @@ def flat_ends(definition: od.Segment) -> list[dict]:
     out: list[dict] = []
     if definition.stack is od.StackPolicy.LOOP:
         return out
-    places = pl.stations(definition) if definition.stack is not None else None
+    places = pl.stations(definition)
     for end in (caps.FIRST_END, caps.LAST_END):
         st = definition.stations[end]
         if not isinstance(st.section, od.Point) and st.closure.type in PLANAR_CLOSURES:
-            turn, at = places[end] if places else (np.eye(3), np.array([st.x_m, 0.0, 0.0]))
+            turn, at = places[end]
             out.append({"point": (at * MM_PER_M).tolist(), "normal": turn[:, 0].tolist()})
     return out
 

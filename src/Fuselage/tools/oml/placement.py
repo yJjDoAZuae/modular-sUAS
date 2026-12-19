@@ -67,9 +67,15 @@ def inverse(m: tuple[Matrix, Vector]) -> tuple[Matrix, Vector]:
 
 
 def stations(segment: od.Segment) -> list[tuple[Matrix, Vector]]:
-    """Where each of a stack's sections sits in the segment's frame (oml.md section 3.11): each
-    moved from the one before by its offset and then turned about x, y and z in its own frame,
-    M_i = M_(i-1) T(delta) Rx Ry Rz, the first at the origin."""
+    """Where each of a segment's sections sits in its frame (oml.md section 3.11). A fuselage's is
+    moved to its center and then turned about x, y and z in its own frame, M_i = T(c_i) Rx Ry Rz;
+    a stack's is so moved from the one before by its offset, M_i = M_(i-1) T(delta) Rx Ry Rz, the
+    first at the origin."""
+    if segment.stack is None:
+        return [
+            (rotation_matrix(st.rotation_rad), np.array([st.x_m, st.y_m, st.z_m]))
+            for st in segment.stations
+        ]
     out = [IDENTITY]
     for st in segment.stations[1:]:
         out.append(compose(out[-1], step(st.delta_m, st.rotation_rad)))
