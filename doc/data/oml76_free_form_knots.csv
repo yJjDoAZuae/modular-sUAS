@@ -1,0 +1,19 @@
+section,controls,neighbor,"crease with no angle, deg","crease as built, deg","crease corrected, deg","movement, mm","tightest section curvature as built, 1/mm","and corrected, 1/mm"
+hermite_spline,angle -10,"the same, narrower",0.000,0.332,0.0000,0.034,0.131,0.131
+hermite_spline,angle -10,rounded rectangle,4.062,3.952,3.9731,0.077,0.089,0.087
+hermite_spline,angle -10,the same,0.000,0.000,0.0000,0.004,0.099,0.098
+hermite_spline,angle -30,"the same, narrower",0.000,2.911,0.0000,0.111,0.273,0.250
+hermite_spline,angle -30,rounded rectangle,4.062,4.829,3.6536,0.257,0.181,0.172
+hermite_spline,angle -30,the same,0.000,0.000,0.0000,0.036,0.267,0.216
+hermite_spline,"angle -10, curvature, slew 7","the same, narrower",0.000,4.040,0.0000,0.358,0.131,0.131
+hermite_spline,"angle -10, curvature, slew 7",rounded rectangle,4.062,3.969,3.5855,0.347,0.088,0.086
+hermite_spline,"angle -10, curvature, slew 7",the same,0.000,3.979,0.0000,0.373,0.095,0.095
+bezier_spline,angle -10,"the same, narrower",0.000,0.000,0.0000,0.085,0.301,0.291
+bezier_spline,angle -10,rounded rectangle,3.275,3.256,3.1890,0.209,0.123,0.122
+bezier_spline,angle -10,the same,0.000,0.000,0.0000,0.006,0.161,0.148
+bezier_spline,angle -30,"the same, narrower",0.000,180.000,0.0000,0.272,21.580,0.455
+bezier_spline,angle -30,rounded rectangle,3.275,3.128,3.0248,0.678,0.228,0.183
+bezier_spline,angle -30,the same,0.000,0.000,0.0000,0.064,10.570,0.300
+bezier_spline,"angle -10, curvature, slew 7","the same, narrower",0.000,14.994,0.0000,0.760,0.677,0.363
+bezier_spline,"angle -10, curvature, slew 7",rounded rectangle,3.275,10.597,3.7392,0.824,0.283,0.182
+bezier_spline,"angle -10, curvature, slew 7",the same,0.000,13.758,0.0000,0.771,0.481,0.258

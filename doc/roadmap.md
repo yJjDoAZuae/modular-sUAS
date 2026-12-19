@@ -14,9 +14,9 @@ Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; 
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
 **Status summary, 2026-12-19.** Counted from the implementation plans, which are the accurate
-record: **312 of 386 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 65 live and unfinished (10 active, 9 to do, 46 blocked), 10
-superseded or withdrawn. The OML plan alone holds 26 of the 65. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
+record: **312 of 399 work items done** across the six plans in
+[PLANS.md](implementation/PLANS.md), 77 live and unfinished (10 active, 15 to do, 52 blocked), 10
+superseded or withdrawn. The OML plan alone holds 38 of the 77. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
 questions in [cowl.md](design/cowl.md).
@@ -446,7 +446,11 @@ the cowls quietly excluded.
       stations that hold OpenVSP's surface to the solid (IP-OML-13, done), but not yet in a span of
       rounded rectangles, in one closing to a point, or at a round, edge or sharp cap on an angled
       end. The equivalence check cannot
-      judge a Cobra until its solid is built. 1 item is to do and 25 are blocked.
+      judge a Cobra until its solid is built. On 2026-12-19 every section type was checked with every
+      feature a body may have ([oml.md §3.12](design/oml.md#312-what-each-combination-of-features-does)). That
+      added to this list a circle or a point whose sides' controls differ, beside another; a tip or a spiral corner beside a
+      free-form station; round, edge and sharp caps on square-cornered, unmirrored and free-form ends; four
+      creases the definition does not ask for; and three defects in the export's added stations. 7 items are to do and 31 are blocked.
 - [ ] **UC-2 — native FreeCAD solids.** `.FCStd` per part from the sweep.
 - [ ] **UC-3 — STEP export.** Neutral solid geometry for other CAD systems. IP-FC-15,
       **blocked on IP-FC-13.**

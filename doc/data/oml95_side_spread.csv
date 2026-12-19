@@ -1,0 +1,25 @@
+section,neighbor,controls,alternative,"largest crease along a smooth joint, deg","turn across one flat panel, deg","tightest section curvature, 1/mm",degree around,"distance from OpenVSP, mm"
+polygon,same,angles,"1, by the parameter t",vertices,14.429,0.013,5,0.518
+polygon,same,angles,"2, by the normal",vertices,0.000,0.000,1,1.471
+polygon,same,"angles, curvature","1, by the parameter t",vertices,14.757,0.013,5,0.538
+polygon,same,"angles, curvature","2, by the normal",vertices,0.000,0.000,1,1.521
+polygon,rounded,angles,"1, by the parameter t",vertices,-,0.084,7,0.901
+polygon,rounded,angles,"2, by the normal",vertices,-,0.095,3,1.640
+polygon,rounded,"angles, curvature","1, by the parameter t",vertices,-,0.083,7,0.938
+polygon,rounded,"angles, curvature","2, by the normal",vertices,-,0.095,3,1.692
+hermite,same,angles,"1, by the parameter t",0.0636,-,0.083,10,0.665
+hermite,same,angles,"2, by the normal",0.0000,-,0.083,10,1.535
+hermite,same,"angles, curvature","1, by the parameter t",0.0712,-,0.083,10,0.697
+hermite,same,"angles, curvature","2, by the normal",0.0000,-,0.083,10,1.610
+hermite,rounded,angles,"1, by the parameter t",4.8824,-,0.078,12,0.615
+hermite,rounded,angles,"2, by the normal",4.0637,-,1.353,12,1.465
+hermite,rounded,"angles, curvature","1, by the parameter t",4.9277,-,0.077,12,0.634
+hermite,rounded,"angles, curvature","2, by the normal",4.0657,-,1.381,12,1.568
+bezier,same,angles,"1, by the parameter t",0.3342,-,0.116,10,0.434
+bezier,same,angles,"2, by the normal",0.0000,-,0.116,10,0.667
+bezier,same,"angles, curvature","1, by the parameter t",0.3627,-,0.116,10,0.452
+bezier,same,"angles, curvature","2, by the normal",0.0000,-,0.116,10,0.702
+bezier,rounded,angles,"1, by the parameter t",3.5324,-,0.106,12,0.491
+bezier,rounded,angles,"2, by the normal",3.2626,-,0.106,12,0.863
+bezier,rounded,"angles, curvature","1, by the parameter t",3.5714,-,0.106,12,0.503
+bezier,rounded,"angles, curvature","2, by the normal",3.2631,-,0.106,12,0.929

@@ -1,0 +1,205 @@
+end section,"angle, deg","slew, deg",sides differ,cap,alternative,"largest crease at the rim, deg","largest crease along the cap joints, deg",degree around,"distance from OpenVSP, mm"
+bezier,0,0,no,round,"1, column by column",1.453,0.441,3,0.05
+bezier,0,0,no,round,"2, smooth around the section",0.000,0.633,6,0.01
+bezier,0,0,no,sharp,"1, column by column",0.000,0.500,3,0.00
+bezier,0,0,no,sharp,"2, smooth around the section",0.000,0.646,6,0.00
+bezier,0,10,no,round,"1, column by column",0.693,14.957,16,1.18
+bezier,0,10,no,round,"2, smooth around the section",0.000,0.801,14,1.67
+bezier,0,10,no,sharp,"1, column by column",0.693,6.906,16,0.63
+bezier,0,10,no,sharp,"2, smooth around the section",0.000,0.633,11,1.07
+bezier,0,20,no,round,"1, column by column",1.429,25.243,16,2.12
+bezier,0,20,no,round,"2, smooth around the section",0.000,1.023,14,3.21
+bezier,0,20,no,sharp,"1, column by column",1.430,12.310,16,1.19
+bezier,0,20,no,sharp,"2, smooth around the section",0.000,0.954,11,2.13
+bezier,-10,0,no,round,"1, column by column",0.004,0.408,16,0.22
+bezier,-10,0,no,round,"2, smooth around the section",0.000,0.614,14,0.22
+bezier,-10,0,no,sharp,"1, column by column",0.004,0.580,16,0.35
+bezier,-10,0,no,sharp,"2, smooth around the section",0.000,0.585,11,0.61
+bezier,-30,0,no,round,"1, column by column",0.011,1.598,16,0.91
+bezier,-30,0,no,round,"2, smooth around the section",0.000,0.495,14,0.98
+bezier,-30,0,no,sharp,"1, column by column",0.009,0.820,16,0.94
+bezier,-30,0,no,sharp,"2, smooth around the section",0.000,0.458,11,1.63
+circle,0,0,no,round,"1, column by column",0.000,0.000,6,0.01
+circle,0,0,no,round,"2, smooth around the section",0.000,0.000,2,0.01
+circle,0,0,no,sharp,"1, column by column",0.000,0.000,6,0.01
+circle,0,0,no,sharp,"2, smooth around the section",0.000,0.000,2,0.01
+circle,0,0,yes,round,"1, column by column",0.044,0.459,42,0.93
+circle,0,0,yes,round,"2, smooth around the section",0.000,0.000,15,0.99
+circle,0,0,yes,sharp,"1, column by column",0.042,0.471,42,0.38
+circle,0,0,yes,sharp,"2, smooth around the section",0.000,0.000,12,0.38
+circle,0,10,no,round,"1, column by column",0.768,1.193,6,0.67
+circle,0,10,no,round,"2, smooth around the section",0.000,0.000,7,0.67
+circle,0,10,no,sharp,"1, column by column",0.768,0.890,6,0.04
+circle,0,10,no,sharp,"2, smooth around the section",0.000,0.000,7,0.04
+circle,0,20,no,round,"1, column by column",1.585,2.445,6,1.35
+circle,0,20,no,round,"2, smooth around the section",0.000,0.000,7,1.32
+circle,0,20,no,sharp,"1, column by column",1.585,2.082,6,0.10
+circle,0,20,no,sharp,"2, smooth around the section",0.000,0.000,7,0.06
+circle,-10,0,no,round,"1, column by column",0.003,0.207,6,0.02
+circle,-10,0,no,round,"2, smooth around the section",0.000,0.000,10,0.03
+circle,-10,0,no,sharp,"1, column by column",0.006,0.948,6,0.04
+circle,-10,0,no,sharp,"2, smooth around the section",0.000,0.000,7,0.01
+circle,-30,0,no,round,"1, column by column",0.004,2.521,6,0.15
+circle,-30,0,no,round,"2, smooth around the section",0.000,0.000,10,0.06
+circle,-30,0,no,sharp,"1, column by column",0.013,3.745,6,0.17
+circle,-30,0,no,sharp,"2, smooth around the section",0.000,0.000,7,0.04
+hermite,0,0,no,round,"1, column by column",0.734,0.548,3,0.03
+hermite,0,0,no,round,"2, smooth around the section",0.000,0.000,9,0.02
+hermite,0,0,no,sharp,"1, column by column",0.000,0.410,3,0.02
+hermite,0,0,no,sharp,"2, smooth around the section",0.000,0.000,9,0.02
+hermite,0,10,no,round,"1, column by column",0.640,1.432,16,2.72
+hermite,0,10,no,round,"2, smooth around the section",0.000,0.001,16,2.73
+hermite,0,10,no,sharp,"1, column by column",0.464,0.627,16,0.81
+hermite,0,10,no,sharp,"2, smooth around the section",0.000,0.001,13,0.84
+hermite,0,20,no,round,"1, column by column",1.142,2.914,16,5.38
+hermite,0,20,no,round,"2, smooth around the section",0.000,0.001,16,5.36
+hermite,0,20,no,sharp,"1, column by column",0.957,1.221,16,1.60
+hermite,0,20,no,sharp,"2, smooth around the section",0.000,0.001,13,1.44
+hermite,-10,0,no,round,"1, column by column",0.170,0.400,16,0.85
+hermite,-10,0,no,round,"2, smooth around the section",0.000,0.001,16,0.81
+hermite,-10,0,no,sharp,"1, column by column",0.018,0.408,16,0.34
+hermite,-10,0,no,sharp,"2, smooth around the section",0.000,0.001,13,0.60
+hermite,-30,0,no,round,"1, column by column",0.149,1.216,16,4.22
+hermite,-30,0,no,round,"2, smooth around the section",0.000,0.001,16,4.30
+hermite,-30,0,no,sharp,"1, column by column",0.045,1.221,16,0.99
+hermite,-30,0,no,sharp,"2, smooth around the section",0.000,0.001,13,0.90
+keystone,0,0,no,round,"1, column by column",0.000,0.521,4,0.15
+keystone,0,0,no,round,"2, smooth around the section",0.000,0.000,7,0.15
+keystone,0,0,no,sharp,"1, column by column",0.000,0.392,4,0.24
+keystone,0,0,no,sharp,"2, smooth around the section",0.000,0.000,7,0.24
+keystone,0,0,yes,round,"1, column by column",0.173,1.790,14,3.04
+keystone,0,0,yes,round,"2, smooth around the section",0.000,0.002,17,2.66
+keystone,0,0,yes,sharp,"1, column by column",0.136,0.380,14,1.48
+keystone,0,0,yes,sharp,"2, smooth around the section",0.000,0.000,14,1.55
+keystone,0,10,no,round,"1, column by column",0.465,15.005,4,1.50
+keystone,0,10,no,round,"2, smooth around the section",0.000,0.000,15,1.83
+keystone,0,10,no,sharp,"1, column by column",0.459,12.471,4,1.28
+keystone,0,10,no,sharp,"2, smooth around the section",0.000,0.000,12,1.70
+keystone,0,20,no,round,"1, column by column",0.968,28.713,4,3.11
+keystone,0,20,no,round,"2, smooth around the section",0.000,0.000,15,3.17
+keystone,0,20,no,sharp,"1, column by column",0.939,23.659,4,2.40
+keystone,0,20,no,sharp,"2, smooth around the section",0.000,0.000,12,3.01
+keystone,-10,0,no,round,"1, column by column",0.024,0.825,4,0.75
+keystone,-10,0,no,round,"2, smooth around the section",0.000,0.000,17,0.96
+keystone,-10,0,no,sharp,"1, column by column",0.037,0.759,4,0.83
+keystone,-10,0,no,sharp,"2, smooth around the section",0.000,0.000,14,0.81
+keystone,-30,0,no,round,"1, column by column",0.063,7.067,4,3.07
+keystone,-30,0,no,round,"2, smooth around the section",0.000,0.001,17,3.28
+keystone,-30,0,no,sharp,"1, column by column",0.080,3.570,4,1.86
+keystone,-30,0,no,sharp,"2, smooth around the section",0.000,0.000,14,2.04
+polygon,0,0,no,round,"1, column by column",0.000,vertices,1,0.12
+polygon,0,0,no,round,"2, smooth around the section",0.000,vertices,4,0.03
+polygon,0,0,no,sharp,"1, column by column",0.000,vertices,1,0.09
+polygon,0,0,no,sharp,"2, smooth around the section",0.000,vertices,4,0.01
+polygon,0,10,no,round,"1, column by column",0.000,vertices,1,3.14
+polygon,0,10,no,round,"2, smooth around the section",0.000,vertices,4,3.14
+polygon,0,10,no,sharp,"1, column by column",0.000,vertices,1,1.13
+polygon,0,10,no,sharp,"2, smooth around the section",0.000,vertices,4,1.13
+polygon,0,20,no,round,"1, column by column",0.000,vertices,1,6.11
+polygon,0,20,no,round,"2, smooth around the section",0.000,vertices,4,6.11
+polygon,0,20,no,sharp,"1, column by column",0.000,vertices,1,2.54
+polygon,0,20,no,sharp,"2, smooth around the section",0.000,vertices,4,2.54
+polygon,-10,0,no,round,"1, column by column",0.000,vertices,1,1.66
+polygon,-10,0,no,round,"2, smooth around the section",0.000,vertices,8,1.65
+polygon,-10,0,no,sharp,"1, column by column",0.000,vertices,1,0.82
+polygon,-10,0,no,sharp,"2, smooth around the section",0.000,vertices,5,0.83
+polygon,-30,0,no,round,"1, column by column",0.000,vertices,1,7.59
+polygon,-30,0,no,round,"2, smooth around the section",0.000,vertices,8,7.67
+polygon,-30,0,no,sharp,"1, column by column",0.000,vertices,1,1.61
+polygon,-30,0,no,sharp,"2, smooth around the section",0.000,vertices,5,1.62
+rounded,0,0,no,round,"1, column by column",0.000,0.000,3,0.01
+rounded,0,0,no,round,"2, smooth around the section",0.000,0.000,3,0.01
+rounded,0,0,no,sharp,"1, column by column",0.000,0.000,3,0.00
+rounded,0,0,no,sharp,"2, smooth around the section",0.000,0.000,3,0.00
+rounded,0,0,yes,round,"1, column by column",0.398,0.121,7,3.21
+rounded,0,0,yes,round,"2, smooth around the section",0.000,0.002,15,2.93
+rounded,0,0,yes,sharp,"1, column by column",0.283,0.084,7,1.60
+rounded,0,0,yes,sharp,"2, smooth around the section",0.000,0.000,14,1.71
+rounded,0,10,no,round,"1, column by column",1.160,13.851,3,1.31
+rounded,0,10,no,round,"2, smooth around the section",0.000,0.000,10,1.77
+rounded,0,10,no,sharp,"1, column by column",1.160,12.121,3,1.28
+rounded,0,10,no,sharp,"2, smooth around the section",0.000,0.000,10,1.54
+rounded,0,20,no,round,"1, column by column",2.271,26.449,3,2.55
+rounded,0,20,no,round,"2, smooth around the section",0.000,0.000,10,3.02
+rounded,0,20,no,sharp,"1, column by column",2.271,22.946,3,2.43
+rounded,0,20,no,sharp,"2, smooth around the section",0.000,0.000,10,2.84
+rounded,-10,0,no,round,"1, column by column",0.219,1.935,3,0.72
+rounded,-10,0,no,round,"2, smooth around the section",0.000,0.000,15,0.72
+rounded,-10,0,no,sharp,"1, column by column",0.328,1.149,3,0.39
+rounded,-10,0,no,sharp,"2, smooth around the section",0.000,0.000,14,0.49
+rounded,-30,0,no,round,"1, column by column",0.390,14.687,3,2.54
+rounded,-30,0,no,round,"2, smooth around the section",0.000,0.001,16,2.84
+rounded,-30,0,no,sharp,"1, column by column",0.410,5.461,3,1.50
+rounded,-30,0,no,sharp,"2, smooth around the section",0.000,0.000,14,1.26
+rounded uneven,0,0,no,round,"1, column by column",0.000,0.660,3,1.00
+rounded uneven,0,0,no,round,"2, smooth around the section",0.000,0.000,6,0.94
+rounded uneven,0,0,no,sharp,"1, column by column",0.000,0.535,3,0.74
+rounded uneven,0,0,no,sharp,"2, smooth around the section",0.000,0.000,6,0.68
+rounded uneven,0,0,yes,round,"1, column by column",0.347,5.158,7,3.55
+rounded uneven,0,0,yes,round,"2, smooth around the section",0.000,0.002,18,3.27
+rounded uneven,0,0,yes,sharp,"1, column by column",0.233,2.283,7,1.93
+rounded uneven,0,0,yes,sharp,"2, smooth around the section",0.000,0.000,15,2.02
+rounded uneven,0,10,no,round,"1, column by column",0.930,26.730,3,1.62
+rounded uneven,0,10,no,round,"2, smooth around the section",0.000,0.000,13,1.85
+rounded uneven,0,10,no,sharp,"1, column by column",0.938,18.420,3,1.62
+rounded uneven,0,10,no,sharp,"2, smooth around the section",0.000,0.000,10,1.68
+rounded uneven,0,20,no,round,"1, column by column",1.764,41.825,3,3.14
+rounded uneven,0,20,no,round,"2, smooth around the section",0.000,0.000,13,3.21
+rounded uneven,0,20,no,sharp,"1, column by column",1.813,30.554,3,2.62
+rounded uneven,0,20,no,sharp,"2, smooth around the section",0.000,0.000,10,2.89
+rounded uneven,-10,0,no,round,"1, column by column",0.254,2.198,3,1.99
+rounded uneven,-10,0,no,round,"2, smooth around the section",0.000,0.001,18,1.59
+rounded uneven,-10,0,no,sharp,"1, column by column",0.261,1.359,3,1.22
+rounded uneven,-10,0,no,sharp,"2, smooth around the section",0.000,0.001,15,1.25
+rounded uneven,-30,0,no,round,"1, column by column",0.446,15.978,3,3.47
+rounded uneven,-30,0,no,round,"2, smooth around the section",0.000,0.003,18,4.31
+rounded uneven,-30,0,no,sharp,"1, column by column",0.244,6.109,3,2.17
+rounded uneven,-30,0,no,sharp,"2, smooth around the section",0.000,0.002,15,2.56
+skewed,0,0,no,round,"1, column by column",0.000,1.687,4,0.73
+skewed,0,0,no,round,"2, smooth around the section",0.000,0.000,7,0.77
+skewed,0,0,no,sharp,"1, column by column",0.000,1.235,4,0.53
+skewed,0,0,no,sharp,"2, smooth around the section",0.000,0.000,7,0.56
+skewed,0,0,yes,round,"1, column by column",0.175,3.216,14,2.75
+skewed,0,0,yes,round,"2, smooth around the section",0.000,0.002,18,2.36
+skewed,0,0,yes,sharp,"1, column by column",0.138,1.287,14,1.39
+skewed,0,0,yes,sharp,"2, smooth around the section",0.000,0.000,15,1.46
+skewed,0,10,no,round,"1, column by column",0.640,13.577,4,1.55
+skewed,0,10,no,round,"2, smooth around the section",0.000,0.000,15,1.95
+skewed,0,10,no,sharp,"1, column by column",0.647,11.362,4,1.83
+skewed,0,10,no,sharp,"2, smooth around the section",0.000,0.000,12,1.91
+skewed,0,20,no,round,"1, column by column",1.263,23.644,4,2.35
+skewed,0,20,no,round,"2, smooth around the section",0.000,0.000,15,2.79
+skewed,0,20,no,sharp,"1, column by column",1.304,22.558,4,3.01
+skewed,0,20,no,sharp,"2, smooth around the section",0.000,0.000,12,3.14
+skewed,-10,0,no,round,"1, column by column",0.044,1.604,4,0.56
+skewed,-10,0,no,round,"2, smooth around the section",0.000,0.001,18,1.00
+skewed,-10,0,no,sharp,"1, column by column",0.071,1.268,4,0.80
+skewed,-10,0,no,sharp,"2, smooth around the section",0.000,0.000,15,0.78
+skewed,-30,0,no,round,"1, column by column",0.090,6.710,4,2.21
+skewed,-30,0,no,round,"2, smooth around the section",0.000,0.001,18,2.49
+skewed,-30,0,no,sharp,"1, column by column",0.133,2.722,4,1.70
+skewed,-30,0,no,sharp,"2, smooth around the section",0.000,0.000,15,1.88
+spiral,0,0,no,round,"1, column by column",0.000,0.000,18,0.01
+spiral,0,0,no,round,"2, smooth around the section",0.000,0.000,5,0.01
+spiral,0,0,no,sharp,"1, column by column",0.000,0.000,18,0.01
+spiral,0,0,no,sharp,"2, smooth around the section",0.000,0.000,5,0.01
+spiral,0,0,yes,round,"1, column by column",0.032,1.196,18,3.14
+spiral,0,0,yes,round,"2, smooth around the section",0.000,0.000,19,2.97
+spiral,0,0,yes,sharp,"1, column by column",0.034,1.139,18,1.06
+spiral,0,0,yes,sharp,"2, smooth around the section",0.000,0.000,16,1.06
+spiral,0,10,no,round,"1, column by column",0.071,1.177,18,1.60
+spiral,0,10,no,round,"2, smooth around the section",0.000,0.000,12,1.74
+spiral,0,10,no,sharp,"1, column by column",0.071,1.000,18,1.50
+spiral,0,10,no,sharp,"2, smooth around the section",0.000,0.000,12,1.50
+spiral,0,20,no,round,"1, column by column",0.146,2.614,18,3.12
+spiral,0,20,no,round,"2, smooth around the section",0.000,0.000,12,3.26
+spiral,0,20,no,sharp,"1, column by column",0.146,2.748,18,2.88
+spiral,0,20,no,sharp,"2, smooth around the section",0.000,0.000,12,2.84
+spiral,-10,0,no,round,"1, column by column",0.001,0.407,18,1.11
+spiral,-10,0,no,round,"2, smooth around the section",0.000,0.000,15,1.35
+spiral,-10,0,no,sharp,"1, column by column",0.002,0.977,18,0.36
+spiral,-10,0,no,sharp,"2, smooth around the section",0.000,0.000,12,0.33
+spiral,-30,0,no,round,"1, column by column",0.002,3.083,18,4.49
+spiral,-30,0,no,round,"2, smooth around the section",0.000,0.000,15,4.72
+spiral,-30,0,no,sharp,"1, column by column",0.002,4.534,18,0.88
+spiral,-30,0,no,sharp,"2, smooth around the section",0.000,0.000,12,0.92

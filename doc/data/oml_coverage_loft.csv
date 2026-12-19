@@ -1,0 +1,1717 @@
+section,neighbors,controls,result,refusal,"largest crease away from the stations, deg",largest width or height over the stations
+circle,point,sides differ,refused,"LoftRefused: span 's0' to 's1': piece 0's patch has degree (5, 33), above FreeCAD's 25",,
+circle,point,square,built,,0.0,1.0
+circle,point,angle,built,,0.0,1.009
+circle,point,"angle, curvature",built,,0.0,1.011
+circle,point,slew,built,,0.0,1.0
+circle,point,some sides,refused,"LoftRefused: span 's0' to 's1': piece 0's patch has degree (5, 33), above FreeCAD's 25",,
+circle,point,blank C0,built,,0.0,1.0
+circle,circle,square,built,,0.0,1.0
+circle,point,blank C2,built,,0.0,1.044
+circle,circle,angle,built,,0.0,1.014
+circle,circle,sides differ,refused,"LoftRefused: span 's0' to 's1': both stations are circles and 's1''s sides' controls differ, which no patch within the degree limit can hold (item 7)",,
+circle,point,blank C1,built,,0.0,1.104
+circle,point,angle only,built,,0.0,1.0
+circle,point,curvature only,built,,0.0,1.154
+circle,circle,"angle, curvature",built,,0.0,1.018
+circle,circle,blank C0,built,,0.0,1.0
+circle,circle,slew,built,,0.0,1.0
+circle,circle,blank C2,built,,0.0,1.001
+circle,circle,blank C1,built,,0.0,1.012
+circle,circle,angle only,built,,0.0,1.006
+circle,rounded,square,built,,0.0,1.0
+circle,circle,some sides,built,,0.0,1.007
+circle,circle,curvature only,built,,0.0,1.028
+circle,rounded,"angle, curvature",built,,0.0,1.018
+circle,rounded,angle,built,,0.0,1.014
+circle,rounded,slew,built,,0.0,1.0
+circle,rounded,blank C0,built,,0.0,1.0
+circle,rounded,blank C2,built,,0.0,1.001
+circle,rounded,blank C1,built,,0.0,1.012
+circle,rounded,sides differ,built,,0.0,1.006
+circle,rounded,angle only,built,,0.0,1.006
+circle,rounded uneven,square,built,,0.0,1.0
+circle,rounded,some sides,built,,0.0,1.001
+circle,rounded uneven,angle,built,,0.0,1.014
+circle,rounded,curvature only,built,,0.0,1.028
+circle,rounded uneven,"angle, curvature",built,,0.0,1.018
+circle,rounded uneven,blank C0,built,,0.0,1.0
+circle,rounded uneven,slew,built,,0.0,1.0
+circle,rounded uneven,blank C2,built,,0.0,1.001
+circle,rounded uneven,blank C1,built,,0.0,1.012
+circle,rounded uneven,sides differ,built,,0.0,1.006
+circle,square corner,angle,built,,0.0,1.014
+circle,rounded uneven,angle only,built,,0.0,1.006
+circle,square corner,square,built,,0.0,1.0
+circle,rounded uneven,curvature only,built,,0.0,1.028
+circle,rounded uneven,some sides,built,,0.0,1.001
+circle,square corner,"angle, curvature",built,,0.0,1.018
+circle,square corner,slew,built,,0.0,1.0
+circle,square corner,blank C0,built,,0.0,1.0
+circle,square corner,blank C2,built,,0.0,1.001
+circle,square corner,blank C1,built,,0.0,1.012
+circle,square corner,sides differ,built,,0.0,1.006
+circle,square corner,angle only,built,,0.0,1.006
+circle,square corner,curvature only,built,,0.0,1.028
+circle,square corner,some sides,built,,0.0,1.001
+circle,mixed corners,square,built,,0.0,1.0
+circle,mixed corners,angle,built,,0.0,1.014
+circle,mixed corners,"angle, curvature",built,,0.0,1.018
+circle,mixed corners,slew,built,,0.0,1.0
+circle,mixed corners,blank C0,built,,0.0,1.0
+circle,mixed corners,blank C2,built,,0.0,1.001
+circle,mixed corners,blank C1,built,,0.0,1.012
+circle,mixed corners,sides differ,built,,0.0,1.006
+circle,mixed corners,angle only,built,,0.0,1.006
+circle,mixed corners,curvature only,built,,0.0,1.028
+circle,keystone,square,built,,0.0,1.0
+circle,keystone,angle,built,,0.0,1.014
+circle,mixed corners,some sides,built,,0.0,1.001
+circle,keystone,"angle, curvature",built,,0.0,1.018
+circle,keystone,slew,built,,0.0,1.0
+circle,keystone,blank C0,built,,0.0,1.0
+circle,keystone,blank C2,built,,0.0,1.001
+circle,keystone,blank C1,built,,0.0,1.012
+circle,keystone,sides differ,built,,0.0,1.006
+circle,keystone,angle only,built,,0.0,1.006
+circle,skewed,square,built,,0.0,1.0
+circle,keystone,curvature only,built,,0.0,1.028
+circle,skewed,angle,built,,0.0,1.014
+circle,skewed,"angle, curvature",built,,0.0,1.018
+circle,keystone,some sides,built,,0.0,1.001
+circle,skewed,slew,built,,0.0,1.0
+circle,skewed,blank C0,built,,0.0,1.0
+circle,skewed,blank C2,built,,0.0,1.001
+circle,skewed,blank C1,built,,0.0,1.012
+circle,skewed,sides differ,built,,0.0,1.006
+circle,skewed,angle only,built,,0.0,1.006
+circle,skewed,curvature only,built,,0.0,1.028
+circle,skewed,some sides,built,,0.0,1.001
+circle,spiral,square,built,,0.0,1.0
+circle,spiral,angle,built,,0.0,1.014
+circle,spiral,"angle, curvature",built,,0.0,1.018
+circle,spiral,slew,built,,0.0,1.0
+circle,spiral,blank C0,built,,0.0,1.0
+circle,spiral,sides differ,built,,0.0,1.006
+circle,polygon,square,built,,0.3311,1.0
+circle,spiral,blank C2,built,,0.0,1.001
+circle,polygon,angle,built,,0.3248,1.011
+circle,polygon,"angle, curvature",built,,0.3233,1.013
+circle,spiral,blank C1,built,,0.0,1.012
+circle,polygon,slew,built,,0.3804,1.0
+circle,polygon,sides differ,built,,0.3271,1.005
+circle,spiral,angle only,built,,0.0,1.006
+circle,polygon,blank C2,built,,0.3116,1.015
+circle,polygon,blank C0,built,,0.3278,1.0
+circle,polygon,blank C1,built,,0.455,1.04
+circle,polygon,angle only,built,,0.3038,1.003
+circle,polygon,some sides,built,,0.3179,1.012
+circle,spiral,some sides,built,,0.0,1.001
+circle,polygon,curvature only,built,,0.4013,1.055
+circle,hermite,square,built,,0.3117,1.0
+circle,spiral,curvature only,built,,0.0,1.028
+circle,hermite,angle,built,,0.3167,1.012
+circle,hermite,"angle, curvature",built,,0.3177,1.016
+circle,hermite,slew,built,,0.327,1.0
+circle,hermite,sides differ,built,,0.3531,1.006
+circle,hermite,blank C0,built,,0.3123,1.0
+circle,hermite,blank C2,built,,0.2735,1.007
+circle,hermite,blank C1,built,,0.2953,1.023
+circle,bezier,square,built,,0.8633,1.0
+circle,hermite,angle only,built,,0.3129,1.005
+circle,bezier,angle,built,,0.8433,1.014
+circle,hermite,some sides,built,,0.3283,1.006
+circle,bezier,"angle, curvature",built,,0.8375,1.017
+circle,hermite,curvature only,built,,0.2865,1.04
+circle,bezier,blank C0,built,,0.8801,1.0
+circle,bezier,slew,built,,1.1003,1.0
+circle,bezier,sides differ,built,,0.9209,1.005
+circle,ellipse,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+circle,ellipse,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+circle,ellipse,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+circle,ellipse,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+circle,ellipse,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+circle,ellipse,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+circle,ellipse,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+circle,ellipse,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+circle,ellipse,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+circle,ellipse,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+circle,ellipse,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+circle,bezier,blank C1,built,,0.8222,1.016
+circle,bezier,blank C2,built,,0.8885,1.003
+circle,bezier,some sides,built,,0.8715,1.002
+circle,bezier,angle only,built,,0.9114,1.006
+circle,bezier,curvature only,built,,0.8503,1.032
+rounded,point,square,built,,0.0,1.0
+rounded,point,"angle, curvature",built,,0.0,1.013
+rounded,point,angle,built,,0.0,1.011
+rounded,point,slew,built,,0.0,1.0
+rounded,point,sides differ,built,,0.0,1.014
+rounded,point,blank C2,built,,0.0,1.031
+rounded,point,blank C0,built,,0.0,1.0
+rounded,point,blank C1,built,,0.0,1.076
+rounded,point,some sides,built,,0.0,1.017
+rounded,circle,square,built,,0.0,1.0
+rounded,point,angle only,built,,0.0,1.0
+rounded,circle,angle,built,,1.0423,1.015
+rounded,point,curvature only,built,,0.0,1.134
+rounded,circle,"angle, curvature",built,,1.1126,1.019
+rounded,circle,blank C0,built,,0.0,1.0
+rounded,circle,slew,built,,4.1317,1.0
+rounded,circle,sides differ,built,,1.2087,1.012
+rounded,circle,blank C1,built,,0.0,1.062
+rounded,circle,blank C2,built,,0.0,1.025
+rounded,rounded,square,built,,0.0,1.0
+rounded,circle,some sides,built,,0.5166,1.014
+rounded,circle,curvature only,built,,0.5046,1.074
+rounded,circle,angle only,built,,1.9421,1.007
+rounded,rounded,angle,built,,0.0,1.014
+rounded,rounded,"angle, curvature",built,,0.0,1.018
+rounded,rounded,slew,built,,3.8338,1.0
+rounded,rounded,blank C0,built,,0.0,1.0
+rounded,rounded,sides differ,built,,0.0,1.014
+rounded,rounded,blank C1,built,,0.0,1.013
+rounded,rounded,blank C2,built,,0.0,1.001
+rounded,rounded,some sides,built,,0.0,1.005
+rounded,rounded uneven,square,built,,0.0,1.0
+rounded,rounded,angle only,built,,0.0,1.006
+rounded,rounded,curvature only,built,,0.0,1.028
+rounded,rounded uneven,"angle, curvature",built,,0.0,1.018
+rounded,rounded uneven,angle,built,,0.0,1.014
+rounded,rounded uneven,slew,built,,4.9096,1.0
+rounded,rounded uneven,blank C0,built,,0.0,1.0
+rounded,rounded uneven,sides differ,built,,0.0,1.014
+rounded,rounded uneven,blank C2,built,,0.0,1.001
+rounded,rounded uneven,blank C1,built,,0.0,1.013
+rounded,rounded uneven,some sides,built,,0.0,1.005
+rounded,rounded uneven,angle only,built,,0.0,1.006
+rounded,rounded uneven,curvature only,built,,0.0,1.028
+rounded,square corner,square,built,,0.0,1.0
+rounded,square corner,angle,built,,0.0,1.014
+rounded,square corner,"angle, curvature",built,,0.0,1.018
+rounded,square corner,blank C0,built,,0.0,1.0
+rounded,square corner,slew,built,,0.0,1.0
+rounded,square corner,sides differ,built,,0.0,1.014
+rounded,square corner,blank C2,built,,0.0,1.001
+rounded,square corner,blank C1,built,,0.0,1.013
+rounded,square corner,angle only,built,,0.0,1.006
+rounded,square corner,some sides,built,,0.0,1.005
+rounded,square corner,curvature only,built,,0.0,1.028
+rounded,mixed corners,square,built,,0.0,1.0
+rounded,mixed corners,angle,built,,0.0,1.014
+rounded,mixed corners,"angle, curvature",built,,0.0,1.018
+rounded,mixed corners,blank C0,built,,0.0,1.0
+rounded,mixed corners,sides differ,built,,0.0,1.014
+rounded,mixed corners,slew,built,,3.7791,1.0
+rounded,mixed corners,blank C2,built,,0.0,1.001
+rounded,mixed corners,blank C1,built,,0.0,1.013
+rounded,mixed corners,some sides,built,,0.0,1.005
+rounded,keystone,square,built,,0.0,1.0
+rounded,mixed corners,angle only,built,,0.0,1.006
+rounded,mixed corners,curvature only,built,,0.0,1.028
+rounded,keystone,angle,built,,0.4095,1.016
+rounded,keystone,"angle, curvature",built,,0.4961,1.02
+rounded,keystone,slew,built,,3.9817,1.0
+rounded,keystone,blank C0,built,,0.0,1.0
+rounded,keystone,sides differ,built,,0.8195,1.015
+rounded,keystone,blank C2,built,,0.0,1.015
+rounded,keystone,blank C1,built,,0.0,1.036
+rounded,keystone,some sides,built,,0.3513,1.006
+rounded,keystone,curvature only,built,,0.1785,1.051
+rounded,keystone,angle only,built,,0.7104,1.008
+rounded,skewed,square,built,,0.0,1.0
+rounded,skewed,angle,built,,0.3032,1.016
+rounded,skewed,"angle, curvature",built,,0.3606,1.022
+rounded,skewed,slew,built,,3.8847,1.0
+rounded,skewed,blank C0,built,,0.0,1.0
+rounded,skewed,sides differ,built,,0.6019,1.015
+rounded,skewed,blank C2,built,,0.0,1.011
+rounded,skewed,blank C1,built,,0.0,1.03
+rounded,skewed,some sides,built,,0.2577,1.006
+rounded,skewed,curvature only,built,,0.137,1.045
+rounded,skewed,angle only,built,,0.5263,1.008
+rounded,spiral,angle,built,,0.0,1.014
+rounded,spiral,square,built,,0.0,1.0
+rounded,spiral,"angle, curvature",built,,0.0,1.018
+rounded,spiral,slew,built,,3.7276,1.0
+rounded,spiral,sides differ,built,,0.0,1.014
+rounded,spiral,blank C0,built,,0.0,1.0
+rounded,spiral,blank C2,built,,0.0,1.001
+rounded,polygon,square,built,,5.0303,1.0
+rounded,spiral,blank C1,built,,0.0,1.013
+rounded,polygon,angle,built,,7.3585,1.014
+rounded,spiral,curvature only,built,,0.0,1.028
+rounded,spiral,some sides,built,,0.0,1.005
+rounded,spiral,angle only,built,,0.0,1.006
+rounded,polygon,"angle, curvature",built,,6.5547,1.018
+rounded,polygon,slew,built,,7.2933,1.0
+rounded,polygon,blank C0,built,,5.2119,1.0
+rounded,polygon,sides differ,built,,9.3274,1.013
+rounded,polygon,blank C2,built,,4.3844,1.045
+rounded,polygon,blank C1,built,,4.912,1.104
+rounded,polygon,some sides,built,,10.6103,1.039
+rounded,polygon,angle only,built,,9.1947,1.006
+rounded,polygon,curvature only,built,,5.3488,1.107
+rounded,hermite,square,built,,3.2379,1.0
+rounded,hermite,angle,built,,4.749,1.015
+rounded,hermite,"angle, curvature",built,,4.2166,1.018
+rounded,hermite,slew,built,,6.034,1.0
+rounded,hermite,blank C0,built,,3.4135,1.0
+rounded,hermite,sides differ,built,,6.1594,1.015
+rounded,hermite,blank C2,built,,3.3986,1.039
+rounded,hermite,blank C1,built,,3.0937,1.09
+rounded,hermite,some sides,built,,4.524,1.033
+rounded,bezier,square,built,,2.9047,1.0
+rounded,hermite,curvature only,built,,3.7109,1.096
+rounded,hermite,angle only,built,,6.4565,1.007
+rounded,bezier,angle,built,,4.2257,1.014
+rounded,bezier,"angle, curvature",built,,3.7719,1.018
+rounded,bezier,slew,built,,5.5384,1.0
+rounded,bezier,blank C0,built,,2.8884,1.0
+rounded,bezier,sides differ,built,,4.9633,1.014
+rounded,ellipse,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded,ellipse,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded,ellipse,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded,ellipse,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded,ellipse,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded,ellipse,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded,ellipse,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded,ellipse,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded,ellipse,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded,ellipse,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded,ellipse,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded,bezier,blank C2,built,,2.5827,1.022
+rounded,bezier,blank C1,built,,3.1826,1.054
+rounded,bezier,some sides,built,,3.7208,1.017
+rounded,bezier,angle only,built,,5.0558,1.006
+rounded uneven,point,square,built,,0.0,1.0
+rounded,bezier,curvature only,built,,3.1241,1.068
+rounded uneven,point,angle,built,,0.0,1.011
+rounded uneven,point,"angle, curvature",built,,0.0,1.013
+rounded uneven,point,slew,built,,0.0,1.0
+rounded uneven,point,sides differ,built,,0.0,1.014
+rounded uneven,point,blank C0,built,,0.0,1.0
+rounded uneven,point,blank C2,built,,0.0,1.031
+rounded uneven,point,blank C1,built,,0.0,1.076
+rounded uneven,point,some sides,built,,0.0,1.017
+rounded uneven,circle,square,built,,0.0,1.0
+rounded uneven,circle,angle,built,,4.4151,1.015
+rounded uneven,point,angle only,built,,0.0,1.0
+rounded uneven,circle,"angle, curvature",built,,3.2301,1.019
+rounded uneven,point,curvature only,built,,0.0,1.134
+rounded uneven,circle,slew,built,,12.9592,1.0
+rounded uneven,circle,sides differ,built,,2.1887,1.012
+rounded uneven,circle,blank C0,built,,0.0,1.0
+rounded uneven,circle,blank C2,built,,0.0,1.029
+rounded uneven,circle,blank C1,built,,0.0,1.072
+rounded uneven,circle,some sides,built,,2.1638,1.019
+rounded uneven,rounded,square,built,,0.0,1.0
+rounded uneven,circle,angle only,built,,8.8595,1.007
+rounded uneven,circle,curvature only,built,,1.744,1.083
+rounded uneven,rounded,angle,built,,0.0,1.014
+rounded uneven,rounded,"angle, curvature",built,,0.0,1.018
+rounded uneven,rounded,slew,built,,10.2021,1.0
+rounded uneven,rounded,sides differ,built,,0.0,1.014
+rounded uneven,rounded,blank C0,built,,0.0,1.0
+rounded uneven,rounded,blank C2,built,,0.0,1.001
+rounded uneven,rounded,blank C1,built,,0.0,1.013
+rounded uneven,rounded,some sides,built,,0.0,1.005
+rounded uneven,rounded,angle only,built,,0.0,1.006
+rounded uneven,rounded uneven,square,built,,0.0,1.0
+rounded uneven,rounded uneven,angle,built,,0.0,1.014
+rounded uneven,rounded uneven,"angle, curvature",built,,0.0,1.018
+rounded uneven,rounded,curvature only,built,,0.0,1.028
+rounded uneven,rounded uneven,blank C0,built,,0.0,1.0
+rounded uneven,rounded uneven,slew,built,,11.3154,1.0
+rounded uneven,rounded uneven,sides differ,built,,0.0,1.014
+rounded uneven,rounded uneven,blank C2,built,,0.0,1.001
+rounded uneven,rounded uneven,blank C1,built,,0.0,1.013
+rounded uneven,rounded uneven,some sides,built,,0.0,1.005
+rounded uneven,rounded uneven,angle only,built,,0.0,1.006
+rounded uneven,rounded uneven,curvature only,built,,0.0,1.028
+rounded uneven,square corner,angle,built,,0.0,1.014
+rounded uneven,square corner,square,built,,0.0,1.0
+rounded uneven,square corner,"angle, curvature",built,,0.0,1.018
+rounded uneven,square corner,slew,built,,0.0,1.0
+rounded uneven,square corner,blank C0,built,,0.0,1.0
+rounded uneven,square corner,sides differ,built,,0.0,1.014
+rounded uneven,square corner,blank C2,built,,0.0,1.001
+rounded uneven,square corner,blank C1,built,,0.0,1.013
+rounded uneven,square corner,some sides,built,,0.0,1.005
+rounded uneven,square corner,angle only,built,,0.0,1.006
+rounded uneven,square corner,curvature only,built,,0.0,1.028
+rounded uneven,mixed corners,square,built,,0.0,1.0
+rounded uneven,mixed corners,angle,built,,0.0,1.014
+rounded uneven,mixed corners,slew,built,,10.2021,1.0
+rounded uneven,mixed corners,"angle, curvature",built,,0.0,1.018
+rounded uneven,mixed corners,sides differ,built,,0.0,1.014
+rounded uneven,mixed corners,blank C0,built,,0.0,1.0
+rounded uneven,mixed corners,blank C2,built,,0.0,1.001
+rounded uneven,mixed corners,blank C1,built,,0.0,1.013
+rounded uneven,mixed corners,angle only,built,,0.0,1.006
+rounded uneven,mixed corners,some sides,built,,0.0,1.005
+rounded uneven,keystone,square,built,,0.0,1.0
+rounded uneven,keystone,angle,built,,1.107,1.016
+rounded uneven,mixed corners,curvature only,built,,0.0,1.028
+rounded uneven,keystone,"angle, curvature",built,,0.9908,1.02
+rounded uneven,keystone,blank C0,built,,0.0,1.0
+rounded uneven,keystone,slew,built,,11.0374,1.0
+rounded uneven,keystone,sides differ,built,,1.3112,1.015
+rounded uneven,keystone,blank C1,built,,0.0,1.036
+rounded uneven,keystone,blank C2,built,,0.0,1.015
+rounded uneven,keystone,some sides,built,,0.8066,1.006
+rounded uneven,skewed,square,built,,0.0,1.0
+rounded uneven,keystone,angle only,built,,1.6136,1.008
+rounded uneven,keystone,curvature only,built,,1.5602,1.051
+rounded uneven,skewed,"angle, curvature",built,,0.921,1.022
+rounded uneven,skewed,angle,built,,0.8697,1.016
+rounded uneven,skewed,blank C0,built,,0.0,1.0
+rounded uneven,skewed,slew,built,,10.0714,1.0
+rounded uneven,skewed,sides differ,built,,0.9476,1.015
+rounded uneven,skewed,blank C2,built,,0.0,1.011
+rounded uneven,skewed,blank C1,built,,0.0,1.03
+rounded uneven,skewed,some sides,built,,0.6911,1.006
+rounded uneven,skewed,angle only,built,,1.1816,1.008
+rounded uneven,skewed,curvature only,built,,2.249,1.045
+rounded uneven,spiral,square,built,,0.0,1.0
+rounded uneven,spiral,"angle, curvature",built,,0.0,1.018
+rounded uneven,spiral,angle,built,,0.0,1.014
+rounded uneven,spiral,slew,built,,9.3046,1.0
+rounded uneven,spiral,sides differ,built,,0.0,1.014
+rounded uneven,spiral,blank C0,built,,0.0,1.0
+rounded uneven,spiral,blank C2,built,,0.0,1.001
+rounded uneven,polygon,square,built,,4.7615,1.0
+rounded uneven,spiral,blank C1,built,,0.0,1.013
+rounded uneven,spiral,angle only,built,,0.0,1.006
+rounded uneven,polygon,angle,built,,8.1609,1.014
+rounded uneven,spiral,some sides,built,,0.0,1.005
+rounded uneven,spiral,curvature only,built,,0.0,1.028
+rounded uneven,polygon,"angle, curvature",built,,6.96,1.018
+rounded uneven,polygon,slew,built,,13.0036,1.0
+rounded uneven,polygon,blank C0,built,,4.7817,1.0
+rounded uneven,polygon,sides differ,built,,10.3324,1.013
+rounded uneven,polygon,blank C2,built,,4.1345,1.042
+rounded uneven,polygon,blank C1,built,,4.4447,1.096
+rounded uneven,polygon,some sides,built,,10.6103,1.036
+rounded uneven,polygon,angle only,built,,10.847,1.006
+rounded uneven,hermite,square,built,,3.5608,1.0
+rounded uneven,polygon,curvature only,built,,5.1443,1.101
+rounded uneven,hermite,"angle, curvature",built,,6.1901,1.018
+rounded uneven,hermite,angle,built,,8.0035,1.015
+rounded uneven,hermite,slew,built,,12.9398,1.0
+rounded uneven,hermite,blank C0,built,,3.5873,1.0
+rounded uneven,hermite,sides differ,built,,7.9756,1.015
+rounded uneven,hermite,blank C2,built,,3.3304,1.036
+rounded uneven,hermite,blank C1,built,,3.3439,1.084
+rounded uneven,hermite,some sides,built,,6.0841,1.031
+rounded uneven,bezier,square,built,,2.9156,1.0
+rounded uneven,hermite,angle only,built,,11.6428,1.007
+rounded uneven,bezier,angle,built,,6.8174,1.014
+rounded uneven,hermite,curvature only,built,,3.9211,1.091
+rounded uneven,bezier,"angle, curvature",built,,5.2382,1.018
+rounded uneven,bezier,slew,built,,11.896,1.0
+rounded uneven,bezier,blank C0,built,,2.8884,1.0
+rounded uneven,bezier,sides differ,built,,5.7739,1.014
+rounded uneven,ellipse,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded uneven,ellipse,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded uneven,ellipse,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded uneven,ellipse,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded uneven,ellipse,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded uneven,ellipse,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded uneven,ellipse,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded uneven,ellipse,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded uneven,ellipse,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded uneven,ellipse,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded uneven,ellipse,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+rounded uneven,bezier,blank C2,built,,2.5827,1.027
+rounded uneven,bezier,blank C1,built,,3.4627,1.066
+rounded uneven,bezier,some sides,built,,5.512,1.02
+square corner,point,square,built,,0.0,1.0
+square corner,point,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s bottom and left sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+rounded uneven,bezier,curvature only,built,,3.4139,1.074
+square corner,point,angle,built,,0.0,1.011
+rounded uneven,bezier,angle only,built,,10.437,1.006
+square corner,point,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,point,"angle, curvature",built,,0.0,1.013
+square corner,point,slew,built,,0.0,1.0
+square corner,point,blank C0,built,,0.0,1.0
+square corner,point,blank C2,built,,0.0,1.031
+square corner,circle,square,built,,0.0,1.0
+square corner,point,blank C1,built,,0.0,1.076
+square corner,circle,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s bottom and left sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,circle,angle,built,,0.0,1.015
+square corner,point,angle only,built,,0.0,1.0
+square corner,point,curvature only,built,,0.0,1.134
+square corner,circle,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,circle,"angle, curvature",built,,0.0,1.019
+square corner,circle,slew,built,,0.0,1.0
+square corner,circle,blank C0,built,,0.0,1.0
+square corner,circle,blank C2,built,,0.0,1.034
+square corner,circle,blank C1,built,,0.0,1.083
+square corner,circle,angle only,built,,0.0,1.007
+square corner,rounded,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s bottom and left sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,rounded,square,built,,0.0,1.0
+square corner,circle,curvature only,built,,0.0,1.092
+square corner,rounded,angle,built,,0.0,1.014
+square corner,rounded,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,rounded,blank C0,built,,0.0,1.0
+square corner,rounded,"angle, curvature",built,,0.0,1.018
+square corner,rounded,slew,built,,0.0,1.0
+square corner,rounded,blank C2,built,,0.0,1.001
+square corner,rounded,blank C1,built,,0.0,1.013
+square corner,rounded,angle only,built,,0.0,1.006
+square corner,rounded uneven,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s bottom and left sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,rounded uneven,angle,built,,0.0,1.014
+square corner,rounded,curvature only,built,,0.0,1.028
+square corner,rounded uneven,square,built,,0.0,1.0
+square corner,rounded uneven,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,rounded uneven,"angle, curvature",built,,0.0,1.018
+square corner,rounded uneven,blank C0,built,,0.0,1.0
+square corner,rounded uneven,slew,built,,0.0,1.0
+square corner,rounded uneven,blank C2,built,,0.0,1.001
+square corner,square corner,angle,built,,0.0,1.014
+square corner,square corner,square,built,,0.0,1.0
+square corner,square corner,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s bottom and left sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,rounded uneven,blank C1,built,,0.0,1.013
+square corner,rounded uneven,angle only,built,,0.0,1.006
+square corner,square corner,"angle, curvature",built,,0.0,1.018
+square corner,rounded uneven,curvature only,built,,0.0,1.028
+square corner,square corner,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,square corner,blank C0,built,,0.0,1.0
+square corner,square corner,slew,built,,0.0,1.0
+square corner,square corner,blank C1,built,,0.0,1.013
+square corner,square corner,blank C2,built,,0.0,1.001
+square corner,square corner,angle only,built,,0.0,1.006
+square corner,mixed corners,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s bottom and left sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,square corner,curvature only,built,,0.0,1.028
+square corner,mixed corners,square,built,,0.0,1.0
+square corner,mixed corners,angle,built,,0.0,1.014
+square corner,mixed corners,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,mixed corners,slew,built,,0.0,1.0
+square corner,mixed corners,"angle, curvature",built,,0.0,1.018
+square corner,mixed corners,blank C0,built,,0.0,1.0
+square corner,mixed corners,blank C2,built,,0.0,1.001
+square corner,mixed corners,blank C1,built,,0.0,1.013
+square corner,mixed corners,angle only,built,,0.0,1.006
+square corner,keystone,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s bottom and left sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,keystone,square,built,,0.0,1.0
+square corner,mixed corners,curvature only,built,,0.0,1.028
+square corner,keystone,angle,built,,0.0,1.016
+square corner,keystone,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,keystone,blank C0,built,,0.0,1.0
+square corner,keystone,"angle, curvature",built,,0.0,1.02
+square corner,keystone,slew,built,,0.0,1.0
+square corner,keystone,blank C2,built,,0.0,1.015
+square corner,keystone,angle only,built,,0.0,1.008
+square corner,keystone,blank C1,built,,0.0,1.036
+square corner,skewed,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s bottom and left sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,skewed,square,built,,0.0,1.0
+square corner,keystone,curvature only,built,,0.0,1.051
+square corner,skewed,"angle, curvature",built,,0.0,1.022
+square corner,skewed,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,skewed,angle,built,,10.4701,1.016
+square corner,skewed,blank C0,built,,0.0,1.0
+square corner,skewed,slew,built,,0.0,1.0
+square corner,skewed,blank C1,built,,0.0,1.03
+square corner,skewed,blank C2,built,,12.3898,1.011
+square corner,skewed,angle only,built,,4.4404,1.008
+square corner,skewed,curvature only,built,,0.0,1.045
+square corner,spiral,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s bottom and left sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,spiral,square,built,,0.0,1.0
+square corner,spiral,angle,built,,0.0,1.014
+square corner,spiral,"angle, curvature",built,,0.0,1.018
+square corner,spiral,slew,built,,0.0,1.0
+square corner,spiral,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,spiral,blank C0,built,,0.0,1.0
+square corner,spiral,blank C2,built,,0.0,1.001
+square corner,polygon,square,built,,0.0,1.0
+square corner,spiral,blank C1,built,,0.0,1.013
+square corner,polygon,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s bottom and left sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,polygon,angle,built,,0.0,1.014
+square corner,polygon,slew,built,,0.0,1.0
+square corner,polygon,"angle, curvature",built,,0.0,1.018
+square corner,polygon,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,polygon,blank C2,built,,0.0,1.065
+square corner,spiral,angle only,built,,0.0,1.006
+square corner,polygon,blank C0,built,,0.0,1.0
+square corner,spiral,curvature only,built,,0.0,1.028
+square corner,polygon,blank C1,built,,0.0,1.143
+square corner,polygon,angle only,built,,0.0,1.006
+square corner,hermite,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s bottom and left sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,hermite,square,built,,0.0,1.0
+square corner,hermite,angle,built,,0.0,1.015
+square corner,polygon,curvature only,built,,0.0,1.138
+square corner,hermite,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,hermite,"angle, curvature",built,,0.0,1.018
+square corner,hermite,slew,built,,0.0,1.0
+square corner,hermite,blank C0,built,,0.0,1.0
+square corner,hermite,blank C2,built,,0.0,1.058
+square corner,hermite,blank C1,built,,0.0,1.13
+square corner,bezier,square,built,,0.0,1.0
+square corner,bezier,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s bottom and left sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,bezier,angle,built,,0.0,1.014
+square corner,hermite,angle only,built,,0.0,1.007
+square corner,hermite,curvature only,built,,0.0,1.128
+square corner,bezier,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,bezier,blank C0,built,,0.0,1.0
+square corner,bezier,"angle, curvature",built,,0.0,1.018
+square corner,ellipse,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+square corner,ellipse,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+square corner,ellipse,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+square corner,ellipse,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+square corner,ellipse,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+square corner,ellipse,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+square corner,ellipse,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+square corner,ellipse,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+square corner,ellipse,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+square corner,ellipse,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+square corner,ellipse,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+square corner,bezier,slew,built,,0.0,1.0
+square corner,bezier,blank C1,built,,0.0,1.094
+square corner,bezier,blank C2,built,,0.0,1.04
+square corner,bezier,angle only,built,,0.0,1.006
+mixed corners,point,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s left and top sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+square corner,bezier,curvature only,built,,0.0,1.097
+mixed corners,point,square,built,,0.0,1.0
+mixed corners,point,angle,built,,0.0,1.011
+mixed corners,point,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,point,"angle, curvature",built,,0.0,1.013
+mixed corners,point,slew,built,,0.0,1.0
+mixed corners,point,blank C0,built,,0.0,1.0
+mixed corners,circle,square,built,,0.0,1.0
+mixed corners,point,blank C2,built,,0.0,1.031
+mixed corners,point,blank C1,built,,0.0,1.076
+mixed corners,circle,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s left and top sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,circle,angle,built,,0.8694,1.015
+mixed corners,point,angle only,built,,0.0,1.0
+mixed corners,point,curvature only,built,,0.0,1.134
+mixed corners,circle,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,circle,slew,built,,4.1578,1.0
+mixed corners,circle,"angle, curvature",built,,0.9027,1.019
+mixed corners,circle,blank C0,built,,0.0,1.0
+mixed corners,circle,blank C2,built,,0.0,1.034
+mixed corners,circle,blank C1,built,,0.0,1.083
+mixed corners,rounded,square,built,,0.0,1.0
+mixed corners,rounded,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s left and top sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,rounded,angle,built,,0.0,1.014
+mixed corners,circle,angle only,built,,1.6274,1.007
+mixed corners,circle,curvature only,built,,0.4142,1.092
+mixed corners,rounded,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,rounded,blank C0,built,,0.0,1.0
+mixed corners,rounded,"angle, curvature",built,,0.0,1.018
+mixed corners,rounded,slew,built,,3.7791,1.0
+mixed corners,rounded,blank C2,built,,0.0,1.001
+mixed corners,rounded,blank C1,built,,0.0,1.013
+mixed corners,rounded,angle only,built,,0.0,1.006
+mixed corners,rounded uneven,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s left and top sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,rounded uneven,square,built,,0.0,1.0
+mixed corners,rounded uneven,angle,built,,0.0,1.014
+mixed corners,rounded,curvature only,built,,0.0,1.028
+mixed corners,rounded uneven,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,rounded uneven,blank C0,built,,0.0,1.0
+mixed corners,rounded uneven,"angle, curvature",built,,0.0,1.018
+mixed corners,rounded uneven,slew,built,,4.9096,1.0
+mixed corners,rounded uneven,blank C2,built,,0.0,1.001
+mixed corners,rounded uneven,blank C1,built,,0.0,1.013
+mixed corners,rounded uneven,angle only,built,,0.0,1.006
+mixed corners,square corner,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s left and top sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,square corner,angle,built,,0.0,1.014
+mixed corners,square corner,square,built,,0.0,1.0
+mixed corners,rounded uneven,curvature only,built,,0.0,1.028
+mixed corners,square corner,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,square corner,blank C0,built,,0.0,1.0
+mixed corners,square corner,"angle, curvature",built,,0.0,1.018
+mixed corners,square corner,slew,built,,0.0,1.0
+mixed corners,square corner,blank C2,built,,0.0,1.001
+mixed corners,square corner,blank C1,built,,0.0,1.013
+mixed corners,mixed corners,square,built,,0.0,1.0
+mixed corners,mixed corners,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s left and top sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,square corner,angle only,built,,0.0,1.006
+mixed corners,mixed corners,angle,built,,0.0,1.014
+mixed corners,square corner,curvature only,built,,0.0,1.028
+mixed corners,mixed corners,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,mixed corners,"angle, curvature",built,,0.0,1.018
+mixed corners,mixed corners,slew,built,,3.7791,1.0
+mixed corners,mixed corners,blank C0,built,,0.0,1.0
+mixed corners,mixed corners,blank C2,built,,0.0,1.001
+mixed corners,mixed corners,blank C1,built,,0.0,1.013
+mixed corners,mixed corners,curvature only,built,,0.0,1.028
+mixed corners,keystone,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s left and top sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,mixed corners,angle only,built,,0.0,1.006
+mixed corners,keystone,square,built,,0.0,1.0
+mixed corners,keystone,angle,built,,0.3196,1.016
+mixed corners,keystone,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,keystone,blank C0,built,,1.0414,1.0
+mixed corners,keystone,slew,built,,3.9817,1.0
+mixed corners,keystone,"angle, curvature",built,,0.3751,1.02
+mixed corners,keystone,blank C2,built,,0.5057,1.015
+mixed corners,keystone,blank C1,built,,0.7288,1.036
+mixed corners,keystone,angle only,built,,0.7361,1.008
+mixed corners,skewed,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s left and top sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,skewed,square,built,,0.0,1.0
+mixed corners,skewed,angle,built,,0.2366,1.016
+mixed corners,keystone,curvature only,built,,0.7394,1.051
+mixed corners,skewed,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,skewed,blank C0,built,,0.4734,1.0
+mixed corners,skewed,"angle, curvature",built,,0.2728,1.022
+mixed corners,skewed,slew,built,,3.7507,1.0
+mixed corners,skewed,blank C2,built,,0.254,1.011
+mixed corners,skewed,blank C1,built,,0.3493,1.03
+mixed corners,skewed,angle only,built,,0.5252,1.008
+mixed corners,spiral,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s left and top sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,skewed,curvature only,built,,0.3795,1.045
+mixed corners,spiral,square,built,,0.0,1.0
+mixed corners,spiral,angle,built,,0.0,1.014
+mixed corners,spiral,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,spiral,"angle, curvature",built,,0.0,1.018
+mixed corners,spiral,slew,built,,3.6864,1.0
+mixed corners,spiral,blank C0,built,,0.0,1.0
+mixed corners,spiral,blank C2,built,,0.0,1.001
+mixed corners,spiral,blank C1,built,,0.0,1.013
+mixed corners,polygon,square,built,,5.0303,1.0
+mixed corners,polygon,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s left and top sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,polygon,angle,built,,6.887,1.014
+mixed corners,polygon,"angle, curvature",built,,6.2421,1.018
+mixed corners,polygon,slew,built,,7.7431,1.0
+mixed corners,spiral,angle only,built,,0.0,1.006
+mixed corners,polygon,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,spiral,curvature only,built,,0.0,1.028
+mixed corners,polygon,blank C2,built,,4.3844,1.065
+mixed corners,polygon,blank C1,built,,4.912,1.143
+mixed corners,polygon,blank C0,built,,5.2119,1.0
+mixed corners,hermite,square,built,,3.2379,1.0
+mixed corners,hermite,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s left and top sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,polygon,angle only,built,,8.3203,1.006
+mixed corners,polygon,curvature only,built,,5.23,1.138
+mixed corners,hermite,"angle, curvature",built,,4.0191,1.018
+mixed corners,hermite,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,hermite,angle,built,,4.4507,1.015
+mixed corners,hermite,slew,built,,6.3218,1.0
+mixed corners,hermite,blank C0,built,,3.4135,1.0
+mixed corners,bezier,square,built,,2.7127,1.0
+mixed corners,hermite,blank C2,built,,3.3986,1.058
+mixed corners,hermite,blank C1,built,,3.0937,1.13
+mixed corners,bezier,sides differ,refused,"LoftRefused: span 's0' to 's1': station 's1''s left and top sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,hermite,curvature only,built,,3.591,1.128
+mixed corners,hermite,angle only,built,,5.8667,1.007
+mixed corners,bezier,angle,built,,3.6775,1.014
+mixed corners,bezier,some sides,refused,"LoftRefused: span 's0' to 's1': station 's1''s right and bottom sides' second derivatives along the body differ at their square corner, which no one second derivative can give both (OQ-DES-OML71)",,
+mixed corners,bezier,"angle, curvature",built,,3.3449,1.018
+mixed corners,bezier,blank C0,built,,2.6881,1.0
+mixed corners,ellipse,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+mixed corners,ellipse,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+mixed corners,ellipse,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+mixed corners,ellipse,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+mixed corners,ellipse,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+mixed corners,ellipse,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+mixed corners,ellipse,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+mixed corners,ellipse,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+mixed corners,ellipse,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+mixed corners,ellipse,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+mixed corners,ellipse,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+mixed corners,bezier,slew,built,,5.4896,1.0
+mixed corners,bezier,blank C2,built,,2.4558,1.035
+mixed corners,bezier,blank C1,built,,3.1826,1.082
+mixed corners,bezier,angle only,built,,4.1829,1.006
+keystone,point,square,built,,0.0,1.0
+mixed corners,bezier,curvature only,built,,2.8664,1.087
+keystone,point,angle,built,,0.0,1.011
+keystone,point,"angle, curvature",built,,0.0,1.013
+keystone,point,slew,built,,0.0,1.0
+keystone,point,sides differ,built,,0.0,1.008
+keystone,point,blank C0,built,,0.0,1.0
+keystone,point,blank C2,built,,0.0,1.031
+keystone,point,blank C1,built,,0.0,1.076
+keystone,circle,square,built,,0.0,1.0
+keystone,point,some sides,built,,0.0,1.017
+keystone,point,angle only,built,,0.0,1.0
+keystone,circle,angle,built,,1.1211,1.015
+keystone,point,curvature only,built,,0.0,1.134
+keystone,circle,"angle, curvature",built,,1.1766,1.019
+keystone,circle,sides differ,built,,1.5493,1.006
+keystone,circle,slew,built,,4.2455,1.0
+keystone,circle,blank C0,built,,0.0,1.0
+keystone,circle,blank C2,built,,0.0,1.025
+keystone,circle,blank C1,built,,0.0,1.067
+keystone,circle,some sides,built,,0.6646,1.013
+keystone,rounded,square,built,,0.0,1.0
+keystone,circle,angle only,built,,2.0982,1.007
+keystone,circle,curvature only,built,,0.5463,1.077
+keystone,rounded,angle,built,,0.4095,1.014
+keystone,rounded,"angle, curvature",built,,0.5006,1.018
+keystone,rounded,slew,built,,3.9679,1.0
+keystone,rounded,blank C0,built,,0.0,1.0
+keystone,rounded,sides differ,built,,0.8188,1.006
+keystone,rounded,blank C1,built,,0.0,1.024
+keystone,rounded,blank C2,built,,0.0,1.007
+keystone,rounded,some sides,built,,0.3521,1.001
+keystone,rounded,curvature only,built,,0.1768,1.038
+keystone,rounded,angle only,built,,0.7044,1.006
+keystone,rounded uneven,square,built,,0.0,1.0
+keystone,rounded uneven,angle,built,,0.4095,1.014
+keystone,rounded uneven,"angle, curvature",built,,0.5006,1.018
+keystone,rounded uneven,slew,built,,5.1008,1.0
+keystone,rounded uneven,blank C0,built,,0.0,1.0
+keystone,rounded uneven,sides differ,built,,0.8188,1.006
+keystone,rounded uneven,blank C2,built,,0.0,1.007
+keystone,rounded uneven,blank C1,built,,0.0,1.024
+keystone,rounded uneven,some sides,built,,0.3521,1.001
+keystone,square corner,square,built,,0.0,1.0
+keystone,rounded uneven,angle only,built,,0.7044,1.006
+keystone,square corner,"angle, curvature",built,,0.0,1.018
+keystone,rounded uneven,curvature only,built,,0.2473,1.038
+keystone,square corner,angle,built,,0.0,1.014
+keystone,square corner,blank C0,built,,0.0,1.0
+keystone,square corner,slew,built,,7.7683,1.0
+keystone,square corner,sides differ,built,,0.0,1.006
+keystone,square corner,blank C2,built,,0.0,1.007
+keystone,square corner,some sides,built,,0.0,1.001
+keystone,square corner,blank C1,built,,0.0,1.024
+keystone,square corner,angle only,built,,0.0,1.006
+keystone,mixed corners,square,built,,0.0,1.0
+keystone,square corner,curvature only,built,,0.0,1.038
+keystone,mixed corners,"angle, curvature",built,,0.5006,1.018
+keystone,mixed corners,slew,built,,7.7683,1.0
+keystone,mixed corners,angle,built,,0.4095,1.014
+keystone,mixed corners,blank C0,built,,0.0,1.0
+keystone,mixed corners,sides differ,built,,0.7163,1.006
+keystone,mixed corners,blank C2,built,,0.0,1.007
+keystone,mixed corners,blank C1,built,,0.0,1.024
+keystone,mixed corners,some sides,built,,0.3521,1.001
+keystone,mixed corners,angle only,built,,0.7044,1.006
+keystone,keystone,square,built,,0.0,1.0
+keystone,mixed corners,curvature only,built,,0.1768,1.038
+keystone,keystone,angle,built,,0.0,1.014
+keystone,keystone,"angle, curvature",built,,0.0,1.018
+keystone,keystone,blank C0,built,,0.0,1.0
+keystone,keystone,slew,built,,3.8597,1.0
+keystone,keystone,sides differ,built,,0.0,1.008
+keystone,keystone,blank C2,built,,0.0,1.001
+keystone,keystone,blank C1,built,,0.0,1.013
+keystone,keystone,some sides,built,,0.0,1.001
+keystone,skewed,square,built,,0.0,1.0
+keystone,keystone,curvature only,built,,0.0,1.028
+keystone,keystone,angle only,built,,0.0,1.006
+keystone,skewed,angle,built,,0.7456,1.016
+keystone,skewed,"angle, curvature",built,,0.8921,1.022
+keystone,skewed,slew,built,,4.1849,1.0
+keystone,skewed,blank C0,built,,0.0,1.0
+keystone,skewed,sides differ,built,,0.6609,1.007
+keystone,skewed,blank C2,built,,0.0,1.008
+keystone,skewed,blank C1,built,,0.0,1.029
+keystone,skewed,some sides,built,,0.6078,1.006
+keystone,skewed,angle only,built,,1.2401,1.008
+keystone,skewed,curvature only,built,,0.3242,1.042
+keystone,spiral,angle,built,,0.4103,1.014
+keystone,spiral,square,built,,0.0,1.0
+keystone,spiral,"angle, curvature",built,,0.5326,1.018
+keystone,spiral,slew,built,,3.9492,1.0
+keystone,spiral,sides differ,built,,0.8411,1.006
+keystone,spiral,blank C0,built,,0.0,1.0
+keystone,spiral,blank C2,built,,0.0,1.01
+keystone,polygon,square,built,,4.3098,1.0
+keystone,spiral,blank C1,built,,0.0,1.028
+keystone,spiral,angle only,built,,0.6231,1.006
+keystone,spiral,some sides,built,,0.3621,1.003
+keystone,polygon,angle,built,,5.844,1.014
+keystone,spiral,curvature only,built,,0.3665,1.042
+keystone,polygon,"angle, curvature",built,,5.3129,1.018
+keystone,polygon,slew,built,,7.1394,1.0
+keystone,polygon,blank C0,built,,4.5398,1.0
+keystone,polygon,sides differ,built,,5.595,1.006
+keystone,polygon,blank C2,built,,4.7737,1.044
+keystone,polygon,blank C1,built,,4.5838,1.103
+keystone,polygon,some sides,built,,4.6725,1.038
+keystone,polygon,angle only,built,,7.9754,1.006
+keystone,polygon,curvature only,built,,5.1898,1.106
+keystone,hermite,square,built,,5.0335,1.0
+keystone,hermite,angle,built,,6.884,1.015
+keystone,hermite,"angle, curvature",built,,6.2434,1.018
+keystone,hermite,slew,built,,7.4981,1.0
+keystone,hermite,blank C0,built,,5.2708,1.0
+keystone,hermite,sides differ,built,,8.2834,1.006
+keystone,hermite,blank C1,built,,4.9518,1.089
+keystone,hermite,blank C2,built,,5.4161,1.039
+keystone,hermite,some sides,built,,6.4499,1.033
+keystone,bezier,square,built,,4.7348,1.0
+keystone,hermite,angle only,built,,9.1725,1.006
+keystone,hermite,curvature only,built,,5.73,1.096
+keystone,bezier,angle,built,,6.2613,1.014
+keystone,bezier,"angle, curvature",built,,5.7403,1.018
+keystone,bezier,slew,built,,6.3774,1.0
+keystone,bezier,blank C0,built,,4.6845,1.0
+keystone,bezier,sides differ,built,,6.6687,1.006
+keystone,ellipse,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+keystone,ellipse,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+keystone,ellipse,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+keystone,ellipse,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+keystone,ellipse,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+keystone,ellipse,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+keystone,ellipse,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+keystone,ellipse,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+keystone,ellipse,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+keystone,ellipse,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+keystone,ellipse,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+keystone,bezier,blank C2,built,,4.2215,1.023
+keystone,bezier,blank C1,built,,4.9222,1.064
+skewed,point,square,built,,0.0,1.0
+keystone,bezier,some sides,built,,5.3722,1.017
+keystone,bezier,curvature only,built,,4.9029,1.071
+keystone,bezier,angle only,built,,7.0426,1.006
+skewed,point,angle,built,,0.0,1.01
+skewed,point,"angle, curvature",built,,0.0,1.012
+skewed,point,slew,built,,0.0,1.0
+skewed,point,sides differ,built,,0.0,1.012
+skewed,point,blank C0,built,,0.0,1.0
+skewed,point,blank C2,built,,0.0,1.031
+skewed,point,blank C1,built,,0.0,1.076
+skewed,point,some sides,built,,0.0,1.017
+skewed,circle,square,built,,0.0,1.0
+skewed,point,angle only,built,,0.0,1.0
+skewed,point,curvature only,built,,0.0,1.133
+skewed,circle,"angle, curvature",built,,1.2044,1.011
+skewed,circle,angle,built,,1.1299,1.009
+skewed,circle,slew,built,,4.2881,1.0
+skewed,circle,sides differ,built,,1.5249,1.009
+skewed,circle,blank C0,built,,0.0,1.0
+skewed,circle,blank C2,built,,0.0,1.028
+skewed,circle,blank C1,built,,0.0,1.069
+skewed,circle,some sides,built,,0.6562,1.015
+skewed,rounded,square,built,,0.0,1.0
+skewed,circle,angle only,built,,2.0329,1.002
+skewed,circle,curvature only,built,,0.501,1.08
+skewed,rounded,angle,built,,0.3033,1.011
+skewed,rounded,"angle, curvature",built,,0.3626,1.015
+skewed,rounded,slew,built,,3.8611,1.0
+skewed,rounded,blank C0,built,,0.0,1.0
+skewed,rounded,sides differ,built,,0.5967,1.011
+skewed,rounded,blank C2,built,,0.0,1.008
+skewed,rounded,blank C1,built,,0.0,1.024
+skewed,rounded,some sides,built,,0.2569,1.005
+skewed,rounded,angle only,built,,0.5213,1.004
+skewed,rounded uneven,square,built,,0.0,1.0
+skewed,rounded,curvature only,built,,0.1363,1.038
+skewed,rounded uneven,angle,built,,0.3232,1.011
+skewed,rounded uneven,"angle, curvature",built,,0.3717,1.015
+skewed,rounded uneven,blank C0,built,,0.0,1.0
+skewed,rounded uneven,slew,built,,4.9925,1.0
+skewed,rounded uneven,sides differ,built,,0.5967,1.011
+skewed,rounded uneven,blank C2,built,,0.0,1.008
+skewed,rounded uneven,blank C1,built,,0.0,1.024
+skewed,rounded uneven,some sides,built,,0.2591,1.005
+skewed,rounded uneven,angle only,built,,0.5635,1.004
+skewed,square corner,square,built,,10.4616,1.0
+skewed,rounded uneven,curvature only,built,,0.1805,1.038
+skewed,square corner,angle,built,,10.4658,1.011
+skewed,square corner,"angle, curvature",built,,10.4642,1.015
+skewed,square corner,slew,built,,18.2192,1.0
+skewed,square corner,blank C0,built,,10.5934,1.0
+skewed,square corner,sides differ,built,,0.0,1.011
+skewed,square corner,blank C2,built,,10.3355,1.008
+skewed,square corner,blank C1,built,,10.3126,1.024
+skewed,square corner,some sides,built,,0.0,1.005
+skewed,square corner,angle only,built,,10.451,1.004
+skewed,square corner,curvature only,built,,10.2093,1.038
+skewed,mixed corners,square,built,,0.0,1.0
+skewed,mixed corners,angle,built,,0.2807,1.011
+skewed,mixed corners,"angle, curvature",built,,0.3197,1.015
+skewed,mixed corners,blank C0,built,,0.0,1.0
+skewed,mixed corners,slew,built,,3.8611,1.0
+skewed,mixed corners,sides differ,built,,0.565,1.011
+skewed,mixed corners,some sides,built,,0.2383,1.005
+skewed,mixed corners,blank C1,built,,0.0,1.024
+skewed,mixed corners,blank C2,built,,0.0,1.008
+skewed,mixed corners,angle only,built,,0.5184,1.004
+skewed,mixed corners,curvature only,built,,0.1363,1.038
+skewed,keystone,square,built,,0.0,1.0
+skewed,keystone,angle,built,,0.7406,1.011
+skewed,keystone,"angle, curvature",built,,0.8797,1.015
+skewed,keystone,slew,built,,4.2089,1.0
+skewed,keystone,blank C0,built,,0.0,1.0
+skewed,keystone,sides differ,built,,0.6563,1.012
+skewed,keystone,blank C2,built,,0.0,1.01
+skewed,keystone,blank C1,built,,0.0,1.029
+skewed,keystone,some sides,built,,0.6004,1.005
+skewed,skewed,square,built,,0.0,1.0
+skewed,keystone,angle only,built,,1.2313,1.004
+skewed,keystone,curvature only,built,,0.3235,1.04
+skewed,skewed,angle,built,,0.0,1.013
+skewed,skewed,"angle, curvature",built,,0.0,1.017
+skewed,skewed,blank C0,built,,0.0,1.0
+skewed,skewed,slew,built,,3.8096,1.001
+skewed,skewed,sides differ,built,,0.0,1.012
+skewed,skewed,blank C2,built,,0.0,1.001
+skewed,skewed,blank C1,built,,0.0,1.013
+skewed,skewed,some sides,built,,0.0,1.005
+skewed,skewed,angle only,built,,0.0,1.006
+skewed,skewed,curvature only,built,,0.0,1.028
+skewed,spiral,square,built,,0.0,1.0
+skewed,spiral,"angle, curvature",built,,0.3692,1.015
+skewed,spiral,angle,built,,0.3028,1.011
+skewed,spiral,slew,built,,3.8561,1.0
+skewed,spiral,sides differ,built,,0.6124,1.006
+skewed,spiral,blank C0,built,,0.0,1.0
+skewed,spiral,blank C2,built,,0.0,1.007
+skewed,polygon,square,built,,5.2538,1.0
+skewed,spiral,blank C1,built,,0.0,1.022
+skewed,spiral,angle only,built,,0.4838,1.004
+skewed,spiral,some sides,built,,0.2582,1.005
+skewed,polygon,angle,built,,6.9537,1.01
+skewed,spiral,curvature only,built,,0.2907,1.038
+skewed,polygon,"angle, curvature",built,,6.371,1.012
+skewed,polygon,slew,built,,7.9114,1.0
+skewed,polygon,blank C0,built,,5.2398,1.0
+skewed,polygon,sides differ,built,,5.7201,1.007
+skewed,polygon,blank C2,built,,4.3527,1.031
+skewed,polygon,blank C1,built,,4.8744,1.085
+skewed,polygon,some sides,built,,13.627,1.012
+skewed,polygon,angle only,built,,8.2946,1.003
+skewed,polygon,curvature only,built,,5.1231,1.085
+skewed,hermite,square,built,,4.9419,1.0
+skewed,hermite,angle,built,,6.6883,1.01
+skewed,hermite,"angle, curvature",built,,6.0851,1.013
+skewed,hermite,slew,built,,7.3846,1.0
+skewed,hermite,blank C0,built,,5.1205,1.0
+skewed,hermite,sides differ,built,,7.98,1.007
+skewed,hermite,blank C2,built,,5.0799,1.026
+skewed,hermite,blank C1,built,,4.6686,1.072
+skewed,hermite,some sides,built,,6.2542,1.008
+skewed,bezier,square,built,,4.5166,1.0
+skewed,hermite,angle only,built,,8.7042,1.004
+skewed,hermite,curvature only,built,,5.3494,1.076
+skewed,bezier,angle,built,,5.9315,1.009
+skewed,bezier,"angle, curvature",built,,5.4493,1.012
+skewed,bezier,blank C0,built,,4.4636,1.0
+skewed,bezier,slew,built,,6.4794,1.0
+skewed,bezier,sides differ,built,,6.3868,1.005
+skewed,ellipse,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+skewed,ellipse,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+skewed,ellipse,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+skewed,ellipse,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+skewed,ellipse,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+skewed,ellipse,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+skewed,ellipse,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+skewed,ellipse,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+skewed,ellipse,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+skewed,ellipse,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+skewed,ellipse,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+skewed,bezier,blank C1,built,,5.1005,1.06
+skewed,bezier,blank C2,built,,4.1437,1.019
+skewed,bezier,some sides,built,,5.1476,1.012
+skewed,bezier,angle only,built,,6.5885,1.003
+skewed,bezier,curvature only,built,,4.7501,1.067
+spiral,point,square,built,,0.0,1.0
+spiral,point,angle,built,,0.0,1.011
+spiral,point,"angle, curvature",built,,0.0,1.013
+spiral,point,slew,built,,0.0,1.0
+spiral,point,sides differ,built,,0.0,1.014
+spiral,point,blank C0,built,,0.0,1.0
+spiral,point,blank C2,built,,0.0,1.031
+spiral,point,blank C1,built,,0.0,1.076
+spiral,point,angle only,built,,0.0,1.0
+spiral,point,some sides,built,,0.0,1.017
+spiral,circle,square,built,,0.0,1.0
+spiral,circle,angle,built,,0.0,1.015
+spiral,point,curvature only,built,,0.0,1.134
+spiral,circle,"angle, curvature",built,,0.0,1.019
+spiral,circle,blank C0,built,,0.0,1.0
+spiral,circle,slew,built,,0.0,1.0
+spiral,circle,sides differ,built,,0.0,1.012
+spiral,circle,blank C2,built,,0.0,1.021
+spiral,circle,blank C1,built,,0.0,1.052
+spiral,circle,some sides,built,,0.0,1.008
+spiral,rounded,square,built,,0.0,1.0
+spiral,circle,curvature only,built,,0.0,1.066
+spiral,circle,angle only,built,,0.0,1.007
+spiral,rounded,"angle, curvature",built,,0.0,1.018
+spiral,rounded,angle,built,,0.0,1.014
+spiral,rounded,slew,built,,0.0,1.0
+spiral,rounded,sides differ,built,,0.0,1.014
+spiral,rounded,blank C0,built,,0.0,1.0
+spiral,rounded,blank C1,built,,0.0,1.013
+spiral,rounded,blank C2,built,,0.0,1.001
+spiral,rounded,some sides,built,,0.0,1.005
+spiral,rounded uneven,square,built,,0.0,1.0
+spiral,rounded,angle only,built,,0.0,1.006
+spiral,rounded,curvature only,built,,0.0,1.028
+spiral,rounded uneven,angle,built,,0.0,1.014
+spiral,rounded uneven,"angle, curvature",built,,0.0,1.018
+spiral,rounded uneven,blank C0,built,,0.0,1.0
+spiral,rounded uneven,slew,built,,0.0,1.0
+spiral,rounded uneven,sides differ,built,,0.0,1.014
+spiral,rounded uneven,blank C2,built,,0.0,1.001
+spiral,rounded uneven,blank C1,built,,0.0,1.013
+spiral,rounded uneven,some sides,built,,0.0,1.005
+spiral,square corner,square,built,,0.0,1.0
+spiral,square corner,angle,built,,0.0,1.014
+spiral,rounded uneven,angle only,built,,0.0,1.006
+spiral,rounded uneven,curvature only,built,,0.0,1.028
+spiral,square corner,"angle, curvature",built,,0.0,1.018
+spiral,square corner,blank C0,built,,0.0,1.0
+spiral,square corner,slew,built,,0.0,1.0
+spiral,square corner,sides differ,built,,0.0,1.014
+spiral,square corner,blank C2,built,,0.0,1.001
+spiral,square corner,blank C1,built,,0.0,1.013
+spiral,square corner,some sides,built,,0.0,1.005
+spiral,mixed corners,square,built,,0.0,1.0
+spiral,square corner,angle only,built,,0.0,1.006
+spiral,square corner,curvature only,built,,0.0,1.028
+spiral,mixed corners,angle,built,,0.0,1.014
+spiral,mixed corners,"angle, curvature",built,,0.0,1.018
+spiral,mixed corners,slew,built,,0.0,1.0
+spiral,mixed corners,blank C0,built,,0.0,1.0
+spiral,mixed corners,sides differ,built,,0.0,1.014
+spiral,mixed corners,blank C2,built,,0.0,1.001
+spiral,mixed corners,blank C1,built,,0.0,1.013
+spiral,mixed corners,some sides,built,,0.0,1.005
+spiral,keystone,square,built,,0.0,1.0
+spiral,mixed corners,curvature only,built,,0.0,1.028
+spiral,mixed corners,angle only,built,,0.0,1.006
+spiral,keystone,angle,built,,0.0,1.016
+spiral,keystone,"angle, curvature",built,,0.0,1.02
+spiral,keystone,slew,built,,0.0,1.0
+spiral,keystone,blank C0,built,,0.0,1.0
+spiral,keystone,sides differ,built,,0.0,1.015
+spiral,keystone,blank C2,built,,0.0,1.015
+spiral,keystone,blank C1,built,,0.0,1.036
+spiral,skewed,square,built,,0.0,1.0
+spiral,keystone,angle only,built,,0.0,1.008
+spiral,keystone,some sides,built,,0.0,1.006
+spiral,keystone,curvature only,built,,0.0,1.051
+spiral,skewed,angle,built,,0.0,1.016
+spiral,skewed,"angle, curvature",built,,0.0,1.022
+spiral,skewed,slew,built,,0.0,1.0
+spiral,skewed,sides differ,built,,0.0,1.015
+spiral,skewed,blank C0,built,,0.0,1.0
+spiral,skewed,blank C2,built,,0.0,1.011
+spiral,skewed,blank C1,built,,0.0,1.03
+spiral,skewed,some sides,built,,0.0,1.006
+spiral,spiral,square,built,,0.0,1.0
+spiral,skewed,angle only,built,,0.0,1.008
+spiral,skewed,curvature only,built,,0.0,1.045
+spiral,spiral,angle,built,,0.0,1.014
+spiral,spiral,"angle, curvature",built,,0.0,1.018
+spiral,spiral,blank C0,built,,0.0,1.0
+spiral,spiral,slew,built,,0.0,1.0
+spiral,spiral,sides differ,built,,0.0,1.014
+spiral,polygon,square,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,polygon,angle,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,polygon,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,polygon,slew,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,polygon,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,polygon,blank C2,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,polygon,blank C1,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,polygon,blank C0,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,polygon,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,polygon,angle only,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,polygon,curvature only,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,hermite,square,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,hermite,angle,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,hermite,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,hermite,slew,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,hermite,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,hermite,blank C2,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,hermite,blank C1,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,hermite,blank C0,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,hermite,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,hermite,angle only,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,hermite,curvature only,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,bezier,square,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,bezier,angle,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,bezier,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,bezier,slew,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,bezier,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,bezier,blank C2,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,bezier,blank C1,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,bezier,blank C0,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,bezier,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,bezier,angle only,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,bezier,curvature only,refused,"LoftRefused: span 's0' to 's1': 's1' is a spiral_rounded_rectangle next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+spiral,ellipse,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+spiral,ellipse,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+spiral,ellipse,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+spiral,ellipse,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+spiral,ellipse,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+spiral,ellipse,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+spiral,ellipse,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+spiral,ellipse,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+spiral,ellipse,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+spiral,ellipse,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+spiral,ellipse,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+polygon,point,square,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,point,angle,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,point,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,point,slew,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,point,sides differ,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,point,blank C2,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,point,blank C1,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,point,blank C0,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,point,some sides,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,point,angle only,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,point,curvature only,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,circle,square,built,,0.3635,1.0
+spiral,spiral,blank C1,built,,0.0,1.013
+spiral,spiral,blank C2,built,,0.0,1.001
+polygon,circle,angle,built,,0.3623,1.016
+polygon,circle,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,circle,"angle, curvature",built,,0.3614,1.021
+polygon,circle,slew,built,,0.3631,1.0
+polygon,circle,blank C2,built,,0.336,1.032
+polygon,circle,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,circle,blank C0,built,,0.3586,1.0
+spiral,spiral,some sides,built,,0.0,1.005
+polygon,circle,blank C1,built,,0.3174,1.078
+polygon,circle,angle only,built,,0.3693,1.007
+polygon,circle,curvature only,built,,0.3149,1.091
+spiral,spiral,angle only,built,,0.0,1.006
+polygon,rounded,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+spiral,spiral,curvature only,built,,0.0,1.028
+polygon,rounded,square,built,,5.8494,1.0
+polygon,rounded,angle,built,,5.8247,1.017
+polygon,rounded,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,rounded,"angle, curvature",built,,5.81,1.021
+polygon,rounded,slew,built,,5.8487,1.0
+polygon,rounded,blank C0,built,,5.8993,1.0
+polygon,rounded,blank C2,built,,5.0534,1.012
+polygon,rounded,blank C1,built,,5.3164,1.033
+polygon,rounded,angle only,built,,5.9134,1.008
+polygon,rounded uneven,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,rounded uneven,square,built,,5.6378,1.0
+polygon,rounded uneven,angle,built,,5.707,1.017
+polygon,rounded,curvature only,built,,5.0725,1.048
+polygon,rounded uneven,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,rounded uneven,"angle, curvature",built,,5.7166,1.021
+polygon,rounded uneven,slew,built,,5.6385,1.0
+polygon,rounded uneven,blank C0,built,,5.7146,1.0
+polygon,square corner,square,built,,0.0,1.0
+polygon,square corner,angle,built,,0.0,1.017
+polygon,rounded uneven,blank C2,built,,4.9122,1.012
+polygon,square corner,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,rounded uneven,blank C1,built,,5.2223,1.033
+polygon,rounded uneven,angle only,built,,5.8751,1.008
+polygon,rounded uneven,curvature only,built,,5.0004,1.048
+polygon,square corner,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,square corner,"angle, curvature",built,,0.0,1.021
+polygon,square corner,blank C0,built,,0.0,1.0
+polygon,square corner,slew,built,,0.0,1.0
+polygon,square corner,blank C2,built,,0.0,1.011
+polygon,square corner,blank C1,built,,0.0,1.031
+polygon,square corner,angle only,built,,0.0,1.008
+polygon,mixed corners,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,square corner,curvature only,built,,0.0,1.046
+polygon,mixed corners,square,built,,5.8494,1.0
+polygon,mixed corners,"angle, curvature",built,,5.81,1.021
+polygon,mixed corners,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,mixed corners,angle,built,,5.8247,1.017
+polygon,mixed corners,slew,built,,5.8487,1.0
+polygon,mixed corners,blank C0,built,,5.8993,1.0
+polygon,mixed corners,blank C2,built,,5.0534,1.011
+polygon,mixed corners,blank C1,built,,5.3164,1.031
+polygon,mixed corners,angle only,built,,5.9134,1.008
+polygon,keystone,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,mixed corners,curvature only,built,,5.0725,1.046
+polygon,keystone,angle,built,,5.9444,1.017
+polygon,keystone,square,built,,5.9716,1.0
+polygon,keystone,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,keystone,blank C0,built,,5.9279,1.0
+polygon,keystone,"angle, curvature",built,,5.9545,1.021
+polygon,keystone,slew,built,,5.9716,1.0
+polygon,keystone,blank C2,built,,5.5698,1.018
+polygon,keystone,blank C1,built,,6.2721,1.05
+polygon,keystone,angle only,built,,5.2701,1.008
+polygon,skewed,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,skewed,angle,built,,6.3295,1.018
+polygon,skewed,square,built,,6.2531,1.0
+polygon,keystone,curvature only,built,,5.6118,1.061
+polygon,skewed,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,skewed,blank C0,built,,6.3959,1.0
+polygon,skewed,"angle, curvature",built,,6.3044,1.024
+polygon,spiral,square,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,spiral,angle,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,spiral,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,spiral,slew,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,spiral,sides differ,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,spiral,blank C2,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,spiral,blank C1,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,spiral,blank C0,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,spiral,some sides,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,spiral,angle only,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,spiral,curvature only,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,skewed,slew,built,,6.253,1.0
+polygon,polygon,square,built,,0.0,1.0
+polygon,skewed,blank C2,built,,5.4919,1.018
+polygon,polygon,angle,built,,0.0,1.017
+polygon,polygon,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,polygon,slew,built,,0.0,1.0
+polygon,polygon,"angle, curvature",built,,0.0,1.021
+polygon,polygon,blank C0,built,,0.0,1.0
+polygon,polygon,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,skewed,blank C1,built,,5.6725,1.048
+polygon,polygon,blank C2,built,,0.0,1.001
+polygon,polygon,blank C1,built,,0.0,1.013
+polygon,skewed,angle only,built,,6.6546,1.009
+polygon,hermite,square,built,,0.0,1.0
+polygon,polygon,curvature only,built,,0.0,1.03
+polygon,hermite,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,polygon,angle only,built,,0.0,1.008
+polygon,hermite,angle,built,,0.0,1.017
+polygon,skewed,curvature only,built,,5.4938,1.06
+polygon,hermite,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,hermite,"angle, curvature",built,,0.0,1.021
+polygon,hermite,blank C0,built,,0.0,1.0
+polygon,hermite,slew,built,,0.0,1.0
+polygon,hermite,blank C2,built,,0.0,1.001
+polygon,hermite,blank C1,built,,0.0,1.013
+polygon,hermite,curvature only,built,,0.0,1.03
+polygon,bezier,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,hermite,angle only,built,,0.0,1.008
+polygon,bezier,square,built,,3.289,1.0
+polygon,bezier,angle,built,,3.2743,1.013
+polygon,bezier,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a polygon whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section 3.3)",,
+polygon,bezier,slew,built,,3.2833,1.0
+polygon,bezier,"angle, curvature",built,,3.2621,1.018
+polygon,ellipse,square,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,ellipse,angle,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,ellipse,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,ellipse,slew,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,ellipse,sides differ,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,ellipse,blank C2,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,ellipse,blank C1,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,ellipse,blank C0,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,ellipse,some sides,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,ellipse,angle only,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,ellipse,curvature only,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,point,square,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,point,angle,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,point,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,point,slew,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,point,sides differ,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,point,blank C2,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,point,blank C1,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,point,blank C0,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,point,some sides,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,point,angle only,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,point,curvature only,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+polygon,bezier,blank C0,built,,3.2013,1.0
+polygon,bezier,blank C2,built,,3.4084,1.035
+polygon,bezier,blank C1,built,,3.1413,1.081
+polygon,bezier,angle only,built,,3.5527,1.005
+hermite,circle,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,circle,square,built,,0.2682,1.0
+hermite,circle,angle,built,,0.3088,1.013
+polygon,bezier,curvature only,built,,3.2428,1.086
+hermite,circle,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,circle,"angle, curvature",built,,0.3242,1.017
+hermite,circle,slew,built,,1.2262,1.0
+hermite,circle,blank C0,built,,0.2681,1.0
+hermite,circle,blank C1,built,,0.2885,1.062
+hermite,circle,blank C2,built,,0.2411,1.025
+hermite,circle,angle only,built,,0.3572,1.005
+hermite,rounded,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,circle,curvature only,built,,0.2969,1.073
+hermite,rounded,square,built,,4.1132,1.0
+hermite,rounded,angle,built,,4.1552,1.014
+hermite,rounded,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,rounded,"angle, curvature",built,,4.1633,1.017
+hermite,rounded,blank C0,built,,4.0782,1.0
+hermite,rounded,slew,built,,4.3623,1.0
+hermite,rounded,blank C2,built,,3.6493,1.006
+hermite,rounded,blank C1,built,,4.0365,1.022
+hermite,rounded uneven,square,built,,4.3679,1.0
+hermite,rounded uneven,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,rounded uneven,angle,built,,4.4361,1.014
+hermite,rounded,angle only,built,,3.8706,1.006
+hermite,rounded uneven,"angle, curvature",built,,4.451,1.017
+hermite,rounded uneven,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,rounded,curvature only,built,,3.9581,1.035
+hermite,rounded uneven,slew,built,,4.5119,1.0
+hermite,rounded uneven,blank C0,built,,4.3916,1.0
+hermite,square corner,square,built,,0.0,1.0
+hermite,rounded uneven,blank C2,built,,3.6581,1.007
+hermite,square corner,angle,built,,0.1898,1.014
+hermite,square corner,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,rounded uneven,blank C1,built,,4.1915,1.023
+hermite,rounded uneven,angle only,built,,4.4069,1.006
+hermite,square corner,"angle, curvature",built,,0.2113,1.017
+hermite,square corner,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,square corner,slew,built,,1.1732,1.0
+hermite,rounded uneven,curvature only,built,,4.0644,1.037
+hermite,square corner,blank C0,built,,0.0,1.0
+hermite,square corner,blank C2,built,,0.0,1.002
+hermite,square corner,blank C1,built,,0.0,1.014
+hermite,mixed corners,square,built,,4.1132,1.0
+hermite,mixed corners,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,square corner,angle only,built,,0.3104,1.006
+hermite,mixed corners,angle,built,,4.1552,1.014
+hermite,square corner,curvature only,built,,0.093,1.03
+hermite,mixed corners,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,mixed corners,"angle, curvature",built,,4.1633,1.017
+hermite,mixed corners,slew,built,,4.3623,1.0
+hermite,mixed corners,blank C0,built,,4.0782,1.0
+hermite,mixed corners,blank C2,built,,3.6493,1.002
+hermite,mixed corners,blank C1,built,,4.0365,1.014
+hermite,mixed corners,angle only,built,,3.8706,1.006
+hermite,keystone,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,mixed corners,curvature only,built,,3.9581,1.03
+hermite,keystone,square,built,,6.7379,1.0
+hermite,keystone,angle,built,,6.8703,1.014
+hermite,keystone,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,keystone,blank C0,built,,6.6989,1.0
+hermite,keystone,"angle, curvature",built,,6.9005,1.017
+hermite,keystone,slew,built,,7.075,1.0
+hermite,keystone,blank C1,built,,6.6605,1.031
+hermite,keystone,blank C2,built,,6.0207,1.01
+hermite,skewed,square,built,,6.3263,1.0
+hermite,skewed,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,keystone,angle only,built,,6.3729,1.006
+hermite,skewed,angle,built,,6.4082,1.015
+hermite,keystone,curvature only,built,,6.53,1.042
+hermite,skewed,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,skewed,"angle, curvature",built,,6.426,1.019
+hermite,skewed,slew,built,,6.6183,1.0
+hermite,spiral,square,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,spiral,angle,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,spiral,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,spiral,slew,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,spiral,sides differ,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,spiral,blank C2,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,spiral,blank C1,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,spiral,blank C0,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,spiral,some sides,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,spiral,angle only,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,spiral,curvature only,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,skewed,blank C0,built,,6.341,1.0
+hermite,polygon,square,built,,0.0,0.996
+hermite,polygon,angle,built,,0.0,1.01
+hermite,polygon,slew,built,,0.0,0.997
+hermite,polygon,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,polygon,"angle, curvature",built,,0.0,1.014
+hermite,skewed,blank C2,built,,5.6121,1.009
+hermite,skewed,blank C1,built,,6.2353,1.031
+hermite,polygon,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,polygon,blank C0,built,,0.0,0.996
+hermite,polygon,blank C1,built,,0.0,1.021
+hermite,polygon,blank C2,built,,0.0,1.002
+hermite,polygon,angle only,built,,0.0,1.002
+hermite,hermite,square,built,,0.0,0.996
+hermite,hermite,angle,built,,0.0,1.01
+hermite,hermite,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,polygon,curvature only,built,,0.0,1.033
+hermite,skewed,angle only,built,,6.098,1.007
+hermite,hermite,"angle, curvature",built,,0.0,1.014
+hermite,hermite,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,hermite,blank C0,built,,0.0,0.996
+hermite,hermite,slew,built,,1.2291,0.997
+hermite,hermite,blank C2,built,,0.0,0.997
+hermite,skewed,curvature only,built,,6.1103,1.043
+hermite,hermite,blank C1,built,,0.0,1.009
+hermite,hermite,angle only,built,,0.0,1.002
+hermite,bezier,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,hermite,curvature only,built,,0.0,1.024
+hermite,bezier,square,built,,3.6388,1.0
+hermite,bezier,angle,built,,3.563,1.011
+hermite,bezier,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a hermite_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md sectio",,
+hermite,bezier,"angle, curvature",built,,3.5399,1.014
+hermite,bezier,slew,built,,3.801,1.001
+hermite,ellipse,square,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,ellipse,angle,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,ellipse,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,ellipse,slew,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,ellipse,sides differ,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,ellipse,blank C2,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,ellipse,blank C1,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,ellipse,blank C0,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,ellipse,some sides,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,ellipse,angle only,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,ellipse,curvature only,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,point,square,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,point,angle,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,point,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,point,slew,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,point,sides differ,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,point,blank C2,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,point,blank C1,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,point,blank C0,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,point,some sides,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,point,angle only,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,point,curvature only,refused,"LoftRefused: span 's0' to 's1': 's0' is a point next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+hermite,bezier,blank C0,built,,3.5738,1.0
+hermite,bezier,blank C2,built,,4.0918,1.016
+bezier,circle,square,built,,0.912,1.0
+hermite,bezier,blank C1,built,,3.8505,1.044
+bezier,circle,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,circle,angle,built,,1.2018,1.014
+hermite,bezier,angle only,built,,4.0623,1.004
+bezier,circle,"angle, curvature",built,,1.0908,1.018
+bezier,circle,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+hermite,bezier,curvature only,built,,3.9772,1.053
+bezier,circle,slew,built,,4.3688,1.0
+bezier,circle,blank C0,built,,0.9008,1.0
+bezier,circle,blank C2,built,,0.8722,1.018
+bezier,circle,blank C1,built,,1.4044,1.044
+bezier,circle,angle only,built,,1.3116,1.006
+bezier,circle,curvature only,built,,1.1072,1.06
+bezier,rounded,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,rounded,square,built,,3.2298,1.0
+bezier,rounded,"angle, curvature",built,,3.2554,1.018
+bezier,rounded,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,rounded,angle,built,,3.2524,1.014
+bezier,rounded,slew,built,,3.4485,1.0
+bezier,rounded,blank C0,built,,3.2871,1.0
+bezier,rounded,blank C2,built,,3.1089,1.001
+bezier,rounded,blank C1,built,,3.5041,1.013
+bezier,rounded uneven,square,built,,3.2298,1.0
+bezier,rounded uneven,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,rounded uneven,angle,built,,3.2524,1.014
+bezier,rounded,angle only,built,,3.3829,1.006
+bezier,rounded,curvature only,built,,3.0685,1.028
+bezier,rounded uneven,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,rounded uneven,"angle, curvature",built,,3.2554,1.018
+bezier,rounded uneven,slew,built,,3.4485,1.0
+bezier,rounded uneven,blank C0,built,,3.2871,1.0
+bezier,square corner,square,built,,0.0,1.0
+bezier,rounded uneven,blank C2,built,,3.2343,1.001
+bezier,rounded uneven,blank C1,built,,3.1555,1.013
+bezier,square corner,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,square corner,angle,built,,0.0,1.014
+bezier,square corner,"angle, curvature",built,,0.0,1.018
+bezier,square corner,slew,built,,3.4485,1.0
+bezier,square corner,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,square corner,blank C0,built,,0.0,1.0
+bezier,rounded uneven,curvature only,built,,3.039,1.028
+bezier,rounded uneven,angle only,built,,3.5042,1.006
+bezier,square corner,blank C2,built,,0.0,1.001
+bezier,square corner,blank C1,built,,0.0,1.013
+bezier,square corner,angle only,built,,0.0,1.006
+bezier,mixed corners,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,square corner,curvature only,built,,0.0,1.028
+bezier,mixed corners,square,built,,2.9495,1.0
+bezier,mixed corners,angle,built,,2.9683,1.014
+bezier,mixed corners,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,mixed corners,"angle, curvature",built,,2.9707,1.018
+bezier,mixed corners,slew,built,,3.4485,1.0
+bezier,mixed corners,blank C0,built,,3.0148,1.0
+bezier,mixed corners,blank C2,built,,2.9425,1.001
+bezier,mixed corners,blank C1,built,,2.6913,1.013
+bezier,mixed corners,angle only,built,,3.1331,1.006
+bezier,keystone,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,keystone,square,built,,5.1758,1.0
+bezier,mixed corners,curvature only,built,,2.755,1.028
+bezier,keystone,angle,built,,5.2254,1.014
+bezier,keystone,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,keystone,"angle, curvature",built,,5.2338,1.018
+bezier,keystone,blank C0,built,,5.3127,1.0
+bezier,keystone,slew,built,,5.3433,1.0
+bezier,keystone,blank C2,built,,5.1746,1.001
+bezier,keystone,blank C1,built,,5.9663,1.013
+bezier,keystone,angle only,built,,5.5914,1.006
+bezier,skewed,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,skewed,square,built,,4.904,1.0
+bezier,skewed,angle,built,,4.9326,1.015
+bezier,keystone,curvature only,built,,5.172,1.028
+bezier,skewed,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,skewed,blank C0,built,,5.0304,1.0
+bezier,skewed,"angle, curvature",built,,4.936,1.019
+bezier,spiral,square,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,spiral,angle,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,spiral,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,spiral,slew,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,spiral,sides differ,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,spiral,blank C2,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,spiral,blank C1,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,spiral,blank C0,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,spiral,some sides,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,spiral,angle only,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,spiral,curvature only,refused,"LoftRefused: span 's0' to 's1': 's0' is a spiral_rounded_rectangle next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,skewed,slew,built,,5.0369,1.0
+bezier,polygon,square,built,,3.0377,1.0
+bezier,polygon,angle,built,,3.3138,1.009
+bezier,skewed,blank C2,built,,4.9447,1.002
+bezier,polygon,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,skewed,blank C1,built,,4.4532,1.013
+bezier,polygon,"angle, curvature",built,,3.0823,1.011
+bezier,polygon,slew,built,,5.4074,1.0
+bezier,polygon,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,polygon,blank C2,built,,3.3626,1.024
+bezier,polygon,blank C1,built,,8.2508,1.059
+bezier,polygon,blank C0,built,,2.902,1.0
+bezier,skewed,angle only,built,,5.2551,1.006
+bezier,skewed,curvature only,built,,4.6195,1.027
+bezier,hermite,square,built,,3.9187,1.0
+bezier,hermite,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,hermite,angle,built,,3.8829,1.011
+bezier,polygon,curvature only,built,,6.1739,1.072
+bezier,polygon,angle only,built,,3.1697,1.003
+bezier,hermite,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,hermite,"angle, curvature",built,,3.6256,1.014
+bezier,hermite,blank C0,built,,4.1668,1.0
+bezier,hermite,slew,built,,6.0696,1.0
+bezier,hermite,blank C2,built,,4.7897,1.015
+bezier,bezier,square,built,,0.0,1.0
+bezier,hermite,blank C1,built,,12.241,1.04
+bezier,bezier,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,bezier,angle,built,,0.0,1.014
+bezier,bezier,"angle, curvature",built,,0.0,1.018
+bezier,hermite,angle only,built,,3.636,1.005
+bezier,bezier,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a bezier_spline whose four sides carry different controls, set or found, and how they are spread around a section without corners is not decided (oml.md section",,
+bezier,bezier,slew,built,,4.1068,1.0
+bezier,bezier,blank C0,built,,0.0,1.0
+bezier,ellipse,square,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,ellipse,angle,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,ellipse,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,ellipse,slew,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,ellipse,sides differ,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,ellipse,blank C2,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,ellipse,blank C1,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,ellipse,blank C0,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,ellipse,some sides,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,ellipse,angle only,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+bezier,ellipse,curvature only,refused,"LoftRefused: span 's0' to 's1': 's0' is a ellipse next to the free-form station 's1', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,point,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,point,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,point,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,point,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,point,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,point,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,point,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,point,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,point,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,point,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,point,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,circle,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,circle,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,circle,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,circle,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,circle,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,circle,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,circle,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,circle,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,circle,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,circle,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,circle,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded uneven,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded uneven,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded uneven,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded uneven,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded uneven,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded uneven,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded uneven,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded uneven,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded uneven,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded uneven,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,rounded uneven,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,square corner,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,square corner,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,square corner,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,square corner,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,square corner,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,square corner,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,square corner,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,square corner,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,square corner,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,square corner,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,square corner,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,mixed corners,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,mixed corners,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,mixed corners,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,mixed corners,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,mixed corners,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,mixed corners,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,mixed corners,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,mixed corners,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,mixed corners,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,mixed corners,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,mixed corners,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,keystone,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,keystone,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,keystone,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,keystone,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,keystone,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,keystone,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,keystone,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,keystone,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,keystone,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,keystone,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,keystone,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,skewed,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,skewed,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,skewed,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,skewed,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,skewed,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,skewed,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,skewed,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,skewed,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,skewed,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,skewed,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,skewed,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,spiral,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,spiral,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,spiral,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,spiral,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,spiral,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,spiral,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,spiral,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,spiral,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,spiral,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,spiral,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,spiral,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s1'),,
+ellipse,polygon,square,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,polygon,angle,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,polygon,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,polygon,slew,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,polygon,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,polygon,blank C2,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,polygon,blank C1,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,polygon,blank C0,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,polygon,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,polygon,angle only,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,polygon,curvature only,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,hermite,square,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,hermite,angle,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,hermite,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,hermite,slew,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,hermite,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,hermite,blank C2,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,hermite,blank C1,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,hermite,blank C0,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,hermite,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,hermite,angle only,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,hermite,curvature only,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,bezier,square,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,bezier,angle,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,bezier,"angle, curvature",refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,bezier,slew,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,bezier,sides differ,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,bezier,blank C2,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,bezier,blank C1,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,bezier,blank C0,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,bezier,some sides,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,bezier,angle only,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,bezier,curvature only,refused,"LoftRefused: span 's0' to 's1': 's1' is a ellipse next to the free-form station 's0', and how it is laid out in OpenVSP's section parameter there is not decided (oml.md section 3.3)",,
+ellipse,ellipse,square,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+ellipse,ellipse,angle,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+ellipse,ellipse,"angle, curvature",refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+ellipse,ellipse,slew,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+ellipse,ellipse,sides differ,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+ellipse,ellipse,blank C2,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+ellipse,ellipse,blank C1,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+ellipse,ellipse,blank C0,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+ellipse,ellipse,some sides,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+ellipse,ellipse,angle only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+ellipse,ellipse,curvature only,refused,LoftRefused: span 's0' to 's1': a ellipse station's pieces are not decided ('s0'),,
+bezier,bezier,blank C2,built,,0.0,1.001
+bezier,bezier,blank C1,built,,0.0,1.013
+bezier,hermite,curvature only,built,,9.0437,1.054
+bezier,bezier,angle only,built,,0.0,1.006
+bezier,bezier,curvature only,built,,0.0,1.028

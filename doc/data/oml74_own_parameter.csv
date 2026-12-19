@@ -1,0 +1,24 @@
+section,"angle, deg","kink, deg",largest curvature ratio,degree of the straight sides
+ellipse,0,0.0002,0.74,3
+superellipse 3,0,0.0002,0.78,3
+superellipse 4,0,0.0001,0.81,3
+airfoil,0,0.0003,0.78,3
+ellipse,-10,0.0003,0.83,3
+superellipse 3,-10,0.0002,0.93,3
+superellipse 4,-10,0.0002,0.99,3
+airfoil,-10,0.0003,0.89,3
+ellipse,-30,0.0003,1.17,3
+superellipse 3,-30,0.0003,1.58,3
+superellipse 4,-30,0.0002,1.80,3
+airfoil,-30,0.0010,1.50,3
+"ellipse, 100x60 to 100x60 R10",0,0.000,0.74,3
+"superellipse 3, 100x60 to 100x60 R10",0,0.000,0.78,3
+"superellipse 4, 100x60 to 100x60 R10",0,0.000,0.87,3
+"airfoil, 100x12 to 100x60 R10",0,0.001,0.32,3
+"airfoil, 100x30 to 100x60 R10",0,0.000,0.78,3
+"ellipse, 100x60 to 100x100 R10",0,0.000,0.84,3
+"superellipse 4, 80x80 to 100x100 R5",0,0.000,0.81,3
+"ellipse, 80x80 to 30x60 R10",0,0.000,0.51,3
+"superellipse 8, 100x60 to 100x60 R10",0,0.000,0.83,3
+"ellipse, 100x60 to 100x60 R1",0,0.000,0.66,3
+"superellipse 3, 100x100 to 30x60 R10",0,0.000,0.52,3

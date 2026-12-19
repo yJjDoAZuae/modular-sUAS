@@ -1,0 +1,11 @@
+body,"crease as built, deg","crease corrected, deg","movement, mm",degree around as built,degree around,degree along,in FreeCAD
+"rounded, slew 10",7.99,0.0000,0.239,4,7,5,one valid closed solid
+"rounded, angle -10, slew 10, to keystone",9.51,0.0000,0.237,4,7,5,one valid closed solid
+"rounded, sides differ, to skewed",4.64,0.0000,0.253,9,9,5,one valid closed solid
+"rounded to circle, angle -10, slew 10",10.00,0.0000,0.228,9,9,5,one valid closed solid
+square corners to keystone,14.03,0.0001,0.174,3,3,10,one valid closed solid
+"square corners to skewed, angle -10",10.68,0.0000,0.133,3,3,15,one valid closed solid
+"square corners to keystone, its angle -10 and slew 10",26.46,0.0000,0.368,3,5,10,one valid closed solid
+"mixed corners to keystone, angle -10",14.15,0.0001,0.165,4,4,10,one valid closed solid
+"tip, sides differ, to keystone angle -10",2.93,0.0000,0.465,15,21,5,one valid closed solid
+"angle, curvature, slew to keystone",7.93,0.0000,0.208,4,7,5,one valid closed solid

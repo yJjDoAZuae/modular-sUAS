@@ -1,0 +1,17 @@
+neighbor,"angle of the spiral station, deg",alternative,"largest crease along a smooth joint, deg","distance from OpenVSP, mm"
+rounded as spline,0,"1, by length",0.22,0.012
+rounded as spline,0,"2, as a rounded rectangle",0.88,0.232
+rounded as spline,-8.6,"1, by length",0.23,0.246
+rounded as spline,-8.6,"2, as a rounded rectangle",0.89,0.229
+square polygon,0,"1, by length",vertices,0.005
+square polygon,0,"2, as a rounded rectangle",vertices,0.667
+square polygon,-8.6,"1, by length",vertices,0.237
+square polygon,-8.6,"2, as a rounded rectangle",vertices,0.725
+hermite,0,"1, by length",0.24,0.012
+hermite,0,"2, as a rounded rectangle",4.32,0.783
+hermite,-8.6,"1, by length",0.24,0.217
+hermite,-8.6,"2, as a rounded rectangle",4.25,0.827
+tall polygon,0,"1, by length",vertices,0.005
+tall polygon,0,"2, as a rounded rectangle",vertices,0.497
+tall polygon,-8.6,"1, by length",vertices,0.272
+tall polygon,-8.6,"2, as a rounded rectangle",vertices,0.531

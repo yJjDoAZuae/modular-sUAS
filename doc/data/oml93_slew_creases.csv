@@ -1,0 +1,73 @@
+body,alternative,"largest crease along a joint, deg","largest movement, mm","tightest section curvature, 1/mm",degree around
+"rounded rectangles: same 10, both ends","1, as built",14.27112,0.0000,0.1000,4
+"rounded rectangles: same 10, both ends","2, along the normal",0.00000,0.3319,0.2179,7
+"rounded rectangles: same 10, both ends","3, slide blended across the corner",0.00000,0.6527,0.2027,9
+"rounded rectangles: same 10, one end","1, as built",18.92879,0.0000,0.1000,4
+"rounded rectangles: same 10, one end","2, along the normal",0.00000,0.4359,0.2585,7
+"rounded rectangles: same 10, one end","3, slide blended across the corner",0.00000,0.9109,0.2425,9
+"rounded rectangles: same 20, both ends","1, as built",26.61366,0.0000,0.1000,4
+"rounded rectangles: same 20, both ends","2, along the normal",0.00000,0.6031,0.3319,7
+"rounded rectangles: same 20, both ends","3, slide blended across the corner",0.00000,1.3947,0.3128,9
+rounded rectangles: right and left 10,"1, as built",14.27112,0.0000,0.1141,9
+rounded rectangles: right and left 10,"2, along the normal",0.00000,0.5237,0.1821,9
+rounded rectangles: right and left 10,"3, slide blended across the corner",0.00000,1.0228,0.1894,9
+rounded rectangles: one side 10,"1, as built",18.92879,0.0000,0.1283,9
+rounded rectangles: one side 10,"2, along the normal",0.00000,0.6985,0.2104,9
+rounded rectangles: one side 10,"3, slide blended across the corner",0.00000,1.3845,0.2400,9
+rounded rectangles: to a circle,"1, as built",21.42624,0.0000,0.1000,9
+rounded rectangles: to a circle,"2, along the normal",0.00000,0.4244,0.2791,9
+rounded rectangles: to a circle,"3, slide blended across the corner",0.00000,0.8642,0.2565,9
+rounded rectangles: radius 30,"1, as built",4.84633,0.0000,0.0333,4
+rounded rectangles: radius 30,"2, along the normal",0.00000,0.3413,0.0464,7
+rounded rectangles: radius 30,"3, slide blended across the corner",0.00000,0.5899,0.0438,9
+rounded rectangles: radius 3,"1, as built",40.29351,0.0000,0.3333,4
+rounded rectangles: radius 3,"2, along the normal",0.00000,0.2612,1.6396,7
+rounded rectangles: radius 3,"3, slide blended across the corner",0.00000,0.7313,1.6073,9
+rounded rectangles: curvature 0.5,"1, as built",17.58905,0.0000,0.1000,4
+rounded rectangles: curvature 0.5,"2, along the normal",0.00000,0.4394,0.2284,7
+rounded rectangles: curvature 0.5,"3, slide blended across the corner",0.00000,0.9017,0.2137,9
+rounded rectangles: angle -10,"1, as built",27.20297,0.0000,0.1353,4
+rounded rectangles: angle -10,"2, along the normal",0.00000,0.4038,0.5124,7
+rounded rectangles: angle -10,"3, slide blended across the corner",0.00000,0.9402,0.4840,9
+rounded rectangles: uneven corners,"1, as built",34.44528,0.0000,0.2000,4
+rounded rectangles: uneven corners,"2, along the normal",0.00000,0.4541,0.8330,7
+rounded rectangles: uneven corners,"3, slide blended across the corner",0.00000,0.9770,0.8093,9
+rounded rectangles: no slew,"1, as built",0.00000,0.0000,0.1000,4
+rounded rectangles: no slew,"2, along the normal",0.00000,0.0000,0.1000,4
+rounded rectangles: no slew,"3, slide blended across the corner",0.00000,0.0000,0.1000,4
+"hermite_spline, slew 3 deg, same, both","1, as built",0.97,0,0.078,13
+"hermite_spline, slew 3 deg, same, both","2, along the normal",0.0000,0.114,0.077,13
+"hermite_spline, slew 3 deg, same, one","1, as built",1.22,0,0.074,8
+"hermite_spline, slew 3 deg, same, one","2, along the normal",0.0000,0.153,0.074,8
+"hermite_spline, slew 3 deg, smaller","1, as built",1.24,0,0.093,8
+"hermite_spline, slew 3 deg, smaller","2, along the normal",0.0000,0.152,0.093,8
+"hermite_spline, slew 7 deg, same, both","1, as built",2.23,0,0.083,13
+"hermite_spline, slew 7 deg, same, both","2, along the normal",0.0000,0.265,0.079,13
+"hermite_spline, slew 7 deg, same, one","1, as built",2.79,0,0.074,8
+"hermite_spline, slew 7 deg, same, one","2, along the normal",0.0000,0.356,0.074,8
+"hermite_spline, slew 7 deg, smaller","1, as built",2.84,0,0.093,8
+"hermite_spline, slew 7 deg, smaller","2, along the normal",0.0000,0.354,0.093,8
+"hermite_spline, slew 15 deg, same, both","1, as built",4.53,0,0.090,13
+"hermite_spline, slew 15 deg, same, both","2, along the normal",0.0000,0.561,0.086,13
+"hermite_spline, slew 15 deg, same, one","1, as built",5.54,0,0.095,8
+"hermite_spline, slew 15 deg, same, one","2, along the normal",0.0000,0.752,0.095,8
+"hermite_spline, slew 15 deg, smaller","1, as built",5.65,0,0.102,8
+"hermite_spline, slew 15 deg, smaller","2, along the normal",0.0000,0.747,0.102,8
+"bezier_spline, slew 3 deg, same, both","1, as built",3.21,0,0.153,13
+"bezier_spline, slew 3 deg, same, both","2, along the normal",0.0000,0.241,0.135,13
+"bezier_spline, slew 3 deg, same, one","1, as built",4.04,0,0.168,8
+"bezier_spline, slew 3 deg, same, one","2, along the normal",0.0000,0.324,0.145,8
+"bezier_spline, slew 3 deg, smaller","1, as built",4.13,0,0.182,8
+"bezier_spline, slew 3 deg, smaller","2, along the normal",0.0000,0.323,0.156,8
+"bezier_spline, slew 7 deg, same, both","1, as built",7.38,0,0.211,13
+"bezier_spline, slew 7 deg, same, both","2, along the normal",0.0000,0.560,0.175,13
+"bezier_spline, slew 7 deg, same, one","1, as built",9.21,0,0.240,8
+"bezier_spline, slew 7 deg, same, one","2, along the normal",0.0000,0.754,0.197,8
+"bezier_spline, slew 7 deg, smaller","1, as built",9.42,0,0.261,8
+"bezier_spline, slew 7 deg, smaller","2, along the normal",0.0000,0.752,0.214,8
+"bezier_spline, slew 15 deg, same, both","1, as built",14.82,0,0.292,13
+"bezier_spline, slew 15 deg, same, both","2, along the normal",0.0000,1.189,0.248,13
+"bezier_spline, slew 15 deg, same, one","1, as built",18.00,0,0.315,8
+"bezier_spline, slew 15 deg, same, one","2, along the normal",0.0000,1.599,0.291,8
+"bezier_spline, slew 15 deg, smaller","1, as built",18.40,0,0.342,8
+"bezier_spline, slew 15 deg, smaller","2, along the normal",0.0000,1.595,0.319,8
