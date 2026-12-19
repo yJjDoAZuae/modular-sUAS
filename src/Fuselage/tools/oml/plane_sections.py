@@ -6,13 +6,16 @@ section's sides and corners reach a plane at different parameters. So each point
 exact patches. The curve's frame puts OpenVSP's four quarter points, t = 0 to 3, at the section's
 right side, bottom, left side and top; its knots are at the loft's piece joints and at the quarter
 points, four segments a piece; and t follows the loft's own parameter, the joints taking one t on
-every station of a span, so that OpenVSP joins neighboring stations by the loft's correspondence.
+every station of a span, so that OpenVSP joins neighboring stations by the loft's correspondence. A
+station has one section, so where two spans meet the second takes its joints' t from the first.
+A span that touches a free-form station is already laid out in OpenVSP's t, and keeps it.
 Everything is SI.
 """
 
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -23,6 +26,8 @@ from oml import loft
 from oml import sections as sec
 
 Vec = NDArray[np.float64]
+#: What t is at each of a span's joints between the sides' middles, by the joint's place.
+JointLabels = dict[int, float]
 
 #: Cubic segments on each of the loft's pieces (oml.md section 5).
 SEGMENTS_PER_PIECE = 4
@@ -35,6 +40,15 @@ HALVINGS = 80
 SAME_HEIGHT = 1e-12
 #: A quarter point this close to one of the loft's joints, in pieces, is at it.
 AT_JOINT = 1e-9
+#: The least t between two knots. OpenVSP 3.50.5 keeps an edit curve's points 4e-4 apart in t, and
+#: corrupts its heap at about 1e-5, so a short piece is written with fewer segments.
+LEAST_KNOT_T = 1e-3
+#: Samples of each piece when a point of one span's section is looked for on another's.
+MATCH_SAMPLES = 16
+
+
+class SectionRefused(ValueError):
+    """A section the export cannot write as an edit curve."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,24 +64,73 @@ class SpanSections:
     """Sections of one span of the loft by planes across the body. Around a section, `g` counts the
     loft's pieces: piece k runs from g = k to k + 1."""
 
-    def __init__(self, definition: od.Segment, i: int) -> None:
+    def __init__(self, definition: od.Segment, i: int, joint_t: JointLabels | None = None) -> None:
         whole = replace(definition, mirror_planes=())
         span = loft.layout(whole, i)
-        if span.a.t:
-            raise ValueError(
-                f"{span.label}: it touches a free-form station, which the export keeps"
-            )
         self.label = span.label
         self.ends = (definition.stations[i].x_m, definition.stations[i + 1].x_m)
+        patches = loft.span_patches(whole, i)
         self._hom = [
             np.concatenate([p.poles * p.weights[..., None], p.weights[..., None]], axis=2)
-            for p in loft.span_patches(whole, i)
+            for p in patches
         ]
         self.pieces = len(self._hom)
-        if self.pieces % 4 or self.pieces != len(span.a.pieces):
+        self._in_t: list[float] = []
+        self.joint_t: JointLabels = {}
+        if span.a.t:
+            self._in_t = [span.a.t[p.piece] for p in patches] + [od.T_PERIOD]
+            return
+        if self.pieces % 4:
             raise ValueError(f"{span.label}: a section of {self.pieces} pieces has no four sides")
+        # A piece without a patch, between two square corners, has no length and so no share.
         shares = loft.shares(span.a.pieces, span.b.pieces)
-        self._v = np.concatenate([[0.0], np.cumsum(shares)])
+        kept = [shares[p.piece] for p in patches]
+        self._v = np.concatenate([[0.0], np.cumsum(kept) / sum(kept)])
+        self.joint_t = self._own_labels() if joint_t is None else joint_t
+
+    def _own_labels(self) -> JointLabels:
+        """The joints' t by this span's own shares: in each quarter, between whole values at the
+        sides' middles, the share of the quarter passed."""
+        n, v = self.pieces, self._v
+        out = {}
+        for k in range(n):
+            q, i = divmod(k, n // 4)
+            if i:
+                start, end = v[q * n // 4], v[(q + 1) * n // 4]
+                out[k] = q + float((v[k] - start) / (end - start))
+        return out
+
+    def joints(self, x_m: float) -> dict[int, Vec]:
+        """The section's joints between the sides' middles, as points in (y, z)."""
+        return {
+            k: self._point(x_m, float(k))[0] for k in range(self.pieces) if k % (self.pieces // 4)
+        }
+
+    def labels_at(self, x_m: float, points: dict[int, Vec]) -> JointLabels:
+        """What t this span's section by the plane at `x_m` gives each of `points`, which lie on it:
+        the neighboring span's joints on the station the two share."""
+        t = self._t_of if self._in_t else self._labeling(x_m)[0]
+        grid = np.arange(self.pieces * MATCH_SAMPLES) / MATCH_SAMPLES
+        cloud = np.array([self._point(x_m, float(g))[0] for g in grid])
+        size = float(np.ptp(cloud, axis=0).max())
+        out = {}
+        for k, point in points.items():
+            gaps = np.linalg.norm(cloud - point, axis=1)
+            g = float(grid[int(np.argmin(gaps))])
+            if gaps.min() > SAME_HEIGHT * size:
+                lo, hi = g - 1.0 / MATCH_SAMPLES, g + 1.0 / MATCH_SAMPLES
+                for _ in range(HALVINGS):
+                    mid = (lo + hi) / 2
+                    at, along = self._point(x_m, mid)
+                    lo, hi = (mid, hi) if float((point - at) @ along) > 0.0 else (lo, mid)
+                g = (lo + hi) / 2
+            out[k] = t(g if g >= 0.0 else g + self.pieces) % od.T_PERIOD
+        return out
+
+    def surface_point(self, piece: int, f: float, s: float) -> Vec:
+        """The loft's point (x, y, z) on a piece, at fraction `f` around it and `s` along the span."""
+        h = loft.bernstein_eval(loft.bernstein_eval(self._hom[piece], s), f)
+        return h[:3] / h[3]
 
     def _wrapped(self, g: float, before: bool) -> tuple[int, float]:
         """The piece and the fraction along it, from the piece before a joint or the one after."""
@@ -140,10 +203,9 @@ class SpanSections:
             lo, hi = (mid, hi) if below == rising else (lo, mid)
         return (lo + hi) / 2
 
-    def at(self, x_m: float) -> PlaneSection:
-        """The section by the plane x = `x_m`."""
-        if not self.ends[0] <= x_m <= self.ends[1]:
-            raise ValueError(f"{self.label}: x = {x_m!r} m is not between its stations")
+    def _labeling(self, x_m: float) -> tuple[Callable[[float], float], list[float], tuple]:
+        """t as a function of the place around the section by the plane at `x_m`; the quarter points,
+        from the right around to it again; and the frame's center and size."""
         n = self.pieces
         low, high = self._extreme(x_m, 1, -1.0), self._extreme(x_m, 3, 1.0)
         bottom, top = (float(self._point(x_m, g)[0][1]) for g in (low, high))
@@ -158,19 +220,16 @@ class SpanSections:
         size = np.array([y_right - y_left, top - bottom])
 
         quarters = [right, low, left, high, right + n]
-        # What t is at each joint, whole at the quarter points and, at every joint but the sides'
-        # middles, the quarter's count and the loft's own share of it, the same at every station.
+        # What t is at each joint: whole at the quarter points, and at every joint but the sides'
+        # middles the same at every station of the span.
         fixed = {g: float(q) for q, g in enumerate(quarters)}
-        for k in range(n):
-            q, i = divmod(k, n // 4)
-            if i:
-                start, end = self._v[q * n // 4], self._v[(q + 1) * n // 4]
-                fixed[float(k)] = q + float((self._v[k] - start) / (end - start))
+        fixed |= {float(k): t for k, t in self.joint_t.items()}
         anchors = sorted(fixed)
         if any(fixed[b] <= fixed[a] for a, b in zip(anchors, anchors[1:], strict=False)):
-            raise ValueError(
+            raise SectionRefused(
                 f"{self.label}: at x = {x_m!r} m a quarter point lies past a corner's joint, so "
-                "the section has no place in OpenVSP's parameter"
+                "the section has no place in OpenVSP's parameter; where its quarter points go then "
+                "is not decided (OQ-DES-OML91)"
             )
 
         def v(g: float) -> float:
@@ -183,11 +242,62 @@ class SpanSections:
             a, b = anchors[j], anchors[j + 1]
             return fixed[a] + (fixed[b] - fixed[a]) * (v(g) - v(a)) / (v(b) - v(a))
 
+        return t, quarters, (center, size)
+
+    def _knots(self, t: Callable[[float], float]) -> list[float]:
+        """Every joint, and each piece's even division, fewer where the piece is short in t."""
+        out = []
+        for k in range(self.pieces):
+            # The right side's two halves hold the first quarter point, where t starts again.
+            apart = t(k + 1.0) - t(float(k)) if self._in_t or 0 < k < self.pieces - 1 else 1.0
+            if apart < LEAST_KNOT_T:
+                raise SectionRefused(
+                    f"{self.label}: the loft's piece {k} covers {apart:.1e} of OpenVSP's section "
+                    "parameter, and it keeps an edit curve's points apart by more"
+                )
+            count = min(SEGMENTS_PER_PIECE, int(apart / LEAST_KNOT_T))
+            out += [k + j / count for j in range(count)]
+        return out
+
+    def at(self, x_m: float) -> PlaneSection:
+        """The section by the plane x = `x_m`."""
+        if not self.ends[0] <= x_m <= self.ends[1]:
+            raise ValueError(f"{self.label}: x = {x_m!r} m is not between its stations")
+        if self._in_t:
+            return self._at_in_t(x_m)
+        n = self.pieces
+        t, quarters, (center, size) = self._labeling(x_m)
         # Every quarter point is within half a segment of a knot, which it replaces.
-        start_at = round(right * SEGMENTS_PER_PIECE)
-        knots = [(start_at + j) / SEGMENTS_PER_PIECE for j in range(n * SEGMENTS_PER_PIECE + 1)]
-        for g in quarters:
-            knots[round(g * SEGMENTS_PER_PIECE) - start_at] = g
+        knots = self._knots(t)
+        for g in quarters[:4]:
+            gaps = [abs((k - g + n / 2) % n - n / 2) for k in knots]
+            knots[int(np.argmin(gaps))] = g % n
+        start = quarters[0] % n
+        knots = sorted(g if g >= start else g + n for g in knots)
+        if quarters[0] < 0.0:
+            knots = [g - n for g in knots]
+        knots.append(knots[0] + n)
+        return self._curve(x_m, knots, t, center, size)
+
+    def _t_of(self, g: float) -> float:
+        """t at a place around a section of a span laid out in t."""
+        turns, rest = divmod(g, self.pieces)
+        k, joints = int(rest), self._in_t
+        return od.T_PERIOD * turns + joints[k] + (joints[k + 1] - joints[k]) * (rest - k)
+
+    def _at_in_t(self, x_m: float) -> PlaneSection:
+        """The section of a span laid out in OpenVSP's own t, which its joints already have."""
+        t = self._t_of
+        knots = [*self._knots(t), float(self.pieces)]
+        points = np.array([self._point(x_m, g)[0] for g in knots])
+        low, high = points.min(axis=0), points.max(axis=0)
+        return self._curve(x_m, knots, t, (low + high) / 2, high - low)
+
+    def _curve(
+        self, x_m: float, knots: list[float], t: Callable[[float], float], center: Vec, size: Vec
+    ) -> PlaneSection:
+        """The edit curve through the section at `knots`, each segment the cubic Hermite interpolant
+        of the exact section in t."""
         poles: list[Vec] = []
         labels = [t(g) for g in knots]
         for a, b, ta, tb in zip(knots, knots[1:], labels, labels[1:], strict=False):

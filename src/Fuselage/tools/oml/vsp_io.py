@@ -444,7 +444,7 @@ def spiral_edit_curve(s: od.SpiralRoundedRectangle, station: str, tol_m: float) 
     return od.BezierSpline(s.width_m, s.height_m, tuple(points), tuple(u), (True,) * len(u))
 
 
-def _direction_written(definition: od.Segment) -> od.Segment:
+def direction_written(definition: od.Segment) -> od.Segment:
     """The definition with the direction the loft finds set wherever a side sets a curvature and
     leaves its direction blank. OpenVSP reads the angle stored in the blank field there and then
     overwrites it, so that one file gives a new surface each time it is rebuilt; written set, the
@@ -475,7 +475,7 @@ def _direction_written(definition: od.Segment) -> od.Segment:
 
 def for_openvsp(definition: od.Segment) -> od.Segment:
     """The definition as OpenVSP receives it: the direction the loft finds set wherever a side sets
-    only a curvature (`_direction_written`), and each spiral section replaced by its cubic edit
+    only a curvature (`direction_written`), and each spiral section replaced by its cubic edit
     curve, split finely enough to hold the section within the distance tolerance at the stations
     (oml.md sections 3.6 and 6). Of the kinds without stations only a revolved cross-section has a
     section, and the others go unchanged."""
@@ -486,7 +486,7 @@ def for_openvsp(definition: od.Segment) -> od.Segment:
             section = spiral_edit_curve(kind.section, definition.name, tol_m)
             return replace(definition, kind=replace(kind, section=section))
         return definition
-    definition = _direction_written(definition)
+    definition = direction_written(definition)
     tol_m = eq.AT_STATIONS_FRACTION * eq.body_size_m(definition, eq.CHECK_UNIT_SIZE)
     stations = tuple(
         replace(st, section=spiral_edit_curve(st.section, st.name, tol_m))
@@ -1671,6 +1671,13 @@ def import_segment(
         # mirror plane contains the axis; the search below, whose starting guesses follow a
         # fuselage's parameters around a section, would report 1.6 m on a pod 0.8 m in radius.
         return segment
+    # OpenVSP's own ties do not prevent a slew that breaks a plane, and the values show it exactly
+    # (oml.md section 4).
+    cell = od.cell_of(mirror_planes)
+    for st in segment.stations:
+        slewed = od.crossed_slew(st, cell)
+        if slewed is not None:
+            raise ModelRefused(f"{segment.name!r}, station {st.name!r}: {slewed[0]} {slewed[1]}")
     placement = _model_placement(vsp, geom)
     for plane in mirror_planes:
         worst = largest_asymmetry_m(vsp, geom, plane, placement)

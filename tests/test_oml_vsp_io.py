@@ -313,6 +313,23 @@ def test_oml_import_asymmetric_plane_refused(vsp, tmp_path: Path):
     assert "m from its image" in str(caught.value)
 
 
+def test_oml_import_slew_across_a_plane_refused(vsp):
+    """The slew of a side whose middle the plane crosses is refused by its station and side, from the
+    values, where the surface alone would say only that the body is not symmetric."""
+    definition = od.parse(NOSE, "nose.toml")
+    body = replace(od.only_segment(definition), mirror_planes=())
+    last = body.stations[-1]
+    sides = dict(last.controls[od.Direction.PREVIOUS])
+    sides[od.Side.TOP] = replace(sides[od.Side.TOP], slew_rad=0.1)
+    slewed = replace(last, symmetry=None, controls={**last.controls, od.Direction.PREVIOUS: sides})
+    vsp.ClearVSPModel()
+    geom = vsp_io.build(vsp, replace(body, stations=(*body.stations[:-1], slewed)))
+    with pytest.raises(
+        vsp_io.ModelRefused, match=r"previous\.top\.slew_rad.*'y0'.*the top side none"
+    ):
+        vsp_io.import_segment(vsp, geom, (Y0,))
+
+
 def test_oml_import_today_model_symmetric_about_its_planes(vsp):
     """Today's nose has three mirror planes and its tail one (oml.md section 3.2)."""
     vsp.ClearVSPModel()
@@ -484,8 +501,9 @@ def _station_distances_m(vsp, definition: od.Definition, placed: bool) -> np.nda
     for segment in definition.segments:
         geom = vsp_io.find_geom(vsp, segment.name)
         r, t = pl.placement(definition, segment) if placed else pl.IDENTITY
+        project = equivalence.Projection(vsp, geom)
         for st in segment.stations:
-            d, _, _ = equivalence._to_openvsp(vsp, geom, equivalence._section_points(st) @ r.T + t)
+            d, _, _ = project(equivalence._section_points(st) @ r.T + t)
             out.append(float(np.max(d)))
     return np.array(out)
 

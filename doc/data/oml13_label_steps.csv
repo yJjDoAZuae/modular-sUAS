@@ -1,0 +1,51 @@
+# How far OpenVSP 3.50.5's surface lies from the written stations' own sections, by the steps the section labels t are rounded to (oml.md section 5). Measured 2026-12-19.
+# Each case is an exported body with flat ends, its stations edit curves; the distance is at equal t, 80 places around every station. raw = t as computed; a number n = rounded to multiples of 2^-n. crashed = the process ended inside OpenVSP.
+body,added per span,steps,largest distance mm
+pentagon to rounded rectangle,0,raw,0.0006
+pentagon to rounded rectangle,1,raw,0.0006
+pentagon to rounded rectangle,4,raw,25.9573
+pentagon to rounded rectangle,7,raw,47.5000
+pentagon to rounded rectangle,10,raw,47.5000
+circle to rounded rectangle to pentagon,3,raw,44.2188
+circle to rounded rectangle to pentagon,6,raw,35.6354
+four rounded rectangles with a blank station,3,raw,0.0001
+square corners,4,raw,0.0000
+point to circle to rounded rectangle,3,raw,0.0001
+today's tail,9,raw,0.0001
+today's nose,0,raw,0.0001
+pentagon to rounded rectangle,0,30,25.0000
+pentagon to rounded rectangle,1,30,crashed
+pentagon to rounded rectangle,4,30,crashed
+pentagon to rounded rectangle,7,30,crashed
+pentagon to rounded rectangle,10,30,crashed
+circle to rounded rectangle to pentagon,3,30,crashed
+circle to rounded rectangle to pentagon,6,30,crashed
+four rounded rectangles with a blank station,3,30,0.0001
+square corners,4,30,0.0000
+point to circle to rounded rectangle,3,30,0.0001
+today's tail,9,30,0.0001
+today's nose,0,30,0.0001
+pentagon to rounded rectangle,0,20,0.0006
+pentagon to rounded rectangle,1,20,0.0006
+pentagon to rounded rectangle,4,20,crashed
+pentagon to rounded rectangle,7,20,crashed
+pentagon to rounded rectangle,10,20,crashed
+circle to rounded rectangle to pentagon,3,20,0.0008
+circle to rounded rectangle to pentagon,6,20,0.0017
+four rounded rectangles with a blank station,3,20,0.0001
+square corners,4,20,0.0000
+point to circle to rounded rectangle,3,20,0.0001
+today's tail,9,20,0.0001
+today's nose,0,20,0.0001
+pentagon to rounded rectangle,0,12,0.0015
+pentagon to rounded rectangle,1,12,0.0015
+pentagon to rounded rectangle,4,12,0.0026
+pentagon to rounded rectangle,7,12,0.0029
+pentagon to rounded rectangle,10,12,0.0031
+circle to rounded rectangle to pentagon,3,12,0.0020
+circle to rounded rectangle to pentagon,6,12,0.0020
+four rounded rectangles with a blank station,3,12,0.0001
+square corners,4,12,0.0022
+point to circle to rounded rectangle,3,12,0.0004
+today's tail,9,12,0.0001
+today's nose,0,12,0.0001

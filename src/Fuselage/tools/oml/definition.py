@@ -1054,6 +1054,12 @@ def _planes_refusal(st: Station, planes: tuple[MirrorPlane, ...]) -> tuple[str, 
                 f"{DEFAULT_KEYSTONE!r}: a section whose top and bottom widths differ is not "
                 "symmetric about it"
             )
+    return crossed_slew(st, cell)
+
+
+def crossed_slew(st: Station, cell: symmetry.Cell) -> tuple[str, str] | None:
+    """Why a slew on a side whose middle a plane crosses carries the body off that plane, as the
+    field and what is wrong with it; None where no side has one."""
     for d in Direction:
         for k, side in enumerate(_SIDES):
             plane = cell.no_slew[k]

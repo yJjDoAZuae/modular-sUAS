@@ -1025,6 +1025,42 @@
    "reason": "multipliers on the construction's own first sample count, so nondimensional by construction",
    "unit": "none"
   },
+  "oml.added_stations.LABEL_PLACES": {
+   "reason": "a number of decimal places",
+   "unit": "none"
+  },
+  "oml.added_stations.LABEL_STEPS": {
+   "reason": "steps per unit of OpenVSP's section parameter t",
+   "unit": "none"
+  },
+  "oml.added_stations.LEAST_POINTS_ALONG": {
+   "reason": "a count of points",
+   "unit": "none"
+  },
+  "oml.added_stations.LEAST_STEP_T": {
+   "reason": "a step of OpenVSP's section parameter t",
+   "unit": "none"
+  },
+  "oml.added_stations.QUARTER_SIGNS": {
+   "reason": "the signs of a quarter's direction from the center",
+   "unit": "none"
+  },
+  "oml.added_stations.SAME_SECTION": {
+   "reason": "a distance as a fraction of the section's size",
+   "unit": "none"
+  },
+  "oml.added_stations.STALLED": {
+   "reason": "a count of stations",
+   "unit": "none"
+  },
+  "oml.added_stations.TEST_PARAMETERS": {
+   "reason": "places along a span, as fractions of it",
+   "unit": "none"
+  },
+  "oml.added_stations.TEST_SAMPLES": {
+   "reason": "a count of points",
+   "unit": "none"
+  },
   "oml.airfoil.BLUNT_HALF": {
    "reason": "a half thickness over the thickness",
    "unit": "none"
@@ -1405,8 +1441,20 @@
    "reason": "a count of OpenVSP facets around a section",
    "unit": "none"
   },
+  "oml.equivalence.CREASE_ANGLE_RAD": {
+   "reason": "compared with an angle from acos",
+   "unit": "rad"
+  },
+  "oml.equivalence.CREASE_W": {
+   "reason": "a step of OpenVSP's surface parameter w",
+   "unit": "none"
+  },
   "oml.equivalence.FACE_SAMPLES": {
    "reason": "a count of samples each way over a face",
+   "unit": "none"
+  },
+  "oml.equivalence.LEAST_W_STEP": {
+   "reason": "a step of OpenVSP's surface parameter w",
    "unit": "none"
   },
   "oml.equivalence.MM_PER_M": {
@@ -1429,6 +1477,22 @@
    "reason": "values of OpenVSP's own surface parameter w",
    "unit": "none"
   },
+  "oml.equivalence.PROJECTION_FAR": {
+   "reason": "a distance as a fraction of the body's length",
+   "unit": "none"
+  },
+  "oml.equivalence.PROJECTION_LEAST_STEP": {
+   "reason": "a step of OpenVSP's surface parameters u and w",
+   "unit": "none"
+  },
+  "oml.equivalence.PROJECTION_STARTS": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml.equivalence.SAMPLE_GAP": {
+   "reason": "a distance as a fraction of the body's size",
+   "unit": "none"
+  },
   "oml.equivalence.SEARCH_ROUNDS": {
    "reason": "a count of search rounds",
    "unit": "none"
@@ -1443,6 +1507,18 @@
   },
   "oml.equivalence.SECTION_SAMPLES": {
    "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml.equivalence.SPAN_U_SAMPLES": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml.equivalence.SPREAD_U_SAMPLES": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
+  "oml.equivalence.STATION_SPAN_SHARE": {
+   "reason": "a share of a span's u",
    "unit": "none"
   },
   "oml.equivalence.STATION_U_BAND": {
@@ -1673,6 +1749,14 @@
    "reason": "a count of steps",
    "unit": "none"
   },
+  "oml.plane_sections.LEAST_KNOT_T": {
+   "reason": "a step of OpenVSP's section parameter t",
+   "unit": "none"
+  },
+  "oml.plane_sections.MATCH_SAMPLES": {
+   "reason": "a count of samples",
+   "unit": "none"
+  },
   "oml.plane_sections.SAME_HEIGHT": {
    "reason": "a fraction of the section's size",
    "unit": "none"
@@ -1899,6 +1983,10 @@
   "oml_render.TIMEOUT_S": {
    "reason": "a time limit",
    "unit": "s"
+  },
+  "oml_solid.CREASE_RAD": {
+   "reason": "the argument of a cosine compared with two normals' dot product",
+   "unit": "rad"
   },
   "oml_solid.END_PLANE_TOL_MM": {
    "reason": "compares the coordinates of FreeCAD's free edges, which are in FreeCAD's millimeters: this module is the FreeCAD side of net.py's conversion, and holds nothing in the construction's SI",
@@ -3542,7 +3630,7 @@
    "reason": "dimensionless numbers: the smoothstep polynomials' coefficients and ends, a unit normal's length 1, and the keystone's open interval (0, 1), and a fraction of the chord's upper end"
   },
   "oml.equivalence": {
-   "allowed": 6,
+   "allowed": 9,
    "reason": "dimensionless: parameter-range ends, and the 1 of a parameter range divided into grid cells"
   },
   "oml.free_form": {
@@ -3566,7 +3654,7 @@
    "reason": "dimensionless: the 1, 2 and 4 of the Joukowski transformation, of the mean line's formula of a chord running from 0 to 1, and of a direction of slope m having the length of (1, m)"
   },
   "oml.plane_sections": {
-   "allowed": 6,
+   "allowed": 10,
    "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
   },
   "oml.sections": {

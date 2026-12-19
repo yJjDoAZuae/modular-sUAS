@@ -2540,6 +2540,37 @@ def found_direction(
     return math.atan2(up, math.hypot(along, across)), slew, float(np.linalg.norm(d)) / ss.scale_m
 
 
+def found_controls(
+    definition: od.Segment, k: int, toward: od.Direction, side: od.Side
+) -> od.SideControls:
+    """Station k's controls toward one neighbor on one side, with each the loft finds written as a
+    value: the direction and the curvature its surface has at that side's middle."""
+    was = definition.stations[k].controls[toward][side]
+    span = layout(definition, k - 1 if toward is od.Direction.PREVIOUS else k)
+    ss = span.a if toward is od.Direction.NEXT else span.b
+    q = _SIDES.index(side)
+    _, d, e = _defined_terms(ss, *side_middle(ss, q))
+    found = side_controls(d, e, side, ss.scale_m)
+    if found is None:
+        raise LoftRefused(
+            f"{span.label}: the loft finds no speed forward along the body at the middle of "
+            f"{definition.stations[k].name!r}'s {side.value} side; set a control, or move a station"
+        )
+    if was.angle_rad is not None:
+        found = replace(was, curvature=found.curvature)
+    return found if was.curvature is None else replace(found, curvature=was.curvature)
+
+
+def side_controls(d: Vec, e: Vec, side: od.Side, scale_m: float) -> od.SideControls | None:
+    """The controls that give a side's middle the first and second derivative `d` and `e` along the
+    body, the slew entered as a definition holds it; None where `d` does not run forward."""
+    q = _SIDES.index(side)
+    found = _as_controls(d, e, SIDE_DIRECTIONS[q], SIDE_DIRECTIONS[(q + 1) % 4], scale_m)
+    if found is None or side not in (od.Side.BOTTOM, od.Side.LEFT):
+        return found
+    return replace(found, slew_rad=-(found.slew_rad or 0.0))
+
+
 def defining_point(span: Span, piece: int, s: float, f: float) -> Vec:
     """The span's point by its definition, evaluated directly rather than through the patch: each
     station's point and derivatives (`_defined_terms`), combined by the quintic Hermite basis

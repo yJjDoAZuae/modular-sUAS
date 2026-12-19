@@ -1,0 +1,40 @@
+# How far OpenVSP's surface lies from the FreeCAD loft on a span that closes to a point, by how the export writes the stations it adds (oml.md OQ-DES-OML89). Measured 2026-12-19 with OpenVSP 3.50.5 and the equivalence check's own measure.
+# Bodies: one 50 mm span from a point to a section about 100 x 80 mm, closed by a flat end. Tolerances: 0.1 mm and 3 degrees. Added stations are edit curves of the loft's plane sections, with no controls and C2.
+# written as: own = the definition's stations and controls, none added; even = evenly spaced; crowded = at the squares of even fractions from the tip; surface = equal steps of length along the surface; + tip controls = the tip keeps its controls, rescaled; + tip angle = it keeps its angle alone.
+# An angle was not recorded where it was only read at the tip of a cone, which has no normal.
+body,written as,stations added,largest distance mm,largest angle deg
+blunt tip to circle,own,0,0.1734,1.03
+blunt tip to circle,even,4,1.9213,17.54
+blunt tip to circle,even,8,1.1705,9.35
+blunt tip to circle,crowded,4,0.1122,1.69
+blunt tip to circle,crowded,8,0.0434,1.13
+blunt tip to circle,surface,4,0.1206,1.63
+blunt tip to circle,surface,6,0.0664,1.68
+blunt tip to circle,surface,8,0.0601,1.39
+blunt tip to angled circle,own,0,0.1977,1.35
+blunt tip to angled circle,even,4,2.1308,20.08
+blunt tip to angled circle,even,8,1.2781,14.33
+blunt tip to angled circle,crowded,4,0.1242,2.22
+blunt tip to angled circle,crowded,6,0.0664,1.71
+blunt tip to angled circle,crowded,8,0.0412,1.35
+blunt tip to angled circle,crowded + tip controls,4,506.3488,89.18
+blunt tip to angled circle,crowded + tip angle,4,0.4102,7.81
+blunt tip to angled circle,surface,4,0.1322,1.85
+blunt tip to angled circle,surface,6,0.0970,1.07
+blunt tip to angled circle,surface,8,0.1006,1.52
+blunt tip to rounded rectangle,own,0,0.3362,7.95
+blunt tip to rounded rectangle,even,8,1.2595,10.40
+blunt tip to rounded rectangle,crowded,4,0.1194,1.78
+blunt tip to rounded rectangle,crowded,8,0.0737,1.76
+blunt tip to rounded rectangle,surface,4,0.1201,1.48
+blunt tip to rounded rectangle,surface,6,0.1091,2.47
+blunt tip to rounded rectangle,surface,8,0.0747,2.08
+pointed tip to circle,own,0,0.1122,3.03
+pointed tip to circle,even,4,0.2110,6.42
+pointed tip to circle,even,6,0.0627,1.92
+pointed tip to circle,even,8,0.0317,1.19
+pointed tip to circle,even + tip controls,4,83.8616,
+pointed tip to circle,crowded,4,0.3743,2.12
+pointed tip to circle,crowded,8,0.1433,3.10
+pointed tip to circle,surface,4,0.1924,3.56
+pointed tip to circle,surface,8,0.0566,1.81

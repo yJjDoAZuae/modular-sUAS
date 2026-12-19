@@ -529,6 +529,39 @@ def nearest_normals(solid, points):
     return out
 
 
+#: Two faces whose normals differ by more than this where they meet make a crease, in radians; those
+#: of a smooth surface divided into patches agree far more closely.
+CREASE_RAD = 0.01
+
+
+def crease_normals(solid, points, near_mm):
+    """For each point (in mm), the unit normals of the faces meeting at every crease of the solid
+    within `near_mm` of it, taken at the crease's nearest point; none where no crease is so near.
+    Another surface whose crease lies beside this one's has points past this crease that still face
+    the way they did before it, so their normal has to be held against both faces'."""
+    shell = _surface(solid)
+    creases = []
+    for edge in shell.Edges:
+        faces = shell.ancestorsOfType(edge, Part.Face)
+        if len(faces) != 2 or edge.Length == 0.0:
+            continue
+        lo, hi = edge.ParameterRange
+        at = edge.valueAt((lo + hi) / 2)
+        a, b = (f.normalAt(*f.Surface.parameter(at)) for f in faces)
+        if abs(a.dot(b)) < math.cos(CREASE_RAD):
+            creases.append((edge, faces))
+    out = []
+    for q in points:
+        vertex, normals = Part.Vertex(App.Vector(*q)), []
+        for edge, faces in creases:
+            distance, pairs, _ = edge.distToShape(vertex)
+            if distance <= near_mm:
+                at = pairs[0][0]
+                normals += [list(f.normalAt(*f.Surface.parameter(at))) for f in faces]
+        out.append(normals)
+    return out
+
+
 def distances_to_solid_mm(solid, points):
     """The distance from each point to the solid's surface, in mm, by OpenCASCADE's exact
     point-to-shape distance."""

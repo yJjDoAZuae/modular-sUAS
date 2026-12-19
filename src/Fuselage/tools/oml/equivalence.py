@@ -23,7 +23,7 @@ tolerance (oml.md section 6, OQ-DES-OML68; IP-OML-70).
 The tolerances are in proportion to the body's size, its largest width or height (oml.md section 6,
 OQ-DES-OML24).
 
-Distances are OpenVSP's exact projection (`ProjPnt01I`) one way and OpenCASCADE's exact
+Distances are OpenVSP's own projection (`Projection`) one way and OpenCASCADE's exact
 point-to-shape distance the other. OpenVSP's model unit is the meter and FreeCAD's the millimeter;
 the report's distances are in mm and its angles in radians. The FreeCAD side runs through a
 geometry-bridge session given by the caller.
@@ -33,6 +33,8 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Sequence
+from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from types import ModuleType
@@ -61,8 +63,28 @@ FACE_SAMPLES = 24
 POLE_FRACTION = 1e-9
 #: The values of w at which a pole's points around the body are compared.
 POLE_WS = (0.0, 0.25, 0.5, 0.75)
-#: How far in u from a station OpenVSP's samples count as at it.
+#: How far in u from a station OpenVSP's samples count as at it, and at most this share of the u one
+#: of the file's own spans covers, which is short where the export has added stations.
 STATION_U_BAND = 0.02
+STATION_SPAN_SHARE = 0.1
+#: The grid's least samples along each of the file's own spans.
+SPAN_U_SAMPLES = 4
+
+#: The farthest two neighboring samples around OpenVSP's surface may lie apart, as a fraction of its
+#: size across, looked at on this many sections along it; and the least step in w they are brought to.
+SAMPLE_GAP = 0.1
+SPREAD_U_SAMPLES = 11
+LEAST_W_STEP = 1e-4
+#: How far in w to each side of a point its surface is looked at for a crease, and the least turn
+#: between the two that is one. `CompNorm01` mixes the two faces' normals within about 3e-5 of it.
+CREASE_W = 1e-4
+CREASE_ANGLE_RAD = 0.01
+#: How many samples of OpenVSP's surface a point's projection onto it is started from.
+PROJECTION_STARTS = 6
+#: A point found farther from the surface than this fraction of the body's length is looked for
+#: again by walking, in steps down to the second number in u and w.
+PROJECTION_FAR = 1e-4
+PROJECTION_LEAST_STEP = 1e-9
 
 #: The search for the largest distance between the grid points (oml.md section 6; IP-OML-33): from
 #: each of the `SEARCH_STARTS` largest grid values, a square of (2 `SEARCH_STEPS` + 1)^2 points
@@ -157,27 +179,104 @@ def _section_points(st: od.Station) -> np.ndarray:
     return np.array([[st.x_m, pts[i][0] + st.y_m, pts[i][1] + st.z_m] for i in idx])
 
 
-def _to_openvsp(
-    vsp: ModuleType, geom: str, points: np.ndarray
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Each point's distance to OpenVSP's surface in m, and the u and w it projects to."""
-    out, us, ws = [], [], []
-    for p in points:
-        r = vsp.ProjPnt01I(geom, vsp.vec3d(*map(float, p)))
-        out.append(float(r[0]))
-        us.append(float(r[2]))
-        ws.append(float(r[3]))
-    return np.array(out), np.array(us), np.array(ws)
+class Projection:
+    """Points projected onto OpenVSP's surface: the nearest of what its local search finds from
+    each of the `PROJECTION_STARTS` samples of the surface closest to the point, and of those samples
+    themselves. Its own global search (`ProjPnt01I`) settles in the wrong place on a surface with
+    sharp edges, and takes far longer."""
+
+    def __init__(self, vsp: ModuleType, geom: str, spans: int = 1) -> None:
+        self._vsp, self._geom = vsp, geom
+        us = np.linspace(0.0, 1.0, max(U_SAMPLES, SPAN_U_SAMPLES * spans + 1))
+        # Both sides of the seam, w = 0 and 1, which the local search does not cross.
+        ws = [*_spread_ws(vsp, geom), 1.0]
+        self._uw = [(float(u), float(w)) for u in us for w in ws]
+        self._cell = (float(us[1] - us[0]), max(b - a for a, b in zip(ws, ws[1:], strict=False)))
+        self._points = np.concatenate([_openvsp_points(vsp, geom, float(u), ws) for u in us])
+        self._far_m = PROJECTION_FAR * float(np.ptp(self._points, axis=0).max())
+
+    def _local(self, target, u: float, w: float) -> tuple[float, float, float]:
+        d, u, w = self._vsp.ProjPnt01Guess(self._geom, 0, target, u, w)
+        return float(d), float(u), float(w)
+
+    def _walked(self, p: np.ndarray, start: tuple[float, float, float]) -> tuple:
+        """The nearest point a walk over the surface reaches from `start`, its steps halved where
+        none of the eight around it is nearer. OpenVSP's own search stops short at the rim of an
+        end cap, where u cannot be followed across."""
+        (d, u, w), (du, dw) = start, self._cell
+        while max(du, dw) > PROJECTION_LEAST_STEP:
+            around = [
+                (min(max(u + i * du, 0.0), 1.0), (w + j * dw) % 1.0)
+                for i in (-1, 0, 1)
+                for j in (-1, 0, 1)
+                if i or j
+            ]
+            points = [self._vsp.CompPnt01(self._geom, 0, *at) for at in around]
+            gaps = [math.dist((q.x(), q.y(), q.z()), p) for q in points]
+            best = min(range(len(gaps)), key=gaps.__getitem__)
+            if gaps[best] < d:
+                d, (u, w) = gaps[best], around[best]
+            else:
+                du, dw = du / 2, dw / 2
+        return d, u, w
+
+    def __call__(self, points: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Each point's distance in m, and the u and w it projects to."""
+        out = []
+        for p in points:
+            gaps = np.linalg.norm(self._points - p, axis=1)
+            near = np.argpartition(gaps, PROJECTION_STARTS)[:PROJECTION_STARTS]
+            target = self._vsp.vec3d(*map(float, p))
+            found = []
+            for k in near:
+                u, w = self._uw[k]
+                found.append((float(gaps[k]), u, w))
+                found.append(self._local(target, u, w))
+            if min(found)[0] > self._far_m:
+                for k in near:
+                    walked = self._walked(p, (float(gaps[k]), *self._uw[k]))
+                    found += [walked, self._local(target, *walked[1:])]
+            out.append(min(found))
+        return tuple(np.array(column) for column in zip(*out, strict=True))  # type: ignore
 
 
 def _ws() -> np.ndarray:
     return np.linspace(0.0, 1.0, W_SAMPLES, endpoint=False)
 
 
-def _openvsp_points(vsp: ModuleType, geom: str, u: float) -> np.ndarray:
+def _openvsp_points(
+    vsp: ModuleType, geom: str, u: float, ws: Sequence[float] | None = None
+) -> np.ndarray:
     return np.array(
-        [[q.x(), q.y(), q.z()] for w in _ws() for q in [vsp.CompPnt01(geom, 0, float(u), float(w))]]
+        [
+            [q.x(), q.y(), q.z()]
+            for w in (_ws() if ws is None else ws)
+            for q in [vsp.CompPnt01(geom, 0, float(u), float(w))]
+        ]
     )
+
+
+def _spread_ws(vsp: ModuleType, geom: str) -> list[float]:
+    """The samples around the body, `W_SAMPLES` even in OpenVSP's parameter, halved wherever two
+    neighbors lie farther apart on the surface than `SAMPLE_GAP` of its size across: a free-form
+    section's parameter can cover a long side in a small part of a turn."""
+    us = np.linspace(0.0, 1.0, SPREAD_U_SAMPLES)
+    rows = {
+        float(w): np.array([_openvsp_points(vsp, geom, float(u), [w])[0] for u in us])
+        for w in [*_ws(), 1.0]
+    }
+    every = np.array(list(rows.values()))
+    longest = SAMPLE_GAP * float(np.ptp(every[..., 1:], axis=(0, 1)).max())
+    todo = list(zip(rows, list(rows)[1:], strict=False))
+    while todo:
+        a, b = todo.pop()
+        far = float(np.linalg.norm(rows[a] - rows[b], axis=1).max())
+        if far <= longest or b - a < LEAST_W_STEP:
+            continue
+        mid = (a + b) / 2
+        rows[mid] = np.array([_openvsp_points(vsp, geom, float(u), [mid])[0] for u in us])
+        todo += [(a, mid), (mid, b)]
+    return sorted(w for w in rows if w < 1.0)
 
 
 def _openvsp_normals(vsp: ModuleType, geom: str, uw: list[tuple[float, float]]) -> np.ndarray:
@@ -196,8 +295,8 @@ def _openvsp_normals_off_poles(
     """OpenVSP's normals at `uw`, with a zero normal, which has no direction, at a pole of its
     surface: a place along the body where every point around it is one point. Around is OpenVSP's w,
     but u on a body of revolution, whose w runs along its section, so both are looked along.
-    A segment without stations closes to a point at its ends, rounded or pointed, and
-    OpenVSP's normal there is a convention of its parameters: at a pointed tip every direction of
+    A segment without stations closes to a point at its ends, rounded or pointed, as a loft does
+    whose end station is a point, and OpenVSP's normal there is a convention of its parameters: at a pointed tip every direction of
     the tip's cone is a normal (oml.md section 6)."""
     normals = _openvsp_normals(vsp, geom, uw)
     poles: dict[tuple[float | None, float | None], bool] = {}
@@ -397,6 +496,246 @@ def judge(report: dict, source: Source) -> dict:
     }
 
 
+@dataclass(frozen=True, slots=True)
+class Exact:
+    """The FreeCAD side of a check: the definition's solid, and the points and normals of its own
+    surface that are measured to OpenVSP's, all placed in the model."""
+
+    definition: od.Segment
+    module: object
+    solid: object
+    points: np.ndarray
+    normals: np.ndarray
+
+
+def exact(
+    definition: od.Segment, fc, placement: tuple[pl.Matrix, pl.Vector] = pl.IDENTITY
+) -> Exact:
+    """The definition's solid at unit size `CHECK_UNIT_SIZE`, and every patch of its symmetry cell,
+    the loft's and the end caps', sampled on a grid of interior points."""
+    module = fc.module("oml_solid")
+    solid = module.build(net.control_net(definition, CHECK_UNIT_SIZE, placement))
+    grid = np.linspace(0.0, 1.0, PATCH_SAMPLES + 2)[1:-1]
+    samples = [(p, s, f) for p in net.cell_patches(definition) for s in grid for f in grid]
+    points = _placed(np.array([loft.patch_point(p, s, f) for p, s, f in samples]), placement)
+    normals = np.array([loft.patch_normal(p, s, f) for p, s, f in samples]) @ placement[0].T
+    return Exact(definition, module, solid, points, normals)
+
+
+@dataclass(frozen=True, slots=True)
+class Region:
+    """A stretch of OpenVSP's parameter u between two of the definition's stations, or between an end
+    of the body and the station next to it: a span, by its index, or an end cap, which is no span."""
+
+    span: int | None
+    u0: float
+    u1: float
+
+
+def regions(stations: int, station_us: Sequence[tuple[int, float]]) -> list[Region]:
+    """The spans and end caps between the stations that have a section, `station_us` their indices
+    and their u. A station that is a point lies at an end of u."""
+    out = []
+    before, u0 = -1, 0.0
+    for k, u in station_us:
+        out.append(Region(k - 1 if k > 0 else None, u0, u))
+        before, u0 = k, u
+    out.append(Region(before if before < stations - 1 else None, u0, 1.0))
+    return out
+
+
+@dataclass
+class Measured:
+    """One measure over the surface: its value at every sampled point, the points (m), the region
+    each lies in, and the largest value a search between the samples found in each region."""
+
+    values: np.ndarray
+    at: np.ndarray
+    region: np.ndarray
+    peaks: dict[int, tuple[float, np.ndarray]] = field(default_factory=dict)
+    searched: int | None = None
+
+    def largest(self, region: int | None = None) -> tuple[float, np.ndarray]:
+        """The largest value found, in one region or in all of them, and the point it lies at; -inf
+        where nothing was measured."""
+        best = (-math.inf, np.full(3, np.nan))
+        own = np.ones(len(self.values), bool) if region is None else self.region == region
+        kept = np.where(own, np.nan_to_num(self.values, nan=-np.inf), -np.inf)
+        if len(kept) and np.isfinite(kept.max()):
+            k = int(np.argmax(kept))
+            best = float(kept[k]), self.at[k]
+        for r, peak in self.peaks.items():
+            if region in (None, r) and peak[0] > best[0]:
+                best = peak
+        return best
+
+    def _searched(self, name: str, grid: float) -> dict:
+        return {} if self.searched is None else {name: grid, "searched_points": self.searched}
+
+    def stats(self) -> dict:
+        value, at = self.largest()
+        out = _stats(self.values)
+        return {
+            **out,
+            "max_mm": value,
+            "at_m": [float(c) for c in at],
+            **self._searched("grid_max_mm", out["max_mm"]),
+        }
+
+    def angle_stats(self) -> dict:
+        value, at = self.largest()
+        out = _angle_stats(self.values, self.at)
+        return {
+            **out,
+            "max_rad": value,
+            "at_m": [float(c) for c in at],
+            **self._searched("grid_max_rad", out["max_rad"]),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class Between:
+    """What was measured between the stations: OpenVSP's surface to the solid and the solid's
+    surface to OpenVSP's, each a distance (mm) and an angle between the normals (rad). The second
+    pair is missing where the first already passed the limits given and the rest was not needed."""
+
+    regions: tuple[Region, ...]
+    theirs_mm: Measured
+    theirs_rad: Measured
+    ours_mm: Measured
+    ours_rad: Measured
+
+    def largest(self, region: int) -> tuple[float, float]:
+        """A region's largest distance (mm) and angle (rad), either way."""
+        return (
+            max(m.largest(region)[0] for m in (self.theirs_mm, self.ours_mm)),
+            max(m.largest(region)[0] for m in (self.theirs_rad, self.ours_rad)),
+        )
+
+
+def _own_spans(vsp: ModuleType, geom: str) -> int:
+    """How many spans the file's own stations make."""
+    return int(vsp.GetNumXSec(vsp.GetXSecSurf(geom, 0))) - 1
+
+
+def between(
+    vsp: ModuleType,
+    geom: str,
+    body: Exact,
+    station_us: Sequence[tuple[int, float]],
+    limits: tuple[float, float] | None = None,
+    projection: Projection | None = None,
+) -> Between:
+    """The distance and the angle between the two surfaces, between the definition's stations.
+
+    OpenVSP's surface is sampled on a grid, leaving out what lies at a station, and in each region
+    the largest values are searched for between the samples (IP-OML-33, IP-OML-67); then the
+    solid's samples are projected onto OpenVSP's surface. Given `limits`, a distance in mm and an
+    angle in rad, the measuring stops after the samples or the search that already exceed one,
+    since the body then fails whatever the rest shows."""
+    module, solid = body.module, body.solid
+    found = regions(len(body.definition.stations), station_us)
+    own_spans = _own_spans(vsp, geom)
+    band = min(STATION_U_BAND, STATION_SPAN_SHARE / (own_spans + 2))
+    count = max(U_SAMPLES, SPAN_U_SAMPLES * (own_spans + 2) + 1)
+
+    def region_of(u: float) -> int:
+        return next((k for k, r in enumerate(found) if u <= r.u1), len(found) - 1)
+
+    def allowed(u: float) -> bool:
+        return all(abs(u - s) > band for _, s in station_us)
+
+    def points_at(uw: Sequence[tuple[float, float]]) -> np.ndarray:
+        pts = [vsp.CompPnt01(geom, 0, float(u), float(w)) for u, w in uw]
+        return np.array([[q.x(), q.y(), q.z()] for q in pts])
+
+    def distances_mm(uw: Sequence[tuple[float, float]]) -> np.ndarray:
+        return np.array(module.distances_to_solid_mm(solid, (MM_PER_M * points_at(uw)).tolist()))
+
+    near_mm = tolerances(body.definition, CHECK_UNIT_SIZE)["between_stations_mm"]
+    size_m = body_size_m(body.definition, CHECK_UNIT_SIZE)
+
+    def angles_rad(uw: Sequence[tuple[float, float]]) -> np.ndarray:
+        """At OpenVSP's own crease `CompNorm01` gives a mixture of the two faces' normals, half a
+        crease from either, so there the angle is the larger of those just to each side."""
+        angles = angles_at(uw)
+        over = [k for k, a in enumerate(angles) if a > CREASE_ANGLE_RAD]
+        sides = [
+            (uw[k][0], (uw[k][1] + step) % 1.0) for k in over for step in (-CREASE_W, CREASE_W)
+        ]
+        if sides:
+            turned = _openvsp_normals(vsp, geom, sides)
+            beside = angles_at(sides)
+            for j, k in enumerate(over):
+                across = _angles_rad(turned[[2 * j]], [[turned[2 * j + 1].tolist()]])[0]
+                if across > CREASE_ANGLE_RAD:
+                    angles[k] = beside[2 * j : 2 * j + 2].max()
+        return angles
+
+    def angles_at(uw: Sequence[tuple[float, float]]) -> np.ndarray:
+        mm = (MM_PER_M * points_at(uw)).tolist()
+        normals = _openvsp_normals_off_poles(vsp, geom, list(uw), size_m)
+        angles = _angles_rad(normals, module.nearest_normals(solid, mm))
+        # Beside a crease OpenVSP's own may lie a little to one side, within the tolerance for
+        # distance, and the nearest face is then the one past it.
+        over = [k for k, a in enumerate(angles) if a > NORMAL_ANGLE_RAD]
+        if over:
+            beside = module.crease_normals(solid, [mm[k] for k in over], near_mm)
+            for k, candidates in zip(over, beside, strict=True):
+                if candidates:
+                    angles[k] = min(angles[k], _angles_rad(normals[[k]], [candidates])[0])
+        return angles
+
+    ws = _spread_ws(vsp, geom)
+    uw = [(float(u), w) for u in np.linspace(0.0, 1.0, count) if allowed(u) for w in ws]
+    theirs = points_at(uw)
+    where = np.array([region_of(u) for u, _ in uw])
+    theirs_mm = Measured(distances_mm(uw), theirs, where)
+    theirs_rad = Measured(angles_rad(uw), theirs, where)
+    nothing = np.zeros(0)
+    ours_mm, ours_rad = (Measured(nothing, np.zeros((0, 3)), nothing) for _ in range(2))
+    out = Between(tuple(found), theirs_mm, theirs_rad, ours_mm, ours_rad)
+
+    def failed() -> bool:
+        return limits is not None and any(
+            value > limit
+            for m, limit in zip((theirs_mm, theirs_rad), limits, strict=True)
+            for value, _ in [m.largest()]
+        )
+
+    if failed():
+        return out
+    cell = (1.0 / (count - 1), 1.0 / W_SAMPLES)
+    for measured, evaluate in ((theirs_mm, distances_mm), (theirs_rad, angles_rad)):
+        measured.searched = 0
+        for k, region in enumerate(found):
+            own = np.flatnonzero(where == k)
+            if not len(own) or not np.any(np.isfinite(measured.values[own])):
+                continue
+            value, at, searched = search_peak(
+                evaluate,
+                [uw[j] for j in own],
+                measured.values[own],
+                cell,
+                lambda u, r=region: r.u0 <= u <= r.u1 and allowed(u),
+            )
+            measured.peaks[k] = value, points_at([at])[0]
+            measured.searched += searched
+        if failed():
+            return out
+    distance, us, ws = (projection or Projection(vsp, geom, own_spans + 2))(body.points)
+    normals = _openvsp_normals_off_poles(vsp, geom, list(zip(us, ws, strict=True)), size_m)
+    in_region = np.array([region_of(u) for u in us])
+    angles = _angles_rad(body.normals, [[list(c)] for c in normals])
+    return Between(
+        tuple(found),
+        theirs_mm,
+        theirs_rad,
+        Measured(MM_PER_M * distance, body.points, in_region),
+        Measured(angles, body.points, in_region),
+    )
+
+
 def check(
     vsp: ModuleType,
     geom: str,
@@ -415,20 +754,22 @@ def check(
     (oml.md section 2.1)."""
     if definition.kind is not None:
         return _check_kind(vsp, geom, definition, fc, source, placement)
-    solid_module = fc.module("oml_solid")
-    solid = solid_module.build(net.control_net(definition, CHECK_UNIT_SIZE, placement))
-    summary = solid_module.summary(solid)
+    body = exact(definition, fc, placement)
+    solid_module, solid = body.module, body.solid
+
+    projection = Projection(vsp, geom, _own_spans(vsp, geom) + 2)
 
     # At the stations.
-    exact_to_vsp, vsp_to_exact, station_us = [], [], []
-    for st in definition.stations:
+    exact_to_vsp, vsp_to_exact = [], []
+    station_us: list[tuple[int, float]] = []
+    for k, st in enumerate(definition.stations):
         if isinstance(st.section, od.Point):
             continue
         pts = _placed(_section_points(st), placement)
-        d, us, _ = _to_openvsp(vsp, geom, pts)
+        d, us, _ = projection(pts)
         exact_to_vsp.append(d)
         u = float(np.median(us))
-        station_us.append(u)
+        station_us.append((k, u))
         theirs = _openvsp_points(vsp, geom, u)
         vsp_to_exact.append(
             np.array(solid_module.distances_to_solid_mm(solid, (MM_PER_M * theirs).tolist()))
@@ -438,76 +779,14 @@ def check(
         "openvsp_to_freecad": _stats(np.concatenate(vsp_to_exact)),
     }
 
-    # Between the stations: OpenVSP's grid to the solid, with the normals there.
-    us = [
-        u
-        for u in np.linspace(0.0, 1.0, U_SAMPLES)
-        if all(abs(u - s) > STATION_U_BAND for s in station_us)
-    ]
-    uw = [(float(u), float(w)) for u in us for w in _ws()]
-    theirs = np.concatenate([_openvsp_points(vsp, geom, float(u)) for u in us])
-    theirs_mm = (MM_PER_M * theirs).tolist()
-    vsp_between = np.array(solid_module.distances_to_solid_mm(solid, theirs_mm))
-    vsp_angles = _angles_rad(
-        _openvsp_normals(vsp, geom, uw), solid_module.nearest_normals(solid, theirs_mm)
-    )
-
-    # Between the stations: the patches' interiors to OpenVSP, with the normals there.
-    grid = np.linspace(0.0, 1.0, PATCH_SAMPLES + 2)[1:-1]
-    samples = [(p, s, f) for p in net.cell_patches(definition) for s in grid for f in grid]
-    ours = _placed(np.array([loft.patch_point(p, s, f) for p, s, f in samples]), placement)
-    ours_normals = np.array([loft.patch_normal(p, s, f) for p, s, f in samples]) @ placement[0].T
-    ours_between, ours_u, ours_w = _to_openvsp(vsp, geom, ours)
-    theirs_at_ours = _openvsp_normals(vsp, geom, list(zip(ours_u, ours_w, strict=True)))
-    ours_angles = _angles_rad(ours_normals, [[list(c)] for c in theirs_at_ours])
-
-    # The largest distance between the grid points (IP-OML-33).
-    def allowed(u: float) -> bool:
-        return all(abs(u - s) > STATION_U_BAND for s in station_us)
-
-    def distances_mm(points_uw: list[tuple[float, float]]) -> list[float]:
-        pts = [vsp.CompPnt01(geom, 0, float(u), float(w)) for u, w in points_uw]
-        mm = [[MM_PER_M * q.x(), MM_PER_M * q.y(), MM_PER_M * q.z()] for q in pts]
-        return solid_module.distances_to_solid_mm(solid, mm)
-
-    cell = (1.0 / (U_SAMPLES - 1), 1.0 / W_SAMPLES)
-    peak_mm, (peak_u, peak_w), searched = search_peak(distances_mm, uw, vsp_between, cell, allowed)
-    q = vsp.CompPnt01(geom, 0, peak_u, peak_w)
-    openvsp_to_freecad = _stats(vsp_between)
-    openvsp_to_freecad.update(
-        {
-            "grid_max_mm": openvsp_to_freecad["max_mm"],
-            "max_mm": max(peak_mm, openvsp_to_freecad["max_mm"]),
-            "at_m": [q.x(), q.y(), q.z()],
-            "searched_points": searched,
-        }
-    )
-    between = {
-        "freecad_to_openvsp": _stats(MM_PER_M * ours_between),
-        "openvsp_to_freecad": openvsp_to_freecad,
+    found = between(vsp, geom, body, station_us, projection=projection)
+    between_stations = {
+        "freecad_to_openvsp": found.ours_mm.stats(),
+        "openvsp_to_freecad": found.theirs_mm.stats(),
     }
-
-    # The largest angle between the normals between the grid points, by the same search
-    # (OQ-DES-OML62; IP-OML-67).
-    def angles_rad(points_uw: list[tuple[float, float]]) -> np.ndarray:
-        pts = [vsp.CompPnt01(geom, 0, float(u), float(w)) for u, w in points_uw]
-        mm = [[MM_PER_M * q.x(), MM_PER_M * q.y(), MM_PER_M * q.z()] for q in pts]
-        return _angles_rad(
-            _openvsp_normals(vsp, geom, points_uw), solid_module.nearest_normals(solid, mm)
-        )
-
-    angle_rad, (angle_u, angle_w), angle_searched = search_peak(
-        angles_rad, uw, vsp_angles, cell, allowed
-    )
-    openvsp_angle = _angle_stats(vsp_angles, theirs)
-    openvsp_angle["grid_max_rad"] = openvsp_angle["max_rad"]
-    openvsp_angle["searched_points"] = angle_searched
-    if angle_rad > openvsp_angle["max_rad"]:
-        a = vsp.CompPnt01(geom, 0, angle_u, angle_w)
-        openvsp_angle.update({"max_rad": angle_rad, "at_m": [a.x(), a.y(), a.z()]})
     normal_angle = {
-        "freecad_to_openvsp": _angle_stats(ours_angles, ours),
-        "openvsp_to_freecad": openvsp_angle,
+        "freecad_to_openvsp": found.ours_rad.angle_stats(),
+        "openvsp_to_freecad": found.theirs_rad.angle_stats(),
     }
 
     theirs_totals = compgeom(vsp, geom)
@@ -515,9 +794,9 @@ def check(
         "body": definition.name,
         "tolerances": tolerances(definition, CHECK_UNIT_SIZE),
         "at_stations": at,
-        "between_stations": between,
+        "between_stations": between_stations,
         "normal_angle": normal_angle,
-        **_totals(summary, theirs_totals),
+        **_totals(solid_module.summary(solid), theirs_totals),
     }
     report.update(judge(report, source))
     return report
@@ -605,7 +884,7 @@ def _check_kind(
 
     samples = solid_module.surface_samples(solid, FACE_SAMPLES)
     ours = np.array(samples["points"]) / MM_PER_M
-    ours_d, ours_u, ours_w = _to_openvsp(vsp, geom, ours)
+    ours_d, ours_u, ours_w = Projection(vsp, geom)(ours)
     freecad_to_openvsp = _stats(MM_PER_M * ours_d)
     freecad_to_openvsp["at_m"] = [float(c) for c in ours[int(np.argmax(ours_d))]]
     # A sample on a crease of the solid has the normal of each face there, and OpenVSP's surface
