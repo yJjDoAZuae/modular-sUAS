@@ -982,6 +982,18 @@ def blank_bodies() -> dict[str, od.Segment]:
 BLANK_BODIES = blank_bodies()
 
 
+@pytest.mark.parametrize("name", BLANK_BODIES)
+def test_oml_loft_blank_side_keeps_its_direction(name):
+    """No section runs backward along itself. A side that is shorter between its stations than at
+    them, beside a square corner among rounded ones, did by 0.13 mm."""
+    for patch in loft.loft(BLANK_BODIES[name]):
+        for s in np.linspace(0.0, 1.0, 33):
+            at = np.array([loft.patch_point(patch, s, f) for f in np.linspace(0.0, 1.0, 33)])
+            step = np.diff(at, axis=0)
+            moving = step[np.linalg.norm(step, axis=1) > 1e-9]
+            assert np.all((moving[1:] * moving[:-1]).sum(1) > 0.0)
+
+
 def _at_definition_mm(body: od.Segment) -> float:
     """The farthest a patch lies from its defining equations, evaluated point by point."""
     worst = 0.0

@@ -493,6 +493,14 @@ side meets a long corner.
   coefficients suffice, since the derivative's coefficients are then nonnegative; the evenly spaced
   coefficients above are nondecreasing when $\alpha_k/j \le 1 - \beta_k/j$, that is
   $j \ge \alpha_k + \beta_k$.
+- **Between stations.** The condition above holds at each station. A lengthwise curve found for
+  blank controls (§6) can pass outside the two sections it joins, and a straight piece there can be
+  shorter than at either, while its ends keep the speeds the joints need. It then runs backward
+  along its own line over a short stretch, which leaves the surface's shape as it is but reverses
+  its normal there. Whether it does is checked on the patches. Where it does, the degree $j$ is
+  raised to one value at every station of the run, the least for which no straight
+  piece runs backward: as $j$ grows, the end slopes are confined to shorter ends of the
+  piece.
 - **Degree beyond the cubic.** A degree $j$ above 3 multiplies an arc's degree by $j$, which a
   field across it multiplies again, so it is taken only on straight pieces, whose field is constant.
   A free arc, such as a circle's half side, needing a slope above 3 is refused.

@@ -62,6 +62,7 @@ from __future__ import annotations
 
 import functools
 import math
+from collections import deque
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 
@@ -297,6 +298,8 @@ class SpanStation:
     solved: Solved | None = None
     paces: tuple[float, ...] = (1.0, 1.0, 1.0, 1.0)
     t: tuple[float, ...] = ()
+    #: The least degree of a steep half side's polynomial, the same at every station of its run.
+    side_degree: int = 0
     #: The part of each piece, in fractions of it, that its terms are given on.
     window: tuple[float, float] = (0.0, 1.0)
 
@@ -1145,14 +1148,14 @@ def end_slopes(
     return out[0], out[1]
 
 
-def reparameterization(alpha: float, beta: float) -> np.ndarray:
+def reparameterization(alpha: float, beta: float, least: int = 0) -> np.ndarray:
     """Bernstein coefficients of a monotone polynomial r with r(0) = 0, r(1) = 1, r'(0) = alpha and
     r'(1) = beta (item 4): the cubic where both slopes are at most 3; above that, on a straight half
-    side, the least degree k >= alpha + beta whose coefficients 0, alpha / k, ..., 1 - beta / k, 1
-    rise evenly."""
+    side, the least degree k >= alpha + beta, and at least `least`, whose coefficients 0, alpha / k,
+    ..., 1 - beta / k, 1 rise evenly."""
     if max(alpha, beta) <= CUBIC_SLOPE_LIMIT:
         return np.array([0.0, alpha / 3, 1 - beta / 3, 1.0])
-    k = max(4, math.ceil(alpha + beta))
+    k = max(4, math.ceil(alpha + beta), least)
     return np.concatenate([[0.0], np.linspace(alpha / k, 1 - beta / k, k - 1), [1.0]])
 
 
@@ -1525,7 +1528,7 @@ def _reparameterized(
     slopes = ss.end_slopes[piece] if ss.end_slopes else (1.0, 1.0)
     factor = ss.factors[piece] if ss.factors else 1.0
     if slopes != (1.0, 1.0):
-        r = reparameterization(*slopes)
+        r = reparameterization(*slopes, ss.side_degree)
         c, d, e, w = (compose(x, r) for x in (c, d, e, w))
     elif factor != 1.0:
         degree = max(len(x) - 1 for x in (c, w))
@@ -1816,7 +1819,7 @@ def _in_run_parameter(ss: SpanStation, piece: int, c: np.ndarray) -> np.ndarray:
     slopes = ss.end_slopes[piece] if ss.end_slopes else (1.0, 1.0)
     factor = ss.factors[piece] if ss.factors else 1.0
     if slopes != (1.0, 1.0):
-        c = compose(c, reparameterization(*slopes))
+        c = compose(c, reparameterization(*slopes, ss.side_degree))
     elif factor != 1.0:
         c = moebius(c, factor)
     return _on_window(ss, c)
@@ -2669,7 +2672,43 @@ def _differing_free_form(st: od.Station, label: str) -> LoftRefused:
 
 
 def layout(definition: od.Segment, i: int) -> Span:
-    """Span i of the definition, laid out by the decided rules, or refused naming it."""
+    """Span i of the definition, laid out by the decided rules, or refused naming it.
+
+    A half side's polynomial has the degree its own length needs at each station. With a control
+    blank the side may be shorter between two stations than at either, and then runs backward along
+    itself there. So where a run has a steep side, the degree goes up, at every station of the run
+    alike, until no straight piece does (oml_loft.md section 3.2)."""
+    span = _layout(definition, i, 0)
+    if not (_steep(span) and any(ss.solved is not None for ss in (span.a, span.b))):
+        return span
+    first, last = layout_run(line_settings(as_built(definition)[0]), i)
+    for known, run_start, least in _SIDE_DEGREES:
+        if known is definition and run_start == first:
+            return _layout(definition, i, least)
+    for least in range(MAX_DEGREE):
+        run = [_layout(definition, k, least) for k in range(first, last)]
+        if not any(_side_runs_backward(p) for x in run for p in _patches(definition, x)):
+            _SIDE_DEGREES.append((definition, first, least))
+            return run[i - first]
+    raise AssertionError("a patch above FreeCAD's degree is refused before this")
+
+
+#: The degrees `layout` found last, by the definition, which is never changed, and its run's first
+#: station: one loft asks for every span of a run, and each search lays the whole run out.
+_SIDE_DEGREES: deque[tuple[od.Segment, int, int]] = deque(maxlen=16)
+
+
+def _steep(span: Span) -> bool:
+    """Whether a half side's polynomial anywhere in the span's run is above the cubic."""
+    stations = [span.a, span.b]
+    for ss in (span.a, span.b):
+        if ss.solved is not None:
+            stations += [x for towards in ss.solved.run for x in towards if x is not None]
+    return any(max(x) > CUBIC_SLOPE_LIMIT for ss in stations for x in ss.end_slopes)
+
+
+def _layout(definition: od.Segment, i: int, side_degree: int) -> Span:
+    """Span i laid out with a steep half side's polynomials of at least one degree."""
     label = _span_label(definition.stations[i], definition.stations[i + 1])
     definition, found_at = as_built(definition)
     settings = line_settings(definition)
@@ -2679,18 +2718,20 @@ def layout(definition: od.Segment, i: int) -> Span:
     ends = []
     for k, toward in ((i, od.Direction.NEXT), (i + 1, od.Direction.PREVIOUS)):
         ss, whole, said = _laid_station(definition, run, k, toward, label)
+        ss = replace(ss, side_degree=side_degree)
         ends.append((ss, whole))
         notes.extend(said)
     if not all(whole for _, whole in ends):
         n = last - first + 1
+
+        def towards(k: int, direction: od.Direction) -> SpanStation:
+            ss = _laid_station(definition, run, k, direction, label)[0]
+            return replace(ss, side_degree=side_degree)
+
         laid = tuple(
             (
-                _laid_station(definition, run, k, od.Direction.PREVIOUS, label)[0]
-                if k > first
-                else None,
-                _laid_station(definition, run, k, od.Direction.NEXT, label)[0]
-                if k < last
-                else None,
+                towards(k, od.Direction.PREVIOUS) if k > first else None,
+                towards(k, od.Direction.NEXT) if k < last else None,
             )
             for k in range(first, last + 1)
         )
@@ -2770,7 +2811,12 @@ def span_patches(definition: od.Segment, i: int) -> list[Patch]:
     """Every patch of span i inside the symmetry cell, each piece cut exactly where the cell's
     boundary crosses it. Refused, naming the span, where a patch would exceed FreeCAD's degree, and
     where a span with a blank control comes out running backward along the body (OQ-DES-OML32)."""
-    span = layout(definition, i)
+    return _patches(definition, layout(definition, i))
+
+
+def _patches(definition: od.Segment, span: Span) -> list[Patch]:
+    """Every patch of a span laid out, inside the symmetry cell."""
+    i = span.index
     ranges = cell_ranges(span.a, span.b, mirror_normals(definition), span.label)
     out = []
     whole: dict[int, tuple[np.ndarray, np.ndarray]] = {}
@@ -2827,11 +2873,9 @@ FOLD_SHARE = 1e-6
 STRAIGHT_M = 1e-11
 
 
-def folds(patch: Patch) -> bool:
-    """Whether the sections across a patch run backward anywhere, against the way both its ends go
-    around. An inward angle moves each point along its own normal, so where a section curves more
-    tightly than that the points cross over, and the surface folds (oml.md section 3.3). Where the
-    section is straight, running backward covers the same line again and folds nothing."""
+def _going_back(patch: Patch) -> list[Vec]:
+    """The points (m) of each of the sections looked at across a patch that runs backward anywhere,
+    against the way both its ends go around."""
     hom = np.concatenate([patch.poles * patch.weights[..., None], patch.weights[..., None]], axis=2)
     along = bernstein_basis(hom.shape[0] - 1, FOLD_ALONG)
     m = hom.shape[1] - 1
@@ -2843,7 +2887,19 @@ def folds(patch: Patch) -> bool:
     share = FOLD_ALONG[:, None, None]
     ahead = (1.0 - share) * around[:1] + share * around[-1:]
     back = ((around * ahead).sum(2) < -FOLD_SHARE * (ahead * ahead).sum(2)).any(axis=1)
-    return any(_off_line_m(at[:, :3] / at[:, 3:]) > STRAIGHT_M for at in point[back])
+    return [at[:, :3] / at[:, 3:] for at in point[back]]
+
+
+def _side_runs_backward(patch: Patch) -> bool:
+    """Whether a section runs backward along a straight line anywhere on a patch."""
+    return any(_off_line_m(points) <= STRAIGHT_M for points in _going_back(patch))
+
+
+def folds(patch: Patch) -> bool:
+    """Whether the sections across a patch run backward anywhere but along a straight line. An inward angle moves each point along its own normal, so where a section curves more
+    tightly than that the points cross over, and the surface folds (oml.md section 3.3). Where the
+    section is straight, running backward covers the same line again and folds nothing."""
+    return any(_off_line_m(points) > STRAIGHT_M for points in _going_back(patch))
 
 
 def _off_line_m(points: np.ndarray) -> float:
@@ -2914,7 +2970,7 @@ def own_parameter(ss: SpanStation, piece: int, f: float) -> float:
     slopes = ss.end_slopes[piece] if ss.end_slopes else (1.0, 1.0)
     factor = ss.factors[piece] if ss.factors else 1.0
     if slopes != (1.0, 1.0):
-        t = float(bernstein_eval(reparameterization(*slopes), f))
+        t = float(bernstein_eval(reparameterization(*slopes, ss.side_degree), f))
     else:
         t = factor * f / ((1.0 - f) + factor * f)
     return p.t0 + (p.t1 - p.t0) * t
