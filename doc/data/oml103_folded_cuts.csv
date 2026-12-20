@@ -1,0 +1,15 @@
+# Solids whose loft folds over itself, cut by seven boxes in FreeCAD 1.1.3 (oml.md OQ-DES-OML103). Measured 2026-12-20. Bodies as in oml103_folds.csv; at 0 degrees nothing folds.
+# A cut is right when both parts are valid and not empty and their volumes add to the whole within 0.1 %. isValid is FreeCAD's ordinary check, and the fuller one is Shape.check(True).
+section,angle (degrees),isValid,fuller check,cuts right of 7,cuts wrong
+superellipse 1.2,0,yes,clean,7,none
+superellipse 1.2,-10,yes,self-intersects,none,FreeCAD crashed
+superellipse 1.2,-20,yes,self-intersects,0,slab half-x half-y half-z quarter tip tip slab
+superellipse 1.5,0,yes,clean,7,none
+superellipse 1.5,-10,yes,self-intersects,4,slab half-z tip slab
+superellipse 1.5,-20,yes,self-intersects,4,slab half-z tip slab
+ellipse 100x10,0,yes,clean,7,none
+ellipse 100x10,-10,yes,self-intersects,3,slab half-z quarter tip slab
+ellipse 100x10,-20,yes,self-intersects,3,slab half-x half-z tip slab
+rounded r0.5,0,yes,clean,7,none
+rounded r0.5,-10,yes,self-intersects,7,none
+rounded r0.5,-20,yes,self-intersects,5,slab tip slab

@@ -976,6 +976,12 @@ def check(
         "normal_angle": normal_angle,
         **_totals(solid_module.summary(solid), theirs_totals),
     }
+    if any(isinstance(st.section, od.SuperEllipse) for st in definition.stations):
+        report["approximated"] = [
+            {"station": st.name, **found}
+            for st in definition.stations
+            for found in sec.approximations(st.section)
+        ]
     report.update(judge(report, source))
     return report
 

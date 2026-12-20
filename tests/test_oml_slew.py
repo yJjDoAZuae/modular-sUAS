@@ -201,11 +201,18 @@ def test_oml_loft_named_symmetry_slew_builds_as_the_station_whole():
         assert np.array_equal(a.poles, b.poles) and np.array_equal(a.weights, b.weights)
 
 
+def test_oml_slewed_tip_that_folds_refused():
+    """Its sides' directions pass one another beside the tip. FreeCAD called the solid valid, and
+    cutting off its front returned nothing."""
+    with pytest.raises(loft.LoftRefused, match="OQ-DES-OML103"):
+        net.control_net(BODIES["pointed tip"])
+
+
 @requires_freecad
 def test_oml_solid_slewed_bodies(fc):
-    """Every slewed body is one valid closed solid."""
+    """Every slewed body that does not fold is one valid closed solid."""
     solid = fc.module("oml_solid")
-    for name, body in BODIES.items():
+    for name, body in ((n, b) for n, b in BODIES.items() if n != "pointed tip"):
         s = solid.summary(solid.build(net.control_net(body)))
         assert s["valid"] and s["closed"] and s["solids"] == 1, name
 

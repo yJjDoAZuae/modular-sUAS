@@ -18,6 +18,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
+from oml import approximate as ap
 from oml import definition as od
 from oml import free_form as ff
 from oml import sections as sec
@@ -56,13 +57,21 @@ class Labeled:
 @dataclass(frozen=True, slots=True)
 class _Edge:
     """One segment of a section: its stretch of t, its length from the section's start to its ends,
-    and the angle its outward normal turns through, rising the way the section runs."""
+    and the angle its outward normal turns through, rising the way the section runs. `by_length` is
+    the stretch's: its t runs evenly in its length, not in its segment's own parameter."""
 
     segment: sec.Segment
     t: tuple[float, float]
     s: tuple[float, float]
     beta: tuple[float, float]
     straight: bool
+    by_length: bool
+
+    def t_at(self, fraction: float) -> float:
+        """The t at a fraction of the segment's own parameter."""
+        if self.by_length:
+            fraction = _length_to(self.segment, fraction) / self.segment.length_m
+        return self.t[0] + fraction * (self.t[1] - self.t[0])
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,6 +115,13 @@ def _edge_turn(g: sec.Segment) -> float:
         return abs(g.turn_rad)
     if isinstance(g, sec.EllipseArc):
         return _turn(ff.end_direction(g, 0), ff.end_direction(g, 1))
+    if isinstance(g, sec.Spline):
+        # Where the formula is nearly straight, its fit may bend either way by as little as the fit's
+        # own checks leave uncounted.
+        bent = [g.curvature(float(f)) for f in (g.knots[1:] + g.knots[:-1]) / 2]
+        if min(bent) < -ap.COUNTED * max(abs(k) for k in bent):
+            raise _NoRuleG("it is concave somewhere, so its outward normal turns back")
+        return _turn(ff.end_direction(g, 0), ff.end_direction(g, 1))
     assert isinstance(g, sec.Bezier)
     d1 = 3 * np.diff(g.poles, axis=0)
     d2 = 2 * np.diff(d1, axis=0)
@@ -147,7 +163,8 @@ def _outline(stretches: Sequence[ff.Stretch]) -> _Outline:
         straight = _is_straight(x.segment)
         after = beta if straight else beta + _edge_turn(x.segment)
         reached = length + x.segment.length_m
-        edges.append(_Edge(x.segment, (x.t0, x.t1), (length, reached), (beta, after), straight))
+        t, s, turned = (x.t0, x.t1), (length, reached), (beta, after)
+        edges.append(_Edge(x.segment, t, s, turned, straight, x.by_length))
         beta, length = after, reached
     jump = _joint(stretches[-1].segment, stretches[0].segment)
     if abs(beta + jump - first - 2 * math.pi) > len(edges) * SAME_DIRECTION_RAD:
@@ -224,6 +241,8 @@ def _length_to(g: sec.Segment, f: float) -> float:
     """The length from a segment's start to a fraction of its parameter."""
     if isinstance(g, sec.EllipseArc):
         return replace(g, turn_rad=f * g.turn_rad).length_m
+    if isinstance(g, sec.Spline):
+        return g.length_to(f)
     if not isinstance(g, sec.Bezier):
         return f * g.length_m
     p = [*g.poles]
@@ -324,7 +343,7 @@ def _by_normal(own: _Outline, other: _Outline, t: Sequence[float]) -> list[float
             facing[k] = point
         else:
             e, f = _curved_at(other, beta)
-            placed[k] = e.t[0] + f * (e.t[1] - e.t[0])
+            placed[k] = e.t_at(f)
 
     anchors = {own.edges[k].s[0]: v for k, v in placed.items()}
     for point in sorted(set(facing.values())):
@@ -391,7 +410,10 @@ def _at_length(stretches: Sequence[ff.Stretch], quarter: int, fraction: float) -
         a, b = max(x.t0, float(quarter)), min(x.t1, float(quarter + 1))
         if b - a > ff.SAME_T:
             f0, f1 = ((v - x.t0) / (x.t1 - x.t0) for v in (a, b))
-            s0, s1 = _length_to(x.segment, f0), _length_to(x.segment, f1)
+            if x.by_length:
+                s0, s1 = f0 * x.segment.length_m, f1 * x.segment.length_m
+            else:
+                s0, s1 = _length_to(x.segment, f0), _length_to(x.segment, f1)
             parts.append((x, f0, f1, s0, s1 - s0))
     lengths = [p[4] for p in parts]
     starts = [0.0, *np.cumsum(lengths)]
@@ -399,7 +421,7 @@ def _at_length(stretches: Sequence[ff.Stretch], quarter: int, fraction: float) -
     k = min(bisect.bisect_right(starts, want) - 1, len(parts) - 1)
     x, f0, f1, s0, size = parts[k]
     along = s0 + want - starts[k]
-    if isinstance(x.segment, sec.Bezier | sec.EllipseArc):
+    if isinstance(x.segment, sec.Bezier | sec.EllipseArc) and not x.by_length:
         lo, hi = f0, f1
         for _ in range(HALVINGS):
             mid = (lo + hi) / 2

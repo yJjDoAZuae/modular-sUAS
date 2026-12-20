@@ -322,6 +322,8 @@ What follows for each field:
 - **`controls`** hold the held sides' tables only; `all_sides` gives every held side's values.
 - **`height_m`** is not given under a plane that exchanges width and height, $y = z$ or $y = -z$,
   where it is the width. Nor is an `ellipse`'s under any plane but $y = 0$ and $z = 0$.
+- **A `superellipse`'s** `lower_y_power`, `lower_z_power` and `widest_height` are not given under a plane that exchanges top and
+  bottom, $z = 0$, $y = z$ or $y = -z$, nor `z_power` under $y = z$ or $y = -z$, where it is `y_power`. No other inclined plane can be given with one.
 - **`vskew`** is not given under $y = z$ or $y = -z$, where it is `skew`. Under $y = 0$ or $z = 0$
   both must be 0. `keystone` must be 0.5 under every plane but $y = 0$.
 - **`y_m` and `z_m`** keep the section's center on every plane: `y_m` is 0 under $y = 0$, `z_m` is 0
@@ -429,6 +431,23 @@ to the type is refused.
 | `width_m` | float | m | > 0 | Extent along $y$ |
 | `height_m` | float | m | > 0 | Extent along $z$ |
 
+**`superellipse`** — OpenVSP's `SUPER_ELLIPSE`. The section is two halves, above and below its two widest points. Each is half of the curve
+$|y / a|^m + |z / b|^n = 1$ about the point midway between those two points, with $a$ half the width and $b$ the half's own height. The exponents run from pointed
+(below 1) through a diamond (1) and an ellipse (2) toward a rectangle.
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `width_m` | float | m | > 0 | Extent along $y$ (OpenVSP's `Super_Width`) |
+| `height_m` | float | m | > 0 | Extent along $z$ (OpenVSP's `Super_Height`) |
+| `y_power` | float | — | ∈ [0.2, 20] | The upper half's exponent on $y$, which shapes the top (OpenVSP's `Super_M`) |
+| `z_power` | float | — | ∈ [0.2, 20] | The upper half's exponent on $z$, which shapes the widest points (OpenVSP's `Super_N`) |
+| `lower_y_power` | float | — | ∈ [0.2, 20]; optional, default `y_power` | The lower half's exponent on $y$ (OpenVSP's `Super_M_bot`) |
+| `lower_z_power` | float | — | ∈ [0.2, 20]; optional, default `z_power` | The lower half's exponent on $z$ (OpenVSP's `Super_N_bot`) |
+| `widest_height` | float | — | ∈ [−10, 10]; optional, default 0 | The height of the widest points above the section's center, as a fraction of half the height (OpenVSP's `Super_MaxWidthLoc`). At 1 they are at the top |
+
+With an exponent of 0.5 or less, or with the widest points above the top or below the bottom, the section has a cusp, which the FreeCAD loft refuses
+([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)).
+
 **`rounded_rectangle`**
 
 | Key | Type | Unit | Constraint | Description |
@@ -493,7 +512,7 @@ stays the designer's to edit. The FreeCAD loft refuses a free-form station whose
 different controls, one next to a spiral rounded rectangle, and one with a cusp.
 
 Every OpenVSP cross-section type is to be supported at a station. Those not listed here, the
-superellipse, the general fuselage, file and pilot-view sections and the airfoils, are refused until
+general fuselage, file and pilot-view sections and the airfoils, are refused until
 they are added, naming the station and the type ([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean)).
 
 **No spread rule.** A section has no key choosing how its loft controls change across a corner.

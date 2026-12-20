@@ -17,6 +17,7 @@ from dataclasses import dataclass, replace
 from enum import Enum
 from functools import cache
 from pathlib import Path
+from typing import get_args
 
 import numpy as np
 
@@ -63,6 +64,10 @@ COBRA_POWER_RANGE = (1.0, 10.0)
 STRAIGHT_POWER = 1.0
 #: The exponent at which a superellipse is an ellipse, and a Cobra section of equal radii a circle.
 ELLIPSE_POWER = 2.0
+#: OpenVSP's limits on a superellipse's exponents, and on the height of its widest points above its
+#: center over half its height. Past 1 either way its two halves overlap.
+SUPER_POWER_RANGE = (0.2, 20.0)
+WIDEST_HEIGHT_RANGE = (-10.0, 10.0)
 DEFAULT_STRENGTH = 1.0
 
 
@@ -253,6 +258,28 @@ class Circle:
 class Ellipse:
     width_m: float
     height_m: float
+
+
+@dataclass(frozen=True, slots=True)
+class SuperEllipse:
+    """OpenVSP's superellipse: in each half, above and below its widest points,
+    |y / a|^y_power + |z / b|^z_power = 1, with `a` half the width and `b` the half's own height, so
+    that `y_power` shapes the top or bottom and `z_power` the widest points. Those are
+    `widest_height` above the center, over half the height (oml.md section 3.1)."""
+
+    width_m: float
+    height_m: float
+    y_power: float
+    z_power: float
+    lower_y_power: float
+    lower_z_power: float
+    widest_height: float = 0.0
+
+    @property
+    def even(self) -> bool:
+        """Whether its lower half is its upper one's reflection."""
+        lower = self.lower_y_power, self.lower_z_power
+        return self.widest_height == 0.0 and lower == (self.y_power, self.z_power)
 
 
 @dataclass(frozen=True, slots=True)
@@ -557,13 +584,25 @@ def wedge_corner_t(lower_flat: float, upper_flat: float) -> tuple[float, ...]:
     )
 
 
-Section = Point | Circle | Ellipse | RoundedRectangle | SpiralRoundedRectangle | FreeForm | Airfoil
+Section = (
+    Point
+    | Circle
+    | Ellipse
+    | SuperEllipse
+    | RoundedRectangle
+    | SpiralRoundedRectangle
+    | FreeForm
+    | Airfoil
+)
+#: The sections given by a width and a height of their own.
+SIZED = (Ellipse, SuperEllipse, RoundedRectangle, SpiralRoundedRectangle, *get_args(FreeForm))
 
 #: The file's name for each type. A name outside this table is refused (oml.md section 3.1).
 SECTION_TYPES: dict[str, type] = {
     "point": Point,
     "circle": Circle,
     "ellipse": Ellipse,
+    "superellipse": SuperEllipse,
     "rounded_rectangle": RoundedRectangle,
     "spiral_rounded_rectangle": SpiralRoundedRectangle,
     "polygon": Polygon,
@@ -1039,10 +1078,17 @@ def _from_cell(st: Station, planes: tuple[MirrorPlane, ...]) -> Station:
         return st
     (y, z), _ = cell_of(planes).center(st.y_m, st.z_m)
     sc = st.section
-    if isinstance(sc, Ellipse | RoundedRectangle | SpiralRoundedRectangle | FreeForm) and (
-        cell.diagonal or (cell.oblique and isinstance(sc, Ellipse))
-    ):
+    if isinstance(sc, SIZED) and (cell.diagonal or (cell.oblique and isinstance(sc, Ellipse))):
         sc = replace(sc, height_m=sc.width_m)
+    if isinstance(sc, SuperEllipse) and (cell.diagonal or level_plane(cell)):
+        z_power = sc.y_power if cell.diagonal else sc.z_power
+        sc = replace(
+            sc,
+            z_power=z_power,
+            lower_y_power=sc.y_power,
+            lower_z_power=z_power,
+            widest_height=0.0,
+        )
     if isinstance(sc, RoundedRectangle | SpiralRoundedRectangle):
         sc = replace(sc, corner_radius_m=_corners_from_cell(sc.corner_radius_m, cell))
     if isinstance(sc, SpiralRoundedRectangle):
@@ -1089,9 +1135,22 @@ def _planes_refusal(st: Station, planes: tuple[MirrorPlane, ...]) -> tuple[str, 
     sc = st.section
     if isinstance(sc, RoundedRectangle | SpiralRoundedRectangle) and cell.oblique:
         return "section.type", _oblique_rectangle(cell.oblique)
+    if isinstance(sc, SuperEllipse):
+        if cell.oblique:
+            return "section.type", _oblique_superellipse(cell.oblique)
+        plane = cell.diagonal or level_plane(cell)
+        if plane and not sc.even:
+            return "section.type", (
+                f"is a superellipse whose halves differ, which is not symmetric about {plane}"
+            )
+        if cell.diagonal and sc.z_power != sc.y_power:
+            return "section.z_power", (
+                f"is {sc.z_power!r} and y_power {sc.y_power!r}; {cell.diagonal} exchanges the two, "
+                "so they must be equal"
+            )
     if isinstance(sc, RoundedRectangle):
         upright = next((name for name, n in cell.planes if min(map(abs, n)) < symmetry.SAME), None)
-        level = next((name for name, n in cell.planes if abs(n[0]) < symmetry.SAME), None)
+        level = level_plane(cell)
         for field, skew in (("skew", sc.skew), ("vskew", sc.vskew)):
             if skew != 0.0 and upright:
                 return "section." + field, (
@@ -1141,6 +1200,18 @@ def off_planes(st: Station, planes: tuple[MirrorPlane, ...]) -> tuple[str, str] 
                 "across the body's planes (oml.md section 3.11)"
             )
     return None
+
+
+def level_plane(cell: symmetry.Cell) -> str | None:
+    """The plane of the cell, if any, that exchanges top and bottom."""
+    return next((name for name, n in cell.planes if abs(n[0]) < symmetry.SAME), None)
+
+
+def _oblique_superellipse(plane: str) -> str:
+    return (
+        f"is a superellipse, which is not symmetric about {plane}: only its own axes, or, where its "
+        "width and height and its exponents are equal, the planes between them, can be given"
+    )
 
 
 def _oblique_rectangle(plane: str) -> str:
@@ -1934,6 +2005,8 @@ class _Reader:
             self.keys(t, ("type", "width_m", "height_m"), "section.")
             w = self.dimension(t, "width_m")
             return Ellipse(w, self.height(t, w, self.cell.diagonal or self.cell.oblique))
+        if type_name == "superellipse":
+            return self.superellipse(t)
         if type_name.endswith("rounded_rectangle") and self.cell.oblique:
             raise self.fail("section.type", _oblique_rectangle(self.cell.oblique))
         if type_name == "rounded_rectangle":
@@ -1941,6 +2014,35 @@ class _Reader:
         if type_name == "spiral_rounded_rectangle":
             return self.spiral(t, limits)
         return self.free_form(t, SECTION_TYPES[type_name])
+
+    def superellipse(self, t: Mapping[str, object]) -> SuperEllipse:
+        cell = self.cell
+        if cell.oblique:
+            raise self.fail("section.type", _oblique_superellipse(cell.oblique))
+        self.keys(t, ("type", *SuperEllipse.__dataclass_fields__), "section.")
+        plane = cell.diagonal or level_plane(cell)
+        for key in ("lower_y_power", "lower_z_power", "widest_height"):
+            if plane and key in t:
+                raise self.outside(
+                    "section." + key, plane, "makes the lower half the upper one's image"
+                )
+        if cell.diagonal and "z_power" in t:
+            raise self.outside("section.z_power", cell.diagonal, "makes it y_power")
+        w = self.dimension(t, "width_m")
+        h = self.height(t, w, cell.diagonal)
+        y_power = self.fraction(t, "y_power", *SUPER_POWER_RANGE)
+        held = {"z_power": y_power} if cell.diagonal else t
+        z_power = self.fraction(held, "z_power", *SUPER_POWER_RANGE)
+        lower = {"lower_y_power": y_power, "lower_z_power": z_power, "widest_height": 0.0} | dict(t)
+        return SuperEllipse(
+            w,
+            h,
+            y_power,
+            z_power,
+            self.fraction(lower, "lower_y_power", *SUPER_POWER_RANGE),
+            self.fraction(lower, "lower_z_power", *SUPER_POWER_RANGE),
+            self.fraction(lower, "widest_height", *WIDEST_HEIGHT_RANGE),
+        )
 
     def airfoil(self, t: Mapping[str, object]) -> Airfoil | None:
         """The section if it is an airfoil, or None if it is of another type or of none."""
@@ -2474,12 +2576,23 @@ def _section_lines(section: Section, cell: symmetry.Cell) -> list[str]:
             *lines,
             *_airfoil_lines(section),
         ]
-    if isinstance(section, Ellipse | RoundedRectangle | SpiralRoundedRectangle | FreeForm):
+    if isinstance(section, SIZED):
         lines.append(f"width_m = {_number(section.width_m)}")
         if not cell.diagonal and not (cell.oblique and isinstance(section, Ellipse)):
             lines.append(f"height_m = {_number(section.height_m)}")
     if isinstance(section, Circle):
         lines.append(f"diameter_m = {_number(section.diameter_m)}")
+    elif isinstance(section, SuperEllipse):
+        lines.append(f"y_power = {_number(section.y_power)}")
+        if not cell.diagonal:
+            lines.append(f"z_power = {_number(section.z_power)}")
+        for name, same in (
+            ("lower_y_power", section.y_power),
+            ("lower_z_power", section.z_power),
+            ("widest_height", 0.0),
+        ):
+            if getattr(section, name) != same:
+                lines.append(f"{name} = {_number(getattr(section, name))}")
     elif isinstance(section, RoundedRectangle):
         lines.append(f"corner_radius_m = {_per_corner(section.corner_radius_m, cell)}")
         if section.skew != 0.0:

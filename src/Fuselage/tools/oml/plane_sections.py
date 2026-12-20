@@ -82,6 +82,16 @@ class SpanSections:
             for p in patches
         ]
         self.pieces = len(self._hom)
+        # Whether each piece runs smoothly on from the one before, so that the joint between them
+        # needs no knot: the two are one of the loft's pieces, cut at a fitted curve's knot.
+        self._runs_on = [
+            j > 0 and p.piece == patches[j - 1].piece and p.v_range[0] > 0.0
+            for j, p in enumerate(patches)
+        ]
+        # Beside a straight side's middle a quarter point can take a knot's place; on a smooth
+        # section, whose curvature changes all along it, every knot counts.
+        sections = [st.section for st in definition.stations[i : i + 2]]
+        self._curved = any(isinstance(s, loft.SMOOTH) for s in sections)
         self._in_t: list[float] = []
         self._mirrored = mirrored
         self.joint_t: JointLabels = {}
@@ -195,6 +205,7 @@ class SpanSections:
         self._hom[k : k + 1] = [
             np.moveaxis(loft.subdivide(around, lo, hi), 0, 1) for lo, hi in ((0, f), (f, 1))
         ]
+        self._runs_on.insert(k + 1, False)
         if self._in_t:
             self._in_t.insert(k + 1, self._in_t[k] + (self._in_t[k + 1] - self._in_t[k]) * f)
         else:
@@ -208,6 +219,7 @@ class SpanSections:
         count, total = len(widths), sum(widths)
         point = self._hom[k - 1][:, -1:]
         self._hom[k:k] = [np.repeat(point, 2, axis=1)] * count
+        self._runs_on[k : k + 1] = [False] * (count + len(self._runs_on[k : k + 1]))
         steps = np.concatenate([[0.0], np.cumsum(widths)])
         if self._in_t:
             at = self._in_t
@@ -350,6 +362,10 @@ class SpanSections:
             return float(turns + self._v[k] + (self._v[k + 1] - self._v[k]) * (rest - k))
 
         def t(g: float) -> float:
+            # Once around is four, wherever the first quarter point is in its piece.
+            if not right <= g <= right + n:
+                turns = math.floor((g - right) / n)
+                return od.T_PERIOD * turns + t(g - n * turns)
             j = min(max(int(np.searchsorted(anchors, g, side="right")) - 1, 0), len(anchors) - 2)
             a, b = anchors[j], anchors[j + 1]
             return fixed[a] + (fixed[b] - fixed[a]) * (v(g) - v(a)) / (v(b) - v(a))
@@ -357,19 +373,43 @@ class SpanSections:
         return t, quarters, (center, size)
 
     def _knots(self, t: Callable[[float], float]) -> list[float]:
-        """Every joint, and each piece's even division, fewer where the piece is short in t."""
+        """Every joint, and each piece's even division, fewer where the piece is short in t. Pieces
+        that run smoothly on from one another are divided as one."""
         out = []
-        for k in range(self.pieces):
-            # The right side's two halves hold the first quarter point, where t starts again.
-            apart = t(k + 1.0) - t(float(k)) if self._in_t or 0 < k < self.pieces - 1 else 1.0
-            if apart < LEAST_KNOT_T:
+        starts = [k for k in range(self.pieces) if not self._runs_on[k]]
+        for first, last in zip(starts, [*starts[1:], self.pieces], strict=True):
+            run = t(float(last)) - t(float(first))
+            if run < LEAST_KNOT_T:
                 raise SectionRefused(
-                    f"{self.label}: the loft's piece {k} covers {apart:.1e} of OpenVSP's section "
+                    f"{self.label}: the loft's piece {first} covers {run:.1e} of OpenVSP's section "
                     "parameter, and it keeps an edit curve's points apart by more"
                 )
-            count = min(SEGMENTS_PER_PIECE, int(apart / LEAST_KNOT_T))
-            out += [k + j / count for j in range(count)]
+            most = min(SEGMENTS_PER_PIECE, int(run / LEAST_KNOT_T))
+            for k in range(first, last):
+                count = math.ceil(most * (t(k + 1.0) - t(float(k))) / run - AT_JOINT)
+                out += [k + j / count for j in range(count)]
         return out
+
+    def _thinned(
+        self, t: Callable[[float], float], knots: list[float], quarters: Sequence[float]
+    ) -> list[float]:
+        """The knots, once around and the first again, without those that stand nearer than
+        `LEAST_KNOT_T` to another and that the section does not need: it needs the quarter points
+        and the joints its pieces do not run smoothly through."""
+        n = self.pieces
+        first = [g % n for g in quarters]
+        joints = [float(k) for k in range(n) if not self._runs_on[k]]
+        least = LEAST_KNOT_T * (1.0 - AT_JOINT)
+        kept = knots[:1]
+        for j, g in enumerate(knots[1:], start=1):
+            if g % n not in first:
+                stops = first if g % n in joints else first + joints
+                beyond = next(h for h in knots[j + 1 :] if h % n in stops)
+                # Two joints this close are of a section the export has already refused.
+                if min(t(g) - t(kept[-1]), t(beyond) - t(g)) < least:
+                    continue
+            kept.append(g)
+        return kept
 
     def at(self, x_m: float) -> PlaneSection:
         """The section by the plane x = `x_m`."""
@@ -379,16 +419,21 @@ class SpanSections:
             return self._at_in_t(x_m)
         n = self.pieces
         t, quarters, (center, size) = self._labeling(x_m)
-        # Every quarter point is within half a segment of a knot, which it replaces.
+        # Every quarter point is within half a segment of a knot, which it replaces on a section
+        # with straight sides.
         knots = self._knots(t)
         for g in quarters[:4]:
             gaps = [abs((k - g + n / 2) % n - n / 2) for k in knots]
-            knots[int(np.argmin(gaps))] = g % n
+            j = int(np.argmin(gaps))
+            if self._curved and gaps[j] > AT_JOINT:
+                knots.append(g % n)
+            else:
+                knots[j] = g % n
         start = quarters[0] % n
         knots = sorted(g if g >= start else g + n for g in knots)
         if quarters[0] < 0.0:
             knots = [g - n for g in knots]
-        knots.append(knots[0] + n)
+        knots = self._thinned(t, [*knots, knots[0] + n], quarters)
         return self._curve(x_m, knots, t, center, size)
 
     def _t_of(self, g: float) -> float:
@@ -400,7 +445,7 @@ class SpanSections:
     def _at_in_t(self, x_m: float) -> PlaneSection:
         """The section of a span laid out in OpenVSP's own t, which its joints already have."""
         t = self._t_of
-        knots = [*self._knots(t), float(self.pieces)]
+        knots = self._thinned(t, [*self._knots(t), float(self.pieces)], (0.0,))
         points = np.array([self._point(x_m, g)[0] for g in knots])
         low, high = points.min(axis=0), points.max(axis=0)
         return self._curve(x_m, knots, t, (low + high) / 2, high - low)

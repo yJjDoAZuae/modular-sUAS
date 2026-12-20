@@ -67,6 +67,7 @@ VSP_TYPE = {
     od.Point: "XS_POINT",
     od.Circle: "XS_CIRCLE",
     od.Ellipse: "XS_ELLIPSE",
+    od.SuperEllipse: "XS_SUPER_ELLIPSE",
     od.RoundedRectangle: "XS_ROUNDED_RECTANGLE",
     od.Polygon: "XS_EDIT_CURVE",
     od.HermiteSpline: "XS_EDIT_CURVE",
@@ -100,6 +101,17 @@ RADIUS_PARM = {
     od.Corner.BOTTOM_RIGHT: "RoundRectXSec_RadiusBR",
     od.Corner.BOTTOM_LEFT: "RoundRectXSec_RadiusBL",
     od.Corner.TOP_LEFT: "RoundRectXSec_RadiusTL",
+}
+
+#: OpenVSP's names for the superellipse's parameters, by the definition's fields.
+SUPER_PARMS = {
+    "width_m": "Super_Width",
+    "height_m": "Super_Height",
+    "y_power": "Super_M",
+    "z_power": "Super_N",
+    "lower_y_power": "Super_M_bot",
+    "lower_z_power": "Super_N_bot",
+    "widest_height": "Super_MaxWidthLoc",
 }
 
 #: OpenVSP's prefix for each side's controls, and its L and R for each direction.
@@ -186,6 +198,11 @@ def _section_parms(station: od.Station, cell: symmetry.Cell) -> dict[str, float]
         return {"Circle_Diameter": s.diameter_m}
     if isinstance(s, od.Ellipse):
         return {"Ellipse_Width": s.width_m, "Ellipse_Height": s.height_m}
+    if isinstance(s, od.SuperEllipse):
+        return {parm: getattr(s, field) for field, parm in SUPER_PARMS.items()} | {
+            # On, it has OpenVSP copy the upper half's exponents to the lower.
+            "Super_TopBotSym": float(_TB in tied),
+        }
     if isinstance(s, od.RoundedRectangle):
         out = {
             "RoundedRect_Width": s.width_m,
@@ -1191,6 +1208,9 @@ def _read_section(vsp: ModuleType, curve: SectionCurve, where: str) -> od.Sectio
         return od.Circle(curve.get("Circle_Diameter"))
     if shape == vsp.XS_ELLIPSE:
         return od.Ellipse(curve.get("Ellipse_Width"), curve.get("Ellipse_Height"))
+    if shape == vsp.XS_SUPER_ELLIPSE:
+        # Where its halves are tied, OpenVSP has already copied the upper exponents to the lower.
+        return od.SuperEllipse(**{field: curve.get(p) for field, p in SUPER_PARMS.items()})
     if shape == vsp.XS_ROUNDED_RECTANGLE:
         return od.RoundedRectangle(
             width_m=curve.get("RoundedRect_Width"),
@@ -1544,7 +1564,7 @@ def _read_turns(vsp: ModuleType, xs: str) -> tuple[float, float, float]:
 def _read_ties(vsp: ModuleType, geom: str) -> dict[str, set[od.StationSymmetry]]:
     """Each station's symmetries as OpenVSP's settings tie them, by the name the import gives the
     station: those every setting OpenVSP has for the section agrees on, its side ties and a rounded
-    rectangle's radii or an edit curve's halves. An edit curve has no top-to-bottom setting, so its
+    rectangle's radii, a superellipse's halves or an edit curve's. An edit curve has no top-to-bottom setting, so its
     side ties alone say that one."""
     out = {}
     surf = vsp.GetXSecSurf(geom, 0)
@@ -1559,6 +1579,8 @@ def _read_ties(vsp: ModuleType, geom: str) -> dict[str, set[od.StationSymmetry]]
         if shape == vsp.XS_ROUNDED_RECTANGLE:
             setting = int(_get(vsp, xs, "RoundedRect_RadiusSymmetryType"))
             tied &= next(s for s, v in RADIUS_SYMMETRY.items() if v == setting)
+        if shape == vsp.XS_SUPER_ELLIPSE and not _get(vsp, xs, "Super_TopBotSym"):
+            tied.discard(_TB)
         # Off on an edit curve that could have it on, its setting says the halves are apart.
         if (
             shape == vsp.XS_EDIT_CURVE

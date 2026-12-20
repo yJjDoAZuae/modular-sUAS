@@ -16,12 +16,13 @@ their knots (section 3.11). The FreeCAD side is
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import replace
 
 import numpy as np
 
 from oml import approximate as ap
-from oml import caps, cobra_fit, loft, pod, revolved, stack
+from oml import caps, cobra_fit, joined, loft, pod, revolved, stack
 from oml import definition as od
 from oml import placement as pl
 
@@ -43,8 +44,6 @@ def _scaled_section(s: od.Section, u: float) -> od.Section:
         return s
     if isinstance(s, od.Circle):
         return od.Circle(s.diameter_m * u)
-    if isinstance(s, od.Ellipse):
-        return od.Ellipse(s.width_m * u, s.height_m * u)
     if isinstance(s, od.RoundedRectangle):
         return replace(
             s,
@@ -116,10 +115,32 @@ def _plain(patch: loft.Patch) -> dict:
     }
 
 
+def surfaces(patches: Sequence[loft.Patch]) -> list[dict]:
+    """The patches as plain data, in mm, those on one piece of a section joined into one surface
+    (`joined`), which carries its knots and how often each repeats, along the body and around it."""
+    out = []
+    for run in joined.runs(patches):
+        one = joined.join(run) if len(run) > 1 else None
+        if one is None:
+            out += [_plain(p) for p in run]
+            continue
+        rows = one.poles.shape[0]
+        out.append(
+            {
+                "poles": (one.poles * MM_PER_M).tolist(),
+                "weights": one.weights.tolist(),
+                "knots": [[0.0, 1.0], list(one.knots)],
+                "repeats": [[rows, rows], list(one.repeats)],
+            }
+        )
+    return out
+
+
 def cell_patches(definition: od.Segment) -> list[loft.Patch]:
     """Every patch of the symmetry cell, in m, in the segment's frame: the loft's, then the end
-    caps'. A loop has no ends, so none."""
+    caps'. A loop has no ends, so none. Refused where the loft folds over itself."""
     out = loft.loft(definition)
+    loft.refuse_folds(definition, out)
     for end in (caps.FIRST_END, caps.LAST_END):
         out += caps.cell_cap_patches(definition, end)
     return stack.placed(definition, out)
@@ -166,7 +187,7 @@ def round_caps(definition: od.Segment) -> list[dict]:
         patches = caps.cell_cap_patches(definition, end)
         if patches:
             x_mm = definition.stations[end].x_m * MM_PER_M
-            out.append({"x_mm": x_mm, "patches": [_plain(p) for p in patches]})
+            out.append({"x_mm": x_mm, "patches": surfaces(patches)})
     return out
 
 
@@ -223,7 +244,7 @@ def control_net(definition: od.Segment, u: float = 1.0, placement: tuple | None 
         "splines": cobra_splines(body.kind) if isinstance(body.kind, od.Cobra) else [],
         "patches": []
         if body.kind is not None or turned is not None
-        else [_plain(p) for p in cell_patches(body)],
+        else surfaces(cell_patches(body)),
         "mirror_normals": [list(p.normal) for p in body.mirror_planes],
         "flat_ends": _ends_to_close(body),
         "copies": {
@@ -288,14 +309,29 @@ def pod_outline(p: od.Pod) -> list[dict]:
 
 def revolved_outline(kind: od.Revolved, name: str) -> list[dict]:
     """A revolved cross-section's outline (oml.md section 3.9) as the round segment's is carried:
-    its spans in the plane z = 0 on the side of +y, in mm, exact."""
-    return [
-        {
-            "poles": [[x * MM_PER_M, r * MM_PER_M, 0.0] for x, r in span.poles],
-            "weights": span.weights.tolist(),
-        }
-        for span in revolved.outline(kind, name)
-    ]
+    its spans in the plane z = 0 on the side of +y, in mm, exact. Those of a superellipse's fitted
+    quarter are one curve, which carries its knots and how often each repeats."""
+    out = []
+    for run in revolved.runs(revolved.outline(kind, name)):
+        one = None
+        if len(run) > 1:
+            knots = [s.stretch[0] for s in run if s.stretch] + [1.0]
+            one = joined.curve([s.poles for s in run], [s.weights for s in run], knots)
+        if one is None:
+            out += [_outline_curve(s.poles, s.weights) for s in run]
+        else:
+            out.append(
+                _outline_curve(one.poles[0], one.weights[0])
+                | {"knots": list(one.knots), "repeats": list(one.repeats)}
+            )
+    return out
+
+
+def _outline_curve(poles: np.ndarray, weights: np.ndarray) -> dict:
+    return {
+        "poles": [[x * MM_PER_M, r * MM_PER_M, 0.0] for x, r in poles],
+        "weights": weights.tolist(),
+    }
 
 
 def _placement(placement: tuple | None, u: float) -> dict | None:

@@ -297,9 +297,9 @@ def test_oml_import_ellipse_round_trips(vsp, tmp_path: Path):
 def test_oml_import_unsupported_type_refused(vsp, tmp_path: Path):
     vsp_io.export(vsp, _nose(), tmp_path / "nose.vsp3")
     geom = vsp_io.find_geom(vsp, "Nose")
-    vsp.ChangeXSecShape(vsp.GetXSecSurf(geom, 0), 2, vsp.XS_SUPER_ELLIPSE)
+    vsp.ChangeXSecShape(vsp.GetXSecSurf(geom, 0), 2, vsp.XS_GENERAL_FUSE)
     vsp.Update()
-    with pytest.raises(vsp_io.ModelRefused, match="station_2.*XS_SUPER_ELLIPSE"):
+    with pytest.raises(vsp_io.ModelRefused, match="station_2.*XS_GENERAL_FUSE"):
         vsp_io.import_segment(vsp, geom, ())
 
 

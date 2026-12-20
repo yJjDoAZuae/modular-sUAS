@@ -24,6 +24,7 @@ from numpy.typing import NDArray
 
 from oml import definition as od
 from oml import spiral
+from oml import superellipse_fit as sf
 
 Vec = NDArray[np.float64]
 
@@ -46,6 +47,8 @@ SMOOTH_TOL = 1e-12
 
 #: Gauss-Legendre nodes for a curved segment's length; ample for these smooth speeds.
 QUADRATURE_NODES = 32
+
+MM_PER_M = 1000.0
 
 #: Where a segment end counts as lying on a mirror plane, as a fraction of the section's size.
 ON_PLANE_TOL = 1e-12
@@ -133,13 +136,16 @@ class Arc:
 class EllipseArc:
     """A quarter of an ellipse with semi-axes `a_m` along y and `b_m` along z, from parameter angle
     `start_angle_rad` turning `turn_rad` (negative: clockwise). Its natural parameter is the angle
-    fraction, which is not arc length."""
+    fraction, which is not arc length. `pace` multiplies its rational form's speed at its start and
+    divides it at its end, so that two quarters of different heights can meet at one speed (oml.md
+    section 3.3, item 13)."""
 
     center: Vec
     a_m: float
     b_m: float
     start_angle_rad: float
     turn_rad: float
+    pace: float = 1.0
 
     def _angle(self, fraction: float) -> float:
         return self.start_angle_rad + self.turn_rad * fraction
@@ -177,7 +183,9 @@ class EllipseArc:
         """The quarter as an exact rational quadratic: the affine image of a circle's quarter."""
         p0, p2 = self.point(0.0), self.point(1.0)
         corner = p0 + p2 - self.center
-        return np.array([p0, corner, p2]), np.array([1.0, math.cos(abs(self.turn_rad) / 2), 1.0])
+        k = self.pace
+        weights = np.array([1.0, math.cos(abs(self.turn_rad) / 2) * k, k * k])
+        return np.array([p0, corner, p2]), weights
 
 
 @dataclass(frozen=True, slots=True)
@@ -264,7 +272,69 @@ class PHQuintic:
         return float(weights @ np.array(speeds) / 2)
 
 
-Segment = Line | Arc | EllipseArc | Bezier | PHQuintic
+@dataclass(frozen=True, slots=True)
+class Spline:
+    """A quarter of a superellipse: quintic Bezier pieces between `knots`, which run from 0 to 1,
+    with `poles` (pieces x 6 x 2). Curvature is continuous across every knot."""
+
+    knots: Vec
+    poles: Vec
+
+    def _rows(self, at: Vec, order: int, before: bool = False) -> Vec:
+        """The points at `at`, or their derivatives of one order, a row each; at a knot, the piece
+        after it, or the one `before`."""
+        k = np.searchsorted(self.knots, at, side="left" if before else "right") - 1
+        k = np.clip(k, 0, len(self.poles) - 1)
+        wide = self.knots[k + 1] - self.knots[k]
+        f = (at - self.knots[k]) / wide
+        c = self.poles[k]
+        for _ in range(order):
+            c = (c.shape[1] - 1) * np.diff(c, axis=1) / wide[:, None, None]
+        n = c.shape[1] - 1
+        basis = np.stack([math.comb(n, i) * f**i * (1 - f) ** (n - i) for i in range(n + 1)], 1)
+        return np.einsum("ij,ijk->ik", basis, c)
+
+    def points(self, at: Vec) -> Vec:
+        return self._rows(at, 0)
+
+    def jet(self, fraction: float) -> tuple[Vec, Vec, Vec, Vec]:
+        """The point and its first three derivatives. The third is the mean of the two sides' at a
+        knot, where alone it steps."""
+        at = np.array([fraction])
+        c, d, e = (self._rows(at, order)[0] for order in (0, 1, 2))
+        return c, d, e, (self._rows(at, 3)[0] + self._rows(at, 3, before=True)[0]) / 2.0
+
+    def point(self, fraction: float) -> Vec:
+        return self._rows(np.array([fraction]), 0)[0]
+
+    def tangent(self, fraction: float) -> Vec:
+        d = self._rows(np.array([fraction]), 1)[0]
+        return d / np.linalg.norm(d)
+
+    def normal(self, fraction: float) -> Vec:
+        return _perp_out(self.tangent(fraction))
+
+    def curvature(self, fraction: float) -> float:
+        """Positive where it bends toward the interior, on the right of its direction."""
+        at = np.array([fraction])
+        d1, d2 = self._rows(at, 1)[0], self._rows(at, 2)[0]
+        return float(-(d1[0] * d2[1] - d1[1] * d2[0]) / np.linalg.norm(d1) ** 3)
+
+    def length_to(self, fraction: float) -> float:
+        """The length from the start to a place, by quadrature of the speed on each piece."""
+        nodes, weights = np.polynomial.legendre.leggauss(QUADRATURE_NODES)
+        ends = np.append(self.knots[self.knots < fraction], fraction)
+        low, wide = ends[:-1, None], np.diff(ends)[:, None]
+        rates = self._rows((low + wide * (nodes + 1) / 2).ravel(), 1)
+        speed = np.hypot(rates[:, 0], rates[:, 1]).reshape(len(wide), len(nodes))
+        return float((speed @ weights * wide[:, 0]).sum() / 2)
+
+    @property
+    def length_m(self) -> float:
+        return self.length_to(1.0)
+
+
+Segment = Line | Arc | EllipseArc | Bezier | PHQuintic | Spline
 
 
 @dataclass(frozen=True, slots=True)
@@ -472,6 +542,139 @@ def ellipse(e: od.Ellipse) -> Section:
     return Section(tuple(EllipseArc(np.zeros(2), a, b, q * quarter, quarter) for q in range(4)))
 
 
+@dataclass(frozen=True, slots=True)
+class _Half:
+    """The upper or the lower half of a superellipse: its height, positive away from the middle, and
+    its exponents, with `size_m` the whole section's."""
+
+    height_m: float
+    y_power: float
+    z_power: float
+    width_m: float
+    size_m: float
+
+    @property
+    def flat(self) -> bool:
+        """Whether its quarters are straight lines: where its exponents are 1, or it has no height."""
+        powers = {self.y_power, self.z_power}
+        return powers == {od.STRAIGHT_POWER} or self.height_m == 0.0
+
+    @property
+    def round(self) -> bool:
+        return not self.flat and {self.y_power, self.z_power} == {od.ELLIPSE_POWER}
+
+    def fit(self, pace: float = 1.0) -> sf.Quarter:
+        half = self.size_m / 2
+        a, b = self.width_m / 2 / half, abs(self.height_m) / half
+        return sf.quarter(self.y_power, self.z_power, a, b, pace)
+
+    @property
+    def speed_m(self) -> float:
+        """How fast its quarters' own parameter runs at the widest points."""
+        if self.round:
+            return math.sqrt(2.0) * self.height_m
+        return self.fit().length * self.size_m / 2
+
+    def quarter(self, pace: float, center_m: float, way: Vec, outward: bool) -> Segment:
+        """One quarter, between the widest point on the side of `way[0]` and the top or bottom on
+        that of `way[1]`: toward the widest point, or `outward`, away from it."""
+        size = np.array([self.width_m / 2, self.height_m]) * way
+        middle = np.array([0.0, center_m])
+        ends = [middle + size * [1.0, 0.0], middle + size * [0.0, 1.0]]
+        if self.flat:
+            start, end = ends if outward else ends[::-1]
+            return Line(start, end, (end - start) / np.linalg.norm(end - start))
+        if self.round:
+            turn = -math.pi / 2
+            angle = math.atan2(way[1], 0.0) if not outward else math.atan2(0.0, way[0])
+            return EllipseArc(
+                middle,
+                self.width_m / 2,
+                self.height_m,
+                angle,
+                turn,
+                pace if outward else 1.0 / pace,
+            )
+        fitted = self.fit(pace)
+        poles = fitted.poles * self.size_m / 2 * way * [1.0, math.copysign(1.0, self.height_m)]
+        knots = np.array(fitted.knots)
+        if outward:
+            return Spline(knots, poles + middle)
+        return Spline(1.0 - knots[::-1], poles[::-1, ::-1] + middle)
+
+
+def _halves(s: od.SuperEllipse, size_m: float | None = None) -> tuple[_Half, _Half, float]:
+    """The upper and lower halves, and the height of the widest points above the center. A fit's
+    limit is in proportion to the section's size, or to `size_m` where that is smaller."""
+    middle, h = s.widest_height * s.height_m / 2, s.height_m / 2
+    size = max(s.width_m, h + max(abs(middle), h))
+    size = size if size_m is None else min(size, size_m)
+    upper = _Half(h - middle, s.y_power, s.z_power, s.width_m, size)
+    lower = _Half(h + middle, s.lower_y_power, s.lower_z_power, s.width_m, size)
+    return upper, lower, middle
+
+
+def _paces(s: od.SuperEllipse) -> tuple[float, float]:
+    """What the speed of the upper and of the lower quarters at the widest points is multiplied by."""
+    upper, lower, _ = _halves(s)
+    smooth = min(upper.height_m, lower.height_m) > 0.0 and (
+        min(s.z_power, s.lower_z_power) > od.STRAIGHT_POWER
+    )
+    if s.even or not smooth:
+        return 1.0, 1.0
+    speeds = upper.speed_m, lower.speed_m
+    mean = math.sqrt(speeds[0] * speeds[1])
+    return mean / speeds[0], mean / speeds[1]
+
+
+def superellipse(s: od.SuperEllipse, size_m: float | None = None) -> Section:
+    """The superellipse as four quarters from the right side's widest point, clockwise. A quarter
+    is a straight line where both its exponents are 1, an ellipse's where both are 2, and otherwise
+    fitted to the formula (oml.md section 3.5).
+
+    Each quarter's own parameter runs evenly along its length, an ellipse's as its rational form's
+    does. Where the upper and the lower half meet smoothly at the widest points but run there at
+    different speeds, each is paced to their geometric mean (section 3.3, item 13). `size_m` is the
+    size of the body the section is part of, where its fit's limit is to follow that."""
+    upper, lower, middle = _halves(s, size_m)
+    paces = _paces(s)
+    up, down = np.array([1.0, 1.0]), np.array([1.0, -1.0])
+    left = np.array([-1.0, 1.0])
+    return Section(
+        (
+            lower.quarter(paces[1], middle, down, True),
+            lower.quarter(paces[1], middle, down * left, False),
+            upper.quarter(paces[0], middle, up * left, True),
+            upper.quarter(paces[0], middle, up, False),
+        )
+    )
+
+
+def approximations(s: od.Section, size_m: float | None = None) -> list[dict[str, object]]:
+    """What the equivalence report says of a section's quarters that are fitted to a formula, not
+    exact: the largest distance from it, the curvature's error, over the largest or, where that is
+    infinite, over the formula's beside it, and how far each cap reaches from its axis, at the
+    widest point and at the top or bottom, over the half's own width or height."""
+    if not isinstance(s, od.SuperEllipse):
+        return []
+    upper, lower, _ = _halves(s, size_m)
+    out: list[dict[str, object]] = []
+    for name, half, pace in zip(("upper", "lower"), (upper, lower), _paces(s), strict=True):
+        if half.flat or half.round or (name == "lower" and s.even):
+            continue
+        fitted = half.fit(pace)
+        out.append(
+            {
+                "surface": "both halves" if s.even else f"{name} half",
+                "poles": fitted.poles.shape[0] * 3 + 3,
+                "distance_mm": fitted.distance * half.size_m * MM_PER_M,
+                "curvature": fitted.curvature,
+                "caps": list(fitted.caps),
+            }
+        )
+    return out
+
+
 def _scaled(ec: od.FreeForm) -> list[Vec]:
     """A free-form section's points in meters: fractions of width along y and of height along z,
     as OpenVSP 3.50.5's `EditCurveXSec` scales its non-dimensional points."""
@@ -559,6 +762,8 @@ def build(station: od.Station) -> Section:
         return rounded_rectangle(s, station.name)
     if isinstance(s, od.Ellipse):
         return ellipse(s)
+    if isinstance(s, od.SuperEllipse):
+        return superellipse(s)
     if isinstance(s, od.FreeForm):
         return free_form(s, station.name)
     if isinstance(s, od.SpiralRoundedRectangle):

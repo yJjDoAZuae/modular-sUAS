@@ -1569,6 +1569,10 @@
    "reason": "an exponent, dimensionless",
    "unit": "none"
   },
+  "oml.definition.SUPER_POWER_RANGE": {
+   "reason": "exponents",
+   "unit": "none"
+  },
   "oml.definition.TABULATED_POSITIONS": {
    "reason": "fractions of the chord",
    "unit": "none"
@@ -1591,6 +1595,10 @@
   },
   "oml.definition.WEDGE_MIN_FLAT": {
    "reason": "a fraction of the chord",
+   "unit": "none"
+  },
+  "oml.definition.WIDEST_HEIGHT_RANGE": {
+   "reason": "a fraction of half the height",
    "unit": "none"
   },
   "oml.equivalence.AROUND": {
@@ -1761,6 +1769,17 @@
    "reason": "unit vectors",
    "unit": "none"
   },
+  "oml.joined.COMPARED": {
+   "reason": "fractions of a patch",
+   "unit": "none"
+  },
+  "oml.joined.SAME_SURFACE_M": {
+   "unit": "m"
+  },
+  "oml.joined.SMOOTHNESS": {
+   "reason": "orders of derivative",
+   "unit": "none"
+  },
   "oml.lengthwise.HERMITE": {
    "reason": "a polynomial basis's coefficients",
    "unit": "none"
@@ -1808,6 +1827,10 @@
   "oml.loft.EQUAL_SIDE_TURN_RAD": {
    "reason": "the turn of each of a circle's equal arcs",
    "unit": "rad"
+  },
+  "oml.loft.FOLD_SHARE": {
+   "unit": "none",
+   "reason": "a ratio of two products of speeds"
   },
   "oml.loft.FREEDOM_SAMPLES": {
    "reason": "sample counts",
@@ -1880,6 +1903,9 @@
   "oml.loft.SIDE_DIRECTIONS": {
    "reason": "unit vectors",
    "unit": "none"
+  },
+  "oml.loft.STRAIGHT_M": {
+   "unit": "m"
   },
   "oml.mean_line.HALVINGS": {
    "reason": "a count",
@@ -2013,6 +2039,10 @@
    "reason": "a fraction of a section's size",
    "unit": "none"
   },
+  "oml.sections.MM_PER_M": {
+   "reason": "the equivalence report's distances are in mm",
+   "unit": "none"
+  },
   "oml.sections.ON_PLANE_TOL": {
    "reason": "a fraction of a section's size",
    "unit": "none"
@@ -2100,6 +2130,33 @@
   "oml.superellipse.ZERO_CAP": {
    "reason": "a share of the half-width",
    "unit": "none"
+  },
+  "oml.superellipse_fit.ADDED_UP": {
+   "reason": "fractions of a half's parameter",
+   "unit": "none"
+  },
+  "oml.superellipse_fit.CHECKED": {
+   "reason": "fractions of a piece",
+   "unit": "none"
+  },
+  "oml.superellipse_fit.CLOSENESS": {
+   "reason": "shares of the curvature limit",
+   "unit": "none"
+  },
+  "oml.superellipse_fit.FAR": {
+   "reason": "a ratio of two distances",
+   "unit": "none"
+  },
+  "oml.superellipse_fit.FIT_SHARE": {
+   "reason": "a share of the distance limit",
+   "unit": "none"
+  },
+  "oml.superellipse_fit.SHORTEST": {
+   "reason": "a share of the quarter's own parameter",
+   "unit": "none"
+  },
+  "oml.superellipse_fit.STRAIGHT_TURN_RAD": {
+   "unit": "rad"
   },
   "oml.symmetry.IDENTITY": {
    "reason": "the motion that leaves everything where it is: a matrix, a sign and a section parameter",
@@ -2282,8 +2339,8 @@
   },
   "oml_solid.END_PLANE_TOL_MM": {
    "reason": "compares the coordinates of FreeCAD's free edges, which are in FreeCAD's millimeters: this module is the FreeCAD side of net.py's conversion, and holds nothing in the construction's SI",
-   "unit": "mm",
-   "regime": "boundary"
+   "regime": "boundary",
+   "unit": "mm"
   },
   "oml_solid.FEW_KNOTS": {
    "reason": "a count",
@@ -2291,12 +2348,8 @@
   },
   "oml_solid.FULL_TURN_DEG": {
    "reason": "the angle FreeCAD's Shape.rotate takes, which is in degrees: this module is the FreeCAD side of net.py's conversion",
-   "unit": "deg",
-   "regime": "boundary"
-  },
-  "oml_solid.GAUSS": {
-   "reason": "places and weights of Gauss's rule over -1 to 1",
-   "unit": "none"
+   "regime": "boundary",
+   "unit": "deg"
   },
   "oml_solid.MESH_SHARE": {
    "reason": "a share of the solid's length",
@@ -2316,8 +2369,8 @@
   },
   "oml_solid.UNION_TOL_MM": {
    "reason": "FreeCAD's own lengths: how far outside a fused solid a body's point may lie",
-   "unit": "mm",
-   "regime": "boundary"
+   "regime": "boundary",
+   "unit": "mm"
   },
   "oml_solid.UNIT_SPHERE_RADIUS": {
    "reason": "the radius of the sphere an ellipsoid is scaled from, 1 so that the matrix diagonal is the radii",
@@ -2476,8 +2529,8 @@
   },
   "oml_station_study.corner_fixed.STATION_SEAM_MM": {
    "reason": "compares FreeCAD bounding boxes, which are in FreeCAD's millimeters",
-   "unit": "mm",
-   "regime": "boundary"
+   "regime": "boundary",
+   "unit": "mm"
   },
   "oml_station_study.measure_export.MM_PER_M": {
    "reason": "the report's conversion: distances are printed in millimeters for the data file, and held in meters until then",
@@ -3922,7 +3975,7 @@
    "reason": "dimensionless: the end 1 of a parameter running from 0 to 1, and a sign"
   },
   "oml.caps": {
-   "allowed": 16,
+   "allowed": 14,
    "reason": "dimensionless: the 1 of clamped cosines, of a unit sign, of a relative tolerance's floor and of patch parameter ranges"
   },
   "oml.cobra": {
@@ -3950,7 +4003,7 @@
    "reason": "dimensionless: equal speeds of 1 on a station's two sides, and a free parameter's own factor of 1"
   },
   "oml.loft": {
-   "allowed": 50,
+   "allowed": 54,
    "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, the 2 of a doubled angle or a symmetric reparameterization, and the whole numbers of a quotient's derivatives"
   },
   "oml.mean_line": {
@@ -3970,7 +4023,7 @@
    "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
   },
   "oml.sections": {
-   "allowed": 10,
+   "allowed": 15,
    "reason": "dimensionless: a unit sign, the 1 of 1/R and of a cosine bound, the keystone complement 1 - k, an ellipse curvature exponent, and the parameter end 1 of an arc and of a relative split tolerance"
   },
   "oml.spiral": {
@@ -3978,8 +4031,12 @@
    "reason": "dimensionless: the 2 and 4 of the Pythagorean-hodograph curvature and of a quadratic's discriminant, parameter ends, and multiples of a penalty"
   },
   "oml.superellipse": {
-   "allowed": 26,
+   "allowed": 41,
    "reason": "dimensionless: the 1 of the superellipse y^p + z^p = 1 and of its exponent 1/p, and the factors of a cap's polynomial and of its integrals"
+  },
+  "oml.superellipse_fit": {
+   "allowed": 13,
+   "reason": "dimensionless: the 1 of the superellipse y^p + z^p = 1 and of a parameter's end, and the factors of a quintic's derivatives"
   },
   "oml.t_labels": {
    "allowed": 6,
@@ -3996,6 +4053,10 @@
   "oml_render": {
    "allowed": 1,
    "reason": "the default unit size U = 1"
+  },
+  "oml_solid": {
+   "allowed": 4,
+   "reason": "dimensionless: the ends of Gauss's rule over -1 to 1, and the factors of Legendre's recurrence"
   },
   "oml_station_figures": {
    "allowed": 8,

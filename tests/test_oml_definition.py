@@ -185,7 +185,7 @@ def test_oml_definition_read_names_the_file(tmp_path: Path):
             "controls.previous.all_sides.strength",
         ),
         ("height_m = 0.1", "height_m = 0.1\nunknown_key = 1", "bulkhead", "section.unknown_key"),
-        ('type = "rounded_rectangle"', 'type = "super_ellipse"', "bulkhead", "section.type"),
+        ('type = "rounded_rectangle"', 'type = "pilot_view"', "bulkhead", "section.type"),
         ('type = "rounded_rectangle"', 'type = "file_fuse"', "bulkhead", "section.type"),
         (
             'type = "rounded_rectangle"\nwidth_m = 0.1\nheight_m = 0.1\ncorner_radius_m = 0.01',
@@ -254,7 +254,7 @@ def test_oml_definition_spiral_needs_limits():
     assert (error.station, error.field) == ("bulkhead", "section.corner_radius_m")
 
 
-@pytest.mark.parametrize("type_name", ["super_ellipse", "file_fuse", "general_fuse", "airfoil"])
+@pytest.mark.parametrize("type_name", ["file_fuse", "general_fuse", "airfoil"])
 def test_oml_unsupported_types_refused(type_name):
     error = _refused(VALID.replace('type = "rounded_rectangle"', f'type = "{type_name}"'))
     assert (error.station, error.field) == ("bulkhead", "section.type")

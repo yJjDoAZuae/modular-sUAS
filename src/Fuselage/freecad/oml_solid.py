@@ -82,15 +82,22 @@ def spline(s):
     return out
 
 
-def curve(poles, weights):
-    """One span of a round segment's outline as an exact rational B-spline curve: a single Bezier
-    span."""
-    n = len(poles) - 1
-    c = Part.BSplineCurve()
-    c.buildFromPolesMultsKnots(
-        [App.Vector(*p) for p in poles], [n + 1, n + 1], [0.0, 1.0], False, n, weights
+def face(p):
+    """One of the net's patches as a face: a single Bezier span each way, or, where it has knots,
+    the patches of one piece of a section joined."""
+    return (spline(p) if "knots" in p else surface(p["poles"], p["weights"])).toShape()
+
+
+def curve(c):
+    """One curve of a round segment's outline as an exact rational B-spline: a single Bezier span,
+    or, where it has knots, the spans of one fitted quarter joined."""
+    n = len(c["poles"])
+    knots, repeats = c.get("knots", [0.0, 1.0]), c.get("repeats", [n, n])
+    out = Part.BSplineCurve()
+    out.buildFromPolesMultsKnots(
+        [App.Vector(*p) for p in c["poles"]], repeats, knots, False, repeats[0] - 1, c["weights"]
     )
-    return c
+    return out
 
 
 def revolved(net):
@@ -102,7 +109,7 @@ def revolved(net):
     and fused to the revolved loft (OQ-DES-OML65). Raises ValueError, naming the body, where the
     result is not one valid solid."""
     y, z = net["round"]["axis_mm"]
-    edges = [curve(c["poles"], c["weights"]).toShape() for c in net["round"]["outline"]]
+    edges = [curve(c).toShape() for c in net["round"]["outline"]]
     start = edges[0].valueAt(edges[0].FirstParameter)
     end = edges[-1].valueAt(edges[-1].LastParameter)
     first, last = App.Vector(start.x, y, z), App.Vector(end.x, y, z)
@@ -142,7 +149,7 @@ def ellipsoid(net):
 def _cap_solid(cap, net):
     """One end cap of a round segment as a solid: its cell's patches repeated by the mirror planes,
     sewn, and closed by the planar face its free edges bound in the end's plane."""
-    faces = [surface(p["poles"], p["weights"]).toShape() for p in cap["patches"]]
+    faces = [face(p) for p in cap["patches"]]
     shape = Part.Compound(faces)
     for n in net["mirror_normals"]:
         shape = Part.Compound([shape, shape.mirror(App.Vector(), App.Vector(*n))])
@@ -197,7 +204,7 @@ def body_faces(net):
     fitted surfaces are the whole body's already."""
     if net["splines"]:
         return [spline(s).toShape() for s in net["splines"]]
-    faces = [surface(p["poles"], p["weights"]).toShape() for p in net["patches"]]
+    faces = [face(p) for p in net["patches"]]
     shape = Part.Compound(faces)
     for n in net["mirror_normals"]:
         shape = Part.Compound([shape, shape.mirror(App.Vector(), App.Vector(*n))])
@@ -425,14 +432,28 @@ def unfused_from_definition(name, u=1.0):
     return build(net.control_net(segment, u, placement.placement(source, segment)))
 
 
-#: Gauss's points and weights over -1 to 1 for a fitted surface's volume, four a piece: far more than
-#: the 1e-4 of the body its fit is held to needs.
-GAUSS = (
-    (-0.8611363115940526, 0.3478548451374538),
-    (-0.3399810435848563, 0.6521451548625461),
-    (0.3399810435848563, 0.6521451548625461),
-    (0.8611363115940526, 0.3478548451374538),
-)
+#: How many of Gauss's points each piece of a surface takes for its volume in a direction that has at
+#: least MANY_PIECES of them, and in one that has fewer. A whole body's length or a quarter of its
+#: section in one piece is a polynomial of degree 25 at most, whose volume four points miss by 7e-5.
+FEW_POINTS, MANY_POINTS, MANY_PIECES = 4, 16, 40
+
+
+def _gauss(n):
+    """Gauss's points and weights over -1 to 1: the roots of Legendre's polynomial of degree n."""
+    out = []
+    for i in range(n):
+        x = math.cos(math.pi * (i + 0.75) / (n + 0.5))
+        for _ in range(20):
+            low, value = 1.0, x
+            for k in range(2, n + 1):
+                low, value = value, ((2 * k - 1) * x * value - (k - 1) * low) / k
+            slope = n * (x * value - low) / (x * x - 1.0)
+            x -= value / slope
+        out.append((x, 2.0 / ((1.0 - x * x) * slope * slope)))
+    return out
+
+
+GAUSS = {n: _gauss(n) for n in (FEW_POINTS, MANY_POINTS)}
 #: How many knots along a surface there are past which FreeCAD's own volume is not used.
 FEW_KNOTS = 10
 #: The distance from a mesh to a solid's surface, over the solid's length, in the volume of a solid
@@ -442,25 +463,55 @@ MESH_SHARE = 1e-4
 
 
 def _fitted(face):
+    """Whether FreeCAD's own volume takes too few points on this face."""
     surface = face.Surface
-    return surface.TypeId == "Part::GeomBSplineSurface" and surface.NbUKnots > FEW_KNOTS
+    if surface.TypeId == "Part::GeomSurfaceOfRevolution":
+        # a joined outline's: up to 6e-4 off with two pieces or more
+        curve = surface.BasisCurve
+        return curve.TypeId == "Part::GeomBSplineCurve" and curve.NbKnots > 2
+    if surface.TypeId != "Part::GeomBSplineSurface":
+        return False
+    return max(surface.NbUKnots, surface.NbVKnots) > FEW_KNOTS
+
+
+def _knots(face):
+    """Where a whole face's pieces end, each way, or None where the face is not one of those that are
+    integrated piece by piece, or is trimmed."""
+    surface, ends = face.Surface, face.ParameterRange
+    if len(face.Edges) > 4:
+        return None
+    if surface.TypeId == "Part::GeomBSplineSurface":
+        whole = tuple(ends) == tuple(surface.bounds())
+        return (surface.getUKnots(), surface.getVKnots()) if whole else None
+    if surface.TypeId != "Part::GeomSurfaceOfRevolution":
+        return None
+    curve = surface.BasisCurve
+    if curve.TypeId != "Part::GeomBSplineCurve" or (curve.FirstParameter, curve.LastParameter) != (
+        ends[2],
+        ends[3],
+    ):
+        return None
+    quarters = [ends[0] + (ends[1] - ends[0]) * k / 4.0 for k in range(5)]
+    return quarters, curve.getKnots()
 
 
 def _pieces(knots):
     """Gauss's points in each piece between two knots, with their weights."""
+    points = GAUSS[FEW_POINTS if len(knots) > MANY_PIECES else MANY_POINTS]
     return [
         ((a + b + (b - a) * x) / 2.0, (b - a) / 2.0 * w)
         for a, b in zip(knots[:-1], knots[1:], strict=True)
-        for x, w in GAUSS
+        for x, w in points
     ]
 
 
 def _swept(face):
-    """A whole spline face's volume to the origin, in mm3, and its area, in mm2, by Gauss's points in
-    each piece between two knots."""
+    """A whole face's volume to the origin, in mm3, and its area, in mm2, by Gauss's points in each
+    piece between two knots."""
     surface, volume, area = face.Surface, 0.0, 0.0
-    across_body = _pieces(surface.getVKnots())
-    for u, wu in _pieces(surface.getUKnots()):
+    u_knots, v_knots = _knots(face)
+    across_body = _pieces(v_knots)
+    for u, wu in _pieces(u_knots):
         for v, wv in across_body:
             normal = surface.getDN(u, v, 1, 0).cross(surface.getDN(u, v, 0, 1))
             volume += wu * wv * surface.value(u, v).dot(normal)
@@ -469,8 +520,8 @@ def _swept(face):
 
 
 def _flat(face):
-    """The same two of a flat end, which is convex, from its rim: the area swept by the line from a
-    point inside to each edge."""
+    """The same two of a flat end from its rim: the area swept by the line from its center to each
+    edge, which goes one way around it, as it does on a convex section and on a star."""
     inside, area = face.CenterOfMass, 0.0
     for edge in face.Edges:
         curve, swept = edge.Curve, App.Vector()
@@ -490,21 +541,16 @@ def volume_and_area(solid):
     if not any(_fitted(f) for f in solid.Faces):
         return solid.Volume, solid.Area
     # a face of few pieces along, such as a straight aft body's, is integrated with the rest
-    splines = [f for f in solid.Faces if f.Surface.TypeId == "Part::GeomBSplineSurface"]
     planes = [f for f in solid.Faces if f.Surface.TypeId == "Part::GeomPlane"]
-    whole = all(tuple(f.ParameterRange) == tuple(f.Surface.bounds()) for f in splines)
-    if (
-        not whole
-        or any(len(f.Edges) > 4 for f in solid.Faces)
-        or len(splines + planes) < len(solid.Faces)
-    ):
+    curved = [f for f in solid.Faces if f.Surface.TypeId != "Part::GeomPlane"]
+    if any(_knots(f) is None for f in curved) or any(len(f.Wires) > 1 for f in planes):
         points, triangles = solid.tessellate(MESH_SHARE * solid.BoundBox.DiagonalLength)
         corners = [[points[i] for i in triangle] for triangle in triangles]
         return (
             sum(a.dot(b.cross(c)) for a, b, c in corners) / 6.0,
             sum((b - a).cross(c - a).Length for a, b, c in corners) / 2.0,
         )
-    parts = [_swept(f) for f in splines] + [_flat(f) for f in planes]
+    parts = [_swept(f) for f in curved] + [_flat(f) for f in planes]
     return sum(volume for volume, _area in parts), sum(area for _volume, area in parts)
 
 
@@ -618,7 +664,7 @@ def section_curvature_max(solid, x_mm, samples=200):
 def distances_to_patches_mm(patches, points):
     """The distance from each point to the nearest of the patches' surfaces, in mm, by
     OpenCASCADE's exact point-to-shape distance."""
-    shape = Part.Compound([surface(p["poles"], p["weights"]).toShape() for p in patches])
+    shape = Part.Compound([face(p) for p in patches])
     return [shape.distToShape(Part.Vertex(App.Vector(*q)))[0] for q in points]
 
 

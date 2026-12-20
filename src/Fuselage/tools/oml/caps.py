@@ -44,6 +44,9 @@ LAST_END = -1
 MIRROR_TOL_M = 1e-12
 MIRROR_WEIGHT_TOL = 1e-12
 
+#: Where one of a station's terms lies: its piece, and the part of it, in fractions.
+Place = tuple[int, tuple[float, float]]
+
 #: The mirror planes a cap respects: it joins top to bottom, so it is symmetric about the vertical
 #: plane through the axis and, with no offset, the horizontal one, and about no other.
 CAP_PLANES = (np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]))
@@ -62,10 +65,10 @@ def _one_degree(t: loft.PieceTerms) -> loft.PieceTerms:
 
 def _end_station_terms(
     definition: od.Segment, end: int
-) -> tuple[od.Station, list[loft.PieceTerms], sec.Section]:
+) -> tuple[od.Station, list[loft.PieceTerms], list[Place]]:
     """The end station's pieces with its field, in each piece's own parameter; or, where it leaves a
     control blank, as the loft lays the station out in its end span, the one layout in which the
-    field the loft finds is written (oml.md section 3.3)."""
+    field the loft finds is written (oml.md section 3.3). With them goes each one's place."""
     st = definition.stations[end]
     if isinstance(st.section, od.FreeForm):
         raise CapRefused(
@@ -77,13 +80,9 @@ def _end_station_terms(
     if not given.whole:
         span = loft.layout(definition, 0 if end == FIRST_END else len(definition.stations) - 2)
         laid = span.a if end == FIRST_END else span.b
-        if any(loft.patch_breaks([laid], k) for k in range(len(laid.pieces))):
+        if isinstance(st.section, loft.SMOOTH) and _any_turned(laid):
             raise _angled(st)
-        return (
-            st,
-            [_one_degree(loft.piece_terms(laid, k)) for k in range(len(laid.pieces))],
-            laid.section,
-        )
+        return st, *_all_terms(laid)
     if isinstance(st.section, loft.SMOOTH) and any(c.components[[1, 2]].any() for c in given.sides):
         raise _angled(st)
     if isinstance(st.section, od.Circle):
@@ -111,10 +110,26 @@ def _end_station_terms(
         sharp=sharp,
         added=added,
     )
-    out = []
-    for k in range(len(pieces)):
-        out.append(_one_degree(loft.piece_terms(ss, k)))
-    return st, out, section
+    return st, *_all_terms(ss)
+
+
+def _any_turned(ss: loft.SpanStation) -> bool:
+    """Whether any derivative the station sets or takes from its run is measured from a normal."""
+    run = () if ss.solved is None else ss.solved.run
+    laid = [ss, *(x for towards in run for x in towards if x is not None)]
+    return any(loft.turned(x, p) for x in laid for p in x.pieces)
+
+
+def _all_terms(ss: loft.SpanStation) -> tuple[list[loft.PieceTerms], list[Place]]:
+    """Every piece's terms, each cut where the loft cuts its patch, in order around the section, and
+    the place of each."""
+    out, places = [], []
+    for k in range(len(ss.pieces)):
+        at = [0.0, *loft.patch_breaks([ss], k), 1.0]
+        for lo, hi in zip(at, at[1:], strict=False):
+            out.append(_one_degree(loft.piece_terms(loft.windowed(ss, lo, hi), k)))
+            places.append((k, (lo, hi)))
+    return out, places
 
 
 def _angled(st: od.Station) -> CapRefused:
@@ -200,7 +215,7 @@ def cap_patches(definition: od.Segment, end: int) -> list[loft.Patch]:
                 f"station {st.name!r}: a cap with an offset is not symmetric about the horizontal "
                 f"mirror plane {plane.name!r}"
             )
-    st, terms, _ = _end_station_terms(definition, end)
+    st, terms, places = _end_station_terms(definition, end)
     n = len(terms)
     if n % 2:
         raise CapRefused(f"station {st.name!r}: a section of {n} pieces has no middle to split at")
@@ -210,7 +225,7 @@ def cap_patches(definition: od.Segment, end: int) -> list[loft.Patch]:
     fwd = last_point - first_point
     fwd = fwd / np.linalg.norm(fwd)
     index = FIRST_END if end == FIRST_END else len(definition.stations) - 1
-    out = []
+    uppers, lowers = [], []
     for k in range(n // 2):
         bottom, top = terms[k], terms[n - 1 - k]
         if _is_point(bottom) and _is_point(top):
@@ -242,9 +257,10 @@ def cap_patches(definition: od.Segment, end: int) -> list[loft.Patch]:
         upper_poles = np.transpose(np.array(upper), (1, 0, 2))
         lower_poles = np.transpose(np.array(lower), (1, 0, 2))
         w = np.array(weights).T
-        out.append(loft.Patch(index, k, (0.0, 1.0), upper_poles, w))
-        out.append(loft.Patch(index, n + k, (0.0, 1.0), lower_poles, w))
-    return out
+        piece, part = places[k]
+        uppers.append(loft.Patch(index, piece, part, upper_poles, w))
+        lowers.append(loft.Patch(index, n + piece, part, lower_poles, w))
+    return uppers + lowers
 
 
 def _plane_values(
@@ -286,9 +302,10 @@ def cell_cap_patches(definition: od.Segment, end: int) -> list[loft.Patch]:
             if not all(_plane_values(patch, 0.5, (lo + hi) / 2, oriented) > loft.ON_PLANE_M):
                 continue
             cut = np.array([loft.subdivide(row, lo, hi) for row in hom])
+            first, last = patch.v_range
+            part = tuple(first + (last - first) * f if f else first for f in (lo, hi))
+            part = (part[0], last if hi == 1.0 else part[1])
             out.append(
-                loft.Patch(
-                    patch.span, patch.piece, (lo, hi), cut[..., :3] / cut[..., 3:], cut[..., 3]
-                )
+                loft.Patch(patch.span, patch.piece, part, cut[..., :3] / cut[..., 3:], cut[..., 3])
             )
     return out

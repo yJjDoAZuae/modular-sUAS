@@ -148,7 +148,7 @@ def test_oml_cap_on_square_corners_is_closed(corners, count):
     body = _capped('type = "round"', SQUARE_CORNERS[corners], planes="")
     patches = caps.cap_patches(body, caps.FIRST_END)
     assert len(patches) == count
-    tops = patches[::2]
+    tops = patches[: count // 2]
     for a, b in zip(tops, tops[1:], strict=False):
         for s in np.linspace(0, 1, 7):
             assert np.linalg.norm(loft.patch_point(a, s, 1.0) - loft.patch_point(b, s, 0.0)) < 1e-15

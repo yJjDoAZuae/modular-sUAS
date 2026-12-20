@@ -49,13 +49,15 @@ class FreeFormRefused(ValueError):
 class Stretch:
     """One segment of a section with the t of its two ends. `corner` is set on the halves of a
     rounded rectangle's corner: the part of the corner's turn the half covers, and the whole turn,
-    by which the controls' spread across the corner is found. `quarter` is the one it lies in."""
+    by which the controls' spread across the corner is found. `quarter` is the one it lies in.
+    `by_length` says its t runs evenly in its length, as a superellipse's does in OpenVSP."""
 
     segment: sec.Segment
     t0: float
     t1: float
     quarter: int
     corner: tuple[float, float, float] | None = None
+    by_length: bool = False
 
 
 # --------------------------------------------------------------------------- the layout in t
@@ -116,6 +118,11 @@ def stretches(station: od.Station, section: sec.Section) -> list[Stretch]:
     s = station.section
     if isinstance(s, od.Ellipse):
         return [Stretch(g, float(q), float(q + 1), q) for q, g in enumerate(section.segments)]
+    if isinstance(s, od.SuperEllipse):
+        return [
+            Stretch(g, float(q), float(q + 1), q, by_length=True)
+            for q, g in enumerate(section.segments)
+        ]
     if isinstance(s, od.Circle | od.Point):
         arcs = [g for g in section.segments if isinstance(g, sec.Arc)]
         return [Stretch(g, float(q), float(q + 1), q) for q, g in enumerate(arcs)]
@@ -323,7 +330,7 @@ def middle(station: od.Station, section: sec.Section, quarter: int) -> tuple[Vec
         along = points[2 * quarter + 1] - points[2 * quarter]
         along = along / np.linalg.norm(along)
         return points[2 * quarter], np.array([-along[1], along[0]]), along
-    if not isinstance(s, od.FreeForm):
+    if not isinstance(s, od.FreeForm | od.SuperEllipse):
         if isinstance(s, od.Circle):
             size = (s.diameter_m, s.diameter_m)
         elif isinstance(s, od.Ellipse | od.SpiralRoundedRectangle):

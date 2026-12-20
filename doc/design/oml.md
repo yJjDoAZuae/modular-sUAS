@@ -936,7 +936,7 @@ file's reader refuse it, naming the station and the type.
 | `EDIT_CURVE`, PCHIP | `hermite_spline` | A piecewise cubic through the designer's points, its slopes central differences on the points (OpenVSP's rule) | A cubic B-spline | To the curve, given OpenVSP's slope rule |
 | `EDIT_CURVE`, cubic Bézier | `bezier_spline` | Cubic Bézier segments from the designer's control points | A cubic B-spline | To the curve |
 | None: this project's type | `spiral_rounded_rectangle` | Straight sides, each corner a monotone curvature transition, a constant-curvature arc and a mirrored transition (§3.6) | Lines, Pythagorean-hodograph quintic transitions, circular arcs | To intent in FreeCAD; exported as an `EDIT_CURVE` whose arcs and transitions are approximated (§3.6) |
-| `SUPER_ELLIPSE` | Not yet | \|y/a\|ᵐ + \|z/b\|ⁿ = 1, with separate exponents for the two axes and for the bottom half, and a movable widest point | A fitted quintic B-spline (§3.5), or the exact curve where the exponents allow one; every exponent OpenVSP takes, 0.2 to 20 | No: approximated |
+| `SUPER_ELLIPSE` | `superellipse` | \|y/a\|ᵐ + \|z/b\|ⁿ = 1, with separate exponents for the two axes and for the bottom half, and a movable widest point | A fitted quintic B-spline (§3.5), or the exact curve where the exponents allow one; every exponent OpenVSP takes, 0.2 to 20 | No: approximated |
 | `GENERAL_FUSE` | Not yet | Four cubic Bézier curves, set by the widest point's height, two angles, four strengths and a corner radius | Cubic Bézier curves | To the curve ([OQ-DES-OML72](#open-questions), [OQ-DES-OML73](#open-questions)) |
 | `FILE_FUSE` | Not yet | A closed cubic through points read from a file, with OpenVSP's slope rule | A cubic B-spline | To the curve ([OQ-DES-OML72](#open-questions)) |
 | `AC25_773` | Not yet | The pilot's view outline of FAA Advisory Circular 25.773, a polygon of fixed size | Lines | To the curve ([OQ-DES-OML72](#open-questions)) |
@@ -967,9 +967,16 @@ station, on sections 3 m, 3 m and 140 across. Where a general fuselage section's
 an angle and are rounded, OpenVSP's round is not an arc, and which is built is OQ-DES-OML73. An
 airfoil at a station is the section §3.10 describes, its chord along $y$ and centered on the
 station, its trailing edge at the right, $t$ = 0, and its leading edge at the left, $t$ = 2, as
-OpenVSP places it. The loft lays out each of these types, and the ellipse, by §3.3's item 13; a section with a cusp, which a superellipse with an exponent below 1
+OpenVSP places it. The loft lays out each of these types, the ellipse and the superellipse by §3.3's item 13; a section with a cusp, which a superellipse with an exponent of 0.5 or less
 and an airfoil with a cusped trailing edge have, is [OQ-DES-OML75](#open-questions).
-**Not yet implemented** (IP-OML-74 to IP-OML-79).
+**Not yet implemented** (IP-OML-74, IP-OML-75, IP-OML-78, IP-OML-79 and IP-OML-115 to IP-OML-116).
+
+**The superellipse is two halves** (read from OpenVSP 3.50.5's source and measured 2026-12-20; **implemented**, IP-OML-77). Each half is
+$|y / a|^m + |z / b|^n = 1$ about the point midway between the section's two widest points, with $a$ half the width, $b$ the half's own height, and exponents of its own. The widest points may be
+anywhere from 10 half-heights below the center to 10 above it: at the center the two halves are equally high, and at the top the upper half has no height
+and the section is flat there. Each half is built by itself, as four exact straight lines or
+elliptical arcs where its exponents allow, and fitted otherwise (§3.5). A `SUPER_ELLIPSE` whose halves OpenVSP ties (`Super_TopBotSym`) is
+read with the exponents it copies, and the tie goes out on where the station is symmetric top to bottom.
 
 ### 3.2 One symmetry cell, mirrored
 
@@ -1322,8 +1329,26 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
     [oml74_own_parameter.csv](../data/oml74_own_parameter.csv)). **Implemented for the ellipse** (IP-OML-76, measured 2026-12-20): between an
     ellipse and every other type that has no sharp corner, the surface's direction turns by less than 2 × 10⁻⁴ degrees at every joint around the
     body. The patches have degree 4 to 12 around the body, and 16 beside a spiral corner. Exported with no added stations, a span from an ellipse to
-    a rounded rectangle is 0.0021 mm and 0.09° from OpenVSP's surface of the file. A superellipse, an airfoil and a general fuselage section are **not yet implemented**
-    (IP-OML-77, IP-OML-78 and IP-OML-116, IP-OML-115).
+    a rounded rectangle is 0.0021 mm and 0.09° from OpenVSP's surface of the file.
+
+    **A superellipse's own parameter runs evenly along the length of each fitted quarter** (implemented, IP-OML-77). Where its upper and lower halves
+    differ in height or shape their quarters differ in length, so their speeds would differ at the two widest points. Each quarter's speed there is
+    changed to the geometric mean of the two, and goes smoothly back to its own toward the top or bottom. An
+    exact elliptical quarter does the same through its weights, which leaves its shape alone. Where the halves are equal nothing is changed. Where they meet at a
+    sharp point, with an exponent on $z$ of 1 or less, or where one has no height, there is no smooth joint to keep, and nothing is changed either.
+    OpenVSP spaces a superellipse evenly along each quarter, so with unequal halves the points this loft joins are slightly
+    different from those OpenVSP joins, and the export's check (§5) adds stations where that shows. Beside a free-form station the
+    superellipse's $t$ is OpenVSP's, even along each quarter's length.
+
+    A superellipse's exponent of 1 or less makes a sharp point of the section's middle of a side, which takes the one direction its two sides share, as a free-form section's sharp point
+    does (below).
+
+    **The patches of one piece are joined into one surface** ([`oml/joined.py`](../../src/Fuselage/tools/oml/joined.py)). A fitted quarter's knots are crowded toward the axes, down to a few micrometers apart, and a
+    face that narrow is hard on FreeCAD's later operations. The pieces' curvature is continuous across those knots, so between two joints of the section
+    the patches are one B-spline surface, with the cuts as its knots. The joined surface is compared with the patches and must agree within 10⁻¹¹ m;
+    otherwise the patches are kept apart. The same is done where an ellipse's surface is cut for its normal, and for the curves that a body of revolution is made from (§3.9).
+
+    An airfoil and a general fuselage section are **not yet implemented** (IP-OML-78 and IP-OML-116, IP-OML-115).
 
 **What remains.** In four places a crease the definition does not ask for is left between two
 smooth stations, and whether each is removed is open: beside a rounded rectangle's angle or curvature
@@ -1372,6 +1397,10 @@ keeps its angle and its flat wrap; a blank side's solved direction at that stati
 same way. The loft reports each strength it changed, naming the station and the side. For a top
 and bottom at −2° beside sides at −5° the strengths become 0.9984 and 1.0016, and the sides move
 0.0024 mm; at −3° and −15°, 0.9836 and 1.0169, and 0.022 mm.
+
+**An inward angle that folds the surface is refused** (implemented 2026-12-20, `loft.refuse_folds`). Points moved inward along their normals pass one another where the section's radius is smaller than the distance they move, and the
+surface folds over itself. FreeCAD calls such a solid valid and then cuts it wrongly without a message. So before a body goes to FreeCAD, each patch is looked at in 17 sections across it, and one whose outline
+runs backward is refused, naming the two stations. One straight there is not: it covers the same line twice and folds nothing. How such a body is built instead is [OQ-DES-OML103](#open-questions) (IP-OML-117).
 
 **A side the corners use up.** A corner radius of half the section's height or width leaves nothing straight of the side between two
 corners. What rounding leaves of it, under 10⁻¹² of the section's size, is taken as no length. Where that half of the
@@ -1789,8 +1818,8 @@ The OML solid must:
 
 ### 3.5 Approximated cross-sections — the superellipse
 
-**Implemented for airfoils** (§3.10, IP-OML-52) **and the Cobra** (§3.11, IP-OML-72), **not yet for the superellipse** as a fuselage
-section, decided 2026-12-18 (§3.1; IP-OML-77). No FreeCAD curve type represents a superellipse exactly, but for a
+**Implemented for airfoils** (§3.10, IP-OML-52), **the Cobra** (§3.11, IP-OML-72) **and the superellipse**, at a station and in a body of
+revolution (IP-OML-77). No FreeCAD curve type represents a superellipse exactly, but for a
 few exponents: in general it is not a ratio of polynomials, so no NURBS reproduces it. These
 sections form a second class, **approximated to a stated tolerance**, kept visibly separate from
 the exact types of §3.1:
@@ -1848,8 +1877,8 @@ the exact types of §3.1:
    ([curvature_steps.md §1](../algorithms/curvature_steps.md#1-two-curves-and-one-transition)). Where
    half is too little it takes nine tenths.
 
-   **Next to the axes of a superellipse** (decided 2026-12-19, [OQ-DES-OML70](#open-questions); implemented for the Cobra's exponents, 1 to 10, IP-OML-72;
-   **not yet implemented** for a section, IP-OML-77). The exponent $m$ on $y$ shapes the top and bottom, and $n$ on $z$ the two widest
+   **Next to the axes of a superellipse** (decided 2026-12-19, [OQ-DES-OML70](#open-questions); implemented for the Cobra, IP-OML-72,
+   and for a section, IP-OML-77). The exponent $m$ on $y$ shapes the top and bottom, and $n$ on $z$ the two widest
    points, in the same way; this describes the top. The formula's curvature there is finite or reaches zero gradually for $m$ of 1/3 or less, 1/2, 1,
    2, and 3 or more, and the fit follows it to the axis. Otherwise the last stretch is a **cap**, a polynomial that meets the rest of the
    curve with the same position, direction and curvature. With $y$ the distance from the axis, or for a cusp $d$ the distance
@@ -1874,6 +1903,16 @@ the exact types of §3.1:
    - *Between 2.99 and 3* the two lines are nearly one, and rounding would decide where they meet. The place goes evenly to a third of the cap instead.
    - *Just above 1* the sides are so nearly straight that double precision does not hold their curvature to 1 % of its own value. An error in curvature is judged there over
      no less than $1.6 \times 10^{-4}$ rad divided by the distance from the axis, the angle through which a side turns that bows by the distance limit.
+
+   *At a tip* the cap is also halved until it takes no more than half of the distance limit, which the fixed length of 0.01 alone does not ensure on a thin section.
+
+   **How a section's quarter is fitted** ([`oml/superellipse_fit.py`](../../src/Fuselage/tools/oml/superellipse_fit.py)). Each piece between two knots is a quintic polynomial that has the
+   formula's point, direction and curvature at both ends. Its parameter runs evenly along the length. A piece that misses a check is cut in two, at
+   the geometric mean of its distances from the axis while it is more than three times as far at one end as at the other. Then the curvature's
+   turns are counted, and if they are more or fewer than the formula's the whole is fitted again within a smaller share of the limits.
+   Where the largest curvature is infinite, rises and falls are counted over the formula's own curvature there. A quarter takes 5 to 39 pieces over the exponents measured.
+
+   The distance limit is in proportion to the section's larger dimension at a station, and to the body's diameter in a body of revolution where that is smaller.
 
    ![a superellipse with the exponent that shapes each axis point, the top for six values of m, and the curvature beside the axis for two of them with and without a cap](img/oml_approximated/superellipse_axis.svg)
 
@@ -2966,7 +3005,7 @@ halves part at its parameter $t = 2$, inside a segment if no point is there; and
 turns the far end toward the axis, so a point at $(x, z)$ from the front edge's middle goes to
 $x' = x\cos\alpha + z\sin\alpha$ and the radius $D/2 - x\sin\alpha + z\cos\alpha$. The outline is
 [`oml/revolved.py`](../../src/Fuselage/tools/oml/revolved.py)'s, one rational Bézier span for each
-of the section's pieces. OpenVSP's surface of five such bodies lies within 2.0 × 10⁻⁴ of the largest
+of the section's pieces, and one B-spline curve for each fitted quarter of a superellipse (§3.5). OpenVSP's surface of five such bodies lies within 2.0 × 10⁻⁴ of the largest
 radius of it (measured 2026-12-18), the error of the cubics it draws its circles with. A section that meets or
 crosses the axis anywhere but at a half's two ends is refused until
 [OQ-DES-OML80](#open-questions) decides what body it makes. It joins a
@@ -3434,8 +3473,8 @@ Reviewed and measured 2026-12-19, before building what is left: every cross-sect
 refusal here is a decision, not a gap.
 
 "Rounded" is the rounded rectangle with any keystone, skew and uneven corners. "Smooth" is the ellipse, the superellipse, the general
-fuselage section and the airfoils, laid out by §3.3's item 13. In its column, **built** is said of the ellipse. The other three have no loft yet (IP-OML-77, IP-OML-78, IP-OML-115,
-IP-OML-116).
+fuselage section and the airfoils, laid out by §3.3's item 13. In its column, **built** is said of the ellipse and the superellipse. The other two have no loft yet (IP-OML-78, IP-OML-115,
+IP-OML-116). A superellipse's curvature jumps at its widest points where its halves differ, so a slew leaves a crease there, 1.7° on the sections tried.
 
 | Feature | Rounded | Square corners | Circle | Spiral corners | Free-form | Point | Smooth |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -3636,7 +3675,10 @@ definition's own stations go out with their own values; the added ones are gener
     piece, each the cubic Hermite interpolant of the exact section between its knots. A quarter
     point within half a segment of a knot replaces that knot: OpenVSP 3.50.5 keeps an edit curve's
     points 4 × 10⁻⁴ apart in $t$, and corrupts its heap when two knots come within about 10⁻⁵.
-    A piece too short in $t$ for four segments 10⁻³ long has fewer.
+    A piece too short in $t$ for four segments 10⁻³ long has fewer. A superellipse's piece, which is cut at its fit's
+    knots, is divided as one piece, with a knot at each of the cuts that the same spacing leaves room for. On a smooth section the quarter points
+    are added to the knots and replace none, since its curvature changes everywhere. At the middle of a span the edit curves written for eleven superellipses are within 0.013 mm of
+    the loft's own section, 100 mm wide (IP-OML-77).
   - *Parameter.* The piece joints take the same $t$ on every station of the span, and $t$ is linear
     in the loft's own parameter within each piece, and on each side of a quarter point that falls
     inside a piece. Where two edit-curve spans meet, the second takes the first's $t$ at the
@@ -3912,7 +3954,8 @@ span. The report also lists the Cobra as approximated, with the distance and cur
 an outline's curvature is not the formula's.
 
 **The volume and area of a fitted surface are integrated piece by piece** between its knots in `oml_solid.volume_and_area`. FreeCAD's own `Shape.Volume` takes too few points over a surface
-of so many pieces, and was off by up to 1.3 % on the Cobras measured, more than the check's 0.5 %. Its `Shape.Area` was off by up to 0.03 %. Where a cut or a union has trimmed a fitted surface, both are
+of so many pieces, and was off by up to 1.3 % on the Cobras measured, more than the check's 0.5 %. Its `Shape.Area` was off by up to 0.03 %. On a body with a superellipse it
+was off by up to 0.017 %, and on a superellipse revolved by up to 0.065 %, where this holds 0.001 % and 0.0001 %. Where a cut or a union has trimmed a fitted surface, both are
 those of a mesh within $10^{-4}$ of the body's length instead, the volume about 0.02 % low.
 
 The between-stations tolerance must admit the loft of §3.3
@@ -4125,6 +4168,7 @@ judged (§6).
 | OQ-DES-OML100 | How is a side lofted that the corners use up at one station and not at the next? | Blocking IP-OML-111 |
 | OQ-DES-OML101 | How is a Cobra built where its section exponent passes from 2 to above it, and the curvature on the axes drops to zero? | Blocking IP-OML-113 |
 | OQ-DES-OML102 | How is a Cobra built where its section exponent leaves 1, and its sharp corners become rounded ones? | Blocking IP-OML-114 |
+| OQ-DES-OML103 | How is a section lofted where an inward angle moves its points farther than the radius of its tightest curve, so that the surface would fold over itself? | Blocking IP-OML-117 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -10513,7 +10557,8 @@ and the body with the box removed comes back with its whole volume.
 That a cusp is lofted follows from the project owner's decision, so the refusal goes. With what tip
 it is lofted is undecided. It affects no section without a cusp. A superellipse's exponent between 0.5
 and 1 draws a cusp too, but its tip is built with a small angle and is an ordinary sharp point
-(OQ-DES-OML70), so this question reaches only the exponents from 0.2 to 0.5.
+(OQ-DES-OML70), so this question reaches the exponents from 0.2 to 0.5. It also reaches a superellipse of any exponent above 1 whose widest points are set
+above its top or below its bottom, which OpenVSP allows: the outline is then a crescent, whose two horns are cusps.
 
 *Posed 2026-12-18, when every OpenVSP cross-section type was brought into scope.*
 
@@ -12548,6 +12593,79 @@ the decided caps already round every corner of an exponent just above 1.
 Halving alternative 2's pieces along the body, from 54 to 216, changed neither of its curvature misses. A blend that reaches exactly 1 at the aft end, where
 there is no surface beyond, was not measured.
 
+### OQ-DES-OML103 — How a section is lofted where an inward angle is more than its tightest curve has room for — OPEN
+
+**Problem**
+
+At a loft's station the designer may set the angle at which the surface leaves, and an inward angle narrows the body. The loft moves each point of the section
+inward along its own normal, so that the surface leaves at exactly the angle set. Where the section curves tightly, its normals converge at the center of
+its curvature. Once the points have moved farther than the radius there, they have passed one another: the outline runs backward for a short way, and the surface folds over itself, as in the
+first panel below.
+
+![a corner of 0.5 mm radius with an angle of 20 degrees inward: folded as the angle is set, eased, moved in one direction, and turned evenly as OpenVSP does](img/oml_layout/inward_fold.svg)
+
+On bodies 100 mm wide and 50 mm long at a strength of 1, the surface folds at 2° for a superellipse of exponent 1.05 or 1.2 and a NACA 0012, whose blunt
+trailing edge has two corners; at 5° for an ellipse 100 mm by 10 mm; at 10° for a superellipse of exponent 1.5 and a rounded rectangle with 0.5 mm corners; and at 20° with 2 mm corners, for an ellipse 100 mm by 20 mm and for
+a NACA 2412. The outline runs backward over 0.1 to 18 mm. The farther the points move, the larger it is: they move in proportion to the span's length, the strength and the sine of the angle. No body of today's folds, and neither
+does an outward angle on a section without hollows.
+
+A pointed tip folds too, where its sides leave at slews and angles so different that their directions pass one another: one with slews of 4° to 15°, one of them the other way, and angles from −5° to 10° did, over the fifth of the span next to
+the tip. FreeCAD called it valid, and cutting off its front returned nothing.
+
+A folded solid is dangerous because FreeCAD calls it valid. Of eight such solids, each cut by seven boxes, six gave 2 to 7 wrong cuts with no message, one stopped FreeCAD altogether, and one came out
+right. The same four bodies without the angle came out right every time. The loft therefore refuses a body that folds, naming the two stations, until this is decided.
+OpenVSP does not fold on any of them.
+
+It is different at a true corner, whose radius is zero. There the two sides share one direction (§3.3, decided in OQ-DES-OML59), so a rounded
+rectangle with square corners leaves at any angle where one with corners of 0.5 mm does not.
+
+**Alternatives**
+
+1. **The inward part eased where the section is tight.** Each point still moves along its normal, by no more than its radius leaves room for, and the reduction fades out along the outline on both sides.
+   *Benefits.* Nothing folds: none of the 24 folding bodies tried did. One rule for every section.
+   *Drawbacks.* The angle set is lost where the section is tightest, by 5° to all of it, over 1.5 % to 35 % of the outline. On a rounded rectangle the corners are left standing out as ears,
+   which neither a larger radius nor a square corner has.
+   *Prerequisites.* The fitted form of the eased part, within FreeCAD's degree limit. It is of the same kind as the normal's own fit (§3.3, item 13), and has not been built.
+2. **One direction over the tight stretch.** All of the stretch moves in the one direction that gives both its ends the angle set, as the two sides of a true corner do, and the part added to do that fades out beyond its ends.
+   *Benefits.* The rule for a true corner, reached without a step as the radius goes to zero. On rounded rectangles nothing folds, the sides keep the angle set, and the corner keeps its shape.
+   *Drawbacks.* The middle of the stretch leaves at up to 16° more than the angle set. On the thin tips of ellipses and airfoils, where the normal turns by more than 90°, it moves up to 2.4 times as fast. In
+   the trial 14 of the 24 bodies still folded, none of them a rounded rectangle: beside the stretch on the other sections, and at an airfoil's blunt trailing edge.
+   *Prerequisites.* Where a tight stretch starts and ends, for a section whose curvature changes gradually.
+3. **The direction turned evenly, as OpenVSP does,** on a side that would fold. The direction turns in proportion to OpenVSP's section parameter $t$, from one side's middle to the next, instead of following the normal.
+   *Benefits.* Nothing folds, and the body is OpenVSP's, so it exports without added stations.
+   *Drawbacks.* The angle set holds only at the sides' middles. Between them it is off by up to 0.6° to 21°, on flat sides as well as at the corners. Two bodies either side of the limit differ all the way around.
+   *Prerequisites.* None.
+4. **Alternative 2 where it does not fold, and alternative 1 elsewhere.** The result decides, not the kind of section.
+   *Benefits.* Rounded corners keep their shape and their sides' angle, and nothing folds.
+   *Drawbacks.* Two rules to build, and a section whose shape is changed a little at a time steps from one to the other.
+   *Prerequisites.* Those of both.
+5. **Refused,** as now, naming the stations.
+   *Benefits.* Nothing to build, and no angle other than the one set.
+   *Drawbacks.* A thin ellipse, a NACA 0012 or a small corner cannot narrow at an ordinary angle, as they can in OpenVSP.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 4. Rounded rectangles are this project's usual section, and alternative 2 alone treats their corners as a square corner is already treated. Alternative 1 is the only one that keeps the angle set
+everywhere else on the sections alternative 2 leaves folded.
+
+**Evidence**
+
+*2026-12-20.* Nine sections were each given inward angles of 5°, 10°, 20° and 30° in front of a 100 mm by 60 mm rounded rectangle, and 28 of the 36 bodies folded
+([oml103_folds.csv](../data/oml103_folds.csv)). Alternatives 1 and 2 were tried on the rates at which the stations' points move, in the plane of the section, not as FreeCAD surfaces. That trial leaves out the loft's weights, and
+it does not see the fold on four bodies that only just fold, so it covers 24. Alternative 3 is OpenVSP 3.50.5's own surface of each body. At 20°:
+
+| Section | Outline run backward, as set | Alternative 1: most angle lost, and outline changed | Alternative 2: outline run backward, and most angle added | Alternative 3: angle off by up to |
+| --- | --- | --- | --- | --- |
+| Superellipse, exponent 1.05 | 12.5 mm | 20°, 19 % | 3.1 mm, 10° | 7° |
+| Superellipse, exponent 1.5 | 0.6 mm | 15°, 7 % | none, 0.2° | 2° |
+| Ellipse, 100 mm by 10 mm | 5.8 mm | 16°, 10 % | 0.4 mm, 17° | 8° |
+| Rounded rectangle, 0.5 mm corners | 4.9 mm | 12°, 10 % | none, 7° | 5° |
+| NACA 0012 | 5.3 mm | 26°, 10 % | 4.6 mm, 8° | 14° |
+
+*2026-12-20.* Four of the sections, at 0°, 10° and 20°, were built in FreeCAD 1.1.3 and cut by seven boxes ([oml103_folded_cuts.csv](../data/oml103_folded_cuts.csv)). `isValid` passed all twelve. FreeCAD's fuller check, `check(True)`,
+reported a surface crossing itself on each of the eight that fold and on none of the other four. The alternatives have not been tried on the slewed tip, where the directions and not a radius are the cause.
+
 ## Test Strategy
 
 ### Unit Tests
@@ -12713,8 +12831,19 @@ there is no surface beyond, was not measured.
 | `test_oml_definition_round_run_takes_a_cap` | A round segment ending in an edge, a sharp and a round cap | Each read, round, with its cap |
 | `test_oml_definition_round_not_boolean_refused` | `round = 1` | Refused, naming `round` |
 | `test_oml_export_writes_tessellation` | A definition of 201 points around and 50, 50 and 2 along, exported | OpenVSP's `Tess_W` and each span's `SectTess_U` read back as the definition's |
-| `test_oml_approximated_superellipse_keeps_curvature_shape` | A superellipse quarter with $n = 4$, fitted as §3.5 decides. **Not yet implemented** (IP-OML-77) | Within 0.002 % of the size and 1 % of the largest curvature; the formula's curvature extrema and inflections, no more and no fewer |
-| `test_oml_unsupported_types_refused` | A station of each type §3.1's table marks as not yet held, `SUPER_ELLIPSE` among them | Refused, naming the station and the type |
+| `test_oml_approximated_superellipse_keeps_curvature_shape` | Quarters with each of the 52 pairs of exponents of [oml70_axis_cap.csv](../data/oml70_axis_cap.csv), 0.2 to 20 | Within 0.002 % of the size and 1 % of the curvature; the formula's curvature extrema and inflections, no more and no fewer |
+| `test_oml_superellipse_section_is_the_formula`, `test_oml_superellipse_curvature_is_zero_on_the_axes` | Eleven superellipses, with equal and unequal halves, exponents 0.7 to 20 and the widest points up to the top; six exponents above 2 | Closed, within 0.002 % of the size of the formula; curvature zero at all four axis points |
+| `test_oml_superellipse_exact_where_its_exponents_allow`, `test_oml_superellipse_halves_meet_at_one_speed` | Exponents of 2, of 1, and a half with no height; sections with unequal halves | Exact elliptical arcs and straight lines, each half by itself; one speed on both sides of every smooth joint |
+| `test_oml_definition_superellipse_round_trips`, `test_oml_definition_superellipse_refused` | A superellipse with no mirror plane, an upright, a level and a diagonal one; exponents and a widest height out of range, and values a plane gives | Read and written back equal; refused, naming the station and the field |
+| `test_oml_superellipse_span_is_the_definition`, `test_oml_superellipse_run_is_the_definition`, `test_oml_superellipse_beside_a_spline_runs_evenly_in_length` | The eleven superellipses beside four rectangles at an angle of 60° with a curvature and a slew; eight runs with blank stations, points and free-form stations | Each patch is the surface the stations define, within 2 × 10⁻⁷ m, or 10⁻⁶ m with a sharp point; OpenVSP's even $t$ beside a free-form station |
+| `test_oml_superellipse_span_is_smooth`, `test_oml_superellipse_patches_join_into_one_surface` | The superellipses with no sharp point, at an angle beside four sections; every superellipse beside a rounded rectangle | No edge along the body above 2 × 10⁻⁴ degrees; one B-spline surface for each of the twelve pieces, curvature continuous at its knots |
+| `test_oml_superellipse_cusp_refused` | Exponents of 0.5 and 0.2, and widest points above the top | Refused, naming OQ-DES-OML75 |
+| `test_oml_superellipse_body_is_one_valid_solid`, `test_oml_superellipse_cap` | Eleven bodies with a superellipse; one with a round, an edge and a sharp cap | Each is one valid closed solid, of the volume its patches bound |
+| `test_oml_revolved_superellipse_solids`, `test_oml_revolved_superellipse_fit_follows_the_body` | Six superellipses revolved, in every mode, one of them cusped; a section twenty times as long as high | Each one valid solid of its outline's volume, one face to a quarter; fitted to the body's diameter, not its length |
+| `test_oml_superellipse_round_trips_and_is_openvsps`, `test_oml_superellipse_tied_halves`, `test_oml_revolved_superellipse_round_trips_and_is_openvsps` | Twelve superellipses at a station, one with its halves tied, and six revolved, exported | Imported equal; OpenVSP's curve within 0.02 mm of the formula, and 0.05 mm beside the cusps of an exponent of 0.2 |
+| `test_oml_superellipse_plane_section_is_the_loft`, `test_oml_superellipse_export_holds_the_tolerances` | The eleven beside a rectangle with four different corners, cut across; six spans exported | The edit curve within 0.01 mm of the loft's section, its knots as far apart as OpenVSP needs; the differences within §6's tolerances |
+| `test_oml_folded_loft_refused`, `test_oml_loft_that_does_not_fold_goes_on` | Six sections with an inward angle past their tightest radius; the same at a smaller angle, straight, or outward | Refused, naming the stations and OQ-DES-OML103; the net is made |
+| `test_oml_unsupported_types_refused` | A station of each type §3.1's table marks as not yet held | Refused, naming the station and the type |
 | `test_oml_free_form_matches_openvsp` | A `polygon`, a `hermite_spline` and a `bezier_spline` station | The FreeCAD section and OpenVSP's agree to rounding for the polygon, and within OpenVSP's re-approximation tolerance for the two splines |
 | `test_oml_definition_free_form_reads_and_round_trips` | A `polygon` and a `hermite_spline` station, read and written back | Each reads as its own type and writes back equal; a decreasing `t` is refused, naming the field |
 | `test_oml_definition_smooth_only_on_bezier_spline` | A `polygon` and a `hermite_spline` with a `smooth` key | Refused, naming the station and the key |
@@ -12941,7 +13070,7 @@ there is no surface beyond, was not measured.
 | `test_oml_t_tool_falls_back_to_rule_l` | Today's nose with its first 100 mm square written as a 12-segment `bezier_spline`, labeled by the tool against the 85 mm circle | The tool says it used rule L, naming the station; no point moves; the first corner starts at its length fraction, $t$ = 0.4179; the span from the circle is within 0.03 mm of today's exact nose (measured 0.018 mm) ([oml62_neighbor_weight.csv](../data/oml62_neighbor_weight.csv)) |
 | `test_oml_t_tool_converts_hermite_spline` | A `hermite_spline` through 16 points of a 100 mm square with 10 mm corners, labeled by the tool | Written back as a `bezier_spline` whose curve equals the original's to rounding, every point smooth, and the tool says so, naming the station ([oml40_hermite_t.csv](../data/oml40_hermite_t.csv)) |
 | `test_oml_t_tool_weighs_two_neighbors` | The same station labeled at weights 0, ¼, ½ and 1; with no weight, 1.5, −0.1 and not a number; an end station given a weight | Each label is the weighted mean of the two neighbors' to rounding and the quarter points stay; each wrong or missing weight is refused, naming the station |
-| `test_oml_t_tool_unmeasured_and_unlabeled_refused`, `test_oml_t_tool_round_neighbor_by_normal`, `test_oml_t_tool_ellipse_neighbor_by_normal`, `test_oml_t_tool_ellipse_neighbor_by_length` | A circle to be labeled; a point as the neighbor; a `polygon` with no point at $t$ = 1 beside a circle; a smooth spline beside a circle and beside an ellipse; a rectangle beside an ellipse | Each of the first three refused, naming the station; the spline's knots go to the points of the circle and of the ellipse with their normals, and the rectangle's corners to the ellipse's points at the same fraction of the quarter's length |
+| `test_oml_t_tool_unmeasured_and_unlabeled_refused`, `test_oml_t_tool_round_neighbor_by_normal`, `test_oml_t_tool_ellipse_neighbor_by_normal`, `test_oml_t_tool_ellipse_neighbor_by_length`, `test_oml_t_tool_superellipse_neighbor_by_normal`, `test_oml_t_tool_concave_superellipse_by_length` | A circle to be labeled; a point as the neighbor; a `polygon` with no point at $t$ = 1 beside a circle; a smooth spline beside a circle and beside an ellipse; a rectangle beside an ellipse | Each of the first three refused, naming the station; the spline's knots go to the points of the circle and of the ellipse with their normals, and the rectangle's corners to the ellipse's points at the same fraction of the quarter's length |
 | `test_oml_t_tool_command_writes_a_new_file` | The command run on a definition file | A new file holds the labels, which are also printed; an existing file is never written over |
 | `test_oml_free_form_handle_outside_its_box_as_openvsp` | A `bezier_spline` with handles outside its width and height | Read and written back equal, and the same curve as OpenVSP's |
 | `test_oml_loft_square_corner_patches_exact_and_closed` | The same square span, square corners, θ = −5° and −11.31°, measured on its patches | Eight patches, the corner pieces dropped; every patch within 10⁻¹⁵ m of the definition and of its neighbors; every side within 10⁻⁹ m of its own flat wrap |

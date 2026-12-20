@@ -4,14 +4,15 @@ The segment is one cross-section lying in a plane through the axis, its width al
 a mode. In the upper and lower modes the half of the section above or below its horizontal center
 line is the body's outline, so the section's height above that line is the body's radius; in the
 flow-through mode the whole section, held off the axis, sweeps out a ring. The outline is the
-section's own pieces: lines, circular and elliptical arcs and Bezier curves, each a rational
-Bezier span, placed by a shift and a turn, which keep it exact.
+section's own pieces: lines, circular and elliptical arcs, Bezier curves and a superellipse's fitted
+quarters, each of rational Bezier spans, placed by a shift and a turn, which keep it exact.
 """
 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from itertools import pairwise
 
 import numpy as np
 from numpy.typing import NDArray
@@ -31,10 +32,13 @@ AT_END = math.sqrt(ON_AXIS_TOL)
 
 @dataclass(frozen=True, slots=True)
 class Span:
-    """One rational Bezier span of the outline: poles as rows (x, radius) in m, and weights."""
+    """One rational Bezier span of the outline: poles as rows (x, radius) in m, and weights. A span
+    of a superellipse's fitted quarter has its `stretch` of the quarter's parameter: the spans whose
+    stretches follow on are one curve."""
 
     poles: Vec
     weights: Vec
+    stretch: tuple[float, float] | None = None
 
     def radii(self) -> Vec:
         """The radius at the span's start, at each place inside it where the radius is level, and
@@ -78,13 +82,17 @@ def _bernstein_at(coefficients: Vec, t: Vec) -> Vec:
     return np.asarray(sum(terms, np.zeros_like(t)))
 
 
-def _span(segment: sections.Segment) -> Span:
-    """A section's piece as a rational Bezier span, poles as (y, z) about the section's center."""
+def _spans(segment: sections.Segment) -> list[Span]:
+    """A section's piece as rational Bezier spans, poles as (y, z) about the section's center."""
+    if isinstance(segment, sections.Spline):
+        ends = [float(k) for k in segment.knots]
+        ones = np.ones(segment.poles.shape[1])
+        return [Span(p, ones, w) for p, w in zip(segment.poles, pairwise(ends), strict=True)]
     if isinstance(segment, sections.Line):
-        return Span(np.array([segment.start, segment.end]), np.ones(2))
+        return [Span(np.array([segment.start, segment.end]), np.ones(2))]
     if isinstance(segment, sections.Arc | sections.EllipseArc):
-        return Span(*segment.rational_quadratic())
-    return Span(segment.poles, np.ones(len(segment.poles)))
+        return [Span(*segment.rational_quadratic())]
+    return [Span(segment.poles, np.ones(len(segment.poles)))]
 
 
 def _split(span: Span, fraction: float) -> tuple[Span, Span]:
@@ -111,7 +119,10 @@ def _halves(kind: od.Revolved, name: str) -> tuple[list[Span], list[Span]]:
         low = [Span(p[::-1] - [half, 0.0], np.ones(len(p))) for p in under[::-1]]
         return low, [Span(p - [half, 0.0], np.ones(len(p))) for p in over]
     station = od.Station(name, 0.0, 0.0, 0.0, 0, section, {})
-    pieces = sections.build(station).segments
+    if isinstance(section, od.SuperEllipse):
+        pieces = sections.superellipse(section, size_m(kind)).segments
+    else:
+        pieces = sections.build(station).segments
     half = od.T_PERIOD / 2
     if isinstance(section, od.FreeForm):
         knots = [*section.t, od.T_PERIOD]
@@ -125,12 +136,13 @@ def _halves(kind: od.Revolved, name: str) -> tuple[list[Span], list[Span]]:
         # A circle's sides have no length, but for rounding.
         if piece.length_m <= ON_AXIS_TOL * size:
             continue
-        span = _span(piece)
+        spans = _spans(piece)
         if t1 <= half:
-            lower.append(span)
+            lower += spans
         elif t0 >= half:
-            upper.append(span)
+            upper += spans
         else:
+            [span] = spans  # a fitted quarter starts and ends at a whole t
             a, b = _split(span, (half - t0) / (t1 - t0))
             lower.append(a)
             upper.append(b)
@@ -147,8 +159,11 @@ def width_m(section: od.Section) -> float:
 
 def size_m(kind: od.Revolved) -> float | None:
     """The body's largest diameter where its section is fitted to a formula, which the fit's limit
-    is in proportion to. None where the section is exact."""
+    is in proportion to. None where the section is exact. A superellipse's ring is wider than the
+    circle its center is on, which its size is taken from."""
     section = kind.section
+    if isinstance(section, od.SuperEllipse):
+        return section.height_m if kind.diameter_m is None else kind.diameter_m
     if not isinstance(section, od.Airfoil) or not airfoil.approximated(section):
         return None
     points = airfoil.formula_points(section) - [section.chord_m / 2, 0.0]
@@ -158,7 +173,9 @@ def size_m(kind: od.Revolved) -> float | None:
 def approximations(kind: od.Revolved) -> list[dict[str, object]]:
     """What the equivalence report says of the section's surfaces that are fitted to a formula."""
     section = kind.section
-    return airfoil.approximations(section, size_m(kind)) if isinstance(section, od.Airfoil) else []
+    if isinstance(section, od.Airfoil):
+        return airfoil.approximations(section, size_m(kind))
+    return sections.approximations(section, size_m(kind))
 
 
 def _placed(span: Span, kind: od.Revolved) -> Span:
@@ -166,13 +183,30 @@ def _placed(span: Span, kind: od.Revolved) -> Span:
     its width from its center, is at the segment's origin."""
     x, z = span.poles[:, 0] + width_m(kind.section) / 2, span.poles[:, 1]
     if kind.mode is od.RevolvedMode.UPPER:
-        return Span(np.column_stack([x, z]), span.weights)
+        return replace(span, poles=np.column_stack([x, z]))
     if kind.mode is od.RevolvedMode.LOWER:
-        return Span(np.column_stack([x, -z]), span.weights)
+        return replace(span, poles=np.column_stack([x, -z]))
     assert kind.diameter_m is not None and kind.angle_rad is not None  # a ring has both
     c, s = math.cos(kind.angle_rad), math.sin(kind.angle_rad)
     r = kind.diameter_m / 2 - s * x + c * z
-    return Span(np.column_stack([c * x + s * z, r]), span.weights)
+    return replace(span, poles=np.column_stack([c * x + s * z, r]))
+
+
+def _reversed(span: Span) -> Span:
+    stretch = None if span.stretch is None else (1.0 - span.stretch[1], 1.0 - span.stretch[0])
+    return Span(span.poles[::-1], span.weights[::-1], stretch)
+
+
+def runs(spans: list[Span]) -> list[list[Span]]:
+    """An outline's spans, those of one fitted quarter together."""
+    out: list[list[Span]] = []
+    for s in spans:
+        last = out[-1][-1].stretch if out else None
+        if last is not None and s.stretch is not None and last[1] == s.stretch[0]:
+            out[-1].append(s)
+        else:
+            out.append([s])
+    return out
 
 
 def outline(kind: od.Revolved, name: str) -> list[Span]:
@@ -193,7 +227,7 @@ def outline(kind: od.Revolved, name: str) -> list[Span]:
     elif kind.mode is od.RevolvedMode.UPPER:
         half = upper
     else:
-        half = [Span(s.poles[::-1], s.weights[::-1]) for s in lower[::-1]]
+        half = [_reversed(s) for s in lower[::-1]]
     spans = [_placed(s, kind) for s in half]
     tol = ON_AXIS_TOL * max(float(np.abs(s.poles).max()) for s in spans)
     radii = [s.radii() for s in spans]
