@@ -1821,6 +1821,18 @@
    "reason": "a polynomial degree",
    "unit": "none"
   },
+  "oml.loft.NORMAL_HALVINGS": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.loft.NORMAL_LIMIT": {
+   "reason": "a length of a unit vector",
+   "unit": "none"
+  },
+  "oml.loft.NORMAL_SAMPLES": {
+   "reason": "a sample count",
+   "unit": "none"
+  },
   "oml.loft.NO_SPEED": {
    "reason": "a fraction of a speed",
    "unit": "none"
@@ -1839,6 +1851,10 @@
   },
   "oml.loft.QUINTIC_SPREAD": {
    "reason": "Bernstein coefficients of a blend",
+   "unit": "none"
+  },
+  "oml.loft.SAME_CUT": {
+   "reason": "a fraction of a piece's parameter",
    "unit": "none"
   },
   "oml.loft.SAME_JOINT": {
@@ -3934,8 +3950,8 @@
    "reason": "dimensionless: equal speeds of 1 on a station's two sides, and a free parameter's own factor of 1"
   },
   "oml.loft": {
-   "allowed": 44,
-   "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
+   "allowed": 50,
+   "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, the 2 of a doubled angle or a symmetric reparameterization, and the whole numbers of a quotient's derivatives"
   },
   "oml.mean_line": {
    "allowed": 13,

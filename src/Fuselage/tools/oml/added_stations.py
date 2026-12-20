@@ -89,12 +89,14 @@ def _closes(definition: od.Segment, i: int) -> bool:
 
 
 def _departs(definition: od.Segment, i: int) -> bool:
-    """Whether OpenVSP is known to loft span i differently: a circle meets another section, or an
-    angle, curvature or slew is set on a section that is not a circle."""
+    """Whether OpenVSP is known to loft span i differently: a circle or an ellipse meets a section
+    that is neither, or an angle, curvature or slew is set on a section that is not a circle.
+    Between two circles or ellipses both join the same points."""
     a, b = definition.stations[i : i + 2]
-    circles = [isinstance(st.section, od.Circle) for st in (a, b)]
-    if any(circles) and not all(circles):
+    round_ = [isinstance(st.section, od.Circle | od.Ellipse) for st in (a, b)]
+    if any(round_) and not all(round_):
         return True
+    circles = [isinstance(st.section, od.Circle) for st in (a, b)]
     return any(
         bool(value)
         for st, toward, circle in (

@@ -87,12 +87,15 @@ class SpanSections:
         self.joint_t: JointLabels = {}
         self.middles: tuple[int, ...] = ()
         if span.a.t:
-            self._in_t = [span.a.t[p.piece] for p in patches] + [od.T_PERIOD]
+            ends = [(span.a.t[p.piece], span.a.t[p.piece + 1]) for p in patches]
+            self._in_t = [
+                t0 + (t1 - t0) * p.v_range[0] for (t0, t1), p in zip(ends, patches, strict=True)
+            ] + [od.T_PERIOD]
             return
         self.middles = loft.side_starts([span.a.pieces[p.piece] for p in patches])
         # A piece without a patch, between two square corners, has no length and so no share.
         shares = loft.shares(span.a.pieces, span.b.pieces)
-        kept = [shares[p.piece] for p in patches]
+        kept = [shares[p.piece] * (p.v_range[1] - p.v_range[0]) for p in patches]
         self._v = np.concatenate([[0.0], np.cumsum(kept) / sum(kept)])
         self.joint_t = self._own_labels()
 

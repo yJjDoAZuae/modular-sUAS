@@ -226,12 +226,8 @@ def test_oml_loft_free_form_refuses_unmeasured_neighbor():
     spiral = od.SpiralRoundedRectangle(
         0.1, 0.08, dict.fromkeys(od.Corner, 0.01), dict.fromkeys(od.Corner, 0.004)
     )
-    for other, kind in (
-        (od.Ellipse(0.1, 0.06), "ellipse"),
-        (spiral, "spiral_rounded_rectangle"),
-    ):
-        with pytest.raises(loft.LoftRefused, match=f"span 's0' to 's1'.*{kind}"):
-            loft.layout(_body((BEZIER, ZERO), (other, ZERO)), 0)
+    with pytest.raises(loft.LoftRefused, match="span 's0' to 's1'.*spiral_rounded_rectangle"):
+        loft.layout(_body((BEZIER, ZERO), (spiral, ZERO)), 0)
     with pytest.raises(loft.LoftRefused, match=r"span 's0' to 's1'.*side"):
         loft.layout(_body((BEZIER, DIFFERING), (CIRCLE, ZERO)), 0)
 

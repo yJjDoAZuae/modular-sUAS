@@ -490,8 +490,7 @@ neighbor's corresponding points twist the span
 A tool, [`oml_t_labels.py`](../../src/Fuselage/tools/oml_t_labels.py), writes `t` from the
 neighbors into a new definition file, with a weight between them that the designer gives; the field
 stays the designer's to edit. The FreeCAD loft refuses a free-form station whose four sides carry
-different controls, one next to a point, an ellipse or a spiral rounded rectangle, and one with a
-cusp.
+different controls, one next to a spiral rounded rectangle, and one with a cusp.
 
 Every OpenVSP cross-section type is to be supported at a station. Those not listed here, the
 superellipse, the general fuselage, file and pilot-view sections and the airfoils, are refused until

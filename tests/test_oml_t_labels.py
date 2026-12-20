@@ -181,8 +181,6 @@ def test_oml_t_tool_unmeasured_and_unlabeled_refused():
         tl.write_labels(_body((PENTAGON, ZERO), (CIRCLE, ZERO)), "s1")
     with pytest.raises(tl.LabelsRefused, match="'s0'.*point"):
         _label(PENTAGON, od.Point())
-    with pytest.raises(tl.LabelsRefused, match="'s0'.*ellipse"):
-        _label(PENTAGON, od.Ellipse(0.1, 0.06))
     with pytest.raises(tl.LabelsRefused, match="'s0'.*t = 1.*OQ-DES-OML87"):
         _label(PENTAGON, CIRCLE)
 
@@ -195,6 +193,31 @@ def test_oml_t_tool_round_neighbor_by_normal():
     for v, segment in list(zip(done.t, section.segments, strict=True))[1:]:
         y, z = segment.normal(0.0)
         assert v == pytest.approx((-math.atan2(z, y) / (math.pi / 2)) % 4.0, abs=1e-9)
+
+
+def test_oml_t_tool_ellipse_neighbor_by_normal():
+    """Each knot goes to the ellipse's point with its normal, whose t is even in the angle of the
+    circle the ellipse is stretched from."""
+    a, b = 0.05, 0.03
+    done = _label(HERMITE, od.Ellipse(2 * a, 2 * b))
+    assert not any("rule L" in note for note in done.notes)
+    section = sec.build(done.segment.stations[0])
+    for v, segment in list(zip(done.t, section.segments, strict=True))[1:]:
+        y, z = segment.normal(0.0)
+        assert v == pytest.approx((-math.atan2(b * z, a * y) / (math.pi / 2)) % 4.0, abs=1e-9)
+
+
+def test_oml_t_tool_ellipse_neighbor_by_length():
+    """A rectangle's straight sides face nothing straight on an ellipse, so each corner goes to the
+    ellipse's point at the corner's fraction of the quarter's length."""
+    a, b = 0.05, 0.03
+    done = _label(_rectangle(2 * a, 2 * b), od.Ellipse(2 * a, 2 * b))
+    assert len(done.notes) == 1 and "rule L" in done.notes[0]
+    angle = np.linspace(0.0, math.pi / 2, 20001)
+    steps = np.hypot(np.diff(a * np.cos(angle)), np.diff(b * np.sin(angle)))
+    reached = np.concatenate([[0.0], np.cumsum(steps)])
+    want = np.interp(b / (a + b) * reached[-1], reached, angle) / (math.pi / 2)
+    assert done.t[1] == pytest.approx(want, abs=1e-6)
 
 
 def test_oml_t_tool_command_writes_a_new_file(tmp_path, capsys):

@@ -14,9 +14,9 @@ Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; 
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
 **Status summary, 2026-12-20.** Counted from the implementation plans, which are the accurate
-record: **322 of 406 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 74 live and unfinished (10 active, 9 to do, 55 blocked), 10
-superseded or withdrawn. The OML plan alone holds 35 of the 74. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
+record: **323 of 406 work items done** across the six plans in
+[PLANS.md](implementation/PLANS.md), 73 live and unfinished (10 active, 9 to do, 54 blocked), 10
+superseded or withdrawn. The OML plan alone holds 34 of the 73. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
 questions in [cowl.md](design/cowl.md).
@@ -421,7 +421,7 @@ the cowls quietly excluded.
       optionally relative to a parent segment, so that an airframe can be assembled from placed
       pieces (IP-OML-69, done); and a round run of circles takes every end cap (IP-OML-66, done).
 
-      **Delivered for today's shapes, 80 of 116 items:** the definition file and its schema, a list
+      **Delivered for today's shapes, 81 of 116 items:** the definition file and its schema, a list
       of segments each holding its copies; the import and export of today's model with its
       analysis tessellation, carrying each segment as a component and its copies as OpenVSP's
       symmetry flags; the FreeCAD solid, every segment with its copies fused into one (the views
@@ -433,7 +433,7 @@ the cowls quietly excluded.
       NACA 4- and 5-digit forms fitted to theirs; OpenVSP's Cobra as its formula, read, written and carried through OpenVSP, and fitted to that formula as a FreeCAD solid for every
       exponent from 1 to 10; the import's refusal of
       what the definition cannot hold, the exact sections and loft for today's section types
-      with every loft control set or blank, a rounded rectangle's square corners, spans touching a
+      with every loft control set or blank, the loft to an ellipse, a rounded rectangle's square corners, spans touching a
       free-form station (`polygon` and spline sections) with their sharp points, the tool that writes
       such a station's `t` labels from its neighbors, the end caps, the FreeCAD solid, the equivalence check's
       measures, tolerances, peak search for the distance and the angle, and verdicts, for a loft and
@@ -444,12 +444,12 @@ the cowls quietly excluded.
       **Not delivered:** sharp points whose two
       sides' second derivatives along the body differ, and cusps; a Cobra whose section exponent changes from 1 or from 2 to above it; the cambered 16-series and 6A-series airfoils, 4-digit airfoils with a sharp corner at maximum
       camber, the Kármán–Trefftz airfoil and the table airfoils; OpenVSP's superellipse, general
-      fuselage, file and pilot-view sections, and a loft to an ellipse or an airfoil. The export adds the
+      fuselage, file and pilot-view sections, and a loft to an airfoil. The export adds the
       stations that hold OpenVSP's surface to the solid (IP-OML-13, done), but not yet in a span of
       rounded rectangles, in one closing to a point, or at a round, edge or sharp cap. On 2026-12-19 every section type was checked with every
       feature a body may have ([oml.md §3.12](design/oml.md#312-what-each-combination-of-features-does)). That
       added to this list a spiral corner beside a free-form station; round, edge and sharp caps on unmirrored and free-form ends; four
-      creases the definition does not ask for; the direction beside a corner that narrows to a square one; and a section whose corners use up a side, beside one with a straight part there. One item is to do, the loft to an ellipse, whose layout was decided 2026-12-20 (OQ-DES-OML74); 34 are blocked, all but the superellipse and the airfoils already built on open questions.
+      creases the definition does not ask for; the direction beside a corner that narrows to a square one; and a section whose corners use up a side, beside one with a straight part there. One item is to do, the superellipse as a station's section; 33 are blocked, all but the airfoils already built on open questions.
 - [ ] **UC-2 — native FreeCAD solids.** `.FCStd` per part from the sweep.
 - [ ] **UC-3 — STEP export.** Neutral solid geometry for other CAD systems. IP-FC-15,
       **blocked on IP-FC-13.**

@@ -1311,7 +1311,7 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
 
     An angle or a curvature is measured from the outward normal, which on these sections is not a ratio of polynomials. It is held as quintic
     polynomials in the section's parameter, equal to the true unit normal and to its first and second derivatives at the ends of each. Each
-    quarter is halved until the normal is within 10⁻⁶ of the true one everywhere, and the surface is cut there. With no angle, curvature or slew set, nothing is approximated
+    piece is halved until the normal is within 10⁻⁶ of the true one everywhere, and the surface is cut there; halves nest, so the cuts of two such stations leave no sliver. With no angle, curvature or slew set, nothing is approximated
     on an ellipse.
 
     Beside a free-form station these sections are laid out in OpenVSP's $t$, as a circle is (below). An ellipse's $t$ runs evenly in the angle whose tangent is
@@ -1319,8 +1319,11 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
 
     Joined at equal $t$ to a rounded rectangle, these sections would leave an edge of 2.0° to 6.3° along the body; laid out this way they leave none,
     with angles of 0° to −30° ([oml74_section_layouts.csv](../data/oml74_section_layouts.csv),
-    [oml74_own_parameter.csv](../data/oml74_own_parameter.csv)). **Not yet implemented** (IP-OML-76 for the ellipse, IP-OML-77 for the superellipse,
-    IP-OML-78 and IP-OML-116 for airfoils, IP-OML-115 for the general fuselage section).
+    [oml74_own_parameter.csv](../data/oml74_own_parameter.csv)). **Implemented for the ellipse** (IP-OML-76, measured 2026-12-20): between an
+    ellipse and every other type that has no sharp corner, the surface's direction turns by less than 2 × 10⁻⁴ degrees at every joint around the
+    body. The patches have degree 4 to 12 around the body, and 16 beside a spiral corner. Exported with no added stations, a span from an ellipse to
+    a rounded rectangle is 0.0021 mm and 0.09° from OpenVSP's surface of the file. A superellipse, an airfoil and a general fuselage section are **not yet implemented**
+    (IP-OML-77, IP-OML-78 and IP-OML-116, IP-OML-115).
 
 **What remains.** In four places a crease the definition does not ask for is left between two
 smooth stations, and whether each is removed is open: beside a rounded rectangle's angle or curvature
@@ -1456,8 +1459,8 @@ sides, kept between 0.001 and 0.999, as OpenVSP does.
 
 A point next to a free-form station is laid out as a circle there is, its derivatives item 10's (**implemented**, IP-OML-101).
 Spans from a pointed and a blunt tip to three free-form sections have degree 5 to 7
-around the body, and are each one valid closed solid in FreeCAD (measured 2026-12-19). Three spans are refused, naming the span, while a question is open: a free-form
-station whose four sides carry different controls, or are found different in a blank run ([OQ-DES-OML95](#open-questions)); one next to an ellipse, until item 13 is built (IP-OML-76); and one next to a
+around the body, and are each one valid closed solid in FreeCAD (measured 2026-12-19). Two spans are refused, naming the span, while a question is open: a free-form
+station whose four sides carry different controls, or are found different in a blank run ([OQ-DES-OML95](#open-questions)); and one next to a
 spiral rounded rectangle ([OQ-DES-OML97](#open-questions)). A `polygon`'s vertex and a `bezier_spline`
 point whose two handles do not lie on one line on opposite sides of it take the shared direction
 of a sharp point (above). A free-form section with a cusp is refused whatever its controls until
@@ -3431,23 +3434,24 @@ Reviewed and measured 2026-12-19, before building what is left: every cross-sect
 refusal here is a decision, not a gap.
 
 "Rounded" is the rounded rectangle with any keystone, skew and uneven corners. "Smooth" is the ellipse, the superellipse, the general
-fuselage section and the airfoils, laid out by §3.3's item 13, none of which has a loft yet (IP-OML-76 to IP-OML-78, IP-OML-115, IP-OML-116).
+fuselage section and the airfoils, laid out by §3.3's item 13. In its column, **built** is said of the ellipse. The other three have no loft yet (IP-OML-77, IP-OML-78, IP-OML-115,
+IP-OML-116).
 
 | Feature | Rounded | Square corners | Circle | Spiral corners | Free-form | Point | Smooth |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Leaves straight, beside a rounded station or a circle | built; [OQ-DES-OML100](#open-questions) where the corners use up a side at one station only | built; [OQ-DES-OML94](#open-questions) where sides lean | built | built | built; creases accepted (below) | built | not yet built |
-| Beside a free-form station | built; creases accepted | built | built | [OQ-DES-OML97](#open-questions) | built | built; creases accepted | not yet built |
-| Angle or curvature | built; [OQ-DES-OML76](#open-questions) | built; [OQ-DES-OML71](#open-questions) with a curvature and unequal angles | built | built | built; OQ-DES-OML76 at a jump in curvature | built | not yet built |
-| Slew | built; [OQ-DES-OML93](#open-questions) | built | built | built | built; OQ-DES-OML93 at a jump in curvature | built | not yet built; OQ-DES-OML93 at a jump in curvature |
+| Leaves straight, beside a rounded station or a circle | built; [OQ-DES-OML100](#open-questions) where the corners use up a side at one station only | built; [OQ-DES-OML94](#open-questions) where sides lean | built | built | built; creases accepted (below) | built | built; OQ-DES-OML100 as rounded |
+| Beside a free-form station | built; creases accepted | built | built | [OQ-DES-OML97](#open-questions) | built | built; creases accepted | built |
+| Angle or curvature | built; [OQ-DES-OML76](#open-questions) | built; [OQ-DES-OML71](#open-questions) with a curvature and unequal angles | built | built | built; OQ-DES-OML76 at a jump in curvature | built | built |
+| Slew | built; [OQ-DES-OML93](#open-questions) | built | built | built | built; OQ-DES-OML93 at a jump in curvature | built | built; OQ-DES-OML93 at a jump in curvature |
 | Four sides set differently | built | built; OQ-DES-OML71 | built | built | [OQ-DES-OML95](#open-questions) | built; [OQ-DES-OML98](#open-questions) | OQ-DES-OML95 |
-| Controls blank | built | built | built; [OQ-DES-OML77](#open-questions) | built, to FreeCAD's degree limit | built; OQ-DES-OML95 where the sides are found different | built; OQ-DES-OML77 | not yet built; OQ-DES-OML95 where the sides are found different |
+| Controls blank | built | built | built; [OQ-DES-OML77](#open-questions) | built, to FreeCAD's degree limit | built; OQ-DES-OML95 where the sides are found different | built; OQ-DES-OML77 | built; OQ-DES-OML95 where the sides are found different |
 | Some sides blank | built; [OQ-DES-OML78](#open-questions) | OQ-DES-OML71 | built; OQ-DES-OML77 | built; OQ-DES-OML78 | OQ-DES-OML95 | built; OQ-DES-OML77 | OQ-DES-OML95 |
 | Cusp | has none | has none | has none | has none | [OQ-DES-OML75](#open-questions) | has none | OQ-DES-OML75 |
 | Mirror plane | built; refused unless symmetric about the plane | refused where a plane crosses a corner | built | built | built; refused unless symmetric | built; refused where its sides are not symmetric | as free-form |
 | Moved, turned, or in a stack | built | built | built | built | built | built; OQ-DES-OML98 beside a rolled station | as straight |
 | Flat, open or point end | built | built | built | built | built | closes by itself | built |
-| Round, edge or sharp end | [OQ-DES-OML96](#open-questions) | built; OQ-DES-OML96 | OQ-DES-OML96 | OQ-DES-OML96 | OQ-DES-OML96 | closes by itself | OQ-DES-OML96 |
-| Export, own stations only | built; [OQ-DES-OML79](#open-questions) with some sides blank | as rounded | as rounded | built, as its edit curve | built | built | IP-OML-76 to IP-OML-78 |
+| Round, edge or sharp end | [OQ-DES-OML96](#open-questions) | built; OQ-DES-OML96 | OQ-DES-OML96 | OQ-DES-OML96 | OQ-DES-OML96 | closes by itself | built; OQ-DES-OML96 |
+| Export, own stations only | built; [OQ-DES-OML79](#open-questions) with some sides blank | as rounded | as rounded | built, as its edit curve | built | built | built, as its edit curve beside a rounded station |
 | Export, stations added | built; [OQ-DES-OML88](#open-questions), [OQ-DES-OML91](#open-questions) | built; OQ-DES-OML91 | built; OQ-DES-OML91 | built; OQ-DES-OML91 | built | [OQ-DES-OML89](#open-questions) | as free-form |
 
 A cap whose end also has an angle or a slew, or whose top and bottom corners differ in kind, is further from OpenVSP's than the limits allow
@@ -12806,7 +12810,13 @@ there is no surface beyond, was not measured.
 | `test_oml_loft_side_middles_with_mixed_corners` | A rectangle with two square and two round corners | Each side's middle is found at the side |
 | `test_oml_loft_differing_circle_spread_within_limit` | A circle whose sides' controls differ, beside a rounded rectangle | The controls spread across each quarter in the quarter's own parameter; every patch is within FreeCAD's degree limit, at most 24 (§3.3 item 7) |
 | `test_oml_loft_spiral_inner_joint_reweighted` | A span between a spiral-transition rounded rectangle and a plain one whose speed ratios across the inner joints differ, with the controls constant and with the spread | Each transition's weights are its own times $\mu^i$; its shape and field are unchanged to rounding; no edge at the inner joints; every patch within FreeCAD's degree limit |
-| `test_oml_loft_undecided_type_refused` | Spans touching an ellipse, and a rounded rectangle whose corner arc passes a side's midpoint | Each refused, naming the span and the type |
+| `test_oml_loft_corners_past_the_middle_refused` | A rounded rectangle whose corner arc passes a side's midpoint | Refused, naming the span |
+| `test_oml_ellipse_span_is_the_definition`, `test_oml_ellipse_run_is_the_definition` | An ellipse ahead of and behind eleven sections, leaving straight and at angles of 60° and −30° with curvatures; eleven runs of spans, with blank stations, points, spiral corners and free-form stations | Every patch within 10⁻¹⁴ m of the surface its stations define where the body leaves straight, and within 2 × 10⁻⁷ m otherwise; no edge along the body but at a square corner |
+| `test_oml_ellipses_loft_to_ellipses`, `test_oml_ellipse_keeps_its_own_parameter` | Two ellipses that leave straight; an ellipse beside a rectangle with four different corners | Every section an ellipse within 10⁻¹²; the ellipse cut at the rectangle's proportions by length and not reshaped |
+| `test_oml_ellipse_normal_within_its_limit` | Three ellipses, the thinnest ten to one, with an angle and a curvature set | The polynomial normal within 10⁻⁶ of the true one between cuts |
+| `test_oml_ellipse_differing_sides_refused`, `test_oml_ellipse_beside_a_side_the_corners_use_up` | An ellipse with four different sides; one beside rectangles with no straight part on a side | Refused, naming OQ-DES-OML95; built beside one such rectangle, and refused, naming OQ-DES-OML100, between one and a rectangle that has the straight part |
+| `test_oml_ellipse_body_is_one_valid_solid`, `test_oml_ellipse_cap` | Ten bodies with an ellipse; an ellipse with a round, an edge and a sharp cap | Each is one valid closed solid, of the volume its patches bound; a cap where the body leaves at an angle is refused, naming OQ-DES-OML96 |
+| `test_oml_ellipse_between_round_stations_is_openvsps`, `test_oml_ellipse_export_holds_the_tolerances` | Spans from an ellipse to an ellipse, a circle, a rounded rectangle and a polygon, exported | Between round sections the stations go out as they are; every body within the tolerances of §3.8 |
 | `test_oml_loft_shares_by_averaged_length` | Today's nose and tail spans | Each piece's range of $v$ is its two stations' lengths averaged, over the sum, and equal on both stations |
 | `test_oml_loft_point_patches_are_the_defining_formula` | Spans from a point station to a rounded rectangle and to a circle, pointed and blunt, with the point's sides equal and differing | Every patch equals the span's defining formula of §3.3 item 10, evaluated independently, to rounding, at a degree within FreeCAD's limit |
 | `test_oml_loft_blunt_tip_one_curvature` | Blunt tips (angle ±90°) with the point's sides equal, with their strengths differing, and with their curvatures differing, opposite sides equal | Close to the point the two principal curvatures tend, at every $v$, to $K_y/(S_y^2\ell)$ and $K_z/(S_z^2\ell)$ |
@@ -12912,7 +12922,7 @@ there is no surface beyond, was not measured.
 | `test_oml_solid_blank_controls_valid` | Bodies with each kind of blank station, built in FreeCAD | Each one valid closed solid |
 | `test_oml_solid_round_run_with_blank_controls` | A round run with blank controls, open and capped | One valid closed solid of the lofted body's volume |
 | `test_oml_loft_free_form_span_joins_equal_t` | Today's tail's two end stations written as `bezier_spline`s with every control set, angle and curvature zero; today's nose with its first 100 mm square written by hand as a 12-segment `bezier_spline` whose `t` is OpenVSP's layout of the rounded square | The tail span is within 0.001 mm of OpenVSP's surface of the same stations (measured 0.0000 mm); the hand square's span to the identical square is within 0.003 mm and 0.1° of today's exact nose (measured 0.0027 mm and 0.07°) ([oml34_edit_curve_layout.csv](../data/oml34_edit_curve_layout.csv), [oml34_hand_authored.csv](../data/oml34_hand_authored.csv)) |
-| `test_oml_loft_free_form_refuses_unmeasured_neighbor` | A `bezier_spline` station next to a point, an ellipse and a spiral rounded rectangle in turn, and one whose four sides carry different controls | Each is refused, naming the span |
+| `test_oml_loft_free_form_refuses_unmeasured_neighbor` | A `bezier_spline` station next to a spiral rounded rectangle, and one whose four sides carry different controls | Each is refused, naming the span |
 | `test_oml_loft_blank_two_sided_station_is_local` | Today's nose with its 85 mm circle replaced by the export's 48-segment `bezier_spline` of it and its first 100 mm square blank at C2 | One valid closed solid with no crease across the square; the square's solved controls are those recorded (angle 4.292°, and toward the circle strength 1.2998 and curvature −0.2684; toward the end the strength times the ratio of the two spans' lengths and the curvature times its square); the span beyond the square is unchanged within 0.0001 mm ([oml34_two_sided.csv](../data/oml34_two_sided.csv)) |
 | `test_oml_loft_blank_two_sided_station_builds` | The same body, built in FreeCAD | One valid closed solid with no edge across the square |
 | `test_oml_loft_control_set_toward_one_neighbor_no_crease`, `test_oml_lengthwise_control_set_toward_one_neighbor_carries` | Today's nose with its 85 mm circle at C2 and set toward one neighbor only; the weights of such a station | The value holds toward the other neighbor too, and the surface does not turn at the station (it creased by 24° before 2026-12-18) |
@@ -12931,7 +12941,7 @@ there is no surface beyond, was not measured.
 | `test_oml_t_tool_falls_back_to_rule_l` | Today's nose with its first 100 mm square written as a 12-segment `bezier_spline`, labeled by the tool against the 85 mm circle | The tool says it used rule L, naming the station; no point moves; the first corner starts at its length fraction, $t$ = 0.4179; the span from the circle is within 0.03 mm of today's exact nose (measured 0.018 mm) ([oml62_neighbor_weight.csv](../data/oml62_neighbor_weight.csv)) |
 | `test_oml_t_tool_converts_hermite_spline` | A `hermite_spline` through 16 points of a 100 mm square with 10 mm corners, labeled by the tool | Written back as a `bezier_spline` whose curve equals the original's to rounding, every point smooth, and the tool says so, naming the station ([oml40_hermite_t.csv](../data/oml40_hermite_t.csv)) |
 | `test_oml_t_tool_weighs_two_neighbors` | The same station labeled at weights 0, ¼, ½ and 1; with no weight, 1.5, −0.1 and not a number; an end station given a weight | Each label is the weighted mean of the two neighbors' to rounding and the quarter points stay; each wrong or missing weight is refused, naming the station |
-| `test_oml_t_tool_unmeasured_and_unlabeled_refused`, `test_oml_t_tool_round_neighbor_by_normal` | A circle to be labeled; a point and an ellipse as the neighbor; a `polygon` with no point at $t$ = 1 beside a circle; a smooth spline beside a circle | Each of the first four refused, naming the station; the spline's knots go to the circle's points with their normals |
+| `test_oml_t_tool_unmeasured_and_unlabeled_refused`, `test_oml_t_tool_round_neighbor_by_normal`, `test_oml_t_tool_ellipse_neighbor_by_normal`, `test_oml_t_tool_ellipse_neighbor_by_length` | A circle to be labeled; a point as the neighbor; a `polygon` with no point at $t$ = 1 beside a circle; a smooth spline beside a circle and beside an ellipse; a rectangle beside an ellipse | Each of the first three refused, naming the station; the spline's knots go to the points of the circle and of the ellipse with their normals, and the rectangle's corners to the ellipse's points at the same fraction of the quarter's length |
 | `test_oml_t_tool_command_writes_a_new_file` | The command run on a definition file | A new file holds the labels, which are also printed; an existing file is never written over |
 | `test_oml_free_form_handle_outside_its_box_as_openvsp` | A `bezier_spline` with handles outside its width and height | Read and written back equal, and the same curve as OpenVSP's |
 | `test_oml_loft_square_corner_patches_exact_and_closed` | The same square span, square corners, θ = −5° and −11.31°, measured on its patches | Eight patches, the corner pieces dropped; every patch within 10⁻¹⁵ m of the definition and of its neighbors; every side within 10⁻⁹ m of its own flat wrap |

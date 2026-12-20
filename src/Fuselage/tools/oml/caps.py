@@ -77,17 +77,24 @@ def _end_station_terms(
     if not given.whole:
         span = loft.layout(definition, 0 if end == FIRST_END else len(definition.stations) - 2)
         laid = span.a if end == FIRST_END else span.b
+        if any(loft.patch_breaks([laid], k) for k in range(len(laid.pieces))):
+            raise _angled(st)
         return (
             st,
             [_one_degree(loft.piece_terms(laid, k)) for k in range(len(laid.pieces))],
             laid.section,
         )
+    if isinstance(st.section, loft.SMOOTH) and any(c.components[[1, 2]].any() for c in given.sides):
+        raise _angled(st)
     if isinstance(st.section, od.Circle):
         third = math.pi / 6
         section = loft.divided_circle(st.section.diameter_m, [(third, third)] * 4)
     else:
         section = loft.with_square_corners(sec.build(st))
-    pieces, _ = loft.span_pieces(section, section)
+    if isinstance(st.section, loft.SMOOTH):
+        pieces = loft.whole_quarters(section)
+    else:
+        pieces, _ = loft.span_pieces(section, section)
     index = 0 if end == FIRST_END else len(definition.stations) - 1
     scale = loft.length_scale_m(definition, index)
     # A square corner's two sides take one direction there, as in the span beside it.
@@ -108,6 +115,14 @@ def _end_station_terms(
     for k in range(len(pieces)):
         out.append(_one_degree(loft.piece_terms(ss, k)))
     return st, out, section
+
+
+def _angled(st: od.Station) -> CapRefused:
+    return CapRefused(
+        f"station {st.name!r}: how a round, edge or sharp cap is built on a "
+        f"{od.TYPE_NAMES[type(st.section)]} that the body leaves at an angle or a slew is not "
+        "decided (OQ-DES-OML96)"
+    )
 
 
 def _cartesian(hom: np.ndarray, w: np.ndarray) -> np.ndarray:

@@ -28,8 +28,13 @@ Everything is SI. Nothing here imports FreeCAD: the patches are poles and weight
 
 A point station's derivatives are the differential ellipse of section 3.3 item 10, on a unit
 circle laid out as a circle station in the same span would be. Refused by name: a point lying flat
-in its neighbor's plane, written as the neighbor's flat closure instead (section 2.3); spans
-touching an ellipse, whose layout is not decided.
+in its neighbor's plane, written as the neighbor's flat closure instead (section 2.3).
+
+A smooth section, an ellipse, has no straight sides or corners, and keeps its own parameter (item
+13). A run with one takes its shares of v from that parameter: beside a rounded rectangle each of
+its quarters is cut in the rectangle's proportions, and only the rectangle's straight sides are
+reparameterized. Its outward normal is not a ratio of polynomials, so where a control is measured
+from it, it is a quintic on each part of the piece (`normal_breaks`), and the patch is cut there.
 
 A span that touches a free-form section (polygon, Hermite spline, Bezier spline), which has no sides
 or corners, is laid out instead in OpenVSP's section parameter t (section 3.3; `oml.free_form`): both
@@ -98,6 +103,13 @@ NO_WEIGHT = 1e-13
 #: A surface runs backward along the body where it loses more than this, relative to the span's
 #: fastest rate along the body; rounding alone stays well below it.
 BACKWARD = 1e-9
+#: How far a smooth section's quintic normal may be from its true unit normal (item 13), the samples
+#: it is measured at on each part, and the halvings of a piece after which it is refused.
+NORMAL_LIMIT = 1e-6
+NORMAL_SAMPLES = 16
+NORMAL_HALVINGS = 12
+#: A cut this close to a mirror plane's, as a fraction of the piece, is on it.
+SAME_CUT = 1e-9
 #: Samples along a span and across each piece for the freedom report's distance.
 FREEDOM_SAMPLES = (33, 5)
 #: Samples per piece when finding where a mirror plane crosses it, and bisection steps after.
@@ -280,6 +292,8 @@ class SpanStation:
     solved: Solved | None = None
     paces: tuple[float, ...] = (1.0, 1.0, 1.0, 1.0)
     t: tuple[float, ...] = ()
+    #: The part of each piece, in fractions of it, that its terms are given on.
+    window: tuple[float, float] = (0.0, 1.0)
 
 
 @dataclass(frozen=True, slots=True)
@@ -559,14 +573,7 @@ def run_sections(definition: od.Segment, first: int, last: int) -> tuple[sec.Sec
     run requires. A point is its unit circle, divided as a circle there would be (item 10)."""
     stations = definition.stations[first : last + 1]
     for a, b in zip(stations, stations[1:], strict=False):
-        label = _span_label(a, b)
-        _refuse_point_span(a, b, label)
-        for st in (a, b):
-            if isinstance(st.section, od.Ellipse):
-                kind = od.TYPE_NAMES[type(st.section)]
-                raise LoftRefused(
-                    f"{label}: a {kind} station's pieces are not decided ({st.name!r})"
-                )
+        _refuse_point_span(a, b, _span_label(a, b))
     built = [
         None
         if isinstance(st.section, od.Circle | od.Point)
@@ -634,7 +641,7 @@ def run_in_t(
         label = _span_label(*stations[j : j + 2])
         if k:
             _refuse_point_span(stations[j], st, label)
-        if not isinstance(st.section, od.FreeForm | od.RoundedRectangle | od.Circle | od.Point):
+        if isinstance(st.section, od.SpiralRoundedRectangle):
             near = next(x for x in stations[max(k - 1, 0) : k + 2] if x is not st)
             raise LoftRefused(
                 f"{label}: {st.name!r} is a {od.TYPE_NAMES[type(st.section)]} next to the "
@@ -667,10 +674,11 @@ def _piece_in_t(part: ff.Part) -> Piece:
     g = part.stretch
     seg = g.segment
     q, after = g.quarter, (g.quarter + 1) % 4
-    if not isinstance(seg, sec.Arc):
+    if not isinstance(seg, sec.Arc | sec.EllipseArc):
         return Piece(seg, part.f0, part.f1, (q, q), None)
     t0, t1 = (_rational_turn_param(seg.turn_rad, f) for f in (part.f0, part.f1))
-    if g.corner is None:  # a circle's, whose controls spread across its whole quarter (item 7)
+    if g.corner is None:
+        # An ellipse's, or a circle's, whose controls spread across its whole quarter (item 7).
         return Piece(seg, t0, t1, (q, after), None)
     lo, hi, turn = g.corner
 
@@ -678,6 +686,100 @@ def _piece_in_t(part: ff.Part) -> Piece:
         return _rational_turn_param(turn, lo + (hi - lo) * _arc_angle_fraction(seg, t))
 
     return Piece(seg, t0, t1, (q, after), (psi(t0), psi(t1)), psi((t0 + t1) / 2))
+
+
+#: The sections without straight sides or corners, which keep their own parameter (item 13).
+SMOOTH = (od.Ellipse,)
+
+
+def run_with_smooth(
+    definition: od.Segment, first: int, last: int
+) -> tuple[tuple[sec.Section, ...], tuple[tuple[Piece, ...], ...], tuple[float, ...]]:
+    """The stations of a run with a smooth section and no free-form one, from `first` to `last`:
+    their sections, their pieces and the pieces' shares of v (item 13). The shares are the parts of
+    the smooth section's own parameter, so that it is nowhere reshaped. Circles, and the unit
+    circles of points, are laid out as ellipses of equal axes."""
+    stations = definition.stations[first : last + 1]
+    for a, b in zip(stations, stations[1:], strict=False):
+        _refuse_point_span(a, b, _span_label(a, b))
+    sections = []
+    for k, st in enumerate(stations):
+        if isinstance(st.section, od.Circle | od.Point):
+            size = st.section.diameter_m if isinstance(st.section, od.Circle) else 2.0
+            arcs = [g for g in sec.circle(size).segments if g.length_m > 0.0]
+            sections.append(sec.Section(tuple(arcs)))
+        else:
+            near = min(k, len(stations) - 2)
+            sections.append(_built(st, _span_label(*stations[near : near + 2])))
+    cornered = [
+        k
+        for k, st in enumerate(stations)
+        if isinstance(st.section, od.RoundedRectangle | od.SpiralRoundedRectangle)
+    ]
+    rows: list[list[Piece]] = [[] for _ in stations]
+    share: list[float] = []
+    if not cornered:
+        return tuple(sections), tuple(whole_quarters(x) for x in sections), (0.25,) * 4
+    for k, row in zip(cornered, _matched_pieces([sections[k] for k in cornered]), strict=True):
+        rows[k] = row
+    smooth = next(k for k, st in enumerate(stations) if isinstance(st.section, SMOOTH))
+    quarters = [_quarters(sections[k]) for k in cornered]
+    cuts = [_cuts_beside(sections[smooth].segments[q], [x[q] for x in quarters]) for q in range(4)]
+    for k, section in enumerate(sections):
+        if k in cornered:
+            continue
+        for q, g in enumerate(section.segments):
+            ends, after = cuts[q], (q + 1) % 4
+            corner = ends[-2] - ends[1]
+            for i, (t0, t1) in enumerate(zip(ends, ends[1:], strict=False)):
+                if i in (0, len(ends) - 2):
+                    side = q if i == 0 else after
+                    rows[k].append(Piece(g, t0, t1, (side, side), None, None, q))
+                    continue
+                psi = tuple((t - ends[1]) / corner if corner else 0.0 for t in (t0, t1))
+                rows[k].append(Piece(g, t0, t1, (q, after), (psi[0], psi[1]), None, q))
+    share = [(t1 - t0) / 4 for ends in cuts for t0, t1 in zip(ends, ends[1:], strict=False)]
+    for k, part in enumerate(share):
+        if part == 0.0 and any(piece_length(rows[j][k]) > 0.0 for j in cornered):
+            flat = _SIDES[rows[smooth][k].sides[0]].value
+            raise _used_up(_span_label(stations[0], stations[-1]), flat)
+    keep = [k for k, part in enumerate(share) if part > 0.0]
+    return (
+        tuple(sections),
+        tuple(tuple(row[k] for k in keep) for row in rows),
+        tuple(share[k] for k in keep),
+    )
+
+
+def whole_quarters(section: sec.Section) -> tuple[Piece, ...]:
+    """A smooth section's pieces where nothing cuts it: its four quarters."""
+    return tuple(
+        Piece(g, 0.0, 1.0, (q, (q + 1) % 4), None, None, q) for q, g in enumerate(section.segments)
+    )
+
+
+def _cuts_beside(g: sec.Segment, quarters: Sequence[Sequence[sec.Segment]]) -> list[float]:
+    """Where a smooth section's quarter is cut beside rounded rectangles, in its own parameter, its
+    ends included: at the lengths the half sides take of the first rectangle's quarter, its corner
+    there round where any of them has one that is, and between those at every joint of a corner, at
+    the same fraction of the length between (items 9 and 13)."""
+    quarter = next((x for x in quarters if sum(c.length_m for c in x[1:-1]) > 0.0), quarters[0])
+    whole, total = g.length_m, sum(x.length_m for x in quarter)
+    before = quarter[0].length_m / total
+    after = 1.0 - quarter[-1].length_m / total
+    if after - before <= SAME_JOINT:
+        after = before
+    fractions = _merged_joints([x[1:-1] for x in quarters])
+    lengths = [before, *(before + fr * (after - before) for fr in fractions), after]
+    return [0.0, *(_param_at_length(g, x * whole) if 0.0 < x < 1.0 else x for x in lengths), 1.0]
+
+
+def _used_up(label: str, side: str) -> LoftRefused:
+    return LoftRefused(
+        f"{label}: the corners leave no straight part of the {side} side at one station "
+        "and some at the other, and how the side opens out between them is not decided "
+        "(OQ-DES-OML100)"
+    )
 
 
 def span_sections(definition: od.Segment, i: int) -> tuple[sec.Section, sec.Section]:
@@ -705,6 +807,9 @@ def _partial_length(seg: sec.Segment, t: float) -> float:
         k = math.tan(half / 2)
         angle = half + 2.0 * math.atan(k * (2 * t - 1)) if t > 0 else 0.0
         return seg.radius_m * angle
+    if isinstance(seg, sec.EllipseArc):
+        part = replace(seg, turn_rad=seg.turn_rad * _arc_angle_fraction(seg, t))
+        return part.length_m
     if isinstance(seg, sec.PHQuintic):
         x = 0.5 * t * (_GL_X + 1.0)
         n = len(seg.speed) - 1
@@ -738,6 +843,8 @@ def _end_speed(seg: sec.Segment, t: float) -> float:
         k = math.tan(half / 2)
         y = 2 * t - 1
         return seg.radius_m * 4.0 * k / (1.0 + (k * y) ** 2)
+    if isinstance(seg, sec.EllipseArc):
+        return float(np.linalg.norm(_rational_jet(seg, t)[1]))
     if isinstance(seg, sec.PHQuintic):
         return float(bernstein_eval(seg.speed, t))
     raise TypeError(f"the loft has no {type(seg).__name__} piece")
@@ -795,15 +902,34 @@ def run_pieces(sections: Sequence[sec.Section]) -> tuple[tuple[Piece, ...], ...]
     """Every station's pieces, in order around the section: per quarter its half side, its corner's
     pieces cut at every joint any of the stations' corners has there (item 9), and the next half
     side."""
+    out = _matched_pieces(sections)
+    # A piece of zero length at every station has no area: dropped. It is a corner square at them
+    # all, or half a side that the corners leave nothing of.
+    keep = [
+        k
+        for k, column in enumerate(zip(*out, strict=True))
+        if not all(piece_length(p) == 0.0 for p in column)
+    ]
+    return tuple(tuple(pieces[k] for k in keep) for pieces in out)
+
+
+def _merged_joints(corners: Sequence[list[sec.Segment]]) -> list[float]:
+    """Every joint any of these corners has, as a fraction of its length, in order."""
+    merged: list[float] = []
+    for fr in sorted({fr for corner in corners for fr in _joint_fractions(corner)}):
+        if not merged or fr - merged[-1] > SAME_JOINT:
+            merged.append(fr)
+    return merged
+
+
+def _matched_pieces(sections: Sequence[sec.Section]) -> list[list[Piece]]:
+    """`run_pieces` with every piece, those of zero length too."""
     quarters = [_quarters(s) for s in sections]
     out: list[list[Piece]] = [[] for _ in sections]
     for q in range(4):
         sides = (q, (q + 1) % 4)
         corners = [x[q][1:-1] for x in quarters]
-        merged: list[float] = []
-        for fr in sorted({fr for corner in corners for fr in _joint_fractions(corner)}):
-            if not merged or fr - merged[-1] > SAME_JOINT:
-                merged.append(fr)
+        merged = _merged_joints(corners)
         for x, corner, pieces in zip(quarters, corners, out, strict=True):
             pieces += [
                 replace(p, quarter=q)
@@ -815,14 +941,7 @@ def run_pieces(sections: Sequence[sec.Section]) -> tuple[tuple[Piece, ...], ...]
             ]
     if len({len(pieces) for pieces in out}) != 1:
         raise AssertionError("the stations' corners were cut into different numbers of pieces")
-    # A piece of zero length at every station has no area: dropped. It is a corner square at them
-    # all, or half a side that the corners leave nothing of.
-    keep = [
-        k
-        for k, column in enumerate(zip(*out, strict=True))
-        if not all(piece_length(p) == 0.0 for p in column)
-    ]
-    return tuple(tuple(pieces[k] for k in keep) for pieces in out)
+    return out
 
 
 def span_pieces(a: sec.Section, b: sec.Section) -> tuple[tuple[Piece, ...], tuple[Piece, ...]]:
@@ -973,11 +1092,7 @@ def end_slopes(
         if min(moving) <= 0.0:
             k = int(np.argmin(np.where(square, np.inf, np.minimum(start, end))))
             side = list(od.Side)[pieces[k].sides[0]].value
-            raise LoftRefused(
-                f"{label}: the corners leave no straight part of the {side} side at one station "
-                "and some at the other, and how the side opens out between them is not decided "
-                "(OQ-DES-OML100)"
-            )
+            raise _used_up(label, side)
         slopes = []
         for k, p in enumerate(pieces):
             if p.is_corner:
@@ -1043,6 +1158,9 @@ def _form(seg: sec.Segment) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         poles, w = seg.rational_quadratic()
         num_p = poles * w[:, None]
         return num_p, (num_p - np.outer(w, seg.center)) / seg.radius_m, w
+    if isinstance(seg, sec.EllipseArc):
+        poles, w = seg.rational_quadratic()
+        return poles * w[:, None], np.zeros((1, 2)), w
     if isinstance(seg, sec.Line):
         return np.array([seg.start, seg.end]), seg.normal(0.0)[None, :], np.ones(1)
     if isinstance(seg, sec.PHQuintic):
@@ -1068,6 +1186,132 @@ def _cubic_form(seg: sec.Bezier, name: str) -> tuple[np.ndarray, np.ndarray, np.
     deriv = 3 * np.diff(seg.poles, axis=0)
     outward = np.column_stack([-deriv[:, 1], deriv[:, 0]])
     return bernstein_product(seg.poles, speed), outward, speed
+
+
+def _rational_jet(seg: sec.EllipseArc, t: float) -> tuple[Vec, Vec, Vec, Vec]:
+    """The point and its first three derivatives in the rational quadratic's own parameter."""
+    poles, w = seg.rational_quadratic()
+    hom = np.column_stack([poles * w[:, None], w])
+    h0 = bernstein_eval(hom, t)
+    h1 = _bernstein_derivative_eval(hom, t)
+    h2 = 2.0 * (hom[0] - 2.0 * hom[1] + hom[2])
+    c = h0[:2] / h0[2]
+    d = (h1[:2] - h1[2] * c) / h0[2]
+    e = (h2[:2] - 2.0 * h1[2] * d - h2[2] * c) / h0[2]
+    j = -(3.0 * h1[2] * e + 3.0 * h2[2] * d) / h0[2]
+    return c, d, e, j
+
+
+def _normal_jet(seg: sec.EllipseArc, t: float) -> np.ndarray:
+    """The unit outward normal and its first two derivatives in the piece's own parameter, rows."""
+    _, *rates = _rational_jet(seg, t)
+    m, m1, m2 = (np.array([-x[1], x[0]]) for x in rates)
+    size = float(np.linalg.norm(m))
+    n = m / size
+    grow = float(n @ m1)
+    n1 = (m1 - grow * n) / size
+    n2 = (m2 - 2.0 * grow * n1 - (float(n1 @ m1) + float(n @ m2)) * n) / size
+    return np.array([n, n1, n2])
+
+
+def _quintic_normal(seg: sec.EllipseArc, t0: float, t1: float) -> np.ndarray:
+    """The Bernstein coefficients, on [t0, t1], of the quintic equal to the unit outward normal and
+    to its first two derivatives at both ends (item 13)."""
+    h = t1 - t0
+    (a, a1, a2), (b, b1, b2) = _normal_jet(seg, t0), _normal_jet(seg, t1)
+    return np.array(
+        [
+            a,
+            a + h * a1 / 5,
+            a + 2 * h * a1 / 5 + h * h * a2 / 20,
+            b - 2 * h * b1 / 5 + h * h * b2 / 20,
+            b - h * b1 / 5,
+            b,
+        ]
+    )
+
+
+@functools.cache
+def _normal_parts(
+    a_m: float, b_m: float, start_rad: float, turn_rad: float, first: float, last: float
+) -> tuple[float, ...]:
+    seg = sec.EllipseArc(np.zeros(2), a_m, b_m, start_rad, turn_rad)
+    whole = last - first
+
+    def off(t0: float, t1: float) -> float:
+        c = _quintic_normal(seg, t0, t1)
+        return max(
+            float(np.linalg.norm(bernstein_eval(c, f) - _normal_jet(seg, t0 + (t1 - t0) * f)[0]))
+            for f in np.linspace(0.0, 1.0, NORMAL_SAMPLES + 1)
+        )
+
+    out, todo = [0.0], [(0.0, 1.0, 0)]
+    while todo:
+        t0, t1, halved = todo.pop()
+        if off(first + whole * t0, first + whole * t1) <= NORMAL_LIMIT:
+            out.append(t1)
+            continue
+        if halved == NORMAL_HALVINGS:
+            raise LoftRefused(
+                f"an ellipse {2e3 * a_m:g} mm by {2e3 * b_m:g} mm is too narrow for its outward "
+                f"normal to be held within {NORMAL_LIMIT:g} (oml.md section 3.3, item 13)"
+            )
+        mid = (t0 + t1) / 2
+        todo += [(mid, t1, halved + 1), (t0, mid, halved + 1)]
+    return tuple(out)
+
+
+def normal_breaks(p: Piece) -> tuple[float, ...]:
+    """Where a smooth section's piece is cut for its normal, in fractions of it, its ends included:
+    halved until the quintic on each part is within `NORMAL_LIMIT` of the unit normal. Halves of one
+    piece nest, so the cuts two stations of a span need never leave a sliver between them."""
+    seg = p.segment
+    if not isinstance(seg, sec.EllipseArc):
+        raise AssertionError("only a smooth section's normal is cut")
+    return _normal_parts(seg.a_m, seg.b_m, seg.start_angle_rad, seg.turn_rad, p.t0, p.t1)
+
+
+def _turned(ss: SpanStation, p: Piece) -> bool:
+    """Whether a derivative this station sets on a piece has a part measured from its normal."""
+    return any(np.any(ss.sides[i].components[[1, 2, 4, 5]]) for i in p.sides)
+
+
+def patch_breaks(ends: Sequence[SpanStation], piece: int) -> list[float]:
+    """The places inside a piece of a span, in fractions of it, where its patch is cut so that every
+    smooth section whose normal a derivative is measured from has a quintic for it on each part: the
+    span's own stations and those of their runs."""
+    stations = list(ends)
+    for ss in ends:
+        if ss.solved is not None:
+            stations += [x for towards in ss.solved.run for x in towards if x is not None]
+    found = set()
+    for ss in stations:
+        p = ss.pieces[piece]
+        if isinstance(p.segment, sec.EllipseArc) and _turned(ss, p):
+            found |= set(normal_breaks(p))
+    return sorted(found - {0.0, 1.0})
+
+
+def windowed(ss: SpanStation, lo: float, hi: float) -> SpanStation:
+    """The station with each piece's terms given on the part from `lo` to `hi` of it, and those of
+    its run's stations with them."""
+    if (lo, hi) == (0.0, 1.0):
+        return ss
+    solved = ss.solved
+    if solved is not None:
+        run = tuple(
+            (
+                None if a is None else replace(a, window=(lo, hi)),
+                None if b is None else replace(b, window=(lo, hi)),
+            )
+            for a, b in solved.run
+        )
+        solved = replace(solved, run=run, cache={})
+    return replace(ss, window=(lo, hi), solved=solved)
+
+
+def _on_window(ss: SpanStation, c: np.ndarray) -> np.ndarray:
+    return c if ss.window == (0.0, 1.0) or len(c) == 1 else subdivide(c, *ss.window)
 
 
 def _slid(num_n: np.ndarray) -> np.ndarray:
@@ -1114,11 +1358,18 @@ def piece_terms(ss: SpanStation, piece: int) -> PieceTerms:
         return _reparameterized(ss, piece, point, sharp.d[None, :], sharp.e[None, :], np.ones(1))
     if ss.solved is not None:
         return _solved_terms(ss, piece)
-    turned = any(np.any(ss.sides[i].components[[1, 2, 4, 5]]) for i in p.sides)
+    turned = _turned(ss, p)
     if isinstance(p.segment, sec.Bezier) and turned:
         num_p, num_n, w = _cubic_form(p.segment, st.name)
     else:
         num_p, num_n, w = _form(p.segment)
+    if isinstance(p.segment, sec.EllipseArc):
+        # It is nowhere reparameterized, so the window is a part of its own parameter.
+        t0, t1 = (p.t0 + (p.t1 - p.t0) * f for f in ss.window)
+        num_p, w = (subdivide(x, t0, t1) for x in (num_p, w))
+        if turned:
+            num_n = bernstein_product(_quintic_normal(p.segment, t0, t1), w)
+        return _uniform_terms(ss, ss.sides[p.sides[0]], num_p, num_n, w)
     if (p.t0, p.t1) != (0.0, 1.0):
         num_p, num_n, w = (subdivide(x, p.t0, p.t1) for x in (num_p, num_n, w))
     if ss.is_point:
@@ -1159,6 +1410,19 @@ def piece_terms(ss: SpanStation, piece: int) -> PieceTerms:
     return _reparameterized(ss, piece, position, d, e, w)
 
 
+def _uniform_terms(
+    ss: SpanStation, side: SideControl, num_p: np.ndarray, num_n: np.ndarray, w: np.ndarray
+) -> PieceTerms:
+    """A smooth piece's terms, its station's controls the same all the way around."""
+    st = ss.station
+    offset = np.outer(w, [st.y_m, st.z_m])
+    position = np.column_stack([st.x_m * w, num_p + offset])
+    parts = [np.array([x]) for x in side.components]
+    d, e = (ss.scale_m * _field(x, w, num_n) for x in (parts[:3], parts[3:]))
+    degree = max(len(x) - 1 for x in (position, d, e))
+    return PieceTerms(*(elevate(x, degree) for x in (position, d, e)), w)
+
+
 def _part(ends: tuple[float, float], p: Piece) -> np.ndarray:
     """What is linear along a segment from one end to the other, on the piece's part of it."""
     return np.array([ends[0] + (ends[1] - ends[0]) * t for t in (p.t0, p.t1)])
@@ -1179,7 +1443,7 @@ def _reparameterized(
     elif factor != 1.0:
         degree = max(len(x) - 1 for x in (c, w))
         c, d, e, w = (moebius(elevate(x, degree), factor) for x in (c, d, e, w))
-    return PieceTerms(c, d, e, w)
+    return PieceTerms(*(_on_window(ss, x) for x in (c, d, e, w)))
 
 
 def _factored(
@@ -1464,8 +1728,10 @@ def _in_run_parameter(ss: SpanStation, piece: int, c: np.ndarray) -> np.ndarray:
     slopes = ss.end_slopes[piece] if ss.end_slopes else (1.0, 1.0)
     factor = ss.factors[piece] if ss.factors else 1.0
     if slopes != (1.0, 1.0):
-        return compose(c, reparameterization(*slopes))
-    return moebius(c, factor) if factor != 1.0 else c
+        c = compose(c, reparameterization(*slopes))
+    elif factor != 1.0:
+        c = moebius(c, factor)
+    return _on_window(ss, c)
 
 
 def uniform_additions(
@@ -1517,7 +1783,7 @@ def _solved_terms(ss: SpanStation, piece: int) -> PieceTerms:
                 spread = _in_run_parameter(ss, piece, num_g)
                 spread_w = _in_run_parameter(ss, piece, den_g)
     elif p.psi_middle is not None and not _solved_alike(ss, *sides):
-        spread, spread_w = _psi_spread(p)
+        spread, spread_w = (_on_window(ss, x) for x in _psi_spread(p))
     elif p.psi is not None and not _solved_alike(ss, *sides):
         spread = _in_run_parameter(ss, piece, compose(QUINTIC_SPREAD, np.array(p.psi)))
         spread_w = _in_run_parameter(ss, piece, np.ones(len(spread)))
@@ -1805,7 +2071,7 @@ def sharp_points(
     Refused, naming the station: a square corner on a mirror plane, which cannot meet the plane
     square (section 3.4 item 3); and two sides whose second derivatives along the body differ at a
     square corner, which no one second derivative can give both (OQ-DES-OML71)."""
-    if not section.segments or all(
+    if isinstance(st.section, SMOOTH) or all(
         isinstance(g, sec.Arc) and g.radius_m > 0 for g in section.segments
     ):
         return sides, (), (), []
@@ -2214,12 +2480,19 @@ class _Run:
     t: tuple[float, ...] = ()
     reference: tuple[Piece, ...] = ()
     share: tuple[float, ...] = ()
+    #: Which stations keep their own parameter (item 13): none in a run without a smooth section.
+    own: tuple[bool, ...] = ()
 
 
 def _run(definition: od.Segment, first: int, last: int, in_t: bool) -> _Run:
     if in_t:
         sections, pieces, t = run_in_t(definition, first, last)
         return _Run(first, sections, pieces, t)
+    kinds = [st.section for st in definition.stations[first : last + 1]]
+    if any(isinstance(x, SMOOTH) for x in kinds):
+        sections, pieces, shares_ = run_with_smooth(definition, first, last)
+        own = tuple(isinstance(x, (*SMOOTH, od.Circle, od.Point)) for x in kinds)
+        return _Run(first, sections, pieces, (), pieces[own.index(True)], shares_, own)
     sections = run_sections(definition, first, last)
     pieces = run_pieces(sections)
     share = _run_shares(definition, first, pieces)
@@ -2239,15 +2512,17 @@ def _laid_station(
     sharp: tuple[SharpPoint, ...] = ()
     added: tuple[SideAddition, ...] = ()
     said: list[str] = []
-    if isinstance(st.section, od.FreeForm):
+    own_parameter_kept = bool(run.own) and run.own[k - run.first]
+    if isinstance(st.section, (od.FreeForm, *SMOOTH)):
         if any(len(set(x)) > 1 for x in (given.sides, given.direction, given.curvature)):
             raise _differing_free_form(st, label)
-        added = uniform_additions(section, sides[0], scale, st.name)
-    elif given.whole:
+        if isinstance(st.section, od.FreeForm):
+            added = uniform_additions(section, sides[0], scale, st.name)
+    elif given.whole and not own_parameter_kept:
         sides, sharp, added, said = sharp_points(definition, st, section, sides, scale, label)
     factors: Sequence[float] = ()
     slopes: tuple[tuple[float, float], ...] = ()
-    if not run.t:
+    if not run.t and not own_parameter_kept:
         factors = corner_factors(own, run.reference, label)
         slopes, _ = end_slopes(own, own, label, factors, run.share)
     return (
@@ -2274,7 +2549,7 @@ def _differing_free_form(st: od.Station, label: str) -> LoftRefused:
     return LoftRefused(
         f"{label}: {st.name!r} is a {od.TYPE_NAMES[type(st.section)]} whose four sides carry "
         "different controls, set or found, and how they are spread around a section without corners "
-        "is not decided (oml.md section 3.3)"
+        "is not decided (OQ-DES-OML95)"
     )
 
 
@@ -2322,11 +2597,14 @@ def layout(definition: od.Segment, i: int) -> Span:
                 cache,
             )
             solved = replace(ss, added=(), solved=found)
-            if isinstance(ss.station.section, od.FreeForm):
+            if isinstance(ss.station.section, (od.FreeForm, *SMOOTH)):
                 # Every side's solve already leaves each sharp point in one direction.
                 if not all(_solved_alike(solved, 0, side) for side in range(1, 4)):
                     raise _differing_free_form(ss.station, label)
                 ends[e] = (solved, whole)
+                continue
+            if run.own and run.own[i + e - first]:
+                ends[e] = (solved, whole)  # a circle or a point: no corner to share
                 continue
             joined, said = solved_sharp_points(definition, solved, label)
             ends[e] = (joined, whole)
@@ -2387,26 +2665,43 @@ def span_patches(definition: od.Segment, i: int) -> list[Patch]:
         ):
             # Between two square corners a corner piece has no area, whatever the rest of the run has.
             continue
-        if piece not in whole:
-            whole[piece] = span_patch(span.a, span.b, piece)
-        poles, weights = whole[piece]
-        hom = np.concatenate([poles * weights[..., None], weights[..., None]], axis=2)
-        cut = np.array([subdivide(row, lo, hi) for row in hom])
-        patch = Patch(i, piece, (lo, hi), cut[..., :3] / cut[..., 3:], cut[..., 3])
-        if max(patch.degrees) > MAX_DEGREE:
-            raise LoftRefused(
-                f"{span.label}: piece {piece}'s patch has degree {patch.degrees}, above "
-                f"FreeCAD's {MAX_DEGREE}"
-            )
-        blank = span.found or any(ss.solved is not None for ss in (span.a, span.b))
-        # With its stations turned a body may turn back on itself, so it has no one way forward.
-        if not definition.moved and blank and runs_backward(patch):
-            raise LoftRefused(
-                f"{span.label}: with its blank controls found, the surface runs backward along "
-                f"the body on piece {piece}; set a control, or move a station"
-            )
-        out.append(patch)
+        breaks = patch_breaks((span.a, span.b), piece)
+        if breaks:
+            inner = [f for f in breaks if lo + SAME_CUT < f < hi - SAME_CUT]
+            parts = []
+            for f0, f1 in zip([lo, *inner], [*inner, hi], strict=True):
+                poles, weights = span_patch(
+                    windowed(span.a, f0, f1), windowed(span.b, f0, f1), piece
+                )
+                parts.append(Patch(i, piece, (f0, f1), poles, weights))
+        else:
+            if piece not in whole:
+                whole[piece] = span_patch(span.a, span.b, piece)
+            poles, weights = whole[piece]
+            hom = np.concatenate([poles * weights[..., None], weights[..., None]], axis=2)
+            cut = np.array([subdivide(row, lo, hi) for row in hom])
+            parts = [Patch(i, piece, (lo, hi), cut[..., :3] / cut[..., 3:], cut[..., 3])]
+        for patch in parts:
+            _refuse_patch(definition, span, patch)
+            out.append(patch)
     return out
+
+
+def _refuse_patch(definition: od.Segment, span: Span, patch: Patch) -> None:
+    """Refuse a patch above FreeCAD's degree, or one that runs backward where a control is blank."""
+    piece = patch.piece
+    if max(patch.degrees) > MAX_DEGREE:
+        raise LoftRefused(
+            f"{span.label}: piece {piece}'s patch has degree {patch.degrees}, above "
+            f"FreeCAD's {MAX_DEGREE}"
+        )
+    blank = span.found or any(ss.solved is not None for ss in (span.a, span.b))
+    # With its stations turned a body may turn back on itself, so it has no one way forward.
+    if not definition.moved and blank and runs_backward(patch):
+        raise LoftRefused(
+            f"{span.label}: with its blank controls found, the surface runs backward along "
+            f"the body on piece {piece}; set a control, or move a station"
+        )
 
 
 def loft(definition: od.Segment) -> list[Patch]:
@@ -2461,7 +2756,7 @@ def own_parameter(ss: SpanStation, piece: int, f: float) -> float:
     return p.t0 + (p.t1 - p.t0) * t
 
 
-def _arc_angle_fraction(seg: sec.Arc, t: float) -> float:
+def _arc_angle_fraction(seg: sec.Arc | sec.EllipseArc, t: float) -> float:
     """The fraction of an arc's angle at its symmetric rational quadratic's own parameter t, the
     inverse of `_rational_turn_param`, computed from the quadratic itself."""
     half = abs(seg.turn_rad) / 2
@@ -2508,7 +2803,7 @@ def _defined_terms(ss: SpanStation, piece: int, f: float) -> tuple[Vec, Vec, Vec
     if sharp is not None:
         return np.array([st.x_m, seg.center[0] + st.y_m, seg.center[1] + st.z_m]), sharp.d, sharp.e
     t = own_parameter(ss, piece, f)
-    g = _arc_angle_fraction(seg, t) if isinstance(seg, sec.Arc) else t
+    g = _arc_angle_fraction(seg, t) if isinstance(seg, sec.Arc | sec.EllipseArc) else t
     point = seg.point(g)
     if not isinstance(seg, sec.Bezier):
         n = seg.normal(g)

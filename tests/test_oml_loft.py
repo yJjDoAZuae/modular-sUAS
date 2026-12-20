@@ -249,10 +249,7 @@ def test_oml_loft_side_at_one_station_only_refused(stations):
         loft.layout(_body(*stations), 0)
 
 
-def test_oml_loft_undecided_type_refused():
-    ellipse = 'type = "ellipse"\nwidth_m = 0.1\nheight_m = 0.06\n'
-    with pytest.raises(loft.LoftRefused, match="span 's0' to 's1'.*ellipse"):
-        loft.layout(_body(SQUARE, ellipse), 0)
+def test_oml_loft_corners_past_the_middle_refused():
     # A keystone so strong that the top corners' arcs pass the top side's midpoint.
     body = _body(SQUARE, SQUARE)
     rr = replace(body.stations[1].section, keystone=0.02)

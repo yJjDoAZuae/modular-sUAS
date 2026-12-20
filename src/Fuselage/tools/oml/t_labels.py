@@ -104,6 +104,8 @@ def _edge_turn(g: sec.Segment) -> float:
     """The angle a curved segment's normal turns through; refused where it turns back."""
     if isinstance(g, sec.Arc):
         return abs(g.turn_rad)
+    if isinstance(g, sec.EllipseArc):
+        return _turn(ff.end_direction(g, 0), ff.end_direction(g, 1))
     assert isinstance(g, sec.Bezier)
     d1 = 3 * np.diff(g.poles, axis=0)
     d2 = 2 * np.diff(d1, axis=0)
@@ -220,6 +222,8 @@ def _turned_to(e: _Edge, beta: float) -> float:
 
 def _length_to(g: sec.Segment, f: float) -> float:
     """The length from a segment's start to a fraction of its parameter."""
+    if isinstance(g, sec.EllipseArc):
+        return replace(g, turn_rad=f * g.turn_rad).length_m
     if not isinstance(g, sec.Bezier):
         return f * g.length_m
     p = [*g.poles]
@@ -395,7 +399,7 @@ def _at_length(stretches: Sequence[ff.Stretch], quarter: int, fraction: float) -
     k = min(bisect.bisect_right(starts, want) - 1, len(parts) - 1)
     x, f0, f1, s0, size = parts[k]
     along = s0 + want - starts[k]
-    if isinstance(x.segment, sec.Bezier):
+    if isinstance(x.segment, sec.Bezier | sec.EllipseArc):
         lo, hi = f0, f1
         for _ in range(HALVINGS):
             mid = (lo + hi) / 2

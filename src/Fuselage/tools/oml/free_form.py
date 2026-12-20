@@ -111,8 +111,11 @@ def _rounded_rectangle(rr: od.RoundedRectangle, section: sec.Section) -> list[St
 
 def stretches(station: od.Station, section: sec.Section) -> list[Stretch]:
     """The section's segments in order, each with its stretch of t, covering 0 to 4. A point's
-    section is its unit circle, laid out as a circle's."""
+    section is its unit circle, laid out as a circle's, and an ellipse's t runs evenly in the angle
+    of the circle it is stretched from, as OpenVSP's does."""
     s = station.section
+    if isinstance(s, od.Ellipse):
+        return [Stretch(g, float(q), float(q + 1), q) for q, g in enumerate(section.segments)]
     if isinstance(s, od.Circle | od.Point):
         arcs = [g for g in section.segments if isinstance(g, sec.Arc)]
         return [Stretch(g, float(q), float(q + 1), q) for q, g in enumerate(arcs)]
