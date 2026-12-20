@@ -14,8 +14,8 @@ Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; 
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
 **Status summary, 2026-12-19.** Counted from the implementation plans, which are the accurate
-record: **320 of 402 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 72 live and unfinished (10 active, 9 to do, 53 blocked), 10
+record: **322 of 404 work items done** across the six plans in
+[PLANS.md](implementation/PLANS.md), 72 live and unfinished (10 active, 8 to do, 54 blocked), 10
 superseded or withdrawn. The OML plan alone holds 33 of the 72. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
@@ -401,13 +401,13 @@ the cowls quietly excluded.
       radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
       authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). Decided 2026-12-18: every
       OpenVSP cross-section type is supported at a station, replacing the deferral of the
-      superellipse. The questions still open, OQ-DES-OML71 to OQ-DES-OML100, are listed in
+      superellipse. The questions still open, OQ-DES-OML71 to OQ-DES-OML102, are listed in
       [oml.md](design/oml.md#open-questions) with what each blocks: the section types not yet built
       (72 to 75), details of the loft beside square corners, rectangles and partly set stations
       (71, 76 to 78), the airfoils and bodies of revolution at their limits (80 to 87), and what an
       export writes where OpenVSP cannot hold the definition as it stands (79, 88 to 92),
       creases and spirals that the check of every combination found (93 to 98), what the check asks of direction at a narrowing
-      corner (99), and a side the corners use up (100).
+      corner (99), a side the corners use up (100), and a Cobra whose section exponent passes 2 or leaves 1 (101, 102).
       Four were filed and decided 2026-12-17: a segment without stations is judged over its whole
       surface against the at-stations tolerance (OQ-DES-OML68); the Cobra is judged as any other
       difference, so an exported Cobra fails where OpenVSP's surface leaves its own formula, at the
@@ -421,7 +421,7 @@ the cowls quietly excluded.
       optionally relative to a parent segment, so that an airframe can be assembled from placed
       pieces (IP-OML-69, done); and a round run of circles takes every end cap (IP-OML-66, done).
 
-      **Delivered for today's shapes, 70 of 95 items:** the definition file and its schema, a list
+      **Delivered for today's shapes, 80 of 114 items:** the definition file and its schema, a list
       of segments each holding its copies; the import and export of today's model with its
       analysis tessellation, carrying each segment as a component and its copies as OpenVSP's
       symmetry flags; the FreeCAD solid, every segment with its copies fused into one (the views
@@ -430,24 +430,23 @@ the cowls quietly excluded.
       location, a rotation and an optional parent, through the import, the export and the
       FreeCAD solid; OpenVSP's pod, ellipsoid and body of revolution, each built exactly and carried through the import
       and export, the last with every airfoil whose formula is a polynomial, the NACA 6-series, and the cambered
-      NACA 4- and 5-digit forms fitted to theirs; OpenVSP's Cobra as its formula, read, written and carried through OpenVSP, its
-      FreeCAD solid not yet built; the import's refusal of
+      NACA 4- and 5-digit forms fitted to theirs; OpenVSP's Cobra as its formula, read, written and carried through OpenVSP, and fitted to that formula as a FreeCAD solid for every
+      exponent from 1 to 10; the import's refusal of
       what the definition cannot hold, the exact sections and loft for today's section types
       with every loft control set or blank, a rounded rectangle's square corners, spans touching a
       free-form station (`polygon` and spline sections) with their sharp points, the tool that writes
       such a station's `t` labels from its neighbors, the end caps, the FreeCAD solid, the equivalence check's
       measures, tolerances, peak search for the distance and the angle, and verdicts, for a loft and
-      over the whole surface of a pod or an ellipsoid, the
+      over the whole surface of a pod, an ellipsoid or a Cobra, the
       rendered views, and the cowl construction built on the solid, with each
       shell's wall built by exact erosion.
 
       **Not delivered:** sharp points whose two
-      sides' second derivatives along the body differ, and cusps; the Cobra's solid; the cambered 16-series and 6A-series airfoils, 4-digit airfoils with a sharp corner at maximum
+      sides' second derivatives along the body differ, and cusps; a Cobra whose section exponent changes from 1 or from 2 to above it; the cambered 16-series and 6A-series airfoils, 4-digit airfoils with a sharp corner at maximum
       camber, the Kármán–Trefftz airfoil and the table airfoils; OpenVSP's superellipse, general
       fuselage, file and pilot-view sections, and a loft to an ellipse or an airfoil. The export adds the
       stations that hold OpenVSP's surface to the solid (IP-OML-13, done), but not yet in a span of
-      rounded rectangles, in one closing to a point, or at a round, edge or sharp cap. The equivalence check cannot
-      judge a Cobra until its solid is built. On 2026-12-19 every section type was checked with every
+      rounded rectangles, in one closing to a point, or at a round, edge or sharp cap. On 2026-12-19 every section type was checked with every
       feature a body may have ([oml.md §3.12](design/oml.md#312-what-each-combination-of-features-does)). That
       added to this list a spiral corner beside a free-form station; round, edge and sharp caps on unmirrored and free-form ends; four
       creases the definition does not ask for; the direction beside a corner that narrows to a square one; and a section whose corners use up a side, beside one with a straight part there. Nothing is to do; 33 items are blocked on open questions.

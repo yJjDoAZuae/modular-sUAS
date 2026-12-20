@@ -12,11 +12,12 @@ import json
 import math
 from pathlib import Path
 
+import numpy as np
 import oml_export
 import pytest
 from conftest import requires_freecad  # noqa: E402
 from oml import definition as od
-from oml import equivalence, revolved, vsp_io
+from oml import equivalence, net, revolved, vsp_io
 from oml import placement as pl
 
 pytestmark = requires_freecad
@@ -338,12 +339,48 @@ def test_oml_equivalence_kind_surface_judged_at_stations_tolerance():
             assert not any(k.startswith("at_stations") for k in judged["verdicts"])
 
 
-def test_oml_equivalence_cobra_waits_for_solid(vsp, fc):
-    """The Cobra's solid is not built yet (IP-OML-72), so its check refuses, naming the item."""
-    tapered = od.Cobra(1.0, 2.0, 0.6, 0.5, 0.4, 3.0, 2.5, 3.0, 0.3, 0.25, 0.2, 4.0, 3.0)
-    cobra = od.Segment("Cobra", (), (), None, 33, kind=tapered, points_along=25)
-    definition = od.Definition("Cobra", (cobra,), None)
+def _cobra_report(vsp, fc, kind: od.Cobra) -> dict:
+    cobra = od.Segment("Cobra", (), (), None, 33, kind=kind, points_along=25)
     vsp.ClearVSPModel()
     vsp_io.build(vsp, cobra)
-    with pytest.raises(ValueError, match="IP-OML-72"):
-        _check(vsp, definition, fc, equivalence.Source.EXPORTED)
+    return _check(vsp, od.Definition("Cobra", (cobra,), None), fc, equivalence.Source.EXPORTED)
+
+
+def test_oml_equivalence_cobra_fails_at_its_nose(vsp, fc):
+    """OpenVSP's default Cobra, exported, fails the check where OpenVSP's surface leaves the formula,
+    in its first span behind the tip, and the report says where (oml.md section 6, OQ-DES-OML69).
+    Its solid is listed as approximated, with the errors the fit reached. FreeCAD's volume and area
+    are the formula's: half a sphere and a cylinder of radius 1 m."""
+    report = _cobra_report(vsp, fc, od.Cobra(1, 2, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 2))
+    assert report["verdict"] == "fail"
+    tolerance = report["tolerances"]["at_stations_mm"]
+    for way in equivalence.WAYS:
+        worst = report["surface"][way]
+        assert 5.0 < worst["max_mm"] / tolerance < 50.0
+        assert worst["at_m"][0] < 2.0 / 24
+    [fitted] = report["approximated"]
+    assert fitted["distance_mm"] < 2e-5 * 2000.0 and fitted["curvature"] < 0.01
+    assert fitted["caps"] == {"upper": [0.0, 0.0], "lower": [0.0, 0.0]}
+    assert report["volume"]["freecad_mm3"] == pytest.approx(5 / 3 * math.pi * 1e9, rel=5e-5)
+    assert report["wetted_area"]["freecad_mm2"] == pytest.approx(5 * math.pi * 1e6, rel=5e-5)
+
+
+def test_oml_equivalence_wider_aft_cobra_fails_along_its_aft_body(vsp, fc):
+    """A Cobra wider aft than at its nose fails along its aft body as well, where OpenVSP's line
+    starts short of the tangent point: by 4.6e-4 of the size (oml.md section 6)."""
+    kind = od.Cobra(0.8, 2.5, 0.3, 0.3, 0.3, 2.0, 2.0, 2.0, 0.6, 0.5, 0.5, 2.0, 2.0)
+    report = _cobra_report(vsp, fc, kind)
+    assert report["verdict"] == "fail"
+    solid = fc.module("oml_solid")
+    segment = od.Segment("Cobra", (), (), None, 33, kind=kind, points_along=25)
+    built = solid.build(net.control_net(segment, 1.0, pl.IDENTITY))
+    geom = vsp.FindGeoms()[0]
+    aft = []
+    for u in np.linspace(0.0, 0.5, 41):
+        for w in np.linspace(0.0, 1.0, 16, endpoint=False):
+            p = vsp.CompPnt01(geom, 0, float(u), float(w))
+            if 0.8 < p.x() < 2.6:
+                aft.append([p.x() * 1e3, p.y() * 1e3, p.z() * 1e3])
+    worst = max(solid.distances_to_solid_mm(built, aft))
+    assert worst == pytest.approx(4.6e-4 * 1200.0, rel=0.15)
+    assert worst > report["tolerances"]["at_stations_mm"]

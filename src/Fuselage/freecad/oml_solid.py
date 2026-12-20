@@ -71,6 +71,17 @@ def surface(poles, weights):
     return s
 
 
+def spline(s):
+    """A fitted surface (oml.md section 3.5): a B-spline surface of many pieces, as given."""
+    (u, v), (mu, mv) = s["knots"], s["repeats"]
+    out = Part.BSplineSurface()
+    poles = [[App.Vector(*p) for p in row] for row in s["poles"]]
+    out.buildFromPolesMultsKnots(
+        poles, mu, mv, u, v, False, False, mu[0] - 1, mv[0] - 1, s["weights"]
+    )
+    return out
+
+
 def curve(poles, weights):
     """One span of a round segment's outline as an exact rational B-spline curve: a single Bezier
     span."""
@@ -182,7 +193,10 @@ def _rim(edges, point):
 
 
 def body_faces(net):
-    """The cell's faces, repeated by each mirror plane in turn into the whole body's."""
+    """The cell's faces, repeated by each mirror plane in turn into the whole body's. A Cobra's
+    fitted surfaces are the whole body's already."""
+    if net["splines"]:
+        return [spline(s).toShape() for s in net["splines"]]
     faces = [surface(p["poles"], p["weights"]).toShape() for p in net["patches"]]
     shape = Part.Compound(faces)
     for n in net["mirror_normals"]:
@@ -411,12 +425,96 @@ def unfused_from_definition(name, u=1.0):
     return build(net.control_net(segment, u, placement.placement(source, segment)))
 
 
+#: Gauss's points and weights over -1 to 1 for a fitted surface's volume, four a piece: far more than
+#: the 1e-4 of the body its fit is held to needs.
+GAUSS = (
+    (-0.8611363115940526, 0.3478548451374538),
+    (-0.3399810435848563, 0.6521451548625461),
+    (0.3399810435848563, 0.6521451548625461),
+    (0.8611363115940526, 0.3478548451374538),
+)
+#: How many knots along a surface there are past which FreeCAD's own volume is not used.
+FEW_KNOTS = 10
+#: The distance from a mesh to a solid's surface, over the solid's length, in the volume of a solid
+#: whose fitted surfaces a cut or a union has trimmed. The volume comes out some 2e-4 of itself low.
+#: At a tenth of this the mesh of one Cobra took more than 4 GB.
+MESH_SHARE = 1e-4
+
+
+def _fitted(face):
+    surface = face.Surface
+    return surface.TypeId == "Part::GeomBSplineSurface" and surface.NbUKnots > FEW_KNOTS
+
+
+def _pieces(knots):
+    """Gauss's points in each piece between two knots, with their weights."""
+    return [
+        ((a + b + (b - a) * x) / 2.0, (b - a) / 2.0 * w)
+        for a, b in zip(knots[:-1], knots[1:], strict=True)
+        for x, w in GAUSS
+    ]
+
+
+def _swept(face):
+    """A whole spline face's volume to the origin, in mm3, and its area, in mm2, by Gauss's points in
+    each piece between two knots."""
+    surface, volume, area = face.Surface, 0.0, 0.0
+    across_body = _pieces(surface.getVKnots())
+    for u, wu in _pieces(surface.getUKnots()):
+        for v, wv in across_body:
+            normal = surface.getDN(u, v, 1, 0).cross(surface.getDN(u, v, 0, 1))
+            volume += wu * wv * surface.value(u, v).dot(normal)
+            area += wu * wv * normal.Length
+    return (-volume if face.Orientation == "Reversed" else volume) / 3.0, area
+
+
+def _flat(face):
+    """The same two of a flat end, which is convex, from its rim: the area swept by the line from a
+    point inside to each edge."""
+    inside, area = face.CenterOfMass, 0.0
+    for edge in face.Edges:
+        curve, swept = edge.Curve, App.Vector()
+        ends = edge.ParameterRange
+        inner = curve.getKnots() if curve.TypeId == "Part::GeomBSplineCurve" else []
+        knots = [ends[0], *(k for k in inner if ends[0] < k < ends[1]), ends[1]]
+        for at, weight in _pieces(knots):
+            swept += (edge.valueAt(at) - inside).cross(edge.derivative1At(at)) * weight
+        area += swept.Length / 2.0
+    return inside.dot(face.normalAt(0, 0)) * area / 3.0, area
+
+
+def volume_and_area(solid):
+    """The solid's volume, in mm3, and area, in mm2. FreeCAD's own take too few points over a surface
+    of many pieces: for a Cobra's, the volume is up to 1.3 % off and an area 0.03 %. So a body with
+    fitted faces is integrated piece by piece here."""
+    if not any(_fitted(f) for f in solid.Faces):
+        return solid.Volume, solid.Area
+    # a face of few pieces along, such as a straight aft body's, is integrated with the rest
+    splines = [f for f in solid.Faces if f.Surface.TypeId == "Part::GeomBSplineSurface"]
+    planes = [f for f in solid.Faces if f.Surface.TypeId == "Part::GeomPlane"]
+    whole = all(tuple(f.ParameterRange) == tuple(f.Surface.bounds()) for f in splines)
+    if (
+        not whole
+        or any(len(f.Edges) > 4 for f in solid.Faces)
+        or len(splines + planes) < len(solid.Faces)
+    ):
+        points, triangles = solid.tessellate(MESH_SHARE * solid.BoundBox.DiagonalLength)
+        corners = [[points[i] for i in triangle] for triangle in triangles]
+        return (
+            sum(a.dot(b.cross(c)) for a, b, c in corners) / 6.0,
+            sum((b - a).cross(c - a).Length for a, b, c in corners) / 2.0,
+        )
+    parts = [_swept(f) for f in splines] + [_flat(f) for f in planes]
+    return sum(volume for volume, _area in parts), sum(area for _volume, area in parts)
+
+
 def summary(solid):
     """What a test asks of the solid, as plain data."""
     # The default bounding box encloses each B-spline's poles, not the surface: the optimal one,
     # computed from the surface, is the body's own extent.
     box = solid.optimalBoundingBox(False, False)
     planar = [f for f in solid.Faces if f.Surface.TypeId == "Part::GeomPlane"]
+    volume_mm3, area_mm2 = volume_and_area(solid)
     return {
         "valid": solid.isValid(),
         "closed": bool(solid.Shells) and all(shell.isClosed() for shell in solid.Shells),
@@ -424,8 +522,8 @@ def summary(solid):
         "faces": len(solid.Faces),
         "planar_faces": len(planar),
         "planar_face_x_mm": sorted(f.CenterOfMass.x for f in planar),
-        "volume_mm3": solid.Volume,
-        "area_mm2": solid.Area,
+        "volume_mm3": volume_mm3,
+        "area_mm2": area_mm2,
         "bound_box_mm": [box.XMin, box.YMin, box.ZMin, box.XMax, box.YMax, box.ZMax],
     }
 

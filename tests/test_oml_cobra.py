@@ -4,7 +4,7 @@ written to the definition and OpenVSP's own component.
 The Cobra is defined by OpenVSP's `CobraGeom.cpp` as a formula: at each position along the body a
 section that is a superellipse above and below z = 0, whose half-width and half-heights follow
 outlines made of a superellipse nose joined to a straight line to the aft section. `oml.cobra`
-evaluates it; OpenVSP draws it as cubic patches. Its FreeCAD solid is IP-OML-72's.
+evaluates it; OpenVSP draws it as cubic patches. Its FreeCAD solid is `test_oml_cobra_fit.py`'s.
 """
 
 import math
@@ -278,13 +278,6 @@ def test_oml_cobra_scales_lengths_not_exponents():
     for f in od.COBRA_FIELDS:
         factor = 1.0 if f in od.COBRA_POWERS else 2.0
         assert getattr(got, f) == getattr(c, f) * factor
-
-
-def test_oml_cobra_solid_not_built_yet():
-    """The Cobra's FreeCAD solid is IP-OML-72's; until then asking for it is refused, naming it."""
-    segment = od.Segment("C", (), (), None, 9, kind=CASES["tapered"], points_along=10)
-    with pytest.raises(ValueError, match="IP-OML-72"):
-        net.control_net(segment)
 
 
 def test_oml_cobra_export_import_round_trip(vsp, tmp_path: Path):

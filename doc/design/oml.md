@@ -58,8 +58,8 @@ that the cowls are cut from. The equivalence check compares the solid with OpenV
 evaluation of the same `.vsp3`. The path below is built for today's section types, with
 controls set or left blank. Not yet built: a square corner whose two sides' second derivatives along the body differ
 (IP-OML-73, open in OQ-DES-OML71); the table airfoils, the cambered 16-series, the Kármán–Trefftz airfoil and some 4-digit mean lines
-(IP-OML-88 to IP-OML-90), and any airfoil at a station; the Cobra
-(IP-OML-50, IP-OML-78, IP-OML-55); and an export that holds
+(IP-OML-88 to IP-OML-90), and any airfoil at a station (IP-OML-50, IP-OML-78); a Cobra whose section exponent leaves 1 or passes from 2 to above it
+(IP-OML-113 and IP-OML-114, open in OQ-DES-OML101 and OQ-DES-OML102); and an export that holds
 the equivalence tolerances in a span of rounded rectangles, in a span closing to a point, and at a round, edge or
 sharp cap on an angled end, and one whose slew tips a section past its corner (IP-OML-92 to IP-OML-95, open in OQ-DES-OML88 to OQ-DES-OML91).
 
@@ -1759,8 +1759,8 @@ The OML solid must:
 
 ### 3.5 Approximated cross-sections — the superellipse
 
-**Implemented for airfoils** (§3.10, IP-OML-52), **not yet for the superellipse** as a fuselage
-section, decided 2026-12-18 (§3.1; IP-OML-77), **or the Cobra** (§3.11, IP-OML-72). No FreeCAD curve type represents a superellipse exactly, but for a
+**Implemented for airfoils** (§3.10, IP-OML-52) **and the Cobra** (§3.11, IP-OML-72), **not yet for the superellipse** as a fuselage
+section, decided 2026-12-18 (§3.1; IP-OML-77). No FreeCAD curve type represents a superellipse exactly, but for a
 few exponents: in general it is not a ratio of polynomials, so no NURBS reproduces it. These
 sections form a second class, **approximated to a stated tolerance**, kept visibly separate from
 the exact types of §3.1:
@@ -1801,7 +1801,7 @@ the exact types of §3.1:
 
    The fit takes the fewest poles that pass, since more can add extrema; in practice it is quintic,
    since no cubic fit of a superellipse passed. For a surface fit, the Cobra, the checks apply to its
-   sections across the body and to its outlines. **Not yet implemented** for a surface (IP-OML-72).
+   sections across the body and to its outlines (§3.11, IP-OML-72).
 
    **How the fit is made** ([`oml/approximate.py`](../../src/Fuselage/tools/oml/approximate.py)).
    The formula is given with its first two derivatives, so the checks use its own curvature. The fit is
@@ -1818,8 +1818,8 @@ the exact types of §3.1:
    ([curvature_steps.md §1](../algorithms/curvature_steps.md#1-two-curves-and-one-transition)). Where
    half is too little it takes nine tenths.
 
-   **Next to the axes of a superellipse** (decided 2026-12-19, [OQ-DES-OML70](#open-questions); **not yet
-   implemented** for a section, IP-OML-77). The exponent $m$ on $y$ shapes the top and bottom, and $n$ on $z$ the two widest
+   **Next to the axes of a superellipse** (decided 2026-12-19, [OQ-DES-OML70](#open-questions); implemented for the Cobra's exponents, 1 to 10, IP-OML-72;
+   **not yet implemented** for a section, IP-OML-77). The exponent $m$ on $y$ shapes the top and bottom, and $n$ on $z$ the two widest
    points, in the same way; this describes the top. The formula's curvature there is finite or reaches zero gradually for $m$ of 1/3 or less, 1/2, 1,
    2, and 3 or more, and the fit follows it to the axis. Otherwise the last stretch is a **cap**, a polynomial that meets the rest of the
    curve with the same position, direction and curvature. With $y$ the distance from the axis, or for a cusp $d$ the distance
@@ -1836,6 +1836,14 @@ the exact types of §3.1:
    cap's two ends. Inside a cap the distance limit and the count of extrema hold; outside it every limit does. Where the largest curvature is
    infinite, the curvature is held within 1 % of the formula's own at each point instead. The report gives each cap's
    length. The knots beside an axis are crowded toward it, each piece at most some four times as long as the one before, without which the fit ripples.
+
+   Rounding and smoothness bound the caps near three exponents, so that every exponent is built:
+
+   - *Just above 2* the place where the two straight lines meet would run into the axis. It is held at 0.02 of the cap's length or more, leveling off there from an exponent of about
+     2.08. The curvature on the axis is still exactly zero. The height there is up to $3.4 \times 10^{-7}$ of the half-width below the formula's, a sixtieth of the distance limit.
+   - *Between 2.99 and 3* the two lines are nearly one, and rounding would decide where they meet. The place goes evenly to a third of the cap instead.
+   - *Just above 1* the sides are so nearly straight that double precision does not hold their curvature to 1 % of its own value. An error in curvature is judged there over
+     no less than $1.6 \times 10^{-4}$ rad divided by the distance from the axis, the angle through which a side turns that bows by the distance limit.
 
    ![a superellipse with the exponent that shapes each axis point, the top for six values of m, and the curvature beside the axis for two of them with and without a cap](img/oml_approximated/superellipse_axis.svg)
 
@@ -3142,9 +3150,8 @@ Data: [oml47_airfoil_sections.csv](../data/oml47_airfoil_sections.csv),
 
 ### 3.11 Other OpenVSP bodies
 
-**Decided 2026-12-15 ([OQ-DES-OML49](#open-questions)). The pod and the ellipsoid are
-implemented** (IP-OML-53, IP-OML-54), and the Cobra up to its FreeCAD solid (IP-OML-55; the
-solid is IP-OML-72). Besides the lofted segment and the body of revolution, a segment may be one of three
+**Decided 2026-12-15 ([OQ-DES-OML49](#open-questions)). The pod, the ellipsoid and the Cobra are
+implemented** (IP-OML-53 to IP-OML-55, IP-OML-72), but for two kinds of blend of the Cobra's exponents, below. Besides the lofted segment and the body of revolution, a segment may be one of three
 more of OpenVSP's body components, each holding OpenVSP's own parameters and read and written as
 that component. Each is defined in its own frame from its own origin along $+x$, and placed in the
 model as every segment is (§2.1; [OQ-DES-OML64](#open-questions)):
@@ -3303,8 +3310,34 @@ exponent is 1, though a Cobra with every exponent 1 is on the formula to roundin
 than at its nose, where OpenVSP's tangent search stops short; and sections much taller than they
 are wide, which its cubics around the section cannot hold, up to 3 % of the size on a nose of no
 width, though they meet the formula's outlines. §6 judges all three as differences
-([OQ-DES-OML69](#open-questions)). FreeCAD's solid, the formula fitted as a B-spline surface by
-§3.5, is **not yet implemented** (IP-OML-72).
+([OQ-DES-OML69](#open-questions)).
+
+**The Cobra's solid** (built 2026-12-19, IP-OML-72, [`oml/cobra_fit.py`](../../src/Fuselage/tools/oml/cobra_fit.py) and
+[`oml/superellipse.py`](../../src/Fuselage/tools/oml/superellipse.py)). The formula is fitted as four B-spline surfaces, one for each quarter of the body between
+$y = 0$ and $z = 0$. FreeCAD is given their poles and knots, and closes the aft end with a flat face.
+
+- **The formula separates.** A point of the surface is $(x,\; W\,\eta,\; H\,\zeta)$, where $(\eta, \zeta)$ is a point of the superellipse of half-width and half-height 1 with the
+  section's exponent. So the surface is made from curves: along the body $x$, $W$, $H_U$, $H_L$ and the two exponents, and around it the superellipse
+  of each exponent. Each curve is a run of quintic pieces that take its own value and first two derivatives at their ends, so every surface is
+  continuous in curvature both ways.
+- **Around the body** the superellipse is built with the caps of §3.5. Where every section of a half is an ellipse the surface is a rational conic around
+  the body, which is exact. A half whose exponent changes uses the same knots for every section, placed so that each section's cap ends at the same knot. Between 1 and 2
+  a cap's length grows without limit as the exponent nears 2, and from 1.98 the knots stop following it.
+  Below 2 a cap ends inside the formula's half-width, by at most 0.002 % of it, and from 2 up it does not. Each section is widened by that amount, so that an upper and
+  a lower half of different exponents have the same edge along the side.
+- **Along the body** the parameter is the length along the nose's curve at its largest radius, and then the distance. The nose's curve is blunt at the tip, where $x$ would not do as a parameter.
+  The outlines have the same caps, at the tip and at the nose's top.
+- **Where an outline's curvature steps,** from the nose's curve to the straight aft line, or at the start of a blend of exponents, the fit goes evenly from one side to the
+  other over a window, as §3.5 does at any step. A window across the nose's top may be shorter than the cap there. It then starts from the cap, and the rest of the cap is kept before it.
+- **At a crease** the surface is split into two that meet in an edge, and the crease is kept. An outline that is one line from the tip is built as one.
+- **The limits** are §3.5's. An outline's cap or window takes at most two fifths of the distance, a section's cap a half, and a blend's window a quarter, so
+  that they still fit where they meet. The pieces are halved where a section or an outline misses a limit, checked against the formula at 9 places along and 13 around each
+  piece. One that needs more than eight rounds is refused. None did among 1140 random Cobras: 820 over the whole range of exponents, whose radii were 0 in many, and 320 whose aft radii were
+  close to the nose's.
+
+A fit takes 1 to 15 seconds and a quarter some 150 by 100 poles. Two kinds of blend are refused, naming the open question, because the section's curve changes kind on the way: a half whose
+exponent is 2 or less at one end and above 2 at the other ([OQ-DES-OML101](#open-questions), IP-OML-113, **not yet implemented**), and one whose exponent is 1 at one end
+only ([OQ-DES-OML102](#open-questions), IP-OML-114, **not yet implemented**).
 
 **The stack is a kind of segment** (decided 2026-12-15, [OQ-DES-OML53](#open-questions)). It holds
 a chain of sections, each placed from the one before by OpenVSP's three offsets (`XDelta`,
@@ -3401,7 +3434,7 @@ The bodies that are not lofts take fewer features. None has stations, loft contr
 | Round run of circles (§3.9) | every plane through its axis | built | built, with stations added as for circles | caps on an angled end, OQ-DES-OML96 |
 | Revolved cross-section (§3.9) | every plane through its axis | built | built | [OQ-DES-OML80](#open-questions), and the airfoils' own questions, OQ-DES-OML81 to 86 |
 | Pod, ellipsoid (§3.11) | where the shape has them | built | built | nothing |
-| Cobra (§3.11) | where the shape has them | built, up to its solid | built | IP-OML-72 |
+| Cobra (§3.11) | where the shape has them | built | built | exponents that leave 1, OQ-DES-OML102, or pass from 2 to above it, OQ-DES-OML101 |
 | Stack (§3.11) | where every station's placement keeps the plane | built | built, with its own stations | OQ-DES-OML92 |
 
 **Creases that are accepted.** Beside a free-form station points are joined at equal $t$, as OpenVSP joins them
@@ -3829,7 +3862,7 @@ points around the body at that u coincide, within 10⁻⁹ of the size, and on t
 parameter derivatives are parallel or one vanishes. The solid's faces are sampled on a 25 by 25 grid
 of each face's parameters, planar faces left out, and OpenVSP's surface on the 41 by 64 grid used
 between the stations, searched between its points as there (IP-OML-70).
-At a crease of the solid, such as a spindle's widest circle or a flat end's edge, the angle is to the
+At a crease of the solid, such as a spindle's widest circle or a flat end's edge, or within the distance tolerance of one, the angle is to the
 nearer of the two faces' normals, whichever surface the point is taken from, since OpenVSP's surface just
 beside its own crease has one side's. A revolved cross-section's poles are at the ends of its section
 (OpenVSP's w), not at the ends of u, and OpenVSP gives no normal along a section's front and rear edges,
@@ -3843,7 +3876,13 @@ nose, OpenVSP stops its search for the tangent point short of it, so its aft lin
 4.6 × 10⁻⁴ of the size from the formula. An exported Cobra therefore fails the check at its nose,
 and a wider-aft Cobra along its aft body as well. The report states where the largest difference
 lies, so that the failing verdict tells the analyst that OpenVSP's model of the Cobra differs from
-its definition there. **Not yet implemented** (IP-OML-71).
+its definition there (implemented 2026-12-19, IP-OML-71). On OpenVSP's default Cobra the difference is 6.9 mm on a body 2 m wide, within the first
+span. The report also lists the Cobra as approximated, with the distance and curvature its fit reached, the length of each half's caps, and the stretches where
+an outline's curvature is not the formula's.
+
+**The volume and area of a fitted surface are integrated piece by piece** between its knots in `oml_solid.volume_and_area`. FreeCAD's own `Shape.Volume` takes too few points over a surface
+of so many pieces, and was off by up to 1.3 % on the Cobras measured, more than the check's 0.5 %. Its `Shape.Area` was off by up to 0.03 %. Where a cut or a union has trimmed a fitted surface, both are
+those of a mesh within $10^{-4}$ of the body's length instead, the volume about 0.02 % low.
 
 The between-stations tolerance must admit the loft of §3.3
 ([OQ-DES-OML2](#open-questions)), since a loft without OpenVSP's ridge differs
@@ -4054,6 +4093,8 @@ judged (§6).
 | OQ-DES-OML98 | Is the crease behind a tip removed, where the tip's opposite sides differ and the next station is skewed, tapered or rolled? | Blocking IP-OML-108 |
 | OQ-DES-OML99 | What does the equivalence check require of direction beside a corner that narrows to a square one, where its radius is smaller than the distance the surfaces may be apart? | Blocking IP-OML-110 |
 | OQ-DES-OML100 | How is a side lofted that the corners use up at one station and not at the next? | Blocking IP-OML-111 |
+| OQ-DES-OML101 | How is a Cobra built where its section exponent passes from 2 to above it, and the curvature on the axes drops to zero? | Blocking IP-OML-113 |
+| OQ-DES-OML102 | How is a Cobra built where its section exponent leaves 1, and its sharp corners become rounded ones? | Blocking IP-OML-114 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -10079,7 +10120,8 @@ project owner's own requirement: it is a defining feature of the superellipse.
 
 **Caveats**
 
-- The curves were measured as numerical pieces, not yet built in FreeCAD.
+- The curves were measured as numerical pieces. Those for exponents from 1 to 10 are now built in FreeCAD, as the Cobra's sections (IP-OML-72).
+- Where the exponent itself changes along a body, the caps change kind at 1 and at 2; OQ-DES-OML101 and OQ-DES-OML102 ask how that is built.
 - A cusp between 1/3 and 1/2, or at 1/2 and at 1/3 and below, stays a cusp; how it is lofted is OQ-DES-OML75.
 - For an exponent just above 1 the curve turns on its axis with a radius far below a printed wall's thickness, so the wall's inside
   has a corner there, as the formula's own offset does. The offset was not measured.
@@ -12418,6 +12460,114 @@ The spans of alternative 2 were built in FreeCAD: from the capsule-shaped sectio
 corners, each leaving straight, at an angle, with a slew and with the controls left blank. All 12 are one valid closed solid. Alternative 3 was not
 built in FreeCAD. Its patches are of the same kind as alternative 2's, with a higher degree along the body.
 
+### OQ-DES-OML101 — How a Cobra is built where its section exponent passes from 2 to above it — OPEN
+
+**Problem**
+
+Every section of OpenVSP's Cobra is a superellipse, whose exponent sets how square it is: at 2 it is an ellipse, and above 2 its top and sides grow
+flatter. The exponent may change along the body, from the nose's value to the aft end's. FreeCAD builds the body as one smooth surface along its length, fitted to the
+formula within 0.002 % of the body's size.
+
+At an exponent of exactly 2 the section's curvature at its top, and at its other three axis points, is an ellipse's. Just above 2 it is zero there: that is a defining
+feature of the superellipse, and is kept (§3.5, decided in OQ-DES-OML70). So at the station where the exponent leaves 2 the curvature at those four points steps from the ellipse's to zero,
+within a width of at most 0.01 of the half-width. One surface that is continuous in curvature cannot hold both. Panel A of the figure shows the curvature beside the top for exponents of 2, 2.01 and 2.1.
+
+![curvature beside the axis for exponents at and above 2, the top of the section at and just above an exponent of 1, and the two ways to join the surfaces at the station](img/oml_approximated/kind_change.svg)
+
+Every Cobra is affected whose exponent is 2 or less at one end and above 2 at the other, above or below: a round nose that becomes a squarish body is a
+common one. They are refused until this is decided. A Cobra whose exponent stays above 2, or at 2 or below, is built. The sections on
+either side of the station stay as decided in both alternatives: an ellipse at 2, and zero curvature on the axes above it.
+
+**Alternatives**
+
+1. **Two surfaces joined along one edge.** The body is split at the station. Each side is fitted on its own, and the two meet along an edge whose tolerance covers the small
+   distance between them.
+   *Benefits.* One face more for each quarter of the body, and each meets every limit of §3.5. All four blends measured are one valid closed solid that can be cut and meshed.
+   *Drawbacks.* The two sides differ beside the four axis points by up to $3.4 \times 10^{-7}$ of the half-width, a sixtieth of the distance the design allows. FreeCAD's edge there
+   has a tolerance of 0.001 to 0.007 mm on a body 1.2 m wide, in place of 0.0000001 mm.
+   *Prerequisites.* None.
+2. **Strips that close to a point.** The stretch beside each axis point where the curvature falls to zero becomes a face of its own, a strip that narrows
+   to a point at the station. The surfaces on either side then meet exactly.
+   *Benefits.* No step at the station; the edges agree within 0.00002 mm.
+   *Drawbacks.* The body has 17 faces in place of 9, eight of them strips at most 0.6 to 1.0 mm wide on a body 0.6 m wide at its aft end, which an offset or a Boolean operation is most likely to
+   fail on. Beside its point a strip's curvature is wrong by nearly all of the largest, however many pieces it is given, since the strip
+   has no width there to hold it.
+   *Prerequisites.* §3.5's curvature limit would have to be lifted beside each point.
+
+**Recommendation**
+
+Alternative 1. The step it leaves is far below the distance the design allows everywhere, its faces are ordinary ones that meet every limit, and
+the strips of alternative 2 are the kind of sliver that later modeling fails on.
+
+**Evidence**
+
+*2026-12-19.* Each alternative was fitted, and then built in FreeCAD, on a Cobra 4 m long and 1.2 m wide, and on OpenVSP's default Cobra for the blend to 3
+([oml101_kind_change.csv](../data/oml101_kind_change.csv)):
+
+| Exponent | Alternative | Faces | Distance over size (limit $2 \times 10^{-5}$) | Curvature miss (limit 1 %) | Edge tolerance | Solid |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 to 2.5 | 1 | 9 | $1.8 \times 10^{-5}$ | 0.9 % | 0.0013 mm | valid, closed |
+| 2 to 3 | 1 | 9 | $1.8 \times 10^{-5}$ | 0.8 % | 0.001 mm | valid, closed |
+| 2 to 4 | 1 | 9 | $1.7 \times 10^{-5}$ | 0.9 % | 0.001 mm | valid, closed |
+| 1.5 to 3 | 1 | 9 | $1.9 \times 10^{-5}$ | 0.9 % | 0.0069 mm | valid, closed |
+| 2 to 2.5 | 2 | 17 | $1.7 \times 10^{-5}$ | 0.1 %, and 99 % in the strips | 0.00002 mm | valid, closed |
+| 2 to 4 | 2 | 17 | $1.7 \times 10^{-5}$ | 0.2 %, and 97 % in the strips | 0.00002 mm | valid, closed |
+
+FreeCAD's sewing does not close alternative 1's edge by a larger sewing tolerance alone; the faces' own tolerance has to be raised to the step first. Every
+solid was cut in half and meshed. Offsets were not measured for either. A blend from above 2 that reaches exactly 2 at the aft
+end, where there is no surface beyond, was not measured.
+
+### OQ-DES-OML102 — How a Cobra is built where its section exponent leaves 1 — OPEN
+
+**Problem**
+
+Every section of OpenVSP's Cobra is a superellipse, and its exponent may change along the body, from the nose's value to the aft end's. At an exponent of exactly 1 the section is four straight
+lines that meet at a corner on each axis, and the corner is kept (§3.5). Just above 1 the sides are still nearly straight, but the formula's
+curvature at each corner is infinite, which no polynomial surface can hold. There the section is rounded over a short *cap*, the longest that
+stays within half of the distance the design allows, as decided in OQ-DES-OML70.
+
+So where the exponent leaves 1 the section steps from a sharp corner to one rounded over $5 \times 10^{-5}$ of the half-width to either side: 0.03 mm on a body 1.2 m
+wide. The corner's top is then $2 \times 10^{-5}$ of the half-width lower, 0.012 mm. One smooth surface cannot change from one to the other. Panel B of the figure in OQ-DES-OML101 shows the two.
+
+Every Cobra is affected whose exponent is 1 at one end and more at the other, above or below. They are refused until this is decided. A Cobra whose exponent is 1 throughout, or above 1
+throughout, is built. In both alternatives the section at 1 keeps its sharp corners. A blend from 1 to above 2 passes 2 as well, where
+OQ-DES-OML101 decides.
+
+**Alternatives**
+
+1. **Two surfaces joined along one edge.** The body is split at the station where the exponent leaves 1. The rounded corners start there at their full size,
+   and the edge's tolerance covers the distance between the two sides.
+   *Benefits.* One face more for each quarter of the body, each meeting every limit of §3.5. Both blends measured are one valid closed solid that can be cut and meshed.
+   *Drawbacks.* The two sides differ at the corners by up to $2 \times 10^{-5}$ of the half-width, which is within the distance the design allows but sixty times the step of
+   OQ-DES-OML101. FreeCAD's edge there has a tolerance of 0.0085 mm on a body 1.2 m wide.
+   *Prerequisites.* None.
+2. **Rounding that grows from nothing.** The caps become strips of their own that narrow to a point at the station, so that the corner opens into a
+   rounding gradually.
+   *Benefits.* No step at the station; the edges agree within 0.0000001 mm.
+   *Drawbacks.* The caps are shorter than decided beside the station, with a curvature that grows without limit toward it. No number of pieces holds the curvature beside
+   them: the surfaces miss it by up to 160 times the formula's own, and the strips by up to 3,300 times. The distance misses its limit as well, at $3.2 \times 10^{-5}$ of the size with the pieces
+   measured. The body has 17 faces in place of 9, eight of them strips up to about 1 mm wide.
+   *Prerequisites.* §3.5's limits would have to be lifted over a stretch behind the station.
+
+**Recommendation**
+
+Alternative 1, as recommended for OQ-DES-OML101, and for the same reasons. The step is larger here, but it is the distance by which
+the decided caps already round every corner of an exponent just above 1.
+
+**Evidence**
+
+*2026-12-19.* Each alternative was fitted, and then built in FreeCAD, on a Cobra 4 m long and 1.2 m wide
+([oml101_kind_change.csv](../data/oml101_kind_change.csv)):
+
+| Exponent | Alternative | Faces | Distance over size (limit $2 \times 10^{-5}$) | Curvature miss (limit 1 %) | Edge tolerance | Solid |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 to 1.5 | 1 | 9 | $1.9 \times 10^{-5}$ | 0.7 % | 0.0085 mm | valid, closed |
+| 1 to 2 | 1 | 9 | $1.9 \times 10^{-5}$ | 0.7 % | 0.0085 mm | valid, closed |
+| 1 to 1.5 | 2 | 17 | $3.2 \times 10^{-5}$ | 160 times, and 3,300 times in the strips | 0.0000001 mm | valid, closed |
+
+Halving alternative 2's pieces along the body, from 54 to 216, changed neither of its curvature misses. A blend that reaches exactly 1 at the aft end, where
+there is no surface beyond, was not measured.
+
 ## Test Strategy
 
 ### Unit Tests
@@ -12496,7 +12646,19 @@ built in FreeCAD. Its patches are of the same kind as alternative 2's, with a hi
 | `test_oml_cobra_refused` | An exponent of 0.9 or 11; a nose or aft length of 0; a negative radius; no width; no height; an unknown key; 11 points around; the plane $z = 0$ with upper and lower unequal | Each refused, naming the segment and the field |
 | `test_oml_cobra_symmetry` | Cobras with upper and lower unequal, equal, square and round | Symmetric about $y = 0$ always, $z = 0$ where upper equals lower, $y = \pm z$ where square, any axial plane where round |
 | `test_oml_cobra_scales_lengths_not_exponents` | A Cobra at unit size 2 | Every length and radius doubled, every exponent kept |
-| `test_oml_cobra_solid_not_built_yet` | A Cobra's control net asked for | Refused, naming IP-OML-72 |
+| `test_oml_superellipse_curvature_zero_on_axis` | Superellipses with exponents from just above 2 to 10 | Curvature and slope exactly 0 on the axis; the height there within $4 \times 10^{-7}$ of the formula's |
+| `test_oml_superellipse_cap_meets_formula` | Exponents from 1.001 to 2.9999 | The cap continuous with the formula in height, slope and second derivative at its end, and at its bend; within half the distance limit |
+| `test_oml_superellipse_kinds_without_cap` | Exponents of 1, 2 and 3 | No cap: straight, a circle, and the formula itself |
+| `test_oml_superellipse_bend_is_continuous_in_exponent` | Exponents from 2 to 3, 0.001 apart | The place where the cap's two lines meet moves by less than 0.002 of the cap each time |
+| `test_oml_cobra_fit_within_distance` | Sixteen Cobras: every exponent 1, 1.5 and 10, two blends, a crease, a pointed aft end, a nose without width, wider aft, two whose straight line starts inside the cap at the nose's top, and three whose halves have different exponents, one of them creased | Every point sampled on the poles FreeCAD is given within 0.002 % of the size of the formula |
+| `test_oml_cobra_fit_halves_meet_at_side` | The same Cobras | The upper and lower surfaces have one edge along the side |
+| `test_oml_cobra_fit_beside_special_exponents` | Every exponent $10^{-9}$ from 1, 2 or 3 | Fitted within both limits |
+| `test_oml_cobra_fit_blends` | Exponents from 1.001 to 1.99, 2.001 to 3, 3 to 2.01 and 2.5 to 10 | One surface a quarter, within both limits |
+| `test_oml_cobra_fit_sections_flat_on_axes` | Cobras with exponents above 2 | Every section's last three poles level at both axes: zero curvature there |
+| `test_oml_cobra_fit_exponent_2_is_exact` | The default Cobra | Rational conics around the body |
+| `test_oml_cobra_fit_keeps_crease` | The creased Cobra with round sections | Two surfaces a quarter meeting in one edge at the nose's top, with the two outlines' slopes |
+| `test_oml_cobra_fit_open_blends_name_question` | Exponents that leave 1 or pass from 2 to above it | Refused, naming OQ-DES-OML102, OQ-DES-OML101 or both |
+| `test_oml_cobra_net_closes_aft_end_with_area_only` | The default and the pointed-aft Cobra | A flat end on the first only |
 | `test_oml_cobra_export_import_round_trip` | A tapered Cobra placed, turned, with the plane $y = 0$ | Exported as OpenVSP's Cobra with `NoseULSymm` cleared; imported back with the same parameters, tessellation and placement |
 | `test_oml_cobra_import_reads_symmetry_flags` | OpenVSP's Cobra with its symmetry flags set and different lower values given | The lower values read are the upper ones, as OpenVSP builds them |
 | `test_oml_cobra_import_reads_exponents_below_2` | OpenVSP's Cobra with exponents of 1.5, 1 and 1.2 | Read as they are, and written to the definition file and back unchanged |
@@ -12828,7 +12990,10 @@ built in FreeCAD. Its patches are of the same kind as alternative 2's, with a hi
 | `test_oml_equivalence_kind_whole_surface` | A pod 4 m long of fineness 5, an ellipsoid of radii 1, 0.5 and 0.3 m, and a tilted ring of a 2 m by 0.4 m ellipse, 4 m across, and a spindle of two cones 1 m across, each exported | The report names the kind, has no at-stations or between-stations measures, and gives the whole surface both ways with where its largest distance lies; OpenVSP's surface lies 0.157 mm from the pod's solid, 0.187 mm from the ellipsoid's 0.485 mm from the ring's and 0.098 mm from the spindle's, within 2 %; the poles, and the ring's front and rear edges, are skipped by the angle; the verdict is pass, against tolerances of 0.32, 0.2, 0.9 and 0.2 mm, the spindle's crease included |
 | `test_oml_equivalence_kind_sizes` | The same pod at `U` = 1, the ellipsoid at `U` = 2, and the tapered Cobra of `test_oml_cobra.py` | Sizes of 1.6 m, 2.0 m and 1.2 m; the Cobra's at-stations tolerance is 0.02 % of its size |
 | `test_oml_equivalence_kind_surface_judged_at_stations_tolerance` | A pod's report with the surface distance at its at-stations tolerance, and at 1.5 times it, judged as exported and as authored | At the tolerance, pass for both; over it, fail for both, naming the surface both ways; no at-stations verdict is given |
-| `test_oml_equivalence_cobra_waits_for_solid` | The tapered Cobra in OpenVSP | The check refuses, naming IP-OML-72, since the Cobra's solid is not built yet |
+| `test_oml_cobra_solid_is_formula` | The sixteen Cobras above, built in FreeCAD | One valid closed solid each; points, extent and volume the formula's |
+| `test_oml_cobra_trimmed_volume` | A creased Cobra cut in half at its mirror plane | Half the whole's volume within 0.04 % |
+| `test_oml_equivalence_cobra_fails_at_its_nose` | OpenVSP's default Cobra, exported | Fails, the largest difference both ways in OpenVSP's first span; listed as approximated with its fit's errors; volume and area of half a sphere and a cylinder |
+| `test_oml_equivalence_wider_aft_cobra_fails_along_its_aft_body` | A Cobra wider aft than at its nose | Fails along its aft body as well, by $4.6 \times 10^{-4}$ of the size within 15 % |
 | `test_oml_loft_patches_are_the_defining_formula` | Today's spans | Each patch equals the span's formula, evaluated independently with the controls spread by the quintic, to rounding |
 | `test_oml_two_spans_square_is_parameterized_differently_in_each_span` | A square between two spans | Its half sides' end slopes differ between the spans (§3.3 item 5) |
 | `test_oml_two_spans_patches_are_the_span` | The two spans' patches built in FreeCAD | Equal to the spans' formula, to 10⁻¹⁵ m |

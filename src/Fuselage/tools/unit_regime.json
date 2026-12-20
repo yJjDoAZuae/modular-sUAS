@@ -1269,6 +1269,162 @@
    "reason": "the bisection stop for the outline's tangent point, relative to the nose radius",
    "unit": "none"
   },
+  "oml.cobra_fit.ACROSS": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.cobra_fit.ACROSS_SHARE": {
+   "reason": "a share of the curvature limit",
+   "unit": "none"
+  },
+  "oml.cobra_fit.AFT": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.cobra_fit.ALONG": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.cobra_fit.BELOW_ELLIPSE": {
+   "reason": "an exponent",
+   "unit": "none"
+  },
+  "oml.cobra_fit.BEND_SHARE": {
+   "reason": "a share of the curvature limit",
+   "unit": "none"
+  },
+  "oml.cobra_fit.BENT_AT": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.cobra_fit.BLEND": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.cobra_fit.CAP_LAW": {
+   "reason": "an exponential's coefficients",
+   "unit": "none"
+  },
+  "oml.cobra_fit.CHECKED_ACROSS": {
+   "reason": "shares of a piece's parameter",
+   "unit": "none"
+  },
+  "oml.cobra_fit.CHECKED_ALONG": {
+   "reason": "shares of a piece's parameter",
+   "unit": "none"
+  },
+  "oml.cobra_fit.CHECKED_OUTLINE": {
+   "reason": "shares of a piece's parameter",
+   "unit": "none"
+  },
+  "oml.cobra_fit.CLOSE_TO_CAP": {
+   "reason": "a share of a cap's length",
+   "unit": "none"
+  },
+  "oml.cobra_fit.CONIC": {
+   "reason": "poles of a circle of radius 1",
+   "unit": "none"
+  },
+  "oml.cobra_fit.CONIC_WEIGHTS": {
+   "reason": "a rational conic's weights",
+   "unit": "none"
+  },
+  "oml.cobra_fit.CROWDED": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.cobra_fit.FIRST_BY_FIVE": {
+   "reason": "a difference formula's coefficients",
+   "unit": "none"
+  },
+  "oml.cobra_fit.FIVE": {
+   "reason": "counts of steps",
+   "unit": "none"
+  },
+  "oml.cobra_fit.FOLLOWED": {
+   "reason": "an exponent",
+   "unit": "none"
+  },
+  "oml.cobra_fit.IN_CAP": {
+   "reason": "a share of a half's parameter",
+   "unit": "none"
+  },
+  "oml.cobra_fit.IN_WINDOW": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.cobra_fit.LEAST_POWER_STEP": {
+   "reason": "a step of an exponent",
+   "unit": "none"
+  },
+  "oml.cobra_fit.LEVELS_OFF": {
+   "reason": "a difference of exponents",
+   "unit": "none"
+  },
+  "oml.cobra_fit.MM_PER_M": {
+   "reason": "the equivalence report's distances are in mm",
+   "unit": "none"
+  },
+  "oml.cobra_fit.NEAR_TOP": {
+   "reason": "a ratio",
+   "unit": "none"
+  },
+  "oml.cobra_fit.OPENING": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.cobra_fit.OPENS_AT": {
+   "reason": "a share of a half's parameter",
+   "unit": "none"
+  },
+  "oml.cobra_fit.OUTLINE_LIMIT": {
+   "reason": "a share of the body's size",
+   "unit": "none"
+  },
+  "oml.cobra_fit.OUTLINE_SHARE": {
+   "reason": "a share of the distance limit",
+   "unit": "none"
+  },
+  "oml.cobra_fit.POWER_SHARE": {
+   "reason": "a share of the distance limit",
+   "unit": "none"
+  },
+  "oml.cobra_fit.POWER_STEP": {
+   "reason": "a step of an exponent",
+   "unit": "none"
+  },
+  "oml.cobra_fit.POWER_STEPS_TO_2": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.cobra_fit.ROUNDS": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.cobra_fit.SAME": {
+   "reason": "a share of the nose's length",
+   "unit": "none"
+  },
+  "oml.cobra_fit.SECOND_BY_FIVE": {
+   "reason": "a difference formula's coefficients",
+   "unit": "none"
+  },
+  "oml.cobra_fit.STEEPEST": {
+   "reason": "the argument of a hyperbolic sine",
+   "unit": "none"
+  },
+  "oml.cobra_fit.STRAIGHT_TURN_RAD": {
+   "reason": "the angle a nearly straight side turns through",
+   "unit": "rad"
+  },
+  "oml.cobra_fit.WIDEST": {
+   "reason": "a ratio",
+   "unit": "none"
+  },
+  "oml.cobra_fit.WINDOW_CHECKS": {
+   "reason": "a count",
+   "unit": "none"
+  },
   "oml.definition.AXIS_COUNT_RANGE": {
    "reason": "counts of OpenVSP copies about an axis (Sym_Rot_N)",
    "unit": "none"
@@ -1777,6 +1933,10 @@
    "reason": "harmonic numbers",
    "unit": "none"
   },
+  "oml.net.INNER_REPEATS": {
+   "reason": "a knot's multiplicity",
+   "unit": "none"
+  },
   "oml.net.MM_PER_M": {
    "reason": "the one conversion from the construction's SI to FreeCAD's millimeters, where the control net is handed to FreeCAD (oml.md section 2.5)",
    "unit": "none"
@@ -1883,6 +2043,46 @@
   },
   "oml.stack.ROWS_OF_A_STATION": {
    "reason": "a count of rows of control points",
+   "unit": "none"
+  },
+  "oml.superellipse.CAP_SHARE": {
+   "reason": "a share of the distance limit",
+   "unit": "none"
+  },
+  "oml.superellipse.GRADUAL_BEND": {
+   "reason": "a share of a cap's length",
+   "unit": "none"
+  },
+  "oml.superellipse.GRADUAL_POWER": {
+   "reason": "an exponent",
+   "unit": "none"
+  },
+  "oml.superellipse.HALVINGS": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.superellipse.LEAST_BEND": {
+   "reason": "a share of a cap's length",
+   "unit": "none"
+  },
+  "oml.superellipse.LONGEST_CAP": {
+   "reason": "a share of the way to the diagonal",
+   "unit": "none"
+  },
+  "oml.superellipse.MOVED_AT": {
+   "reason": "shares of a cap's length",
+   "unit": "none"
+  },
+  "oml.superellipse.NEARLY_GRADUAL": {
+   "reason": "an exponent",
+   "unit": "none"
+  },
+  "oml.superellipse.SIZE": {
+   "reason": "a ratio: the size over the half-width",
+   "unit": "none"
+  },
+  "oml.superellipse.ZERO_CAP": {
+   "reason": "a share of the half-width",
    "unit": "none"
   },
   "oml.symmetry.IDENTITY": {
@@ -2069,10 +2269,22 @@
    "unit": "mm",
    "regime": "boundary"
   },
+  "oml_solid.FEW_KNOTS": {
+   "reason": "a count",
+   "unit": "none"
+  },
   "oml_solid.FULL_TURN_DEG": {
    "reason": "the angle FreeCAD's Shape.rotate takes, which is in degrees: this module is the FreeCAD side of net.py's conversion",
    "unit": "deg",
    "regime": "boundary"
+  },
+  "oml_solid.GAUSS": {
+   "reason": "places and weights of Gauss's rule over -1 to 1",
+   "unit": "none"
+  },
+  "oml_solid.MESH_SHARE": {
+   "reason": "a share of the solid's length",
+   "unit": "none"
   },
   "oml_solid.POLE_SINE": {
    "reason": "the sine of an angle between a face's parameter derivatives",
@@ -3701,6 +3913,10 @@
    "allowed": 18,
    "reason": "dimensionless: the 1 of the superellipse (x/a)^p + (r/b)^p = 1 and of its exponent 1/p, and of the cosine blend between the nose and aft exponents"
   },
+  "oml.cobra_fit": {
+   "allowed": 35,
+   "reason": "dimensionless: the 1 of the superellipse y^p + z^p = 1 and of its exponent 1/p, of the slope in a curvature's denominator and of clamped ratios, signs, and the 2 of a window's two halves"
+  },
   "oml.definition": {
    "allowed": 7,
    "reason": "dimensionless numbers: the smoothstep polynomials' coefficients and ends, a unit normal's length 1, and the keystone's open interval (0, 1), and a fraction of the chord's upper end"
@@ -3729,6 +3945,10 @@
    "allowed": 43,
    "reason": "dimensionless: the 1, 2 and 4 of the Joukowski transformation, of the mean line's formula of a chord running from 0 to 1, and of a direction of slope m having the length of (1, m)"
   },
+  "oml.net": {
+   "allowed": 2,
+   "reason": "dimensionless: the signs of the two sides of y = 0"
+  },
   "oml.plane_sections": {
    "allowed": 10,
    "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
@@ -3740,6 +3960,10 @@
   "oml.spiral": {
    "allowed": 18,
    "reason": "dimensionless: the 2 and 4 of the Pythagorean-hodograph curvature and of a quadratic's discriminant, parameter ends, and multiples of a penalty"
+  },
+  "oml.superellipse": {
+   "allowed": 26,
+   "reason": "dimensionless: the 1 of the superellipse y^p + z^p = 1 and of its exponent 1/p, and the factors of a cap's polynomial and of its integrals"
   },
   "oml.t_labels": {
    "allowed": 6,

@@ -1,0 +1,13 @@
+# A Cobra whose section exponent blends from 2 to above it (oml.md OQ-DES-OML101) or from 1 (OQ-DES-OML102), built by each alternative. Measured 2026-12-19 on the fitted surfaces and in FreeCAD.
+# Body: nose 1.0 m long, half-width 0.6 m, half-heights 0.5 m above and 0.4 m below; aft body 3.0 m long to a half-width of 0.3 m and half-heights of 0.25 m and 0.2 m. "2 to 3" is OpenVSP's default Cobra, every radius and length 1 m, with aft exponents of 3. The exponent is the same above and below.
+# Alternative 1 joins two surfaces along one edge at the station; alternative 2 closes separate strips beside the axes to a point there. Miss: the largest difference from the formula's curvature, over the limit's own measure (section 3.5), whose limit is 0.01. Distance: over the body's size, limit 2e-5.
+question,alternative,nose exponent,aft exponent,faces,poles of an upper aft quarter along x across,distance over size,curvature miss,curvature miss in the strips beside the point,largest edge tolerance (mm),one valid closed solid,cut in half and meshed
+OQ-DES-OML101,1,2,2.5,9,120 x 135,1.8e-5,0.009,none,0.0013,yes,yes
+OQ-DES-OML101,1,2,3,9,72 x 219,1.8e-5,0.008,none,0.001,yes,yes
+OQ-DES-OML101,1,2,4,9,120 x 219,1.7e-5,0.009,none,0.001,yes,yes
+OQ-DES-OML101,1,1.5,3,9,27 x 219,1.9e-5,0.009,none,0.0069,yes,yes
+OQ-DES-OML101,2,2,2.5,17,237 x (6 + 135 + 6),1.7e-5,0.001,0.99,0.000019,yes,yes
+OQ-DES-OML101,2,2,4,17,471 x (6 + 135 + 6),1.7e-5,0.002,0.97,0.000019,yes,yes
+OQ-DES-OML102,1,1,1.5,9,90 x 63,1.9e-5,0.007,none,0.0085,yes,yes
+OQ-DES-OML102,1,1,2,9,90 x 63,1.9e-5,0.007,none,0.0085,yes,yes
+OQ-DES-OML102,2,1,1.5,17,165 x (6 + 75 + 6),3.2e-5,160,3300,0.0000001,yes,yes

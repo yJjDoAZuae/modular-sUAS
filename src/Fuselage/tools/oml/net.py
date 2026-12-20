@@ -9,7 +9,8 @@ make of the finished body (section 3.2), after it is placed by its location and 
 up its chain of parents (section 2.1). A round run of circles carries, in place of its loft's patches,
 its outline on one side of its axis, which FreeCAD revolves, and the patches of any end cap, which
 FreeCAD closes and fuses to it (section 3.9); a pod and a revolved cross-section carry their outline
-the same way, with no caps (sections 3.11 and 3.9). The FreeCAD side is
+the same way, with no caps (sections 3.11 and 3.9). A Cobra carries its fitted surfaces, whole, with
+their knots (section 3.11). The FreeCAD side is
 `src/Fuselage/freecad/oml_solid.py`.
 """
 
@@ -19,7 +20,8 @@ from dataclasses import replace
 
 import numpy as np
 
-from oml import caps, loft, pod, revolved, stack
+from oml import approximate as ap
+from oml import caps, cobra_fit, loft, pod, revolved, stack
 from oml import definition as od
 from oml import placement as pl
 
@@ -27,6 +29,9 @@ MM_PER_M = 1000.0
 #: How close, in m, a patch edge's poles must lie to the plane through the axis to be the outline:
 #: far above the patches' rounding, far below any shape.
 OUTLINE_PLANE_TOL_M = 1e-12
+
+#: A fitted surface's inner knots are repeated three times, so it is continuous in curvature there.
+INNER_REPEATS = 3
 
 #: The closures FreeCAD closes with a planar face in the end station's own plane (section 3.3
 #: item 11): an end OpenVSP leaves open is closed too, since the FreeCAD OML must be a solid.
@@ -186,11 +191,6 @@ def control_net(definition: od.Segment, u: float = 1.0, placement: tuple | None 
     carries its outline and axis and, for each capped end, the cap's patches and the end's x; and
     no loft patches. `placement` is where the segment sits in the model (`placement.placement`),
     its translation scaled by `u` with every other length; None leaves it where its stations are."""
-    if isinstance(definition.kind, od.Cobra):
-        raise ValueError(
-            f"{definition.name!r} is a Cobra, whose FreeCAD solid is not built yet (IP-OML-72); its "
-            "formula is oml.cobra's"
-        )
     body = scaled(definition, u)
     copies = body.copies
     if isinstance(body.kind, od.Pod):
@@ -220,17 +220,57 @@ def control_net(definition: od.Segment, u: float = 1.0, placement: tuple | None 
             else None
         ),
         "placement": _placement(placement, u),
+        "splines": cobra_splines(body.kind) if isinstance(body.kind, od.Cobra) else [],
         "patches": []
         if body.kind is not None or turned is not None
         else [_plain(p) for p in cell_patches(body)],
         "mirror_normals": [list(p.normal) for p in body.mirror_planes],
-        "flat_ends": [] if body.kind is not None else flat_ends(body),
+        "flat_ends": _ends_to_close(body),
         "copies": {
             "planes": [list(n) for n in copies.planes],
             "axis": None if copies.axis is None else list(copies.axis),
             "axis_count": copies.axis_count,
         },
     }
+
+
+def _ends_to_close(body: od.Segment) -> list[dict]:
+    if isinstance(body.kind, od.Cobra):
+        return cobra_flat_end(body.kind)
+    return [] if body.kind is not None else flat_ends(body)
+
+
+def cobra_splines(c: od.Cobra) -> list[dict]:
+    """A Cobra's whole surface (oml.md section 3.11), in mm: the quarters on the side of +y that
+    `cobra_fit` gives and their images in y = 0, each a B-spline surface with the knots and the
+    times each is repeated along the body and across it. The knots are lengths, in mm."""
+    out = []
+    for q in cobra_fit.fit(c).quarters:
+        knots, repeats = [], []
+        for values, degree in ((q.along, ap.DEGREE), (q.across, q.degree_across)):
+            knots.append((values * MM_PER_M).tolist())
+            inner = [INNER_REPEATS] * (len(values) - 2)
+            repeats.append([degree + 1, *inner, degree + 1])
+        for side in (1.0, -1.0):
+            out.append(
+                {
+                    "poles": (q.poles * MM_PER_M * np.array([1.0, side, 1.0])).tolist(),
+                    "weights": [q.weights.tolist()] * len(q.poles),
+                    "knots": knots,
+                    "repeats": repeats,
+                }
+            )
+    return out
+
+
+def cobra_flat_end(c: od.Cobra) -> list[dict]:
+    """The plane of a Cobra's aft face, which closes it where the aft end is neither a point nor an
+    edge."""
+    height = c.aft_upper_radius_m + c.aft_lower_radius_m
+    if c.aft_y_radius_m == 0.0 or height == 0.0:
+        return []
+    x_mm = (c.nose_x_radius_m + c.aft_length_m) * MM_PER_M
+    return [{"point": [x_mm, 0.0, 0.0], "normal": [1.0, 0.0, 0.0]}]
 
 
 def pod_outline(p: od.Pod) -> list[dict]:

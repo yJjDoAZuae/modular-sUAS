@@ -41,7 +41,7 @@ from types import ModuleType
 
 import numpy as np
 
-from oml import cobra, loft, net, pod, revolved
+from oml import cobra, cobra_fit, loft, net, pod, revolved
 from oml import definition as od
 from oml import placement as pl
 from oml import sections as sec
@@ -507,6 +507,22 @@ def _angles_rad(a: np.ndarray, b: list[list[list[float]]]) -> np.ndarray:
     return out
 
 
+def _angles_to_solid_rad(
+    module, solid, normals: np.ndarray, points_mm: list[list[float]], near_mm: float
+) -> np.ndarray:
+    """The angle from each of OpenVSP's normals, at `points_mm`, to the solid's nearest. Beside a
+    crease OpenVSP's own may lie a little to one side, within the tolerance for distance, `near_mm`,
+    and the nearest face is then the one past it, so a crease so near offers both its faces'."""
+    angles = _angles_rad(normals, module.nearest_normals(solid, points_mm))
+    over = [k for k, a in enumerate(angles) if a > NORMAL_ANGLE_RAD]
+    if over:
+        beside = module.crease_normals(solid, [points_mm[k] for k in over], near_mm)
+        for k, candidates in zip(over, beside, strict=True):
+            if candidates:
+                angles[k] = min(angles[k], _angles_rad(normals[[k]], [candidates])[0])
+    return angles
+
+
 def _stats(d_mm: np.ndarray) -> dict:
     return {
         "max_mm": float(np.max(d_mm)),
@@ -844,16 +860,7 @@ def between(
     def angles_at(uw: Sequence[tuple[float, float]]) -> np.ndarray:
         mm = (MM_PER_M * points_at(uw)).tolist()
         normals = _openvsp_normals_off_poles(vsp, geom, list(uw), size_m)
-        angles = _angles_rad(normals, module.nearest_normals(solid, mm))
-        # Beside a crease OpenVSP's own may lie a little to one side, within the tolerance for
-        # distance, and the nearest face is then the one past it.
-        over = [k for k, a in enumerate(angles) if a > NORMAL_ANGLE_RAD]
-        if over:
-            beside = module.crease_normals(solid, [mm[k] for k in over], near_mm)
-            for k, candidates in zip(over, beside, strict=True):
-                if candidates:
-                    angles[k] = min(angles[k], _angles_rad(normals[[k]], [candidates])[0])
-        return angles
+        return _angles_to_solid_rad(module, solid, normals, mm, near_mm)
 
     ws = _spread_ws(vsp, geom)
     uw = [(float(u), w) for u in np.linspace(0.0, 1.0, count) if allowed(u) for w in ws]
@@ -1014,9 +1021,13 @@ def _check_kind(
     )
     theirs_mm = (MM_PER_M * theirs).tolist()
     vsp_d = np.array(solid_module.distances_to_solid_mm(solid, theirs_mm))
-    vsp_angles = _angles_rad(
+    near_mm = tolerances(definition, CHECK_UNIT_SIZE)["at_stations_mm"]
+    vsp_angles = _angles_to_solid_rad(
+        solid_module,
+        solid,
         _openvsp_normals_off_poles(vsp, geom, uw, size_m),
-        solid_module.nearest_normals(solid, theirs_mm),
+        theirs_mm,
+        near_mm,
     )
 
     def everywhere(_u: float) -> bool:
@@ -1031,9 +1042,12 @@ def _check_kind(
     def angles_rad(points_uw):
         pts = [vsp.CompPnt01(geom, 0, float(u), float(w)) for u, w in points_uw]
         mm = [[MM_PER_M * q.x(), MM_PER_M * q.y(), MM_PER_M * q.z()] for q in pts]
-        return _angles_rad(
+        return _angles_to_solid_rad(
+            solid_module,
+            solid,
             _openvsp_normals_off_poles(vsp, geom, points_uw, size_m),
-            solid_module.nearest_normals(solid, mm),
+            mm,
+            near_mm,
         )
 
     cell = (1.0 / (U_SAMPLES - 1), 1.0 / W_SAMPLES)
@@ -1060,9 +1074,12 @@ def _check_kind(
     freecad_to_openvsp["at_m"] = [float(c) for c in ours[int(np.argmax(ours_d))]]
     # A sample on a crease of the solid has the normal of each face there, and OpenVSP's surface
     # beside it has one side's, so the angle is to the nearer, as the other way.
-    ours_angles = _angles_rad(
+    ours_angles = _angles_to_solid_rad(
+        solid_module,
+        solid,
         _openvsp_normals_off_poles(vsp, geom, list(zip(ours_u, ours_w, strict=True)), size_m),
-        solid_module.nearest_normals(solid, samples["points"]),
+        samples["points"],
+        near_mm,
     )
 
     angle_rad, (au, aw), angle_searched = search_peak(angles_rad, uw, vsp_angles, cell, everywhere)
@@ -1090,6 +1107,10 @@ def _check_kind(
     }
     if isinstance(definition.kind, od.Revolved):
         report["approximated"] = revolved.approximations(definition.kind)
+    elif isinstance(definition.kind, od.Cobra):
+        scaled = net.scaled(definition, CHECK_UNIT_SIZE)
+        assert isinstance(scaled.kind, od.Cobra)  # scaling keeps a segment's kind
+        report["approximated"] = cobra_fit.approximations(scaled.kind)
     report.update(judge(report, source))
     return report
 
