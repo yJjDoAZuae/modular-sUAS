@@ -30,7 +30,8 @@ class Outline:
     """One outline: the superellipse (x / a)^p + (r / b)^p = 1 for x up to its tangent point x0,
     then the straight line to the aft point (x_aft, r_aft), in OpenVSP's frame whose origin is the
     nose superellipse's center. Where the aft point lies inside the superellipse no tangent exists,
-    and the line starts from the top, x0 = 0, with a crease (measured 2026-12-17)."""
+    and the line starts from the top, x0 = 0, with a crease (measured 2026-12-17). At p = 1 the nose
+    is itself a straight line and has no tangent point either (`outline`)."""
 
     a: float
     b: float
@@ -42,6 +43,9 @@ class Outline:
 
     @property
     def creased(self) -> bool:
+        """Whether the nose curve and the aft line meet at an angle."""
+        if self.p == od.STRAIGHT_POWER:
+            return self.x0 == 0.0 and (self.r_aft - self.b) * self.a != self.b * self.x_aft
         return not _tangent_exists(self)
 
     def radius(self, x: float) -> float:
@@ -73,9 +77,16 @@ def _tangent_exists(o: Outline) -> bool:
 def outline(a: float, b: float, p: float, x_aft: float, r_aft: float) -> Outline:
     """The outline from the nose superellipse (a, b, p) to the aft point (x_aft, r_aft): the
     point where the line through the aft point is tangent to the superellipse, found by bisection
-    on its tangency condition, or the top where no tangent exists, as OpenVSP takes it."""
+    on its tangency condition, or the top where no tangent exists, as OpenVSP takes it. With p = 1
+    the nose is the line from the tip to the top, and the tangent's limit as p falls to 1 is a
+    corner at the top, or, where the aft point lies outside that line carried on, no corner at all:
+    one line from the tip to the aft point."""
     if x_aft <= 0.0:
         raise ValueError(f"the aft length must be > 0, not {x_aft!r}")
+    if p == od.STRAIGHT_POWER:
+        if (r_aft - b) * a > b * x_aft:
+            return Outline(a, b, p, x_aft, r_aft, -a, 0.0)
+        return Outline(a, b, p, x_aft, r_aft, 0.0, b)
     if r_aft == b:
         return Outline(a, b, p, x_aft, r_aft, 0.0, b)
     probe = Outline(a, b, p, x_aft, r_aft, 0.0, b)

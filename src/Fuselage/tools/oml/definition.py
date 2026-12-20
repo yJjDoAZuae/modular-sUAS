@@ -56,9 +56,11 @@ POINTS_ALONG_RANGE = (2, 1000)
 #: The range of a pod's fineness ratio OpenVSP holds (`FineRatio`, OpenVSP 3.50.5).
 POD_FINENESS_RANGE = (1.0, 1000.0)
 
-#: The range of a Cobra's exponents: from 2, since below it a superellipse's curvature is infinite
-#: on its axes and oml.md section 3.5 refuses it, to 10, OpenVSP's upper limit (`CobraGeom.cpp`).
-COBRA_POWER_RANGE = (2.0, 10.0)
+#: The range of a Cobra's exponents, OpenVSP's own (`CobraGeom.cpp`): at 1 an outline or a section
+#: is straight lines that meet at a corner on each axis, above 1 it is smooth (oml.md section 3.11).
+COBRA_POWER_RANGE = (1.0, 10.0)
+#: The exponent at which a superellipse of equal exponents is straight lines.
+STRAIGHT_POWER = 1.0
 #: The exponent at which a superellipse is an ellipse, and a Cobra section of equal radii a circle.
 ELLIPSE_POWER = 2.0
 DEFAULT_STRENGTH = 1.0
@@ -928,10 +930,7 @@ def cobra_refusal(c: Cobra) -> tuple[str, str] | None:
     for f in COBRA_FIELDS:
         x = getattr(c, f)
         if f in COBRA_POWERS and not low <= x <= high:
-            return f, (
-                f"must be from {low!r} to {high!r}, not {x!r}: below 2 a superellipse's curvature "
-                "is infinite on its axes (oml.md section 3.5), and 10 is OpenVSP's limit"
-            )
+            return f, f"must be from {low!r} to {high!r}, not {x!r}: the range OpenVSP holds"
         if f in COBRA_LENGTHS and x <= 0.0:
             return f, f"must be > 0, not {x!r}: OpenVSP cannot build a Cobra with it 0"
         if f not in COBRA_POWERS and x < 0.0:

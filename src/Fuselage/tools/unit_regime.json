@@ -1409,6 +1409,10 @@
    "reason": "a fraction of the chord",
    "unit": "none"
   },
+  "oml.definition.STRAIGHT_POWER": {
+   "reason": "an exponent, dimensionless",
+   "unit": "none"
+  },
   "oml.definition.TABULATED_POSITIONS": {
    "reason": "fractions of the chord",
    "unit": "none"

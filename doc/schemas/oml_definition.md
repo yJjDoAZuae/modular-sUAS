@@ -123,22 +123,22 @@ the plane. Its FreeCAD solid is not built yet (oml.md §3.11).
 | Key | Type | Unit | Constraint | Description |
 | --- | --- | --- | --- | --- |
 | `nose_x_radius_m` | float | m | > 0 | The nose's length, from the tip to its top (`XradN`) |
-| `x_power` | float | — | ∈ [2, 10] | The outlines' nose exponent (`PowX`) |
+| `x_power` | float | — | ∈ [1, 10] | The outlines' nose exponent (`PowX`) |
 | `nose_y_radius_m` | float | m | ≥ 0 | The half-width at the nose's top (`YradN`); 0 makes the plan outline a line from the tip |
 | `nose_upper_radius_m` | float | m | ≥ 0 | The upper half-height there (`ZradNU`) |
 | `nose_lower_radius_m` | float | m | ≥ 0 | The lower half-height there (`ZradNL`) |
-| `nose_upper_power` | float | — | ∈ [2, 10] | The nose sections' exponent above $z = 0$ (`PowNU`) |
-| `nose_lower_power` | float | — | ∈ [2, 10] | Their exponent below $z = 0$ (`PowNL`) |
+| `nose_upper_power` | float | — | ∈ [1, 10] | The nose sections' exponent above $z = 0$ (`PowNU`) |
+| `nose_lower_power` | float | — | ∈ [1, 10] | Their exponent below $z = 0$ (`PowNL`) |
 | `aft_length_m` | float | m | > 0 | The aft body's length, from the nose's top to the aft section (`XlenA`) |
 | `aft_y_radius_m` | float | m | ≥ 0 | The aft section's half-width (`YradA`) |
 | `aft_upper_radius_m` | float | m | ≥ 0 | Its upper half-height (`ZradAU`) |
 | `aft_lower_radius_m` | float | m | ≥ 0 | Its lower half-height (`ZradAL`) |
-| `aft_upper_power` | float | — | ∈ [2, 10] | Its exponent above $z = 0$ (`PowAU`) |
-| `aft_lower_power` | float | — | ∈ [2, 10] | Its exponent below $z = 0$ (`PowAL`) |
+| `aft_upper_power` | float | — | ∈ [1, 10] | Its exponent above $z = 0$ (`PowAU`) |
+| `aft_lower_power` | float | — | ∈ [1, 10] | Its exponent below $z = 0$ (`PowAL`) |
 
-The exponents' lower bound is §3.5's: below 2 a superellipse's curvature is infinite on its axes.
-The upper bound and the lengths' are OpenVSP's: it holds no exponent above 10, crashes at a nose
-length of 0 and fails at an aft length of 0.
+Every bound is OpenVSP's: it holds no exponent below 1 or above 10, crashes at a nose length of 0
+and fails at an aft length of 0. An exponent of 1 makes a section or an outline straight lines that
+meet at a corner on each axis.
 
 ### `[segment.revolved]`
 

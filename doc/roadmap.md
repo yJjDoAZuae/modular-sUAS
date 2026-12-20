@@ -14,7 +14,7 @@ Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; 
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
 **Status summary, 2026-12-19.** Counted from the implementation plans, which are the accurate
-record: **319 of 401 work items done** across the six plans in
+record: **320 of 402 work items done** across the six plans in
 [PLANS.md](implementation/PLANS.md), 72 live and unfinished (10 active, 8 to do, 54 blocked), 10
 superseded or withdrawn. The OML plan alone holds 33 of the 72. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through

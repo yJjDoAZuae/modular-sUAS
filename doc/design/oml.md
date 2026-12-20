@@ -936,7 +936,7 @@ file's reader refuse it, naming the station and the type.
 | `EDIT_CURVE`, PCHIP | `hermite_spline` | A piecewise cubic through the designer's points, its slopes central differences on the points (OpenVSP's rule) | A cubic B-spline | To the curve, given OpenVSP's slope rule |
 | `EDIT_CURVE`, cubic Bézier | `bezier_spline` | Cubic Bézier segments from the designer's control points | A cubic B-spline | To the curve |
 | None: this project's type | `spiral_rounded_rectangle` | Straight sides, each corner a monotone curvature transition, a constant-curvature arc and a mirrored transition (§3.6) | Lines, Pythagorean-hodograph quintic transitions, circular arcs | To intent in FreeCAD; exported as an `EDIT_CURVE` whose arcs and transitions are approximated (§3.6) |
-| `SUPER_ELLIPSE` | Not yet | \|y/a\|ᵐ + \|z/b\|ⁿ = 1, with separate exponents for the two axes and for the bottom half, and a movable widest point | A fitted quintic B-spline (§3.5), or the exact curve where the exponents allow one | No: approximated ([OQ-DES-OML70](#open-questions)) |
+| `SUPER_ELLIPSE` | Not yet | \|y/a\|ᵐ + \|z/b\|ⁿ = 1, with separate exponents for the two axes and for the bottom half, and a movable widest point | A fitted quintic B-spline (§3.5), or the exact curve where the exponents allow one; every exponent OpenVSP takes, 0.2 to 20 | No: approximated ([OQ-DES-OML70](#open-questions)) |
 | `GENERAL_FUSE` | Not yet | Four cubic Bézier curves, set by the widest point's height, two angles, four strengths and a corner radius | Cubic Bézier curves | To the curve ([OQ-DES-OML72](#open-questions), [OQ-DES-OML73](#open-questions)) |
 | `FILE_FUSE` | Not yet | A closed cubic through points read from a file, with OpenVSP's slope rule | A cubic B-spline | To the curve ([OQ-DES-OML72](#open-questions)) |
 | `AC25_773` | Not yet | The pilot's view outline of FAA Advisory Circular 25.773, a polygon of fixed size | Lines | To the curve ([OQ-DES-OML72](#open-questions)) |
@@ -1363,10 +1363,10 @@ where the stations' sides are not parallel the sides moved by up to 0.17 mm
 
 A square corner is laid out as a corner piece of zero length: opposite a rounded corner it is built
 as a patch with one edge collapsed to the point, as at a point station, and opposite another square
-corner it has no area and is dropped. Refused, naming the point: a cusp, a point whose two handles
+corner it has no area and is dropped. Refused, naming the point: a cusp, until it is built, a point whose two handles
 lie on one line on the same side, where the two normals point in opposite directions and no one
-direction lies in both sides (whether that stands is [OQ-DES-OML75](#open-questions), since
-every OpenVSP section is now supported and some have cusps); and a square corner that a mirror plane crosses, as the diagonal
+direction lies in both sides (every OpenVSP section is supported and some have cusps, so it will be
+lofted; with what tip is [OQ-DES-OML75](#open-questions)); and a square corner that a mirror plane crosses, as the diagonal
 plane crosses a square's corners, which cannot meet the plane square (§3.4 item 3), naming the
 plane as well. A rounded rectangle's square corner is built with every side set (IP-OML-63). Its
 corner piece is collapsed to the point, and beside it each half side keeps its own parameter speed,
@@ -1433,8 +1433,8 @@ around the body, and are each one valid closed solid in FreeCAD (measured 2026-1
 station whose four sides carry different controls, or are found different in a blank run ([OQ-DES-OML95](#open-questions)); one next to an ellipse ([OQ-DES-OML74](#open-questions)); and one next to a
 spiral rounded rectangle ([OQ-DES-OML97](#open-questions)). A `polygon`'s vertex and a `bezier_spline`
 point whose two handles do not lie on one line on opposite sides of it take the shared direction
-of a sharp point (above). A free-form section with a cusp is refused whatever its controls, since
-[OQ-DES-OML75](#open-questions) is open.
+of a sharp point (above). A free-form section with a cusp is refused whatever its controls until
+[OQ-DES-OML75](#open-questions) decides its tip (IP-OML-79).
 
 [`oml/free_form.py`](../../src/Fuselage/tools/oml/free_form.py) gives each section's segments their
 stretches of $t$, cuts them, and finds the quintic speed and the sharp points;
@@ -1765,14 +1765,19 @@ few exponents: in general it is not a ratio of polynomials, so no NURBS reproduc
 sections form a second class, **approximated to a stated tolerance**, kept visibly separate from
 the exact types of §3.1:
 
-1. **Exponent range.** n = 2 is an ellipse and is built as one (§3.1). OpenVSP takes exponents from
-   0.2 to 20, separately for the two axes and for the bottom half. Which are built, and how item 4's
-   curvature limit applies next to the axes, is open in [OQ-DES-OML70](#open-questions).
+1. **Exponent range.** Every exponent OpenVSP takes is built: 0.2 to 20, separately for the two axes
+   and for the bottom half, and 1 to 10 on its Cobra (§3.11). That follows from the decision of
+   2026-12-18 that every OpenVSP cross-section type is supported (§3.1), and the project owner confirmed
+   it for exponents below 2 on 2026-12-19. n = 2 is an ellipse and is built as one (§3.1). How the curve is
+   fitted next to the axes, where its curvature may be infinite, is open in
+   [OQ-DES-OML70](#open-questions).
 2. **Built in the symmetry cell.** The approximation is built in the section's own symmetry
    cell, a quadrant, or an octant when the two semi-axes are equal, and mirrored, so it is
-   exactly symmetric. A superellipse meets an axis square wherever the exponent there is above 1, so
-   the approximation's ends are constrained square and the mirrored section is tangent- and curvature-continuous at the
-   planes (§3.2).
+   exactly symmetric. What its end does on an axis follows from the exponent there. Above 1 the
+   superellipse meets the axis square, so the approximation's end is constrained square and the
+   mirrored section is tangent- and curvature-continuous at the plane (§3.2). At 1 it meets the axis
+   at a corner, and below 1 its two branches arrive along the axis, as a cusp; there the end takes the
+   formula's own direction, and the mirrored halves meet at a sharp point.
 3. **Fitted against arc length, not the angle.** The usual parameterization,
    x = a·sgn(cos θ)·|cos θ|^(2/n), has an infinite derivative at the axes for n > 2: the curve
    is smooth there but the parameter is not. The fit samples the curve by arc length, or by x
@@ -3243,9 +3248,11 @@ OpenVSP spaces its ribs along the body by $X = -a + (a + L_A)\,u^{p}$ and places
 section by keeping the ratio $y/z$ of the direction it is asked for; both are how OpenVSP samples
 the surface, not part of its shape.
 
-**What a Cobra may hold.** Every exponent is from 2 to 10: below 2 a superellipse's curvature is
-infinite on its axes, as §3.5 refuses, and 10 is OpenVSP's limit. OpenVSP takes 1 to 10, and
-whether the range below 2 is built is open in [OQ-DES-OML70](#open-questions). The two lengths must be above 0,
+**What a Cobra may hold.** Every exponent is from 1 to 10, the range OpenVSP holds. At 1 an outline
+or a section is straight lines that meet at a corner on each axis, so the nose's outline meets its aft
+line at a corner at the top; where the aft point lies outside the nose's line carried on,
+$R_A > b\,(1 + L_A/a)$ with $R_A$ the aft radius of that outline, the outline is one straight line
+from the tip to the aft point. Both are the limits of the outlines of exponents just above 1. The two lengths must be above 0,
 since OpenVSP crashes at a nose length of 0 and fails at an aft length of 0; a radius may be 0, as
 OpenVSP takes it, but the body must have a width and a height somewhere (measured 2026-12-17).
 A Cobra is symmetric about $y = 0$; about $z = 0$ where its upper and lower radii and exponents are
@@ -3259,18 +3266,20 @@ face, the second half of its parameter along the body, which no end-cap option m
 are neither read nor written. The export clears OpenVSP's `NoseULSymm` and `AftULSymm`, which would
 otherwise copy the upper values over the lower ones; the import reads the lower values OpenVSP
 builds, which are the upper ones where a flag is set. The import refuses a Cobra the definition
-cannot hold, an exponent below 2 among them, naming OpenVSP's parameter (measured 2026-12-17).
+cannot hold, naming OpenVSP's parameter (measured 2026-12-17).
 
 OpenVSP's surface lies on the formula within twice its own fitting tolerance behind the nose
 where the aft lines are tangent: within $1.4 \times 10^{-4}$ of the body's size on the default,
-a tapered, a creased and a pointed-aft Cobra. It departs in three places, all OpenVSP's: its
-first span behind the tip, which leaves the tip with no slope; the aft line of a Cobra wider aft
+a tapered, a creased and a pointed-aft Cobra, and within $5 \times 10^{-5}$ on a tapered one with
+every exponent 1.2 or 1.5 (measured 2026-12-19). It departs in three places, all OpenVSP's: its
+first span behind the tip, which leaves the tip with no slope, by up to 0.9 % of the size where the nose's
+exponent is 1, though a Cobra with every exponent 1 is on the formula to rounding behind that span; the aft line of a Cobra wider aft
 than at its nose, where OpenVSP's tangent search stops short; and sections much taller than they
 are wide, which its cubics around the section cannot hold, up to 3 % of the size on a nose of no
 width, though they meet the formula's outlines. §6 judges all three as differences
 ([OQ-DES-OML69](#open-questions)). FreeCAD's solid, the formula fitted as a B-spline surface by
-§3.5, is **not yet implemented** (IP-OML-72); how §3.5's curvature limit applies next to the axes,
-where a section's exponent is just above 2, is [OQ-DES-OML70](#open-questions).
+§3.5, is **not yet implemented** (IP-OML-72); how it is fitted next to the axes is
+[OQ-DES-OML70](#open-questions).
 
 **The stack is a kind of segment** (decided 2026-12-15, [OQ-DES-OML53](#open-questions)). It holds
 a chain of sections, each placed from the one before by OpenVSP's three offsets (`XDelta`,
@@ -3990,12 +3999,12 @@ judged (§6).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML70 | Which superellipse exponents, of the 0.2 to 20 OpenVSP's cross-section takes and the 1 to 10 its Cobra takes, are built, and how does §3.5's curvature limit apply next to the axes, where the curvature is infinite or rises faster than any fit can follow? | Blocking IP-OML-72, IP-OML-77 |
+| OQ-DES-OML70 | Next to its axes, where a superellipse's curvature is infinite or climbs faster than a fit can follow, what does the built curve do in place of the formula? | Blocking IP-OML-72, IP-OML-77 |
 | OQ-DES-OML71 | How do the two sides at a sharp point share a second derivative along the body whose parts along the body differ, where the sides have a curvature and different angles? | Blocking IP-OML-73 |
 | OQ-DES-OML72 | Are OpenVSP's general fuselage, file and pilot-view sections held as types of their own or as the free-form types that are the same curves? | Blocking IP-OML-74 |
 | OQ-DES-OML73 | Is a rounded joint between two curved segments the arc of its radius tangent to both, or OpenVSP's pair of cubics? | Blocking IP-OML-75 |
 | OQ-DES-OML74 | Are an ellipse, a superellipse, an airfoil and a general fuselage section laid out in the loft in matched pieces, and in which parameter, or at equal values of OpenVSP's parameter? | Blocking IP-OML-76, IP-OML-77, IP-OML-78 |
-| OQ-DES-OML75 | Is a section with a cusp lofted, and in what direction does the surface leave the cusp? | Blocking IP-OML-79 |
+| OQ-DES-OML75 | With what tip is a section that has a cusp lofted: the cusp as drawn, one opened slightly, or one cut off? | Blocking IP-OML-79 |
 | OQ-DES-OML76 | Is the crease an angle or a curvature leaves wherever an outline's curvature jumps, as at a rounded rectangle's corner joints, removed by a correction or accepted? | Blocking IP-OML-80 |
 | OQ-DES-OML77 | How does a circle or point whose blank controls are found differently on different sides change from one side's values to the next, within FreeCAD's degree limit? | Blocking IP-OML-81 |
 | OQ-DES-OML78 | At a station that sets some sides and leaves others blank, between spans of unequal length, how is the speed along the body shared between the spans around the corner from a set side to a blank one? | Blocking IP-OML-82 |
@@ -9986,7 +9995,7 @@ where the useful information is.
 §6, "The Cobra is judged as any other difference"; the data in
 [oml68_kind_departures.csv](../data/oml68_kind_departures.csv).
 
-### OQ-DES-OML70 — How a superellipse of any exponent OpenVSP takes is built, and how the curvature limit applies next to the axes — OPEN
+### OQ-DES-OML70 — How a superellipse is fitted next to its axes, where its curvature is infinite or climbs too fast — OPEN
 
 **Problem**
 
@@ -10000,49 +10009,43 @@ $$
 with half-width $a$ (m) and half-height $b$ (m) about the height $z_0$ (m) of its widest point, so
 that $b$ differs above and below when $z_0$ is not zero. The exponents $m$ and $n$ each run from
 0.2 to 20, and the bottom half may have its own pair. Its Cobra body (§3.11) is made of
-superellipses with $m = n$, each exponent from 1 to 10. The project owner decided on 2026-12-18 that
-every OpenVSP cross-section type is supported, so the question covers both.
+superellipses with $m = n$, each exponent from 1 to 10. Every one of these is built: the project
+owner decided on 2026-12-18 that every OpenVSP cross-section type is supported, and confirmed on
+2026-12-19 that this includes the exponents below 2. No alternative here refuses one.
 
-FreeCAD holds no superellipse exactly except for a few exponents: $m = n = 2$, an ellipse;
+FreeCAD holds a superellipse exactly only for a few exponents: $m = n = 2$, an ellipse;
 $m = n = 1$, straight lines; and $n = 1$ with $m$ a whole number, a polynomial. The design builds the
 rest as its approximated class (§3.5, decided in OQ-DES-OML58): a quintic B-spline, a smooth
-piecewise polynomial curve, fitted in one quadrant and mirrored. Four checks hold it to the formula:
+piecewise polynomial curve, fitted in one quadrant and mirrored. Three checks hold it to the formula:
 
 - its distance within 0.002 % of the body's size;
 - its curvature within 1 % of the curve's largest curvature;
-- the same count of curvature maxima and minima;
-- across a jump in the formula's curvature, a smoothed jump with no extra maximum or minimum, in
-  place of the 1 % limit.
+- the same count of curvature maxima and minima.
 
-The design refuses exponents below 2. That rule was written 2026-11-30, when the superellipse was
-deferred, and was never put as a question or measured. Its reasons, that no B-spline matches the
-curve and that it has no inward offset, do not hold as stated. What an exponent does is decided
-where the curve crosses an axis: $m$ sets the shape at the top and bottom, where $y = 0$, and $n$ at
-the two widest points. With $p$ for whichever exponent applies there and $s$ (m) the distance
-along the curve from the axis:
+The second and third cannot both be met next to an axis for some exponents. What happens there is
+set by one exponent: $m$ at the top and bottom, where $y = 0$, and $n$ at the two widest points. With
+$p$ for whichever applies:
 
 - **$p = 2$ and $p \ge 3$.** The curve meets the axis square, and every check is met.
-- **$2 < p < 3$.** It meets the axis square. The curvature is zero on the axis and rises as
-  $s^{p-2}$, from zero to most of its value within a vanishingly short length when $p$ is just above
-  2. The 1 % limit cannot be met there: the fit's curvature at the axis stays 30 % to 77 % of the
-  largest curvature away for $p$ from 2.05 to 2.2, with up to 300 poles, and 5 % away at 2.5.
-- **$1 < p < 2$.** It still meets the axis square, and has no corner, since its slope there is
-  proportional to $|y|^{p-1}$, which is zero at $y = 0$. Its curvature rises without bound toward
-  the axis, as $s^{p-2}$, so the 1 % limit has no value. For $p \ge 1.8$ a fit keeps the formula's
-  one curvature extremum per quadrant; for $p \le 1.5$ it adds 4 to 24.
-- **$p = 1$.** It meets the axis at a corner, as a rhombus does.
-- **$p < 1$.** It meets the axis at a cusp: its two branches arrive along the axis from opposite
-  sides, and the section is a star with that tip infinitely sharp.
+- **$2 < p < 3$.** It meets the axis square. The curvature is zero on the axis and climbs to most of
+  its value within a very short length, faster than a polynomial can follow.
+- **$1 < p < 2$.** It meets the axis square, with no corner, but its curvature rises without bound toward
+  the axis, so 1 % of the largest curvature has no meaning.
+- **$p = 1$.** It meets the axis at a corner, as a rhombus does. The curve is cut there, and every check
+  is met on each side.
+- **$0.5 < p < 1$.** It meets the axis at a cusp: its two branches arrive along the axis from opposite
+  sides, and the tip is infinitely thin. The curvature is infinite at the tip.
+- **$1/3 < p < 0.5$.** A cusp too, where the curvature is zero at the tip and climbs as for
+  $2 < p < 3$. At $p = 0.5$, and at $1/3$ and below, every check is met, the tip being a cusp.
 
-A Cobra blends its section exponents from its nose to its aft end, so one with an exponent of 2 at
-one end and another at the other passes through every exponent between. As the rules stand, a Cobra
-with any exponent just above 2 cannot be fitted, and any superellipse with an exponent below 2, which
-OpenVSP holds, cannot be defined or imported.
+The curve is right everywhere else. What it does in place of the formula in this last stretch, and
+which checks hold there, is undecided. The stretch is short: it stays inside the distance limit, which
+is 0.002 mm on a body 100 mm across.
 
-How a corner or a cusp is carried along the body is not part of this question. A corner takes the
-shared direction OQ-DES-OML59 decided; a cusp is OQ-DES-OML75. A corner or cusp that lies on a
-mirror plane cannot meet it square (§3.4 item 3), so that plane cannot be claimed for such a body.
-The airfoils of the approximated class (§3.10) have no such axes and are not affected.
+How a cusp is lofted along the body is not part of this question; that is OQ-DES-OML75. A corner takes
+the shared direction OQ-DES-OML59 decided. A corner or cusp that lies on a mirror plane cannot meet
+it square (§3.4 item 3), so that plane cannot be claimed for such a body. The airfoils of the
+approximated class (§3.10) have no such axes and are not affected.
 
 *Posed 2026-12-17, found fitting the Cobra's surface for IP-OML-55.*
 
@@ -10054,105 +10057,95 @@ corners. The refusal had never been decided.*
 to 20 that differ between the two axes and between top and bottom, since the project owner decided
 that every OpenVSP cross-section type is supported.*
 
+*Re-posed 2026-12-19: the range of exponents is no longer asked. Four of the six alternatives still
+refused exponents the project owner had already decided to support, and the design still stated the
+refusal as its rule. What remains is the fit next to the axes, for which a better construction was
+found and measured.*
+
 **Alternatives**
 
-In every alternative the distance limit holds over the whole curve, and an exponent pair FreeCAD holds
-exactly is built exactly. The **axis region** is the stretch from an axis to where the fit's
-curvature first comes within 1 % of the formula's; below $p = 2$ that is 1 % of the formula's own
-curvature at the point, since its largest is infinite. The report gives the region's length.
+In every alternative all exponents are built, the distance limit holds over the whole curve, and an
+exponent pair FreeCAD holds exactly is built exactly. A **cap** is a short stretch next to the axis
+where the formula is replaced by one polynomial that meets the rest of the curve with the same point,
+direction and curvature. With $v$ the distance from the axis, and $f(v)$ the height of the curve, it is
+$c_0 + c_2 v^2 + c_4 v^4$ for $1 < p < 3$. For a cusp, with $v$ the distance back from the tip along the
+axis, the half-thickness is $c_1 v + c_2 v^2 + c_3 v^3$ for $0.5 < p < 1$ and
+$c_2 v^2 + c_3 v^3 + c_4 v^4$ for $1/3 < p < 0.5$. Lengths are given as a share of the half-width or half-height.
 
-1. **Exponents from 2; next to an axis, the rise is treated as a jump.** Below 2 is still refused.
-   Within the axis region the 1 % limit is replaced by the rule for a jump: no curvature maximum or
-   minimum the formula lacks.
-   *Benefits.* Every exponent measured from 2 to 10 passes with 13 to 34 poles. For $p \ge 3$ the
-   region is empty. It reuses a rule §3.5 already has.
-   *Drawbacks.* Refuses sections and Cobras OpenVSP holds, so it does not meet the decision that
-   every type is supported unless a limit on the exponents is accepted. Within the region, for $p$
-   just above 2, the fit's curvature departs by up to 80 % of the largest, over up to 6.5 % of the
-   radius.
+1. **A cap as long as half the distance limit allows.** Outside it every check holds, below
+   $p = 2$ with 1 % of the formula's own curvature at each point. Inside it, the distance limit and the count
+   of maxima and minima hold. The report gives its length.
+   *Benefits.* Every pair measured from 0.2 to 20 passes, with 18 to 123 poles per quadrant, and has exactly
+   the formula's curvature maxima and minima. The curvature on the axis is finite. For $0.5 < p < 1$ the tip
+   has a small angle in place of a cusp, so it lofts and cuts as an ordinary sharp point.
+   *Drawbacks.* Within the cap the curvature is not the formula's. Above 2, where the formula's is zero on
+   the axis, it stays at 92 % of the largest at $p = 2.02$, 40 % at 2.2 and 3 % at 2.8. The cap is up to
+   0.075 of the radius long for $p$ above 0.5, and 0.26 for $p = 0.4$.
    *Prerequisites.* None.
-2. **As alternative 1, with the fit's curvature on the axis set to the formula's, zero.**
-   *Benefits.* The curvature at the axis itself is the formula's.
-   *Drawbacks.* Measured, the fit adds curvature maxima and minima, and fails at $p$ = 2.05 and 2.2
-   with 200 to 340 poles. At $p = 2$ the formula's curvature there is not zero, and below 2 it is
-   infinite.
+2. **A shorter cap, of one twentieth of the distance limit.** As alternative 1 otherwise.
+   *Benefits.* The formula is kept closer to the axis: the cap is 2 to 9 times shorter.
+   *Drawbacks.* Up to 42 more poles per quadrant. It gains nothing the distance limit asks for, and for
+   $p$ just above 1 the curvature on the axis grows as the cap shrinks.
    *Prerequisites.* None.
-3. **As alternative 1, with a stated longest axis region,** such as 10 % of the radius, beyond
-   which the fit is refused.
-   *Benefits.* Catches a fit that departs over much of the curve.
-   *Drawbacks.* One more number, set from one sweep. The regions measured above 2 are 0.9 % to 6.5 %
-   of the radius, so 10 % would refuse none of them.
-   *Prerequisites.* The longest region chosen.
-4. **Exponents from a stated lowest value above 1, such as 1.8,** the lowest measured that keeps the
-   formula's extrema, with alternative 1's rule. Below it, refused.
-   *Benefits.* Every exponent it admits keeps the formula's curvature extrema.
-   *Drawbacks.* A bound set from one sweep, which still refuses shapes OpenVSP holds.
-   *Prerequisites.* The lowest exponent chosen, with a denser sweep from 1.5 to 1.8.
-5. **Every exponent above 1; below 2, the axis region keeps only the distance limit.** As
-   alternative 1, and for $p$ from 1 to 2 the rule on extrema is also lifted within the axis region.
-   Outside the region, every check holds.
-   *Benefits.* Admits every smooth superellipse. The curvature departs only where the formula's own
-   exceeds anything a polynomial, or a printer, can follow.
-   *Drawbacks.* For $p \le 1.5$ the fit has 4 to 24 curvature maxima and minima the formula lacks,
-   over 5 % to 8.5 % of the radius next to the axis. Exponents of 1 and below are refused.
+3. **As alternative 1, with the cusp kept for $0.5 < p < 1$.** The cap there is
+   $c_2 v^2 + c_3 v^3 + c_4 v^4$, which has no angle at the tip.
+   *Benefits.* The tip is a cusp, as the formula draws it.
+   *Drawbacks.* The curve gains 4 curvature maxima and minima the formula lacks, at every exponent
+   measured. The tip is infinitely thin, so these exponents also need OQ-DES-OML75.
+   *Prerequisites.* OQ-DES-OML75.
+4. **No cap; only the distance limit holds next to the axis.** The fit is drawn to the formula, and the
+   checks on curvature are dropped from the axis to where its curvature comes within 1 %.
+   *Benefits.* The simplest rule.
+   *Drawbacks.* For $p$ from 1.05 to 1.5 the fit has 4 to 24 curvature maxima and minima the formula lacks,
+   over 5 % to 8.5 % of the radius.
    *Prerequisites.* None.
-6. **Every exponent OpenVSP takes.** As alternative 5, and where an exponent is 1 the curve is
-   built with a corner on that axis, and below 1 with a cusp, each a joint where two fitted
-   quadrants meet. Below 1 the axis region next to the cusp keeps only the distance limit.
-   *Benefits.* Every superellipse OpenVSP draws is built. Every pair measured from 0.2 to 20, equal
-   or not, meets the distance limit, with 7 to 79 poles per quadrant.
-   *Drawbacks.* As alternative 5. A body with a corner or a cusp on an axis cannot claim that mirror
-   plane, so its symmetry there is not enforced by construction.
-   *Prerequisites.* For a station with a cusp, OQ-DES-OML75.
 
 **Recommendation**
 
-Alternative 6. It is the only one that builds every section OpenVSP's type draws. It holds every
-check except next to an axis, where the formula's curvature is infinite or climbs faster than any
-smooth curve can follow. If OQ-DES-OML75 is decided as refusing cusps, alternative 6 stops at an
-exponent of 1 for a loft's stations.
+Alternative 1. It builds every exponent OpenVSP takes, with no ripple anywhere, and it departs from the
+formula only by a distance the design already allows everywhere on the curve.
 
 **Evidence**
 
-*2026-12-17.* A quadrant of the superellipse with both semi-axes 1 and $m = n$, fitted by least
-squares with a fairing term as large as the distance limit allows and knots added where a check
-fails, up to about 300 poles; its curvature and distance measured at 8 000 points
-([oml70_superellipse_axis.csv](../data/oml70_superellipse_axis.csv)):
+*2026-12-19.* A quadrant of the superellipse with both half-lengths 1, joined from quintic pieces that
+meet with the same point, direction and curvature, each piece halved until it passes
+([oml70_axis_cap.csv](../data/oml70_axis_cap.csv)). All 42 exponent pairs tried pass under alternative
+1, each with the formula's count of maxima and minima. Some of them:
 
-| Exponent | 1 % limit everywhere | Alternative 1: poles, region | Alternative 2 |
+| Exponents $m$, $n$ | Poles per quadrant | Cap's length at $m$'s axis | Tip's half angle (rad) |
 | --- | --- | --- | --- |
-| 2 | passes, 15 poles | 13, 1.6 % of the radius | fails |
-| 2.05 | fails, curvature 77 % off at the axis | 13, 4.9 % | fails |
-| 2.2 | fails, 30 % off | 13, 6.5 % | fails |
-| 2.5 | fails, 5 % off | 13, 0.9 % | 17, 15 % |
-| 3 | passes, 13 poles | 13, none | 13, none |
-| 4 | passes, 21 poles | 21, none | 21, none |
-| 10 | passes, 34 poles | 34, none | 34, none |
+| 0.2, 0.2 | 39 | none | 0, a cusp |
+| 0.4, 0.4 | 27 | 0.26 | 0, a cusp |
+| 0.6, 0.6 | 57 | 0.037 | 0.010 |
+| 0.8, 0.8 | 57 | 0.0052 | 0.13 |
+| 0.95, 0.95 | 57 | 0.0047 | 0.58 |
+| 1.05, 1.05 | 117 | 0.00008 | — |
+| 1.2, 1.2 | 63 | 0.00035 | — |
+| 1.5, 1.5 | 57 | 0.0029 | — |
+| 1.8, 1.8 | 33 | 0.015 | — |
+| 2.05, 2.05 | 21 | 0.060 | — |
+| 2.5, 2.5 | 33 | 0.041 | — |
+| 4, 4 | 27 | none | — |
+| 20, 20 | 75 | none | — |
+| 0.2, 20 | 123 | none | 0, a cusp |
+| 1.05, 20 | 108 | 0.0015 | — |
 
-*2026-12-18.* The same fit for exponents from 1.05 to 1.95, knots added until the distance limit
-holds and the fit has the formula's one curvature extremum per quadrant, and again until the
-distance limit alone holds
-([oml70_superellipse_below_two.csv](../data/oml70_superellipse_below_two.csv)):
+The pole counts are what this way of joining pieces takes, three for each piece. They are within §3.5's
+limit of 200.
 
-| Exponent | Distance limit alone: poles, extra extrema, region | Extrema kept too |
-| --- | --- | --- |
-| 1.05 | 81, 24, 5.8 % of the radius | fails at 220 poles |
-| 1.2 | 59, 12, 8.5 % | fails at 224 |
-| 1.5 | 31, 4, 4.8 % | fails at 247 |
-| 1.8 | 15, none, 10 % | passes, 15 poles |
-| 1.95 | 13, none, 7.6 % | passes, 13 poles |
+*2026-12-17 and 2026-12-18.* Fits by least squares with no cap. With the 1 % limit everywhere, $p$ = 2.05,
+2.2 and 2.5 fail with up to 300 poles
+([oml70_superellipse_axis.csv](../data/oml70_superellipse_axis.csv)). With the distance limit alone,
+$p$ = 1.05, 1.2 and 1.5 give 24, 12 and 4 maxima and minima the formula lacks, and no number of poles up
+to about 220 removes them ([oml70_superellipse_below_two.csv](../data/oml70_superellipse_below_two.csv)). These are
+alternative 4's figures, and they are why exponents below 2 had looked hard to build: the fit's knots
+were too coarse next to the axis, where the cap's construction places them closer and closer together.
+The distance limit alone was met at every pair from 0.2 to 20
+([oml70_superellipse_range.csv](../data/oml70_superellipse_range.csv)).
 
-*2026-12-18.* The distance limit alone, over the whole range of the super-ellipse cross-section,
-with a fit in arc length and no fairing term. Curvature was not judged in this run
-([oml70_superellipse_range.csv](../data/oml70_superellipse_range.csv)):
-
-| Exponents $m$, $n$ | Poles per quadrant |
-| --- | --- |
-| Equal: 15, 20 | 37, 39 |
-| Unequal, above 1: 2 and 4; 20 and 2; 20 and 1.5; 1.5 and 3 | 18, 40, 42, 20 |
-| One of them 1: 1 and 2; 1 and 3 | 10, 13 |
-| Equal, below 1: 0.9, 0.8, 2/3, 0.5, 0.3, 0.2 | 79, 53, 29, 13, 29, 39 |
-| Unequal, one below 1: 0.5 and 2; 0.2 and 2; 0.2 and 20 | 17, 22, 51 |
+Not measured: the inward offset that makes a printed wall. On an axis with $p$ just above 1 the built
+curve's radius of curvature is far below a wall's thickness, 0.00009 of the half-width at 1.05, so the wall's
+inside has a corner there, as the formula's own offset does.
 
 The formula, with its exponents' ranges and the widest point's height, was read from OpenVSP 3.50.5's
 `SuperXSec` and Code-Eli's `piecewise_superellipse_creator`.
@@ -10553,29 +10546,29 @@ validity check, but its Boolean operations, which every later step uses to cut t
 printed parts, can fail without saying so: the part common to the body and a box comes back empty,
 and the body with the box removed comes back with its whole volume.
 
-Whether a cusp is lofted, in what direction, and with what tip are undecided. It affects no section
-without a cusp.
+That a cusp is lofted follows from the project owner's decision, so the refusal goes. With what tip
+it is lofted is undecided. It affects no section without a cusp. A superellipse's exponent between 0.5
+and 1 draws a cusp too; under the alternative OQ-DES-OML70 recommends, its tip is built with a small
+angle and is an ordinary sharp point, so this question would reach only the exponents from 0.2 to 0.5.
 
 *Posed 2026-12-18, when every OpenVSP cross-section type was brought into scope.*
 
+*Re-posed 2026-12-19: refusing a cusp was dropped from the alternatives, since the project owner had
+already decided that every section type, and every exponent of a superellipse, is supported.*
+
 **Alternatives**
 
-In alternatives 2 to 4 the surface leaves the cusp straight along the body, with no part outward. On
+In every alternative the surface leaves the cusp straight along the body, with no part outward. On
 each side the outward part of the direction the controls set fades in linearly from the cusp, as the
 shared direction's added part does at other sharp points (§3.3). The tip follows the two stations'
 own tips between them.
 
-1. **Refused,** as now, naming the station and the point.
-   *Benefits.* No solid that a later cut can silently spoil.
-   *Drawbacks.* Superellipses below an exponent of 1 and airfoils with cusped trailing edges cannot
-   be stations, so not every section OpenVSP draws is supported.
-   *Prerequisites.* None.
-2. **Lofted with the cusp as it is.**
+1. **Lofted with the cusp as it is.**
    *Benefits.* The section is exactly the one drawn.
    *Drawbacks.* Booleans fail silently: 3 of 7 cuts on each of the two bodies measured. One of the
    nine spans built failed FreeCAD's self-intersection check.
    *Prerequisites.* None.
-3. **Lofted with the tip opened slightly.** Over the last 2 % of each side next to the cusp, the
+2. **Lofted with the tip opened slightly.** Over the last 2 % of each side next to the cusp, the
    side's end is turned by 1°, so the tip has an angle of 2° and is an ordinary sharp point. The
    station is reported as changed, with the distance it moved.
    *Benefits.* All 14 cuts measured come out right. The section moves by up to 0.005 % of its size,
@@ -10584,7 +10577,7 @@ own tips between them.
    approximated class allows a fit, so that limit must except the tip. The 2 % and 1° come from two
    shapes at one size: opening 0.5 % of the side, or by 0.1°, still left wrong cuts.
    *Prerequisites.* The opening confirmed on an airfoil's trailing edge and at the body sizes used.
-4. **Lofted with the tip cut off** at a stated width, leaving a narrow flat, as a blunt trailing edge
+3. **Lofted with the tip cut off** at a stated width, leaving a narrow flat, as a blunt trailing edge
    has.
    *Benefits.* Two ordinary corners in place of the cusp, and a tip of a width that can be printed.
    *Drawbacks.* A cusp is thin for a long way: on the star measured, a flat 0.02 % of the size wide
@@ -10593,8 +10586,8 @@ own tips between them.
 
 **Recommendation**
 
-Alternative 3. It supports every section, changes it by less than the check can see, and gives a
-solid whose cuts can be trusted. The exact cusp of alternative 2 gives wrong parts with no warning.
+Alternative 2. It supports every section, changes it by less than the check can see, and gives a
+solid whose cuts can be trusted. The exact cusp of alternative 1 gives wrong parts with no warning.
 
 **Evidence**
 
@@ -12558,13 +12551,16 @@ built in FreeCAD. Its patches are of the same kind as alternative 2's, with a hi
 | `test_oml_cobra_wide_aft_departure_is_openvsp` | A Cobra wider aft than at its nose | OpenVSP's aft line $4.6 \times 10^{-4}$ of the size from the formula, within 10 % |
 | `test_oml_cobra_outline_tangent_or_creased` | A tapered and a creased Cobra | The tapered outline's line tangent to its nose curve; the creased one's line starting at the top, $(0, b)$ |
 | `test_oml_cobra_reads_and_round_trips` | A tapered Cobra with the plane $y = 0$ | Read with no stations and its thirteen parameters; written back to an equal definition |
-| `test_oml_cobra_refused` | An exponent of 1.5 or 11; a nose or aft length of 0; a negative radius; no width; no height; an unknown key; 11 points around; the plane $z = 0$ with upper and lower unequal | Each refused, naming the segment and the field |
+| `test_oml_cobra_refused` | An exponent of 0.9 or 11; a nose or aft length of 0; a negative radius; no width; no height; an unknown key; 11 points around; the plane $z = 0$ with upper and lower unequal | Each refused, naming the segment and the field |
 | `test_oml_cobra_symmetry` | Cobras with upper and lower unequal, equal, square and round | Symmetric about $y = 0$ always, $z = 0$ where upper equals lower, $y = \pm z$ where square, any axial plane where round |
 | `test_oml_cobra_scales_lengths_not_exponents` | A Cobra at unit size 2 | Every length and radius doubled, every exponent kept |
 | `test_oml_cobra_solid_not_built_yet` | A Cobra's control net asked for | Refused, naming IP-OML-72 |
 | `test_oml_cobra_export_import_round_trip` | A tapered Cobra placed, turned, with the plane $y = 0$ | Exported as OpenVSP's Cobra with `NoseULSymm` cleared; imported back with the same parameters, tessellation and placement |
 | `test_oml_cobra_import_reads_symmetry_flags` | OpenVSP's Cobra with its symmetry flags set and different lower values given | The lower values read are the upper ones, as OpenVSP builds them |
-| `test_oml_cobra_import_refuses_exponent_below_2` | OpenVSP's Cobra with `PowX` 1.5 | Refused, naming `PowX` |
+| `test_oml_cobra_import_reads_exponents_below_2` | OpenVSP's Cobra with exponents of 1.5, 1 and 1.2 | Read as they are, and written to the definition file and back unchanged |
+| `test_oml_cobra_formula_below_2_on_openvsp_surface` | A tapered Cobra with every exponent 1.2, then 1.5 | Within $1.4 \times 10^{-4}$ of the size, as above 2 |
+| `test_oml_cobra_exponent_1_on_openvsp_surface` | A tapered Cobra with every exponent 1 | The same, behind OpenVSP's first span |
+| `test_oml_cobra_outline_at_exponent_1` | Outlines with a nose exponent of 1 and aft points narrower, level, wider, and wider than the nose's line reaches | A corner at the top, or one line from the tip for the last; each within $10^{-3}$ m of the outline of exponent 1.0005 |
 | `test_oml_cobra_import_refuses_broken_plane` | OpenVSP's Cobra with upper and lower unequal, given $z = 0$ | The import's search refuses it, naming the plane |
 | `test_oml_cobra_import_folds_rotation_center` | OpenVSP's default Cobra turned half a turn about $z$ at `Origin` 0.5 | Imported at $x$ = 2 m, turned the same |
 | `test_oml_import_placed_child_round_trips` | A body moved and turned about all three axes and a pod placed in its frame, exported and imported | The pod is the body's child in OpenVSP; imported equal to the definition but for rounding through degrees (10⁻¹⁵); every station's exact section, placed, as far from OpenVSP's surface as unplaced, within 10⁻¹² m |

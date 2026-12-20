@@ -31,6 +31,9 @@ WIDE_AFT = od.Cobra(0.8, 2.5, 0.3, 0.3, 0.3, 2.0, 2.0, 2.0, 0.6, 0.5, 0.5, 2.0, 
 #: The share of the length behind the tip where OpenVSP's patches leave the formula (up to 3.2 %,
 #: oml68_kind_departures.csv), left out of the comparison; OQ-DES-OML69 judges it.
 NOSE_SPAN = 0.04
+#: The first of the nine spans the tests ask OpenVSP for, which at an exponent of 1 are of equal
+#: length; its patch leaves the formula's straight nose by up to 0.9 % of the size.
+FIRST_SPAN = 1.0 / 9.0
 #: How far OpenVSP's surface may lie from the formula elsewhere, over the body's size: twice the
 #: largest measured, 6.7e-5 (oml68_kind_departures.csv), within OpenVSP's own fitting tolerance.
 ON_FORMULA = 1.4e-4
@@ -76,7 +79,7 @@ def _meridian_gap(f: cb.Formula, px: float, py: float, pz: float) -> float:
     return d(0.5 * (lo + hi))
 
 
-def _openvsp_gap(vsp, c: od.Cobra) -> float:
+def _openvsp_gap(vsp, c: od.Cobra, nose_span: float = NOSE_SPAN) -> float:
     """The largest distance of OpenVSP's Cobra surface from the formula, behind the nose span,
     over the body's size."""
     segment = od.Segment("C", (), (), None, 9, kind=c, points_along=10)
@@ -87,7 +90,7 @@ def _openvsp_gap(vsp, c: od.Cobra) -> float:
     for i in range(1, ALONG):
         for j in range(AROUND):
             p = vsp.CompPnt01(geom, 0, 0.5 * i / ALONG, j / AROUND)
-            if p.x() < NOSE_SPAN * f.length_m or math.hypot(p.y(), p.z()) < 1e-9:
+            if p.x() < nose_span * f.length_m or math.hypot(p.y(), p.z()) < 1e-9:
                 continue
             worst = max(worst, _meridian_gap(f, p.x(), p.y(), p.z()))
     return worst / _size_m(f)
@@ -186,8 +189,8 @@ def _with(**changes) -> od.Cobra:
 @pytest.mark.parametrize(
     ("text", "field", "message"),
     [
-        (_text(_with(x_power=1.5)), "cobra.x_power", "from 2.0 to 10.0"),
-        (_text(_with(aft_upper_power=11.0)), "cobra.aft_upper_power", "from 2.0 to 10.0"),
+        (_text(_with(x_power=0.9)), "cobra.x_power", "from 1.0 to 10.0"),
+        (_text(_with(aft_upper_power=11.0)), "cobra.aft_upper_power", "from 1.0 to 10.0"),
         (_text(_with(nose_x_radius_m=0.0)), "cobra.nose_x_radius_m", "must be > 0"),
         (_text(_with(aft_length_m=0.0)), "cobra.aft_length_m", "must be > 0"),
         (_text(_with(aft_y_radius_m=-0.1)), "cobra.aft_y_radius_m", "must be >= 0"),
@@ -213,7 +216,7 @@ def _with(**changes) -> od.Cobra:
         (_text(CASES["tapered"], _plane(0.0, 1.0)), "mirror_plane.normal", "not symmetric"),
     ],
     ids=[
-        "x power below 2",
+        "x power below 1",
         "exponent above 10",
         "no nose length",
         "no aft length",
@@ -226,7 +229,7 @@ def _with(**changes) -> od.Cobra:
     ],
 )
 def test_oml_cobra_refused(text, field, message):
-    """A Cobra is refused, naming the field, where an exponent is outside [2, 10], a length is not
+    """A Cobra is refused, naming the field, where an exponent is outside [1, 10], a length is not
     positive, a radius is negative, the body has no width or no height, a key is unknown, its
     points around are not 4k + 1, or a mirror plane is not one of its own (oml.md section 3.11)."""
     with pytest.raises(od.DefinitionError) as caught:
@@ -331,15 +334,49 @@ def test_oml_cobra_import_reads_symmetry_flags(vsp):
     assert (got.nose_lower_radius_m, got.aft_lower_power) == (0.7, 3.0)
 
 
-def test_oml_cobra_import_refuses_exponent_below_2(vsp):
-    """OpenVSP takes exponents from 1; the definition refuses those below 2, and so does the
-    import, naming OpenVSP's parameter."""
+def test_oml_cobra_import_reads_exponents_below_2(vsp):
+    """OpenVSP takes exponents from 1, and the definition holds every one it takes."""
     vsp.ClearVSPModel()
     geom = vsp.AddGeom("COBRA")
     vsp.SetParmVal(geom, "PowX", "Design", 1.5)
+    vsp.SetParmVal(geom, "PowNU", "Design", 1.0)
+    vsp.SetParmVal(geom, "PowAU", "Design", 1.2)
     vsp.Update()
-    with pytest.raises(vsp_io.ModelRefused, match="PowX"):
-        vsp_io.import_segment(vsp, geom, ())
+    got = vsp_io.import_segment(vsp, geom, ()).kind
+    assert (got.x_power, got.nose_upper_power, got.aft_upper_power) == (1.5, 1.0, 1.2)
+    text = od.dumps(od.parse(_text(got), "c.toml"))
+    assert od.parse(text, "c.toml").segments[0].kind == got
+
+
+@pytest.mark.parametrize("power", [1.2, 1.5])
+def test_oml_cobra_formula_below_2_on_openvsp_surface(vsp, power):
+    """With every exponent between 1 and 2, OpenVSP's surface lies on the formula as it does above
+    2."""
+    c = _with(**dict.fromkeys(od.COBRA_POWERS, power))
+    assert _openvsp_gap(vsp, c) < ON_FORMULA
+
+
+def test_oml_cobra_exponent_1_on_openvsp_surface(vsp):
+    """With every exponent 1 each outline and section is straight lines, and OpenVSP's surface lies
+    on them behind its first span, where its patch leaves the tip (oml.md section 3.11)."""
+    c = _with(**dict.fromkeys(od.COBRA_POWERS, 1.0))
+    assert _openvsp_gap(vsp, c, FIRST_SPAN) < ON_FORMULA
+
+
+@pytest.mark.parametrize(
+    ("r_aft", "x0", "r0", "creased"),
+    [(0.3, 0.0, 0.6, True), (0.6, 0.0, 0.6, True), (1.2, 0.0, 0.6, True), (3.0, -1.0, 0.0, False)],
+    ids=["narrower", "level", "wider", "wider than the nose line reaches"],
+)
+def test_oml_cobra_outline_at_exponent_1(r_aft, x0, r0, creased):
+    """At an exponent of 1 the nose is a line from the tip to the top. The aft line meets it there
+    at a corner, unless the aft point lies outside the nose line carried on, where the outline is
+    one line; either way it is the limit of the outlines of exponents just above 1."""
+    o = cb.outline(1.0, 0.6, 1.0, 3.0, r_aft)
+    assert (o.x0, o.r0, o.creased) == (x0, r0, creased)
+    near = cb.outline(1.0, 0.6, 1.0005, 3.0, r_aft)
+    for x in np.linspace(-1.0, 3.0, 41):
+        assert o.radius(x) == pytest.approx(near.radius(x), abs=1e-3)
 
 
 def test_oml_cobra_import_refuses_broken_plane(vsp):
