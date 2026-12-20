@@ -1777,7 +1777,10 @@ the exact types of §3.1:
    superellipse meets the axis square, so the approximation's end is constrained square and the
    mirrored section is tangent- and curvature-continuous at the plane (§3.2). At 1 it meets the axis
    at a corner, and below 1 its two branches arrive along the axis, as a cusp; there the end takes the
-   formula's own direction, and the mirrored halves meet at a sharp point.
+   formula's own direction, and the mirrored halves meet at a sharp point. Where the formula's curvature is
+   zero on the axis, as for every exponent above 2, the approximation's is zero there too, a defining feature of the
+   superellipse (project owner, 2026-12-19). For exponents between 2 and 3, and cusps between 1/3 and 1/2, the last 0.01 of the
+   half-width is a cap whose second derivative rises from zero in two straight lines ([OQ-DES-OML70](#open-questions)).
 3. **Fitted against arc length, not the angle.** The usual parameterization,
    x = a·sgn(cos θ)·|cos θ|^(2/n), has an infinite derivative at the axes for n > 2: the curve
    is smooth there but the parameter is not. The fit samples the curve by arc length, or by x
@@ -3999,7 +4002,7 @@ judged (§6).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML70 | Very close to a superellipse's top, bottom and widest points the formula's curvature can be infinite or change too abruptly for a polynomial to follow. What shape is built there instead? | Blocking IP-OML-72, IP-OML-77 |
+| OQ-DES-OML70 | At its top, bottom and widest points a superellipse with an exponent between 1/2 and 2, other than 1, has infinite curvature, which a polynomial cannot have. What shape is built in the last short stretch there? | Blocking IP-OML-72, IP-OML-77 |
 | OQ-DES-OML71 | How do the two sides at a sharp point share a second derivative along the body whose parts along the body differ, where the sides have a curvature and different angles? | Blocking IP-OML-73 |
 | OQ-DES-OML72 | Are OpenVSP's general fuselage, file and pilot-view sections held as types of their own or as the free-form types that are the same curves? | Blocking IP-OML-74 |
 | OQ-DES-OML73 | Is a rounded joint between two curved segments the arc of its radius tangent to both, or OpenVSP's pair of cubics? | Blocking IP-OML-75 |
@@ -10030,7 +10033,7 @@ top, using $m$. All of it holds at the widest points with $n$ in place of $m$.
 
 *A: which exponent shapes which part of the curve. B: the top of the curve for six values of $m$, with
 $n = 2$; red marks the values that are hard to build. C and D: curvature close to the axis for two of those
-values, with $m = n$: the formula's, and that of the cap described under Alternatives.*
+values, with $m = n$: the formula's, and that of the cap built in its place, described below.*
 
 **Why the axes are difficult.** FreeCAD has no superellipse curve, so the design fits a smooth piecewise polynomial,
 a quintic B-spline, to one quarter of the section and mirrors it (§3.5, decided in OQ-DES-OML58). The fit must pass
@@ -10056,8 +10059,21 @@ be infinite, or can drop to zero within a very short distance:
 | 3 or more | Smooth and flat | Zero, reached gradually | Yes |
 
 In the four rows marked **No**, the distance check can be met all the way to the axis, but the curvature check
-cannot. What the built curve should do in that last short stretch, and which checks it should still have to pass
-there, is undecided. Away from the axes, every check is met.
+cannot. Away from the axes, every check is met. Next to them the formula is replaced by a **cap**: a short stretch of
+simple polynomial that joins the rest of the curve with the same position, direction and curvature. Its length is how
+far it reaches from the axis, given here as a fraction of the half-width $a$.
+
+**Where the formula's curvature is zero on the axis, the built curve's is zero there too.** For every $m$ above 2,
+zero curvature at the top is a defining feature of a superellipse, so every alternative keeps it exactly.
+For $m$ of 3 or more the fit does so without a cap. For $m$ between 2 and 3, and for the cusps between 1/3 and 1/2, the cap's
+second derivative starts at zero on the axis and rises in two straight lines to the formula's (figure, D), and the cap keeps the formula's
+height on the axis. A cap 0.01 of the half-width long meets the distance check with at least 90 times to spare and adds no ripple.
+Only the 1 % curvature check cannot hold all the way in, because the formula climbs from zero too steeply: at
+$m = 2.05$ it reaches half of its largest curvature within a millionth of the half-width. The stretch where the check fails is at most 0.004 of the
+half-width, 0.2 mm on a body 100 mm across, and the report gives it.
+
+**What is undecided** is the cap for $m$ between 1/2 and 2, other than 1, where the formula's curvature on the axis is infinite. No
+polynomial of this kind has infinite curvature, so there the built curve must differ from the formula.
 
 Two related matters are not part of this question. How a section with a cusp is lofted along the body is
 OQ-DES-OML75. A corner is lofted as OQ-DES-OML59 decided. A section with a corner or a cusp on a
@@ -10078,30 +10094,31 @@ refused exponents the project owner had already decided to support, and the desi
 refusal as its rule. What remains is the fit next to the axes, for which a better construction was
 found and measured.*
 
+*Re-posed 2026-12-19 again: the alternatives built a curvature above zero on the axis for exponents between 2 and 3. The
+project owner pointed out that zero curvature there is a defining feature of the superellipse. A cap that keeps it was found, and is now
+common to every alternative; the question is left with the exponents whose curvature is infinite.*
+
 **Alternatives**
 
-Every alternative builds every exponent and meets the distance check everywhere. An exponent pair FreeCAD holds
-exactly is built exactly: $m = n = 2$, an ellipse; $m = n = 1$, a diamond; and $n = 1$ with $m$ a whole number, a polynomial.
+Every alternative builds every exponent, meets the distance check everywhere, and keeps zero curvature on the axis
+where the formula has it, as above. An exponent pair FreeCAD holds exactly is built exactly: $m = n = 2$, an ellipse;
+$m = n = 1$, a diamond; and $n = 1$ with $m$ a whole number, a polynomial.
 
-Alternatives 1 to 3 use a **cap**: over a short stretch next to the axis, the formula is replaced by one simple
-polynomial, which joins the rest of the curve with the same position, direction and curvature. The cap's curvature
-stays finite (figure, C) and does not drop abruptly (figure, D). The cap's length is how far it reaches from the axis,
-given below as a fraction of the half-width $a$. The longer the cap, the farther it strays from the formula, so the
-distance check limits its length. The alternatives apply a cap only to the four rows marked **No** in the table above.
+The alternatives differ only where the formula's curvature on the axis is infinite. In 1 to 3 the cap there has a finite curvature
+(figure, C). The longer the cap, the farther it strays from the formula, so the distance check limits its length.
 
 1. **A cap that uses half of the distance allowed.** The cap is made as long as it can be while staying within
    0.001 % of the body's size of the formula, half of the limit. Inside the cap, the distance and no-ripple checks apply. Outside it,
    all three apply; where the formula's curvature is infinite at the axis, so that it has no largest value, the curvature must be
    within 1 % of the formula's at each point instead. The report gives each cap's length.
-   *Benefits.* All 42 exponent pairs measured, from 0.2 to 20, pass. A quarter of the section takes 18 to 123
+   *Benefits.* All 52 exponent pairs measured, from 0.2 to 20, pass. A quarter of the section takes 18 to 123
    poles, the control points of the B-spline, within the 200 that §3.5 allows. For $m$ between 1/2 and 1 the tip gets a small angle in
    place of the cusp, so it can be lofted and cut as an ordinary sharp point.
-   *Drawbacks.* Inside the cap the curvature is not the formula's. For $m$ between 2 and 3, where the
-   formula's curvature is zero on the axis, the cap's there is 92 % of the curve's largest at $m = 2.02$, 40 % at 2.2
-   and 3 % at 2.8. The longest caps measured are 0.26 of the half-width, at $m = 0.4$, and for $m$ above 1/2, 0.075.
+   *Drawbacks.* Inside the cap the curvature is finite, not the formula's. The caps are from 0.00007 of the half-width long, at
+   $m = 1.02$, to 0.075, at 0.55.
    *Prerequisites.* None.
 2. **A shorter cap, using one twentieth of the distance allowed.** Otherwise as alternative 1.
-   *Benefits.* The formula is followed closer to the axis: the caps are 2 to 9 times shorter.
+   *Benefits.* The formula is followed closer to the axis: the caps are 4 to 9 times shorter.
    *Drawbacks.* Up to 42 more poles for each quarter, for a closeness no check asks for. For $m$ between 1 and 2,
    the shorter the cap, the sharper the curvature on the axis.
    *Prerequisites.* None.
@@ -10120,38 +10137,58 @@ distance check limits its length. The alternatives apply a cap only to the four 
 
 **Recommendation**
 
-Alternative 1. It builds every exponent without ripple, and it departs from the formula only by a
-distance the design already allows everywhere on the curve.
+Alternative 1. It builds every exponent without ripple, and where the curvature must differ from the formula's it
+departs only by a distance the design already allows everywhere on the curve.
 
 **Evidence**
 
 *2026-12-19, with caps.* One quarter of the section with $a = b = 1$, built from quintic pieces that join with the same
 position, direction and curvature. Each piece was halved until it passed the checks
-([oml70_axis_cap.csv](../data/oml70_axis_cap.csv)). For alternative 1:
+([oml70_axis_cap.csv](../data/oml70_axis_cap.csv)). This was computed outside FreeCAD; the curves have not been built in it yet. For alternative 1:
 
-| $m$ | $n$ | Poles for a quarter | Cap's length at the top, as a fraction of $a$ | Angle between the tip and the axis (rad) |
-| --- | --- | --- | --- | --- |
-| 0.2 | 0.2 | 39 | no cap | 0, a cusp |
-| 0.4 | 0.4 | 27 | 0.26 | 0, a cusp |
-| 0.6 | 0.6 | 57 | 0.037 | 0.010 |
-| 0.8 | 0.8 | 57 | 0.0052 | 0.13 |
-| 0.95 | 0.95 | 57 | 0.0047 | 0.58 |
-| 1.05 | 1.05 | 117 | 0.00008 | smooth |
-| 1.2 | 1.2 | 63 | 0.00035 | smooth |
-| 1.5 | 1.5 | 57 | 0.0029 | smooth |
-| 1.8 | 1.8 | 33 | 0.015 | smooth |
-| 2.05 | 2.05 | 21 | 0.060 | smooth |
-| 2.5 | 2.5 | 33 | 0.041 | smooth |
-| 4 | 4 | 27 | no cap | smooth |
-| 20 | 20 | 75 | no cap | smooth |
-| 0.2 | 20 | 123 | no cap | 0, a cusp |
-| 1.05 | 20 | 108 | 0.0015 | smooth |
+| $m$ | $n$ | Poles for a quarter | Cap's length at the top, as a fraction of $a$ | Curvature on the axis, times $a$: formula | Built |
+| --- | --- | --- | --- | --- | --- |
+| 0.2 | 0.2 | 39 | no cap | 0 | 0 |
+| 0.4 | 0.4 | 45 | 0.01 | 0 | 0 |
+| 0.6 | 0.6 | 57 | 0.037 | infinite | 2.3 |
+| 0.8 | 0.8 | 57 | 0.0052 | infinite | 33 |
+| 0.95 | 0.95 | 57 | 0.0047 | infinite | 18 |
+| 1.05 | 1.05 | 117 | 0.00008 | infinite | 11 000 |
+| 1.2 | 1.2 | 63 | 0.00035 | infinite | 820 |
+| 1.5 | 1.5 | 57 | 0.0029 | infinite | 23 |
+| 1.8 | 1.8 | 33 | 0.015 | infinite | 2.6 |
+| 2.05 | 2.05 | 33 | 0.01 | 0 | 0 |
+| 2.2 | 2.2 | 33 | 0.01 | 0 | 0 |
+| 2.5 | 2.5 | 39 | 0.01 | 0 | 0 |
+| 2.8 | 2.8 | 39 | 0.01 | 0 | 0 |
+| 4 | 4 | 27 | no cap | 0 | 0 |
+| 20 | 20 | 75 | no cap | 0 | 0 |
+| 0.2 | 20 | 123 | no cap | 0 | 0 |
+| 1.05 | 20 | 108 | 0.0015 | infinite | 37 |
 
-For $m$ below 1 the length is measured down from the tip, as a fraction of $b$. Each cap is a polynomial with three
-coefficients, fixed by the position, direction and curvature where it joins the rest. For $m$ between 1 and 3 it is
-$z = c_0 + c_2 y^2 + c_4 y^4$. For $m$ below 1, with $d$ the distance down from the tip, it is
-$y = c_1 d + c_2 d^2 + c_3 d^3$ between 1/2 and 1, where $c_1$ gives the tip its angle, and $y = c_2 d^2 + c_3 d^3 + c_4 d^4$
-between 1/3 and 1/2 and throughout alternative 3.
+For $m$ below 1 the length is measured down from the tip, as a fraction of $b$, and the curvature is that of each side at the
+tip. For $m$ between 1/2 and 1 the capped tip makes an angle with the axis, from 0.004 rad at 0.55 to 0.58 rad at 0.95.
+
+The caps with finite curvature have three coefficients, fixed by the position, direction and curvature where they join the rest. For
+$m$ between 1 and 2 the cap is $z = c_0 + c_2 y^2 + c_4 y^4$. For $m$ below 1, with $d$ the distance down from the tip, it is
+$y = c_1 d + c_2 d^2 + c_3 d^3$, where $c_1$ gives the tip its angle, or $y = c_2 d^2 + c_3 d^3 + c_4 d^4$ in alternative 3.
+
+*2026-12-19, how long the cap with zero curvature is.* The stretch where the curvature is more than 1 % of the largest away from the
+formula's, as a fraction of the half-width, and the poles for a quarter, with $m = n$:
+
+| $m$ | Cap 0.05 long | Cap 0.01 long | Cap 0.001 long |
+| --- | --- | --- | --- |
+| 0.45 | 0.0083, 39 | 0.0013, 45 | 0.00004, 45 |
+| 2.02 | 0.0077, 27 | 0.0016, 33 | 0.00016, 33 |
+| 2.05 | 0.013, 27 | 0.0025, 33 | 0.00024, 39 |
+| 2.2 | 0.017, 27 | 0.0031, 33 | 0.00026, 45 |
+| 2.5 | 0.015, 39 | 0.0004, 39 | none, 45 |
+| 2.8 | none, 39 | none, 39 | none, 45 |
+
+A shorter cap is closer still, but on a body 100 mm across the first of its two parts is then only 0.0005 mm to
+0.015 mm long, so 0.01 is used. The caps measured first had
+a curvature above zero on the axis, 0.94 at $m = 2.02$ and 0.47 at 2.2, times the half-width; they are in the data as `rounded cap above 2`, and
+are excluded because they lose the zero.
 
 *2026-12-17 and 2026-12-18, without caps.* Least-squares fits with $m = n$. With all three checks applied up to the axis, 2.05, 2.2
 and 2.5 fail with up to 300 poles ([oml70_superellipse_axis.csv](../data/oml70_superellipse_axis.csv)). With only the

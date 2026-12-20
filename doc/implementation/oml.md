@@ -388,11 +388,9 @@ refusal. Every item left is blocked on an open question.
 > **IP-OML-50 blocked reason:** Whether the definition holds a table's points or names its file is
 > OQ-DES-OML82, and what is built where OpenVSP has changed its thickness is OQ-DES-OML83.
 
-> **IP-OML-72 blocked reason:** A superellipse's curvature
-> rises from zero at its axes as $s^{n-2}$, too fast for any fit when the exponent $n$ is just above
-> 2, which every Cobra blending from an exponent of 2 to another reaches, and is infinite on them
-> below 2. Every exponent OpenVSP takes is built; what the curve does next to the axes is
-> OQ-DES-OML70.
+> **IP-OML-72 blocked reason:** A superellipse's curvature is infinite on its axes for an exponent between 1 and 2,
+> which OpenVSP's Cobra takes and a fit cannot have. What is built there is OQ-DES-OML70. For exponents between 2 and 3 the
+> design has a cap that keeps the formula's zero curvature.
 
 > **IP-OML-71 blocked reason:** It lists the Cobra solid that IP-OML-72 builds, in the check IP-OML-70
 > extended to segments without stations.
