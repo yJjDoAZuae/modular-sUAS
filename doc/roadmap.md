@@ -15,7 +15,7 @@ order the capabilities the port exists to enable, by dependency rather than by p
 
 **Status summary, 2026-12-19.** Counted from the implementation plans, which are the accurate
 record: **320 of 402 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 72 live and unfinished (10 active, 8 to do, 54 blocked), 10
+[PLANS.md](implementation/PLANS.md), 72 live and unfinished (10 active, 9 to do, 53 blocked), 10
 superseded or withdrawn. The OML plan alone holds 33 of the 72. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
@@ -401,9 +401,9 @@ the cowls quietly excluded.
       radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
       authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). Decided 2026-12-18: every
       OpenVSP cross-section type is supported at a station, replacing the deferral of the
-      superellipse. The questions still open, OQ-DES-OML70 to OQ-DES-OML100, are listed in
+      superellipse. The questions still open, OQ-DES-OML71 to OQ-DES-OML100, are listed in
       [oml.md](design/oml.md#open-questions) with what each blocks: the section types not yet built
-      (70, 72 to 75), details of the loft beside square corners, rectangles and partly set stations
+      (72 to 75), details of the loft beside square corners, rectangles and partly set stations
       (71, 76 to 78), the airfoils and bodies of revolution at their limits (80 to 87), and what an
       export writes where OpenVSP cannot hold the definition as it stands (79, 88 to 92),
       creases and spirals that the check of every combination found (93 to 98), what the check asks of direction at a narrowing

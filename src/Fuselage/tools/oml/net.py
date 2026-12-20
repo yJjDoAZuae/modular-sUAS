@@ -188,8 +188,8 @@ def control_net(definition: od.Segment, u: float = 1.0, placement: tuple | None 
     its translation scaled by `u` with every other length; None leaves it where its stations are."""
     if isinstance(definition.kind, od.Cobra):
         raise ValueError(
-            f"{definition.name!r} is a Cobra, whose FreeCAD solid is not built yet (IP-OML-72, "
-            "blocked on OQ-DES-OML70); its formula is oml.cobra's"
+            f"{definition.name!r} is a Cobra, whose FreeCAD solid is not built yet (IP-OML-72); its "
+            "formula is oml.cobra's"
         )
     body = scaled(definition, u)
     copies = body.copies

@@ -936,7 +936,7 @@ file's reader refuse it, naming the station and the type.
 | `EDIT_CURVE`, PCHIP | `hermite_spline` | A piecewise cubic through the designer's points, its slopes central differences on the points (OpenVSP's rule) | A cubic B-spline | To the curve, given OpenVSP's slope rule |
 | `EDIT_CURVE`, cubic Bézier | `bezier_spline` | Cubic Bézier segments from the designer's control points | A cubic B-spline | To the curve |
 | None: this project's type | `spiral_rounded_rectangle` | Straight sides, each corner a monotone curvature transition, a constant-curvature arc and a mirrored transition (§3.6) | Lines, Pythagorean-hodograph quintic transitions, circular arcs | To intent in FreeCAD; exported as an `EDIT_CURVE` whose arcs and transitions are approximated (§3.6) |
-| `SUPER_ELLIPSE` | Not yet | \|y/a\|ᵐ + \|z/b\|ⁿ = 1, with separate exponents for the two axes and for the bottom half, and a movable widest point | A fitted quintic B-spline (§3.5), or the exact curve where the exponents allow one; every exponent OpenVSP takes, 0.2 to 20 | No: approximated ([OQ-DES-OML70](#open-questions)) |
+| `SUPER_ELLIPSE` | Not yet | \|y/a\|ᵐ + \|z/b\|ⁿ = 1, with separate exponents for the two axes and for the bottom half, and a movable widest point | A fitted quintic B-spline (§3.5), or the exact curve where the exponents allow one; every exponent OpenVSP takes, 0.2 to 20 | No: approximated |
 | `GENERAL_FUSE` | Not yet | Four cubic Bézier curves, set by the widest point's height, two angles, four strengths and a corner radius | Cubic Bézier curves | To the curve ([OQ-DES-OML72](#open-questions), [OQ-DES-OML73](#open-questions)) |
 | `FILE_FUSE` | Not yet | A closed cubic through points read from a file, with OpenVSP's slope rule | A cubic B-spline | To the curve ([OQ-DES-OML72](#open-questions)) |
 | `AC25_773` | Not yet | The pilot's view outline of FAA Advisory Circular 25.773, a polygon of fixed size | Lines | To the curve ([OQ-DES-OML72](#open-questions)) |
@@ -1769,8 +1769,8 @@ the exact types of §3.1:
    and for the bottom half, and 1 to 10 on its Cobra (§3.11). That follows from the decision of
    2026-12-18 that every OpenVSP cross-section type is supported (§3.1), and the project owner confirmed
    it for exponents below 2 on 2026-12-19. n = 2 is an ellipse and is built as one (§3.1). How the curve is
-   fitted next to the axes, where its curvature may be infinite, is open in
-   [OQ-DES-OML70](#open-questions).
+   built next to the axes, where its curvature may be infinite, is below (decided 2026-12-19,
+   [OQ-DES-OML70](#open-questions)).
 2. **Built in the symmetry cell.** The approximation is built in the section's own symmetry
    cell, a quadrant, or an octant when the two semi-axes are equal, and mirrored, so it is
    exactly symmetric. What its end does on an axis follows from the exponent there. Above 1 the
@@ -1779,8 +1779,7 @@ the exact types of §3.1:
    at a corner, and below 1 its two branches arrive along the axis, as a cusp; there the end takes the
    formula's own direction, and the mirrored halves meet at a sharp point. Where the formula's curvature is
    zero on the axis, as for every exponent above 2, the approximation's is zero there too, a defining feature of the
-   superellipse (project owner, 2026-12-19). For exponents between 2 and 3, and cusps between 1/3 and 1/2, the last 0.01 of the
-   half-width is a cap whose second derivative rises from zero in two straight lines ([OQ-DES-OML70](#open-questions)).
+   superellipse (project owner, 2026-12-19).
 3. **Fitted against arc length, not the angle.** The usual parameterization,
    x = a·sgn(cos θ)·|cos θ|^(2/n), has an infinite derivative at the axes for n > 2: the curve
    is smooth there but the parameter is not. The fit samples the curve by arc length, or by x
@@ -1818,6 +1817,30 @@ the exact types of §3.1:
    keeps it within half of the distance allowed
    ([curvature_steps.md §1](../algorithms/curvature_steps.md#1-two-curves-and-one-transition)). Where
    half is too little it takes nine tenths.
+
+   **Next to the axes of a superellipse** (decided 2026-12-19, [OQ-DES-OML70](#open-questions); **not yet
+   implemented** for a section, IP-OML-77). The exponent $m$ on $y$ shapes the top and bottom, and $n$ on $z$ the two widest
+   points, in the same way; this describes the top. The formula's curvature there is finite or reaches zero gradually for $m$ of 1/3 or less, 1/2, 1,
+   2, and 3 or more, and the fit follows it to the axis. Otherwise the last stretch is a **cap**, a polynomial that meets the rest of the
+   curve with the same position, direction and curvature. With $y$ the distance from the axis, or for a cusp $d$ the distance
+   down from the tip:
+
+   | $m$ | Formula's curvature on the axis | Cap | Its length |
+   | --- | --- | --- | --- |
+   | Between 1/3 and 1/2 | Zero, at a cusp | The second derivative of $y(d)$ rises from 0 in two straight lines; $y(0) = 0$ | 0.01 of the half-height |
+   | Between 1/2 and 1 | Infinite, at a cusp | $y = c_1 d + c_2 d^2 + c_3 d^3$; the tip has an angle | The longest within 0.001 % of the size |
+   | Between 1 and 2 | Infinite | $z = c_0 + c_2 y^2 + c_4 y^4$ | The longest within 0.001 % of the size |
+   | Between 2 and 3 | Zero | The second derivative of $z(y)$ rises from 0 in two straight lines; $z(0)$ is the formula's | 0.01 of the half-width |
+
+   The place where the two straight lines meet, and their height there, follow from the position and direction at the
+   cap's two ends. Inside a cap the distance limit and the count of extrema hold; outside it every limit does. Where the largest curvature is
+   infinite, the curvature is held within 1 % of the formula's own at each point instead. The report gives each cap's
+   length. The knots beside an axis are crowded toward it, each piece at most some four times as long as the one before, without which the fit ripples.
+
+   ![a superellipse with the exponent that shapes each axis point, the top for six values of m, and the curvature beside the axis for two of them with and without a cap](img/oml_approximated/superellipse_axis.svg)
+
+   *A: which exponent shapes which part of the curve. B: the top for six values of $m$, with $n = 2$; red marks those that need a
+   cap. C and D: curvature close to the axis for two of those, with $m = n$: the formula's and the cap's.*
 5. **Verified, and reported.** The section is checked against the formula by dense sampling of
    distance and curvature when it is built, and the equivalence report (§6) lists it as
    approximated, with the errors achieved and, at each step in the formula's curvature, the step's
@@ -3281,8 +3304,7 @@ than at its nose, where OpenVSP's tangent search stops short; and sections much 
 are wide, which its cubics around the section cannot hold, up to 3 % of the size on a nose of no
 width, though they meet the formula's outlines. §6 judges all three as differences
 ([OQ-DES-OML69](#open-questions)). FreeCAD's solid, the formula fitted as a B-spline surface by
-§3.5, is **not yet implemented** (IP-OML-72); how it is fitted next to the axes is
-[OQ-DES-OML70](#open-questions).
+§3.5, is **not yet implemented** (IP-OML-72).
 
 **The stack is a kind of segment** (decided 2026-12-15, [OQ-DES-OML53](#open-questions)). It holds
 a chain of sections, each placed from the one before by OpenVSP's three offsets (`XDelta`,
@@ -3379,7 +3401,7 @@ The bodies that are not lofts take fewer features. None has stations, loft contr
 | Round run of circles (§3.9) | every plane through its axis | built | built, with stations added as for circles | caps on an angled end, OQ-DES-OML96 |
 | Revolved cross-section (§3.9) | every plane through its axis | built | built | [OQ-DES-OML80](#open-questions), and the airfoils' own questions, OQ-DES-OML81 to 86 |
 | Pod, ellipsoid (§3.11) | where the shape has them | built | built | nothing |
-| Cobra (§3.11) | where the shape has them | built, up to its solid | built | [OQ-DES-OML70](#open-questions) |
+| Cobra (§3.11) | where the shape has them | built, up to its solid | built | IP-OML-72 |
 | Stack (§3.11) | where every station's placement keeps the plane | built | built, with its own stations | OQ-DES-OML92 |
 
 **Creases that are accepted.** Beside a free-form station points are joined at equal $t$, as OpenVSP joins them
@@ -4002,7 +4024,6 @@ judged (§6).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML70 | At its top, bottom and widest points a superellipse with an exponent between 1/2 and 2, other than 1, has infinite curvature, which a polynomial cannot have. What shape is built in the last short stretch there? | Blocking IP-OML-72, IP-OML-77 |
 | OQ-DES-OML71 | How do the two sides at a sharp point share a second derivative along the body whose parts along the body differ, where the sides have a curvature and different angles? | Blocking IP-OML-73 |
 | OQ-DES-OML72 | Are OpenVSP's general fuselage, file and pilot-view sections held as types of their own or as the free-form types that are the same curves? | Blocking IP-OML-74 |
 | OQ-DES-OML73 | Is a rounded joint between two curved segments the arc of its radius tangent to both, or OpenVSP's pair of cubics? | Blocking IP-OML-75 |
@@ -9998,86 +10019,15 @@ where the useful information is.
 §6, "The Cobra is judged as any other difference"; the data in
 [oml68_kind_departures.csv](../data/oml68_kind_departures.csv).
 
-### OQ-DES-OML70 — How a superellipse is fitted next to its axes, where its curvature is infinite or climbs too fast — OPEN
+### OQ-DES-OML70 — How a superellipse is fitted next to its axes, where its curvature is infinite or climbs too fast — RESOLVED 2026-12-19
 
 **Problem**
 
-OpenVSP's super-ellipse cross-section, `SUPER_ELLIPSE`, is the curve
-
-$$
-\left|\frac{y}{a}\right|^{m} + \left|\frac{z}{b}\right|^{n} = 1 ,
-$$
-
-where $y$ is measured across the body and $z$ up from the height of the widest point, $a$ is the
-half-width and $b$ the half-height, all in meters. The designer chooses two exponents: $m$, on the $y$
-term, and $n$, on the $z$ term. Each may be anything from 0.2 to 20. The half below the widest point may have
-its own $b$, $m$ and $n$. OpenVSP's Cobra body (§3.11) has sections of the same form with $m = n$, from 1 to 10.
-
-Every one of these exponents is built. The project owner decided on 2026-12-18 that every OpenVSP
-cross-section type is supported, and confirmed on 2026-12-19 that this includes exponents below 2. The
-question is only how to build the curve very close to the $y$ and $z$ axes.
-
-**Each exponent shapes the curve at its own axis.** Near the top of the section $y$ is small, and the
-formula reduces to
-
-$$
-z \approx b\left(1 - \frac{1}{n}\left|\frac{y}{a}\right|^{m}\right) ,
-$$
-
-so the way the curve falls away from its highest point follows $|y|^m$: the exponent $m$ decides whether
-the top is pointed, round or flat. The bottom is the same. At the two widest points the
-roles are exchanged, and $n$ decides the shape in the same way (figure, A). The rest of this question describes the
-top, using $m$. All of it holds at the widest points with $n$ in place of $m$.
-
-![a superellipse with the exponent that shapes each axis point, the top for six values of m, and the curvature beside the axis for two of them with and without a cap](img/oml_approximated/superellipse_axis.svg)
-
-*A: which exponent shapes which part of the curve. B: the top of the curve for six values of $m$, with
-$n = 2$; red marks the values that are hard to build. C and D: curvature close to the axis for two of those
-values, with $m = n$: the formula's, and that of the cap built in its place, described below.*
-
-**Why the axes are difficult.** FreeCAD has no superellipse curve, so the design fits a smooth piecewise polynomial,
-a quintic B-spline, to one quarter of the section and mirrors it (§3.5, decided in OQ-DES-OML58). The fit must pass
-three checks:
-
-- **distance:** it lies within 0.002 % of the body's size of the formula, which is 0.002 mm on a body
-  100 mm across;
-- **curvature:** its curvature is within 1 % of the curve's largest curvature of the formula's;
-- **no ripple:** its curvature has as many maxima and minima as the formula's.
-
-A polynomial's curvature is always finite and cannot change abruptly. The formula's curvature at the top can
-be infinite, or can drop to zero within a very short distance:
-
-| $m$ | The top of the curve | The formula's curvature at the top | Can a polynomial follow it? |
-| --- | --- | --- | --- |
-| 1/3 or less, and 1/2 | A cusp: the two sides meet along the axis, and the tip is infinitely thin | Finite or zero on each side, reached gradually | Yes |
-| Between 1/3 and 1/2 | A cusp | Zero, reached abruptly | **No** |
-| Between 1/2 and 1 | A cusp | Infinite | **No** |
-| 1 | A corner, as on a diamond | Finite on each side | Yes, one curve on each side |
-| Between 1 and 2 | Smooth, and square to the axis | Infinite | **No** |
-| 2 | Smooth, as an ellipse | Finite | Yes |
-| Between 2 and 3 | Smooth, and square to the axis | Zero, reached abruptly | **No** |
-| 3 or more | Smooth and flat | Zero, reached gradually | Yes |
-
-In the four rows marked **No**, the distance check can be met all the way to the axis, but the curvature check
-cannot. Away from the axes, every check is met. Next to them the formula is replaced by a **cap**: a short stretch of
-simple polynomial that joins the rest of the curve with the same position, direction and curvature. Its length is how
-far it reaches from the axis, given here as a fraction of the half-width $a$.
-
-**Where the formula's curvature is zero on the axis, the built curve's is zero there too.** For every $m$ above 2,
-zero curvature at the top is a defining feature of a superellipse, so every alternative keeps it exactly.
-For $m$ of 3 or more the fit does so without a cap. For $m$ between 2 and 3, and for the cusps between 1/3 and 1/2, the cap's
-second derivative starts at zero on the axis and rises in two straight lines to the formula's (figure, D), and the cap keeps the formula's
-height on the axis. A cap 0.01 of the half-width long meets the distance check with at least 90 times to spare and adds no ripple.
-Only the 1 % curvature check cannot hold all the way in, because the formula climbs from zero too steeply: at
-$m = 2.05$ it reaches half of its largest curvature within a millionth of the half-width. The stretch where the check fails is at most 0.004 of the
-half-width, 0.2 mm on a body 100 mm across, and the report gives it.
-
-**What is undecided** is the cap for $m$ between 1/2 and 2, other than 1, where the formula's curvature on the axis is infinite. No
-polynomial of this kind has infinite curvature, so there the built curve must differ from the formula.
-
-Two related matters are not part of this question. How a section with a cusp is lofted along the body is
-OQ-DES-OML75. A corner is lofted as OQ-DES-OML59 decided. A section with a corner or a cusp on a
-mirror plane cannot meet the plane square (§3.4 item 3), so the body cannot claim that plane.
+OpenVSP's superellipse $|y/a|^m + |z/b|^n = 1$, in its `SUPER_ELLIPSE` cross-section and its Cobra body, is fitted
+by a polynomial curve (§3.5). The exponent $m$ shapes the top and bottom of the section and $n$ the two widest points, in the same way.
+Where the exponent is between 1/2 and 2, other than 1, the formula's curvature on that axis is infinite, which a polynomial's
+cannot be, so the built curve must differ from the formula over a last short stretch. What it does there, and which of §3.5's checks
+hold there, was undecided. Where the formula's curvature is zero on the axis the built curve's is zero too, in every alternative.
 
 *Posed 2026-12-17, found fitting the Cobra's surface for IP-OML-55.*
 
@@ -10100,108 +10050,47 @@ common to every alternative; the question is left with the exponents whose curva
 
 **Alternatives**
 
-Every alternative builds every exponent, meets the distance check everywhere, and keeps zero curvature on the axis
-where the formula has it, as above. An exponent pair FreeCAD holds exactly is built exactly: $m = n = 2$, an ellipse;
-$m = n = 1$, a diamond; and $n = 1$ with $m$ a whole number, a polynomial.
+A cap is a short stretch of simple polynomial next to the axis, which joins the rest of the curve with the same position, direction and
+curvature. Every alternative builds every exponent within the distance limit.
 
-The alternatives differ only where the formula's curvature on the axis is infinite. In 1 to 3 the cap there has a finite curvature
-(figure, C). The longer the cap, the farther it strays from the formula, so the distance check limits its length.
-
-1. **A cap that uses half of the distance allowed.** The cap is made as long as it can be while staying within
-   0.001 % of the body's size of the formula, half of the limit. Inside the cap, the distance and no-ripple checks apply. Outside it,
-   all three apply; where the formula's curvature is infinite at the axis, so that it has no largest value, the curvature must be
-   within 1 % of the formula's at each point instead. The report gives each cap's length.
-   *Benefits.* All 52 exponent pairs measured, from 0.2 to 20, pass. A quarter of the section takes 18 to 123
-   poles, the control points of the B-spline, within the 200 that §3.5 allows. For $m$ between 1/2 and 1 the tip gets a small angle in
-   place of the cusp, so it can be lofted and cut as an ordinary sharp point.
-   *Drawbacks.* Inside the cap the curvature is finite, not the formula's. The caps are from 0.00007 of the half-width long, at
-   $m = 1.02$, to 0.075, at 0.55.
-   *Prerequisites.* None.
-2. **A shorter cap, using one twentieth of the distance allowed.** Otherwise as alternative 1.
-   *Benefits.* The formula is followed closer to the axis: the caps are 4 to 9 times shorter.
-   *Drawbacks.* Up to 42 more poles for each quarter, for a closeness no check asks for. For $m$ between 1 and 2,
-   the shorter the cap, the sharper the curvature on the axis.
-   *Prerequisites.* None.
-3. **As alternative 1, but the cusp is kept for $m$ between 1/2 and 1.** The cap there is a polynomial whose tip has no
-   angle.
-   *Benefits.* The tip is a cusp, as the formula draws it.
-   *Drawbacks.* The curve ripples: at every such exponent measured it has 4 curvature maxima and minima more than the
-   formula. The tip is infinitely thin, so these sections also wait on OQ-DES-OML75.
-   *Prerequisites.* OQ-DES-OML75.
-4. **No cap; only the distance check applies next to the axis.** The polynomial is fitted to the formula itself, and the
-   curvature and no-ripple checks are dropped from the axis to where the fit's curvature first comes within 1 %.
-   *Benefits.* The simplest rule.
-   *Drawbacks.* The curve ripples: for $m$ from 1.05 to 1.5 it has 4 to 24 curvature maxima and minima more than the
-   formula, within 5 % to 8.5 % of the half-width from the axis.
-   *Prerequisites.* None.
+1. **A cap that uses half of the distance allowed.** Inside it the distance and no-ripple checks hold, outside it all of
+   them. All 52 exponent pairs measured pass, with 18 to 123 poles a quarter. The curvature inside is finite, not the formula's, and a
+   cusp between 1/2 and 1 gets a small angle at its tip, so it lofts as an ordinary sharp point.
+2. **A shorter cap, using one twentieth of the distance allowed.** Closer to the axis by 4 to 9 times, for up to 42 more
+   poles and a sharper curvature on the axis, which no check asks for.
+3. **As alternative 1, but the cusp is kept for exponents between 1/2 and 1.** The tip is as drawn, but the curve has 4
+   curvature maxima and minima too many at every exponent measured.
+4. **No cap; only the distance check applies next to the axis.** The simplest rule, but exponents from 1.05 to 1.5
+   get 4 to 24 maxima and minima too many.
 
 **Recommendation**
 
-Alternative 1. It builds every exponent without ripple, and where the curvature must differ from the formula's it
-departs only by a distance the design already allows everywhere on the curve.
+Alternative 1: it builds every exponent without ripple, and departs from the formula only by a distance the design already
+allows everywhere on the curve.
 
-**Evidence**
+**Decision**
 
-*2026-12-19, with caps.* One quarter of the section with $a = b = 1$, built from quintic pieces that join with the same
-position, direction and curvature. Each piece was halved until it passed the checks
-([oml70_axis_cap.csv](../data/oml70_axis_cap.csv)). This was computed outside FreeCAD; the curves have not been built in it yet. For alternative 1:
+Alternative 1, a cap that uses half of the distance allowed, as recommended.
 
-| $m$ | $n$ | Poles for a quarter | Cap's length at the top, as a fraction of $a$ | Curvature on the axis, times $a$: formula | Built |
-| --- | --- | --- | --- | --- | --- |
-| 0.2 | 0.2 | 39 | no cap | 0 | 0 |
-| 0.4 | 0.4 | 45 | 0.01 | 0 | 0 |
-| 0.6 | 0.6 | 57 | 0.037 | infinite | 2.3 |
-| 0.8 | 0.8 | 57 | 0.0052 | infinite | 33 |
-| 0.95 | 0.95 | 57 | 0.0047 | infinite | 18 |
-| 1.05 | 1.05 | 117 | 0.00008 | infinite | 11 000 |
-| 1.2 | 1.2 | 63 | 0.00035 | infinite | 820 |
-| 1.5 | 1.5 | 57 | 0.0029 | infinite | 23 |
-| 1.8 | 1.8 | 33 | 0.015 | infinite | 2.6 |
-| 2.05 | 2.05 | 33 | 0.01 | 0 | 0 |
-| 2.2 | 2.2 | 33 | 0.01 | 0 | 0 |
-| 2.5 | 2.5 | 39 | 0.01 | 0 | 0 |
-| 2.8 | 2.8 | 39 | 0.01 | 0 | 0 |
-| 4 | 4 | 27 | no cap | 0 | 0 |
-| 20 | 20 | 75 | no cap | 0 | 0 |
-| 0.2 | 20 | 123 | no cap | 0 | 0 |
-| 1.05 | 20 | 108 | 0.0015 | infinite | 37 |
+**Rationale**
 
-For $m$ below 1 the length is measured down from the tip, as a fraction of $b$, and the curvature is that of each side at the
-tip. For $m$ between 1/2 and 1 the capped tip makes an angle with the axis, from 0.004 rad at 0.55 to 0.58 rad at 0.95.
+Given as recommended. That the curvature is zero on the axis wherever the formula's is, for every exponent above 2 among them, is the
+project owner's own requirement: it is a defining feature of the superellipse.
 
-The caps with finite curvature have three coefficients, fixed by the position, direction and curvature where they join the rest. For
-$m$ between 1 and 2 the cap is $z = c_0 + c_2 y^2 + c_4 y^4$. For $m$ below 1, with $d$ the distance down from the tip, it is
-$y = c_1 d + c_2 d^2 + c_3 d^3$, where $c_1$ gives the tip its angle, or $y = c_2 d^2 + c_3 d^3 + c_4 d^4$ in alternative 3.
+**Caveats**
 
-*2026-12-19, how long the cap with zero curvature is.* The stretch where the curvature is more than 1 % of the largest away from the
-formula's, as a fraction of the half-width, and the poles for a quarter, with $m = n$:
+- The curves were measured as numerical pieces, not yet built in FreeCAD.
+- A cusp between 1/3 and 1/2, or at 1/2 and at 1/3 and below, stays a cusp; how it is lofted is OQ-DES-OML75.
+- For an exponent just above 1 the curve turns on its axis with a radius far below a printed wall's thickness, so the wall's inside
+  has a corner there, as the formula's own offset does. The offset was not measured.
 
-| $m$ | Cap 0.05 long | Cap 0.01 long | Cap 0.001 long |
-| --- | --- | --- | --- |
-| 0.45 | 0.0083, 39 | 0.0013, 45 | 0.00004, 45 |
-| 2.02 | 0.0077, 27 | 0.0016, 33 | 0.00016, 33 |
-| 2.05 | 0.013, 27 | 0.0025, 33 | 0.00024, 39 |
-| 2.2 | 0.017, 27 | 0.0031, 33 | 0.00026, 45 |
-| 2.5 | 0.015, 39 | 0.0004, 39 | none, 45 |
-| 2.8 | none, 39 | none, 39 | none, 45 |
+**Where it is recorded**
 
-A shorter cap is closer still, but on a body 100 mm across the first of its two parts is then only 0.0005 mm to
-0.015 mm long, so 0.01 is used. The caps measured first had
-a curvature above zero on the axis, 0.94 at $m = 2.02$ and 0.47 at 2.2, times the half-width; they are in the data as `rounded cap above 2`, and
-are excluded because they lose the zero.
-
-*2026-12-17 and 2026-12-18, without caps.* Least-squares fits with $m = n$. With all three checks applied up to the axis, 2.05, 2.2
-and 2.5 fail with up to 300 poles ([oml70_superellipse_axis.csv](../data/oml70_superellipse_axis.csv)). With only the
-distance check there, which is alternative 4, exponents of 1.05, 1.2 and 1.5 give 24, 12 and 4 maxima and minima too many, and adding poles up to
-about 220 does not remove them ([oml70_superellipse_below_two.csv](../data/oml70_superellipse_below_two.csv)). The distance check alone was
-met by every pair tried from 0.2 to 20 ([oml70_superellipse_range.csv](../data/oml70_superellipse_range.csv)).
-
-*Not measured:* the inward offset that makes a printed wall. For $m$ just above 1 the top is rounded far more tightly than a wall is
-thick, with a radius of 0.00009 of the half-width at 1.05, so the inside of the wall has a corner there. The formula's own
-offset has one too.
-
-The formula, its exponents' ranges and the widest point's height were read from OpenVSP 3.50.5's `SuperXSec` and
-Code-Eli's `piecewise_superellipse_creator`.
+- The caps and the checks beside the axes: [§3.5](#35-approximated-cross-sections--the-superellipse), "Next to the axes".
+- The data: [oml70_axis_cap.csv](../data/oml70_axis_cap.csv), with caps;
+  [oml70_superellipse_axis.csv](../data/oml70_superellipse_axis.csv),
+  [oml70_superellipse_below_two.csv](../data/oml70_superellipse_below_two.csv) and
+  [oml70_superellipse_range.csv](../data/oml70_superellipse_range.csv), without.
 
 ### OQ-DES-OML71 — How the two sides at a sharp point share a second derivative whose parts along the body differ — OPEN
 
@@ -10601,8 +10490,8 @@ and the body with the box removed comes back with its whole volume.
 
 That a cusp is lofted follows from the project owner's decision, so the refusal goes. With what tip
 it is lofted is undecided. It affects no section without a cusp. A superellipse's exponent between 0.5
-and 1 draws a cusp too; under the alternative OQ-DES-OML70 recommends, its tip is built with a small
-angle and is an ordinary sharp point, so this question would reach only the exponents from 0.2 to 0.5.
+and 1 draws a cusp too, but its tip is built with a small angle and is an ordinary sharp point
+(OQ-DES-OML70), so this question reaches only the exponents from 0.2 to 0.5.
 
 *Posed 2026-12-18, when every OpenVSP cross-section type was brought into scope.*
 
