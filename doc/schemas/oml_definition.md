@@ -156,12 +156,17 @@ when the file is read (oml.md OQ-DES-OML80).
 | `angle_rad` | float | rad | ∈ [−π, π]; optional, default 0; refused outside the `flow_through` mode | The section's tilt about the middle of its left-hand edge, positive turning its far end toward the axis (OpenVSP's `Angle`, in degrees) |
 | `section` | table | — | Required | The section, with the keys of a station's section below, all of them held: no mirror plane or symmetry leaves any out. A `point` is refused, and an airfoil is taken, with the keys below |
 
-### `[segment.revolved.section]`: the airfoils
+### `[segment.revolved.section]` and `[segment.station.section]`: the airfoils
 
 A revolved cross-section takes every type of `[segment.station.section]` below but the `point`, and
 the airfoils listed here ([oml.md §3.10](../design/oml.md#310-airfoil-sections)), each written to
-and read from OpenVSP's type of the same name. An airfoil lies along its chord with its leading
-edge at the segment's origin. At a loft's station an airfoil is refused: it is not built there yet.
+and read from OpenVSP's type of the same name. There an airfoil lies along its chord with its leading
+edge at the segment's origin. A loft's station takes the same airfoils with the same keys. There the chord lies along $y$, centered on the
+station, with the trailing edge at the right ([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean)).
+
+At a station, a mirror plane or the station's own symmetry is refused unless the airfoil is symmetric about it: $z = 0$ where its two surfaces are alike, $y = 0$ for a `biconvex`, or
+for a `wedge` whose front and rear are alike, and no other. With $z = 0$ given, the lower surface is the upper one's image, so a `cst_airfoil` leaves out `lower`, and a `wedge` leaves out
+`lower_position` and `lower_flat` and lists only its upper corners in `corner_t`.
 
 Every airfoil holds these two keys:
 
@@ -230,7 +235,7 @@ its Bernstein polynomial in $x$, the distance behind the leading edge.
 | `upper` | array of floats | — | 3 to 31 numbers | The upper surface's coefficients, one more than its degree (OpenVSP's `Au_0` and on) |
 | `lower` | array of floats | — | 3 to 31 numbers | The lower surface's, negative where it lies below the chord (OpenVSP's `Al_0` and on) |
 
-A surface of degree above 11 is past the degree 25 FreeCAD holds exactly, and is fitted to its
+A surface of degree above 11, or at a loft's station above 3, is past the degree FreeCAD holds exactly, and is fitted to its
 formula within the limits of [oml.md §3.5](../design/oml.md#35-approximated-cross-sections--the-superellipse).
 
 **`karman_trefftz`.** The image of a circle that passes through 1 in the plane it is mapped from. It

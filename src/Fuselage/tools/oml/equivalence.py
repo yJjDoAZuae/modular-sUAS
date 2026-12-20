@@ -146,11 +146,14 @@ COMPGEOM_POINTS_ROUND = 401
 
 
 def _section_extent_m(section: od.Section) -> float:
-    """The larger of the section's width and height as the definition gives them."""
+    """The larger of the section's width and height as the definition gives them; an airfoil gives
+    its chord."""
     if isinstance(section, od.Point):
         return 0.0
     if isinstance(section, od.Circle):
         return section.diameter_m
+    if isinstance(section, od.Airfoil):
+        return section.chord_m
     return max(section.width_m, section.height_m)
 
 
@@ -976,7 +979,7 @@ def check(
         "normal_angle": normal_angle,
         **_totals(solid_module.summary(solid), theirs_totals),
     }
-    if any(isinstance(st.section, od.SuperEllipse) for st in definition.stations):
+    if any(isinstance(st.section, od.SuperEllipse | od.Airfoil) for st in definition.stations):
         report["approximated"] = [
             {"station": st.name, **found}
             for st in definition.stations

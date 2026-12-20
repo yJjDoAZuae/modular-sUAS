@@ -573,6 +573,41 @@ def openvsp_extensions(section: Section) -> list[str]:
     return out
 
 
+def is_level(section: Airfoil) -> bool:
+    """Whether an airfoil's upper surface is its lower one's reflection."""
+    if isinstance(section, Cst):
+        return section.lower == tuple(-a for a in section.upper)
+    if isinstance(section, Wedge):
+        return (
+            section.mean_height == 0.0
+            and section.upper_position == section.lower_position
+            and section.upper_flat == section.lower_flat
+            and all(
+                abs(a + b - T_PERIOD) <= SAME_VALUE
+                for a, b in zip(section.corner_t, section.corner_t[::-1], strict=True)
+            )
+        )
+    if isinstance(section, KarmanTrefftz):
+        return section.kappa == 0.0
+    return not any(getattr(section, f, 0.0) for f in ("camber", LIFT))
+
+
+def is_upright(section: Airfoil) -> bool:
+    """Whether an airfoil's front half is its rear half's reflection."""
+    if isinstance(section, Wedge):
+        half, split = T_PERIOD / 2, 2 if section.lower_flat else 1
+        surfaces = (
+            (section.lower_position, section.lower_flat, section.corner_t[:split], half),
+            (section.upper_position, section.upper_flat, section.corner_t[split:], 3 * half),
+        )
+        return all(
+            abs(2 * position + flat - 1.0) <= SAME_VALUE
+            and abs(t[0] + t[-1] - around) <= SAME_VALUE
+            for position, flat, t, around in surfaces
+        )
+    return isinstance(section, Biconvex)
+
+
 def wedge_corner_t(lower_flat: float, upper_flat: float) -> tuple[float, ...]:
     """OpenVSP's own parameters at a wedge's corners."""
     lower, upper = WEDGE_FRONT_T
@@ -594,6 +629,8 @@ Section = (
     | FreeForm
     | Airfoil
 )
+#: The sections drawn through points that each carry a section parameter t of their own.
+LABELED = (*get_args(FreeForm), Wedge)
 #: The sections given by a width and a height of their own.
 SIZED = (Ellipse, SuperEllipse, RoundedRectangle, SpiralRoundedRectangle, *get_args(FreeForm))
 
@@ -1089,6 +1126,8 @@ def _from_cell(st: Station, planes: tuple[MirrorPlane, ...]) -> Station:
             lower_z_power=z_power,
             widest_height=0.0,
         )
+    if isinstance(sc, Airfoil) and level_plane(cell):
+        sc = _upper_twice(sc)
     if isinstance(sc, RoundedRectangle | SpiralRoundedRectangle):
         sc = replace(sc, corner_radius_m=_corners_from_cell(sc.corner_radius_m, cell))
     if isinstance(sc, SpiralRoundedRectangle):
@@ -1101,6 +1140,24 @@ def _from_cell(st: Station, planes: tuple[MirrorPlane, ...]) -> Station:
         )
     controls = {d: _sides_from_cell(st.controls[d], cell) for d in Direction}
     return replace(st, y_m=y, z_m=z, section=sc, controls=controls)
+
+
+def _upper_twice(section: Airfoil) -> Airfoil:
+    """The airfoil with its upper surface's own values given to its lower one, or as it is where
+    the two are alike already."""
+    if is_level(section):
+        return section
+    if isinstance(section, Cst):
+        return replace(section, lower=tuple(-a for a in section.upper))
+    if isinstance(section, Wedge):
+        upper = section.corner_t[-2 if section.upper_flat else -1 :]
+        return replace(
+            section,
+            lower_position=section.upper_position,
+            lower_flat=section.upper_flat,
+            corner_t=(*(T_PERIOD - t for t in upper[::-1]), *upper),
+        )
+    return section
 
 
 def _corners_from_cell(values: Mapping[Corner, float], cell: symmetry.Cell) -> dict[Corner, float]:
@@ -1148,6 +1205,19 @@ def _planes_refusal(st: Station, planes: tuple[MirrorPlane, ...]) -> tuple[str, 
                 f"is {sc.z_power!r} and y_power {sc.y_power!r}; {cell.diagonal} exchanges the two, "
                 "so they must be equal"
             )
+    if isinstance(sc, Airfoil):
+        for name, n in cell.planes:
+            if abs(n[0]) < symmetry.SAME:
+                allowed, what = is_level(sc), "whose upper and lower surfaces differ"
+            else:
+                allowed = abs(n[1]) < symmetry.SAME and is_upright(sc)
+                what = (
+                    "whose front and rear differ" if abs(n[1]) < symmetry.SAME else "of one chord"
+                )
+            if not allowed:
+                return "section.type", (
+                    f"is a {TYPE_NAMES[type(sc)]} {what}, which is not symmetric about {name}"
+                )
     if isinstance(sc, RoundedRectangle):
         upright = next((name for name, n in cell.planes if min(map(abs, n)) < symmetry.SAME), None)
         level = level_plane(cell)
@@ -1250,6 +1320,8 @@ SAME_VALUE = 1e-12
 def _same_section(a: Section, b: Section) -> bool:
     """Whether `b`, the section `a`'s cell makes, is `a` to rounding. A Bezier ring may have gained
     ends where planes cut it, so `a`'s ends are looked for among `b`'s."""
+    if isinstance(a, Airfoil):
+        return a == b  # its values are its own type's, each of which OpenVSP holds exactly
     if isinstance(a, FreeForm) and isinstance(b, FreeForm):
         step = 3 if isinstance(a, BezierSpline) else 1
         ends = [(t, *b.points[step * k]) for k, t in enumerate(b.t)]
@@ -1985,12 +2057,9 @@ class _Reader:
                 "section.type",
                 f"{type_name!r} is not a supported type; supported: {list(SECTION_TYPES)}",
             )
-        if issubclass(SECTION_TYPES[type_name], Airfoil):
-            raise self.fail(
-                "section.type",
-                f"{type_name!r} at a loft's station is not built yet; a revolved cross-section "
-                "takes it (oml.md section 3.10, IP-OML-78)",
-            )
+        airfoil = self.airfoil(t)
+        if airfoil is not None:
+            return airfoil
         if type_name == "point":
             self.keys(t, ("type",), "section.")
             if not end:
@@ -2051,6 +2120,12 @@ class _Reader:
             return None
         names = cls.__dataclass_fields__
         self.keys(t, ("type", *names), "section.")
+        level = level_plane(self.cell)
+        for key in ("lower", "lower_position", "lower_flat"):
+            if level and key in t:
+                raise self.outside(
+                    "section." + key, level, "makes the lower surface the upper one's image"
+                )
         held: dict[str, object] = {"chord_m": self.dimension(t, "chord_m")}
         for key in ("sharp_trailing_edge", "inverted"):
             if key in names:
@@ -2083,9 +2158,10 @@ class _Reader:
         elif cls is Naca6Series:
             held |= self.six_series(t)
         elif cls is Cst:
-            held |= {key: self.coefficients(t, key) for key in ("upper", "lower")}
+            held["upper"] = upper = self.coefficients(t, "upper")
+            held["lower"] = tuple(-a for a in upper) if level else self.coefficients(t, "lower")
         elif cls is Wedge:
-            held |= self.wedge(t)
+            held |= self.wedge(t, level is not None)
         make: Callable[..., Airfoil] = cls
         return make(**held)
 
@@ -2180,9 +2256,11 @@ class _Reader:
             raise self.fail(field, f"must be a list of {low + 1} to {high + 1} numbers")
         return tuple(self.number(v, field) for v in raw)
 
-    def wedge(self, t: Mapping[str, object]) -> dict[str, object]:
+    def wedge(self, t: Mapping[str, object], level: bool) -> dict[str, object]:
+        """A wedge's surfaces and its corners' t. In a level plane's cell the lower surface is the
+        upper one's image, and `corner_t` lists the upper one's corners alone."""
         held: dict[str, float] = {}
-        for side in ("upper", "lower"):
+        for side in ("upper",) if level else ("upper", "lower"):
             position = held[f"{side}_position"] = self.fraction(t, f"{side}_position")
             key = f"{side}_flat"
             flat = held[key] = self.fraction(t, key) if key in t else 0.0
@@ -2193,15 +2271,20 @@ class _Reader:
                 )
             if position + flat > 1.0:
                 raise self.fail("section." + key, f"ends at {position + flat!r} of the chord")
+        if level:
+            held |= {f"lower_{key}": held[f"upper_{key}"] for key in ("position", "flat")}
         held["mean_height"] = self.fraction(t, "mean_height") if "mean_height" in t else 0.0
         default = wedge_corner_t(held["lower_flat"], held["upper_flat"])
         raw = t.get("corner_t")
         if raw is None:
             return {**held, "corner_t": default}
         field = "section.corner_t"
-        if not isinstance(raw, list) or len(raw) != len(default):
-            raise self.fail(field, f"must be a list of {len(default)} numbers, one for each corner")
+        count = len(default) // 2 if level else len(default)
+        if not isinstance(raw, list) or len(raw) != count:
+            raise self.fail(field, f"must be a list of {count} numbers, one for each corner")
         corner_t = tuple(self.number(v, field) for v in raw)
+        if level:
+            corner_t = (*(T_PERIOD - v for v in corner_t[::-1]), *corner_t)
         half = T_PERIOD / 2
         split = 2 if held["lower_flat"] else 1
         around = (0.0, *corner_t[:split], half, *corner_t[split:], T_PERIOD)
@@ -2538,10 +2621,13 @@ def _per_corner(values: Mapping[Corner, float], cell: symmetry.Cell) -> str:
     return "{ " + ", ".join(f"{c.value} = {_number(values[c])}" for c in held) + " }"
 
 
-def _airfoil_lines(section: Airfoil) -> list[str]:
+def _airfoil_lines(section: Airfoil, level: bool) -> list[str]:
+    """The airfoil's keys; in a level plane's cell, its upper surface's alone."""
     lines = []
     for name in type(section).__dataclass_fields__:
         value = getattr(section, name)
+        if level and name.startswith("lower"):
+            continue
         if value is None or (name == "inverted" and not value):
             continue
         if isinstance(section, NacaForm) and name in ("camber", LIFT) and not value:
@@ -2561,6 +2647,8 @@ def _airfoil_lines(section: Airfoil) -> list[str]:
         elif isinstance(value, str | Curve):
             lines.append(f'{name} = "{value.value if isinstance(value, Curve) else value}"')
         elif isinstance(value, tuple):
+            if level and name == "corner_t":
+                value = value[len(value) // 2 :]
             lines.append(f"{name} = [" + ", ".join(_number(v) for v in value) + "]")
         else:
             lines.append(f"{name} = {_number(value)}")
@@ -2574,7 +2662,7 @@ def _section_lines(section: Section, cell: symmetry.Cell) -> list[str]:
     if isinstance(section, Airfoil):
         return [f"# OpenVSP's, not NACA's: {what}" for what in openvsp_extensions(section)] + [
             *lines,
-            *_airfoil_lines(section),
+            *_airfoil_lines(section, level_plane(cell) is not None),
         ]
     if isinstance(section, SIZED):
         lines.append(f"width_m = {_number(section.width_m)}")

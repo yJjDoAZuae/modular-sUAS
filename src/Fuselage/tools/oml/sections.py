@@ -22,8 +22,8 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
+from oml import airfoil, own_parameter, spiral
 from oml import definition as od
-from oml import spiral
 from oml import superellipse_fit as sf
 
 Vec = NDArray[np.float64]
@@ -49,6 +49,10 @@ SMOOTH_TOL = 1e-12
 QUADRATURE_NODES = 32
 
 MM_PER_M = 1000.0
+
+#: How much of OpenVSP's t each half of a blunt trailing edge takes, whatever its length: its
+#: `TMAGIC`, measured on its curves 2026-12-20.
+EDGE_T = 0.004
 
 #: Where a segment end counts as lying on a mirror plane, as a fraction of the section's size.
 ON_PLANE_TOL = 1e-12
@@ -272,13 +276,65 @@ class PHQuintic:
         return float(weights @ np.array(speeds) / 2)
 
 
+def _piece_rows(c: Vec, wide: Vec, f: Vec, order: int) -> Vec:
+    """One derivative of a Bezier piece at a fraction of it, for many pieces at once, a row each."""
+    n = c.shape[1] - 1
+    if order > n:
+        return np.zeros((len(f), c.shape[2]))
+    for _ in range(order):
+        c = (c.shape[1] - 1) * np.diff(c, axis=1) / wide[:, None, None]
+    n -= order
+    basis = np.stack([math.comb(n, i) * f**i * (1 - f) ** (n - i) for i in range(n + 1)], 1)
+    return np.asarray(np.einsum("ij,ijk->ik", basis, c))
+
+
+#: How near a place is to a knot, in the segment's parameter, for it to be the knot: rounding only.
+SAME_KNOT = 1e-12
+#: How far apart the second derivatives on a knot's two sides are, over the sum of the first's and
+#: the second's sizes, for them to be one: rounding only.
+SAME_SECOND = 1e-6
+
+
 @dataclass(frozen=True, slots=True)
 class Spline:
-    """A quarter of a superellipse: quintic Bezier pieces between `knots`, which run from 0 to 1,
-    with `poles` (pieces x 6 x 2). Curvature is continuous across every knot."""
+    """A smooth part of a superellipse or an airfoil: Bezier pieces of one degree n between `knots`,
+    which run from 0 to 1, with `poles` (pieces x n + 1 x 2) and, where it is rational, `weights`
+    (pieces x n + 1). Its direction and its speed are continuous across every knot."""
 
     knots: Vec
     poles: Vec
+    weights: Vec | None = None
+
+    def between(self, t0: float, t1: float) -> Spline:
+        """The one piece a stretch between two knots lies on, so that its derivatives at both ends
+        are that piece's: the second steps at a knot where the curvature does."""
+        k = int(np.searchsorted(self.knots, (t0 + t1) / 2, side="right")) - 1
+        weights = None if self.weights is None else self.weights[k : k + 1]
+        return Spline(self.knots[k : k + 2], self.poles[k : k + 1], weights)
+
+    def jet_on(self, t: float, t0: float, t1: float) -> tuple[Vec, Vec, Vec, Vec]:
+        """The point and its first three derivatives at a place on a stretch, from t0 to t1, that no
+        knot falls in: at a knot, the stretch's own side's. Where the second is the same on both sides of a knot, only the third steps
+        there, and both sides take the mean of the two, so that a normal fitted to them keeps its
+        second derivative across the knot."""
+        own = self.between(t0, t1)
+        point, first, second, third = (own._rows(np.array([t]), order)[0] for order in range(4))
+        k = int(np.searchsorted(self.knots, (t0 + t1) / 2, side="right")) - 1
+        after = t > (t0 + t1) / 2
+        other = k + 1 if after else k - 1
+        knot = self.knots[k + 1 if after else k]
+        if abs(t - knot) < SAME_KNOT and 0 <= other < len(self.poles):
+            beside = self.between(self.knots[other], self.knots[other + 1])
+            across, beyond = (beside._rows(np.array([knot]), order)[0] for order in (2, 3))
+            size = np.linalg.norm(first) + np.linalg.norm(second)
+            if np.linalg.norm(across - second) <= SAME_SECOND * size:
+                third = (third + beyond) / 2.0
+        return point, first, second, third
+
+    def homogeneous(self) -> Vec:
+        """The poles times their weights, with the weights in a third column."""
+        w = np.ones(self.poles.shape[:2]) if self.weights is None else self.weights
+        return np.concatenate([self.poles * w[..., None], w[..., None]], axis=2)
 
     def _rows(self, at: Vec, order: int, before: bool = False) -> Vec:
         """The points at `at`, or their derivatives of one order, a row each; at a knot, the piece
@@ -287,12 +343,18 @@ class Spline:
         k = np.clip(k, 0, len(self.poles) - 1)
         wide = self.knots[k + 1] - self.knots[k]
         f = (at - self.knots[k]) / wide
-        c = self.poles[k]
-        for _ in range(order):
-            c = (c.shape[1] - 1) * np.diff(c, axis=1) / wide[:, None, None]
-        n = c.shape[1] - 1
-        basis = np.stack([math.comb(n, i) * f**i * (1 - f) ** (n - i) for i in range(n + 1)], 1)
-        return np.einsum("ij,ijk->ik", basis, c)
+        if self.weights is None:
+            return _piece_rows(self.poles[k], wide, f, order)
+        c = self.homogeneous()[k]
+        # The derivatives of the point c / w, from those of c and w by the rule for a product.
+        found: list[Vec] = []
+        of = [_piece_rows(c, wide, f, j) for j in range(order + 1)]
+        for j in range(order + 1):
+            lead = of[j][:, :2].copy()
+            for i in range(j):
+                lead -= math.comb(j, i) * of[j - i][:, 2:] * found[i]
+            found.append(lead / of[0][:, 2:])
+        return found[order]
 
     def points(self, at: Vec) -> Vec:
         return self._rows(at, 0)
@@ -339,9 +401,20 @@ Segment = Line | Arc | EllipseArc | Bezier | PHQuintic | Spline
 
 @dataclass(frozen=True, slots=True)
 class Section:
-    """A closed section: its segments in order around it, or none for a point."""
+    """A closed section: its segments in order around it, or none for a point. `parts` gives each
+    segment's quarter and the part of the quarter's own parameter it covers, on a smooth section
+    (oml.md section 3.3, item 13) whose quarters are not one segment each."""
 
     segments: tuple[Segment, ...]
+    parts: tuple[tuple[int, float, float], ...] = ()
+
+    def quarters(self) -> list[list[tuple[Segment, float, float]]]:
+        """A smooth section's segments by quarter, each with the part of the quarter it covers."""
+        parts = self.parts or [(q, 0.0, 1.0) for q in range(len(self.segments))]
+        out: list[list[tuple[Segment, float, float]]] = [[] for _ in range(4)]
+        for g, (q, a, b) in zip(self.segments, parts, strict=True):
+            out[q].append((g, a, b))
+        return out
 
     @property
     def is_point(self) -> bool:
@@ -650,11 +723,93 @@ def superellipse(s: od.SuperEllipse, size_m: float | None = None) -> Section:
     )
 
 
+def airfoil_section(s: od.Airfoil) -> Section:
+    """The airfoil as OpenVSP places it at a station: its chord along y and centered, its trailing
+    edge at the right, and the lower surface first. A blunt trailing edge is a straight line, whose
+    middle is where the section starts. Each surface is two quarters, which meet where OpenVSP's t
+    is 1 and 3."""
+    lower, upper, _ = airfoil.at_station(s)
+    back = np.array([s.chord_m / 2, 0.0])
+    surfaces = [[p - back for p in spans] for spans in (lower, upper)]
+    ends = [spans[-1][-1] for spans in surfaces]
+    middle = (ends[0] + ends[1]) / 2
+    blunt = not np.array_equal(*ends)
+    # OpenVSP's t runs evenly in length from the edge's corner to the nose at t = 2.
+    front = 1.0 / (2.0 - (EDGE_T if blunt else 0.0))
+    quarters = []
+    for spans, end in zip(surfaces, ends, strict=True):
+        nose, tail = own_parameter.cut_at_length(spans, front)
+        edge = [np.array([end, middle])] if blunt else []
+        quarters.append((nose, [*tail, *edge]))
+    (low_nose, low_tail), (up_nose, up_tail) = quarters
+    around = (
+        [p[::-1] for p in low_tail[::-1]],
+        [p[::-1] for p in low_nose[::-1]],
+        up_nose,
+        up_tail,
+    )
+    segments: list[Segment] = []
+    parts = []
+    for c in own_parameter.laid(around, blunt):
+        if c.poles.shape[:2] == (1, 2) and c.weights is None:
+            a, b = c.poles[0]
+            segments.append(Line(a, b, (b - a) / np.linalg.norm(b - a)))
+        else:
+            segments.append(Spline(c.knots, c.poles, c.weights))
+        parts.append((c.quarter, c.start, c.end))
+    return Section(tuple(segments), tuple(parts))
+
+
+def _wedge_outline(s: od.Wedge) -> tuple[Vec, tuple[float, ...]]:
+    """The wedge's corners as OpenVSP places it at a station, around from the trailing edge under
+    the lower surface first, and the t of each. Turned over, it runs the other way around. A corner
+    on an edge is left out, its line having no length."""
+    lower, upper = airfoil.wedge_corners(s)
+    points = np.vstack([lower[:0:-1], upper[:-1]]) - [s.chord_m / 2, 0.0]
+    nose = len(lower) - 1
+    t = (0.0, *s.corner_t[: nose - 1], od.T_PERIOD / 2, *s.corner_t[nose - 1 :])
+    if s.inverted:
+        points = np.vstack([points[:1], points[:0:-1]]) * [1.0, -1.0]
+        t = (0.0, *(od.T_PERIOD - x for x in t[:0:-1]))
+    same = [any(np.array_equal(points[k], points[j]) for j in (0, k - 1)) for k in range(len(t))]
+    kept = [k for k in range(len(t)) if k == 0 or not same[k]]
+    return points[kept], tuple(t[k] for k in kept)
+
+
+def wedge(s: od.Wedge) -> Section:
+    """The wedge's lines between its corners."""
+    points, _ = _wedge_outline(s)
+    ends = zip(points, np.roll(points, -1, axis=0), strict=True)
+    return Section(tuple(Line(a, b, (b - a) / np.linalg.norm(b - a)) for a, b in ends))
+
+
+def labels(s: od.Section) -> tuple[float, ...]:
+    """The t at which each segment of a section of `od.LABELED` starts."""
+    if isinstance(s, od.Wedge):
+        return _wedge_outline(s)[1]
+    assert isinstance(s, od.FreeForm)
+    return tuple(s.t)
+
+
+def has_blunt_edge(section: Section) -> bool:
+    """Whether an airfoil's section starts in the middle of a blunt trailing edge, so that its first
+    and last segments are the edge's two halves: no other line runs on through that point."""
+    first, last = section.segments[0], section.segments[-1]
+    return (
+        isinstance(first, Line)
+        and isinstance(last, Line)
+        and own_parameter.smooth(last.direction, first.direction)
+    )
+
+
 def approximations(s: od.Section, size_m: float | None = None) -> list[dict[str, object]]:
     """What the equivalence report says of a section's quarters that are fitted to a formula, not
     exact: the largest distance from it, the curvature's error, over the largest or, where that is
     infinite, over the formula's beside it, and how far each cap reaches from its axis, at the
-    widest point and at the top or bottom, over the half's own width or height."""
+    widest point and at the top or bottom, over the half's own width or height. Of an airfoil it
+    says what `airfoil.at_station` does."""
+    if isinstance(s, od.Airfoil):
+        return airfoil.at_station(s)[2]
     if not isinstance(s, od.SuperEllipse):
         return []
     upper, lower, _ = _halves(s, size_m)
@@ -764,6 +919,13 @@ def build(station: od.Station) -> Section:
         return ellipse(s)
     if isinstance(s, od.SuperEllipse):
         return superellipse(s)
+    if isinstance(s, od.Wedge):
+        return wedge(s)
+    if isinstance(s, od.Airfoil):
+        try:
+            return airfoil_section(s)
+        except ValueError as e:
+            raise SectionRefused(f"station {station.name!r}: {e}") from e
     if isinstance(s, od.FreeForm):
         return free_form(s, station.name)
     if isinstance(s, od.SpiralRoundedRectangle):

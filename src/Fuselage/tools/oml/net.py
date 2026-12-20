@@ -31,6 +31,13 @@ MM_PER_M = 1000.0
 #: far above the patches' rounding, far below any shape.
 OUTLINE_PLANE_TOL_M = 1e-12
 
+#: The most a surface's largest weight may be of its smallest. FreeCAD's Booleans return nothing,
+#: without an error, for a valid solid whose faces' weights are too uneven: one body cut correctly at
+#: a ratio of 300 and gave an empty result at 1000 (oml.md section 3.3 item 13).
+MAX_WEIGHT_RATIO = 100.0
+#: The two halves a surface that is too uneven is divided into, as fractions of its parameter.
+HALVES = ((0.0, 0.5), (0.5, 1.0))
+
 #: A fitted surface's inner knots are repeated three times, so it is continuous in curvature there.
 INNER_REPEATS = 3
 
@@ -115,25 +122,59 @@ def _plain(patch: loft.Patch) -> dict:
     }
 
 
+def _halves(patch: loft.Patch) -> tuple[loft.Patch, loft.Patch]:
+    """The patch cut in two at the middle of its parameter around the body: the same surface."""
+    rows = np.concatenate([patch.poles * patch.weights[..., None], patch.weights[..., None]], -1)
+    (lo, hi), middle = patch.v_range, sum(patch.v_range) / 2
+    made = []
+    for part, v_range in zip(HALVES, ((lo, middle), (middle, hi)), strict=True):
+        cut = np.moveaxis(loft.subdivide(np.moveaxis(rows, 1, 0), *part), 0, 1)
+        weights = cut[..., 3]
+        made.append(
+            replace(
+                patch,
+                v_range=v_range,
+                poles=cut[..., :3] / weights[..., None],
+                weights=weights / weights.max(),
+            )
+        )
+    return made[0], made[1]
+
+
+def _even(weights: np.ndarray) -> bool:
+    return float(weights.max() / weights.min()) <= MAX_WEIGHT_RATIO
+
+
+def _surfaces(run: Sequence[loft.Patch]) -> list[dict]:
+    """The patches on one piece, as few surfaces as hold them exactly with even weights."""
+    if len(run) == 1:
+        if _even(run[0].weights):
+            return [_plain(run[0])]
+        first, second = _halves(run[0])
+        return _surfaces([first]) + _surfaces([second])
+    one = joined.join(run)
+    if one is None:
+        return [s for p in run for s in _surfaces([p])]
+    if not _even(one.weights):
+        middle = (run[0].v_range[0] + run[-1].v_range[1]) / 2
+        k = min(range(1, len(run)), key=lambda j: abs(run[j].v_range[0] - middle))
+        return _surfaces(run[:k]) + _surfaces(run[k:])
+    rows = one.poles.shape[0]
+    return [
+        {
+            "poles": (one.poles * MM_PER_M).tolist(),
+            "weights": one.weights.tolist(),
+            "knots": [[0.0, 1.0], list(one.knots)],
+            "repeats": [[rows, rows], list(one.repeats)],
+        }
+    ]
+
+
 def surfaces(patches: Sequence[loft.Patch]) -> list[dict]:
     """The patches as plain data, in mm, those on one piece of a section joined into one surface
-    (`joined`), which carries its knots and how often each repeats, along the body and around it."""
-    out = []
-    for run in joined.runs(patches):
-        one = joined.join(run) if len(run) > 1 else None
-        if one is None:
-            out += [_plain(p) for p in run]
-            continue
-        rows = one.poles.shape[0]
-        out.append(
-            {
-                "poles": (one.poles * MM_PER_M).tolist(),
-                "weights": one.weights.tolist(),
-                "knots": [[0.0, 1.0], list(one.knots)],
-                "repeats": [[rows, rows], list(one.repeats)],
-            }
-        )
-    return out
+    (`joined`), which carries its knots and how often each repeats, along the body and around it.
+    A surface whose weights are too uneven for FreeCAD to cut is divided (`MAX_WEIGHT_RATIO`)."""
+    return [s for run in joined.runs(patches) for s in _surfaces(run)]
 
 
 def cell_patches(definition: od.Segment) -> list[loft.Patch]:

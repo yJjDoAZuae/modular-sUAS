@@ -919,6 +919,21 @@ def build(
             if isinstance(st.section, od.BezierSpline):
                 for k, smooth in enumerate(st.section.smooth):
                     _set(vsp, xs, f"G1_{3 * k}", float(smooth))
+        if isinstance(st.section, od.Cst):
+            # makes as many coefficients as each degree has, which setting the degree does not
+            xs = vsp.GetXSec(surf, i)
+            _set(vsp, xs, "ContLERad", parms[i]["ContLERad"])
+            for make, coefficients in (
+                (vsp.SetUpperCST, st.section.upper),
+                (vsp.SetLowerCST, st.section.lower),
+            ):
+                make(xs, len(coefficients) - 1, list(coefficients))
+        if isinstance(st.section, od.Airfoil):
+            # once here and once with the rest, since OpenVSP sets some parameters' limits from
+            # others' values on update
+            vsp.Update()
+            for name, value in _airfoil_parms(st.section).items():
+                _set(vsp, vsp.GetXSec(surf, i), name, value)
     vsp.Update()
     for i, p in enumerate(parms):
         xs = vsp.GetXSec(surf, i)
@@ -1227,7 +1242,7 @@ def _read_section(vsp: ModuleType, curve: SectionCurve, where: str) -> od.Sectio
         (c for c, n in VSP_TYPE.items() if getattr(vsp, n) == shape and issubclass(c, od.Airfoil)),
         None,
     )
-    if airfoil is not None and curve.revolved:
+    if airfoil is not None:
         return _read_airfoil(curve, airfoil, where)
     names = {getattr(vsp, n): n for n in dir(vsp) if n.startswith("XS_")}
     raise ModelRefused(

@@ -120,6 +120,24 @@ def curvature(first: Vec, second: Vec) -> Vec:
     return np.asarray(cross / np.hypot(*first.T) ** 3)
 
 
+def bezier(span: Vec, u: Vec) -> Jets:
+    """A Bezier span's points at `u` and their first and second derivatives."""
+    out = []
+    for order in range(3):
+        if len(span) > order:
+            rows = span
+            for _ in range(order):
+                rows = (len(rows) - 1) * np.diff(rows, axis=0)
+            rows = rows[:, None, :]
+            t = u[:, None]
+            while len(rows) > 1:
+                rows = (1.0 - t) * rows[:-1] + t * rows[1:]
+            out.append(np.broadcast_to(rows[0], (len(u), 2)).copy())
+        else:
+            out.append(np.zeros((len(u), 2)))
+    return out[0], out[1], out[2]
+
+
 def turns(k: Vec, smallest: float) -> tuple[list[int], list[int]]:
     """Where `k` turns from rising to falling or back, and where it changes sign, with any rise or
     fall no larger than `smallest` ignored."""

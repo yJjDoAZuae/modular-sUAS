@@ -70,10 +70,10 @@ def _end_station_terms(
     control blank, as the loft lays the station out in its end span, the one layout in which the
     field the loft finds is written (oml.md section 3.3). With them goes each one's place."""
     st = definition.stations[end]
-    if isinstance(st.section, od.FreeForm):
+    if isinstance(st.section, od.LABELED):
         raise CapRefused(
-            f"station {st.name!r}: how a round, edge or sharp cap is built on a free-form section "
-            "is not decided (OQ-DES-OML96)"
+            f"station {st.name!r}: how a round, edge or sharp cap is built on a "
+            f"{od.TYPE_NAMES[type(st.section)]} is not decided (OQ-DES-OML96)"
         )
     toward = od.Direction.NEXT if end == FIRST_END else od.Direction.PREVIOUS
     given = loft.given_controls(st, toward)

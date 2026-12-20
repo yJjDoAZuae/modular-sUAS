@@ -62,6 +62,16 @@ SIXTEEN_INDEX = 4.0
 #: The points of a 6-series airfoil computed on each surface, evenly spaced around the circle it is
 #: mapped from. Near a 6A series' round end, 3e-4 of the chord across, they are 1e-4 apart.
 SIX_SERIES_POINTS = 201
+#: The highest degree of a surface a loft takes as it is. The blend between two stations has the sum
+#: of their degrees, and 5 more where an angle is measured from a normal, and FreeCAD holds no more
+#: than 25: two airfoils of this degree reach 23. The NACA forms are within it.
+STATION_DEGREE = 9
+#: The shares of the curvature limit a surface above that degree is fitted within, until its
+#: curvature turns as many times as its formula's, and the shortest part of a span it may take.
+CLOSENESS = (0.9, 0.3, 0.1, 0.03, 0.01)
+SHORTEST = 1e-9
+#: The places along the chord a section's height is looked for at.
+ACROSS = 2001
 #: The equivalence report's distances are in mm.
 MM_PER_M = 1e3
 #: The part of the distance a fitted airfoil may be from its formula that smoothing a step in its
@@ -417,21 +427,27 @@ def cst_surface(coefficients: Sequence[float]) -> list[Vec]:
     return _surface(_cst(coefficients), 1.0)
 
 
+def wedge_corners(w: od.Wedge) -> tuple[Vec, Vec]:
+    """The corners of the wedge's lower and upper surface, each from the leading edge back, before
+    any inversion. A corner may lie on an edge, and the line between them then has no length."""
+    half = w.thickness / 2
+
+    def surface(position: float, flat: float, height: float) -> Vec:
+        level = [(position, height), *([(position + flat, height)] if flat else [])]
+        return w.chord_m * np.array([(0.0, 0.0), *level, (1.0, 0.0)])
+
+    return (
+        surface(w.lower_position, w.lower_flat, w.mean_height - half),
+        surface(w.upper_position, w.upper_flat, w.mean_height + half),
+    )
+
+
 def _wedge(w: od.Wedge) -> tuple[list[Vec], list[Vec]]:
     """The wedge's lines, each surface from the leading edge back."""
-    half, c = w.thickness / 2, w.chord_m
-
-    def surface(position: float, flat: float, height: float) -> list[Vec]:
-        corners = [(0.0, 0.0), (position, height)]
-        if flat:
-            corners.append((position + flat, height))
-        corners.append((1.0, 0.0))
-        return [
-            c * np.array([p, q]) for p, q in zip(corners[:-1], corners[1:], strict=True) if p != q
-        ]
-
-    lower = surface(w.lower_position, w.lower_flat, w.mean_height - half)
-    upper = surface(w.upper_position, w.upper_flat, w.mean_height + half)
+    lower, upper = (
+        [c[k : k + 2] for k in range(len(c) - 1) if not np.array_equal(c[k], c[k + 1])]
+        for c in wedge_corners(w)
+    )
     return lower, upper
 
 
@@ -509,6 +525,129 @@ def approximations(section: od.Airfoil, size_m: float | None = None) -> list[dic
             found |= {"step": f.step[0], "smoothed_over_mm": f.step[1] * to_mm}
         out.append(found)
     return out
+
+
+def _karman_trefftz_points(section: od.KarmanTrefftz) -> tuple[Vec, Vec]:
+    """Points of the lower and the upper surface, each from the leading edge back, over the chord:
+    the published image of a circle through 1 under the map with the trailing edge's angle. With an
+    infinite curvature at the trailing edge nothing is built from them."""
+    n = 2.0 - section.trailing_edge_angle_rad / math.pi
+    center = complex(-section.epsilon, section.kappa)
+    around = np.angle(1 - center) + np.linspace(0.0, 2.0 * math.pi, 4 * ACROSS)[1:-1]
+    circle = center + abs(1 - center) * np.exp(1j * around)
+    above, below = (1 + 1 / circle) ** n, (1 - 1 / circle) ** n
+    image = n * (above + below) / (above - below)
+    nose = int(image.real.argmin())
+    chord = n - image.real[nose]
+    p = np.column_stack([image.real - image.real[nose], image.imag]) / chord
+    tail = np.array([[1.0, 0.0]])
+    lower, upper = np.vstack([p[nose:], tail]), np.vstack([p[nose::-1], tail])
+    if section.inverted:
+        lower, upper = upper * [1.0, -1.0], lower * [1.0, -1.0]
+    return lower, upper
+
+
+def height_m(section: od.Airfoil) -> float:
+    """The height OpenVSP gives the section, which a station's length scale is in proportion to: its
+    stated thickness, or the greatest distance between its surfaces across the chord."""
+    stated = getattr(section, "thickness", None)
+    if stated is not None:
+        return float(stated) * section.chord_m
+    x = np.linspace(0.0, 1.0, ACROSS)
+    if isinstance(section, od.KarmanTrefftz):
+        drawn = list(_karman_trefftz_points(section))
+    else:
+        drawn = [
+            np.concatenate([approximate.bezier(s, x)[0] for s in spans]) / section.chord_m
+            for spans in surfaces(section)
+        ]
+    heights = [np.interp(x, p[:, 0], p[:, 1]) for p in drawn]
+    return float((heights[1] - heights[0]).max()) * section.chord_m
+
+
+def _checked_span(
+    span: Vec, largest: float, distance: float, closeness: float
+) -> tuple[list[Vec], float, float, Vec]:
+    """A span as quintics with its own point and first two derivatives at their ends, halved until
+    each is within `distance` of it and within `closeness` of its curvature, over `largest`; with
+    the farthest it is, its largest error in curvature, and its curvature at the places checked."""
+    done: list[tuple[float, Vec, float, float, Vec]] = []
+    todo = [(0.0, 1.0)]
+    while todo:
+        a, b = todo.pop()
+        u = np.linspace(0.0, 1.0, approximate.CHECKED_PER_SPAN)
+        point, first, second = approximate.bezier(span, a + (b - a) * u)
+        first, second = first * (b - a), second * (b - a) ** 2
+        (p, q), (p1, q1), (p2, q2) = ((x[0], x[-1]) for x in (point, first, second))
+        poles = np.array(
+            [
+                p,
+                p + p1 / 5.0,
+                p + 2.0 * p1 / 5.0 + p2 / 20.0,
+                q - 2.0 * q1 / 5.0 + q2 / 20.0,
+                q - q1 / 5.0,
+                q,
+            ]
+        )
+        ours, ours1, ours2 = approximate.bezier(poles, u)
+        away = float(np.hypot(*(ours - point).T).max())
+        bent = approximate.curvature(ours1, ours2)
+        fault = float(np.abs(bent - approximate.curvature(first, second)).max()) / largest
+        if away <= distance and fault <= closeness * approximate.CURVATURE_LIMIT:
+            done.append((a, poles, away, fault, bent))
+            continue
+        if b - a <= SHORTEST:
+            raise ValueError("an airfoil's surface is not fitted within its limits")
+        todo += [(a, (a + b) / 2.0), ((a + b) / 2.0, b)]
+    done.sort(key=lambda x: x[0])
+    return (
+        [x[1] for x in done],
+        max(x[2] for x in done),
+        max(x[3] for x in done),
+        np.concatenate([x[4] for x in done]),
+    )
+
+
+def _lowered(spans: list[Vec], chord_m: float) -> tuple[list[Vec], dict[str, object]]:
+    """A surface whose degree leaves no room for the loft's, as quintics within the limits of the
+    approximated class (oml.md section 3.5), and what the report says of it."""
+    u = np.linspace(0.0, 1.0, approximate.CHECKS)
+    own = np.concatenate([approximate.curvature(*approximate.bezier(s, u)[1:]) for s in spans])
+    largest = float(np.abs(own).max())
+    wanted = [len(x) for x in approximate.turns(own, approximate.COUNTED * largest)]
+    distance = approximate.DISTANCE_LIMIT * chord_m
+    for closeness in CLOSENESS:
+        found = [_checked_span(s, largest, distance, closeness) for s in spans]
+        bent = np.concatenate([f[3] for f in found])
+        turned = [len(x) for x in approximate.turns(bent, approximate.COUNTED * largest)]
+        if turned == wanted:
+            break
+    else:
+        raise ValueError("an airfoil's fitted curvature turns more times than its formula's")
+    poles = [p for f in found for p in f[0]]
+    return poles, {
+        "poles": approximate.CURVATURE_KNOT * (len(poles) + 1),
+        "distance_mm": max(f[1] for f in found) * MM_PER_M,
+        "curvature": max(f[2] for f in found),
+    }
+
+
+@lru_cache(maxsize=256)
+def at_station(
+    section: od.Airfoil,
+) -> tuple[tuple[Vec, ...], tuple[Vec, ...], list[dict[str, object]]]:
+    """The lower and the upper surface as a loft's station takes them, as `surfaces` gives them, and
+    what the report says of each that is not exact. A surface above `STATION_DEGREE` is fitted."""
+    said = {str(x["surface"]): x for x in approximations(section)}
+    out = []
+    for name, spans in zip(("lower", "upper"), surfaces(section), strict=True):
+        if max(len(s) for s in spans) - 1 > STATION_DEGREE:
+            spans, found = _lowered(spans, section.chord_m)
+            said[name] = {"surface": name, **found}
+        for s in spans:
+            s.flags.writeable = False
+        out.append(tuple(spans))
+    return out[0], out[1], [said[k] for k in ("lower", "upper") if k in said]
 
 
 def surfaces(section: od.Airfoil, size_m: float | None = None) -> tuple[list[Vec], list[Vec]]:

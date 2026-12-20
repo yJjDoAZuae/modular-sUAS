@@ -19,6 +19,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from oml import definition as od
+from oml import own_parameter
 from oml import sections as sec
 
 Vec = NDArray[np.float64]
@@ -30,9 +31,6 @@ SAME_T = 1e-7
 #: OpenVSP's limits on where a rounded rectangle's corner falls in its quarter of t where it goes by
 #: length (`CreateRoundedRectangle`).
 CORNER_FRACTION = (0.001, 0.999)
-#: How far two directions may be from one, as the sine of the angle between them, before the point
-#: they meet at is sharp: the two sides' ends there then part by less than 1e-10 m.
-SHARP_SINE = 1e-9
 #: A segment this short, as a fraction of the section's size, has no length: a circle's side.
 NO_LENGTH = 1e-12
 
@@ -50,7 +48,8 @@ class Stretch:
     """One segment of a section with the t of its two ends. `corner` is set on the halves of a
     rounded rectangle's corner: the part of the corner's turn the half covers, and the whole turn,
     by which the controls' spread across the corner is found. `quarter` is the one it lies in.
-    `by_length` says its t runs evenly in its length, as a superellipse's does in OpenVSP."""
+    `by_length` says its t runs evenly in its length, as a superellipse's and an airfoil's do in
+    OpenVSP."""
 
     segment: sec.Segment
     t0: float
@@ -111,6 +110,28 @@ def _rounded_rectangle(rr: od.RoundedRectangle, section: sec.Section) -> list[St
     return out
 
 
+def _airfoil(section: sec.Section) -> list[Stretch]:
+    """OpenVSP's layout: each half of a blunt trailing edge takes `sec.EDGE_T`, and the rest of each
+    surface runs evenly in its length. Its quarters meet where that comes to t = 1 and 3."""
+    edge = sec.EDGE_T if sec.has_blunt_edge(section) else 0.0
+    out = []
+    for q, quarter in enumerate(section.quarters()):
+        lengths = np.array([g.length_m for g, *_ in quarter])
+        start, end = float(q), float(q + 1)
+        held: dict[int, tuple[float, float]] = {}
+        if edge and q in (0, 3):
+            k = 0 if q == 0 else len(quarter) - 1
+            held[k] = (start, start + edge) if q == 0 else (end - edge, end)
+            start, end = (held[k][1], end) if q == 0 else (start, held[k][0])
+            lengths[k] = 0.0
+        at = start + (end - start) * np.concatenate([[0.0], np.cumsum(lengths)]) / lengths.sum()
+        at[-1] = end
+        for k, (g, *_) in enumerate(quarter):
+            t0, t1 = held.get(k, (float(at[k]), float(at[k + 1])))
+            out.append(Stretch(g, t0, t1, q, by_length=True))
+    return out
+
+
 def stretches(station: od.Station, section: sec.Section) -> list[Stretch]:
     """The section's segments in order, each with its stretch of t, covering 0 to 4. A point's
     section is its unit circle, laid out as a circle's, and an ellipse's t runs evenly in the angle
@@ -123,17 +144,19 @@ def stretches(station: od.Station, section: sec.Section) -> list[Stretch]:
             Stretch(g, float(q), float(q + 1), q, by_length=True)
             for q, g in enumerate(section.segments)
         ]
+    if isinstance(s, od.Airfoil) and not isinstance(s, od.LABELED):
+        return _airfoil(section)
     if isinstance(s, od.Circle | od.Point):
         arcs = [g for g in section.segments if isinstance(g, sec.Arc)]
         return [Stretch(g, float(q), float(q + 1), q) for q, g in enumerate(arcs)]
     if isinstance(s, od.RoundedRectangle):
         return _rounded_rectangle(s, section)
-    if not isinstance(s, od.FreeForm):
+    if not isinstance(s, od.LABELED):
         raise FreeFormRefused(
             f"station {station.name!r}: how a {od.TYPE_NAMES[type(s)]} is laid out in OpenVSP's "
             "section parameter is not decided (oml.md section 3.3)"
         )
-    labels = [*s.t, od.T_PERIOD]
+    labels = [*sec.labels(s), od.T_PERIOD]
     return [
         Stretch(g, a, b, round((a + b) / 2) % 4)
         for g, a, b in zip(section.segments, labels[:-1], labels[1:], strict=True)
@@ -249,11 +272,6 @@ def end_direction(g: sec.Segment, end: int) -> Vec:
     return g.tangent(float(end))
 
 
-def _smooth(a: Vec, b: Vec) -> bool:
-    """Whether two directions are one, to rounding."""
-    return float(a @ b) > 0.0 and abs(a[0] * b[1] - a[1] * b[0]) <= SHARP_SINE
-
-
 @dataclass(frozen=True, slots=True)
 class Added:
     """What a segment beside a sharp point adds to a station's derivative along the body, along the
@@ -282,10 +300,10 @@ def additions(section: sec.Section, name: str) -> tuple[Added, ...]:
     for k, g in enumerate(segs):
         nxt = segs[(k + 1) % n]
         a, b = end_direction(g, 1), end_direction(nxt, 0)
-        if _smooth(a, b):
+        if own_parameter.smooth(a, b):
             straight[k] = isinstance(g, sec.Line) and isinstance(nxt, sec.Line)
             continue
-        if _smooth(a, -b):
+        if own_parameter.smooth(a, -b):
             p = g.point(1.0)
             raise FreeFormRefused(
                 f"station {name!r}: its point at ({p[0]:.6g}, {p[1]:.6g}) m is a cusp, whose two "
@@ -330,7 +348,7 @@ def middle(station: od.Station, section: sec.Section, quarter: int) -> tuple[Vec
         along = points[2 * quarter + 1] - points[2 * quarter]
         along = along / np.linalg.norm(along)
         return points[2 * quarter], np.array([-along[1], along[0]]), along
-    if not isinstance(s, od.FreeForm | od.SuperEllipse):
+    if not isinstance(s, od.FreeForm | od.SuperEllipse | od.Airfoil):
         if isinstance(s, od.Circle):
             size = (s.diameter_m, s.diameter_m)
         elif isinstance(s, od.Ellipse | od.SpiralRoundedRectangle):
@@ -346,7 +364,7 @@ def middle(station: od.Station, section: sec.Section, quarter: int) -> tuple[Vec
         f = (quarter - x.t0) / (x.t1 - x.t0)
         return x.segment.point(f), x.segment.normal(f), x.segment.tangent(f)
     a, b = end_direction(own[k - 1].segment, 1), end_direction(x.segment, 0)
-    if _smooth(a, b):
+    if own_parameter.smooth(a, b):
         return x.segment.point(0.0), np.array([-b[1], b[0]]), b
     normals = np.array([[-a[1], a[0]], [-b[1], b[0]]])
     return x.segment.point(0.0), normals.sum(axis=0) / (1.0 + float(a @ b)), np.zeros(2)

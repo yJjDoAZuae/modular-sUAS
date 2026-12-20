@@ -58,7 +58,7 @@ that the cowls are cut from. The equivalence check compares the solid with OpenV
 evaluation of the same `.vsp3`. The path below is built for today's section types, with
 controls set or left blank. Not yet built: a square corner whose two sides' second derivatives along the body differ
 (IP-OML-73, open in OQ-DES-OML71); the table airfoils, the cambered 16-series, the Kármán–Trefftz airfoil and some 4-digit mean lines
-(IP-OML-88 to IP-OML-90), and any airfoil at a station (IP-OML-50, IP-OML-78); a Cobra whose section exponent leaves 1 or passes from 2 to above it
+(IP-OML-50 and IP-OML-88 to IP-OML-90); a Cobra whose section exponent leaves 1 or passes from 2 to above it
 (IP-OML-113 and IP-OML-114, open in OQ-DES-OML101 and OQ-DES-OML102); and an export that holds
 the equivalence tolerances in a span of rounded rectangles, in a span closing to a point, and at a round, edge or
 sharp cap on an angled end, and one whose slew tips a section past its corner (IP-OML-92 to IP-OML-95, open in OQ-DES-OML88 to OQ-DES-OML91).
@@ -940,7 +940,8 @@ file's reader refuse it, naming the station and the type.
 | `GENERAL_FUSE` | Not yet | Four cubic Bézier curves, set by the widest point's height, two angles, four strengths and a corner radius | Cubic Bézier curves | To the curve ([OQ-DES-OML72](#open-questions), [OQ-DES-OML73](#open-questions)) |
 | `FILE_FUSE` | Not yet | A closed cubic through points read from a file, with OpenVSP's slope rule | A cubic B-spline | To the curve ([OQ-DES-OML72](#open-questions)) |
 | `AC25_773` | Not yet | The pilot's view outline of FAA Advisory Circular 25.773, a polygon of fixed size | Lines | To the curve ([OQ-DES-OML72](#open-questions)) |
-| The eleven airfoil types | Not yet | The NACA 4-digit, modified 4-digit, 5-digit, modified 5-digit, 16-series and 6-series, biconvex, wedge, CST, VKT and file airfoils | As §3.10 | As §3.10 |
+| The airfoils: `FOUR_SERIES`, `FOUR_DIGIT_MOD`, `FIVE_DIGIT`, `FIVE_DIGIT_MOD`, `ONE_SIX_SERIES`, `SIX_SERIES`, `BICONVEX`, `WEDGE`, `CST_AIRFOIL` | Each its own type (§3.10) | The NACA 4-digit, modified 4-digit, 5-digit, modified 5-digit, 16-series and 6-series, the biconvex, the wedge and the CST airfoil, the chord along $y$ | As §3.10, and a surface above degree 9 fitted (below) | As §3.10 |
+| `VKT_AIRFOIL`, `FILE_AIRFOIL` | Held as `karman_trefftz`; not yet | The Kármán–Trefftz airfoil and one given by a file of coordinates | As §3.10 | As §3.10 |
 
 `EDIT_CURVE` is OpenVSP's free-form type: the designer places points around the section, scaled
 by the station's width and height, and OpenVSP joins them by straight lines, by a smooth
@@ -964,12 +965,9 @@ an `EDIT_CURVE` of that curve type.
 `AC25_773` had been refused as unread or as having no exact form. All three have one: built from the
 source's rules, they lie within 8 × 10⁻¹⁶ m, 7 × 10⁻⁶ m and 3 × 10⁻¹⁴ of OpenVSP's surface at the
 station, on sections 3 m, 3 m and 140 across. Where a general fuselage section's two curves meet at
-an angle and are rounded, OpenVSP's round is not an arc, and which is built is OQ-DES-OML73. An
-airfoil at a station is the section §3.10 describes, its chord along $y$ and centered on the
-station, its trailing edge at the right, $t$ = 0, and its leading edge at the left, $t$ = 2, as
-OpenVSP places it. The loft lays out each of these types, the ellipse and the superellipse by §3.3's item 13; a section with a cusp, which a superellipse with an exponent of 0.5 or less
+an angle and are rounded, OpenVSP's round is not an arc, and which is built is OQ-DES-OML73. The loft lays out each of these types, the ellipse and the superellipse by §3.3's item 13; a section with a cusp, which a superellipse with an exponent of 0.5 or less
 and an airfoil with a cusped trailing edge have, is [OQ-DES-OML75](#open-questions).
-**Not yet implemented** (IP-OML-74, IP-OML-75, IP-OML-78, IP-OML-79 and IP-OML-115 to IP-OML-116).
+**Not yet implemented** (IP-OML-74, IP-OML-75, IP-OML-78, IP-OML-79 and IP-OML-115).
 
 **The superellipse is two halves** (read from OpenVSP 3.50.5's source and measured 2026-12-20; **implemented**, IP-OML-77). Each half is
 $|y / a|^m + |z / b|^n = 1$ about the point midway between the section's two widest points, with $a$ half the width, $b$ the half's own height, and exponents of its own. The widest points may be
@@ -977,6 +975,24 @@ anywhere from 10 half-heights below the center to 10 above it: at the center the
 and the section is flat there. Each half is built by itself, as four exact straight lines or
 elliptical arcs where its exponents allow, and fitted otherwise (§3.5). A `SUPER_ELLIPSE` whose halves OpenVSP ties (`Super_TopBotSym`) is
 read with the exponents it copies, and the tie goes out on where the station is symmetric top to bottom.
+
+**An airfoil at a station lies across the body, its chord along $y$** (placed as OpenVSP 3.50.5 places it, measured 2026-12-20; **implemented**,
+IP-OML-116, for every type but those §3.10 says are not built). It is the section §3.10 describes, its chord centered on the station. Its trailing edge is at the right, where $t$ = 0, and
+its leading edge at the left, where $t$ = 2, with the lower surface first. A blunt trailing edge is closed by a straight line, and $t$ = 0 is that line's
+middle. Each half of the line takes exactly 0.004 of $t$, whatever its length, and the rest of each surface runs evenly in its length. OpenVSP's point at
+each $t$ is within 2.2 × 10⁻⁴ of the chord of ours on every type built, which is how far its curves differ from the published ones.
+
+![a NACA 4414 at a station: its four quarters and OpenVSP's t, its blunt trailing edge, and the points the loft joins beside a rounded rectangle](img/oml_layout/airfoil_station.svg)
+
+- **A surface above degree 9 is fitted at a station.** The blend between two stations has the sum of their degrees, and 5 more where an angle is measured from a
+  normal, and FreeCAD holds no more than 25, so two airfoils of degree 9 reach 23. The NACA forms are within it. A CST surface of degree $n$
+  is of degree $2n + 3$, so one above degree 3 is fitted by the same quintic spline, within the same limits, as the approximated class (§3.5), and listed in the equivalence report.
+  A revolved cross-section joins nothing and keeps it exact.
+- **A wedge is drawn through points, so it is lofted as a polygon.** Its corners each carry the $t$ the designer gave them (`corner_t`), and the loft joins
+  them by it, as it does a free-form section's points (§3.3). Turned upside down it runs around the other way, so $t$ becomes $4 - t$.
+- **An airfoil takes only the mirror planes it is symmetric about**: the level one where its two surfaces are alike, and the upright one for a
+  biconvex or a wedge whose front and rear are alike too. Any other is refused, naming the plane. Where the level plane is given, a CST airfoil and a wedge hold their upper surface's
+  values alone.
 
 ### 3.2 One symmetry cell, mirrored
 
@@ -1348,7 +1364,29 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
     the patches are one B-spline surface, with the cuts as its knots. The joined surface is compared with the patches and must agree within 10⁻¹¹ m;
     otherwise the patches are kept apart. The same is done where an ellipse's surface is cut for its normal, and for the curves that a body of revolution is made from (§3.9).
 
-    An airfoil and a general fuselage section are **not yet implemented** (IP-OML-78 and IP-OML-116, IP-OML-115).
+    **An airfoil's own parameter is that of its exact curves, with its speed evened at their joints** (implemented, IP-OML-116; [`oml/own_parameter.py`](../../src/Fuselage/tools/oml/own_parameter.py)). Its quarters
+    meet at the trailing edge, at the leading edge and where $t$ is 1 and 3, near the middle of each surface. A surface is one or more polynomial curves, each in a parameter of its own
+    (§3.10). In each quarter they are given parts of $v$ that make the speed the same on both sides of every joint between two of them. The speeds of two quarters still differ where they meet, so each quarter
+    takes a changed pace: its parameter $u$ is replaced by $k u / (1 + (k - 1) u)$, with the number $k$ chosen for each quarter so that the speeds are equal at every joint where the
+    outline is smooth, and the changes are the least that do that. The curve's shape and degree are unchanged and only its weights are, so the section stays exact. A blunt trailing edge's
+    two halves take equal parts of their quarters and stay straight lines. At a corner, as at a sharp trailing edge, the speeds need not be equal.
+
+    **A surface's weights are kept within a ratio of 100.** A changed pace multiplies a curve's weights by a power of $k$ that grows with its degree, so between two
+    airfoils the largest weight of a patch reached 950 to 7000 times the smallest. FreeCAD builds such a body as a valid solid, and its fuller check passes it, yet every cut of it
+    returns nothing, without an error. The cause is the weights alone: one body between two ellipses, given the same surfaces with different weights, was cut correctly
+    at every ratio up to 300, and gave nothing at 1000 and above. Dividing the patch in two halves its parameter and brings the ratio to about 45 for the
+    NACA 0012 and 73 for a CST airfoil, and both are then cut correctly
+    ([oml_weight_ratio_cuts.csv](../data/oml_weight_ratio_cuts.csv)). So [`oml/net.py`](../../src/Fuselage/tools/oml/net.py) divides every surface whose ratio is above 100, as often as needed. The division is exact: the surface is the same and
+    its parts meet smoothly. The neighboring span need not be divided at the same places.
+
+    Between an airfoil that has no jump in curvature and any other section without a sharp corner, a body that leaves straight has an edge only at the trailing edge (and at a sharp leading one). The patches are of degree 5 to 11 around the
+    body, and up to 24 beside a spiral corner or another airfoil. An airfoil drawn through points by OpenVSP's own curve, as a 6-series is, has 400 spans, and its patches are joined into as few surfaces as its curvature
+    allows.
+
+    An angle set at a sharp trailing edge leaves it by the rule for any sharp point (below): the two sides share one direction, which is the angle divided by the sine of half the edge's own
+    angle. On a NACA 0012, whose edge is 16°, the edge moves 7 times as far as the sides do.
+
+    A general fuselage section is **not yet implemented** (IP-OML-115).
 
 **What remains.** In four places a crease the definition does not ask for is left between two
 smooth stations, and whether each is removed is open: beside a rounded rectangle's angle or curvature
@@ -3026,10 +3064,9 @@ IP-OML-52), but for three cases that are read, carried to OpenVSP and back, and 
 built, while open questions ask how: a cambered 16-series
 ([OQ-DES-OML84](#open-questions)), a 4-digit mean line whose corner is too sharp for §3.5's limits
 ([OQ-DES-OML85](#open-questions)) and the Kármán–Trefftz airfoil ([OQ-DES-OML86](#open-questions)).
-The table airfoil, and any airfoil at a loft's station, are **not yet implemented** (IP-OML-50,
-IP-OML-78). A revolved
+The table airfoil is **not yet implemented** (IP-OML-50). A revolved
 cross-section (§3.9) may be an airfoil, of any type OpenVSP has, cambered or not, and so may a
-loft's station (§3.1, decided 2026-12-18; IP-OML-78):
+loft's station (§3.1, decided 2026-12-18; implemented for the types built here, IP-OML-116, and the rest with them, IP-OML-78):
 
 - the NACA 4-digit, modified 4-digit, 5-digit, modified 5-digit, 16-series and 6-series;
 - the biconvex, the wedge, the CST (class-shape transformation) airfoil and the Kármán–Trefftz
@@ -3473,8 +3510,8 @@ Reviewed and measured 2026-12-19, before building what is left: every cross-sect
 refusal here is a decision, not a gap.
 
 "Rounded" is the rounded rectangle with any keystone, skew and uneven corners. "Smooth" is the ellipse, the superellipse, the general
-fuselage section and the airfoils, laid out by §3.3's item 13. In its column, **built** is said of the ellipse and the superellipse. The other two have no loft yet (IP-OML-78, IP-OML-115,
-IP-OML-116). A superellipse's curvature jumps at its widest points where its halves differ, so a slew leaves a crease there, 1.7° on the sections tried.
+fuselage section and the airfoils, laid out by §3.3's item 13. In its column, **built** is said of the ellipse, the superellipse and the airfoils §3.10 builds. The general fuselage section has no loft yet (IP-OML-115).
+A wedge is drawn through points with a $t$ each, so it is as a free-form section, and beside spiral corners it waits on OQ-DES-OML97 with them. A superellipse's curvature jumps at its widest points where its halves differ, so a slew leaves a crease there, 1.7° on the sections tried.
 
 | Feature | Rounded | Square corners | Circle | Spiral corners | Free-form | Point | Smooth |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -10624,6 +10661,12 @@ are valid and not empty and their volumes add to the whole within 10⁻⁵
 
 The wall of a printed part, an inward offset of such a body, was not built.
 
+*2026-12-20.* Narrow trailing edges that are not cusps, now that airfoils are lofted. A CST airfoil 100 mm long was given eight trailing-edge angles, 30°, 12°, 5°, 2°, 1°, 0.5°, 0.23° and 0.1°, and
+lofted straight to itself at 0.8 of its size and to a circle. Every body was one valid solid, and all seven cuts of each were right
+([oml75_narrow_tips.csv](../data/oml75_narrow_tips.csv)). The same held for a NACA 64-012 and a 64A010. So an edge of 0.1° does not by itself spoil the cuts, and on these airfoils an opening
+smaller than alternative 2's 2° would do. A star opened by 0.1° on each side still left 2 wrong cuts of 14, and why the two differ was not found.
+The uneven weights that emptied other airfoils' cuts (§3.3 item 13) are not the cause there, since the stars' curves have equal weights.
+
 ### OQ-DES-OML76 — Whether the crease an angle leaves where an outline's curvature jumps is removed — OPEN
 
 **Problem**
@@ -12252,7 +12295,7 @@ Next to a free-form station (`polygon`, `hermite_spline` or `bezier_spline`) the
 OpenVSP's section parameter $t$, which counts quarters of a turn around the section (OQ-DES-OML34). Each section type needs a rule that gives
 each of its points a $t$. A rounded rectangle and a circle take OpenVSP's own. The spiral-transition rounded rectangle (§3.6), whose corners ease into and out
 of their arcs, is this project's own type, which OpenVSP does not have. It has no rule, so a spiral station
-next to a free-form one is refused.
+next to a free-form one is refused. So is one next to a `wedge` airfoil, whose corners carry a $t$ too.
 
 A wrong rule joins points that do not correspond, which twists the span slightly and leaves creases at its joints.
 
@@ -12842,6 +12885,15 @@ reported a surface crossing itself on each of the eight that fold and on none of
 | `test_oml_revolved_superellipse_solids`, `test_oml_revolved_superellipse_fit_follows_the_body` | Six superellipses revolved, in every mode, one of them cusped; a section twenty times as long as high | Each one valid solid of its outline's volume, one face to a quarter; fitted to the body's diameter, not its length |
 | `test_oml_superellipse_round_trips_and_is_openvsps`, `test_oml_superellipse_tied_halves`, `test_oml_revolved_superellipse_round_trips_and_is_openvsps` | Twelve superellipses at a station, one with its halves tied, and six revolved, exported | Imported equal; OpenVSP's curve within 0.02 mm of the formula, and 0.05 mm beside the cusps of an exponent of 0.2 |
 | `test_oml_superellipse_plane_section_is_the_loft`, `test_oml_superellipse_export_holds_the_tolerances` | The eleven beside a rectangle with four different corners, cut across; six spans exported | The edit curve within 0.01 mm of the loft's section, its knots as far apart as OpenVSP needs; the differences within §6's tolerances |
+| `test_oml_airfoil_station_is_the_airfoil`, `test_oml_airfoil_station_within_freecads_degree` | Every airfoil type built, upright and inverted, sharp and blunt, at a station | Closed, from the trailing edge at the right and under first, within 2.1 × 10⁻⁶ m of the airfoil's own curves on a 0.1 m chord; no curve above degree 9, and one fitted to it reported |
+| `test_oml_airfoil_own_parameter_has_no_jump_in_speed` | Each of them but the wedge | One speed on both sides of every smooth joint |
+| `test_oml_definition_airfoil_station_round_trips`, `test_oml_definition_airfoil_in_its_cell`, `test_oml_definition_airfoil_off_its_plane_refused` | Every type at a station; symmetric ones with a mirror plane given; planes an airfoil is not symmetric about, and values a plane gives | Read and written back equal; the lower surface the upper one's image; refused, naming the station and the field |
+| `test_oml_airfoil_station_round_trips_openvsp` | Every type at a station, exported | Imported equal; OpenVSP's point at each $t$ within 3 × 10⁻⁴ of the chord of ours |
+| `test_oml_airfoil_span_is_the_definition`, `test_oml_airfoil_span_of_every_type`, `test_oml_airfoil_run_is_the_definition`, `test_oml_airfoil_highest_degrees_fit` | Airfoils beside every other kind of section, straight and with an angle, a curvature and a slew set; runs with blank stations and points; two CST airfoils of degree 9 | Each patch is the surface the stations define, within 10⁻¹⁴ m straight and 10⁻⁶ m otherwise, of degree 25 at most; leaving straight, an edge only at a section's own corners |
+| `test_oml_wedge_is_joined_at_its_corners_t`, `test_oml_wedge_with_a_corner_on_an_edge` | A wedge beside a pentagon, and turned over; a corner at the leading or trailing edge | Joined at the $t$ its corners carry; the side of no length left out |
+| `test_oml_airfoil_body_is_one_valid_solid`, `test_oml_airfoil_cap` | Bodies with an airfoil beside a rounded rectangle, an ellipse, another airfoil, a pentagon, a point and a spiral rectangle; a round cap on two | Each is one valid closed solid, the bodies of the volume their patches bound |
+| `test_oml_airfoil_surfaces_have_even_weights`, `test_oml_airfoil_body_cuts_into_two_parts` | Five airfoils, each lofted to a smaller one of its kind | Every surface's largest weight at most 100 times its smallest, the divided surfaces the same to 10⁻⁹ mm; in FreeCAD, the two parts a box cuts the body into are not empty and add to the whole within 0.1 % |
+| `test_oml_airfoil_export_holds_the_tolerances` | A sharp NACA 0012 beside a rounded rectangle, exported | The differences within §6's tolerances |
 | `test_oml_folded_loft_refused`, `test_oml_loft_that_does_not_fold_goes_on` | Six sections with an inward angle past their tightest radius; the same at a smaller angle, straight, or outward | Refused, naming the stations and OQ-DES-OML103; the net is made |
 | `test_oml_unsupported_types_refused` | A station of each type §3.1's table marks as not yet held | Refused, naming the station and the type |
 | `test_oml_free_form_matches_openvsp` | A `polygon`, a `hermite_spline` and a `bezier_spline` station | The FreeCAD section and OpenVSP's agree to rounding for the polygon, and within OpenVSP's re-approximation tolerance for the two splines |

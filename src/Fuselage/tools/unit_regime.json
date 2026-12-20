@@ -1061,8 +1061,16 @@
    "reason": "a count of points",
    "unit": "none"
   },
+  "oml.airfoil.ACROSS": {
+   "reason": "a count of places",
+   "unit": "none"
+  },
   "oml.airfoil.BLUNT_HALF": {
    "reason": "a half thickness over the thickness",
+   "unit": "none"
+  },
+  "oml.airfoil.CLOSENESS": {
+   "reason": "shares of the curvature limit",
    "unit": "none"
   },
   "oml.airfoil.D1": {
@@ -1113,6 +1121,10 @@
    "reason": "a fraction of the chord",
    "unit": "none"
   },
+  "oml.airfoil.SHORTEST": {
+   "reason": "a share of a span's own parameter",
+   "unit": "none"
+  },
   "oml.airfoil.SIXTEEN_INDEX": {
    "reason": "the NACA leading-edge index, dimensionless",
    "unit": "none"
@@ -1127,6 +1139,10 @@
   },
   "oml.airfoil.SMOOTHING_SHARES": {
    "reason": "shares of the distance allowed",
+   "unit": "none"
+  },
+  "oml.airfoil.STATION_DEGREE": {
+   "reason": "a polynomial degree",
    "unit": "none"
   },
   "oml.airfoil_table.MAX_COORDINATE": {
@@ -1761,10 +1777,6 @@
    "reason": "a difference in OpenVSP's section parameter, in quarters of a turn",
    "unit": "none"
   },
-  "oml.free_form.SHARP_SINE": {
-   "reason": "the sine of an angle",
-   "unit": "none"
-  },
   "oml.free_form.SIDES": {
    "reason": "unit vectors",
    "unit": "none"
@@ -1975,9 +1987,17 @@
    "reason": "harmonic numbers",
    "unit": "none"
   },
+  "oml.net.HALVES": {
+   "unit": "none",
+   "reason": "fractions of a surface's parameter"
+  },
   "oml.net.INNER_REPEATS": {
    "reason": "a knot's multiplicity",
    "unit": "none"
+  },
+  "oml.net.MAX_WEIGHT_RATIO": {
+   "unit": "none",
+   "reason": "The most a surface's largest weight may be of its smallest."
   },
   "oml.net.MM_PER_M": {
    "reason": "the one conversion from the construction's SI to FreeCAD's millimeters, where the control net is handed to FreeCAD (oml.md section 2.5)",
@@ -1986,6 +2006,18 @@
   "oml.net.OUTLINE_PLANE_TOL_M": {
    "reason": "how close a patch edge's poles lie to the plane through a round segment's axis to be its outline: far above rounding, far below any shape (oml.md section 3.9)",
    "unit": "m"
+  },
+  "oml.own_parameter.HALVINGS": {
+   "reason": "a count",
+   "unit": "none"
+  },
+  "oml.own_parameter.SAME_PACE": {
+   "reason": "a difference of two ratios of speeds",
+   "unit": "none"
+  },
+  "oml.own_parameter.SHARP_SINE": {
+   "reason": "the sine of an angle",
+   "unit": "none"
   },
   "oml.placement.SAME_LINE": {
    "reason": "a cosine",
@@ -2039,6 +2071,10 @@
    "reason": "a fraction of a section's size",
    "unit": "none"
   },
+  "oml.sections.EDGE_T": {
+   "reason": "OpenVSP's section parameter t",
+   "unit": "none"
+  },
   "oml.sections.MM_PER_M": {
    "reason": "the equivalence report's distances are in mm",
    "unit": "none"
@@ -2050,6 +2086,14 @@
   "oml.sections.QUADRATURE_NODES": {
    "reason": "a count",
    "unit": "none"
+  },
+  "oml.sections.SAME_KNOT": {
+   "unit": "none",
+   "reason": "a difference of a segment's own parameter"
+  },
+  "oml.sections.SAME_SECOND": {
+   "unit": "none",
+   "reason": "a ratio of two derivatives"
   },
   "oml.sections.SMOOTH_TOL": {
    "reason": "a sine of an angle",
@@ -3967,7 +4011,7 @@
    "reason": "the numerator of a reciprocal -- curvature is 1/length, so `1.0 / kappa` is the radius. The classifier reads it as a dimension because no structural marker fits a reciprocal, which is the case its own docstring says it is most likely to get wrong"
   },
   "oml.airfoil": {
-   "allowed": 24,
+   "allowed": 29,
    "reason": "dimensionless: the end 1 of a chord running from 0 to 1, a power's slope there, the 1 of a fit's denominator, a chord of 1, the sides 1 and -1 of a mean line, and the factors of a product's and a power's derivatives"
   },
   "oml.approximate": {
@@ -3987,7 +4031,7 @@
    "reason": "dimensionless: the 1 of the superellipse y^p + z^p = 1 and of its exponent 1/p, of the slope in a curvature's denominator and of clamped ratios, signs, and the 2 of a window's two halves"
   },
   "oml.definition": {
-   "allowed": 7,
+   "allowed": 8,
    "reason": "dimensionless numbers: the smoothstep polynomials' coefficients and ends, a unit normal's length 1, and the keystone's open interval (0, 1), and a fraction of the chord's upper end"
   },
   "oml.equivalence": {
@@ -4003,7 +4047,7 @@
    "reason": "dimensionless: equal speeds of 1 on a station's two sides, and a free parameter's own factor of 1"
   },
   "oml.loft": {
-   "allowed": 54,
+   "allowed": 55,
    "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, the 2 of a doubled angle or a symmetric reparameterization, and the whole numbers of a quotient's derivatives"
   },
   "oml.mean_line": {
@@ -4018,12 +4062,16 @@
    "allowed": 2,
    "reason": "dimensionless: the signs of the two sides of y = 0"
   },
+  "oml.own_parameter": {
+   "allowed": 6,
+   "reason": "dimensionless: the ends 0 and 1 of a parameter, and the factors of a pace's own formula"
+  },
   "oml.plane_sections": {
    "allowed": 10,
    "reason": "dimensionless: parameter ends and clamps 0 to 1, unit slopes and factors, signs, and the 2 of a doubled angle or a symmetric reparameterization"
   },
   "oml.sections": {
-   "allowed": 15,
+   "allowed": 17,
    "reason": "dimensionless: a unit sign, the 1 of 1/R and of a cosine bound, the keystone complement 1 - k, an ellipse curvature exponent, and the parameter end 1 of an arc and of a relative split tolerance"
   },
   "oml.spiral": {

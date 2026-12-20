@@ -89,11 +89,18 @@ def _closes(definition: od.Segment, i: int) -> bool:
 
 
 def _departs(definition: od.Segment, i: int) -> bool:
-    """Whether OpenVSP is known to loft span i differently: a circle, an ellipse or a superellipse
+    """Whether OpenVSP is known to loft span i differently: an airfoil with its own parameter meets a
+    section that is not it at another size; a circle, an ellipse or a superellipse
     meets a section that is none of them, or an angle, curvature or slew is set on a section that is
     not a circle. Between two of the three both join the same points, but for a superellipse of
     unequal halves, whose own parameter departs a little from OpenVSP's (oml.md section 3.3)."""
     a, b = definition.stations[i : i + 2]
+    foils = [
+        isinstance(st.section, od.Airfoil) and not isinstance(st.section, od.LABELED)
+        for st in (a, b)
+    ]
+    if any(foils) and not _same_but_for_chord(a.section, b.section):
+        return True
     round_ = [isinstance(st.section, od.Circle | od.Ellipse | od.SuperEllipse) for st in (a, b)]
     if any(round_) and not all(round_):
         return True
@@ -108,6 +115,10 @@ def _departs(definition: od.Segment, i: int) -> bool:
         for c in st.controls[toward].values()
         for value in (c.angle_rad, c.curvature, c.slew_rad)
     )
+
+
+def _same_but_for_chord(a: od.Section, b: od.Section) -> bool:
+    return isinstance(a, od.Airfoil) and type(a) is type(b) and replace(a, chord_m=b.chord_m) == b
 
 
 def _is_rounded(definition: od.Segment, i: int) -> bool:
