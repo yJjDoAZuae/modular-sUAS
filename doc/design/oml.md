@@ -967,8 +967,7 @@ station, on sections 3 m, 3 m and 140 across. Where a general fuselage section's
 an angle and are rounded, OpenVSP's round is not an arc, and which is built is OQ-DES-OML73. An
 airfoil at a station is the section §3.10 describes, its chord along $y$ and centered on the
 station, its trailing edge at the right, $t$ = 0, and its leading edge at the left, $t$ = 2, as
-OpenVSP places it. How the loft lays out each of these types, and the ellipse, is
-[OQ-DES-OML74](#open-questions); a section with a cusp, which a superellipse with an exponent below 1
+OpenVSP places it. The loft lays out each of these types, and the ellipse, by §3.3's item 13; a section with a cusp, which a superellipse with an exponent below 1
 and an airfoil with a cusped trailing edge have, is [OQ-DES-OML75](#open-questions).
 **Not yet implemented** (IP-OML-74 to IP-OML-79).
 
@@ -1060,11 +1059,9 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
    [oml_loft.md §4.1](../algorithms/oml_loft.md#41-common-degree-common-knots-corresponding-features)).
    Pieces are defined for the point (all at the point), the circle (item 2), the rounded
    rectangle and the spiral-transition rounded rectangle (item 9). A point's derivatives are
-   item 10's. A flat end closes the first or last station with a planar face, with no point
-   station (item 11), and a point lying flat in its neighbor's plane is refused, naming the span. A span
-   that touches an ellipse is refused, naming the span and the type, until its layout is decided
-   ([OQ-DES-OML74](#open-questions), which follows [OQ-DES-OML15](#open-questions)), and so is a rounded rectangle whose corner arc reaches past the midpoint of a side it
-   joins. A span that touches a free-form section (`polygon`, `hermite_spline` or
+   item 10's, and those of a span with an ellipse or another smooth section item 13's. A flat end closes the first or last station with a planar face, with no point
+   station (item 11), and a point lying flat in its neighbor's plane is refused, naming the span. A rounded rectangle whose corner arc reaches past the midpoint of a side it
+   joins is refused, naming the span. A span that touches a free-form section (`polygon`, `hermite_spline` or
    `bezier_spline`, §3.1) is laid out in OpenVSP's parameter instead (below).
 2. **A circle takes its neighbor's proportions.** A circle has no sides of its own. In each span
    it is divided into arcs: in each quarter, each half side's arc turns a quarter turn times that
@@ -1295,6 +1292,36 @@ set by how $v$ is laid out on each. Each span lays it out from its own two stati
     where OpenVSP turns it gradually all along the side, by up to 12° from the loft's where the side
     meets the corner. The directions agree at the middle of each side and of each corner.
 
+13. **A smooth section keeps its own parameter** (decided 2026-12-20, [OQ-DES-OML74](#open-questions)). An ellipse, a superellipse, an airfoil
+    and a general fuselage section have no straight sides and no corners of their own. Such a section has four quarters, which meet at the middles of
+    its right, bottom, left and top sides, and a parameter of its own whose speed does not jump anywhere around it. An ellipse's is the exact rational
+    parameter of its four quarters. A run of spans with such a section in it, and no free-form station, is laid out from that parameter:
+
+    - Beside a rounded rectangle each quarter is cut in two places, where its length from each end is the fraction of the quarter that the
+      rectangle's half side is of its own quarter (item 2's proportions). That gives it a piece for each half side and one for the corner.
+    - Each piece's share of $v$ is the part of the section's own parameter it covers. The section is therefore not reshaped at all, and it has no jump in
+      speed at the cuts. Beside a spiral corner the piece for the corner is cut again at the spiral's joints, as item 9 cuts an arc.
+    - The rounded rectangle's corners keep their own form. Its straight half sides are reparameterized as in item 4, with those shares, so that its speed does not
+      jump either. A spiral corner's pieces take item 8's factors, and the smooth section none.
+    - A circle in such a run is laid out as an ellipse whose axes are equal, and so is the unit circle that stands in for a point (item 10).
+      Where no station of the run is a rounded rectangle, nothing is cut: each station is its four whole quarters, so a span between two
+      ellipses that leave straight is an ellipse at every section.
+    - In a run of several spans, which blank controls make, the nearest rounded rectangle gives the proportions, as for a circle (`circle_layout`).
+      Every smooth section is cut at the same values of its parameter, those found on the first one, so that none of them has a jump.
+
+    An angle or a curvature is measured from the outward normal, which on these sections is not a ratio of polynomials. It is held as quintic
+    polynomials in the section's parameter, equal to the true unit normal and to its first and second derivatives at the ends of each. Each
+    quarter is halved until the normal is within 10⁻⁶ of the true one everywhere, and the surface is cut there. With no angle, curvature or slew set, nothing is approximated
+    on an ellipse.
+
+    Beside a free-form station these sections are laid out in OpenVSP's $t$, as a circle is (below). An ellipse's $t$ runs evenly in the angle whose tangent is
+    $(z / b) / (y / a)$, with $a$ half the width and $b$ half the height, as a circle's does in its own angle.
+
+    Joined at equal $t$ to a rounded rectangle, these sections would leave an edge of 2.0° to 6.3° along the body; laid out this way they leave none,
+    with angles of 0° to −30° ([oml74_section_layouts.csv](../data/oml74_section_layouts.csv),
+    [oml74_own_parameter.csv](../data/oml74_own_parameter.csv)). **Not yet implemented** (IP-OML-76 for the ellipse, IP-OML-77 for the superellipse,
+    IP-OML-78 and IP-OML-116 for airfoils, IP-OML-115 for the general fuselage section).
+
 **What remains.** In four places a crease the definition does not ask for is left between two
 smooth stations, and whether each is removed is open: beside a rounded rectangle's angle or curvature
 ([OQ-DES-OML76](#open-questions), described here), beside any slewed corner ([OQ-DES-OML93](#open-questions)), beside a square corner opposite a
@@ -1430,7 +1457,7 @@ sides, kept between 0.001 and 0.999, as OpenVSP does.
 A point next to a free-form station is laid out as a circle there is, its derivatives item 10's (**implemented**, IP-OML-101).
 Spans from a pointed and a blunt tip to three free-form sections have degree 5 to 7
 around the body, and are each one valid closed solid in FreeCAD (measured 2026-12-19). Three spans are refused, naming the span, while a question is open: a free-form
-station whose four sides carry different controls, or are found different in a blank run ([OQ-DES-OML95](#open-questions)); one next to an ellipse ([OQ-DES-OML74](#open-questions)); and one next to a
+station whose four sides carry different controls, or are found different in a blank run ([OQ-DES-OML95](#open-questions)); one next to an ellipse, until item 13 is built (IP-OML-76); and one next to a
 spiral rounded rectangle ([OQ-DES-OML97](#open-questions)). A `polygon`'s vertex and a `bezier_spline`
 point whose two handles do not lie on one line on opposite sides of it take the shared direction
 of a sharp point (above). A free-form section with a cusp is refused whatever its controls until
@@ -3404,16 +3431,16 @@ Reviewed and measured 2026-12-19, before building what is left: every cross-sect
 refusal here is a decision, not a gap.
 
 "Rounded" is the rounded rectangle with any keystone, skew and uneven corners. "Smooth" is the ellipse, the superellipse, the general
-fuselage section and the airfoils, none of which has a loft yet (IP-OML-76, IP-OML-77, IP-OML-78).
+fuselage section and the airfoils, laid out by §3.3's item 13, none of which has a loft yet (IP-OML-76 to IP-OML-78, IP-OML-115, IP-OML-116).
 
 | Feature | Rounded | Square corners | Circle | Spiral corners | Free-form | Point | Smooth |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Leaves straight, beside a rounded station or a circle | built; [OQ-DES-OML100](#open-questions) where the corners use up a side at one station only | built; [OQ-DES-OML94](#open-questions) where sides lean | built | built | built; creases accepted (below) | built | [OQ-DES-OML74](#open-questions) |
-| Beside a free-form station | built; creases accepted | built | built | [OQ-DES-OML97](#open-questions) | built | built; creases accepted | OQ-DES-OML74 |
-| Angle or curvature | built; [OQ-DES-OML76](#open-questions) | built; [OQ-DES-OML71](#open-questions) with a curvature and unequal angles | built | built | built; OQ-DES-OML76 at a jump in curvature | built | OQ-DES-OML74 |
-| Slew | built; [OQ-DES-OML93](#open-questions) | built | built | built | built; OQ-DES-OML93 at a jump in curvature | built | OQ-DES-OML74, OQ-DES-OML93 |
+| Leaves straight, beside a rounded station or a circle | built; [OQ-DES-OML100](#open-questions) where the corners use up a side at one station only | built; [OQ-DES-OML94](#open-questions) where sides lean | built | built | built; creases accepted (below) | built | not yet built |
+| Beside a free-form station | built; creases accepted | built | built | [OQ-DES-OML97](#open-questions) | built | built; creases accepted | not yet built |
+| Angle or curvature | built; [OQ-DES-OML76](#open-questions) | built; [OQ-DES-OML71](#open-questions) with a curvature and unequal angles | built | built | built; OQ-DES-OML76 at a jump in curvature | built | not yet built |
+| Slew | built; [OQ-DES-OML93](#open-questions) | built | built | built | built; OQ-DES-OML93 at a jump in curvature | built | not yet built; OQ-DES-OML93 at a jump in curvature |
 | Four sides set differently | built | built; OQ-DES-OML71 | built | built | [OQ-DES-OML95](#open-questions) | built; [OQ-DES-OML98](#open-questions) | OQ-DES-OML95 |
-| Controls blank | built | built | built; [OQ-DES-OML77](#open-questions) | built, to FreeCAD's degree limit | built; OQ-DES-OML95 where the sides are found different | built; OQ-DES-OML77 | OQ-DES-OML74, OQ-DES-OML95 |
+| Controls blank | built | built | built; [OQ-DES-OML77](#open-questions) | built, to FreeCAD's degree limit | built; OQ-DES-OML95 where the sides are found different | built; OQ-DES-OML77 | not yet built; OQ-DES-OML95 where the sides are found different |
 | Some sides blank | built; [OQ-DES-OML78](#open-questions) | OQ-DES-OML71 | built; OQ-DES-OML77 | built; OQ-DES-OML78 | OQ-DES-OML95 | built; OQ-DES-OML77 | OQ-DES-OML95 |
 | Cusp | has none | has none | has none | has none | [OQ-DES-OML75](#open-questions) | has none | OQ-DES-OML75 |
 | Mirror plane | built; refused unless symmetric about the plane | refused where a plane crosses a corner | built | built | built; refused unless symmetric | built; refused where its sides are not symmetric | as free-form |
@@ -4066,7 +4093,6 @@ judged (§6).
 | OQ-DES-OML71 | How do the two sides at a sharp point share a second derivative along the body whose parts along the body differ, where the sides have a curvature and different angles? | Blocking IP-OML-73 |
 | OQ-DES-OML72 | Are OpenVSP's general fuselage, file and pilot-view sections held as types of their own or as the free-form types that are the same curves? | Blocking IP-OML-74 |
 | OQ-DES-OML73 | Is a rounded joint between two curved segments the arc of its radius tangent to both, or OpenVSP's pair of cubics? | Blocking IP-OML-75 |
-| OQ-DES-OML74 | Are an ellipse, a superellipse, an airfoil and a general fuselage section laid out in the loft in matched pieces, and in which parameter, or at equal values of OpenVSP's parameter? | Blocking IP-OML-76, IP-OML-77, IP-OML-78 |
 | OQ-DES-OML75 | With what tip is a section that has a cusp lofted: the cusp as drawn, one opened slightly, or one cut off? | Blocking IP-OML-79 |
 | OQ-DES-OML76 | Is the crease an angle or a curvature leaves wherever an outline's curvature jumps, as at a rounded rectangle's corner joints, removed by a correction or accepted? | Blocking IP-OML-80 |
 | OQ-DES-OML77 | How does a circle or point whose blank controls are found differently on different sides change from one side's values to the next, within FreeCAD's degree limit? | Blocking IP-OML-81 |
@@ -10396,31 +10422,16 @@ within 1.6 × 10⁻⁵ m, and was compared with the exact tangent arc
 The equivalence check allows 0.02 % of the size at a station. An edit curve's round uses the same
 routine and was not measured.
 
-### OQ-DES-OML74 — How the loft lays out an ellipse, a superellipse, an airfoil and a general fuselage section — OPEN
+### OQ-DES-OML74 — How the loft lays out an ellipse, a superellipse, an airfoil and a general fuselage section — RESOLVED 2026-12-20
 
 **Problem**
 
-The loft joins two stations by joining the points that have the same value of a section parameter,
-so each station needs a layout: how that parameter runs around it. Two layouts are decided (§3.3).
-Between points, circles and rounded rectangles, each station is cut into matched **pieces**, in each
-quarter a half side, a corner and the next half side. A circle, which has no sides, is cut at its
-neighbor's proportions, and each half side's parameter is reshaped so that the station's parameter
-speed does not jump where two pieces meet. A span that touches a free-form station is joined at equal
-values of **OpenVSP's parameter $t$** instead, which counts quarters from 0 at the middle of the
-right side to 4.
-
-Neither covers the other parametric sections. The ellipse can be defined but not lofted: every span
-that touches one is refused until its layout is decided. The superellipse, the airfoils and the
-general fuselage section, which the project owner decided on 2026-12-18 are supported at a station,
-have none either. So a fuselage with any of them cannot be built.
-
-Joining at equal $t$ leaves an edge along the body beside a rounded rectangle. The rectangle's
-parameter speed jumps where its sides meet its corners, the other section's does not, and the
-section between them is kinked there.
-
-A station may also set an angle or a curvature, measured from the outline's outward normal. The unit normal of
-these sections is not a ratio of polynomials, so it is carried by a stand-in of degree 5, as decided for free-form sections
-(OQ-DES-OML35). That multiplies the degree of the surface, and FreeCAD holds at most 25 around the body.
+The loft joins the points of two stations that have the same value of a section parameter, so each station needs a layout: how
+that parameter runs around it. Layouts were decided for points, circles and rounded rectangles, which are cut into matched pieces,
+and for spans that touch a free-form station, which are joined at equal values of OpenVSP's parameter $t$. Neither covered an
+ellipse, a superellipse, an airfoil or a general fuselage section, so no body with one could be built. Joined at equal $t$ to a
+rounded rectangle they leave an edge along the body, and an angle or a curvature on them, measured from a normal that is
+not a ratio of polynomials, multiplies the surface's degree toward FreeCAD's limit of 25.
 
 *Posed 2026-12-18, when every OpenVSP cross-section type was brought into scope.*
 
@@ -10429,42 +10440,15 @@ angle alternative 2 exceeds FreeCAD's degree limit in common cases.*
 
 **Alternatives**
 
-1. **At equal $t$, as a free-form station.**
-   *Benefits.* Covers every type with a rule already decided for free-form sections. The same points
-   are joined as in OpenVSP, whose $t$ was measured for each type: even in arc length over each half
-   of a superellipse or an airfoil, and in the angle $\arctan(a z / b y)$ on an ellipse of
-   half-width $a$ and half-height $b$.
-   *Drawbacks.* Edges of 2.0° to 6.3° along the body in every span to a rounded rectangle measured.
-   *Prerequisites.* None.
-2. **In pieces, as a circle.** Each section is cut at its quarter points, $t$ = 0, 1, 2 and 3, and
-   each quarter at the neighbor's proportions by length, its half sides reshaped as a circle's are.
-   Beside a free-form station it is laid out in $t$, as a circle is.
-   *Benefits.* No edge in any span measured, and the section halfway along is no more sharply curved
-   than the sharper of the two stations, within 5 %. One rule for every section without sides.
-   *Drawbacks.* Joins slightly different points from OpenVSP's, as the decided layout already does for
-   circles, so an export needs stations added between. Reshaping multiplies degrees: a half side of
-   a superellipse, a quintic, reshaped by a polynomial of degree $d$ has degree $5d$, and FreeCAD
-   holds at most 25, so $d$ can be at most 5, where the steepest half side of today's tail needs 6.
-   A span needing more is refused. **With an angle or a curvature set it is worse:** at the usual $d$ = 3 an ellipse has degree 21, a general fuselage section 24,
-   and a superellipse or an airfoil 30, before the neighbor's own weight; with sides that differ, 36 to 45. So a
-   superellipse with any angle beside a rounded rectangle is refused.
-   *Prerequisites.* None.
-3. **An ellipse and a superellipse in pieces; an airfoil and a general fuselage section at equal
-   $t$.** The first two have four quarters alike in kind; the others do not.
-   *Benefits.* No edges for the symmetric sections, and the others join as in OpenVSP.
-   *Drawbacks.* Two rules. An airfoil beside a rounded rectangle has the largest edges measured, 4.9°
-   to 6.3°.
-   *Prerequisites.* None.
-4. **In pieces, each section keeping its own parameter.** The section is cut at the neighbor's proportions as in
-   alternative 2, but its own pieces are not reshaped: its $t$ runs on through every cut, so its parameter speed has no
-   jump to remove. Only the rounded rectangle's straight sides are reshaped, so that the rectangle's speed keeps step with it across each corner.
-   *Benefits.* No edge in any span measured, with angles of 0°, −10° and −30°. Reshaping a straight side costs little, degree 3. An ellipse's and a general fuselage section's shapes stay exact. The normal,
-   and the shape of the types that are fitted anyway, are held as quintic pieces with nothing multiplied onto them, so that an angle builds at degree 12 or less (derived, not built). One rule for every
-   section without sides. The section has one parameter in both its spans.
-   *Drawbacks.* Joins slightly different points from OpenVSP's, as alternative 2 does. Differs from a circle's decided layout, whose pieces
-   are reshaped. The normal is held to within 10⁻⁶ rad or so, not exactly, as on free-form sections; a superellipse of
-   exponent 8 and an airfoil need up to 32 quintic pieces a quarter for 2 × 10⁻⁵ rad.
-   *Prerequisites.* None.
+1. **At equal $t$, as a free-form station.** The points OpenVSP joins, by a rule already decided for free-form sections, but with
+   edges of 2.0° to 6.3° along the body beside every rounded rectangle measured.
+2. **In pieces, as a circle.** Cut at the neighbor's proportions, its half sides reshaped as a circle's are. No edges, but reshaping
+   multiplies degrees: with an angle set a superellipse beside a rounded rectangle would need degree 30 to 45 and be refused.
+3. **An ellipse and a superellipse in pieces; an airfoil and a general fuselage section at equal $t$.** No edges for the first two, but two
+   rules, and the largest edges measured, 4.9° to 6.3°, on an airfoil.
+4. **In pieces, each section keeping its own parameter.** Cut at the neighbor's proportions, but only the rounded rectangle's straight
+   sides are reshaped. No edges, with or without an angle, at degree 12 or less (derived). It joins slightly different points from OpenVSP's, and holds the
+   normal to 10⁻⁶ rad or so, not exactly.
 
 **Recommendation**
 
@@ -10472,41 +10456,33 @@ Alternative 4. It has no edges, as alternative 2, and it alone stays within Free
 
 **Evidence**
 
-*2026-12-18.* The section halfway between a 100 mm × 60 mm rounded rectangle with 10 mm corners and
-each section below, as the mean of the two stations' points in each layout, evaluated in numpy
-([oml74_section_layouts.csv](../data/oml74_section_layouts.csv)). The kink is the largest where two
-pieces meet, and the curvature is relative to the larger of the two stations' largest:
+*2026-12-18.* The section halfway between a 100 mm × 60 mm rounded rectangle and seven smooth sections had a kink of 2.8° to 6.3° joined at equal
+$t$ and none in pieces, with the curvature within 5 % of the sharper station's or below it
+([oml74_section_layouts.csv](../data/oml74_section_layouts.csv)). OpenVSP's spacing of $t$ on each type is in
+[oml74_openvsp_spacing.csv](../data/oml74_openvsp_spacing.csv).
 
-| To | At equal $t$: kink, curvature | In pieces: kink, curvature |
-| --- | --- | --- |
-| Ellipse, 100 mm × 60 mm | 2.8°, 0.70 | none, 0.78 |
-| Superellipse, exponent 1.5 | 3.5°, 0.62 | none, 0.55 |
-| Superellipse, exponent 3 | 3.3°, 0.73 | none, 0.83 |
-| Superellipse, exponent 4 | 3.9°, 0.89 | none, 0.88 |
-| General fuselage section, 100 mm × 60 mm, default | 2.8°, 0.71 | none, 0.78 |
-| Symmetric NACA 4-digit, 12 % thick, 100 mm chord | 6.3°, 0.80 | none, 1.05 |
-| Symmetric NACA 4-digit, 30 % thick, 100 mm chord | 5.2°, 0.76 | none, 0.92 |
+*2026-12-19.* With alternative 4, 23 spans had no kink above 0.001°, with angles of 0°, −10° and −30°, and every straight side needed
+degree 3 ([oml74_own_parameter.csv](../data/oml74_own_parameter.csv)).
 
-"None" is at most 0.04°, the turn of the curve between two samples. A 100 mm square to the ellipse,
-and a 100 mm square with 5 mm corners to an 80 mm superellipse of exponent 4, gave kinks of 3.1° and
-2.0° at equal $t$, and none in pieces. The controls' direction was zero. Two more general fuselage sections, one with strengths of 1.2 and one with its widest
-point 12 mm low, gave 2.1° and 2.2° at equal $t$ and none in pieces. OpenVSP's spacing of $t$ on each
-type is in [oml74_openvsp_spacing.csv](../data/oml74_openvsp_spacing.csv).
+**Decision**
 
-*2026-12-19.* Alternative 4 was evaluated the same way, with the section leaving at an angle toward a rounded rectangle that leaves straight
-([oml74_own_parameter.csv](../data/oml74_own_parameter.csv)):
+Alternative 4, in pieces, each section keeping its own parameter, as recommended.
 
-| Section | Kink at 0°, −10°, −30° | Curvature at 0°, −10°, −30° |
-| --- | --- | --- |
-| Ellipse, 100 mm × 60 mm | none | 0.74, 0.83, 1.17 |
-| Superellipse, exponent 3 | none | 0.78, 0.93, 1.58 |
-| Superellipse, exponent 4, 80 mm, to a 100 mm square | none | 0.81, 0.99, 1.80 |
-| NACA 4-digit, 30 % thick | none | 0.78, 0.89, 1.50 |
+**Rationale**
 
-"None" is at most 0.001°. Eleven more spans, with corners of 1 mm to 10 mm and narrow and wide neighbors, had none either, and every straight side needed degree 3.
-The rise at −30° is the angle's: the section is drawn inward by 7 mm there. Holding the position and the normal together as quintic pieces left, with 8, 16 and 32 pieces a quarter,
-8 × 10⁻⁷, 2 × 10⁻⁷ and 4 × 10⁻⁸ on the ellipse, 3 × 10⁻⁴, 6 × 10⁻⁶ and 1 × 10⁻⁷ on a superellipse of exponent 4, 1 × 10⁻², 7 × 10⁻⁴ and 2 × 10⁻⁵ on
-one of exponent 8, and 8 × 10⁻³, 5 × 10⁻⁴ and 2 × 10⁻⁵ on an airfoil, as fractions of the size and in radians.
+Given as recommended.
+
+**Caveats**
+
+- The surface differs from OpenVSP's between stations, as it does beside a circle, so an export adds stations.
+- The measurements were made on the section halfway along, in numpy. The degrees and the solids are measured when each type is built.
+- Four different sides on such a section are [OQ-DES-OML95](#open-questions), and a cusp is [OQ-DES-OML75](#open-questions).
+
+**Where it is recorded**
+
+- The layout: [§3.3](#33-curvature-is-continuous-except-where-the-definition-says-it-steps), item 13.
+- The data: [oml74_section_layouts.csv](../data/oml74_section_layouts.csv), [oml74_own_parameter.csv](../data/oml74_own_parameter.csv) and
+  [oml74_openvsp_spacing.csv](../data/oml74_openvsp_spacing.csv).
 
 ### OQ-DES-OML75 — How a station with a cusp is lofted — OPEN
 

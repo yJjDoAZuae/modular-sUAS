@@ -13,10 +13,10 @@ control and it is the one that cannot be regenerated — see Phase 0.
 Eight phases, numbered 0 through 7. Phases 0 through 3 are strictly sequential; Phases 4 through 7
 order the capabilities the port exists to enable, by dependency rather than by priority.
 
-**Status summary, 2026-12-19.** Counted from the implementation plans, which are the accurate
-record: **322 of 404 work items done** across the six plans in
-[PLANS.md](implementation/PLANS.md), 72 live and unfinished (10 active, 8 to do, 54 blocked), 10
-superseded or withdrawn. The OML plan alone holds 33 of the 72. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
+**Status summary, 2026-12-20.** Counted from the implementation plans, which are the accurate
+record: **322 of 406 work items done** across the six plans in
+[PLANS.md](implementation/PLANS.md), 74 live and unfinished (10 active, 9 to do, 55 blocked), 10
+superseded or withdrawn. The OML plan alone holds 35 of the 74. Phase 2's plan is `Complete` while three of its own roadmap items are not — see the note
 in that phase. Phase 3 is substantially delivered and gated on one item, IP-FC-13. Phases 4 through
 7 are gated on two items, IP-FC-13 and IP-FC-18, plus four cowl-wall decisions recorded as open
 questions in [cowl.md](design/cowl.md).
@@ -401,9 +401,9 @@ the cowls quietly excluded.
       radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
       authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). Decided 2026-12-18: every
       OpenVSP cross-section type is supported at a station, replacing the deferral of the
-      superellipse. The questions still open, OQ-DES-OML71 to OQ-DES-OML102, are listed in
+      superellipse. The questions still open, OQ-DES-OML71 to OQ-DES-OML102 except OQ-DES-OML74, are listed in
       [oml.md](design/oml.md#open-questions) with what each blocks: the section types not yet built
-      (72 to 75), details of the loft beside square corners, rectangles and partly set stations
+      (72, 73, 75), details of the loft beside square corners, rectangles and partly set stations
       (71, 76 to 78), the airfoils and bodies of revolution at their limits (80 to 87), and what an
       export writes where OpenVSP cannot hold the definition as it stands (79, 88 to 92),
       creases and spirals that the check of every combination found (93 to 98), what the check asks of direction at a narrowing
@@ -421,7 +421,7 @@ the cowls quietly excluded.
       optionally relative to a parent segment, so that an airframe can be assembled from placed
       pieces (IP-OML-69, done); and a round run of circles takes every end cap (IP-OML-66, done).
 
-      **Delivered for today's shapes, 80 of 114 items:** the definition file and its schema, a list
+      **Delivered for today's shapes, 80 of 116 items:** the definition file and its schema, a list
       of segments each holding its copies; the import and export of today's model with its
       analysis tessellation, carrying each segment as a component and its copies as OpenVSP's
       symmetry flags; the FreeCAD solid, every segment with its copies fused into one (the views
@@ -449,7 +449,7 @@ the cowls quietly excluded.
       rounded rectangles, in one closing to a point, or at a round, edge or sharp cap. On 2026-12-19 every section type was checked with every
       feature a body may have ([oml.md §3.12](design/oml.md#312-what-each-combination-of-features-does)). That
       added to this list a spiral corner beside a free-form station; round, edge and sharp caps on unmirrored and free-form ends; four
-      creases the definition does not ask for; the direction beside a corner that narrows to a square one; and a section whose corners use up a side, beside one with a straight part there. Nothing is to do; 33 items are blocked on open questions.
+      creases the definition does not ask for; the direction beside a corner that narrows to a square one; and a section whose corners use up a side, beside one with a straight part there. One item is to do, the loft to an ellipse, whose layout was decided 2026-12-20 (OQ-DES-OML74); 34 are blocked, all but the superellipse and the airfoils already built on open questions.
 - [ ] **UC-2 — native FreeCAD solids.** `.FCStd` per part from the sweep.
 - [ ] **UC-3 — STEP export.** Neutral solid geometry for other CAD systems. IP-FC-15,
       **blocked on IP-FC-13.**

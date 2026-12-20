@@ -253,16 +253,17 @@ The project owner confirmed the same day that a superellipse's exponents below 2
 type is. The Cobra's refusal of them was removed (IP-OML-112), and OQ-DES-OML70 and OQ-DES-OML75 no longer offer a
 refusal. OQ-DES-OML70 was decided the same day for alternative 1, which returned IP-OML-72 to to do. It was built
 the same day, and IP-OML-71 after it. Building it found two blends of exponents that one surface cannot hold, filed as OQ-DES-OML101 (IP-OML-113)
-and OQ-DES-OML102 (IP-OML-114). Every item left is blocked on an open question.
+and OQ-DES-OML102 (IP-OML-114). OQ-DES-OML74 was decided 2026-12-20 for alternative 4, which returned IP-OML-76 to to do for the ellipse. What
+waits on other questions was split from it and from IP-OML-78, as IP-OML-115 and IP-OML-116.
 
 **Design authority:** [oml.md](../design/oml.md), [oml_loft.md](../algorithms/oml_loft.md),
 [naca_6series.md](../algorithms/naca_6series.md),
 [curvature_steps.md](../algorithms/curvature_steps.md),
 [general.md](../guidelines/general.md) (units, test tiers)
 
-**Last updated:** 2026-12-19
+**Last updated:** 2026-12-20
 
-**Status 2026-12-19: 80 items done, none to do, 33 blocked, 1 superseded (IP-OML-32).**
+**Status 2026-12-20: 80 items done, 1 to do, 34 blocked, 1 superseded (IP-OML-32).**
 
 ---
 
@@ -350,9 +351,11 @@ and OQ-DES-OML102 (IP-OML-114). Every item left is blocked on an open question.
 | IP-OML-71 | done | List the Cobra in the equivalence report as approximated, with the fit's error achieved, and judge its whole surface as any other difference, as OQ-DES-OML69 decided, OpenVSP's departures from the formula included, the report stating where the largest difference lies. Tests: the report lists a Cobra as approximated with its error; the default Cobra exported fails at its nose, the report locating the largest difference in its first span; a wider-aft Cobra fails along its aft body as well. **Done 2026-12-19** in `oml/equivalence.py`. A fitted surface's volume is integrated between its knots (`oml_solid.volume_and_area`), since FreeCAD's own is up to 1.3 % off | IP-OML-70, IP-OML-72 | [oml.md §3.11](../design/oml.md#311-other-openvsp-bodies), [oml.md §3.5](../design/oml.md#35-approximated-cross-sections--the-superellipse) |
 | IP-OML-74 | blocked (OQ-DES-OML72) | Read OpenVSP's `GENERAL_FUSE` without a corner radius, `FILE_FUSE` and `AC25_773` sections as the types OQ-DES-OML72 decides, in `doc/schemas/oml_definition.md` with the `/schema` skill, `oml/definition.py`, `oml/sections.py` and `oml/vsp_io.py`, in place of today's refusals, and write them back. Tests: each at a station of an OpenVSP fuselage, its section within the agreement in [oml72_section_types.csv](../data/oml72_section_types.csv); each round-trips as decided | — | [oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean) |
 | IP-OML-75 | blocked (IP-OML-74, OQ-DES-OML73) | Hold a rounded joint's radius on a general fuselage section and on a free-form section's points, and build the round as OQ-DES-OML73 decides, in the schema, `oml/definition.py`, `oml/sections.py` and `oml/vsp_io.py`, in place of the import's refusal of an `EDIT_CURVE` with a corner radius. Tests: the sections of [oml73_rounded_joints.csv](../data/oml73_rounded_joints.csv) built and compared with OpenVSP's surface; an edit curve with rounded points round-trips | IP-OML-74 | [oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean) |
-| IP-OML-76 | blocked (IP-OML-74, OQ-DES-OML74) | Loft spans that touch an ellipse or a general fuselage section, laid out as OQ-DES-OML74 decides, in `oml/loft.py`, in place of today's refusal, the other station any type the loft takes. Tests: the spans of [oml74_section_layouts.csv](../data/oml74_section_layouts.csv) to an ellipse and to a general fuselage section each build as one valid closed solid, with the kink measured there, and in [oml74_own_parameter.csv](../data/oml74_own_parameter.csv) with an angle set, for the layout decided | IP-OML-11, IP-OML-74 | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps) |
+| IP-OML-76 | todo | Loft spans that touch an ellipse, laid out as OQ-DES-OML74 decided (§3.3 item 13), in `oml/loft.py` and `oml/free_form.py`, in place of today's refusal, the other station any type the loft takes. The general fuselage section was split into IP-OML-115 2026-12-20, since it waits on IP-OML-74. Tests: the spans of [oml74_section_layouts.csv](../data/oml74_section_layouts.csv) to an ellipse each build as one valid closed solid, with the kink measured there, and in [oml74_own_parameter.csv](../data/oml74_own_parameter.csv) with an angle set | IP-OML-11 | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps) |
 | IP-OML-77 | blocked (IP-OML-76) | Add the superellipse as a station's section: its width, height, exponents above and below and widest point in the schema and `oml/definition.py`; fitted by §3.5's checks, next to the axes as OQ-DES-OML70 decided, and built exactly where the exponents allow, in `oml/sections.py`; lofted by IP-OML-76's layout; read and written as OpenVSP's `SUPER_ELLIPSE`; listed in the equivalence report as approximated, with the error achieved. Tests: every exponent pair of [oml70_axis_cap.csv](../data/oml70_axis_cap.csv) within 0.002 % of the size of the formula, with the curvature next to the axes OQ-DES-OML70 decided; a fuselage with one builds as one valid solid and round-trips | IP-OML-76 | [oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean), [oml.md §3.5](../design/oml.md#35-approximated-cross-sections--the-superellipse) |
-| IP-OML-78 | blocked (IP-OML-50, IP-OML-76, IP-OML-88, IP-OML-89, IP-OML-90) | Take every airfoil section at a station of a loft, placed as OpenVSP places it, its chord along $y$ and centered on the station, its sharp trailing edge a sharp point, in `oml/definition.py`, `oml/loft.py` and `oml/vsp_io.py`. Tests: each of OpenVSP's eleven airfoil types at a station imports, builds as one valid solid and exports as its own type | IP-OML-48, IP-OML-50, IP-OML-51, IP-OML-52, IP-OML-76, IP-OML-88, IP-OML-89, IP-OML-90 | [oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean), [oml.md §3.10](../design/oml.md#310-airfoil-sections) |
+| IP-OML-115 | blocked (IP-OML-74, IP-OML-76) | Loft spans that touch a general fuselage section, laid out as §3.3's item 13 says, in `oml/loft.py`. Split from IP-OML-76. Tests: the spans of [oml74_section_layouts.csv](../data/oml74_section_layouts.csv) to a general fuselage section each build as one valid closed solid, with the kink measured there | IP-OML-74, IP-OML-76 | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps) |
+| IP-OML-116 | blocked (IP-OML-77) | Take at a station of a loft the airfoil sections already built, the symmetric and cambered NACA 4- and 5-digit, the 6-series and the CST, placed as OpenVSP places them, the chord along $y$ and centered on the station, a sharp trailing edge a sharp point, in `oml/definition.py`, `oml/loft.py` and `oml/vsp_io.py`. Split from IP-OML-78 2026-12-20, since those sections wait on no question. Tests: the airfoil spans of [oml74_section_layouts.csv](../data/oml74_section_layouts.csv) and [oml74_own_parameter.csv](../data/oml74_own_parameter.csv) each build as one valid closed solid; each type at a station imports and exports as its own type | IP-OML-48, IP-OML-51, IP-OML-52, IP-OML-77 | [oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean), [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps), [oml.md §3.10](../design/oml.md#310-airfoil-sections) |
+| IP-OML-78 | blocked (IP-OML-50, IP-OML-88, IP-OML-89, IP-OML-90, IP-OML-116) | Take the rest of the airfoil sections at a station of a loft, placed as OpenVSP places it, its chord along $y$ and centered on the station, its sharp trailing edge a sharp point, in `oml/definition.py`, `oml/loft.py` and `oml/vsp_io.py`. Tests: each of OpenVSP's eleven airfoil types at a station imports, builds as one valid solid and exports as its own type | IP-OML-48, IP-OML-50, IP-OML-51, IP-OML-52, IP-OML-88, IP-OML-89, IP-OML-90, IP-OML-116 | [oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean), [oml.md §3.10](../design/oml.md#310-airfoil-sections) |
 | IP-OML-79 | blocked (IP-OML-77, OQ-DES-OML75) | Loft a station with a cusp as OQ-DES-OML75 decides, in `oml/loft.py`, in place of today's refusal: a superellipse's exponent below 1, an airfoil's cusped trailing edge and a `bezier_spline`'s cusp. Tests: the spans of [oml75_cusps.csv](../data/oml75_cusps.csv) each as measured for the alternative decided | IP-OML-77 | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps) |
 | IP-OML-80 | blocked (OQ-DES-OML76) | Remove the crease an angle or a curvature leaves where an outline's curvature jumps, at a rounded rectangle's corner joints and a free-form section's smooth points, as OQ-DES-OML76 decides, in `oml/loft.py`. Tests: the bodies of [oml76_joint_creases.csv](../data/oml76_joint_creases.csv) and [oml76_free_form_knots.csv](../data/oml76_free_form_knots.csv) each as measured for the alternative decided; today's nose and tail within what it measured for them | IP-OML-34 | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps) |
 | IP-OML-81 | blocked (OQ-DES-OML77) | Spread a blank circle's or point's side-by-side differences as OQ-DES-OML77 decides, in `oml/loft.py`. Tests: the bodies of [oml77_circle_blend.csv](../data/oml77_circle_blend.csv) each as measured for the alternative decided | IP-OML-34 | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps) |
@@ -399,13 +402,15 @@ and OQ-DES-OML102 (IP-OML-114). Every item left is blocked on an open question.
 > not an arc, up to 1.9 % of the size from one; which is built is OQ-DES-OML73. It needs the general
 > fuselage section IP-OML-74 adds.
 
-> **IP-OML-76 blocked reason:** No layout is decided for a parametric section without sides other
-> than the circle: OQ-DES-OML74. It needs the general fuselage section IP-OML-74 adds.
-
 > **IP-OML-77 blocked reason:** It is lofted by the layout IP-OML-76 builds.
 
-> **IP-OML-78 blocked reason:** It puts at a station the airfoils IP-OML-48 to IP-OML-52 and IP-OML-88
-> to IP-OML-90 build, in the layout IP-OML-76 builds.
+> **IP-OML-115 blocked reason:** It lofts the general fuselage section IP-OML-74 adds, in the layout IP-OML-76 builds.
+
+> **IP-OML-116 blocked reason:** An airfoil is a fitted section without sides, as the superellipse is, so it is lofted by what
+> IP-OML-77 builds for one.
+
+> **IP-OML-78 blocked reason:** It puts at a station the airfoils IP-OML-50 and IP-OML-88 to IP-OML-90 build, as IP-OML-116 puts
+> the others.
 
 > **IP-OML-79 blocked reason:** A cusp is lofted, since every OpenVSP section is supported; with what
 > tip is OQ-DES-OML75.
