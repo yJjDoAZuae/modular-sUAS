@@ -11167,27 +11167,61 @@ those of OQ-DES-OML93, OQ-DES-OML94 and OQ-DES-OML98: ten bodies, each one valid
 
 **Problem**
 
-A station on a body can leave its loft controls (the direction and curvature with which the surface
-passes through it) blank on any of its four sides. The loft then finds them from the stations before
-and after. Where those stations have different controls on different sides, the values found for the
-top, say, differ from those found for the right side. They have to change gradually from one to the
-other around the section between.
+*Controls, and blank ones.* The body is lofted through *stations*, cross-sections across it at set
+positions. At each station the designer may set, on each of the section's four sides (right, bottom,
+left, top), the *loft controls*: the angle and strength with which the surface leaves the station,
+and its curvature along the body. A control may instead be left *blank*; the loft then finds it from
+the stations before and after (IP-OML-34, §3.3). Found values can differ from side to side: where
+the neighbors set −8° on the top and bottom and −3° on the sides, the values found for the top
+differ from those found for the right side.
 
-A rounded rectangle changes them across its corner. A circle and a point have no corner, and the
-design says that where a circle's sides carry different controls, the change is spread over the
-whole quarter turn between two side midpoints, by a smooth fifth-degree polynomial
-$10\psi^3 - 15\psi^4 + 6\psi^5$ in ψ, the quarter arc's own parameter (§3.3 item 7). That rule was
-written for controls the designer sets. The loft built by IP-OML-34 applies it to controls it finds.
+*How a difference between sides is spread.* Between two sides the values change gradually around
+the section. On a rounded rectangle they change across its corner. A circle has no corner, so the
+design spreads the change over the whole quarter between two side middles (§3.3 item 7). With
+$\mathbf{d}_a$ and $\mathbf{d}_b$ one side's and the next side's values of a control,
 
-The difficulty is the degree of the surface's patches. FreeCAD builds no surface above degree 25. A
-circle is cut into pieces to match its neighbor's sides and corners, and ψ in each piece is a ratio
-of two polynomials, so its fifth power multiplies the piece by a fifth-degree denominator. A blank
-circle's sums already carry the shapes of the stations on both sides. In three of five bodies
-measured the result is degree 27 or 29, and the loft refuses the body, naming the span. One is
-today's tail with a blank 70 mm circle added.
+$$
+\mathbf{d} = (1 - g)\,\mathbf{d}_a + g\,\mathbf{d}_b, \qquad g(\psi) = 10\psi^3 - 15\psi^4 + 6\psi^5 ,
+$$
 
-Only a blank circle or point whose neighbors' controls differ from side to side is affected. Where
-the sides agree nothing has to be spread.
+where ψ runs from 0 at one side's middle to 1 at the next. $g$ has zero slope and zero second
+derivative at both ends, so the spread adds no crease. ψ is the quarter's own parameter: the
+parameter of the 90° arc written as a rational quadratic, the exact form FreeCAD holds a circle in.
+It is close to the angle but not equal to it (ψ = 0.341 at 30°, 0.5 at 45°).
+
+*Why the degree rises.* FreeCAD's surfaces are *patches*, each a ratio of two polynomials in two
+parameters. A patch's *degree around the body* is that of the polynomials in the parameter around
+the outline, and FreeCAD builds no patch above degree 25. A circle beside a rectangle is cut into
+pieces matched to the rectangle's half side, corner and half side (panel A), and each piece is
+written in its own parameter $f$ from 0 to 1. The quarter's ψ is then a *Möbius map* of $f$, a ratio
+of two first-degree polynomials:
+
+$$
+\psi = \psi_0 + (\psi_1 - \psi_0)\,\frac{\mu f}{(1 - f) + \mu f} ,
+$$
+
+with ψ₀ and ψ₁ its values at the piece's ends and μ a positive number fixed by the piece. Put into
+$g$, it gives a fifth-degree polynomial in $f$ over $\big((1 - f) + \mu f\big)^5$, and that
+denominator multiplies every other term of the patch to bring them to one denominator. A blank
+circle's found controls are already sums over the stations on both sides, so the degree was high
+before the spread. In three of the five bodies measured the result is degree 27 or 29, and the loft
+refuses the body, naming the span. One is today's tail with a blank 70 mm circle added.
+
+*A worked example* (figure). An 80 mm circle beside a 100 mm square with 10 mm corners. The square's
+half sides are 40 mm long and its corners 15.7 mm, so the circle's quarter is cut into arcs of
+37.6°, 14.8° and 37.6°, in the same proportions. On the first piece ψ₀ = 0, ψ₁ = 0.422 and
+μ = 1.080; at $f$ = 0.5, ψ = 0.219, as the arc's own form gives. At the end of the first piece
+the spread has gone $g$ = 0.356 of the way.
+
+![one quarter of an 80 mm circle beside a 100 mm square, its three pieces matched to the square's half side, corner and half side; and how far the spread has gone around the quarter in each alternative](img/oml_layout/circle_spread.svg)
+
+*What is affected.* Only a blank circle or point whose neighbors' controls differ from side to side.
+Where the sides agree there is nothing to spread. A circle whose controls are set is not affected:
+§3.3 item 7 already builds every such span within the limit.
+
+*Re-posed 2026-12-21: rewritten to stand alone, with the spread's formula, why it raises the degree,
+a worked example and a figure. The question, the alternatives and the measurements are
+unchanged.*
 
 **Alternatives**
 
@@ -11195,22 +11229,30 @@ the sides agree nothing has to be spread.
    *Benefits.* One rule for a circle's set controls and its found ones.
    *Drawbacks.* Three of the five bodies measured are refused.
    *Prerequisites.* None.
-2. **Over the part of the circle joined to the neighbor's corner only.** The two parts joined to the
-   neighbor's straight sides each keep their own side's values.
+2. **Over the piece of the circle matched to the neighbor's corner only,** in that piece's own
+   parameter. The two pieces matched to the neighbor's straight sides each keep their own side's
+   values.
    *Benefits.* The lowest degree: 9 to 17 in the five bodies.
-   *Drawbacks.* The change happens over a shorter stretch, so the surface turns faster there. It moves
-   by 0.18 mm to 0.37 mm from alternative 1, and at a point by 4.2 mm, with a tightest
-   cross-section curvature of 3.3 mm⁻¹ against 2.2 mm⁻¹.
+   *Drawbacks.* The whole change happens within the corner's piece, 14.8° in the example instead
+   of 90°, so the surface turns faster there. It moves by 0.18 mm to 0.37 mm from alternative 1,
+   and at a point by 4.2 mm, with a tightest cross-section curvature of 3.3 mm⁻¹ against 2.2 mm⁻¹.
    *Prerequisites.* None.
 3. **Over the whole quarter, in the parameter the loft already uses to match points around the
-   section.** The same polynomial is used, but its variable is the loft's section parameter, shared by
-   every station of the run, so it adds no denominator.
+   section.** The same $g$, but of λ, the fraction of the quarter in the loft's own parameter, which
+   every station of the run shares. Each piece takes a share of λ in proportion to its length
+   averaged over the run's stations, and within a piece λ is linear in $f$:
+   $\lambda = \lambda_0 + (\lambda_1 - \lambda_0) f$. Then $g(\lambda)$ is a plain fifth-degree
+   polynomial in $f$ with no denominator. In the example the shares are 0.418, 0.164 and 0.418, so
+   at the end of the first piece λ = 0.418 against ψ = 0.422, and $g$ = 0.349 against 0.356.
    *Benefits.* All five bodies build, at degree 14 to 22. The surface is within 0.14 mm of
    alternative 1 on every body with a circle. At a point it is the gentlest of the three, 0.70 mm⁻¹.
    *Drawbacks.* Set and found controls follow two slightly different rules. A circle whose direction
    is set, differing by side, and whose curvature alone is blank must keep the direction in ψ, so that
    the spans before and after it agree; such a body keeps alternative 1's degree.
    *Prerequisites.* None.
+
+In the bodies measured, alternative 3's degree is alternative 2's plus 5, the quintic's own degree,
+and alternative 1's is alternative 3's plus 10, except on the point, plus 7.
 
 **Recommendation**
 
