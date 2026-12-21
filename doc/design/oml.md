@@ -10990,36 +10990,86 @@ worked from the curves and agree with the table.
 
 **Problem**
 
-A rounded rectangle's outline is made of straight sides and round corners. The point where a side
-meets a corner is called a joint. The loft draws the body's surface from each station (cross-section)
-to the next, and a station can set the angle at which the surface leaves it, and how much it curves,
-on each side. The loft measures both from the outward normal, the direction pointing straight out of
-the outline.
+*What the loft builds.* The body is lofted through *stations*, cross-sections across it at set
+positions. Between two stations each point of one section is carried to its matching point on the
+next along a *lengthwise curve*, a cubic in a parameter $u$ that runs from 0 at one station to 1 at
+the other. How each lengthwise curve leaves a station is set by its *first derivative* there,
 
-Along a straight side the normal does not turn. Around a corner of radius $R$ it turns steadily, by
-$1/R$ per meter. Its rate of turn therefore jumps at each joint. Where a station sets a nonzero
-angle or a curvature, the surface near the station moves along the normal, so the surface's own
-direction takes the same jump, and that leaves a crease: a line running along the body from the
-joint, across which the surface turns abruptly. Where the next station's sides are parallel to this
-one's, the jump only slides points along the side, within the surface, and there is no crease.
+$$
+\mathbf{D} = \ell S\,(\cos\theta\,\hat{\mathbf{x}} + \sin\theta\,\hat{\mathbf{n}}),
+$$
+
+where $\hat{\mathbf{x}}$ is the unit vector along the body, $\hat{\mathbf{n}}$ the outline's *outward
+normal* (the unit vector at right angles to the outline, pointing out of the body), $\ell$ (m) the
+station's length scale, $S$ the strength and θ the angle at which the surface leaves the station.
+Write $s = \ell S\sin\theta$ for the part along the normal. A station may also set a curvature,
+which enters the second derivative in the same way.
+
+*Where the crease comes from.* A rounded rectangle's outline is straight sides joined by circular
+corners of radius $R$; the point where a side meets a corner is a *joint*. Measure the outline by its
+arc length σ, and let $\hat{\mathbf{t}}$ be the unit tangent and κ the curvature, 0 on a side and
+$1/R$ on a corner. The normal turns at the rate $d\hat{\mathbf{n}}/d\sigma = -\kappa\,\hat{\mathbf{t}}$,
+so
+
+$$
+\frac{d\mathbf{D}}{d\sigma} = -\frac{s}{R}\,\hat{\mathbf{t}} \ \text{on a corner}, \qquad
+\frac{d\mathbf{D}}{d\sigma} = \mathbf{0} \ \text{on a side}.
+$$
+
+It jumps by $s/R$ at each joint. The surface's direction around the body at a point of a lengthwise
+curve, $\mathbf{T} = \partial\mathbf{X}/\partial\sigma$, is built from both stations' outlines and
+derivatives, each weighted by its cubic Hermite basis function. The station's $\mathbf{D}$ enters
+with the weight $h(v) = v(1-v)^2$, $v$ the fraction of the span measured from that station, so
+across the joint $\mathbf{T}$ changes by
+
+$$
+\Delta\mathbf{T} = h(v)\,\frac{s}{R}\,\hat{\mathbf{t}} .
+$$
+
+If the rest of $\mathbf{T}$ runs along $\hat{\mathbf{t}}$, as it does when the next station's side
+is parallel to this one's, the change only lengthens or shortens $\mathbf{T}$, which slides points
+along the side within the surface, and nothing creases. Otherwise $\mathbf{T}$ turns abruptly at
+the joint, and the surface has a *crease*: a line along the body from the joint across which the
+surface changes direction. The crease is zero at both stations, where $h = 0$, and largest between
+them. It is the angle between the two surfaces' normals at the joint.
 
 ![the outward normals at a rounded rectangle's joint, and the surface's movement along the side there as built and as corrected](img/oml_layout/joint_crease.svg)
 
-The crease was known when the layout of the loft was decided (OQ-DES-OML2), and accepted, because no
-way of matching the two stations' points removes it. It is stated in §3.3 as "What remains". Building
-the blank controls (IP-OML-34) showed that it can be removed by a different means, a small movement
-added along the side, which had not been considered.
+*A worked example* (second figure). An 85 mm circle, a 100 mm square with 10 mm corners 50 mm on,
+set at θ = −10°, and the same square 50 mm further. Here $\ell$ = 50 mm and $S$ = 1, so
+$s$ = 50 sin(−10°) = −8.68 mm and the jump $s/R$ = −0.868. The crease is largest 21 mm from the
+circle, 29 mm from the square, where $v$ = 0.58 and $h$ = 0.102: $\mathbf{T}$ changes there by
+0.089 along the side (T is a length of surface per length of outline, so it has no unit), and the
+loft as built turns by 1.94° across the joint (1.95° in the table below, sampled more finely). At
+θ = −30° it is 4.43°. Between the two squares, whose sides are parallel, it is zero.
 
-The crease measures 1.95° on a span from an 85 mm circle to a 100 mm square set at −10°, 4.44° at
-−30°, and 4.85° where the circle's own controls are left blank. It arises beside any circle, point or
-rectangle whose sides are not parallel to the station's. Today's nose and tail have none. Spiral corners, where the normal's rate of turn does
-not jump, are not affected. Square corners, whose sides share one direction, are not affected by this, but have a crease of their own
-beside some neighbors (OQ-DES-OML94).
+![a body from a circle to a square set at −10° and on to the same square, with the creased joint lines marked, and the largest crease along the body at −10° and −30°](img/oml_layout/crease_along_span.svg)
 
-A free-form section (`hermite_spline` or `bezier_spline`) has the same crease at each smooth point where the outline's curvature jumps from one
-segment to the next: 0.3° at −10° and 2.9° at −30° from a `hermite_spline` to a narrower copy of itself. On a `bezier_spline` at −30° the surface folded there.
+*Why it is open.* The crease was known when the layout of the loft was decided (OQ-DES-OML2) and
+accepted, because no way of matching the two stations' points removes it; §3.3 lists it under "What
+remains". Building the blank controls (IP-OML-34) showed that it can be removed by another means, a
+small part of $\mathbf{D}$ added along the side, which had not been considered.
+
+*What is affected.* Any rounded rectangle or point beside a circle or rectangle whose sides are not
+parallel to its own, where it sets a nonzero angle or curvature: 1.95° from an 85 mm circle to a
+100 mm square at −10°, 4.44° at −30°, and 4.85° where the circle's own controls are left blank
+(table below). A *free-form* section (`hermite_spline` or `bezier_spline`, an outline drawn through
+points) has the same crease at each smooth point where its curvature jumps from one segment to the
+next: 0.3° at −10° and 2.9° at −30° from a `hermite_spline` to a narrower copy of itself, and on a
+`bezier_spline` at −30° the surface folded there. Today's nose and tail have none. Spiral corners,
+whose curvature rises gradually from the side's, have no jump and are not affected. Square corners
+are not affected by this; they have a crease of their own beside some neighbors (OQ-DES-OML94).
+
+*Terms used below.* FreeCAD's surfaces are *patches*, each a polynomial in two parameters, and a
+patch's *degree around the body* is the degree in the parameter around the outline: a higher degree
+means more control points. A station *stated to be curvature continuous* is one whose two spans must
+meet with the same curvature along the body.
 
 *Re-posed 2026-12-19: widened from rounded rectangles to every outline whose curvature jumps, since free-form sections have the same crease.*
+
+*Re-posed 2026-12-21: rewritten to stand alone, with the derivation of the crease, a worked example,
+a second figure of the body and the crease along it, and each correction's formula. The question,
+the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
@@ -11030,22 +11080,39 @@ segment to the next: 0.3° at −10° and 2.9° at −30° from a `hermite_splin
    common designs such as a round nose meeting an angled rectangle. A later inward offset for a
    printed wall meets that crease.
    *Prerequisites.* None.
-2. **Corrected on the corners.** On each corner, a movement along the corner's own direction is
-   added to the station's direction and curvature fields, zero at both ends of the corner and with
-   the rate there that cancels the jump.
+2. **Corrected on the corners.** On each corner, a part $\tau\,\hat{\mathbf{t}}$ along the corner's
+   own direction is added to the station's $\mathbf{D}$ (and the same form to its curvature term).
+   With $L_c$ the corner's length and $x = \sigma/L_c$ the fraction along it, τ is the cubic that is
+   zero at both ends and whose rate there cancels the corner's own, $+s/R$:
+
+   $$
+   \tau = \frac{s L_c}{R}\,x(1 - x)(1 - 2x) .
+   $$
+
+   On a 90° corner $L_c/R = \pi/2$; in the example τ reaches 1.31 mm at $x$ = 0.21.
    *Benefits.* The crease is gone, to 0.0000015°.
    *Drawbacks.* Every corner set at an angle moves, parallel neighbors included: today's tail moves
    by 0.084 mm. Cross-sections between stations bend tighter, 0.126 mm⁻¹ against 0.119 mm⁻¹ on the
    tail. A patch between two rounded rectangles rises from degree 4 to degree 7 around the body.
    *Prerequisites.* None.
-3. **Corrected on the straight sides.** The same movement is added on each half side instead, along
-   the side: zero at the side's middle and at the joint, with the rate at the joint that the corner
-   has. It is a cubic polynomial in the position along the half side.
-   *Benefits.* The crease is gone, to 0.0000015°. Where the neighbor's sides are parallel the movement
-   only slides points within the surface, so nothing changes: today's tail moves by 0.00000 mm. No
-   patch has a higher degree, no cross-section bends tighter, and stations stated to be curvature
-   continuous stay so. The same rule serves a free-form section, the movement going along the outline on the more sharply curved side of the
-   joint: the crease is gone, and so is the fold.
+3. **Corrected on the straight sides.** The part is added on each half side instead, along the side.
+   With $h_s$ the half side's length and $v = \xi/h_s$ the fraction from the side's middle ($v$ = 0)
+   to the joint ($v$ = 1), τ is the cubic that is zero with zero slope at the middle, zero at the
+   joint, and has there the corner's rate, $-s/R$:
+
+   $$
+   \tau = \frac{s\,h_s}{R}\,v^2(1 - v) .
+   $$
+
+   In the example $h_s$ = 40 mm, and τ reaches $\tfrac{4}{27}\cdot 8.68 \cdot 40/10$ = 5.14 mm in
+   size at $v = 2/3$. It slides the lengthwise curves along the side; the surface moves only where the
+   next station's side is not parallel, by 0.080 mm in the example.
+   *Benefits.* The crease is gone, to 0.0000015°. Where the neighbor's sides are parallel the
+   movement only slides points within the surface, so nothing changes: today's tail moves by
+   0.00000 mm. No patch has a higher degree, no cross-section bends tighter, and stations stated to
+   be curvature continuous stay so. The same rule serves a free-form section, the movement going
+   along the outline on the more sharply curved side of the joint: the crease is gone, and so is the
+   fold.
    *Drawbacks.* Spans whose sides are not parallel move, by 0.025 mm to 0.22 mm in the cases
    measured, and free-form ones by up to 0.68 mm.
    *Prerequisites.* None.
