@@ -11896,54 +11896,96 @@ curvature at the nose, over the chord:
 
 **Problem**
 
-A cambered airfoil is its thickness laid either side of a curve, its *mean line*. The NACA 16-series
-airfoils use the line that carries the same load from the nose to the trailing edge. With
-$c_l$ the lift coefficient it is designed for and $x$ the distance behind the nose, both lengths over
-the chord, its height is
+*The mean line.* A cambered airfoil is its thickness laid either side of a curve, its *mean line*:
+at each place along the chord, half the thickness is measured off each way perpendicular to the line.
+With $x$ the distance behind the nose and $y_c$ the line's height, both over the chord, $t(x)$ half
+the thickness over the chord and θ the line's angle, $\tan\theta = \mathrm{d}y_c/\mathrm{d}x$, the
+upper surface is the point $\bigl(x - t\sin\theta,\; y_c + t\cos\theta\bigr)$ and the lower one
+$\bigl(x + t\sin\theta,\; y_c - t\cos\theta\bigr)$.
+
+The NACA 16-series airfoils use the mean line that carries the same load from the nose to the trailing
+edge. With $c_l$ the lift coefficient it is designed for and $k = c_l/4\pi$, its height, slope and
+second derivative are
 
 $$
-y = -\frac{c_l}{4\pi}\,\bigl[(1 - x)\ln(1 - x) + x \ln x\bigr] .
+y_c = -k\,\bigl[(1 - x)\ln(1 - x) + x\ln x\bigr], \qquad
+\frac{\mathrm{d}y_c}{\mathrm{d}x} = k\,\ln\frac{1 - x}{x}, \qquad
+\frac{\mathrm{d}^2y_c}{\mathrm{d}x^2} = -\frac{k}{x\,(1 - x)} .
 $$
 
-The height is ordinary everywhere, but the slope grows without limit toward both ends, and the
-curvature with it. The effect is confined to the ends: on a NACA 16-212 (12 % thick, $c_l$ = 0.2) the
-curvature at the trailing edge passes the nose's own only in the last 0.01 % of the chord. At the nose
-the line's steepness turns the thickness sideways, and the surface's curvature goes to infinity in the
-first 0.01 %.
+The height is ordinary everywhere, and is zero at both ends. The slope grows without limit toward
+both ends, though only as the logarithm of $1/x$, and the second derivative, which near the ends is
+nearly the line's curvature, grows as $1/x$. The line is symmetric about mid-chord, so the trailing
+edge is the nose's mirror image.
 
-The design builds a section with no exact form as a smooth fitted curve, and holds the fit to three
-limits: its distance from the formula, at most 0.002 % of the body's size; its curvature, within 1 %
-of the largest curvature; and the same number of rises and falls of curvature. With an infinite
-curvature the second limit has no meaning, and no smooth curve can meet it.
+*A worked example* (figure, panels B and C). On a NACA 16-212 ($c_l$ = 0.2, 12 % thick), $k$ = 0.01592.
 
-The NACA met the same difficulty. Its reports take the line's slope at 0.5 % of the chord as the
-direction of the nose, not the slope at the nose itself. They give no rule for the trailing edge.
-OpenVSP takes the slope at 0.0001 % of the chord and joins computed points.
+| $x$ | Slope | Angle θ | Curvature, per chord |
+| --- | --- | --- | --- |
+| 0.005 | 0.0842 | 4.8° | 3.2 |
+| 0.001 | 0.1099 | 6.3° | 15.6 |
+| 0.0001 | 0.1466 | 8.3° | 154 |
+| 0.000001 | 0.2199 | 12.4° | 14,800 |
 
-Every cambered 16-series airfoil is affected. The symmetric ones are built exactly. Until this is
-decided a cambered one is read, carried to OpenVSP and back, and refused when it is built.
+The angle grows slowly, but it never settles, so the line has no direction at the nose. Because the
+thickness is laid perpendicular to a line that keeps turning, the surface's curvature at the nose
+also goes to infinity, in the first 0.01 % of the chord. At the trailing edge the line's curvature
+passes the nose's own only in the last 0.01 % of the chord.
+
+![a NACA 16-212 at true scale with its mean line; the line's slope and curvature near the nose on logarithmic scales, as published and as alternative 1 holds them](img/oml_layout/sixteen_series_ends.svg)
+
+*Why it cannot be built as it is.* A section with no exact form in FreeCAD is built as a smooth
+fitted curve, a B-spline: a curve of polynomial pieces shaped by control points, called *poles*, of
+which more are needed the harder the shape. The design holds the fit to three limits:
+- its distance from the formula, at most 0.002 % of the body's size;
+- its curvature, within 1 % of the largest curvature;
+- the same number of rises and falls of curvature.
+
+With an infinite curvature the second limit has no meaning, and no B-spline, whose curvature is
+finite everywhere, can meet it.
+
+*What others do.* The NACA met the same difficulty. Its reports take the line's slope at 0.5 % of the
+chord as the direction of the nose, not the slope at the nose itself. They give no rule for the
+trailing edge. OpenVSP takes the slope at 0.0001 % of the chord and joins computed points.
+
+*What is affected.* Every cambered 16-series airfoil. The symmetric ones ($c_l$ = 0) have a straight
+mean line and are built exactly. Until this is decided a cambered one is read, carried to OpenVSP and
+back, and refused when it is built.
+
+*Re-posed 2026-12-21: rewritten to stand alone, with the line's slope and curvature written out, a
+worked example, the held line's formula, terms defined, and a figure. The question, the alternatives
+and the measurements are unchanged.*
 
 **Alternatives**
 
-1. **The mean line is held near its ends.** Within a stated distance of each end the published line is
-   replaced by the simplest curve, a quartic, that ends at the same point and meets the line with the same height, slope,
-   curvature and change of curvature. The distance is 0.5 % of the chord, the NACA's own station at
-   the nose. The airfoil then has an ordinary formula, and meets all three limits against it.
+1. **The mean line is held near its ends.** Within a stated distance $x_h$ of each end, the published
+   line is replaced by the simplest curve that ends at the same point and meets the line at $x_h$ with
+   the same height, slope, second derivative and third derivative (change of curvature): a quartic
+   with no constant term, $q(x) = a_1x + a_2x^2 + a_3x^3 + a_4x^4$, whose four coefficients those
+   four conditions fix. The distance is 0.5 % of the chord, the NACA's own station at the nose. On
+   the 16-212 it is $q(x) = 0.1294x - 9.557x^2 + 954.9x^3 - 42{,}441x^4$. That leaves the nose at
+   7.37°, with a curvature of at most 18.6 per chord, and lies within 6.0 × 10⁻⁶ of the chord of the
+   published line (panels B and C). The airfoil then has an ordinary formula, and meets all three
+   limits against it.
    *Benefits.* The curvature is finite and checked everywhere, with nothing excepted. The nose is
    close to the symmetric airfoil's. Every case tried is built, with 26 to 87 poles.
-   *Drawbacks.* The surface is not the published formula's in the last 0.5 % at each end. It lies up
-   to 2.4 × 10⁻⁵ of the chord from it on a 16-212 and 1 × 10⁻⁴ on a 21 % section at $c_l$ = 0.5, more than the fit's own limit
-   and less than the limit at a station. Holding the line at the trailing edge is this project's choice, not the NACA's.
+   *Drawbacks.* The surface is not the published formula's in the last 0.5 % at each end. Turning the
+   thickness with the held line moves the surface further than the line itself moves: up to
+   2.4 × 10⁻⁵ of the chord on a 16-212 and 1 × 10⁻⁴ on a 21 % section at $c_l$ = 0.5. That is more
+   than the fit's own limit and less than the limit at a station. Holding the line at the trailing
+   edge is this project's choice, not the NACA's.
    *Prerequisites.* None.
 2. **The limits on curvature are dropped near the ends.** The fit follows the published formula, and
    within a stated distance of each end only its distance from the formula is checked.
-   *Benefits.* Within the distance limit everywhere of the published formula.
+   *Benefits.* Within the distance limit of the published formula everywhere.
    *Drawbacks.* What the curvature does at the nose, where it matters most, is unchecked. It rose to
    between 3 and 80 times the largest outside the excepted ends. It does not build every case: with 1 % excepted at each
    end, a 16-612 in a chord-sized body was not reached with 200 poles, nor a 6 % section at $c_l$ = 1.
    *Prerequisites.* None.
-3. **Points joined by a named curve,** as the 6-series is built: 201 points on each surface, and the
-   section names one of the four curves a table section may name.
+3. **Points joined by a named curve,** as the 6-series is built: 201 points computed on each surface
+   from the formula, and the section names which of the four curves a table section may name joins
+   them (OpenVSP's own, a spline with continuous curvature, a smoothed curve within a stated
+   distance of the points, or a fitted CST formula).
    *Benefits.* Already built for the 6-series, and one construction for both of the NACA's
    low-drag families.
    *Drawbacks.* The 16-series has a formula, so its points are a choice the reports do not make, and
