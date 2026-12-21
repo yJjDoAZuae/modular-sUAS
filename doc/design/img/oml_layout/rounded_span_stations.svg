@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640" viewBox="0 0 900 640" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<rect width="900" height="640" fill="#ffffff"/>
+<text x="20.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">A. Looking along the body: the span's two ends and the added station halfway</text>
+<path d="M310.0,163.0 L309.7,155.7 L308.8,148.5 L307.3,141.4 L305.2,134.4 L302.6,127.7 L299.4,121.1 L295.7,114.9 L291.4,108.9 L286.7,103.4 L281.6,98.3 L276.1,93.6 L270.1,89.3 L263.9,85.6 L257.3,82.4 L250.6,79.8 L243.6,77.7 L236.5,76.2 L229.3,75.3 L222.0,75.0 L178.0,75.0 L170.7,75.3 L163.5,76.2 L156.4,77.7 L149.4,79.8 L142.7,82.4 L136.1,85.6 L129.9,89.3 L123.9,93.6 L118.4,98.3 L113.3,103.4 L108.6,108.9 L104.3,114.9 L100.6,121.1 L97.4,127.7 L94.8,134.4 L92.7,141.4 L91.2,148.5 L90.3,155.7 L90.0,163.0 L90.0,207.0 L90.3,214.3 L91.2,221.5 L92.7,228.6 L94.8,235.6 L97.4,242.3 L100.6,248.9 L104.3,255.1 L108.6,261.1 L113.3,266.6 L118.4,271.7 L123.9,276.4 L129.9,280.7 L136.1,284.4 L142.7,287.6 L149.4,290.2 L156.4,292.3 L163.5,293.8 L170.7,294.7 L178.0,295.0 L222.0,295.0 L229.3,294.7 L236.5,293.8 L243.6,292.3 L250.6,290.2 L257.3,287.6 L263.9,284.4 L270.1,280.7 L276.1,276.4 L281.6,271.7 L286.7,266.6 L291.4,261.1 L295.7,255.1 L299.4,248.9 L302.6,242.3 L305.2,235.6 L307.3,228.6 L308.8,221.5 L309.7,214.3 L310.0,207.0 L310.0,163.0" fill="none" stroke="#777777" stroke-width="1.6"/>
+<path d="M310.0,97.0 L309.9,95.2 L309.7,93.4 L309.3,91.6 L308.8,89.9 L308.1,88.2 L307.3,86.5 L306.4,85.0 L305.4,83.5 L304.2,82.1 L302.9,80.8 L301.5,79.6 L300.0,78.6 L298.5,77.7 L296.8,76.9 L295.1,76.2 L293.4,75.7 L291.6,75.3 L289.8,75.1 L288.0,75.0 L112.0,75.0 L110.2,75.1 L108.4,75.3 L106.6,75.7 L104.9,76.2 L103.2,76.9 L101.5,77.7 L100.0,78.6 L98.5,79.6 L97.1,80.8 L95.8,82.1 L94.6,83.5 L93.6,85.0 L92.7,86.5 L91.9,88.2 L91.2,89.9 L90.7,91.6 L90.3,93.4 L90.1,95.2 L90.0,97.0 L90.0,273.0 L90.1,274.8 L90.3,276.6 L90.7,278.4 L91.2,280.1 L91.9,281.8 L92.7,283.5 L93.6,285.0 L94.6,286.5 L95.8,287.9 L97.1,289.2 L98.5,290.4 L100.0,291.4 L101.5,292.3 L103.2,293.1 L104.9,293.8 L106.6,294.3 L108.4,294.7 L110.2,294.9 L112.0,295.0 L288.0,295.0 L289.8,294.9 L291.6,294.7 L293.4,294.3 L295.1,293.8 L296.8,293.1 L298.5,292.3 L300.0,291.4 L301.5,290.4 L302.9,289.2 L304.2,287.9 L305.4,286.5 L306.4,285.0 L307.3,283.5 L308.1,281.8 L308.8,280.1 L309.3,278.4 L309.7,276.6 L309.9,274.8 L310.0,273.0 L310.0,97.0" fill="none" stroke="#1f3a5f" stroke-width="2.0"/>
+<path d="M310.0,130.0 L309.8,125.5 L309.2,120.9 L308.3,116.5 L307.0,112.1 L305.4,107.9 L303.4,103.8 L301.0,99.9 L298.4,96.2 L295.5,92.7 L292.3,89.5 L288.8,86.6 L285.1,84.0 L281.2,81.6 L277.1,79.6 L272.9,78.0 L268.5,76.7 L264.1,75.8 L259.5,75.2 L255.0,75.0 L145.0,75.0 L140.5,75.2 L135.9,75.8 L131.5,76.7 L127.1,78.0 L122.9,79.6 L118.8,81.6 L114.9,84.0 L111.2,86.6 L107.7,89.5 L104.5,92.7 L101.6,96.2 L99.0,99.9 L96.6,103.8 L94.6,107.9 L93.0,112.1 L91.7,116.5 L90.8,120.9 L90.2,125.5 L90.0,130.0 L90.0,240.0 L90.2,244.5 L90.8,249.1 L91.7,253.5 L93.0,257.9 L94.6,262.1 L96.6,266.2 L99.0,270.1 L101.6,273.8 L104.5,277.3 L107.7,280.5 L111.2,283.4 L114.9,286.0 L118.8,288.4 L122.9,290.4 L127.1,292.0 L131.5,293.3 L135.9,294.2 L140.5,294.8 L145.0,295.0 L255.0,295.0 L259.5,294.8 L264.1,294.2 L268.5,293.3 L272.9,292.0 L277.1,290.4 L281.2,288.4 L285.1,286.0 L288.8,283.4 L292.3,280.5 L295.5,277.3 L298.4,273.8 L301.0,270.1 L303.4,266.2 L305.4,262.1 L307.0,257.9 L308.3,253.5 L309.2,249.1 L309.8,244.5 L310.0,240.0 L310.0,130.0" fill="none" stroke="#c07a00" stroke-width="2.0" stroke-dasharray="5,4"/>
+<circle cx="310.0" cy="185.0" r="4" fill="#b23a48"/>
+<circle cx="200.0" cy="75.0" r="4" fill="#b23a48"/>
+<circle cx="90.0" cy="185.0" r="4" fill="#b23a48"/>
+<circle cx="200.0" cy="295.0" r="4" fill="#b23a48"/>
+<circle cx="284.2" cy="100.8" r="3.2" fill="#777777"/>
+<circle cx="293.9" cy="91.1" r="3.2" fill="#c07a00"/>
+<circle cx="303.6" cy="81.4" r="3.2" fill="#1f3a5f"/>
+<path d="M200.0,185.0 L316.8,68.2" fill="none" stroke="#777777" stroke-width="0.8" stroke-dasharray="5,4"/>
+<text x="335.0" y="70.0" fill="#777777" text-anchor="start">gray: first end, corner radius 40 mm</text>
+<text x="335.0" y="88.0" fill="#1f3a5f" text-anchor="start">blue: last end, corner radius 10 mm</text>
+<text x="335.0" y="106.0" fill="#c07a00" text-anchor="start">orange dashed: an added station, 25 mm</text>
+<text x="335.0" y="124.0" fill="#777777" text-anchor="start">both ends 100 mm square, 50 mm apart</text>
+<text x="335.0" y="150.0" fill="#b23a48" text-anchor="start">red: the side middles, where a rounded</text>
+<text x="335.0" y="168.0" fill="#b23a48" text-anchor="start">rectangle's controls are given; they stay</text>
+<text x="335.0" y="186.0" fill="#b23a48" text-anchor="start">50 mm from the axis all along the span</text>
+<text x="335.0" y="212.0" fill="#000000" text-anchor="start">small dots: where each corner crosses the</text>
+<text x="335.0" y="230.0" fill="#000000" text-anchor="start">diagonal: 54.1, 60.4 and 66.6 mm out</text>
+<text x="20.0" y="335.0" fill="#000000" text-anchor="start" font-weight="bold">B. Along the body: distance from the axis of a side middle and of a corner</text>
+<path d="M80.0,600.0 L520.0,600.0" fill="none" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="74.0" y="604.0" fill="#777777" text-anchor="end">45</text>
+<path d="M80.0,556.0 L520.0,556.0" fill="none" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="74.0" y="560.0" fill="#777777" text-anchor="end">50</text>
+<path d="M80.0,512.0 L520.0,512.0" fill="none" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="74.0" y="516.0" fill="#777777" text-anchor="end">55</text>
+<path d="M80.0,468.0 L520.0,468.0" fill="none" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="74.0" y="472.0" fill="#777777" text-anchor="end">60</text>
+<path d="M80.0,424.0 L520.0,424.0" fill="none" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="74.0" y="428.0" fill="#777777" text-anchor="end">65</text>
+<path d="M80.0,380.0 L520.0,380.0" fill="none" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="74.0" y="384.0" fill="#777777" text-anchor="end">70</text>
+<text x="80.0" y="616.0" fill="#777777" text-anchor="middle">0</text>
+<text x="168.0" y="616.0" fill="#777777" text-anchor="middle">10</text>
+<text x="256.0" y="616.0" fill="#777777" text-anchor="middle">20</text>
+<text x="344.0" y="616.0" fill="#777777" text-anchor="middle">30</text>
+<text x="432.0" y="616.0" fill="#777777" text-anchor="middle">40</text>
+<text x="520.0" y="616.0" fill="#777777" text-anchor="middle">50</text>
+<text x="300.0" y="634.0" fill="#777777" text-anchor="middle">distance along the span, mm</text>
+<path d="M80.0,556.0 L520.0,556.0" fill="none" stroke="#b23a48" stroke-width="2.4"/>
+<text x="97.6" y="572.0" fill="#b23a48" text-anchor="start">side middle: 0° all along</text>
+<path d="M80.0,519.5 L520.0,410.2" fill="none" stroke="#000000" stroke-width="2.4"/>
+<text x="317.6" y="410.8" fill="#000000" text-anchor="start">corner: leans out 14.0°</text>
+<circle cx="300.0" cy="464.9" r="4" fill="#c07a00"/>
+<path d="M230.0,464.9 L370.0,464.9" fill="none" stroke="#c07a00" stroke-width="2.0" stroke-dasharray="5,4"/>
+<text x="374.0" y="468.9" fill="#c07a00" text-anchor="start">what four side values of 0° give</text>
+<text x="374.0" y="482.9" fill="#c07a00" text-anchor="start">the corner at the added station:</text>
+<text x="374.0" y="496.9" fill="#c07a00" text-anchor="start">0°, 14° wrong</text>
+<text x="80.0" y="370.0" fill="#777777" text-anchor="start">(the corner's radius taken to change evenly along the span)</text>
+<text x="600.0" y="335.0" fill="#000000" text-anchor="start" font-weight="bold">C. Six added stations, 50 mm span</text>
+<path d="M620.0,400.0 L860.0,400.0" fill="none" stroke="#777777" stroke-width="1.2"/>
+<path d="M620.0,384.0 L620.0,416.0" fill="none" stroke="#1f3a5f" stroke-width="3"/>
+<path d="M860.0,384.0 L860.0,416.0" fill="none" stroke="#1f3a5f" stroke-width="3"/>
+<path d="M654.3,390.0 L654.3,410.0" fill="none" stroke="#2a7f62" stroke-width="2"/>
+<path d="M688.6,390.0 L688.6,410.0" fill="none" stroke="#2a7f62" stroke-width="2"/>
+<path d="M722.9,390.0 L722.9,410.0" fill="none" stroke="#2a7f62" stroke-width="2"/>
+<path d="M757.1,390.0 L757.1,410.0" fill="none" stroke="#2a7f62" stroke-width="2"/>
+<path d="M791.4,390.0 L791.4,410.0" fill="none" stroke="#2a7f62" stroke-width="2"/>
+<path d="M825.7,390.0 L825.7,410.0" fill="none" stroke="#2a7f62" stroke-width="2"/>
+<text x="620.0" y="376.0" fill="#2a7f62" text-anchor="start">even (alternatives 1, 3)</text>
+<text x="620.0" y="430.0" fill="#2a7f62" text-anchor="start">7.1, 14.3, 21.4, 28.6, 35.7, 42.9 mm</text>
+<path d="M620.0,490.0 L860.0,490.0" fill="none" stroke="#777777" stroke-width="1.2"/>
+<path d="M620.0,474.0 L620.0,506.0" fill="none" stroke="#1f3a5f" stroke-width="3"/>
+<path d="M860.0,474.0 L860.0,506.0" fill="none" stroke="#1f3a5f" stroke-width="3"/>
+<path d="M666.8,480.0 L666.8,500.0" fill="none" stroke="#6a4c93" stroke-width="2"/>
+<path d="M697.4,480.0 L697.4,500.0" fill="none" stroke="#6a4c93" stroke-width="2"/>
+<path d="M726.0,480.0 L726.0,500.0" fill="none" stroke="#6a4c93" stroke-width="2"/>
+<path d="M754.0,480.0 L754.0,500.0" fill="none" stroke="#6a4c93" stroke-width="2"/>
+<path d="M782.6,480.0 L782.6,500.0" fill="none" stroke="#6a4c93" stroke-width="2"/>
+<path d="M813.2,480.0 L813.2,500.0" fill="none" stroke="#6a4c93" stroke-width="2"/>
+<text x="620.0" y="466.0" fill="#6a4c93" text-anchor="start">toward the middle (alternative 2)</text>
+<text x="620.0" y="520.0" fill="#6a4c93" text-anchor="start">9.7, 16.1, 22.1, 27.9, 33.9, 40.3 mm</text>
+</svg>

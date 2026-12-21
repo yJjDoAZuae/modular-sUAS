@@ -12397,29 +12397,69 @@ is joined to ([oml87_quarter_points.csv](../data/oml87_quarter_points.csv)).
 
 **Problem**
 
-OpenVSP and FreeCAD build slightly different surfaces from the same stations. To keep OpenVSP's surface
-close to the FreeCAD one, the export adds stations between the designer's own, each a section cut from the
-FreeCAD surface. The two surfaces must agree within 0.1 % of the body's size (0.1 mm on today's
-bodies) and within 3° in direction.
+*Why the export adds stations.* The OML is defined by *stations*, cross-sections at places along the
+body, and a *loft*, the surface through them. FreeCAD builds the loft exactly. When the OML is
+exported to OpenVSP, OpenVSP lofts the same stations by its own method, and its surface comes out
+slightly different. To keep OpenVSP's surface close to FreeCAD's, the export adds stations between
+the designer's own, each a section cut across the FreeCAD surface. The two surfaces must agree within
+0.1 % of the body's size (0.1 mm on today's bodies) and within 3° in direction, the angle between
+their surfaces at corresponding points. The *equivalence check* measures both.
 
-Each side of a station can carry *controls*: the angle, slew, strength and curvature with which the surface
-leaves it. Where every section along a span is a rounded rectangle, OQ-DES-OML12 decided that the added
-stations are written as rounded rectangles with all their controls set. That was chosen on distance alone.
-The direction had not been measured, and the 3° limit was decided later.
+*Controls.* Each of the four sides of a station can carry *controls* that shape how the surface
+leaves it: an *angle*, at which the surface leaves the station, measured from the body's axis; a
+*slew*, the sideways turn of that direction; a *strength*, how far the surface keeps that angle before it turns toward the next station; and a
+*curvature*, how fast it then bends. They are given only at the middles of the four sides. Between
+them, around the corners, OpenVSP spreads the four values by its own rule.
 
-Measured now, the direction never comes within the limit. On two such spans it is 9° to 12° off with 4, 8 or
-16 stations added, although the distance falls to 0.07 to 0.08 mm. The cause is that controls exist only at the middles of
-the four sides, and OpenVSP spreads them around the corners by its own rule, which turns the surface the wrong way
-there at every added station. Spans of other shapes are written with no controls at the added stations, and
-do not have this fault.
+*Two ways of writing a station.* OpenVSP offers a *rounded rectangle*, set by a width, a height and
+four corner radii, and an *edit curve*, a closed curve through many points.
 
-Every span between two rounded rectangles that OpenVSP lofts differently is affected: those with a nonzero angle,
-curvature or slew at either end. Today's nose and tail have none that needs stations added. Until this
-is decided the export refuses such a span, naming this question.
+*What was decided, and what fails.* Where every section along a span is a rounded rectangle,
+OQ-DES-OML12 decided that the added stations are written as rounded rectangles with all their
+controls set from the loft, and crowded toward the middle of the span. That was chosen on distance
+alone. The direction had not been measured, and the 3° limit was decided later.
+
+Measured now, the direction never comes within the limit. On two such spans it is 9° to 12° off with
+4, 8 or 16 stations added, although the distance falls to 0.07 to 0.08 mm. The cause is that an
+added station's controls exist only at the middles of its four sides, while inside a span the
+corners can move at a different rate from the sides. OpenVSP's spread of the four side values then
+turns the surface the wrong way at the corners, at every added station. Spans of other shapes are
+written with no controls at the added stations, and do not have this fault.
+
+*A worked example* (figure, panels A and B). A span runs 50 mm from a 100 mm square with corners of
+40 mm radius to a 100 mm square with corners of 10 mm radius. The middles of the sides stay 50 mm from
+the axis all along, so their angle is 0°. The corners do not: where a corner of radius $r$ crosses
+the diagonal, it is
+
+$$
+d(r) = \sqrt{2}\,\Bigl(50 - r\bigl(1 - 1/\sqrt{2}\bigr)\Bigr)\ \text{mm}
+$$
+
+from the axis: 54.1 mm at the first end and 66.6 mm at the last. If the radius changes evenly, the
+corner moves out 12.4 mm over 50 mm and the surface there leans out at
+$\arctan(12.4/50)$ = 14.0°. An added station halfway, with its corners of 25 mm radius, is given
+the sides' angle of 0° at all four sides. Spread around it, that is 0° at its corners too, 14° from
+the surface it was cut from.
+
+![a span between two rounded squares seen along the body, with an added station halfway; the distance from the axis of a side middle and of a corner along the span; and six added stations spaced evenly and toward the middle](img/oml_layout/rounded_span_stations.svg)
+
+*Spacing* (panel C). With $N$ stations added, even spacing puts station $k$ at the fraction
+$f_k = k/(N+1)$ of the span. The spacing OQ-DES-OML12 chose puts it at
+$s_k = \tfrac12\bigl(f_k + \arccos(1 - 2f_k)/\pi\bigr)$, halfway between even spacing and a spacing
+that crowds stations toward the middle. With six stations on a 50 mm span, even spacing puts them
+7.1 mm apart, and the crowded spacing 5.9 to 6.4 mm apart in the middle and 9.7 mm from each end.
+
+*What is affected.* Every span between two rounded rectangles that OpenVSP lofts differently: those
+with a nonzero angle, curvature or slew at either end. Today's nose and tail have none that needs
+stations added. Until this is decided the export refuses such a span, naming this question.
 
 A second case depends on the answer. A station belongs to two spans but has one section. Where a
-neighboring span needs its stations written as free curves (edit curves), the shared station is one
-too, so the rounded-rectangle span beside it cannot keep a rounded rectangle at that end.
+neighboring span needs its stations written as edit curves, the shared station is one too, so the
+rounded-rectangle span beside it cannot keep a rounded rectangle at that end.
+
+*Re-posed 2026-12-21: rewritten to stand alone, with the export, the controls and the two ways of
+writing a station defined, why the corners go wrong worked through on an example, the spacings as
+formulas, and a figure. The question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
