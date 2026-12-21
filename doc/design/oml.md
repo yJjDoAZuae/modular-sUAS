@@ -12174,19 +12174,65 @@ chord, the rise is about 8 times larger: 34 on the 1112.
 
 **Problem**
 
-A Kármán–Trefftz airfoil is the image of a circle under a formula, and OpenVSP offers it as one of its
-airfoil types, set by the circle's center and the angle of the trailing edge. Where the two surfaces
-meet at that edge, the curvature of each grows without limit, although the surface itself is
-ordinary and ends in the stated direction. The growth is confined to the edge: with the circle's
-center at (−0.1, 0.1) and an edge of 10°, the curvature passes the nose's, 51 per chord, only within the last
-0.0005 % of the chord.
+*The airfoil.* A Kármán–Trefftz airfoil is the image of a circle under a formula, and OpenVSP offers
+it as one of its airfoil types. Points of the plane the circle lies in are written as complex numbers
+ζ, and points of the airfoil's plane as $w$. The circle passes through ζ = 1, and its center,
+(−ε, κ), sets the thickness (ε) and the camber (κ). With τ (rad) the angle between the two surfaces
+at the trailing edge, and $n = 2 - \tau/\pi$,
 
-The design builds a section with no exact form as a smooth fitted curve, and holds the fit to three
-limits: its distance from the formula, at most 0.002 % of the body's size; its curvature, within 1 %
-of the largest curvature; and the same number of rises and falls of curvature. Where the curvature is
-infinite the second limit has no meaning, and a fitted curve, whose curvature is finite, cannot meet
-it. Every Kármán–Trefftz airfoil is affected, except one whose edge angle is 180°, a circle. Until
-this is decided they are read, carried to OpenVSP and back, and refused when they are built.
+$$
+w = n\,\frac{(\zeta + 1)^n + (\zeta - 1)^n}{(\zeta + 1)^n - (\zeta - 1)^n} .
+$$
+
+The point ζ = 1 becomes the trailing edge, $w = n$, and the rest of the circle the two surfaces
+(figure, panels A and B). An edge angle of 180° gives $n = 1$, which maps the circle to a circle. An
+angle of 0 gives $n = 2$, the Joukowski airfoil, whose surfaces meet in a cusp.
+
+*Why the curvature is infinite at the edge.* Near ζ = 1 the second term is small, and the formula is
+very nearly
+
+$$
+w - n \approx 2n\left(\frac{\zeta - 1}{2}\right)^{n} ,
+$$
+
+a power of the distance from the edge. Along the circle, a distance $s$ from ζ = 1, the circle is a
+straight line that has bent aside by about $s^2/(2R)$, with $R$ its radius. Raising to the power $n$
+puts the image's point a distance $\rho \propto s^n$ from the edge, and bends it aside from a straight
+line by about $\rho\cdot n s/(2R)$, which is proportional to $\rho^{1 + 1/n}$. A curve that departs
+from a straight line as $\rho^{1 + 1/n}$ has a curvature proportional to the second derivative,
+$\rho^{1/n - 1}$. For an edge angle between 0 and 180°, $n$ is between 1 and 2, so the power is
+negative, between −1/2 and 0, and the curvature grows without limit at the edge. The surface itself
+is ordinary there, and ends in the stated direction.
+
+*A worked example* (panel C). With the center at (−0.1, 0.1) and an edge of 10°, $n$ = 1.944 and
+the power is −0.486, so each tenfold step closer to the edge multiplies the curvature by
+$10^{0.486}$ = 3.07. Over the chord, the curvature of the upper surface is:
+
+| Distance from the edge, over the chord | 10⁻³ | 10⁻⁴ | 10⁻⁵ | 5 × 10⁻⁶ | 10⁻⁶ | 10⁻⁷ |
+| --- | --- | --- | --- | --- | --- | --- |
+| Curvature, per chord | 3.4 | 11.6 | 36.4 | 51.2 | 113 | 346 |
+
+The nose's curvature is 50.9, so the edge's passes it only within the last 0.0005 % of the chord.
+The lower surface's is within 0.7 of these.
+
+![the circle through 1 a Kármán–Trefftz airfoil is mapped from, its image, and the curvature of each surface rising without limit toward the trailing edge, with the part alternative 1 excepts shaded](img/oml_layout/karman_trefftz_edge.svg)
+
+*Why it cannot be built as it is.* A section with no exact form in FreeCAD is built as a smooth
+fitted curve, a B-spline: a curve of polynomial pieces shaped by control points, called *poles*, of
+which more are needed the harder the shape. The design holds the fit to three limits:
+- its distance from the formula, at most 0.002 % of the body's size;
+- its curvature, within 1 % of the largest curvature;
+- the same number of rises and falls of curvature.
+
+Where the curvature is infinite the second limit has no meaning, and a fitted curve, whose curvature
+is finite, cannot meet it.
+
+*What is affected.* Every Kármán–Trefftz airfoil, except one whose edge angle is 180°, a circle.
+Until this is decided they are read, carried to OpenVSP and back, and refused when they are built.
+
+*Re-posed 2026-12-21: rewritten to stand alone, with the formula, why the curvature grows without
+limit and how fast, a worked example, terms defined, and a figure. The question, the alternatives and
+the measurements are unchanged.*
 
 **Alternatives**
 
