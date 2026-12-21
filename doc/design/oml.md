@@ -10796,73 +10796,163 @@ Given as recommended.
 
 **Problem**
 
-A cusp is a point where a section's outline arrives along a line and leaves back along the same line,
-so its two sides are tangent to each other there and the tip is infinitely thin. Their outward
-normals point in opposite directions. Three kinds of section have one: a superellipse whose exponent
-is below 1, which is a star; an airfoil whose trailing edge closes at no angle, as the NACA
-6-series' do and the Kármán–Trefftz airfoil's may; and a `bezier_spline` whose designer draws one.
+*What the loft builds.* The body is lofted through *stations*: cross-sections across the body at
+set positions along it. Between two stations every point of a section is carried to the matching
+point of the next along a *lengthwise curve*. How each lengthwise curve leaves a station is set by
+its *first derivative* there, a vector $\mathbf{D}$ (m), which has a part along the body and a part
+across it. On each side of a section the across part along the side's *outward normal* (the unit
+vector at right angles to the outline, pointing out of the body) is
 
-The loft refuses a cusp (§3.3, decided in OQ-DES-OML59). At any other sharp point, the two sides
-take one direction along the body that lies in both their surfaces, which keeps each side's angle.
-At a cusp no such direction exists unless the angle is zero. That decision was made when the only
-section that could have a cusp was a hand-drawn one, whose handles can be turned slightly to avoid
-it. The project owner decided on 2026-12-18 that every OpenVSP cross-section type is supported, and
-OpenVSP lofts all three kinds.
+$$
+s = \ell\,S\sin\theta ,
+$$
 
-There is a second difficulty, in FreeCAD. A solid with a cusp running along it passes FreeCAD's
-validity check, but its Boolean operations, which every later step uses to cut the body into
-printed parts, can fail without saying so: the part common to the body and a box comes back empty,
-and the body with the box removed comes back with its whole volume.
+where $\ell$ (m) is the station's length scale (the shorter of the two spans next to it, measured
+with the section's change in size), $S$ the strength and θ (rad) the angle at which the surface
+leaves the station, negative when it leans inward. Together with the part along the body,
+$\ell S\cos\theta$, this keeps the side at its set angle.
 
-That a cusp is lofted follows from the project owner's decision, so the refusal goes. With what tip
-it is lofted is undecided. It affects no section without a cusp. A superellipse's exponent between 0.5
-and 1 draws a cusp too, but its tip is built with a small angle and is an ordinary sharp point
-(OQ-DES-OML70), so this question reaches the exponents from 0.2 to 0.5. It also reaches a superellipse of any exponent above 1 whose widest points are set
-above its top or below its bottom, which OpenVSP allows: the outline is then a crescent, whose two horns are cusps.
+*A sharp point, and a cusp.* A *sharp point* is a point of a section's outline where its direction
+jumps, as at a square corner. There the two sides, A and B, must leave the station along one
+lengthwise curve, so they share one $\mathbf{D}$. Its across part $\mathbf{p}$ must meet both
+sides' requirements at once (§3.3, derived in
+[oml_loft.md §4.5](../algorithms/oml_loft.md#45-a-direction-shared-at-a-sharp-point)):
+
+$$
+\mathbf{p}\cdot\hat{\mathbf{n}}_A = s_A, \qquad \mathbf{p}\cdot\hat{\mathbf{n}}_B = s_B .
+$$
+
+With φ the angle between the two normals and $c = \cos\varphi$, the solution is
+$\mathbf{p} = \alpha\hat{\mathbf{n}}_A + \beta\hat{\mathbf{n}}_B$ with
+
+$$
+\alpha = \frac{s_A - c\,s_B}{1 - c^2}, \qquad \beta = \frac{s_B - c\,s_A}{1 - c^2},
+$$
+
+and for equal parts $s$ its length is $s/\cos(\varphi/2)$. The angle of the tip itself is
+$180° - \varphi$. A *cusp* is a sharp point whose tip has no angle at all: the two sides arrive
+along one line from the same side, so they touch there, the tip has no thickness, and their
+outward normals point in opposite directions (φ = 180°, $c = -1$). Then $1 - c^2 = 0$ and the
+equations above have no solution. Written out, the second requirement becomes
+$\mathbf{p}\cdot\hat{\mathbf{n}}_A = -s_B$, which agrees with the first only when $s_A = -s_B$.
+Two sides at the same angle ask for opposite things, unless that angle is zero.
+
+*A worked example.* Panel A's star, 100 mm across, lofted 50 mm to the same star at 0.8 of its size,
+with $\ell$ = 50 mm, $S$ = 1 and θ = −5° on every side, has $s$ = 50 sin(−5°) = −4.36 mm. At the
+right-hand tip side A asks for $\mathbf{p}$ to be 4.36 mm downward and side B for 4.36 mm upward. If
+each side takes its own, the two sides part along the span by up to 1.28 mm, a gap in the body. If
+they share one, it can only be the direction straight along the body, $\mathbf{p} = 0$, and the
+sides keep their −5° only away from the tip. Panel C shows the two normals and how the length of
+$\mathbf{p}$ grows as a tip closes: 3.9 $s$ at a tip of 30°, 57.3 $s$ at 2°, and no finite value at
+0°.
+
+![sections with cusps: a star of exponent 0.5, one of exponent 0.3, and a crescent; the star's tip as drawn, opened to 2° and cut off; and the two opposite normals at a cusp, with the shared direction's length against the tip's angle](img/oml_layout/cusp_tips.svg)
+
+*Which sections have a cusp* (panel A), among the values the definition allows:
+
+- a superellipse with either exponent of either half 0.5 or less, at the two points that exponent
+  shapes. OpenVSP allows exponents down to 0.2. Between 0.5 and 1 the outline also arrives along the
+  axis, but the fit decided in OQ-DES-OML70 gives its tip a small angle, so it is an ordinary sharp
+  point. At exactly 0.5 the curve is the star of four cubic Bézier curves the evidence below measures:
+  one quarter, from (50, 0) mm to (0, 50) mm with handles a third of the way in, is
+  $y = 50(1-w)^2$, $z = 50w^2$ for $w$ from 0 to 1, so $\sqrt{y} + \sqrt{z} = \sqrt{50}$;
+- a superellipse whose widest points are set more than one half-height above its center or below
+  it, which OpenVSP allows up to 10. The half on that side then has a negative height and folds back
+  inside the other, and the outline is a crescent. Its two horns are cusps when the exponent at the
+  widest points is above 1 or at most 0.5. At 1 they are sharp points with an angle. Between 0.5 and 1
+  each half ends at the small angle OQ-DES-OML70's fit gives it, so a horn is a narrow sharp point
+  where the two halves' angles differ and a cusp where they are equal;
+- an airfoil whose two surfaces leave the trailing edge in one direction: a Kármán–Trefftz airfoil
+  with an edge angle of 0, which the definition allows; a CST airfoil whose last upper and last lower
+  coefficients are equal, since the slope of each surface at the trailing edge is minus its last
+  coefficient; and an airfoil given by points whose curve ends so;
+- a `bezier_spline`, a chain of cubic Bézier curves drawn by hand, wherever its designer puts both
+  handles of a point on one line on the same side of it.
+
+The NACA 6-series airfoils were listed here before as closing at no angle. Measured on 2026-12-21,
+a built NACA 64-012 closes at 0.23° with OpenVSP's curve and at 0.30° with the spline, so it is a
+narrow sharp point and not a cusp. A cambered 6-series or 16-series airfoil whose mean line is
+infinitely steep at the trailing edge is the subject of OQ-DES-OML84 and OQ-DES-OML81.
+
+*What the loft does today, and why it must change.* The loft refuses a cusp (§3.3, decided in
+OQ-DES-OML59). That was decided when the only section that could have one was a hand-drawn
+`bezier_spline`, whose handles can be turned slightly to avoid it. On 2026-12-18 the project
+decided that every OpenVSP cross-section type and every exponent is supported, and OpenVSP lofts
+all of the sections above, so the refusal goes. What remains open is the tip the loft builds.
+
+*The second difficulty: FreeCAD's cuts.* Every later step cuts the body into printed parts by
+*Booleans*: FreeCAD's operations that return the part of a solid inside a box (the common) or the
+solid with the box removed (the cut). A cut is counted right here when both results pass FreeCAD's
+validity check, neither is empty, and their volumes add to the whole within 10⁻⁵ of it. A solid with
+a cusp along it passes the validity check, but 6 of the 14 cuts measured on two such bodies came out
+wrong without an error, the common empty and the cut returning the whole volume.
+
+*What is affected.* Only stations with a cusp. A body without one is unchanged by any alternative.
+The *equivalence check* that compares the built body with OpenVSP's allows the two to differ at a
+station by 0.02 % of the body's size; a fitted section is held to a tenth of that, 0.002 %.
 
 *Posed 2026-12-18, when every OpenVSP cross-section type was brought into scope.*
 
 *Re-posed 2026-12-19: refusing a cusp was dropped from the alternatives, since the project owner had
 already decided that every section type, and every exponent of a superellipse, is supported.*
 
+*Re-posed 2026-12-21: rewritten to stand alone, with the equations at a sharp point, a worked
+example, a figure of the sections and tips, and every section the definition allows that has a
+cusp. The NACA 6-series was removed from that list, since a 64-012 measured closes at 0.23°, and
+the CST airfoil with equal last coefficients was added. The question, the alternatives and the
+measurements are unchanged.*
+
 **Alternatives**
 
-In every alternative the surface leaves the cusp straight along the body, with no part outward. On
-each side the outward part of the direction the controls set fades in linearly from the cusp, as the
-shared direction's added part does at other sharp points (§3.3). The tip follows the two stations'
-own tips between them.
+In every alternative the lengthwise curve at the tip leaves straight along the body,
+$\mathbf{p} = 0$, which is the only direction both sides can share at a cusp. On each side the
+outward part fades in linearly with the side's parameter, from 0 at the tip to the full $s$ at the
+side's other end, as the part the shared direction adds does at other sharp points (§3.3). So each
+side reaches its set angle only away from the tip. Between the stations the tip follows the two
+stations' own tips. In alternative 2 the opened tip is 2°, where §3.3's shared direction would be
+57.3 $s$ long, 250 mm in the example; it keeps $\mathbf{p} = 0$ there as the cusp would.
 
-1. **Lofted with the cusp as it is.**
-   *Benefits.* The section is exactly the one drawn.
-   *Drawbacks.* Booleans fail silently: 3 of 7 cuts on each of the two bodies measured. One of the
-   nine spans built failed FreeCAD's self-intersection check.
+1. **Lofted with the cusp as it is.** The section is built exactly as defined.
+   *Benefits.* The section is exactly the one drawn, and nothing is reported as changed.
+   *Drawbacks.* FreeCAD's cuts fail without an error: 3 of 7 cuts on each of the two bodies
+   measured. Of the nine spans built with the shared direction, the one at +5° failed FreeCAD's
+   self-intersection check.
    *Prerequisites.* None.
-2. **Lofted with the tip opened slightly.** Over the last 2 % of each side next to the cusp, the
-   side's end is turned by 1°, so the tip has an angle of 2° and is an ordinary sharp point. The
-   station is reported as changed, with the distance it moved.
-   *Benefits.* All 14 cuts measured come out right. The section moves by up to 0.005 % of its size,
-   a quarter of the equivalence check's limit at a station.
-   *Drawbacks.* The section is not exactly the one drawn, and it moves more than the 0.002 % the
-   approximated class allows a fit, so that limit must except the tip. The 2 % and 1° come from two
-   shapes at one size: opening 0.5 % of the side, or by 0.1°, still left wrong cuts.
-   *Prerequisites.* The opening confirmed on an airfoil's trailing edge and at the body sizes used.
-3. **Lofted with the tip cut off** at a stated width, leaving a narrow flat, as a blunt trailing edge
-   has.
+2. **Lofted with the tip opened slightly.** On each side the piece next to the cusp, the first 2 %
+   of the side's parameter (on the star of exponent 0.5, the last 1.98 mm before the tip, where the
+   star is 0.04 mm thick), is split
+   off exactly, and its handle at the tip is turned outward by 1°. The rest of the side is unchanged,
+   and the piece still joins it smoothly, since the handle at the joint is not moved. The tip then
+   has an angle of 2° and is an ordinary sharp point (panel B). The station is reported as changed,
+   with the distance it moved.
+   *Benefits.* All 14 cuts measured come out right. The section moves by at most 0.0052 mm on a
+   section 100 mm across, 0.005 % of its size, a quarter of the equivalence check's limit at a
+   station.
+   *Drawbacks.* The section is not exactly the one drawn, and it moves more than the 0.002 % a fit
+   is held to, so that limit must make an exception at the tip. The 2 % and 1° come from two stars of
+   one size: opening 0.5 % of the side, or by 0.1°, still left wrong cuts (table below).
+   *Prerequisites.* The opening confirmed on a cusped airfoil's trailing edge and at the body sizes
+   used.
+3. **Lofted with the tip cut off** at a stated width, leaving a narrow flat across the tip, as a
+   blunt trailing edge has (panel B).
    *Benefits.* Two ordinary corners in place of the cusp, and a tip of a width that can be printed.
-   *Drawbacks.* A cusp is thin for a long way: on the star measured, a flat 0.02 % of the size wide
-   takes 1.4 % of the size off the tip, 70 times the equivalence check's limit.
-   *Prerequisites.* The width chosen. Not built or measured; the length is derived from the curve.
+   *Drawbacks.* A cusp stays thin for a long way back. On the star, the half-thickness $d$ mm from
+   the tip is $d^2/200$ mm, so a flat 0.02 mm wide, 0.02 % of the size, lies $d = \sqrt{2}$ = 1.41 mm
+   back: the tip loses 1.4 % of the size, 70 times the equivalence check's limit.
+   *Prerequisites.* The width chosen. Not built or measured; the length above follows from the curve.
 
 **Recommendation**
 
-Alternative 2. It supports every section, changes it by less than the check can see, and gives a
-solid whose cuts can be trusted. The exact cusp of alternative 1 gives wrong parts with no warning.
+Alternative 2. It supports every section with a cusp, moves it by less than the equivalence check
+can see, and gives a solid whose cuts can be trusted. The exact cusp of alternative 1 gives wrong
+parts without a warning, and alternative 3 moves the section far more than the check allows.
 
 **Evidence**
 
 *2026-12-18.* Four-pointed stars 100 mm across, each side one cubic Bézier curve tangent to both
 axes, lofted 50 mm to the same star at 0.8 scale, with a strength of 1 at both stations and angles of
-−5°, 5° and −20°, for three depths of star, built in FreeCAD 1.1.3
+−5°, 5° and −20°, for three depths of star (handles 0.1, 1/3 and 0.6 of the 50 mm half-width in
+from each tip), built in FreeCAD 1.1.3
 ([oml75_cusps.csv](../data/oml75_cusps.csv)):
 
 | Direction at the cusp | Sides apart at the cusp | Built as one valid closed solid |
@@ -10889,6 +10979,12 @@ lofted straight to itself at 0.8 of its size and to a circle. Every body was one
 ([oml75_narrow_tips.csv](../data/oml75_narrow_tips.csv)). The same held for a NACA 64-012 and a 64A010. So an edge of 0.1° does not by itself spoil the cuts, and on these airfoils an opening
 smaller than alternative 2's 2° would do. A star opened by 0.1° on each side still left 2 wrong cuts of 14, and why the two differ was not found.
 The uneven weights that emptied other airfoils' cuts (§3.3 item 13) are not the cause there, since the stars' curves have equal weights.
+
+*2026-12-21.* The trailing edge of the NACA 64-012 as built: its two surfaces leave the edge at
+±0.116° with OpenVSP's curve and ±0.148° with the spline, so it is not a cusp. The star of the
+evidence above, with handles a third of the way in, is exactly the superellipse of exponent 0.5, as
+its formula shows; the half-thickness near its tip, $d^2/200$ mm, and the 1.28 mm gap at ±5° were
+worked from the curves and agree with the table.
 
 ### OQ-DES-OML76 — Whether the crease an angle leaves where an outline's curvature jumps is removed — OPEN
 
