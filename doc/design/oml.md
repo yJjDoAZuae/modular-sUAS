@@ -11804,21 +11804,51 @@ alternative.
 
 **Problem**
 
-OpenVSP lets a designer make an airfoil given as a table thicker or thinner without changing the
-table: the section has a thickness of its own beside the table's. A model may therefore hold a table
-and a curve that does not pass through its points. The definition has no way to say this, so such a
-model cannot be imported, and nothing decided says what is built.
+*Table airfoils and their curves.* An airfoil may be given as a *table*, a list of points on its two
+surfaces (OQ-DES-OML82). A table section names the curve drawn through its points, one of four:
+OpenVSP's own; a spline with continuous curvature; a smoothed curve within a stated distance of the
+points; and a fitted CST formula, a smooth function of the chord position with a few coefficients.
 
-OpenVSP's rule takes the point of each surface at the same fraction of that surface's length, and
-moves the two apart or together about the middle between them, by the ratio of the thicknesses. The
-distance is scaled along the chord as well as across it. The rule can be followed exactly.
+*OpenVSP's thickness ratio.* OpenVSP lets a designer make a table airfoil thicker or thinner without
+changing the table: the section has a thickness of its own beside the table's, and their ratio $r$
+scales it. A model may therefore hold a table and a curve that does not pass through its points. The
+definition has no way to say this, so such a model cannot be imported, and nothing decided says what
+is built.
 
-The choice arises because a table section names one of four curves: OpenVSP's own, a spline with
-continuous curvature, a smoothed curve within a stated distance of the points, and a fitted CST
-formula. OpenVSP's rule applied to a curve with continuous curvature leaves a step in curvature at
-the nose, since the two surfaces have different lengths. On the Clark Y made half as thick the
-curvature is 6 % higher below the nose than above it. The OML's curvature is to be continuous
-except where the designer says otherwise.
+*The rule* (figure, panel A). Let $\mathbf{U}(s)$ and $\mathbf{L}(s)$ be the points of the upper and
+lower surfaces at the same fraction $s$ of each surface's own length, from the nose ($s$ = 0) to the
+trailing edge ($s$ = 1), and $\mathbf{M}(s) = \tfrac12(\mathbf{U} + \mathbf{L})$ their middle. OpenVSP
+moves each point toward or away from the middle by the ratio:
+
+$$
+\mathbf{U}'(s) = \mathbf{M} + r\,(\mathbf{U} - \mathbf{M}), \qquad
+\mathbf{L}'(s) = \mathbf{M} + r\,(\mathbf{L} - \mathbf{M}).
+$$
+
+Because $\mathbf{U}$ and $\mathbf{L}$ are not straight above each other, the points move along the
+chord as well as across it. The rule can be followed exactly; applied to OpenVSP's own curve it lies
+within 2.9 × 10⁻⁶ of the chord of what OpenVSP draws.
+
+*A worked example.* The Clark Y's upper surface is 1.0323 chords long and its lower 1.0118. At
+$s$ = 0.25, read along the table's straight segments, $\mathbf{U}$ = (0.2338, 0.0873) and
+$\mathbf{L}$ = (0.2417, −0.0285), so $\mathbf{M}$ = (0.2377, 0.0294). At half the thickness,
+$r$ = 0.5, they move to $\mathbf{U}'$ = (0.2358, 0.0584) and $\mathbf{L}'$ = (0.2397, 0.0005).
+
+![the Clark Y made half as thick by OpenVSP's rule, with pairs of points at equal fractions of each surface's length moving toward their middle; and where the rule is applied in alternatives 2 and 3](img/oml_layout/table_thickness.svg)
+
+*Why the choice arises.* Applied to a curve with continuous curvature, the rule leaves a step in
+curvature at the nose. Near the nose $\mathbf{U}'$ is $\tfrac12(1 + r)\mathbf{U} + \tfrac12(1 - r)\mathbf{L}$
+and $\mathbf{L}'$ the same with the weights swapped, and the two surfaces run at different speeds in
+$s$, since their lengths differ; so the two moved surfaces leave the nose with different curvature.
+On the Clark Y made half as thick the curvature is 393.7 per chord below the nose and 370.7 above it,
+6 % apart. The OML's curvature is to be continuous except where the designer says otherwise.
+
+*What is affected.* Only a table airfoil whose thickness OpenVSP has changed. Until this is decided
+such a model is not read.
+
+*Re-posed 2026-12-21: rewritten to stand alone, with OpenVSP's rule as an equation, a worked example,
+why it leaves a step in curvature, and a figure. The question, the alternatives and the measurements
+are unchanged.*
 
 **Alternatives**
 
@@ -11827,15 +11857,15 @@ except where the designer says otherwise.
    *Drawbacks.* An OpenVSP airfoil that is in ordinary use cannot be read.
    *Prerequisites.* None.
 2. **The ratio is held, and OpenVSP's rule is applied to the finished curve,** whichever of the four
-   it is.
+   it is (panel B).
    *Benefits.* One rule. With OpenVSP's own curve it is what OpenVSP draws.
    *Drawbacks.* The spline and the smoothed curve lose continuous curvature at the nose, by up to
    7 % at half or twice the thickness; a CST airfoil is no longer one.
    *Prerequisites.* None.
 3. **The ratio is held. OpenVSP's rule is applied to the finished curve for OpenVSP's own, and to the
    table's points for the other three,** whose curve is then drawn through or fitted to the moved
-   points. Where the rule needs the other surface between its points, it is read from the spline
-   through the table.
+   points (panel B). Where the rule needs the other surface between its points, it is read from the
+   spline through the table.
    *Benefits.* The imported section is what OpenVSP draws, and every other keeps the property it was
    chosen for: continuous curvature, its stated distance, or an exact CST.
    *Drawbacks.* Two applications of one rule. Where the table has few points the moved points' spline
