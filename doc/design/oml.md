@@ -11734,28 +11734,49 @@ distance from the published line is 9.4 × 10⁻⁴ of the chord, where that lin
 
 **Problem**
 
-An airfoil may be given as a table: a list of 60 to 130 points on its two surfaces, published by
-airfoil databases as a small text file. The definition file is the designer's own text file that
-describes the whole body. Nothing decided says whether the definition holds a table's points itself or
-names the file they are in.
+*Table airfoils.* An airfoil may be given as a *table*: a list of points on its two surfaces, as
+fractions of the chord, published by airfoil databases as a small text file, a *coordinate file*.
+Such files hold 60 to 130 points; the Clark Y that OpenVSP 3.50.5 ships has 61 on each surface
+(figure, panel A), crowded toward the nose, where the curvature is largest. The section's outline is
+then a curve drawn through those points. The other airfoils are given by a few numbers instead, such
+as a NACA 2412's camber, its position and its thickness.
 
-It matters in both directions. A designer starts from a downloaded file. But a body read from an
-OpenVSP model has no such file: OpenVSP copies the points into its model and keeps only the airfoil's
-name. Where a point list in the definition and a separate file differ in effect is what happens
-later: a file that is named can be moved, or edited, and the body changes or can no longer be built.
+*The question.* The *definition file* is the designer's own text file that describes the whole body.
+Nothing decided says whether it holds a table's points itself or names the coordinate file they are
+in (panel B).
 
-Only airfoils given as tables are affected. The other airfoils are given by a few numbers.
+*Why it matters, in both directions.* A designer starts from a downloaded file. But a body read from
+an OpenVSP model has no such file: OpenVSP copies the points into its model and keeps only the
+airfoil's name. Later, a file that is named can be moved or edited, and the body then changes, or can
+no longer be built, with no change to its definition.
+
+*A worked example.* Holding the Clark Y in the definition adds its 122 points, one line each, about
+122 lines. Naming the file adds one line, `clarky_Lednicer.dat`, and makes the body two files that
+must be kept together. Neither changes the shape: OpenVSP reads a coordinate file in single
+precision, which keeps 24 binary digits, so a coordinate below 1 moves by less than
+$2^{-24} \approx 6 \times 10^{-8}$ of the chord (0.013735 is held as 0.013735000044); points set
+through OpenVSP's programming interface keep every digit, so a definition's points round-trip
+exactly under any alternative.
+
+![the Clark Y airfoil's 61 upper and 61 lower points, and the same section held in the definition as a list of points or as the name of a coordinate file](img/oml_layout/table_airfoil.svg)
+
+*What is affected.* Only airfoils given as tables. Until this is decided they are not read.
+
+*Re-posed 2026-12-21: rewritten to stand alone, with a table airfoil drawn, a worked example of each
+form and why the points round-trip, and a figure. The question, the alternatives and the measurements
+are unchanged.*
 
 **Alternatives**
 
-1. **The definition holds the points.** The section has a list for each surface and the airfoil's
-   name. A command reads a coordinate file and prints the section to paste in.
+1. **The definition holds the points** (panel B, left). The section has a list for each surface and
+   the airfoil's name. A command reads a coordinate file and prints the section to paste in.
    *Benefits.* A definition is complete in itself, as it is for a free-form section, whose points it
    holds now. An OpenVSP model's table is imported like any other section.
-   *Drawbacks.* A definition grows by a line for each point, and using a downloaded file takes a
-   step.
+   *Drawbacks.* A definition grows by a line for each point, about 122 for the Clark Y, and using a
+   downloaded file takes a step.
    *Prerequisites.* None.
-2. **The definition names a coordinate file,** found from the definition's own folder.
+2. **The definition names a coordinate file** (panel B, right), found from the definition's own
+   folder.
    *Benefits.* A downloaded file is used as it is, and the definition stays short.
    *Drawbacks.* A body is then several files that must be kept together, and changing one changes the
    body without any change to its definition. The import must write a coordinate file beside the
