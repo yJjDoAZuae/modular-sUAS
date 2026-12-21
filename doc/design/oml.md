@@ -11424,33 +11424,52 @@ today's tail with one station partly set, alternative 4's largest degree was aga
 
 **Problem**
 
-Each station (cross-section) of the body has four sides: right, bottom, left and top. On each the
-designer may set the direction the surface leaves in and its curvature, or leave them blank, and the
-loft then finds them from the neighboring stations. The definition takes any mix, so a station may
-set its top and bottom and leave its right and left blank.
+*Set and blank sides.* The body is lofted through *stations*, cross-sections across it at set
+positions. Each station has four sides: right, bottom, left and top. On each, toward each of its two
+neighbors, the designer may set the *loft controls* (the angle, strength and slew of the direction
+the surface leaves in, and its curvature along the body), or leave them blank, and the loft then
+finds them from the neighboring stations. The definition takes any mix, so a station may set its top
+and bottom and leave its right and left blank.
 
-OpenVSP has a setting per side that says whether its values are set. But each time it rebuilds the
-body it copies the top side's setting onto the other three, whatever else is set
-(measured 2026-12-18, in version 3.50.5). So in OpenVSP a station's four sides are all set or all
-blank:
+*What OpenVSP does with that.* OpenVSP holds the same controls per side and per neighbor
+(`TopLAngle`, `TopRAngle`, `RightLAngle` and so on), each with a flag saying whether it is set
+(`TopLAngleSet` and so on). But each time it rebuilds the body it copies the top side's flags onto
+the other three, whatever they held (measured 2026-12-18, in version 3.50.5). So in OpenVSP a
+station's four sides are all set or all blank:
 
-- with the top set, the blank sides become set, to whatever numbers were stored for them: OpenVSP's
-  surface is then 2.3 mm to 18.9 mm from the FreeCAD loft's on a 100 mm body;
-- with the top blank, the sides the designer set become blank and their values are dropped: 1.5 mm to
-  3.6 mm.
+- with the top set, the blank sides become set, to whatever numbers were stored for them, numbers
+  nobody chose;
+- with the top blank, the sides the designer set become blank and their values are dropped.
 
-The export reads back every value it wrote, finds these changed, and stops with a list of them. So
-a body with such a station cannot be exported, and the message does not say why.
+The export reads back every value it wrote, finds these changed, and stops with a list of them. So a
+body with such a station cannot be exported today, and the message does not say why.
 
-Only such stations are affected. Today's nose and tail set every side. An import never meets one,
-since no OpenVSP file can hold it. A station that sets only a curvature on a side is written with
-the direction the loft finds there (OQ-DES-OML33); that stays as decided, and a station that does so
-on some sides and leaves others wholly blank is part of this question.
+*A worked example* (figure). Squares of 100, 90 and 60 mm with 10 mm corners, 50 mm apart. The
+middle station sets its top and bottom at −5° and leaves its sides blank; it allows a kink along the
+body (continuity 0). The loft finds the right side's direction at its middle by the neighboring
+stations: toward the 100 mm square it leaves at −5.71° with strength 1, the straight taper from a
+45 mm half-width to 50 mm over 50 mm, $\arctan(5/50)$; toward the 60 mm square at −16.70° with
+strength 1.039, $\arctan(15/50)$. Written as today, with the top set, OpenVSP sets the sides to
+stored numbers, and its surface is 7.7 mm from the FreeCAD loft's at the farthest. With the whole
+station blank (alternative 2) it is 3.6 mm off; with the sides written as found (alternative 3),
+1.4 mm.
 
-The export is also to add stations inside a span where the two programs' surfaces differ by more
-than the tolerance (IP-OML-13). It then leaves the span's end stations blank toward the span, and
-the added stations carry the shape. This question is about the station when a span beside it gets
-none.
+![the middle station's four sides as defined, and what OpenVSP holds after it rebuilds the body under the present export and alternatives 2 and 3; and the right side's half-width along the body with the directions the loft finds toward each neighbor](img/oml_layout/partly_set_export.svg)
+
+*What is affected.* Only stations that set some sides and leave others blank. Today's nose and tail
+set every side. An import never meets one, since no OpenVSP file can hold it. A station that sets
+only a curvature on a side is already written with the direction the loft finds there
+(OQ-DES-OML33); that stays as decided, and a station that does so on some sides and leaves others
+wholly blank is part of this question.
+
+*How it relates to added stations.* Where the two programs' surfaces differ by more than the
+equivalence check allows, the export is also to add stations inside a span (IP-OML-13). It then
+leaves the span's end stations blank toward the span, and the added stations carry the shape. This
+question is about the station when a span beside it gets none.
+
+*Re-posed 2026-12-21: rewritten to stand alone, with OpenVSP's parameters and flags named, a worked
+example with the found values, and a figure. The question, the alternatives and the measurements are
+unchanged.*
 
 **Alternatives**
 
@@ -11463,8 +11482,10 @@ none.
    *Drawbacks.* The values the designer set are not in the file. OpenVSP's surface is 1.5 mm to 4.0 mm
    from the loft's in the bodies measured.
    *Prerequisites.* None.
-3. **The blank sides written with the values the loft finds at their middles:** the angle, the slew,
-   the strength and the curvature, set.
+3. **The blank sides written with the values the loft finds at their middles,** toward each neighbor:
+   the angle, the slew, the strength and the curvature, set. In the example the right side is written
+   −5.71° with strength 1 toward the 100 mm square and −16.70° with strength 1.039 toward the 60 mm
+   one.
    *Benefits.* Every value the designer set is in the file, and the surface is the closest of the
    three: 0.8 mm to 1.9 mm. It is what OQ-DES-OML33 decided for a side that sets only a curvature.
    *Drawbacks.* The sides left blank come back from OpenVSP set. One value per side does not follow
