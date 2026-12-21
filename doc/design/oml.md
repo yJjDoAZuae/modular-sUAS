@@ -12022,35 +12022,83 @@ curvature between 0.5 and 99.5 % of the chord. Through 51 points it has one more
 
 **Problem**
 
-A cambered airfoil is its thickness laid either side of a curve, its *mean line*, perpendicular to
-it. The mean line of a NACA 4-digit airfoil is two parabolas that meet at its highest point. They
-have the same direction there and different curvatures. Because the thickness follows the line's
-direction, each surface of the airfoil then has a small corner at that place, unless the thickness is
-greatest just there. A corner is a sudden change of direction, which no value of curvature describes.
+*The mean line and the corner.* A cambered airfoil is its thickness laid either side of a curve, its
+*mean line*: at each place along the chord, half the thickness is measured off each way
+perpendicular to the line. With $x$ the distance behind the nose and $y_c$ the line's height, both
+over the chord, $t(x)$ half the thickness over the chord and θ the line's angle,
+$\tan\theta = \mathrm{d}y_c/\mathrm{d}x$, the upper surface is the point
+$\bigl(x - t\sin\theta,\; y_c + t\cos\theta\bigr)$ and the lower one
+$\bigl(x + t\sin\theta,\; y_c - t\cos\theta\bigr)$.
 
-The corner is small on the usual sections and grows as the highest point moves away from 30 % of the
-chord, where the thickness is greatest, and with camber and thickness. It is 0.02° on a NACA 2412,
-0.65° on a 6212 and 2.1° on a 2112.
+The mean line of a NACA 4-digit airfoil of camber $m$, highest at $x = p$, is two parabolas that meet
+at its highest point:
 
-The design builds these airfoils as a smooth fitted curve, with a curvature that is continuous
-everywhere. The fit lies within 0.002 % of the body's size of the formula, and its curvature has no
-rise or fall that the formula's does not. The decision that set those limits was made for a step in
-curvature, and the corner was not known then. A smooth curve can take a corner in without a rise of its
-own, but has to leave the formula to do it, by about $\varphi^2/(4J)$, with $\varphi$ the corner's
-angle and $J$ the step in curvature beside it.
+$$
+y_c = \frac{m}{p^2}\bigl(2px - x^2\bigr) \quad (x \le p), \qquad
+y_c = \frac{m}{(1 - p)^2}\bigl(1 - 2p + 2px - x^2\bigr) \quad (x \ge p).
+$$
 
-For a section turned around a large ring, whose size is at least its chord, that distance is too large for 93 of the 288 sections
-tried, over OpenVSP's range of camber, of its position and 6 to 24 % thickness. They are highest at 10 or 20 % of
-the chord, or behind 60 %. In the modes that turn half a section about its own chord, the body
-is only as wide as the section is thick, and 163 of the 288 do not fit. They are refused when built.
+Both have height $m$ and slope zero at $x = p$, but their second derivatives there differ:
+$-2m/p^2$ ahead and $-2m/(1-p)^2$ behind. So the rate at which the line turns, $\theta'$, changes
+abruptly at $x = p$. Differentiating the upper surface at $x = p$, where θ = 0, its direction per
+unit of $x$ is $\bigl(1 - t\,\theta',\; t'\bigr)$, and the lower surface's is
+$\bigl(1 + t\,\theta',\; -t'\bigr)$, with $t' = \mathrm{d}t/\mathrm{d}x$. Where θ′ jumps, each
+surface's direction jumps with it: each surface has a *corner*, a sudden change of direction, which
+no value of curvature describes. The only exception is where the thickness is greatest
+($t' = 0$), which for the 4-digit thickness is $x = 0.3$.
+
+*A worked example* (figure, panels A and B). A NACA 2112 has $m$ = 0.02, $p$ = 0.1 and is 12 % thick.
+At $x$ = 0.1, $t$ = 0.04683 and $t'$ = 0.16875. The line's θ′ is −4.000 ahead and −0.0494 behind.
+
+| Surface | Direction ahead | Direction behind | Corner |
+| --- | --- | --- | --- |
+| Upper | $\arctan\bigl(0.16875 / (1 + 0.04683 \times 4.000)\bigr)$ = 8.09° | $\arctan\bigl(0.16875 / 1.0023\bigr)$ = 9.56° | 1.46° |
+| Lower | $\arctan\bigl(-0.16875 / (1 - 0.04683 \times 4.000)\bigr)$ = −11.73° | $\arctan\bigl(-0.16875 / 0.9977\bigr)$ = −9.60° | 2.13° |
+
+The corner is small on the usual sections, and grows as the highest point moves away from 30 % of the
+chord, and with camber and thickness. It is 0.02° on a NACA 2412, 0.65° on a 6212, 0.96° on a 1112
+and 2.1° on a 2112.
+
+![a NACA 2112 with the corners on its surfaces marked; each surface's direction jumping at 10 % of the chord; and how a fit with no rise of curvature takes a corner in](img/oml_layout/four_digit_corner.svg)
+
+*What the design asks of the fit.* The design builds these airfoils as a smooth fitted curve, a
+B-spline: a curve of polynomial pieces shaped by control points, called *poles*, whose curvature is
+continuous everywhere. The fit must lie within 0.002 % of the body's size of the formula, and its
+curvature may have no rise or fall that the formula's does not. Those limits were decided for a step
+in curvature, before the corner was known.
+
+*Why the corner breaks them* (panel C). Let φ (rad) be the corner's angle and $J$ the step in
+curvature beside it, from the side ahead to the side behind, per chord. A fit with no rise of its own
+has a curvature that stays between the two sides', so beyond what the side ahead already turns, it
+can turn at most $J$ per unit length. To make up the corner's extra φ it must start turning
+$\varphi/J$ before the corner. Over that length its angle runs ahead of the formula's by up to φ, and
+it pulls away from the formula by the area between them:
+
+$$
+\int_0^{\varphi/J} J\,s\;\mathrm{d}s = \frac{\varphi^2}{2J} .
+$$
+
+Split equally either side of the formula, the fit then lies about $\varphi^2/(4J)$ from it. On the
+2112's lower surface, φ = 2.13° = 0.0372 rad and $J$ = 4.09 per chord, so the estimate is
+8.5 × 10⁻⁵ of the chord, against 9.0 × 10⁻⁵ measured.
+
+*How many are affected.* A section is turned around a large ring when its body's size is at least
+its chord. For such sections that distance is too large for 93 of the 288 sections tried, which cover
+OpenVSP's range of camber, of its position, and 6 to 24 % thickness. They are highest at 10 or 20 %
+of the chord, or behind 60 %. In the modes that turn half a section about its own chord, the body is
+only as wide as the section is thick, and 163 of the 288 do not fit. They are refused when built.
 The other 4-digit airfoils, and every 5-digit one, are not affected.
 
 ![The curvature of a NACA 1112's lower surface beside its corner: the formula's step, a smooth curve that takes the corner in, and one that rounds it](img/oml_approximated/corner.svg)
 
-*Figure 2. The curvature of a NACA 1112's lower surface near its corner, at 10 % of the chord. Black:
+*The curvature of a NACA 1112's lower surface near its corner, at 10 % of the chord. Black:
 the formula, which steps, with a corner of 0.96° at the step. Teal: a smooth curve that takes the corner in
 with no rise of its own. Red: one that rounds it with a rise of its own. Drawn by
 [draw_oml_approximated.py](../../src/Fuselage/tools/draw_oml_approximated.py).*
+
+*Re-posed 2026-12-21: rewritten to stand alone, with the mean line's formula, how the corner arises,
+a worked example, the derivation of the distance, terms defined, and a figure of the geometry. The
+question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
