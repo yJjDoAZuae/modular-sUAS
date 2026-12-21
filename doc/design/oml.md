@@ -4174,7 +4174,7 @@ judged (§6).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML71 | How do the two sides at a sharp point share a second derivative along the body whose parts along the body differ, where the sides have a curvature and different angles? | Blocking IP-OML-73 |
+| OQ-DES-OML71 | Where two sides meet at a square corner and their second derivatives, set or found for blank controls, have different parts along the body, what one second derivative does the corner's edge take? | Blocking IP-OML-73, IP-OML-105 |
 | OQ-DES-OML72 | Are OpenVSP's general fuselage, file and pilot-view sections held as types of their own or as the free-form types that are the same curves? | Blocking IP-OML-74 |
 | OQ-DES-OML73 | Is a rounded joint between two curved segments the arc of its radius tangent to both, or OpenVSP's pair of cubics? | Blocking IP-OML-75 |
 | OQ-DES-OML75 | With what tip is a section that has a cusp lofted: the cusp as drawn, one opened slightly, or one cut off? | Blocking IP-OML-79 |
@@ -10249,102 +10249,190 @@ project owner's own requirement: it is a defining feature of the superellipse.
 
 **Problem**
 
-The loft joins two stations, cross-sections at two places along the body, by a surface whose
-lengthwise curves leave each station with a first derivative $\mathbf{D}$ and a second derivative
-$\mathbf{E}$ along the body. On each side of a station they come from that side's controls: an
-angle θ (rad) at which the side leaves the station, a strength $S$ and a curvature $K$, both
-dimensionless multiples of the station's length scale ℓ (m). With $\hat{\mathbf{x}}$ along the body
-and $\hat{\mathbf{n}}$ the side's outward normal in the station's plane,
+*What the loft builds.* The OML is lofted through stations: cross-sections, each lying in a plane
+across the body, at set places along it. Between two stations the surface is made of lengthwise
+curves, each running from a point of one station's outline to the matching point of the next. How a
+lengthwise curve leaves a station is set by two vectors there:
+
+- the first derivative $\mathbf{D}$ (m), the direction and speed with which the curve leaves the
+  station;
+- the second derivative $\mathbf{E}$ (m), how fast $\mathbf{D}$ changes as the curve goes on. The
+  part of $\mathbf{E}$ at right angles to $\mathbf{D}$ bends the curve. The part along $\mathbf{D}$
+  only speeds the curve up or slows it down, and so changes where along the body each of its points
+  lies.
+
+Both come from the controls the designer sets on each side of the station, as in OpenVSP:
+
+- the angle θ (rad) at which the side leaves the station, measured from the body's direction,
+  positive outward, so a body that narrows leaves its station at a negative angle;
+- the strength $S$, a dimensionless multiple of the station's length scale ℓ that sets the speed;
+- the curvature $K$, a dimensionless multiple of ℓ that sets how much the curve bends.
+
+ℓ (m) is the station's length scale: the length of the shorter of its two spans, counting both how
+far the station's center moves and the larger change in its half width or half height (§2.4).
+
+Let $\hat{\mathbf{x}}$ be the unit vector along the body and $\hat{\mathbf{n}}$ the side's outward
+normal: the unit vector in the station's plane at right angles to the outline, pointing out of the
+body. Then
 
 $$
 \mathbf{D} = \ell S\,(\cos\theta\,\hat{\mathbf{x}} + \sin\theta\,\hat{\mathbf{n}}), \qquad
 \mathbf{E} = \ell K\,(\cos\theta\,\hat{\mathbf{n}} - \sin\theta\,\hat{\mathbf{x}}).
 $$
 
-A sharp point is where a section's outline turns abruptly, such as a rectangle's square corner.
-The design decides (§3.3, OQ-DES-OML59) that both sides take there one $\mathbf{D}$ and one
-$\mathbf{E}$ that lie in both sides' surfaces, so that the two sides meet along the corner. A
-vector lies in a side's surface, as that side leaves the station, only if its part along the body
-and its part along the side's normal are that side's own. For $\mathbf{D}$ the parts along the
-body, $\ell S\cos\theta$, are made equal by scaling each joined side's strength to their mean,
-which keeps each side's angle. The design says $\mathbf{E}$ "is found the same way", and the
-derivation it rests on ([oml_loft.md §4.5](../algorithms/oml_loft.md#45-a-direction-shared-at-a-sharp-point))
-takes $\mathbf{E}$ along the normal alone. But $\mathbf{E}$ also has a part along the body,
-$-\ell K\sin\theta$, and where two joined sides have a curvature and different angles those parts
-differ. Then no one $\mathbf{E}$ lies in both sides' surfaces, and nothing decides what is done.
+$\mathbf{E}$ is at right angles to $\mathbf{D}$, so it bends the curve and leaves its speed alone.
+Since $\mathbf{D}$ is tipped from $\hat{\mathbf{x}}$ by θ, $\mathbf{E}$ is tipped from
+$\hat{\mathbf{n}}$ by the same θ, and so it has a part along the body:
 
-The loft today builds every square corner whose sides' parts along the body agree, which is every
-corner whose sides have no curvature or the same angle and curvature, and refuses the rest, naming
-the station and the two sides. The refused case is a square-cornered rounded rectangle whose sides
-leave at different angles with a curvature set: on the measured span, a top at −2° and sides at −5°
-with $K = 0.5$.
+$$
+\mathbf{E}\cdot\hat{\mathbf{x}} = -\ell K \sin\theta .
+$$
 
-The same happens where controls are left blank. Each side's blank derivatives are found by a solve
-of its own, and where the two sides are set differently anywhere in the run, the second derivatives
-found have different parts along the body at every square corner of the run. Three squares with
-square corners, the middle one with its top and bottom set and its sides blank, are refused whether
-or not a curvature is set. Only a run whose sides are all solved alike, or one like a straight taper
-whose second derivatives are zero, builds. For a found second derivative, $K\sin\theta$ below stands
-for its part along the body as found.
+It is zero only where the side leaves straight (θ = 0) or has no curvature ($K = 0$), and it grows
+with the angle (figure, panel B).
+
+*Sharp points.* A sharp point is where a section's outline turns abruptly, such as a rectangle's
+square corner, the point C in panel A. The lengthwise curve that starts at C is the edge where the
+two sides meet. It belongs to both sides, so it can have only one $\mathbf{D}$ and one $\mathbf{E}$,
+and each must lie in both sides' surfaces as they leave the station. A vector lies in a side's
+surface there when its part along the body and its part along that side's normal are the side's
+own (the derivation is in
+[oml_loft.md §4.5](../algorithms/oml_loft.md#45-a-direction-shared-at-a-sharp-point)). The parts
+along the two normals can always both be met, since the two normals point in different directions.
+The parts along the body must simply be equal.
+
+For $\mathbf{D}$ that is settled (§3.3, OQ-DES-OML59). Each side joined to another through a sharp
+point has its strength scaled so that its speed along the body, $\ell S\cos\theta$, is the mean of
+the joined sides' speeds. The direction of $\mathbf{D}$, and so the angle, is unchanged.
+
+For $\mathbf{E}$ nothing is decided. The design says $\mathbf{E}$ "is found the same way", but
+oml_loft.md §4.5 takes $\mathbf{E}$ as lying along the normal alone, which is true only at θ = 0.
+Where two joined sides leave at different angles and have a curvature, their parts of $\mathbf{E}$
+along the body, $-\ell K\sin\theta$, differ, and no one $\mathbf{E}$ fits both sides as they are
+set.
+
+![a square corner seen along the body; each side's lengthwise curve side-on, with its first and second derivatives; and the part of the second derivative along the body under each alternative](img/oml_layout/sharp_point_second_derivative.svg)
+
+*Worked example.* A span from a 100 mm square to an 80 mm square 50 mm further on, both with square
+corners. ℓ = 50.99 mm: the 50 mm span combined with the 10 mm change in half width. The top and
+bottom leave at θ = −2°, the two sides at θ = −5°, and every side has $K$ = 0.5. At each corner:
+
+| | Top, θ = −2° | Side, θ = −5° |
+| --- | --- | --- |
+| Part of $\mathbf{E}$ along the normal, $\ell K\cos\theta$ | 25.48 mm | 25.40 mm |
+| Part of $\mathbf{E}$ along the body, $-\ell K\sin\theta$ | 0.890 mm | 2.222 mm |
+
+The corner's curve can have only one part along the body, so at least one side must give up the
+value its controls set.
+
+*Where it happens.* There are two ways to reach it:
+
+1. *Set controls.* A section with a square corner whose sides leave at different angles with a
+   curvature set, as in the example. A section whose sides have no curvature, or the same angle and
+   curvature, has equal parts and is built today.
+2. *Blank controls.* A control the designer leaves blank is found by the loft. It solves, side by
+   side, for the smoothest lengthwise curves through the run of stations that share it. Where the
+   top and the sides are set differently anywhere in the run, their solves find different second
+   derivatives. Their parts along the body then differ at every square corner of the run, even with
+   no curvature set anywhere. Example: three squares with square corners, the middle one with its
+   top and bottom set to leave at −5° and everything else blank. Only a run whose sides are all set
+   alike, or one like a straight taper whose second derivatives are all zero, avoids it. Below,
+   $-\ell K\sin\theta$ stands for a found $\mathbf{E}$'s part along the body.
+
+*What the loft does now.* It refuses both cases, naming the station and the two sides. So a
+square-cornered rounded rectangle, or a polygon, cannot take a curvature with different angles on
+its sides. Nor, in nearly every run, can it have controls set on some sides and blank on others.
+OpenVSP builds both. Sections without sharp points are not affected, and neither are sharp points
+whose sides' parts already agree.
+
+*Why a rule must hold along the whole side.* A side that is straight and stays parallel between its
+two stations should be a flat wrap: a surface swept by one profile, the side's shape in the plane of
+$\hat{\mathbf{x}}$ and its normal, along the side's straight line (§3.4 item 6). That holds only if
+every lengthwise curve along the side has the same parts along $\hat{\mathbf{x}}$ and along the
+normal. So whatever is changed at the corner is applied to the side's whole length, as the strength
+scaling is. The change moves the side's profile, and the alternatives are compared by how far: the
+largest distance between the side's profile under the alternative and its profile with its
+curvature as set.
 
 *Posed 2026-12-18, found building IP-OML-63.*
 
 *Re-posed 2026-12-18: widened to second derivatives found for blank controls, which building
 IP-OML-64 showed have the same conflict, and far more often. The alternatives are unchanged.*
 
+*Re-posed 2026-12-21: rewritten to stand alone, with the mathematics, a worked example and a figure.
+The question, the alternatives and the measurements are unchanged.*
+
 **Alternatives**
 
-Each alternative applies, like the strengths, to every side joined to another through a square
-corner, along the side's whole length, so that a side whose stations are parallel stays a flat
-wrap, a surface swept by one profile along the side. Each was measured on the span from the
-100 mm square to the 80 mm square 50 mm on, with square corners, as the largest distance of each
-side from its surface with its curvature as set (Evidence).
+In each alternative, $m$ sides of the station are joined to one another through sharp points: four
+on a rectangle with four square corners. $e_X = -\ell K_X\sin\theta_X$ is side X's part of
+$\mathbf{E}$ along the body as set or found, and $\bar e$ is the mean of the $m$ values. The figure's
+panel C shows each alternative on the worked example. The measured moves are in the Evidence.
 
-1. **The mean part along the body.** Each joined side's $\mathbf{E}$ takes the mean of their parts
-   along the body, keeping its own part along its normal.
-   *Benefits.* Moves the sides least where the angles are close: 0.006 to 0.007 mm at −2° and −5°
-   with $K = 0.5$, and up to 0.059 mm in the cases measured. Works whatever the angles, a side at 0°
-   included. It mirrors how the speeds are made equal.
-   *Drawbacks.* Changes the direction of each side's $\mathbf{E}$, so its curvature along the body
-   is not the one its $K$ and θ set.
+1. **The mean part along the body.** Each joined side's $\mathbf{E}$ takes $\bar e$ as its part
+   along the body and keeps its own part along its normal:
+   $$
+   \mathbf{E}_X = \bar e\,\hat{\mathbf{x}} + \ell K_X\cos\theta_X\,\hat{\mathbf{n}}_X .
+   $$
+   In the example both parts become 1.556 mm. The top's $\mathbf{E}$ tips from 2.00° to 3.49° off
+   its normal, and the side's from 5.00° to 3.51°. How much each curve bends changes by 0.09 % on the
+   top and 0.23 % on the side. What changes is mainly the part along $\mathbf{D}$, +0.67 mm on the
+   top and −0.66 mm on the side, which shifts where along the body the curve's points lie.
+   *Benefits.* The smallest moves in nearly every case measured: 0.006 to 0.007 mm in the example,
+   and at most 0.059 mm with set controls and 0.14 mm with blank ones. It works at every angle,
+   including a side at 0°, and with blank controls. It treats the part along the body as the speeds
+   are already treated: the joined sides share their mean.
+   *Drawbacks.* Each side's $\mathbf{E}$ is no longer at right angles to its $\mathbf{D}$, so the
+   curve leaves the station speeding up or slowing down a little where its controls set neither.
    *Prerequisites.* None.
-2. **Each curvature scaled.** Each joined side's $K$ is scaled so that its part along the body is
-   the mean, keeping the direction of its $\mathbf{E}$, as the strengths are scaled.
-   *Benefits.* The same form as the strengths' rule.
-   *Drawbacks.* Moves the sides most, 0.23 to 3.0 mm, since a part along the body proportional to
-   $\sin\theta$ is small and must be scaled by large factors. It cannot be done where one side
-   leaves at 0° and another does not: a part of zero cannot be scaled to the mean. With blank
-   controls that is common: 4 of the 6 such bodies measured.
+2. **Each curvature scaled.** Each joined side's curvature is scaled, $K'_X = K_X\,\bar e / e_X$, so
+   that its part along the body becomes $\bar e$. The direction of its $\mathbf{E}$ is kept, as the
+   strength scaling keeps the direction of $\mathbf{D}$. In the example the top's $K$ is multiplied
+   by 1.75 and the sides' by 0.70: the top bends 75 % more than set and the sides 30 % less.
+   *Benefits.* The same form as the rule for the strengths. Each $\mathbf{E}$ stays at right angles
+   to its $\mathbf{D}$.
+   *Drawbacks.* The largest moves, 0.23 to 3.0 mm, because a part along the body that is small
+   (small $\sin\theta$) must be scaled by a large factor. It cannot be done where one side leaves at
+   0° and another does not, since a part of zero cannot be scaled to a mean that is not. With blank
+   controls that is common: 4 of the 6 bodies measured.
    *Prerequisites.* None.
 3. **No part along the body.** Each joined side's $\mathbf{E}$ keeps only its part along its normal,
-   as oml_loft.md §4.5 models it.
+   as oml_loft.md §4.5 now models it:
+   $$
+   \mathbf{E}_X = \ell K_X\cos\theta_X\,\hat{\mathbf{n}}_X .
+   $$
+   In the example both parts along the body become 0. The bend changes by −0.12 % on the top and
+   −0.76 % on the side, and the parts along $\mathbf{D}$ become −0.89 mm and −2.21 mm.
    *Benefits.* Matches the algorithm document as written, and leaves a side at 0° as it is.
-   *Drawbacks.* Moves every side whose angle is not zero, even where the parts already agreed;
-   0.02 to 0.08 mm on the sides in the cases measured.
+   *Drawbacks.* It moves every side whose angle is not zero, even where the joined sides' parts
+   already agreed and nothing needed to change: 0.02 to 0.08 mm on the sides in the cases measured,
+   and up to 0.43 mm with blank controls.
    *Prerequisites.* None.
-4. **Refused.** A station whose joined sides' parts along the body differ is refused, as the loft
-   does now.
-   *Benefits.* No side moves from what its controls set.
-   *Drawbacks.* A square-cornered section cannot have a curvature with different angles on its
-   sides, nor, in nearly every run, controls set on some sides and blank on others, both of which
-   OpenVSP builds.
+4. **Refused.** A station whose joined sides' parts along the body differ is refused, naming the
+   station and the sides, as the loft does now.
+   *Benefits.* No side ever departs from what its controls set.
+   *Drawbacks.* A square-cornered section cannot take a curvature with different angles on its sides.
+   Nor, in nearly every run, can it have some sides set and others blank. OpenVSP builds both, and
+   it would leave sections of types the project supports (decided 2026-12-18) unbuildable with
+   controls OpenVSP accepts.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 1. It moves the sides least in nearly every measured case, by hundredths of a
-millimeter except on the harshest body, where it moves them 0.14 mm. It works at every angle and
-with blank controls, and it treats the part along the body as the speeds are treated: the joined
-sides share the mean.
+Alternative 1. It moves the sides least in nearly every case measured, by hundredths of a
+millimeter, and by 0.14 mm on the harshest blank body. It works at every angle and with blank
+controls. It treats the part along the body as the speeds are treated: the joined sides share the
+mean. Alternative 3 moves sides that need no change, alternative 2 moves them by millimeters and
+cannot handle a side at 0°, and alternative 4 leaves bodies that OpenVSP builds unbuildable.
 
 **Evidence**
 
-*2026-12-18.* The span from the 100 mm square to the 80 mm square 50 mm on, square corners,
-ℓ = 50.99 mm, strengths already equal in speed, each side's surface one profile along the body
-([oml71_sharp_point_curvature.csv](../data/oml71_sharp_point_curvature.csv)). Largest move of the
-top and of the sides, mm:
+*2026-12-18.* The worked example's span and three harsher ones, built with each alternative
+([oml71_sharp_point_curvature.csv](../data/oml71_sharp_point_curvature.csv)). The strengths are
+already scaled to equal speeds, and each side is a flat wrap, so its surface is one profile swept
+along it. Each cell gives the largest move of the top's profile and of the sides', in mm:
 
-| Top, sides, K | 1: mean | 2: scaled | 3: none along the body |
+| Top angle, side angle, $K$ | 1: mean | 2: scaled | 3: none along the body |
 | --- | --- | --- | --- |
 | −2°, −5°, 0.5 | 0.007, 0.006 | 0.57, 0.23 | 0.009, 0.020 |
 | −2°, −5°, 1 | 0.014, 0.013 | 1.14, 0.47 | 0.019, 0.042 |
@@ -10355,10 +10443,11 @@ top and of the sides, mm:
 | +5°, −5°, 0.5 | 0.029, 0.020 | 0.69, 0.78 | 0.029, 0.020 |
 | +5°, −5°, 1 | 0.059, 0.042 | 1.38, 1.56 | 0.059, 0.042 |
 
-*2026-12-18.* Bodies with blank controls: squares with square corners, the top and bottom of one
-station set and everything else blank, measured the same way
+*2026-12-18.* Bodies with blank controls: squares with square corners, 50 mm apart unless stated,
+the top and bottom of one station set and everything else blank, measured the same way
 ([oml71_blank_sides.csv](../data/oml71_blank_sides.csv)). Under each alternative that could be
-built, no section crossed itself. Largest move of the top and of the sides, mm:
+built, no cross-section crossed itself, and neighboring patches met within 10⁻¹² mm. Largest
+move of the top and of the sides, mm:
 
 | Body | 1: mean | 2: scaled | 3: none along the body |
 | --- | --- | --- | --- |
@@ -10366,7 +10455,7 @@ built, no section crossed itself. Largest move of the top and of the sides, mm:
 | Three, a rounded one first with its top set at −5° | 0.0001, 0.0001 | cannot | 0.0002, 0 |
 | Three, the middle's top set at −5° | 0.015, 0.015 | cannot | 0.047, 0.031 |
 | The same with $K = 0.3$ | 0.018, 0.015 | 1.76, 0.015 | 0.048, 0.031 |
-| The same at C1, curvature blank | 0.011, 0.011 | 1.21, 0.011 | 0.052, 0.033 |
+| The same with the curvature blank (curvature not required continuous) | 0.011, 0.011 | 1.21, 0.011 | 0.052, 0.033 |
 | The middle's top set at −20°, spans 40 and 90 mm | 0.12, 0.14 | cannot | 0.43, 0.25 |
 
 ### OQ-DES-OML72 — Which definition types hold OpenVSP's general fuselage, file and pilot-view sections — OPEN

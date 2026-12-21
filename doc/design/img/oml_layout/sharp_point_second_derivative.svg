@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="870" viewBox="0 0 900 870" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<rect width="900" height="870" fill="#ffffff"/>
+<defs>
+<marker id="m1f3a5f" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f3a5f"/></marker>
+<marker id="mb23a48" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b23a48"/></marker>
+<marker id="m2a7f62" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2a7f62"/></marker>
+<marker id="mc07a00" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c07a00"/></marker>
+<marker id="m000000" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#000000"/></marker>
+</defs>
+<text x="20.0" y="26.0" fill="#000000" text-anchor="start" font-size="12" font-weight="bold">A. A station with square corners, seen looking along the body</text>
+<path d="M60,80 L200,80 L200,220 L60,220 Z" fill="none" stroke="#1f3a5f" stroke-width="2.5"/>
+<circle cx="200.0" cy="80.0" r="4" fill="#000000"/>
+<text x="208.0" y="74.0" fill="#000000" text-anchor="start" font-size="12">C: a sharp point, where the top meets the right side</text>
+<line x1="130.0" y1="80.0" x2="130.0" y2="48.0" stroke="#2a7f62" stroke-width="2" marker-end="url(#m2a7f62)"/>
+<text x="136.0" y="58.0" fill="#2a7f62" text-anchor="start" font-size="12">n_top</text>
+<line x1="200.0" y1="150.0" x2="236.0" y2="150.0" stroke="#b23a48" stroke-width="2" marker-end="url(#mb23a48)"/>
+<text x="240.0" y="154.0" fill="#b23a48" text-anchor="start" font-size="12">n_side</text>
+<text x="130.0" y="98.0" fill="#1f3a5f" text-anchor="middle" font-size="12">top</text>
+<text x="192.0" y="154.0" fill="#1f3a5f" text-anchor="end" font-size="12">side</text>
+<circle cx="130.0" cy="180.0" r="7" fill="none" stroke="#000000"/>
+<circle cx="130.0" cy="180.0" r="2" fill="#000000"/>
+<text x="130.0" y="202.0" fill="#000000" text-anchor="middle" font-size="12">x, out of the page</text>
+<text x="330.0" y="110.0" fill="#000000" text-anchor="start" font-size="12">n_top and n_side are the sides' outward normals: unit vectors in the station's plane,</text>
+<text x="330.0" y="127.0" fill="#000000" text-anchor="start" font-size="12">at right angles to the outline and pointing out of the body. x is the unit vector along the body.</text>
+<text x="330.0" y="144.0" fill="#000000" text-anchor="start" font-size="12">Each side leaves the station in its own plane: the top in the plane of x and n_top, the right side</text>
+<text x="330.0" y="161.0" fill="#000000" text-anchor="start" font-size="12">in the plane of x and n_side. The lengthwise curve that starts at C is the edge where the two</text>
+<text x="330.0" y="178.0" fill="#000000" text-anchor="start" font-size="12">sides meet, so it belongs to both of them.</text>
+<text x="20.0" y="262.0" fill="#000000" text-anchor="start" font-size="12" font-weight="bold">B. Each side's lengthwise curve, seen side-on in its own plane (angles exaggerated)</text>
+<line x1="70.0" y1="400.0" x2="370.0" y2="400.0" stroke="#777777" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="374.0" y="404.0" fill="#777777" text-anchor="start" font-size="12">x</text>
+<line x1="70.0" y1="470.0" x2="70.0" y2="280.0" stroke="#777777" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="75.0" y="288.0" fill="#777777" text-anchor="start" font-size="12">n_top</text>
+<path d="M70.0,400.0 L75.7,400.9 L81.4,401.8 L87.1,402.5 L92.8,403.2 L98.5,403.7 L104.3,404.1 L110.1,404.4 L115.9,404.7 L121.7,404.8 L127.5,404.8 L133.4,404.7 L139.3,404.5 L145.2,404.2 L151.1,403.8 L157.0,403.3 L163.0,402.6 L168.9,401.9 L174.9,401.1 L180.9,400.2 L186.9,399.1 L193.0,398.0 L199.0,396.8 L205.1,395.4 L211.2,394.0 L217.3,392.4 L223.4,390.7 L229.6,389.0 L235.8,387.1 L241.9,385.1 L248.1,383.1 L254.4,380.9 L260.6,378.6 L266.9,376.2 L273.1,373.7 L279.4,371.1 L285.8,368.4 L292.1,365.6 L298.4,362.7 L304.8,359.7 L311.2,356.6" fill="none" stroke="#1f3a5f" stroke-width="2.5"/>
+<circle cx="70.0" cy="400.0" r="4" fill="#000000"/>
+<text x="62.0" y="396.0" fill="#000000" text-anchor="end" font-size="12">C</text>
+<line x1="70.0" y1="400.0" x2="163.6" y2="416.5" stroke="#000000" stroke-width="2" marker-end="url(#m000000)"/>
+<text x="169.6" y="420.5" fill="#000000" text-anchor="start" font-size="12">D</text>
+<text x="210.0" y="360.0" fill="#1f3a5f" text-anchor="start" font-size="12">leaves at θ = -10°</text>
+<line x1="70.0" y1="400.0" x2="84.8" y2="316.3" stroke="#c07a00" stroke-width="2.5" marker-end="url(#mc07a00)"/>
+<text x="90.8" y="316.3" fill="#c07a00" text-anchor="start" font-size="12" font-weight="bold">E</text>
+<line x1="84.8" y1="316.3" x2="84.8" y2="400.0" stroke="#c07a00" stroke-width="1" stroke-dasharray="5,4"/>
+<line x1="70.0" y1="403.0" x2="84.8" y2="403.0" stroke="#c07a00" stroke-width="4"/>
+<text x="90.8" y="392.0" fill="#c07a00" text-anchor="start" font-size="12">part of E along x</text>
+<text x="40.0" y="492.0" fill="#1f3a5f" text-anchor="start" font-size="12" font-weight="bold">The top: a small angle, so a small part of E along x</text>
+<line x1="500.0" y1="400.0" x2="800.0" y2="400.0" stroke="#777777" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="804.0" y="404.0" fill="#777777" text-anchor="start" font-size="12">x</text>
+<line x1="500.0" y1="470.0" x2="500.0" y2="280.0" stroke="#777777" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="505.0" y="288.0" fill="#777777" text-anchor="start" font-size="12">n_side</text>
+<path d="M500.0,400.0 L505.0,402.8 L510.1,405.6 L515.2,408.2 L520.3,410.8 L525.6,413.2 L530.8,415.6 L536.2,417.9 L541.5,420.1 L547.0,422.2 L552.4,424.2 L558.0,426.1 L563.6,427.9 L569.2,429.6 L574.9,431.3 L580.6,432.8 L586.4,434.3 L592.3,435.6 L598.2,436.9 L604.2,438.1 L610.2,439.2 L616.2,440.2 L622.4,441.1 L628.5,441.9 L634.7,442.6 L641.0,443.2 L647.4,443.8 L653.7,444.2 L660.2,444.6 L666.7,444.8 L673.2,445.0 L679.8,445.1 L686.4,445.1 L693.1,445.0 L699.9,444.8 L706.7,444.5 L713.5,444.1 L720.5,443.7 L727.4,443.1 L734.4,442.4 L741.5,441.7" fill="none" stroke="#b23a48" stroke-width="2.5"/>
+<circle cx="500.0" cy="400.0" r="4" fill="#000000"/>
+<text x="492.0" y="396.0" fill="#000000" text-anchor="end" font-size="12">C</text>
+<line x1="500.0" y1="400.0" x2="582.3" y2="447.5" stroke="#000000" stroke-width="2" marker-end="url(#m000000)"/>
+<text x="588.3" y="451.5" fill="#000000" text-anchor="start" font-size="12">D</text>
+<text x="640.0" y="360.0" fill="#b23a48" text-anchor="start" font-size="12">leaves at θ = -30°</text>
+<line x1="500.0" y1="400.0" x2="542.5" y2="326.4" stroke="#c07a00" stroke-width="2.5" marker-end="url(#mc07a00)"/>
+<text x="548.5" y="326.4" fill="#c07a00" text-anchor="start" font-size="12" font-weight="bold">E</text>
+<line x1="542.5" y1="326.4" x2="542.5" y2="400.0" stroke="#c07a00" stroke-width="1" stroke-dasharray="5,4"/>
+<line x1="500.0" y1="403.0" x2="542.5" y2="403.0" stroke="#c07a00" stroke-width="4"/>
+<text x="548.5" y="392.0" fill="#c07a00" text-anchor="start" font-size="12">part of E along x</text>
+<text x="470.0" y="492.0" fill="#b23a48" text-anchor="start" font-size="12" font-weight="bold">The side: a larger angle, so a larger part of E along x</text>
+<text x="20.0" y="522.0" fill="#000000" text-anchor="start" font-size="12">D is the direction and speed with which the curve leaves the station; E is how fast that changes, which bends the curve.</text>
+<text x="20.0" y="538.0" fill="#000000" text-anchor="start" font-size="12">A curvature bends the curve at right angles to D, so E is tipped from the normal by the same angle θ. With an inward angle</text>
+<text x="20.0" y="554.0" fill="#000000" text-anchor="start" font-size="12">(θ below zero) E leans forward along x; the steeper the side, the larger that part.</text>
+<text x="20.0" y="596.0" fill="#000000" text-anchor="start" font-size="12" font-weight="bold">C. The part of E along x at C, in mm, for the worked example (top −2°, sides −5°, K = 0.5, ℓ = 50.99 mm)</text>
+<text x="20.0" y="635.0" fill="#000000" text-anchor="start" font-size="12" font-weight="bold">As set (no shared E)</text>
+<line x1="200.0" y1="631.0" x2="820.0" y2="631.0" stroke="#777777" stroke-width="1"/>
+<circle cx="420.7" cy="631.0" r="6" fill="#1f3a5f"/>
+<text x="420.7" y="621.0" fill="#1f3a5f" text-anchor="middle" font-size="12">top 0.890</text>
+<circle cx="751.1" cy="631.0" r="6" fill="#b23a48"/>
+<text x="751.1" y="621.0" fill="#b23a48" text-anchor="middle" font-size="12">side 2.222</text>
+<text x="20.0" y="677.0" fill="#000000" text-anchor="start" font-size="12">1. Mean part along x</text>
+<line x1="200.0" y1="673.0" x2="820.0" y2="673.0" stroke="#777777" stroke-width="1"/>
+<circle cx="585.9" cy="673.0" r="6" fill="#c07a00"/>
+<text x="595.9" y="665.0" fill="#c07a00" text-anchor="start" font-size="12">1.556 for both</text>
+<text x="595.9" y="689.0" fill="#777777" text-anchor="start" font-size="12">each side's part along its normal kept</text>
+<text x="20.0" y="719.0" fill="#000000" text-anchor="start" font-size="12">2. Each curvature scaled</text>
+<line x1="200.0" y1="715.0" x2="820.0" y2="715.0" stroke="#777777" stroke-width="1"/>
+<circle cx="585.9" cy="715.0" r="6" fill="#c07a00"/>
+<text x="595.9" y="707.0" fill="#c07a00" text-anchor="start" font-size="12">1.556 for both</text>
+<text x="595.9" y="731.0" fill="#777777" text-anchor="start" font-size="12">K of the top ×1.75, of the side ×0.70</text>
+<text x="20.0" y="761.0" fill="#000000" text-anchor="start" font-size="12">3. No part along x</text>
+<line x1="200.0" y1="757.0" x2="820.0" y2="757.0" stroke="#777777" stroke-width="1"/>
+<circle cx="200.0" cy="757.0" r="6" fill="#c07a00"/>
+<text x="210.0" y="749.0" fill="#c07a00" text-anchor="start" font-size="12">0.000 for both</text>
+<text x="210.0" y="773.0" fill="#777777" text-anchor="start" font-size="12">each side's part along its normal kept</text>
+<text x="20.0" y="803.0" fill="#000000" text-anchor="start" font-size="12">4. Refused</text>
+<text x="200.0" y="803.0" fill="#777777" text-anchor="start" font-size="12">the station is refused, naming it and the two sides: no body is built</text>
+<line x1="200.0" y1="825.0" x2="200.0" y2="833.0" stroke="#777777" stroke-width="1"/>
+<text x="200.0" y="847.0" fill="#777777" text-anchor="middle" font-size="12">0</text>
+<line x1="324.0" y1="825.0" x2="324.0" y2="833.0" stroke="#777777" stroke-width="1"/>
+<text x="324.0" y="847.0" fill="#777777" text-anchor="middle" font-size="12">0.5</text>
+<line x1="448.0" y1="825.0" x2="448.0" y2="833.0" stroke="#777777" stroke-width="1"/>
+<text x="448.0" y="847.0" fill="#777777" text-anchor="middle" font-size="12">1</text>
+<line x1="572.0" y1="825.0" x2="572.0" y2="833.0" stroke="#777777" stroke-width="1"/>
+<text x="572.0" y="847.0" fill="#777777" text-anchor="middle" font-size="12">1.5</text>
+<line x1="696.0" y1="825.0" x2="696.0" y2="833.0" stroke="#777777" stroke-width="1"/>
+<text x="696.0" y="847.0" fill="#777777" text-anchor="middle" font-size="12">2</text>
+<line x1="820.0" y1="825.0" x2="820.0" y2="833.0" stroke="#777777" stroke-width="1"/>
+<text x="820.0" y="847.0" fill="#777777" text-anchor="middle" font-size="12">2.5</text>
+<text x="846.0" y="847.0" fill="#777777" text-anchor="start" font-size="12">mm</text>
+</svg>
