@@ -11526,30 +11526,59 @@ every body is the same to 0.0001 mm.
 
 **Problem**
 
-A segment may be one cross-section swept around the body's axis, as OpenVSP's body of revolution
-is. In the upper and lower modes the upper or lower half of the section is the body's outline: its
-height above or below the section's horizontal center line, which lies on the axis, is the body's
-radius. In the flow-through mode the whole section is held half a stated diameter off the axis and
-sweeps out a ring, such as a duct.
+*Revolved segments.* A segment of the body may be one cross-section swept around the body's axis,
+as OpenVSP's body of revolution is. The *meridian* is the outline seen side-on, in a plane through
+the axis. In the *upper* and *lower* modes, the upper or lower half of the section is the meridian:
+its height above or below the section's horizontal center line, which lies on the axis, is the
+body's radius there. In the *flow-through* mode the whole section is held half a stated diameter off
+the axis and sweeps out a ring, such as a duct.
 
-This is built exactly where a half starts and ends on the axis and stays on its own side of it
-between, and where a ring's section keeps clear of the axis. Every circle, ellipse and
-rounded rectangle without vertical skew does. But the file allows sections that do not:
+*What is built exactly today.* A half that starts and ends on the axis and stays on its own side of
+it between, and a ring whose section keeps clear of the axis. Every circle, ellipse and rounded
+rectangle without vertical skew does. The volume then follows from Pappus's theorem: a plane region
+of area $A$ whose centroid lies $\bar{y}$ from the axis sweeps
 
-- **A half that ends off the center line.** A rounded rectangle with vertical skew has its left and
-  right middles at different heights, and a free-form section may put the point that divides its two
-  halves anywhere. The outline then stops at a radius above zero, or ends beyond the axis.
-- **A half of an airfoil with a blunt trailing edge,** as every NACA airfoil is published. It ends
-  off the axis by half that edge's thickness, 0.13 % of the chord for a NACA 0012.
-- **A half that dips across the center line,** which only a free-form section, an airfoil or a
-  wedge can do.
-- **A ring too small for its section,** or tilted until the section reaches the axis.
+$$
+V = 2\pi\,\bar{y}\,A .
+$$
 
-OpenVSP draws each of these by sweeping the outline as it stands, through the axis where it crosses
-it. It leaves an end that stops off the axis open, so its volume lacks that end's disc, and it
-counts what is swept by a part beyond the axis as negative volume. FreeCAD must make a solid, and
-nothing decided says which. Until then such a section is refused, naming the segment and how far
-off the axis it reaches.
+*What the file allows that is not built* (figure):
+
+- **A half that ends off the center line** (panel A). A rounded rectangle with vertical skew has its
+  left and right middles at different heights, and a free-form section may put the point that
+  divides its two halves anywhere. The meridian then stops at a radius above zero, or ends beyond
+  the axis.
+- **A half of an airfoil with a blunt trailing edge,** as every NACA airfoil is published. It ends off
+  the axis by half that edge's thickness, 0.13 % of the chord for a NACA 0012.
+- **A half that dips across the center line** (panel B), which only a free-form section, an airfoil
+  or a wedge can do.
+- **A ring too small for its section** (panel C), or tilted until the section reaches the axis.
+
+*What OpenVSP does.* It sweeps the meridian as it stands, through the axis where it crosses it. It
+leaves an end that stops off the axis open, so its volume lacks that end's disc, and it counts what
+a part beyond the axis sweeps as negative volume: Pappus's theorem with $\bar{y}$ signed.
+
+*A worked example* (panel C). A 100 mm circle held 40 mm off the axis, a ring of 80 mm diameter,
+reaches 10 mm beyond the axis. OpenVSP's signed volume is
+
+$$
+V = 2\pi \times 40\ \text{mm} \times \pi\,(50\ \text{mm})^2 = 1{,}973{,}921\ \text{mm}^3 ,
+$$
+
+and OpenVSP reports 1,974,054 mm³. The part beyond the axis is a circular segment 10 mm deep, of area
+$50^2\arccos(0.8) - 40 \times 30$ = 408.7 mm², whose centroid lies 4.03 mm beyond the axis. It sweeps
+$2\pi \times 4.03 \times 408.7$ = 10,349 mm³, which OpenVSP subtracts. Swept with its radius taken
+as positive, it lies inside the rest of the ring and adds nothing, so a solid is the sweep of the
+part on the section's own side: 1,984,287 mm³, built in FreeCAD.
+
+![a half ending off the axis closed by a disc, a half dipping across the axis with the part beyond it, and a ring whose circular section crosses the axis, with what each alternative sweeps](img/oml_layout/revolved_off_axis.svg)
+
+*What must be decided.* FreeCAD must make a solid, and nothing decided says which. Until then such a
+section is refused, naming the segment and how far off the axis it reaches.
+
+*Re-posed 2026-12-21: rewritten to stand alone, with the meridian and Pappus's theorem defined, a
+worked example of the ring and a figure of the three cases. The question, the alternatives and the
+measurements are unchanged.*
 
 **Alternatives**
 
@@ -11559,18 +11588,18 @@ off the axis it reaches.
    upper and lower modes at all, and an OpenVSP
    file holding one of these sections cannot be built in FreeCAD.
    *Prerequisites.* None.
-2. **Only the part on the section's own side.** The body is what the outline and the axis enclose on
-   that side. An end off the axis is closed by a flat disc, as an open end of a loft is, and what
-   lies beyond the axis is left out.
+2. **Only the part on the section's own side** (green in the figure). The body is what the meridian
+   and the axis enclose on that side. An end off the axis is closed by a flat disc, as an open end of
+   a loft is, and what lies beyond the axis is left out.
    *Benefits.* One simple reading: the radius is the section's height, and zero where the height is
    negative.
    *Drawbacks.* OpenVSP's surface shows the part left out, so the two differ: a section pressed 10 mm
    below its center line loses more than half of the volume OpenVSP sweeps.
    *Prerequisites.* None.
-3. **Everything the outline sweeps.** The outline is cut where it crosses the axis, each part sweeps
-   its own solid with its radius taken as positive, an end off the axis is closed by a flat disc, and
-   the solids are fused. Parts that touch only at a point on the axis stay separate solids, as
-   bodies that do not meet do (OQ-DES-OML63).
+3. **Everything the meridian sweeps** (green and orange). The meridian is cut where it crosses the
+   axis, each part sweeps its own solid with its radius taken as positive, an end off the axis is
+   closed by a flat disc, and the solids are fused. Parts that touch only at a point on the axis stay
+   separate solids, as bodies that do not meet do (OQ-DES-OML63).
    *Benefits.* The outside of the body is OpenVSP's surface in every case, and every section the file
    allows is built.
    *Drawbacks.* A mistake in a section, such as a half that dips by accident, is built, not
