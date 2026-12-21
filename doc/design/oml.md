@@ -11283,29 +11283,81 @@ that does not change.
 
 **Problem**
 
-The loft draws the body's surface along curves that run from one station (cross-section) to the next.
-Each curve covers a span while its parameter goes from 0 to 1, and its first derivative at a station
-gives a direction and a speed. Where one span is longer than the next, a curve that crosses the
-station at a steady pace needs a larger derivative in the longer span, in proportion to its length.
+*Lengthwise curves and their speed.* The body is lofted through *stations*, cross-sections across it
+at set positions. Between two stations a *span*'s surface is drawn along *lengthwise curves*, each a
+cubic in a parameter $u$ that runs from 0 at one station to 1 at the next. At a station each curve
+has a *first derivative* $\mathbf{D}$, a vector whose part along the body is how fast the curve
+moves along the body per unit of $u$. For a span of length $L$, a curve that moves along the body at
+a steady pace has that part equal to $L$. So a curve that crosses a station between spans of lengths
+$L_1$ and $L_2$ at a steady pace needs
 
-Two decided rules give that derivative. A side of a station whose controls the designer sets uses them
-as written: the same derivative toward both neighbors, whatever the spans' lengths. A side left
-blank is solved with each span counted by its length (OQ-DES-OML32), because counting every span
-alike makes the surface overshoot beside a short span and, at about 2 to 1, run backward.
+$$
+\mathbf{D}_2 = \frac{L_2}{L_1}\,\mathbf{D}_1 ,
+$$
 
-A station may set some sides and leave others blank. Around the corner between a set side and a
-blank one the derivative changes gradually from one side's to the other's. Where the two sides' ratios
-between the two spans differ, so do the directions the gradual change gives in the two spans, and the
-surface has a crease across the station at that corner.
+the larger derivative in the longer span, in proportion to its length.
 
-Nothing decides what is done. The loft built by IP-OML-34 avoids the crease by counting the two spans
-alike on every side of such a station, its blank sides included. That brings back the defect
-OQ-DES-OML32 removed: with the top and bottom of a middle station set and its sides blank, a body
-whose spans are 20 mm and 80 mm long runs backward and is refused.
+*Why counting the spans alike fails.* Along the body a span's curve is the cubic Hermite curve
+$x(u) = L(3u^2 - 2u^3) + a(u - 2u^2 + u^3) + b(u^3 - u^2)$, with $a$ and $b$ its derivatives' parts
+along the body at its two ends. Take a 20 mm span next to an 80 mm one, its far end at its own pace
+($a$ = 20 mm) and the shared station at the long span's pace ($b$ = 80 mm). Then
 
-Only a station that sets some sides and leaves others blank, between spans of unequal length, is
-affected. Today's nose and tail set everything. The fully set and the fully blank station each have one
-rule all around.
+$$
+x'(u) = 180u^2 - 120u + 20 = 20\,(3u - 1)^2 ,
+$$
+
+which touches zero at $u = 1/3$: at 4 to 1 the surface stops along the body, and beyond it runs
+backward over itself. This is the defect OQ-DES-OML32 removed.
+
+*Two rules that meet at a corner.* A station's *controls* (the angle, strength and curvature with
+which the surface leaves it) are set or left blank on each of its four sides. Two decided rules give
+$\mathbf{D}$:
+
+- a side the designer sets uses its controls as written: the same derivative toward both
+  neighbors, whatever the spans' lengths;
+- a side left blank is solved by the loft with each span counted by its length (OQ-DES-OML32).
+
+A station may set some sides and leave others blank (figure, panel A). Around the corner between a
+set side and a blank one, $\mathbf{D}$ changes gradually from one side's to the other's by the
+quintic $g = 10\psi^3 - 15\psi^4 + 6\psi^5$, ψ running from 0 to 1 across the corner. The set side's
+ratio between the spans is 1 and the blank side's is $L_2/L_1$, so the blend points different ways
+in the two spans, and the surface has a *crease* across the station at the corner: a line across
+which it changes direction.
+
+*A worked example* (panel B). The middle of three squares, 20 mm after the first and 80 mm before the
+last, sets its top at −5° and leaves its sides blank. Take the blank side's found direction as −10°
+in both spans. At the corner's middle, $g$ = 0.5:
+
+$$
+\mathbf{D}_1 = 0.5 \cdot 20\,(\cos 5°, -\sin 5°) + 0.5 \cdot 20\,(\cos 10°, -\sin 10°)
+\quad\text{points at } -7.50°,
+$$
+
+$$
+\mathbf{D}_2 = 0.5 \cdot 20\,(\cos 5°, -\sin 5°) + 0.5 \cdot 80\,(\cos 10°, -\sin 10°)
+\quad\text{points at } -9.00°,
+$$
+
+1.50° apart: that is the crease, in this illustration in the plane of the corner's normal. The
+measured creases on real bodies are in the table below.
+
+![the middle station with its top and bottom set and its sides blank; the direction leaving it at the corner's middle in the two spans, apart under alternative 2 and together under alternative 4; and alternative 4's ratio between the spans around the corner](img/oml_layout/partly_set_spans.svg)
+
+*What the loft does today, and what is affected.* Nothing decides it. The loft built by IP-OML-34
+avoids the crease by counting the two spans alike on every side of such a station, its blank sides
+included, which brings back the defect above: with a middle station's top and bottom set and its
+sides blank, a body with spans of 20 mm and 80 mm runs backward and is refused. Only a station that
+sets some sides and leaves others blank, between spans of unequal length, is affected. Today's nose
+and tail set everything. A fully set and a fully blank station each have one rule all around.
+
+*Terms used below.* A *C2 station* is one stated curvature continuous, whose two spans must meet with
+the same curvature along the body; a *C1 station* need only meet in direction. FreeCAD's surfaces are
+patches, each a ratio of polynomials; a patch's *degree* is that of its polynomials, and FreeCAD
+builds none above 25.
+
+*Re-posed 2026-12-21: rewritten to stand alone, with the steady-pace rule, why counting the spans
+alike runs backward, a worked example of the crease and a figure. The question, the alternatives
+and the measurements are unchanged.*
 
 **Alternatives**
 
@@ -11321,17 +11373,20 @@ rule all around.
    *Prerequisites.* None.
 3. **The set values scaled by the span's length** at such a station: as written toward the shorter
    span, and the direction times the length ratio, the curvature times its square, toward the longer.
+   In the example the top's derivative toward the 80 mm span becomes 4 × 20 = 80 mm long, and both
+   spans then point at −7.50° at the corner's middle.
    *Benefits.* No crease, at degree 7. The angle set is kept.
    *Drawbacks.* A set strength and curvature are no longer used as written, and they change when a
    neighboring side is set or cleared. The set top moves by up to 3.6 mm with no curvature set, and
    by 9.4 mm with a curvature of 0.5.
    *Prerequisites.* None.
 4. **Each side by its own rule, and the ratio between the two spans changed gradually around the
-   corner.** At each point of the corner the two spans' derivatives point the same way; their ratio
-   goes from 1 at the set side to the lengths' ratio at the blank one, by the same smooth polynomial
-   the controls use.
-   *Benefits.* Both decided rules hold exactly on the sides, and there is no crease: the direction, and
-   at a C2 station the curvature, match across the station at every point of the corner.
+   corner.** At each point of the corner $\mathbf{D}_2 = r\,\mathbf{D}_1$, with the ratio
+   $r = 1 + g\,(L_2/L_1 - 1)$ going from 1 at the set side to the lengths' ratio at the blank one by
+   the same quintic $g$ (panel C). In the example $r$ = 2.5 at the corner's middle, and both spans
+   point at −7.50°.
+   *Benefits.* Both decided rules hold exactly on the sides, and there is no crease: the direction,
+   and at a C2 station the curvature, match across the station at every point of the corner.
    *Drawbacks.* The corner patches have a higher degree, 17 instead of 7 at a C2 station and 12 at a C1
    one, which leaves less room below FreeCAD's limit of 25 in longer runs.
    *Prerequisites.* On a circle, the change must be spread as OQ-DES-OML77's alternative 2 or 3 says;
