@@ -13836,17 +13836,67 @@ end, where there is no surface beyond, was not measured.
 
 **Problem**
 
-Every section of OpenVSP's Cobra is a superellipse, and its exponent may change along the body, from the nose's value to the aft end's. At an exponent of exactly 1 the section is four straight
-lines that meet at a corner on each axis, and the corner is kept (§3.5). Just above 1 the sides are still nearly straight, but the formula's
-curvature at each corner is infinite, which no polynomial surface can hold. There the section is rounded over a short *cap*, the longest that
-stays within half of the distance the design allows, as decided in OQ-DES-OML70.
+*The Cobra and its sections.* A Cobra is one of OpenVSP's body types: a body defined by a formula,
+not by stations. Its cross-section at each place along the body is a *superellipse* in each half,
+above and below the middle. With $y$ (m) across and $z$ (m) up from the section's center, $a$ (m)
+the half-width and $b$ (m) the half-height, the section is
 
-So where the exponent leaves 1 the section steps from a sharp corner to one rounded over $5 \times 10^{-5}$ of the half-width to either side: 0.03 mm on a body 1.2 m
-wide. The corner's top is then $2 \times 10^{-5}$ of the half-width lower, 0.012 mm. One smooth surface cannot change from one to the other. Panel B of the figure in OQ-DES-OML101 shows the two.
+$$
+\left|\frac{y}{a}\right|^n + \left|\frac{z}{b}\right|^n = 1,
+$$
 
-Every Cobra is affected whose exponent is 1 at one end and more at the other, above or below. They are refused until this is decided. A Cobra whose exponent is 1 throughout, or above 1
-throughout, is built. In both alternatives the section at 1 keeps its sharp corners. A blend from 1 to above 2 passes 2 as well, where
-OQ-DES-OML101 decides.
+where the *exponent* $n$ may change along the body, from the nose's value to the aft end's. At $n$ = 1
+the section is a diamond: four straight lines that meet at a corner at the top, the bottom and each
+side, the four *axis points*. The design keeps those corners sharp (§3.5).
+
+*Just above 1.* The sides are still nearly straight, but the corner is round, and its *curvature*
+(one over the radius of the circle that fits the curve best) is infinite at the axis point. Near the
+top, keeping the leading term in small $y$,
+
+$$
+\kappa \approx \frac{b\,(n - 1)}{a^2}\left|\frac{y}{a}\right|^{n-2},
+$$
+
+which grows without limit as $y \to 0$ whenever $n$ is below 2. At $n$ = 1.1 it is 50 times $b/a^2$ at
+a thousandth of the half-width from the top and 3,200 times at $10^{-5}$ of it. No polynomial
+surface holds an infinite curvature, so the design (decided in OQ-DES-OML70) replaces the last stretch
+on each side of the axis by a *cap*, the curve
+
+$$
+z = c_0 + c_2 y^2 + c_4 y^4 \qquad (|y| \le L),
+$$
+
+which meets the formula at $|y| = L$ with the same position, direction and curvature. $L$ is the
+longest that keeps the cap within half of the distance the design allows.
+
+*The step where the exponent leaves 1.* On the side where $n$ = 1 the corner is sharp; just past it
+the corner is capped. The cap's top lies below the sharp corner. Treating the sides beside the cap as
+straight, with slope $b/a$ and no curvature, the three conditions at $|y| = L$ give
+
+$$
+c_4 = \frac{b}{8aL^3}, \qquad c_2 = -\frac{3b}{4aL}, \qquad
+c_0 = b - \frac{3}{8}\,\frac{b}{a}\,L,
+$$
+
+so the top is lowered by $\tfrac{3}{8}(b/a)L$. One smooth surface along the body cannot change from
+the sharp corner to the capped one at a single station.
+
+*A worked example.* On a Cobra 1.2 m wide, $a$ = 0.6 m, and the cap reaches $L = 5 \times 10^{-5}$ of
+the half-width to either side of the axis, 0.03 mm. Where the section's half-height equals its
+half-width, $b = a$, the top is lowered by $\tfrac{3}{8} \times 0.03$ = 0.011 mm, $1.9 \times 10^{-5}$
+of the half-width. Panel B of the figure shows the two tops, magnified.
+
+![curvature beside the axis for exponents at and above 2, the top of the section at and just above an exponent of 1, and the two ways to join the surfaces at the station](img/oml_approximated/kind_change.svg)
+
+*What is affected.* Every Cobra whose exponent is 1 at one end and more at the other, above or below
+the middle, is affected. They are refused until this is decided. A Cobra whose exponent is 1
+throughout, or above 1 throughout, is built. In both alternatives the section at 1 keeps its sharp
+corners. A blend from 1 to above 2 passes 2 as well, where OQ-DES-OML101 decides. Panels C and D of
+the figure show, for that question, the same two ways of joining the surfaces at a station.
+
+*Re-posed 2026-12-25: rewritten to stand alone, with the Cobra, the superellipse, curvature and the
+cap defined, the drop of the capped corner derived, and a worked example. The question, the
+alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
@@ -13887,27 +13937,73 @@ there is no surface beyond, was not measured.
 
 **Problem**
 
-At a loft's station the designer may set the angle at which the surface leaves, and an inward angle narrows the body. The loft moves each point of the section
-inward along its own normal, so that the surface leaves at exactly the angle set. Where the section curves tightly, its normals converge at the center of
-its curvature. Once the points have moved farther than the radius there, they have passed one another: the outline runs backward for a short way, and the surface folds over itself, as in the
-first panel below.
+*The angle at a station.* The body is defined by *stations*, cross-sections set at places along it,
+and the *loft* is the surface that blends one station's outline into the next. At a station the
+designer may set the *angle* θ at which the surface leaves, and its *strength* $S$, how far the
+surface holds that angle before it turns toward the next station. An inward angle narrows the body.
+To leave at exactly the angle set, the loft moves each point of the section inward along its own
+*normal*, the direction straight out of the outline at that point.
+
+*Why a tight curve folds.* Where the outline curves, its normals converge on the *center of
+curvature*, at a distance ρ (m), the *radius of curvature*, from the outline. Move every point of an
+arc of radius ρ inward by the same distance $k$ and it becomes an arc of radius $\rho - k$ about the
+same center: each point moves along the new outline at $1 - k/\rho$ times its old speed. Past
+$k = \rho$ that is negative: the points have passed one another, the outline runs backward for a
+short way, and the surface between the stations folds over itself.
+
+![a corner of radius 0.5 mm moved inward by 0.25, 0.5 and 1.0 mm: a smaller corner, a point, and an outline that runs backward](img/oml_layout/offset_past_radius.svg)
+
+*How far the loft moves the points.* Along the span the loft is quintic: with $u$ the fraction of the
+way from this station to the next (0 to 1), ℓ (m) the span's length and $\sigma$ the distance along
+the outline, the section at $u$ moves along its outline at the speed, relative to this station's,
+
+$$
+H_0(u) + H_1(u)\,s_1 - w(u)\,\frac{\ell\,S\,\sin|\theta|}{\rho},
+\qquad
+w(u) = u(1-u)^3(1+3u),
+$$
+
+where $H_1(u) = 10u^3 - 15u^4 + 6u^5$ and $H_0 = 1 - H_1$ blend the two stations' positions, $s_1$ is
+how fast the next station's matching point moves, and $w(u)$, at most 16/81 at a third of the way,
+carries the angle. (A term from the next station's own angle is left out; it is small near this
+station.) The surface folds wherever this speed falls below zero. The inward move grows with the
+span's length, the strength and the sine of the angle, and folds a tight curve first.
+
+*A worked example.* A corner of 0.5 mm radius, 50 mm from the next station, at 20° inward with a
+strength of 1. Then $\ell S \sin\theta$ = 17.1 mm. At 15 % of the way, $w$ = 0.134, so the points have
+moved in 2.3 mm, more than four times the radius; the speed is $0.973 + 0.027\,s_1 - 4.57$, below zero
+unless the next station's corner moves 135 times as fast. The section there folds, as the first
+panel below shows. With a 2 mm corner the angle's term is 1.14, which still passes 0.973 unless the
+next station's corner is about six times as fast.
 
 ![a corner of 0.5 mm radius with an angle of 20 degrees inward: folded as the angle is set, eased, moved in one direction, and turned evenly as OpenVSP does](img/oml_layout/inward_fold.svg)
 
-On bodies 100 mm wide and 50 mm long at a strength of 1, the surface folds at 2° for a superellipse of exponent 1.05 or 1.2 and a NACA 0012, whose blunt
-trailing edge has two corners; at 5° for an ellipse 100 mm by 10 mm; at 10° for a superellipse of exponent 1.5 and a rounded rectangle with 0.5 mm corners; and at 20° with 2 mm corners, for an ellipse 100 mm by 20 mm and for
-a NACA 2412. The outline runs backward over 0.1 to 18 mm. The farther the points move, the larger it is: they move in proportion to the span's length, the strength and the sine of the angle. No body of today's folds, and neither
-does an outward angle on a section without hollows.
+*Where it folds.* On bodies 100 mm wide and 50 mm long at a strength of 1, the surface folds at 2°
+for a superellipse of exponent 1.05 or 1.2 and a NACA 0012, whose blunt trailing edge has two
+corners; at 5° for an ellipse 100 mm by 10 mm; at 10° for a superellipse of exponent 1.5 and a
+rounded rectangle with 0.5 mm corners; and at 20° with 2 mm corners, for an ellipse 100 mm by 20 mm
+and for a NACA 2412. The outline runs backward over 0.1 to 18 mm. No body of today's folds, and
+neither does an outward angle on a section without hollows.
 
-A pointed tip folds too, where its sides leave at slews and angles so different that their directions pass one another: one with slews of 4° to 15°, one of them the other way, and angles from −5° to 10° did, over the fifth of the span next to
-the tip. FreeCAD called it valid, and cutting off its front returned nothing.
+A pointed tip folds too, where its sides leave at slews and angles so different that their directions
+pass one another. One tip, with slews of 4° to 15° (one of them the other way) and angles from −5° to
+10°, folded over the fifth of the span next to the tip. FreeCAD called it valid, and cutting off its
+front returned nothing.
 
-A folded solid is dangerous because FreeCAD calls it valid. Of eight such solids, each cut by seven boxes, six gave 2 to 7 wrong cuts with no message, one stopped FreeCAD altogether, and one came out
-right. The same four bodies without the angle came out right every time. The loft therefore refuses a body that folds, naming the two stations, until this is decided.
-OpenVSP does not fold on any of them.
+*Why a fold matters.* A folded solid is dangerous because FreeCAD calls it valid. Of eight such
+solids, each cut by seven boxes, six gave 2 to 7 wrong cuts with no message, one stopped FreeCAD
+altogether, and one came out right. The same four bodies without the angle came out right every time.
+The loft therefore refuses a body that folds, naming the two stations, until this is decided. OpenVSP
+does not fold on any of them.
 
-It is different at a true corner, whose radius is zero. There the two sides share one direction (§3.3, decided in OQ-DES-OML59), so a rounded
-rectangle with square corners leaves at any angle where one with corners of 0.5 mm does not.
+*A true corner is different.* At a corner whose radius is zero, the two sides share one direction
+(§3.3, decided in OQ-DES-OML59), so a rounded rectangle with square corners leaves at any angle where
+one with corners of 0.5 mm does not.
+
+*Re-posed 2026-12-25: rewritten to stand alone, with the angle, strength, normal and radius of
+curvature defined, the speed of the section along the span written out, a worked example, and a
+figure of an outline moved past its radius. The question, the alternatives and the measurements are
+unchanged.*
 
 **Alternatives**
 
