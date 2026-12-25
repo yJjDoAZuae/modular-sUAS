@@ -12516,27 +12516,69 @@ a rounded rectangle fits the corrected corner, and alternative 3 is unaffected.
 
 **Problem**
 
-OpenVSP and FreeCAD build slightly different surfaces from the same stations. To keep OpenVSP's surface
-close to the FreeCAD one, the export adds stations between the designer's own, each a section cut from the
-FreeCAD surface, and it spaces them evenly along the body. The two surfaces must agree within 0.1 % of the body's
-size (0.1 mm on today's bodies) and within 3° in direction.
+*Why the export adds stations.* The OML is defined by *stations*, cross-sections at places along the
+body, and a *loft*, the surface through them. OpenVSP and FreeCAD build slightly different surfaces
+from the same stations. To keep OpenVSP's surface close to the FreeCAD one, the export adds stations
+between the designer's own, each a section cut across the FreeCAD surface, and it spaces them evenly
+along the body. The two surfaces must agree within 0.1 % of the body's size (0.1 mm on today's
+bodies) and within 3° in direction, the angle between their surfaces at corresponding points.
 
-A body may end in a point: a station with no section, where the surface closes. No station is added to such a span
-today. It goes out as the designer wrote it, and the check reports it if it is too far off.
-On four such spans it is: 0.11 mm to 0.30 mm, and up to 7° where the span runs to a rounded rectangle.
+*Tips.* A body may end in a point, a *tip*: a station with no section, where the surface closes. No
+station is added to such a span today. It goes out as the designer wrote it, and the check reports it
+if it is too far off. On four such spans it is: 0.11 mm to 0.30 mm, and up to 7° where the span runs
+to a rounded rectangle.
 
-Even spacing, the rule for every other span, makes a blunt tip worse: 1.1 mm to 1.2 mm and 12° to 14° with 8
-stations added. A blunt tip is round like the end of an egg, and most of its change in width happens in the first few
-millimeters, where even spacing puts no station. A pointed tip, like a cone's, widens steadily, and even
-spacing suits it.
+A tip is *blunt* when the surface leaves it across the body, round like the end of an egg: most of
+its change in width happens in the first few millimeters. It is *pointed* when the surface leaves it
+at a slant, like a cone's, and widens steadily. Even spacing suits a pointed tip and makes a blunt one
+worse: 1.1 mm to 1.2 mm and 12° to 14° off with 8 stations added, since it puts no station where the
+outline turns fastest.
 
-A second choice goes with the spacing. The designer gives the tip *controls*: the angle, slew, strength and curvature with which
-the surface leaves it. OQ-DES-OML30 decided that a span with added stations is written with no controls at its two ends, so
-that OpenVSP finds the direction itself. At a tip it has to find it from stations that are far apart beside how quickly the surface turns there.
+*A worked example* (figure). Take a 50 mm span from a tip to a section of 50 mm radius, with six
+stations added. Station $j$ = 1 … 6 is at the fraction $f_j = j/7$ of something, depending on the
+rule:
+- Even spacing puts it $50 f_j$ mm from the tip: 7.1, 14.3, 21.4, 28.6, 35.7 and 42.9 mm.
+- Crowding toward the tip (alternative 2) puts it $50 f_j^2$ mm from the tip: 1.0, 4.1, 9.2, 16.3,
+  25.5 and 36.7 mm.
+- Equal steps along the outline (alternatives 3 and 5) put it at the fraction $f_j$ of the outline's
+  length. On a blunt tip whose outline is a quarter circle of 50 mm radius, that is equal steps of
+  angle, $50\bigl(1 - \cos(\tfrac{\pi}{2} f_j)\bigr)$ mm from the tip: 1.3, 5.0, 10.9, 18.8, 28.3
+  and 38.9 mm. On a cone the outline is straight, and the stations are evenly spaced.
 
-Any body whose end is a point and whose sections are not all circles on one axis is affected. Today's nose and tail are not: both end in flat faces.
+On the quarter circle, the first evenly spaced station, 7.1 mm from the tip, is already 25.8 mm in
+radius, more than half the full 50 mm. Between it and the tip, the outline turns through 31°, which
+OpenVSP has to make up with no station to guide it. Equal steps along the outline turn it 12.9°
+between any two stations.
+
+![six stations added to a 50 mm span from a blunt tip, a quarter circle, and from a pointed tip, a cone: evenly along the body, crowded toward the tip, and in equal steps along the outline](img/oml_layout/tip_span_stations.svg)
+
+*The tip's controls.* The designer gives the tip *controls*, which shape how the surface leaves it:
+- the *angle*, measured from the body's axis, at which the surface leaves the tip, which is 90° on a
+  blunt tip;
+- a *slew*, the sideways turn of that direction;
+- a *strength*, a multiple of a length scale ℓ (m) that sets how far the surface keeps that angle;
+- a *curvature*, how fast the surface then bends.
+
+Along the loft, with $u$ the loft's own parameter from 0 at the tip to 1 at the next station, the
+surface leaves the tip with the derivative $\mathrm{d}\mathbf{p}/\mathrm{d}u = \ell S(\cos\theta\,
+\hat{\mathbf{x}} + \sin\theta\,\hat{\mathbf{n}})$, with θ the angle, $S$ the strength,
+$\hat{\mathbf{x}}$ along the body and $\hat{\mathbf{n}}$ outward. Where stations are added, the
+first piece covers only part of $u$, and the derivative with respect to that piece's own parameter is
+smaller in the same proportion. So a tip that keeps its controls must have its strength multiplied by
+the first piece's share of $u$.
+
+OQ-DES-OML30 decided that a span with added stations is written with no controls at its two ends, so
+that OpenVSP finds the direction itself. At a tip it has to find it from stations that are far apart
+compared with how quickly the surface turns there.
+
+*What is affected.* Any body whose end is a point and whose sections are not all circles on one
+axis. Today's nose and tail are not: both end in flat faces.
 
 *Re-posed 2026-12-19: alternatives 5 and 6, which keep the tip's angle, were added. The trial that had ruled them out scaled the tip's strength wrongly.*
+
+*Re-posed 2026-12-21: rewritten to stand alone, with tips and their controls defined, each spacing
+as a formula, a worked example and a figure. The question, the alternatives and the measurements are
+unchanged.*
 
 **Alternatives**
 
@@ -12566,7 +12608,9 @@ none either.
    *Drawbacks.* An exception to OQ-DES-OML30's rule. The outline's length, and its rate of change at the tip, have to be computed from the surface.
    *Prerequisites.* None.
 6. **Equal steps of the loft's parameter, and the tip keeps its angle.** The loft's own parameter runs evenly from 0 at the tip to 1 at the other station,
-   and the stations stand where it has equal steps.
+   and the stations stand where it has equal steps. At a blunt tip the surface leaves across the body, so the derivative along
+   the body, $\ell S\cos\theta$, is zero there, the distance from the tip grows as $u^2$ near it, and the stations crowd toward
+   the tip much as in alternative 2.
    *Benefits.* Nothing has to be measured along the outline, and the strength is simply divided by the number of pieces. It is the closest of all on a blunt tip to a circle with an angle
    (0.010 mm with 6 stations), and holds all four spans with 8 (at most 0.068 mm and 2.3°).
    *Drawbacks.* A blunt tip to a rounded rectangle needs 8 stations (0.114 mm with 6). It is the same exception to OQ-DES-OML30's rule.
@@ -12598,27 +12642,57 @@ small difference grows from station to station. This is why alternatives 5 and 6
 
 **Problem**
 
-A body's end can be closed by a *cap*: a round, edge or sharp surface that joins the top of the end section to the
-bottom, beyond the last station. The definition names the cap, FreeCAD builds it by OpenVSP's own recipe, and the export writes
-its name, so that OpenVSP builds its own. The two must agree within 0.1 % of the body's size (0.1 mm on today's
-bodies) and within 3° in direction.
+*Caps.* A body's end can be closed by a *cap*, a surface beyond the last station that joins each
+point of the top half of the end section to the matching point of the bottom half. OpenVSP offers
+three that stand out from the end:
+- an *edge* cap, straight lines to a ridge;
+- a *sharp* cap, curves that leave the body smoothly and close in a ridge;
+- a *round* cap, which joins each pair by a circular arc that leaves both points smoothly.
 
-A cap starts off in the direction in which the surface leaves the end station. OpenVSP takes that direction from its own
-surface, so any difference there is carried outward along the whole cap.
+The definition names the cap, FreeCAD builds it by OpenVSP's own recipe (§3.8, "OpenVSP's end caps"), and the export writes
+its name, so that OpenVSP builds its own. The two must agree within 0.1 % of the body's size (0.1 mm
+on today's bodies) and within 3° in direction.
 
-The export often has to add stations along the last span, for the span's own sake. OQ-DES-OML30 decided that a span with
-added stations is written with no controls at its two ends (a *control* sets the angle, slew, strength and curvature with which the surface
-leaves a station). OpenVSP then chooses the end direction itself, so that the surface bends smoothly through the added stations. It comes close to the right one
-only as the stations get closer together. With 8 stations added, a round cap on a rounded rectangle is 0.39 mm off where the body leaves the end straight, and 1.6 mm where it
-leaves at 20°.
+*Why the end's direction matters so much.* Every cap starts off in the direction $\hat{\mathbf{t}}$ in
+which the body's surface leaves the end station. OpenVSP takes that direction from its own surface,
+so any difference there is carried outward along the whole cap. For a round cap the effect can be
+written down. The arc joins two points a chord $c$ apart, leaving each at the angle α to the line
+between them (α = 90° where the body leaves the end straight). An arc tangent at both ends has the
+central angle 2α and the radius $c/(2\sin\alpha)$, so it stands out from the end by
 
-Every round, edge or sharp cap is affected where the span beside it needs added stations, and also where it needs none but the
-section's top and bottom differ: on a keystone section or one with uneven corners OpenVSP joins other points than the
-solid does, and the cap is 0.2 mm to 1.3 mm off, until the span is written as cut sections whose labels are alike top and bottom (IP-OML-102).
-Flat ends are not affected, and today's nose and tail have flat ends.
+$$
+h = \frac{c}{2}\tan\frac{\alpha}{2}, \qquad \frac{\mathrm{d}h}{\mathrm{d}\alpha} = \frac{c}{4\cos^2(\alpha/2)} .
+$$
+
+*A worked example* (figure). On an end 80 mm tall ($c$ = 80 mm), a straight end has α = 90° and a
+cap 40.0 mm deep. Each degree of error in $\hat{\mathbf{t}}$ moves the cap by
+$80 / (4\cos^2 45°) \times \pi/180$ = 0.70 mm. An end the body leaves at −20° has α = 70°, a cap
+28.0 mm deep, and moves it 0.52 mm per degree. So the cap stays within 0.1 mm only if the direction
+is right to about 0.14° to 0.19°, twenty times tighter than the 3° allowed on the surface.
+
+![a round cap seen from the side on an end the body leaves straight and one it leaves at −20°, starting in the body's direction; and how far the cap's depth moves for each degree of error in that direction](img/oml_layout/cap_direction.svg)
+
+*Why the export gets the direction wrong.* The export often has to add stations along the last span,
+for the span's own sake. OQ-DES-OML30 decided that a span with added stations is written with no
+*controls* at its two ends (a control sets the angle, slew, strength and curvature with which the
+surface leaves a station). OpenVSP then chooses the end direction itself, so that the surface bends
+smoothly through the added stations. It comes close to the right one only as the stations get closer
+together. With 8 stations added, a round cap on a rounded rectangle is 0.39 mm off where the body
+leaves the end straight, and 1.6 mm where it leaves at 20°.
+
+*What is affected.* Every round, edge or sharp cap where the span beside it needs added stations. Also
+affected is a cap where the span needs none but the section's top and bottom differ: on a *keystone*
+section (wider at the bottom than the top) or one with uneven corners, OpenVSP joins other points
+than the solid does. There the cap is 0.2 mm to 1.3 mm off, until the span is written as cut sections
+whose labels are alike top and bottom (IP-OML-102). Flat ends are not affected, and today's nose and
+tail have flat ends.
 
 *Re-posed 2026-12-19: widened from ends at an angle to every capped end. Caps on straight ends had been taken to agree, which had been measured only with no
 station added. Alternatives 5 and 6 were added.*
+
+*Re-posed 2026-12-21: rewritten to stand alone, with the caps defined, how an error in the end's
+direction moves a round cap worked out, and a figure. The question, the alternatives and the
+measurements are unchanged.*
 
 **Alternatives**
 
