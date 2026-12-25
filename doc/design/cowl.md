@@ -6107,9 +6107,33 @@ Two different things go into building such a curve:
 They are independent in principle — a curve can be observed at a thousand points and described by
 eight poles, or the reverse. The construction does not separate them. `_smoothed_open` and
 `smoothed` pass the `n` samples to `Part.BSplineCurve(pts, None, None, ...)`, whose first argument
-is the **poles**, so the samples *become* the control points. The result is a smoother, not an
-interpolant: the curve does not pass through its own samples, and one integer `n` sets both how
-densely the arc is observed and how many degrees of freedom the description has.
+is the **poles**, so the samples *become* the control points. The result is a *smoother*, not an
+*interpolant* (a curve made to pass through its samples): the curve does not pass through its own
+samples, and one integer `n` sets both how densely the arc is observed and how many *degrees of
+freedom* (independently adjustable control points) the description has.
+
+**Why a smoother cuts inside a bend.** With no knots given, FreeCAD spaces the knots evenly (checked
+2026-12-25 on FreeCAD 1.1.3). A cubic B-spline with evenly spaced knots passes, opposite each control
+point $\mathbf{P}_i$, through
+
+$$
+\mathbf{C}_i = \frac{\mathbf{P}_{i-1} + 4\,\mathbf{P}_i + \mathbf{P}_{i+1}}{6}
+= \mathbf{P}_i + \frac{1}{6}\bigl(\mathbf{P}_{i-1} - 2\,\mathbf{P}_i + \mathbf{P}_{i+1}\bigr).
+$$
+
+When the control points are samples a distance $h$ apart on an arc of radius $R$, the bracket points
+toward the arc's center with length close to $h^2/R$, so the curve passes inside the arc by
+
+$$
+\delta \approx \frac{h^2}{6R}.
+$$
+
+At the construction's spacing of $h$ = 0.25 mm, a bend of radius 3 mm puts the curve 0.0035 mm
+inside, and one of 20 mm, 0.0005 mm. A bend tighter than about 2 mm would exceed `REFIT_TOL_M`
+(figure). Twelve control points on a unit circle give $(4 + 2\cos 30°)/6$ = 0.9553 opposite each
+point, which FreeCAD's own curve reproduces.
+
+![twelve samples on an arc used as control points, with the curve passing inside the arc, and the inward distance h squared over six R falling with the radius of the bend](img/cowl_oq/smoother_inside.svg)
 
 This was not a considered choice. It came in on 2026-09-04 to replace the fragment chain, and its
 author's notes said the curve went "through the same points"; a code comment said it "interpolates
@@ -6126,7 +6150,8 @@ What the conflation costs, measured (see Evidence):
   modeled wall comes out thicker than `t` by that amount. An interpolant errs both ways and
   averages to zero. The smoother's bias was inward at every one of 135 stations on three parts. It
   is small on average, at most 0.000233 mm mean per part, but reaches 0.003534 mm locally on the
-  tail at `U` = 1, 35 % of `WALL_TOL`. Because the wall check measures the modeled wall, that
+  tail at `U` = 1 (the unit size, the multiplier that scales the airframe), 35 % of `WALL_TOL`; by
+  the formula above, the bias of a bend of about 3 mm radius at 0.25 mm spacing. Because the wall check measures the modeled wall, that
   error makes the wall read thicker than the construction otherwise would, so it could hide a real
   thin spot by up to that much. Whether those points coincide with thin readings has not been
   checked.
@@ -6147,6 +6172,11 @@ restated from a measurement of offsetting the raw nose arc.*
 
 *Re-posed 2026-11-28: alternative 5 made generic, matching OQ-DES-CW37's alternative 4, since
 which arcs offset as they are depends on each shape's patches, not on its kind.*
+
+*Re-posed 2026-12-25: why a smoother cuts inside a bend derived, with FreeCAD's even knot spacing
+checked, a worked example tied to the largest measured bias, a figure, and the terms interpolant,
+degrees of freedom and unit size defined. The question, the alternatives and the measurements are
+unchanged.*
 
 **Alternatives**
 
