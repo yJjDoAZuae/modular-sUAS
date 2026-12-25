@@ -199,6 +199,25 @@ row may name more than one drawing there, comma-separated; row 3 is the only one
 | 9 | nose plate → nose closure | pocket radius = `plate_diam/2 + plate_tol`, relieved at `overhang_angle_from_bed` | `plate.tolerance` 0.1 | nose closure | nose closure |
 | 10 | bolt or insert → bulkhead | `bolt_offset = 8·U` on the diagonal; `bolt_radius` = `diameter/2`, or the insert bore from [`threaded_insert_dimensions.csv`](../../src/Fuselage/tools/threaded_insert_dimensions.csv) | — | bolted bulkhead | bolted bulkhead |
 
+**Rows 2 and 5 state the whole size of their fits**, as every row does (decided 2026-08-30,
+[OQ-DES-D7](#open-questions)). Their geometry is the least obvious of the ten, so it is drawn here
+at 1U with a 3/16 in (4.7625 mm) panel, in millimeters.
+
+![row 2, the greeble socket as four radial terms](img/register_rows/row2_greeble_socket.svg)
+
+Row 2. The corner's socket radius is the sum of four radial terms,
+2.00 + 0.05 + 1.20 + 0.05 = 3.30 mm. The greeble post is the same sum without the last clearance,
+3.25 mm. The shaded ring is the post's wall, from its 2.05 mm bore out to 3.25 mm; the thin band
+outside it is the 0.05 mm clearance to the socket; and the dashed arc is the 2.00 mm longeron tube
+the bore fits over.
+
+![row 5, the bulkhead outer face against the flat mold line](img/register_rows/row5_bulkhead_face.svg)
+
+Row 5. The bulkhead's outer face, which the panel seats on, lies
+50 − 4.7625 − 0.10 = 45.1375 mm from the centerline, so its position comes from `unit_width`,
+`panel_thickness` and `panel_tolerance` alone. `corner_radius` sets only the exposed span:
+32.7375 mm each side of the centerline, 100 − 2·(10 + 2.5) − 2·4.7625 = 65.475 mm in all.
+
 **Rows 7 and 8 have not been reviewed for the same divergence row 3 had.** OQ-DES-D10's own
 scope note flagged both as candidates — each names a fit between two parts that both get
 drawings — and neither is known to diverge; row 3 is the only one measured to. Reviewing them is

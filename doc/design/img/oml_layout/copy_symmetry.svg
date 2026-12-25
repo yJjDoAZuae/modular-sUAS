@@ -13,12 +13,12 @@ text.ttl { font-family:monospace; font-size:12px; font-weight:bold; fill:#101619
 <line class="plane" x1="40" y1="150" x2="560" y2="150"/>
 <path class="ink" d="M 80 46 L 480 111 L 480 189 L 80 176 Z"/>
 <path class="copy" d="M 80 124 L 480 111 M 80 254 L 480 189 M 80 124 L 80 254"/>
-<text class="lbl" x="150" y="52">the defined body: its first station 30 mm off the</text>
-<text class="lbl" x="150" y="64">center plane, its last station on it</text>
+<text class="lbl" x="200" y="40">the defined body: its first station 30 mm off the</text>
+<text class="lbl" x="200" y="52">center plane, its last station on it</text>
 <text class="red" x="150" y="262">its copy across y = 0, which OpenVSP adds</text>
 <text class="dim" x="200" y="146">overlap: the fuse makes the two one solid</text>
-<text class="dim" x="500" y="146">center plane</text>
-<text class="dim" x="500" y="158">y = 0</text>
+<text class="dim" x="564" y="147">center plane</text>
+<text class="dim" x="564" y="159">y = 0</text>
 <text class="lbl" x="490" y="104">engine face:</text>
 <text class="lbl" x="490" y="200">both end here</text>
 <text class="dim" x="20" y="290">x runs along the body. The copy is not the body's own symmetry.</text>

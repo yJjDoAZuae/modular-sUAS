@@ -1,7 +1,8 @@
 """What OQ-DES-D7's three prose rows would have to say, drawn.
 
-The question was decided on 2026-08-30 -- every row states the whole size -- and these
-figures are what it was decided against, so they stay with the resolution note.
+The question was decided on 2026-08-30: every row states the whole size. These figures draw
+that whole size for the two rows whose geometry is least obvious, and they illustrate the
+register in section 2 of `dimension_scheme.md`.
 
 `dimension_scheme.md` section 2's *Governing expression* column does two jobs. Rows 1, 4, 6 and 7
 give the whole nominal; rows 2, 3 and 5 give only the clearance, with the nominal it applies to
@@ -51,11 +52,18 @@ EXTRA_CSS = """
 .omitted { stroke:#b8372a; stroke-width:2.4; }
 text.omit { font-family:monospace; font-size:10.5px; fill:#b8372a; font-weight:700; }
 text.name { font-family:monospace; font-size:10.5px; fill:#5d6f79; }
+text.dimt { font-family:monospace; font-size:10.5px; fill:#b8372a; font-weight:600; }
 .ring    { fill:none; stroke:#5d6f79; stroke-width:1; stroke-dasharray:3 3; }
+.fcorner { fill:#7a5ea8; fill-opacity:.22; stroke:#7a5ea8; stroke-width:1.3; }
+.fpanel  { fill:#1c7a54; fill-opacity:.14; stroke:#1c7a54; stroke-width:1.2; }
+.fbore   { fill:#ffffff; stroke:#0b6e80; stroke-width:1.2; }
 @media (prefers-color-scheme: dark) {
   .named { stroke:#8ea3ad; } .omitted { stroke:#ff6f5e; }
   text.omit { fill:#ff6f5e; } text.name { fill:#8ea3ad; }
   .ring { stroke:#8ea3ad; }
+  .fcorner { fill:#b39ae0; fill-opacity:.24; stroke:#b39ae0; }
+  .fpanel  { fill:#4fd39b; fill-opacity:.14; stroke:#4fd39b; }
+  .fbore   { fill:#101619; stroke:#45c2d6; }
 }
 """
 
@@ -112,14 +120,15 @@ def row2():
     b.append(hdim(v, r2, r3, 0, 'greeble_thickness 1.20', up=74))
     b.append(hdim(v, r3, r4, 0, 'greeble_tolerance 0.05', up=96))
 
-    b.append(txt(v, 0, r4, 'socket radius %.4f' % r4, 'omit', dx=8, dy=-8))
-    b.append(txt(v, 0, r3, 'post, nominal %.2f' % r3, 'plbl', dx=8, dy=16))
-    b.append(txt(v, 0, r2, 'bore %.2f' % r2, 'lbl', dx=8, dy=32))
+    # labels stand left of the axis, level with the radius each names, clear of the arcs
+    b.append(txt(v, 0, r4, 'socket radius %.4f' % r4, 'omit', dx=-8, dy=-6, anchor='end'))
+    b.append(txt(v, 0, r3, 'post, nominal %.2f' % r3, 'plbl', dx=-8, dy=12, anchor='end'))
+    b.append(txt(v, 0, r2, 'bore %.2f' % r2, 'lbl', dx=-8, dy=4, anchor='end'))
 
     head = heading(
         'Row 2 &#8212; greeble post &#8594; corner socket',
-        'the register names greeble_tolerance; the geometry consumes four terms')
-    return wrap(v, b, head, pad_b=126)
+        'the socket radius the register states: the sum of four radial terms')
+    return wrap(v, b, head, pad_l=180, pad_b=126)
 
 
 def row5():
@@ -131,7 +140,7 @@ def row5():
     cx = half - P['corner_radius']
     span = half - (P['corner_radius'] + P['panel_offset']) - P['panel_overlap']
 
-    v = View(-2.0, 36.0, 56.0, 54.0, px=560)
+    v = View(-2.0, 36.0, 85.0, 54.0, px=840)
     b = []
 
     # the panel, lying with its outer face ON the mold line
@@ -148,20 +157,26 @@ def row5():
     b.append(dot(v, cx, half, 2.6))
 
     # datums
-    b.append(line(v, -1.5, face, 54.0, face, 'omitted'))
+    b.append(line(v, -1.5, face, 58.0, face, 'omitted'))
     b.append(line(v, -1.5, inner, cx, inner, 'named'))
     b.append(line(v, 0, 36.5, 0, 53.0, 'axis'))
     b.append(txt(v, 0, 36.5, 'fuselage centerline', 'lbl', dx=4, dy=12))
 
-    b.append(vdim(v, 0.0 + face, half, 52.0, 'pocket %.4f' % pocket, dx=10))
-    b.append(vdim(v, inner, half, 44.0, 'panel_thickness 4.7625', dx=10))
-    b.append(vdim(v, face, inner, 30.0, 'panel_tolerance 0.10', dx=10))
+    # the three depths stand in their own columns right of the arc, so no label crosses
+    # another; the 0.10 mm tolerance is too thin to dimension and is labeled with a leader
+    b.append(line(v, cx + 2.0, half, 66.0, half, 'ext'))
+    b.append(line(v, cx + 2.0, inner, 66.0, inner, 'ext'))
+    b.append(vdim(v, face, half, 53.0, 'pocket %.4f' % pocket, dx=0))
+    b.append(vdim(v, inner, half, 66.0, 'panel_thickness 4.7625', dx=0))
+    b.append(line(v, 56.0, face, 57.5, 43.9, 'ext'))
+    b.append(txt(v, 57.5, 43.6, 'panel_tolerance 0.10: outer face to panel', 'dimt'))
     b.append(hdim(v, 0, span, face, 'exposed span %.4f (half)' % span, up=34))
 
     b.append(txt(v, 0, half, 'mold line at unit_width/2 = 50', 'omit', dx=6, dy=-9))
     b.append(txt(v, 8, face, 'bulkhead outer face %.4f' % face, 'omit', dx=0, dy=-7))
-    b.append(txt(v, cx, cx + P['corner_radius'], 'corner_radius 10 -- sets the span, not this face', 'name', dx=10, dy=4))
-    b.append(txt(v, cx, half, 'tangent: the arc starts here', 'lbl', dx=6, dy=18))
+    b.append(txt(v, cx + P['corner_radius'] + 1.0, 38.4,
+                 'corner_radius 10: sets the span, not this face', 'name'))
+    b.append(txt(v, cx, half, 'tangent: the arc starts here', 'lbl', dx=6, dy=-9))
 
     head = heading(
         'Row 5 &#8212; panel &#8594; bulkhead flange',

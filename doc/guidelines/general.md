@@ -711,6 +711,34 @@ unworkable for tables — suppress it in `.markdownlint.json`, not inline.
 npx markdownlint-cli2 "doc/**/*.md"
 ```
 
+### Geometry is drawn, not described
+
+This design is geometric, and words are a poor way to carry geometry. A reader should be able
+to see a construction before reading the paragraph about it.
+
+- **Every geometric concept gets a figure.** A construction, a feature, a dimension, a
+  clearance, a tolerance or a defect is shown as a section, a plan or elevation view, or a
+  render, with every quantity the text uses labeled on it. The text explains the figure and
+  gives the reasoning; it does not stand in for the figure.
+- **Mermaid is for flows, not shapes.** Use it for dependency graphs, data flow and decision
+  flow. It cannot draw geometry, so it never satisfies the rule above.
+- **Draw from real values.** Dimensioned figures are generated from the actual parameters or
+  measured geometry (SVG from a script, or a render from OpenSCAD or FreeCAD), not sketched by
+  eye. A schematic that is not to scale says so in its caption.
+- **Caption every figure.** One or two sentences under it: what it shows, the parameter set
+  (for example $U = 1$), the units (millimeters for anything on the OpenSCAD path), and which
+  parts are measured and which are schematic.
+- **Look at it before committing.** Render the figure and view the image. Overlapping labels,
+  clipped views and wrong positions are defects.
+- **Store figures beside the document** under `img/<topic>/` in that document's directory, and
+  link them with relative paths.
+- **A figure written for an open question is design context.** When the question closes, the
+  figure moves into the main-body section that states the decided design, redrawn or
+  re-captioned for the decision if it compared alternatives. It is never deleted. See the
+  `/oq` skill's closing steps.
+- **Missing figures are defects.** When you edit a section that describes geometry without a
+  figure, add one as part of the edit.
+
 ### Numerical Substitution in Derivations
 
 Substitute numerical values for constants only in **worked examples** — never in derivation

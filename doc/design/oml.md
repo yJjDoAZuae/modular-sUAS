@@ -335,6 +335,15 @@ schema lists what each set of planes leaves
 ([oml_definition.md](../schemas/oml_definition.md#segmentmirror_plane)). Three consequences of the
 rule:
 
+![the file's lopsided square beside the square FreeCAD builds from its cell](img/oml_layout/lopsided_corner.svg)
+
+The figure shows the failure this rule prevents, on a 100 mm square of today's nose under the
+planes y = 0, z = 0 and y = z. The file on the left gives the top-left corner a 15 mm radius and
+the other three 10 mm. FreeCAD builds only the shaded cell and reflects it, so before this rule it
+built four 10 mm corners with no error, 2.07 mm from what the file says, and the export then wrote
+a model the import refuses. Under the rule the top-left corner lies outside the cell, so that file
+is refused, naming the corner radius and the plane.
+
 - **A single value is every held place's.** `all_sides` and a corner radius given as a number stand
   for the sides and corners the cell holds, so today's nose still writes one radius and one set of
   controls. It no longer writes its squares' heights.
@@ -1016,6 +1025,14 @@ reflects the finished body in every combination of the copy planes, turns each r
 copy axis to its evenly spaced places, all about the model's origin, and fuses them, merging the
 faces that lie on one surface (IP-OML-40).
 
+![a duct off the center plane, its copy, and the two meeting at the engine face](img/oml_layout/copy_symmetry.svg)
+
+The figure is a schematic top view of the case copies exist for: an intake duct whose first
+station is 30 mm off the center plane and whose last station lies on it, at the engine face.
+OpenVSP's XZ symmetry adds the duct's reflection in y = 0 (red, dashed). The two overlap near the
+plane, and the fuse makes them one solid. The plane y = 0 is not a mirror plane of the duct, since
+the duct's stations are not centered on it, which is why copies are a field of their own.
+
 A body nearly symmetric about its copy's plane has faces that lie nearly on their images, and
 OpenCASCADE's Boolean fails on such faces, sometimes returning a valid solid with one of the bodies
 missing: a duct 40 mm off the plane, with a different slew on every side, came back as one duct of
@@ -1505,6 +1522,18 @@ OpenVSP builds from the same stations, and between free-form stations each patch
 the body. A station's $t$ is its own, so it has the same layout in both its spans when both touch a
 free-form station.
 
+![one quarter of the hand-written square and its neighbor, unrolled, with lines joining points of equal t](img/oml_layout/t_twist.svg)
+
+The figure shows one quarter of a span unrolled flat, from a hand-written `bezier_spline` at
+x = 50 mm to a rounded rectangle at x = 100 mm, with the distance around the quarter (96 mm) running
+across. Each line joins the points of equal $t$ on the two stations, as the rule above joins them.
+On the left the free-form station's `t` was written evenly, so its corner takes $t$ from 1/3 to
+2/3 while the rectangle's corner takes 0.4 to 0.6: the lines through the corner lean and the
+surface twists there. On the right its `t` was written to OpenVSP's layout of the rectangle, so
+both corners take 0.4 to 0.6 and the lines run straight. The rule joins whatever `t` the file
+gives; writing `t` to match a neighbor is the tool's job (below, "A tool writes a free-form
+station's `t` from a neighbor").
+
 Every span that touches no free-form station keeps item 1's layout, even beside one: the project
 owner requires that a span's loft not change because a station elsewhere is free-form. A station
 that is not free-form, between a span touching a free-form station and an ordinary span, is
@@ -1646,6 +1675,14 @@ crease the surface along the lengthwise joints wherever the run includes a circl
 nose). A run of spans that touch free-form stations shares OpenVSP's parameter $t$ (above), which is
 each station's own.
 
+![the top right corner of a section between stations, solved two ways](img/oml_blank/corner.svg)
+
+The figure shows the top right corner of a section cut at x = 77.5 mm on a tail-like body with 2
+blank stations between its ends. The dashed line is the body the stations were taken from. Solving
+the run at the four sides alone and spreading the result over the corner (red) leaves the corner
+1.20 mm off that body; solving it for every point of the section (blue), the method above, leaves
+it 0.46 mm off.
+
 A station that is not free-form, between a span touching a free-form station and an ordinary span,
 has no one layout for the run through it (decided 2026-12-16, [OQ-DES-OML37](#open-questions)).
 On each of its sides left blank, that run is solved along the lengthwise lines through the side
@@ -1674,6 +1711,13 @@ measured, and follows a smooth body within 0.9 mm and 5.1° at every ratio of sp
 whose surface still runs backward is refused, naming it. Behind a blunt tip that sets both its
 controls the rule bulges the surface a little beyond the stations: 52.3 mm of half width where the
 stations have 50 mm, on today's nose with its second station blank.
+
+![the same five stations lofted with equal spans and with spans by distance](img/oml_blank/spacing.svg)
+
+The figure lofts the same five stations, at x = 0, 5, 50, 55 and 100 mm with half widths falling
+from 50 to 15 mm, where their controls are blank. Counting every span as one unit (left, OpenVSP's
+rule) makes the surface overshoot past the first station and cut across the body the stations were
+taken from (dashed). Counting each span by its length (right), the rule above, follows that body.
 
 A side that sets a curvature $K$ and leaves its direction blank bends along the section's outward
 normal, $\mathbf{E} = \ell K\,\hat{\mathbf{n}}$, the formula with θ = 0 (decided 2026-12-16,
@@ -3453,6 +3497,15 @@ its loft controls, measured in its own frame as OpenVSP measures them; and the c
 free or loop policy, under which the last section is a copy of the first and the surface closes
 into a ring, its seam joined in position only, as OpenVSP joins it.
 
+![a stack's sections each placed from the one before, bent into a duct; and looped into a nacelle and its duct](img/oml_layout/stack.svg)
+
+The figure shows what a stack holds. In A, each section is placed from the one before: section 2
+is moved by `XDelta` and `ZDelta` from section 1, and section 3 is moved from 2 and turned by
+`YRotate` from 2's plane. There is no common axis, so the body bends wherever its sections do. B
+is a looped stack, drawn schematically: each dot is the top of a circular section centered on the
+axis, upper half shown. Section 4 steps back (a negative `XDelta`) and the loop joins it to
+section 1, so the surface closes into the ring of a nacelle around its open duct.
+
 It is built in two steps, each exact. First the loft (§3.7) is built for the same sections laid
 along a straight axis, each the distance $\lvert\Delta_i\rvert$ from the one before, which is the
 center distance OpenVSP's stack uses to scale its controls. Then each span's patches are moved
@@ -4101,6 +4154,15 @@ which defines it). On the exact blank it is built point by point, with no 2-D of
    with its component along the body axis removed, then rescaled to unit length.
 3. The interior surface is fitted through the moved points, as for every other section source.
 
+![The wall measured along the normal and in the section plane](img/oml_offset/wall_normal_vs_plane.svg)
+
+The figure shows why the wall is measured in the section plane. A wall 0.6 mm thick along the
+surface normal is $0.6/\cos\theta$ thick in the plane a printer lays each layer in, where $\theta$
+is the angle between the surface and the body axis: 0.733 mm on the tail's flanks, where
+$\theta$ = 35°, and up to 0.815 mm on the nose. The wall is 0.6 mm in the layer plane, which is
+$0.6\cos\theta$ along the normal, 0.49 mm at 35°. Eroding each section in its own plane gives that
+directly; a 3-D offset of the solid would give the other.
+
 The moved points are exactly the eroded section's boundary as long as no point of the section lies
 nearer to a moved point than $\eta$. Three shapes break that: a stretch curving tighter than radius $\eta$,
 whether hollow or convex; a corner; and a neck narrower than $2\eta$. The first, the third and a sharp
@@ -4117,6 +4179,17 @@ with OpenCASCADE's `makeOffset2D`. That kernel refuses, or runs away on, some se
 depending on how they are represented, which stopped the tail shell on the exact blank. The
 earlier construction and its retry ladder were removed by IP-OML-28; [`offset_ladder.py`](../../src/Fuselage/freecad/offset_ladder.py) keeps a
 copy of its refit for the studies behind cowl.md OQ-DES-CW36 and CW37.
+
+![Where each source's inward offset is refused along the tail and nose cells](img/oml_offset/offset_failures.svg)
+
+The figure shows where each construction fails along the tail and nose cells at `U` = 1. Each row
+is one way of making the inward 0.6 mm offset of the sections; a dot is a station offset and a
+cross one refused or stopped, with the distance from the forward end face on a logarithmic scale to
+1 mm and a linear one after it. Every construction that passes a curve to a 2-D offset kernel is
+refused at some stations, most of them within 1 mm of the end face. Eroding point by point (the
+row "alt. 6"), the construction above, is refused at none. The last row is a 3-D offset of the
+solid, which makes the wall 0.6 mm along the normal rather than in the layer plane (previous
+figure) and is not a way of building the wall.
 
 ```mermaid
 flowchart LR
