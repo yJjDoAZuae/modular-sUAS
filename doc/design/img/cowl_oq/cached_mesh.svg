@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="400" viewBox="0 0 920 400" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<rect width="920" height="400" fill="#ffffff"/>
+<text x="20.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">A. The deflection δ of one flat facet</text>
+<path d="M78.5,134.7 L82.2,132.5 L85.9,130.3 L89.6,128.2 L93.4,126.2 L97.1,124.3 L101.0,122.4 L104.8,120.6 L108.7,118.9 L112.7,117.2 L116.6,115.6 L120.6,114.1 L124.6,112.7 L128.7,111.3 L132.8,110.1 L136.8,108.8 L141.0,107.7 L145.1,106.7 L149.2,105.7 L153.4,104.8 L157.6,103.9 L161.8,103.2 L166.0,102.5 L170.2,101.9 L174.5,101.4 L178.7,101.0 L183.0,100.6 L187.2,100.4 L191.5,100.2 L195.7,100.0 L200.0,100.0 L204.3,100.0 L208.5,100.2 L212.8,100.4 L217.0,100.6 L221.3,101.0 L225.5,101.4 L229.8,101.9 L234.0,102.5 L238.2,103.2 L242.4,103.9 L246.6,104.8 L250.8,105.7 L254.9,106.7 L259.0,107.7 L263.2,108.8 L267.2,110.1 L271.3,111.3 L275.4,112.7 L279.4,114.1 L283.4,115.6 L287.3,117.2 L291.3,118.9 L295.2,120.6 L299.0,122.4 L302.9,124.3 L306.6,126.2 L310.4,128.2 L314.1,130.3 L317.8,132.5 L321.5,134.7" fill="none" stroke="#1f3a5f" stroke-width="2.4"/>
+<path d="M102.8,121.5 L297.2,121.5" fill="none" stroke="#c07a00" stroke-width="2.4"/>
+<path d="M200.0,100.0 L200.0,121.5" fill="none" stroke="#b23a48" stroke-width="1.6"/>
+<text x="206.0" y="114.8" fill="#b23a48" text-anchor="start" font-weight="bold">δ</text>
+<path d="M200.0,330.0 L102.8,121.5" fill="none" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<path d="M200.0,330.0 L297.2,121.5" fill="none" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="130.0" y="270.0" fill="#777777" text-anchor="start">R</text>
+<text x="208.0" y="334.0" fill="#777777" text-anchor="start">center</text>
+<text x="200.0" y="139.5" fill="#c07a00" text-anchor="middle">facet (chord c)</text>
+<text x="260.0" y="98.0" fill="#1f3a5f" text-anchor="start">true surface</text>
+<text x="20.0" y="370.0" fill="#000000" text-anchor="start">δ = R (1 − cos(φ/2)) ≈ c² / (8R): the largest gap between the</text>
+<text x="20.0" y="386.0" fill="#000000" text-anchor="start">curved surface and the facet standing in for it. φ: the angle the facet spans.</text>
+<text x="440.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">B. Two runs on the same shape object</text>
+<text x="440.0" y="56.0" fill="#777777" text-anchor="start">deflection asked (mm)</text>
+<text x="570.0" y="56.0" fill="#1f3a5f" text-anchor="start">run 1: facets meshed</text>
+<text x="740.0" y="56.0" fill="#b23a48" text-anchor="start">run 2: facets returned</text>
+<text x="470.0" y="94.0" fill="#000000" text-anchor="start">0.02</text>
+<rect x="570" y="72" width="130" height="32" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5" rx="3"/>
+<text x="635.0" y="93.0" fill="#1f3a5f" text-anchor="middle">500</text>
+<rect x="740" y="72" width="150" height="32" fill="#fbecee" stroke="#b23a48" stroke-width="1.5" rx="3"/>
+<text x="815.0" y="93.0" fill="#b23a48" text-anchor="middle">5024 (cached)</text>
+<text x="470.0" y="140.0" fill="#000000" text-anchor="start">0.005</text>
+<rect x="570" y="118" width="130" height="32" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5" rx="3"/>
+<text x="635.0" y="139.0" fill="#1f3a5f" text-anchor="middle">1672</text>
+<rect x="740" y="118" width="150" height="32" fill="#fbecee" stroke="#b23a48" stroke-width="1.5" rx="3"/>
+<text x="815.0" y="139.0" fill="#b23a48" text-anchor="middle">5024 (cached)</text>
+<text x="470.0" y="186.0" fill="#000000" text-anchor="start">0.001</text>
+<rect x="570" y="164" width="130" height="32" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5" rx="3"/>
+<text x="635.0" y="185.0" fill="#1f3a5f" text-anchor="middle">5024</text>
+<text x="815.0" y="185.0" fill="#777777" text-anchor="middle">(not reached)</text>
+<text x="470.0" y="232.0" fill="#000000" text-anchor="start">0.00025</text>
+<text x="635.0" y="231.0" fill="#777777" text-anchor="middle">(not reached)</text>
+<text x="570.0" y="266.0" fill="#1f3a5f" text-anchor="start">Refines at each rung. The</text>
+<text x="570.0" y="282.0" fill="#1f3a5f" text-anchor="start">0.005 and 0.001 volumes</text>
+<text x="570.0" y="298.0" fill="#1f3a5f" text-anchor="start">agree: reports 0.001 mm.</text>
+<text x="740.0" y="266.0" fill="#b23a48" text-anchor="start">The same mesh twice. The</text>
+<text x="740.0" y="282.0" fill="#b23a48" text-anchor="start">first two volumes are equal:</text>
+<text x="740.0" y="298.0" fill="#b23a48" text-anchor="start">reports 0.005 mm.</text>
+<text x="440.0" y="340.0" fill="#000000" text-anchor="start">Run 2 measured the 0.001 mm mesh left by run 1 but reports 0.005 mm,</text>
+<text x="440.0" y="356.0" fill="#000000" text-anchor="start">and claims a convergence it never observed. Cylinder of radius 5 mm and</text>
+<text x="440.0" y="372.0" fill="#000000" text-anchor="start">height 10 mm, measured 2026-10-06.</text>
+</svg>

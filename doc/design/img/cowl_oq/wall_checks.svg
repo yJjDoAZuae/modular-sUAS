@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="470" viewBox="0 0 940 470" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<rect width="940" height="470" fill="#ffffff"/>
+<text x="20.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">A. One layer of the wall, beside a rib (schematic, not to scale)</text>
+<path d="M30.0,120.0 L210.0,120.0 L210.0,240.0 L260.0,240.0 L260.0,120.0 L450.0,120.0 L450.0,154.0 L294.0,154.0 L294.0,274.0 L176.0,274.0 L176.0,154.0 L30.0,154.0 Z" fill="#e9eef5" stroke="none" stroke-width="0"/>
+<path d="M30.0,120.0 L450.0,120.0" fill="none" stroke="#888888" stroke-width="1.4" stroke-dasharray="6,4"/>
+<path d="M30.0,120.0 L210.0,120.0 L210.0,240.0 L260.0,240.0 L260.0,120.0 L450.0,120.0" fill="none" stroke="#1f3a5f" stroke-width="2.6"/>
+<path d="M30.0,154.0 L450.0,154.0" fill="none" stroke="#2a7f62" stroke-width="2.0" stroke-dasharray="3,3"/>
+<path d="M176.0,154.0 L176.0,274.0 L294.0,274.0 L294.0,154.0" fill="none" stroke="#c07a00" stroke-width="2.2"/>
+<text x="30.0" y="90.0" fill="#888888" text-anchor="start">outside</text>
+<text x="30.0" y="300.0" fill="#888888" text-anchor="start">inside (the cavity)</text>
+<text x="450.0" y="112.0" fill="#888888" text-anchor="end">OML (the outer mold line), dashed grey</text>
+<text x="235.0" y="190.0" fill="#1f3a5f" text-anchor="middle">notch</text>
+<text x="30.0" y="172.0" fill="#2a7f62" text-anchor="start">smooth fitted interior,</text>
+<text x="30.0" y="188.0" fill="#2a7f62" text-anchor="start">t inside the OML</text>
+<text x="302.0" y="266.0" fill="#c07a00" text-anchor="start">rib: the notch grown by t,</text>
+<text x="302.0" y="282.0" fill="#c07a00" text-anchor="start">taken out of the cavity</text>
+<path d="M80.0,120.0 L80.0,154.0" fill="none" stroke="#b23a48" stroke-width="1.2"/>
+<path d="M75.0,120.0 L85.0,120.0" fill="none" stroke="#b23a48" stroke-width="1.0"/>
+<path d="M75.0,154.0 L85.0,154.0" fill="none" stroke="#b23a48" stroke-width="1.0"/>
+<text x="88.0" y="141.0" fill="#b23a48" text-anchor="start">t = 0.6 mm</text>
+<text x="20.0" y="330.0" fill="#000000" text-anchor="start">Shaded: the finished wall, bounded outside by the notched exterior (blue).</text>
+<text x="20.0" y="346.0" fill="#000000" text-anchor="start">Away from a notch the OML and the notched exterior coincide, so a point on the</text>
+<text x="20.0" y="362.0" fill="#000000" text-anchor="start">interior is t from both. Near a notch they differ, and so do the two readings.</text>
+<text x="500.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">B. Three checks, in order</text>
+<rect x="500" y="50" width="420" height="66" fill="#ffffff" stroke="#2a7f62" stroke-width="1.5" rx="4"/>
+<text x="512.0" y="70.0" fill="#2a7f62" text-anchor="start" font-weight="bold">Pass 1: fitting the smooth interior</text>
+<text x="512.0" y="88.0" fill="#000000" text-anchor="start">measures its distance to the OML, less t</text>
+<text x="512.0" y="105.0" fill="#2a7f62" text-anchor="start">stops at τ = 0.05 mm</text>
+<path d="M710.0,116.0 L710.0,138.0" fill="none" stroke="#000000" stroke-width="1.2"/>
+<rect x="500" y="138" width="420" height="66" fill="#ffffff" stroke="#6a4c93" stroke-width="1.5" rx="4"/>
+<text x="512.0" y="158.0" fill="#6a4c93" text-anchor="start" font-weight="bold">Pass 2: predicting the finished wall</text>
+<text x="512.0" y="176.0" fill="#000000" text-anchor="start">measures its distance to the notched exterior, less t</text>
+<text x="512.0" y="193.0" fill="#6a4c93" text-anchor="start">stops at τ = 0.05 mm</text>
+<path d="M710.0,204.0 L710.0,226.0" fill="none" stroke="#000000" stroke-width="1.2"/>
+<rect x="500" y="226" width="420" height="66" fill="#ffffff" stroke="#b23a48" stroke-width="1.5" rx="4"/>
+<text x="512.0" y="246.0" fill="#b23a48" text-anchor="start" font-weight="bold">Acceptance: the real finished wall</text>
+<text x="512.0" y="264.0" fill="#000000" text-anchor="start">measures its distance to the notched exterior, less t</text>
+<text x="512.0" y="281.0" fill="#b23a48" text-anchor="start">must be within 0.01 mm</text>
+<text x="500.0" y="330.0" fill="#000000" text-anchor="start">Each check reads the wall error e at sample points p on the interior:</text>
+<text x="500.0" y="350.0" fill="#000000" text-anchor="start">e(p) = | distance from p to the exterior − t |, and the check takes the</text>
+<text x="500.0" y="366.0" fill="#000000" text-anchor="start">largest e over the samples. Passes 1 and 2 insert stations until it is</text>
+<text x="500.0" y="382.0" fill="#000000" text-anchor="start">at most τ; acceptance requires it to be at most WALL_TOL = 0.01 mm.</text>
+<text x="500.0" y="410.0" fill="#000000" text-anchor="start">Pass 2 and acceptance read the same exterior but by different measures</text>
+<text x="500.0" y="426.0" fill="#000000" text-anchor="start">(a plain minimum against one that leaves out concave corners); see</text>
+<text x="500.0" y="442.0" fill="#000000" text-anchor="start">the Problem.</text>
+</svg>

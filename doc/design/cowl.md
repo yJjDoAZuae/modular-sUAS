@@ -3602,55 +3602,73 @@ finished wall closes is unrecorded, which `worst_finished_z` now carries. Those 
 
 **Problem**
 
-**What this is about.** Measuring the volume of a solid built from B-spline surfaces cannot be done
-by asking the kernel for it: `Shape.Volume` is wrong by 0.16 to 0.24% on this project's cowl
-solids, the same order as the differences the reproducibility work exists to detect. So volume is
-measured by *tessellating* the solid — approximating it with flat triangles — and summing the
-triangles. How finely it is tessellated is set by a **deflection**: the maximum distance, in
-millimeters, between the true curved surface and the flat triangle standing in for it. A smaller
-deflection means more, smaller triangles and a more accurate volume.
+**Why volume is measured from a mesh.** The cowl solids are bounded by *B-spline surfaces*, smooth
+curved surfaces defined by polynomials over a grid of control points. FreeCAD's geometry engine
+(OpenCASCADE, the *kernel*) can report a solid's volume directly, but `Shape.Volume` is wrong by
+0.16 to 0.24 % on this project's cowl solids, the same order as the differences the reproducibility
+work exists to detect. So volume is measured by *tessellating* the solid, approximating its surface
+with flat triangles (*facets*), and summing the volume they enclose.
 
-Because no single deflection is known in advance to be fine enough, `solid_measure.converged_volume`
-tessellates the same solid repeatedly at successively smaller deflections — 0.02, 0.005, 0.001,
-0.00025 mm — and stops when two successive volumes agree to within a tolerance. That agreement is
-the evidence the answer no longer depends on the discretization. It returns the volume, the
-deflection it stopped at, and the triangle count.
+**The deflection.** How finely the solid is tessellated is set by a *deflection* δ (mm): the largest
+distance between the true curved surface and the flat facet standing in for it (figure, panel A).
+For a facet of chord $c$ across a surface of radius $R$, spanning an angle φ,
 
-FreeCAD caches a shape's triangulation on the shape object. `tessellate(d)` does
-not re-mesh a shape that has already been meshed; it returns the mesh it already has, whatever `d`
-is asked for. Measured 2026-10-06 on a cylinder of radius 5 mm and height 10 mm:
+$$
+\delta = R\left(1 - \cos\frac{\varphi}{2}\right) \approx \frac{c^2}{8R},
+$$
 
-| deflection requested | facets, fresh shape | facets, same shape asked again |
+so halving the deflection shortens each facet by a factor of about $\sqrt{2}$ and adds facets. A
+smaller deflection gives a more accurate volume.
+
+**The convergence run.** No single deflection is known in advance to be fine enough, so
+`solid_measure.converged_volume` tessellates the same solid at successively smaller deflections,
+`DEFLECTIONS_M`: 0.02, 0.005, 0.001 and 0.00025 mm. It stops when two successive volumes agree to
+within a tolerance. That agreement is the evidence that the answer no longer depends on the
+deflection. It returns the volume, the deflection it stopped at, and the facet count.
+
+**The cache.** FreeCAD keeps a shape's tessellation on the shape object. `tessellate(d)` does not
+re-mesh a shape that has already been meshed; it returns the mesh it already has, whatever `d` is
+asked for. Measured 2026-10-06 on a cylinder of radius 5 mm and height 10 mm:
+
+| Deflection requested | Facets, fresh shape | Facets, same shape asked again |
 | --- | --- | --- |
-| 0.02 | 500 | 5 024 |
-| 0.005 | 1 672 | 5 024 |
-| 0.001 | 5 024 | 5 024 |
+| 0.02 mm | 500 | 5 024 |
+| 0.005 mm | 1 672 | 5 024 |
+| 0.001 mm | 5 024 | 5 024 |
 
-The first run of `converged_volume` on a given shape is therefore sound: it walks coarse to fine,
-so each request really is finer than what is cached, and the mesh genuinely refines. **A second run
-on that same shape object is not.** Every deflection returns the same cached mesh, so the first two
-volumes compared are bit-identical, convergence is declared at once, and the function reports
-`DEFLECTIONS[1]` = 0.005 mm — the *coarsest* comparison it made — as the deflection at which the
-measurement converged, when the mesh it actually measured is the 0.001 mm one from the earlier run.
+**What goes wrong** (figure, panel B). The first run of `converged_volume` on a shape is sound. It
+walks from coarse to fine, so each request is finer than what is cached, and the mesh really does
+refine. **A second run on the same shape object is not sound.** Every deflection returns the same
+cached mesh, so the first two volumes compared are identical to the last digit. Convergence is
+declared at once, and the function reports `DEFLECTIONS_M[1]`, 0.005 mm, the coarsest comparison
+it made, as the deflection at which the measurement converged. The mesh it actually measured is the
+0.001 mm one left by the earlier run.
 
-Measured on the same cylinder: call one returns 785.394893 mm³ at a reported deflection of 0.001 mm
-and 5 024 triangles; call two returns 785.394893 mm³ at a reported 0.005 mm and 5 024 triangles.
-The sharpest form of it is with `tol` = 0, which no mesh can ever satisfy: the first call raises
-`NotConverged` and the identical second call succeeds.
+![the deflection of one flat facet, and two convergence runs on the same shape: the first refining at each rung, the second returning the cached mesh and stopping at once](img/cowl_oq/cached_mesh.svg)
+
+**A worked example.** The cylinder's exact volume is $\pi \times 5^2 \times 10$ = 785.398163 mm³.
+Call one returns 785.394893 mm³, 0.0033 mm³ ($4.2 \times 10^{-6}$) low, at a reported deflection of
+0.001 mm and 5 024 facets. Call two returns the same 785.394893 mm³ and 5 024 facets, but at a
+reported 0.005 mm. The sharpest form is with a tolerance of 0, which no mesh can ever satisfy: the
+first call raises `NotConverged` and the identical second call succeeds.
 
 **What is and is not wrong.** The volume returned is the finest mesh's and is therefore the right
-number — the error is in the reported deflection and in the *claim* that a convergence was
-observed. Nothing shipped is affected: `soak_cowl_shell.py`, the only production caller that
-measures volume, uses `mesh_volume` at one fixed deflection on a freshly built shape, and
-`converged_volume` was measured and rejected for that soak in September on cost grounds (787 s for
-the cheapest case). The exposure is to any future caller that measures the same shape twice, to
-`converged_difference`, which walks deflections over two shapes the same way, and to
-`check_solid_measure.py`, whose convergence assertions are only valid in the order they happen to
-run.
+number. The error is in the reported deflection and in the *claim* that a convergence was observed.
+Nothing shipped is affected. `soak_cowl_shell.py`, the only production caller that measures volume,
+uses `mesh_volume` at one fixed deflection on a freshly built shape, and `converged_volume` was
+measured and rejected for that soak in September on cost grounds (787 s for the cheapest case). The
+exposure is to any future caller that measures the same shape twice; to `converged_difference`,
+which walks the deflections over two shapes the same way; and to `check_solid_measure.py`, whose
+convergence assertions are only valid in the order they happen to run.
 
 **How it was found.** Porting `check_solid_measure.py` to pytest under IP-GB-20. The ported test
-asserted the `tol` = 0 refusal twice in a loop on one cylinder, to check that a remote exception is
-the same class each time, and the second call did not raise.
+asserted the refusal at a tolerance of 0 twice in a loop on one cylinder, to check that a remote
+exception is the same class each time, and the second call did not raise.
+
+*Re-posed 2026-12-25: rewritten to stand alone, with B-spline surfaces, the kernel and the
+deflection defined, a figure of a facet's deflection and of the two runs, a worked example against
+the cylinder's exact volume, and the ladder's name corrected to `DEFLECTIONS_M`, as the code now has
+it. The question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
@@ -3696,77 +3714,96 @@ looks correct.
 
 **Problem**
 
-Both cowl cells are built by fitting a smooth interior surface through a stack of eroded
-cross-sections and then subtracting the buttress ribs from it
-([cowl_interior_surface.md](cowl_interior_surface.md) §4). Two separate thresholds govern that, and
-they are deliberately different quantities:
+**What is built.** A cowl is printed upright, one horizontal layer at a time, as a single wall one
+extrusion wide: $t$ = 0.6 mm, one perimeter of a 0.6 mm extrusion, in *spiral-vase* mode. Its outer
+surface is the *OML* (outer mold line), with *notches* cut into it where the buttress ribs go. Both
+cowl cells get their inside by the same construction
+([cowl_interior_surface.md](cowl_interior_surface.md) §4), drawn in panel A of the figure:
 
-- **`TAU` = 0.05 mm** is the fit's **convergence criterion**. The refinement loop keeps inserting
-  station rows until the wall it predicts is within `TAU` of nominal, then stops.
-- **`WALL_TOL` = 0.01 mm** is the **acceptance tolerance** on the finished wall's own thickness. It
-  is set by what a slicer does with a too-thin perimeter: the cowls print in spiral-vase mode as a
-  single 0.6 mm perimeter, and a perimeter that reads thin enough can be dropped altogether, which
-  is a hole in the part rather than a thin spot.
+1. At a set of heights up the part, the *stations*, the OML's cross-section is *eroded*: shrunk
+   inward by $t$ in the layer plane.
+2. A smooth interior surface is fitted through the eroded sections.
+3. The *ribs*, each notch grown by $t$, are taken out of the cavity the smooth surface encloses.
+   What is left between the notched exterior and the cavity is the finished wall.
 
-Both are absolute at every `U`, because the wall is `n_p · w` thick at every scale — extrusion width
-is a property of the machine, not of the airframe.
+Every size scales with the unit size $U$ except the wall, which is $t$ at every $U$, since extrusion
+width is a property of the printer, not of the airframe.
 
-`TAU` being the looser of the two is not an oversight; `cowl_interior.TAU`'s own note argues that a
-convergence criterion "may be as loose as the construction's own budget allows" while the acceptance
-tolerance is set by the part's requirement. **The measurement now shows what that costs.** A
-construction that stops as soon as it is inside 0.05 mm lands just inside 0.05 mm, so the finished
-walls sit well outside 0.01 mm:
+**The wall error, and the three checks** (figure, panel B). At sample points $p$ on the inside of the
+wall, taken every `CHECK_ARC` along each section, the *wall error* is
 
-| wall | `U` = 0.5 | 1.0 | 1.5 | 2.0 | 3.0 | 4.0 |
+$$
+e(p) = \bigl|\,\text{distance from } p \text{ to the exterior} - t\,\bigr|,
+$$
+
+absolute because a wall too thick is a cavity that did not reach and a wall too thin will not print.
+Three checks read the largest $e$ in turn:
+
+- **Pass 1** measures the smooth interior against the OML. Wherever the error between two stations
+  is over the *convergence criterion* `TAU` (τ) = 0.05 mm, it inserts a station midway and refits.
+- **Pass 2** predicts the finished wall's error, measuring the candidate against the *notched*
+  exterior, and inserts stations the same way until its prediction is within τ.
+- **Acceptance** measures the real finished wall, after the ribs are cut, against the *acceptance
+  tolerance* `WALL_TOL` = 0.01 mm. That tolerance is set by the slicer: a single perimeter that reads
+  thin enough can be dropped altogether, which is a hole in the part rather than a thin spot.
+
+![one layer of the wall beside a rib, with the OML, the notched exterior, the smooth fitted interior and the rib, and the three checks in order](img/cowl_oq/wall_checks.svg)
+
+`TAU` being the looser of the two is deliberate: `cowl_interior.TAU`'s own note argues that a
+convergence criterion "may be as loose as the construction's own budget allows", while the
+acceptance tolerance is set by the part. **The measurement now shows what that costs.** A
+construction that stops as soon as it is within 0.05 mm lands just within 0.05 mm, so the finished
+walls (largest error, in millimeters) sit well outside 0.01 mm:
+
+| Wall | `U` = 0.5 | 1.0 | 1.5 | 2.0 | 3.0 | 4.0 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `nose_cowl_shell` | 0.00115 | 0.00310 | 0.00376 | 0.00504 | 0.00829 | **0.01403** |
 | `tail_shell` | **0.01345** | **0.02862** | **0.04208** | **0.03449** | **0.04689** | **0.03468** |
 
-Seven of the twelve distinct walls are over `WALL_TOL` (bold) — **every `tail_shell` at every `U`**,
-and the nose at `U` = 4. The readings are in millimeters, taken at a fixed 0.125 mm circumferential
-spacing on a station grid placed from each wall's real axial extent
-([cowl_interior_surface.md](cowl_interior_surface.md) §6.4, §6.6, §6.7). Pass 2's own prediction
-tracks them to within 0.0039 mm, so the construction is not mis-measuring its own output — it is
-converging to the wrong number.
+Seven of the twelve walls are over `WALL_TOL` (bold): **every `tail_shell` at every `U`**, and the
+nose at `U` = 4. The readings were taken every 0.125 mm around each section, on stations placed from
+each wall's real height ([cowl_interior_surface.md](cowl_interior_surface.md) §6.4, §6.6, §6.7).
+Pass 2's own prediction tracks them to within 0.0039 mm, so the construction is not mis-measuring its
+own output: it is converging to the wrong number.
 
-**Tightening `TAU` is measured to work, on one configuration of one kind.**
-`freecad/tau_study.py` builds a part once and then re-cuts its wall at each `TAU`
-([cowl_interior_surface.md](cowl_interior_surface.md) §6.8). On `nose_cowl_shell` at `U` = 4, the
-cheapest configuration that fails the tolerance:
+**On a nose, tightening `TAU` works** (a worked example). `freecad/tau_study.py` builds a part once
+and then re-cuts its wall at each `TAU` ([cowl_interior_surface.md](cowl_interior_surface.md) §6.8).
+On `nose_cowl_shell` at `U` = 4, the cheapest configuration that fails the tolerance:
 
-| `TAU` | fit rows | real wall | stations over `WALL_TOL` | build |
+| `TAU` | Fit rows | Real wall error | Stations over `WALL_TOL` | Build |
 | --- | --- | --- | --- | --- |
 | 0.05 (current) | 11 | 0.01403 mm | 2 of 12 | 117 s |
 | 0.02 | 15 | 0.00378 mm | 0 of 12 | 133 s |
 | 0.01 | 17 | 0.00187 mm | 0 of 12 | 138 s |
 
-Compliant at `TAU` = 0.02 for four extra rows and 14 % more time, with five times the margin at
-0.01. Neither tightening raised `Unconverged` and neither exhausted the six-round budget.
+At `TAU` = 0.02 the wall complies, for four more station rows and 14 % more time, with five times
+the margin at 0.01. Neither tightening raised `Unconverged` (the construction's refusal when it runs
+out of rounds or stations), and neither used up the six rounds allowed.
 
-**Re-measured 2026-10-14, further down, and the nose has a limit too.** Pushing past the values in
-that table, at `U` = 4 with `SEED_MAX` = 24 so the seed is not the binding constraint:
+**Re-measured 2026-10-14, further down: the nose has a limit too.** At `U` = 4, with `SEED_MAX`, the
+most stations the fit may start from, raised to 24 so that it is not the limit:
 
-| `TAU` | stations | pass 1's worst | real wall |
+| `TAU` | Stations | Pass 1's largest error | Real wall error |
 | --- | --- | --- | --- |
 | 0.02 | 28 | 0.00428 | 0.00268 mm |
 | 0.01 | 28 | 0.00428 | 0.00268 mm |
 | 0.004 | **63** | 0.00512 | 0.00268 mm |
-| 0.002 | — | — | **`Unconverged`**, 64-station patch budget |
+| 0.002 | — | — | **`Unconverged`**, at 64 stations in one surface patch |
 
-Three readings worth taking from it. **`TAU` is a two-position switch on a nose, not a dial** — 0.02
-and 0.01 produce the identical build, and 0.004 produces 63 stations against 28 and the identical
-wall, so there is a floor at 0.00268 mm that tightening does not pass. **Pass 1 cannot reach 0.004**,
-stalling at 0.00512 with 63 stations, so neither pass converges to zero under insertion. And **the
-64-station patch budget stops a nose as well**, which matters for alternative 7 below: that limit was
-recorded here as the thing that refuses tails, and it is the construction's limit on both kinds.
-(The 0.00378 mm figure in the table above was taken before 2026-10-14's re-measurement, which reads
-0.00393 mm for the same configuration — a 4 % difference, and its 0.01403 mm baseline reads 0.01530;
-the two sets are not differenced anywhere, and each table is internally consistent.)
+Three readings follow. **On a nose `TAU` is a two-position switch, not a dial.** 0.02 and 0.01 give
+the identical build, and 0.004 gives 63 stations against 28 and the identical wall, so there is a
+floor at 0.00268 mm that tightening does not pass. **Pass 1 cannot reach 0.004**: it stalls at 0.00512
+with 63 stations, so neither pass converges to zero as stations are inserted. And **the limit of 64
+stations in one surface patch stops a nose as well**, which matters for alternative 7 below: that
+limit was recorded as the thing that refuses tails, and it is the construction's limit on both kinds.
+(The 0.00378 mm in the table before was taken before this re-measurement, which reads 0.00393 mm for
+the same configuration, 4 % more, and reads its 0.01403 mm baseline as 0.01530. The two sets are not
+differenced anywhere, and each table is consistent within itself.)
 
 **On a `tail_shell` it does not work at all, measured 2026-10-12 (IP-WTM-28).** `tail_shell` at
-`U` = 0.5, the cheapest tail there is, one build and then one re-cut per criterion:
+`U` = 0.5, the cheapest tail, one build and then one re-cut per criterion:
 
-| `TAU` | pass 1 stations | pass 2's round-1 gap | outcome | real wall | over `WALL_TOL` | re-cut |
+| `TAU` | Pass 1 stations | Pass 2's first-round error | Outcome | Real wall error | Over `WALL_TOL` | Re-cut |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0.05 (current) | 19 | 0.0601 | converged | 0.01346 mm | 3 of 12 | 711 s |
 | 0.02 | 20 | 0.0601 | **`Unconverged`** | — | — | 3 827 s |
@@ -3774,66 +3811,69 @@ the two sets are not differenced anywhere, and each table is internally consiste
 
 Three things in that table matter more than the failure itself.
 
-**Pass 2's gap is the same number at all three criteria** — 0.0601 mm, to the four decimals the log
-prints — while pass 1's own worst prediction falls 0.0286 → 0.0122 → 0.0081 mm across the same
-range. Tightening the criterion fivefold moved the smooth surface and left the finished wall where
-it was. So on a tail `TAU` is **not the lever**, which is the reading this whole question was built
-on and is now refuted for the kind that actually fails.
+**Pass 2's error is the same at all three criteria**, 0.0601 mm to the four decimals the log prints,
+while pass 1's own largest error falls from 0.0286 to 0.0122 to 0.0081 mm. Tightening the criterion
+fivefold moved the smooth surface and left the finished wall where it was. So on a tail `TAU` is
+**not the lever**, which is the reading this whole question was built on, now refuted for the kind
+that actually fails.
 
-**The failure is not the round budget.** `POST_CUT_ROUNDS` = 6 is never reached. Both runs stop
-against `cavity`'s other limit, `budget` = 64 stations in one patch, while applying round 3's and
-round 2's insertions — 20 → 36 → 62 → 94 stations at `TAU` = 0.02, and 23 → 43 → 77 at 0.01. And
-where the refiner wants to split it increasingly cannot: 77 over-tolerance stations at `TAU` = 0.02
-sit "in an interval at the 0.400 mm subdivision floor", a hard geometric floor, with gaps in the
-same 0.020–0.055 mm band as the residual itself.
+**The failure is not the limit on rounds.** `POST_CUT_ROUNDS` = 6 is never reached. Both runs stop at
+the construction's other limit, 64 stations in one surface patch, while applying round 3's and round
+2's insertions: 20, 36, 62, then 94 stations at `TAU` = 0.02, and 23, 43, then 77 at 0.01. And where
+the refiner wants to insert stations it increasingly cannot: 77 stations over the criterion at
+`TAU` = 0.02 lie in intervals already at the 0.400 mm floor below which no interval is split, with
+errors in the same 0.020 to 0.055 mm band as the residual itself.
 
 **`TAU` and `WALL_TOL` are not thresholds on the same measure.** Pass 2 converges a plain minimum
-distance with no corner exclusion, at `CHECK_ARC` = 0.20 mm; the "real wall" column above, and the
-corpus table, are `corner_excluded_min` at 0.125 mm. Those are the incumbent and the selected
-measure of OQ-DES-CW29, which is itself open. On this wall they read **0.03794 and 0.01346 mm**, a
-factor of 2.81, so `TAU` = `WALL_TOL` does not ask for a 0.01 mm wall — it asks pass 2's measure to
-reach 0.01 mm. The factor varies across the corpus (2.81x, 1.68x, 1.15x, 1.06x, 0.92x, 1.13x at
-`U` = 0.5 to 4.0), and **`U` = 0.5 is its worst case**, which is an unlucky coincidence rather than
-a chosen one: that `U` was picked for costing 727 s.
+distance, sampled every 0.20 mm (`CHECK_ARC`). Acceptance, in the "real wall error" columns above and
+the table of twelve walls, uses `corner_excluded_min`, sampled every 0.125 mm: the same minimum but
+leaving out samples beside a concave corner, where the nearest-point distance cuts across the corner
+instead of through the wall. Those are the incumbent and the selected measure of OQ-DES-CW29, which is
+itself open. On this wall they read **0.03794 and 0.01346 mm**, a factor of 2.81, so `TAU` =
+`WALL_TOL` does not ask for a wall within 0.01 mm: it asks pass 2's measure to reach 0.01 mm. The
+factor varies across the walls (2.81, 1.68, 1.15, 1.06, 0.92 and 1.13 at `U` = 0.5 to 4.0), and
+**`U` = 0.5 is its worst case**, an unlucky coincidence rather than a choice: that `U` was picked for
+costing 727 s.
 
-**That confound has since been removed, and the conclusion survives it (IP-WTM-44).** The same
-study was run on `tail_shell` at `U` = 2.0, where the two measures read 1.10x apart under the same
-instrument, so `TAU` = 0.01 there asks for about 0.0091 mm by the gate's measure rather than
-`U` = 0.5's 0.0036 mm. Both tightened values raise `Unconverged` again, against the same 64-station
-patch budget, after 5 656 s and 1 799 s — and pass 2's round-1 gap is again flat at 0.0481 mm at
-both, against 0.0508 mm at `TAU` = 0.05. **Pass 1 meanwhile converges to 0.0073 mm, inside
-`WALL_TOL`, and the finished wall it hands over is unchanged.** There is a structural reason: the
-two passes measure out to *different exteriors* by necessity — pass 1 to `body`'s un-notched OML,
-since no cut exists when the surface is fitted, and pass 2 to `notched`'s real exterior, which
-`cavity` records as diverging from it by 26.5 mm at one real thin station. Tightening `TAU` tightens
-a quantity referenced to the OML, which is not the quantity the part is held to
-([cowl_interior_surface.md](cowl_interior_surface.md) §6.8, §6.8.1).
+**That confound has since been removed, and the conclusion survives it (IP-WTM-44).** The same study
+on `tail_shell` at `U` = 2.0, where the two measures read 1.10 times apart, so that `TAU` = 0.01
+there asks for about 0.0091 mm by acceptance's measure rather than `U` = 0.5's 0.0036 mm. Both
+tightened values raise `Unconverged` again, at the same 64-station limit, after 5 656 s and 1 799 s,
+and pass 2's first-round error is again flat, 0.0481 mm at both against 0.0508 mm at `TAU` = 0.05.
+**Pass 1 meanwhile converges to 0.0073 mm, within `WALL_TOL`, and the finished wall it hands over is
+unchanged.** There is a structural reason, drawn in panel A: the two passes measure to *different
+exteriors* by necessity. Pass 1 measures to the un-notched OML, since no notch exists when the
+surface is fitted; pass 2 measures to the real notched exterior, which at one real thin station
+diverges from the OML by 26.5 mm. Tightening `TAU` tightens a quantity measured from the OML, which is
+not the quantity the part is held to ([cowl_interior_surface.md](cowl_interior_surface.md) §6.8,
+§6.8.1).
 
-**Measured at the station level, that is now more specific, and it is the strongest single datum
-here.** Both exteriors were measured on one tail build with the same `_finished_wall_gap` call and
-only the reference swapped (§6.8.2). At `tail_shell` `U` = 0.5's worst station, `z` = -15.27863, the
-notch-referenced reading is **0.06005 mm** — the figure that is invariant in `TAU` and that refuses
-the build at 0.02 and 0.01 — while the OML-referenced reading at that same station is
-**0.00175 mm**. *The fit is accurate to under two thousandths of a millimeter exactly where pass 2
-refuses to converge.* `TAU` governs the fit, so there is nothing for it to improve there. Across
-that wall the reference surface accounts for 106 of 114 over-tolerance stations; 8 survive the swap
-at 0.0103–0.0185 mm. On a `nose_cowl_shell` at `U` = 4.0 it accounts for **none** of 20, the two
-readings agreeing to 0.00003 mm — so the two kinds' residuals are different phenomena, measured
-rather than inferred.
+**Measured station by station, that is more specific, and it is the strongest single datum here.**
+Both exteriors were measured on one tail build with the same call and only the exterior swapped
+(§6.8.2). At `tail_shell` `U` = 0.5's worst station, at height $z$ = −15.27863, the error measured
+to the notched exterior is **0.06005 mm**, the figure that does not change with `TAU` and refuses the
+build at 0.02 and 0.01. Measured to the OML at that same station it is **0.00175 mm**. *The fit is
+accurate to under two thousandths of a millimeter exactly where pass 2 refuses to converge.* `TAU`
+governs the fit, so there is nothing for it to improve there. Across that wall the choice of exterior
+accounts for 106 of 114 stations over the tolerance; 8 remain over it with either, at 0.0103 to
+0.0185 mm. On a `nose_cowl_shell` at `U` = 4.0 it accounts for **none** of 20, the two readings
+agreeing to 0.00003 mm, so the two kinds' residuals are different things, measured rather than
+inferred.
 
-**`TAU` is also not reachable from the document.** `cowl_tree._CowlShell.execute` calls
-`shell_solid` without a `tau` argument and the shell object carries no `Tau` property, so every
-production build uses the module constant. Changing it is a one-line edit that applies to every
-part; making it per-part is a new property, a new column in the parameter sheets, and a migration
-for the existing ones.
+**`TAU` is not reachable from the document.** `cowl_tree._CowlShell.execute` calls `shell_solid`
+without a `tau` argument, and the shell object has no `Tau` property, so every production build uses
+the module's constant. Changing it is a one-line edit that applies to every part; making it per part
+is a new property, a new column in the parameter sheets, and a migration for the existing ones.
 
-**What this question is not.** It is not whether `WALL_TOL` is the right acceptance tolerance —
-that is settled and is a slicer property. It is not whether the residual has a mechanism worth
-removing; it may, and that is
-[wall_thickness_measure.md](../implementation/wall_thickness_measure.md) IP-WTM-26 and IP-WTM-36,
-which alternative 5 below depends on. And it is not a question about appearance: the alternatives
-differ by hundredths of a millimeter on a 0.6 mm wall and by build time, so no drawing would
-distinguish them and none is offered.
+**What this question is not.** It is not whether `WALL_TOL` is the right acceptance tolerance; that
+is settled, and is a property of the slicer. It is not whether the residual has a cause worth
+removing; it may, and that is [wall_thickness_measure.md](../implementation/wall_thickness_measure.md)
+IP-WTM-26 and IP-WTM-36, on which alternative 5 below depends.
+
+*Re-posed 2026-12-25: rewritten to stand alone, with the construction, the wall error, the three
+checks, the stations, `Unconverged`, the patch limit and the corner-excluded measure defined, and a
+figure of the wall beside a rib and of the checks in order. The question, the alternatives and the
+measurements are unchanged.*
 
 **Alternatives**
 
