@@ -10992,7 +10992,7 @@ worked from the curves and agree with the table.
 
 *What the loft builds.* The body is lofted through *stations*, cross-sections across it at set
 positions. Between two stations each point of one section is carried to its matching point on the
-next along a *lengthwise curve*, a cubic in a parameter $u$ that runs from 0 at one station to 1 at
+next along a *lengthwise curve*, a quintic in a parameter $u$ that runs from 0 at one station to 1 at
 the other. How each lengthwise curve leaves a station is set by its *first derivative* there,
 
 $$
@@ -11018,8 +11018,8 @@ $$
 
 It jumps by $s/R$ at each joint. The surface's direction around the body at a point of a lengthwise
 curve, $\mathbf{T} = \partial\mathbf{X}/\partial\sigma$, is built from both stations' outlines and
-derivatives, each weighted by its cubic Hermite basis function. The station's $\mathbf{D}$ enters
-with the weight $h(v) = v(1-v)^2$, $v$ the fraction of the span measured from that station, so
+derivatives, each weighted by its quintic Hermite basis function. The station's $\mathbf{D}$ enters
+with the weight $h(v) = v(1-v)^3(1+3v)$, $v$ the fraction of the span measured from that station, so
 across the joint $\mathbf{T}$ changes by
 
 $$
@@ -11038,8 +11038,8 @@ them. It is the angle between the two surfaces' normals at the joint.
 *A worked example* (second figure). An 85 mm circle, a 100 mm square with 10 mm corners 50 mm on,
 set at θ = −10°, and the same square 50 mm further. Here $\ell$ = 50 mm and $S$ = 1, so
 $s$ = 50 sin(−10°) = −8.68 mm and the jump $s/R$ = −0.868. The crease is largest 21 mm from the
-circle, 29 mm from the square, where $v$ = 0.58 and $h$ = 0.102: $\mathbf{T}$ changes there by
-0.089 along the side (T is a length of surface per length of outline, so it has no unit), and the
+circle, 29 mm from the square, where $v$ = 0.58 and $h$ = 0.118: $\mathbf{T}$ changes there by
+0.102 along the side (T is a length of surface per length of outline, so it has no unit), and the
 loft as built turns by 1.94° across the joint (1.95° in the table below, sampled more finely). At
 θ = −30° it is 4.43°. Between the two squares, whose sides are parallel, it is zero.
 
@@ -11070,6 +11070,10 @@ meet with the same curvature along the body.
 *Re-posed 2026-12-21: rewritten to stand alone, with the derivation of the crease, a worked example,
 a second figure of the body and the crease along it, and each correction's formula. The question,
 the alternatives and the measurements are unchanged.*
+
+*Re-posed 2026-12-25: the lengthwise curve corrected from a cubic to the quintic the loft builds, and the weight of
+the station's derivative with it, $v(1-v)^3(1+3v)$ in place of $v(1-v)^2$; the crease angles, read from the loft as built, are
+unchanged. The question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
@@ -11297,17 +11301,20 @@ $$
 
 the larger derivative in the longer span, in proportion to its length.
 
-*Why counting the spans alike fails.* Along the body a span's curve is the cubic Hermite curve
-$x(u) = L(3u^2 - 2u^3) + a(u - 2u^2 + u^3) + b(u^3 - u^2)$, with $a$ and $b$ its derivatives' parts
-along the body at its two ends. Take a 20 mm span next to an 80 mm one, its far end at its own pace
-($a$ = 20 mm) and the shared station at the long span's pace ($b$ = 80 mm). Then
+*Why counting the spans alike fails.* Along the body a span's curve is a quintic Hermite curve. With
+$L$ the span's length, $a$ and $b$ its derivatives' parts along the body at its two ends, and no
+second derivative at either end, its distance along the body is
+$x(u) = L(10u^3 - 15u^4 + 6u^5) + a(u - 6u^3 + 8u^4 - 3u^5) + b(-4u^3 + 7u^4 - 3u^5)$. Take a 20 mm
+span next to an 80 mm one, its far end at its own pace ($a$ = 20 mm) and the shared station at the
+long span's pace ($b$ = 80 mm). Then
 
 $$
-x'(u) = 180u^2 - 120u + 20 = 20\,(3u - 1)^2 ,
+x'(u) = 20 - 720u^2 + 1680u^3 - 900u^4 ,
 $$
 
-which touches zero at $u = 1/3$: at 4 to 1 the surface stops along the body, and beyond it runs
-backward over itself. This is the defect OQ-DES-OML32 removed.
+which is −10.7 mm at $u$ = 0.4: at 4 to 1 the surface runs backward over itself. With $b = rL$,
+$x'(0.4) = L(1.512 - 0.512r)$, so the surface stops along the body already at a ratio of 2.95 to 1.
+This is the defect OQ-DES-OML32 removed.
 
 *Two rules that meet at a corner.* A station's *controls* (the angle, strength and curvature with
 which the surface leaves it) are set or left blank on each of its four sides. Two decided rules give
@@ -11358,6 +11365,9 @@ builds none above 25.
 *Re-posed 2026-12-21: rewritten to stand alone, with the steady-pace rule, why counting the spans
 alike runs backward, a worked example of the crease and a figure. The question, the alternatives
 and the measurements are unchanged.*
+
+*Re-posed 2026-12-25: the example of spans counted alike corrected from a cubic to the quintic the loft builds, which
+runs backward from 2.95 to 1, not 4 to 1. The question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
@@ -12828,7 +12838,7 @@ have none of these.
 
 *Re-posed 2026-12-19: widened from slewed spans to blank controls and skewed sections, which the coverage review found refused for the same reason.*
 
-*Re-posed 2026-12-21: rewritten to stand alone, with the numbering and the joints defined, a worked
+*Re-posed 2026-12-25: rewritten to stand alone, with the numbering and the joints defined, a worked
 example of how a turned section breaks the order, and a figure. The question, the alternatives and
 the measurements are unchanged.*
 
@@ -12916,7 +12926,7 @@ of the bend: the centerline's radius of curvature. They meet inside the body, an
 cut, only where that radius is less than the body's half-width. In the example it is 1 m against a
 half-width of 0.2 m.
 
-*Re-posed 2026-12-21: rewritten to stand alone, with a worked example of a plane square to a fixed
+*Re-posed 2026-12-25: rewritten to stand alone, with a worked example of a plane square to a fixed
 axis cutting a bent duct, the turning planes and where they meet worked out, and a figure. The
 question, the alternatives and the measurements are unchanged.*
 
@@ -12967,24 +12977,62 @@ measuring and not by halving an estimate.
 
 **Problem**
 
-The loft draws a body's surface from one station (cross-section) to the next. A station can be given a *slew*: an
-angle that makes the surface leave it sliding sideways along each side of the outline, so that the body
-seems to twist around its axis. Each point slides along the outline's own direction at that point.
+*The slew.* The loft draws a body's surface from one station (cross-section) to the next, along
+lengthwise curves. Each curve leaves a station's point $P$ with the derivative
 
-Along a straight side that direction is constant. Around a round corner it turns, and it starts turning abruptly at the
-*joint*, where the side ends and the corner begins. So the points just past the joint slide partly inward, and the
-surface between the stations has a crease: a line along the body, at the joint, across which it turns abruptly. Both
-stations are smooth there.
+$$
+\mathbf{D} = \ell S\,\big(\cos\theta\,(\cos\varphi\,\hat{\mathbf{x}} + \sin\varphi\,\hat{\mathbf{t}})
++ \sin\theta\,\hat{\mathbf{n}}\big),
+$$
+
+where $\hat{\mathbf{x}}$ is the unit vector along the body, $\hat{\mathbf{n}}$ the outline's outward
+normal at $P$, $\hat{\mathbf{t}}$ the unit vector along the outline there, θ the angle at which the
+surface leaves the station, $S$ the strength and ℓ (m) the station's length scale. φ is the *slew*:
+it makes the surface leave the station sliding sideways along the outline, so that the body seems to
+twist around its axis.
+
+*Where the crease comes from.* Along a straight side, $\hat{\mathbf{t}}$ is constant. Around a round
+corner of radius $R$ it turns, at the rate $\mathrm{d}\hat{\mathbf{t}}/\mathrm{d}\sigma =
+-\hat{\mathbf{n}}/R$, with σ the distance around the outline. It starts turning abruptly at the
+*joint*, where the side ends and the corner begins. So the points just past the joint slide partly
+inward, and the rate at which the surface changes around the section jumps at the joint by
+
+$$
+\Delta\frac{\partial\mathbf{p}}{\partial\sigma} = h(u)\,\frac{\ell S\cos\theta\sin\varphi}{R}\;\hat{\mathbf{n}},
+\qquad h(u) = u\,(1 - u)^3\,(1 + 3u),
+$$
+
+at the fraction $u$ of the way to the next station. $h$ is the weight the loft's lengthwise curve
+gives the first derivative at its start; the curve is quintic, since it also carries a second
+derivative, here zero. The surface then has a *crease*, a line along the body at the joint across
+which it turns abruptly, by the angle $\arctan\bigl(h(u)\,\ell S\cos\theta\sin\varphi/R\bigr)$. Both
+stations are smooth there, since $h$ is zero at both ends. $h$ is largest, 16/81, a third of the way
+along.
+
+*A worked example.* Two 100 mm squares with 10 mm corners, 100 mm apart, so ℓ = 100 mm. The first
+has a slew of 10° and the surface leaves both straight (θ = 0, $S$ = 1). A third of the way along,
+the crease is
+
+$$
+\arctan\!\left(\frac{16}{81}\times\frac{100 \times \sin 10°}{10}\right) = \arctan(0.343) = 18.9°,
+$$
+
+which is what the loft as built shows, at every joint. A tighter corner creases more and a larger one
+less: on the same body with 10° at both ends, 40.3° with 3 mm corners and 4.8° with 30 mm corners.
 
 ![the sliding direction around a slewed corner, and the corner between the stations as built and as corrected](img/oml_layout/slew_crease.svg)
 
-On a 100 mm square with 10 mm corners, 100 mm long, the crease is 18.9° where one end has a slew of 10° and 26.6°
-where both have 20°. With 3 mm corners it is 40.3°, with 30 mm corners 4.8°. It appears beside every kind of
-neighbor. The same happens at any smooth point of a free-form section (`hermite_spline` or `bezier_spline`) where the
-outline's curvature jumps: up to 5.5° and 18.0° with a slew of 15° on the two sections measured. Spiral corners and circles, whose
-curvature does not jump, have no such crease, nor do bodies without slew. Today's nose and tail have no slew.
+*Where it happens.* Beside every kind of neighbor, wherever the outline's curvature jumps. That
+includes any smooth point of a free-form section (`hermite_spline` or `bezier_spline`) where the
+curvature jumps: up to 5.5° and 18.0° with a slew of 15° on the two sections measured. Spiral
+corners and circles, whose curvature does not jump, have no such crease, nor do bodies without slew.
+Today's nose and tail have no slew.
 
 The slew was decided in OQ-DES-OML20 and built in IP-OML-60. Its crease was not noticed then.
+
+*Re-posed 2026-12-25: rewritten to stand alone, with the slew's formula, the crease derived and
+worked out on an example that matches the loft as built. The question, the alternatives and the
+measurements are unchanged.*
 
 **Alternatives**
 
