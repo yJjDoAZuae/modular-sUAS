@@ -3798,84 +3798,114 @@ question if it is wanted as a decision.
 
 **Problem**
 
-The sweep in `src/Fuselage/tools/fuselage_variants.py` writes an OpenSCAD source file for each
-of the 544 parts it builds. It writes them through `solid2`, whose `py2openscad` renders every
-number by calling Python's `str()` on it — full precision, no formatting. `75.0` is written
-`75.0`, and the adjacent double `75.00000000000001` is written out in full. There is no
-rounding anywhere between a derived value and the text on disk.
+This question is about a test, not about geometry: what check a change has to pass when it
+changes the *text* of the generated OpenSCAD files without changing the parts they describe.
+Some terms first.
 
-Three settled rules currently converge on those files. [general.md](../guidelines/general.md)
-says *"The gate on any change upstream of emission is byte-identical `.scad` output"*, not
-agreement within a tolerance. [openscad.md](../guidelines/openscad.md) says the same, *"because
-traceability is the reason the exemption exists"*. And OQ-ARCH-25, decided 2026-11-07, set that
-byte-identity as IP-FC-159's gate and recorded it as *"shown reachable by a 20 520-field
-round-trip survey"*.
+- **The sweep** is `src/Fuselage/tools/fuselage_variants.py`. For each of the 544 parts it
+  builds, it writes an OpenSCAD source file (`.scad`) that calls a geometry module with that
+  part's numbers, for example `fuselage_corner(U = 0.5, bulkhead_thickness = 4, …)`.
+- **`solid2`** is the Python library that writes those files. It writes every number with
+  Python's `str()`: full precision, no rounding.
+- A **double** is the 64-bit binary floating-point number Python uses for every non-integer.
+  Most decimals, such as 0.6, have no exact binary form, so the stored double is the nearest
+  one. Neighboring doubles near 1.8 are $2^{-52}\approx 2.22\times10^{-16}$ apart; that spacing
+  is one **ULP** (unit in the last place) and it grows in proportion to the number's size.
+- The **byte-identity gate** is the rule, written into
+  [general.md](../guidelines/general.md) and [openscad.md](../guidelines/openscad.md) on
+  2026-11-07, that a change upstream of the emitted files must leave every `.scad` file
+  byte-for-byte unchanged, not merely equivalent.
+- **IP-FC-159** is the plan item that moves `derived_parameters()`, the function that turns the
+  CSV inputs into each part's numbers, from millimeters to meters (SI), so that the FreeCAD
+  port receives SI values. [OQ-ARCH-25](#open-questions) decided how, and named byte-identity
+  as its gate, believing it reachable.
+- **R1** is a requirement set by direct instruction on 2026-11-08 and quoted in the Evidence
+  below: values that are meant to be whole millimeters or simple fractions must not enter
+  the verification records carrying tiny floating-point errors.
+- The **staleness key** is the hash of each definition file that the sweep's `--resume`
+  option uses to decide which parts must be rebuilt.
 
-**It is not reachable, and the survey behind that claim measured the wrong quantity.** The
-round-trip survey asked whether an input value survives millimeters → meters → millimeters
-unchanged. It does — 20 520 of 20 520 fields, and re-confirmed on every length column of every
-axis CSV. It did not ask what the *derivation* does, and the derivation is what decides the
-emitted digits.
+**The finding.** Byte-identity is not reachable for IP-FC-159. Measured 2026-11-07 over every
+variant of the three non-cowl sweeps, by running the real `derived_parameters()` twice, once as
+it stands and once with every length constant, length CSV column and printer setting at its
+meter value: **523 of 544 parts, 96.1 %, would have their file text change.** The earlier
+survey that called it reachable checked something else: that each *input* survives
+millimeters → meters → millimeters, which all 20,520 fields do. It did not check the
+*derivation*, which is what decides the written digits. The figure shows the two mechanisms.
 
-Measured 2026-11-07 over every variant of the three non-cowl sweeps, by running the real
-`derived_parameters()` twice — once as it stands, once with every length constant, every length
-CSV column and the printer settings set to their meter values, which is the meter
-implementation without editing the module: **523 of 544 parts, 96.1%, would have their
-definition text change.** The changes come from two independent mechanisms, and no conversion
-operator removes either.
+![the two ways a unit change moves the written digits](img/arch_oq/scad_digits.svg)
 
-**Mechanism 1 — a whole number of millimeters is not a whole number of meters.**
-`bulkhead_size_variants.csv` holds `bulkhead_thickness` as `4`, `5`, `6`, `8`, `10`, `12`, `16`,
-and pandas reads an all-integer column as `int64`. `str(4)` is `4`; `str(0.004 * 1000)` is
-`4.0`. `fuselage_variants.py` already states the consequence, in its own comment beside
-`load_constants`: *"several of these reach solid2 and an int that becomes 100.0 changes the
-generated .scad text."* No integer means 4 mm in meters, so the type is lost at the conversion
-whatever the arithmetic does. This mechanism accounts for `bulkhead_thickness` in 412 parts,
-`panel_overlap` in 352, `cowl_flange_height` in 132, `bolt_thickness` in 31, `boom_key_width`
-and `boom_key_height` in 27 each, and `panel_offset` in 16.
-
-The first valid corner variant the sweep reaches shows mechanism 1 by itself. Rendered through
-`solid2` both ways, this is the entire difference for that part — two characters:
+**Mechanism 1: a whole number of millimeters is not a whole number of meters.**
+`bulkhead_size_variants.csv` holds `bulkhead_thickness` as `4`, `5`, `6`, `8`, `10`, `12` and
+`16`, which pandas reads as integers, and `str(4)` is `4`. In meters the value is 0.004, a
+double, and `str(0.004 * 1000)` is `4.0`. The integer type is lost in the conversion whatever
+the arithmetic does. `fuselage_variants.py` already warns of this beside `load_constants`:
+*"an int that becomes 100.0 changes the generated .scad text."* This accounts for
+`bulkhead_thickness` in 412 parts, `panel_overlap` in 352, `cowl_flange_height` in 132,
+`bolt_thickness` in 31, `boom_key_width` and `boom_key_height` in 27 each, and `panel_offset`
+in 16. For the first valid corner the sweep reaches, this is the whole difference:
 
 ```
 today   fuselage_corner(U = 0.5, bulkhead_thickness = 4,   … panel_overlap = 0,   …);
 meters  fuselage_corner(U = 0.5, bulkhead_thickness = 4.0, … panel_overlap = 0.0, …);
 ```
 
-**Mechanism 2 — the millimeter path's own rounding residue.** Scaling the constants to meters
-and multiplying back lands one or two units in the last place away from the millimeter result.
-Over the whole corpus the largest relative difference is **2.368 × 10⁻¹⁶, about 1.1 ULP of a
-double**, and the largest absolute difference is **2.274 × 10⁻¹³ mm**, on `corner.length` at
-U = 4 where 1200.0 mm becomes 1200.0000000000002 mm. For scale against the tolerances the
-project actually states: the tightest one anywhere in it,
-`check_unread_rows.GEOMETRY_TOL_PER_U` at 10⁻⁹ mm at U = 1, is **4 400 times larger**, and the
-0.01 mm wall-thickness tolerance is **4.4 × 10¹⁰ times larger**. The affected names are `unit_length` in 152 parts, `unit_width` in
-120, `web_width` in 120, `flange_thickness` in 69, `greeble_thickness` and
-`greeble_nub_thickness` in 65 each, `panel_offset` in 60, `boom_z_position`, `boom_diameter`,
-`boom_collet_thickness` and `boom_key_web_width` in 57 each, `bolt_thickness` in 43, and
-`boom_y_position` in 38.
+**Mechanism 2: floating-point rounding depends on the order of operations.** Every arithmetic
+step rounds its exact result to the nearest double. A worked example from the files on disk
+today: `flange_thickness` is $3 \times 0.6$ mm (three extrusion widths of 0.6 mm). The
+stored 0.6 is
 
-**No choice of conversion operator fixes mechanism 2, and the converse was tested too.** Six
-candidates were measured over all 14 188 length field-variant pairs. `m × 1000.0` and
-`float(Decimal(m) × 1000)` each miss 1 638. `m ÷ 0.001` misses 904 — better, and still not
-zero. The three rounding candidates, `round(m × 1000, 9)`, `round(m × 1000, 12)` and
-`'%.12g'`, each miss 1 018, and they miss *in the opposite direction*: they fail by producing a
-**cleaner** number than the millimeter path's own. The text on disk today says
-`flange_thickness = 1.7999999999999998`; rounding gives `1.8`. The digits in the file are a
-property of the order of operations, so nothing applied at the boundary reproduces them.
+$$
+0.6 \rightarrow 0.59999999999999997780\ldots
+\qquad
+3 \times 0.59999999999999997780\ldots = 1.79999999999999993339\ldots
+$$
 
-**What is at stake, and what is not.** No geometry moves. 1.1 ULP is below any tolerance the
-project states, and the integer-to-float change moves nothing at all — OpenSCAD parses `4` and
-`4.0` to the same value. What moves is the `.scad` *text*, and with it the sweep's `--resume`
-staleness key, which hashes the definition file. The cost is therefore a re-render of 523 parts
-and a `variant_output_baseline` comparison that has to account for it. No part that has been
-printed changes shape.
+The two nearest doubles are 1.79999999999999982236 (written `1.7999999999999998`) and
+1.80000000000000004441 (written `1.8`). The exact product lies 1.1102230246203e-16 above the
+first and 1.1102230246301e-16 below the second, so it rounds down, and the file says
+`flange_thickness = 1.7999999999999998`. Computing the same quantity through meters takes a
+different path through the arithmetic and can land one ULP away. Over the whole corpus the
+largest relative change is **2.368e-16, about 1.1 ULP**, and the largest absolute change is
+**2.274e-13 mm**, on `corner.length` at $U$ = 4, where 1200.0 becomes 1200.0000000000002 (the
+ULP at 1200 is $2^{10-52}$ = 2.27e-13). For scale, the tightest tolerance anywhere in the
+project, `check_unread_rows.GEOMETRY_TOL_PER_U` at 1e-9 mm at $U$ = 1, is **4,400 times
+larger**, and the 0.01 mm wall-thickness tolerance is **4.4e10 times larger**. The affected
+names are `unit_length` in 152 parts, `unit_width` in 120, `web_width` in 120,
+`flange_thickness` in 69, `greeble_thickness` and `greeble_nub_thickness` in 65 each,
+`panel_offset` in 60, `boom_z_position`, `boom_diameter`, `boom_collet_thickness` and
+`boom_key_web_width` in 57 each, `bolt_thickness` in 43, and `boom_y_position` in 38.
 
-**Why this is a decision rather than an implementation detail.** The byte-identity rule was
-written into general.md and openscad.md on 2026-11-07, in the same session that decided
-OQ-ARCH-25, on the belief that it was reachable. Either the rule admits a stated exception, or
-the rule stands and IP-FC-159 cannot proceed as OQ-ARCH-25 decided it. Both are changes to
-something already settled, which is why this is filed rather than resolved in passing.
+**No conversion formula avoids mechanism 2.** Six were measured over all 14,188 length
+field-variant pairs. `m × 1000.0` and `float(Decimal(m) × 1000)` each mismatch 1,638;
+`m ÷ 0.001` mismatches 904. The three rounding formulas, `round(m × 1000, 9)`,
+`round(m × 1000, 12)` and `'%.12g'`, each mismatch 1,018, and in the opposite direction: they
+write a cleaner number than today's file, `1.8` where the file says `1.7999999999999998`. The
+digits on disk are a product of the order of operations, so nothing applied at the boundary
+reproduces them.
+
+**What R1 changed.** Under R1 those 1,018 "mismatches" are corrections, not failures. The
+Evidence below shows 114 values in today's corpus are such rounding residue (all
+`flange_thickness` and `plate_thickness`), that rounding every written value to 12
+significant figures repairs all 114 and changes none of the exact values, and that this is
+needed whether or not the units change. So alternative 3 is now required. **The decision left
+open is only the gate**: rounding still changes the text of the parts that carry those 114
+values, so the one-time change to the corpus has to be checked and recorded somehow, by
+alternative 1 (a tolerance) or alternative 2 (a new frozen corpus with a reviewed list of
+every change).
+
+**What is at stake, and what is not.** No part changes shape: 1.1 ULP is far below every
+stated tolerance, and OpenSCAD reads `4` and `4.0` as the same number. What changes is the
+`.scad` text and with it the staleness key, so 523 parts are re-rendered and the comparison
+against `variant_output_baseline` (the frozen OpenSCAD reference corpus) has to account for
+them. IP-FC-159 is blocked until this is decided, because the byte-identity rule was written as
+settled on 2026-11-07 and either it admits a stated exception or IP-FC-159 cannot proceed as
+OQ-ARCH-25 decided.
+
+*Re-posed 2026-12-25: rewritten to define its terms (double, ULP, the gate, IP-FC-159, R1, the
+staleness key), draw both mechanisms, and work the 3 × 0.6 example through the binary values.
+It also brings R1 and what it decided into the Problem, where the earlier text left it to the
+Evidence. The alternatives, the recommendation and the measurements are unchanged.*
 
 **Alternatives**
 
