@@ -4080,11 +4080,15 @@ costs nothing here, because none of the alternatives above becomes harder for ha
 
 **Problem**
 
-The cowl's printed wall is a fixed real-world dimension — `cowl_n_perimeters * extrusion_width`,
-0.600 mm at the parameter sheet's current values — and it is held to **`WALL_TOL` = 0.01 mm**,
-because a cowl prints in spiral-vase mode with a single perimeter and no second wall behind it, so a
+The cowl's printed wall is a fixed real-world dimension, `cowl_n_perimeters * extrusion_width`:
+one perimeter of 0.600 mm at the parameter sheet's current values, at every unit size `U` (the
+multiplier that scales the rest of the airframe). It is held to **`WALL_TOL` = 0.01 mm**. A cowl
+prints in *spiral-vase* mode, one continuous perimeter per layer with no second wall behind it, so a
 wall materially under that does not print thin, it prints open. The acceptance check
-`check_cowl_interior.py` decides whether a finished build meets it.
+`check_cowl_interior.py` decides whether a finished build meets it, one horizontal *section* (the
+cut through the part at one height, $z$) at a time, on twelve *stations* (heights) per wall. Each
+section has an *outer contour*, the exterior, and an *inner contour*, the boundary of the cavity
+(figure, panel A).
 
 **Measuring that thickness turned out to be the hard part, and the project now has two answers.**
 
@@ -4100,6 +4104,14 @@ wall materially under that does not print thin, it prints open. The acceptance c
   chosen against five pass/fail gates fixed in advance of any candidate being run
   ([wall_thickness_measure.md](../implementation/wall_thickness_measure.md)), and it passes all
   five where the incumbent fails the convergence gate.
+
+A *concave turn* of the inner contour is a corner where the wall's material wraps around more than
+half a turn: on these sections, where each rib's cheek meets the interior. Each rib is a buttress
+slot 0.1 mm wide grown by the wall's 0.6 mm on each side, 1.3 mm wide in all. The *corner term* at a
+station is how much thinner the incumbent reads there than the selected measure, the part of the
+incumbent's reading that comes from the dropped samples.
+
+![one layer at a rib, with the two concave turns of the inner contour and the 0.30 mm exclusion around each, and a wall seen from the side inclined to the layer plane, where the in-plane width is the normal thickness over the cosine of the incline](img/cowl_oq/wall_measures.svg)
 
 As of IP-WTM-10 the gate computes **both, from one section, at one sampling** and prints them side
 by side; the incumbent still decides pass or fail. **On a real `nose_cowl_shell` build, 2026-10-12,
@@ -4193,9 +4205,18 @@ On `tail_shell` at `U` = 0.5 it separates the 372 under-tolerance readings into 
 * **24 of 372 sit on the fitted interior surface**, the only readings that are wall thicknesses, and
   **all 24 are confirmed thin and thinner than the plane said** — 0.50570 mm at the worst, against
   the in-plane 0.58655. Across four walls, 66 such readings were measured and **none** was
-  exonerated. The surface is inclined 21.5–30.8° there, and `normal / cos θ` reproduces each in-plane
-  figure to **0.0037 mm or better** — a trigonometric identity holding between a 2-D polyline minimum
-  and a 3-D kernel bisection, so it is a cross-check and not one instrument agreeing with itself.
+  exonerated. The surface is inclined 21.5–30.8° there, and the in-plane width $w$ and the normal
+  thickness $n$ of a wall inclined by θ from upright satisfy
+
+  $$
+  w = \frac{n}{\cos\theta}
+  $$
+
+  (figure, panel B). That reproduces each in-plane figure to **0.0037 mm or better**: a
+  trigonometric identity holding between a 2-D polyline minimum and a 3-D kernel bisection, so it is
+  a cross-check and not one instrument agreeing with itself. At the worst reading, $n$ = 0.50570 mm
+  and $w$ = 0.58655 mm give $\cos\theta$ = 0.862, θ = 30.4°, within the measured range of
+  inclines.
 
 So the real worst deficit on that wall is **0.0943 mm, 9.4× `WALL_TOL`**, where the incumbent reads
 0.0135 mm at the same sample and the selected measure puts the wall's worst at 0.01345 mm. On a
@@ -4240,6 +4261,11 @@ changes is narrower: the convergence argument for alternative 2 is no longer the
 half of the comparison. The method and its own limits are in
 [cowl_interior_surface.md §6.4](cowl_interior_surface.md#64-which-measure-reads-the-wall-and-what-it-says-the-wall-is);
 the work is [wall_thickness_measure.md](../implementation/wall_thickness_measure.md) IP-WTM-50.
+
+*Re-posed 2026-12-25: given the terms it uses (section, station, inner and outer contour, concave
+turn, corner term, spiral-vase), a figure of the rib's section with the exclusion zones and of an
+inclined wall, and the in-plane identity written out with a worked example. The question, the
+alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
