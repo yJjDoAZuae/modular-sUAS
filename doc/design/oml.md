@@ -13266,23 +13266,56 @@ The creases to a rounded rectangle are those the decided layout in $t$ leaves th
 
 **Problem**
 
-A body's end can be closed by a *cap*: a round, edge or sharp surface that joins the top of the end section to its
-bottom. A round or sharp cap is meant to continue the body without a crease. The construction decided in OQ-DES-OML23 takes the end section's control
-points in pairs, one of the bottom and the mirrored one of the top, and joins each pair by a curve that starts along the body's direction
-there. It was measured on sections mirrored top to bottom, on bodies that leave the end straight along the axis. Outside those it has three faults.
+*Caps.* A body's end can be closed by a *cap*, a surface beyond the last station that joins the top
+of the end section to its bottom. OpenVSP offers a *round* cap, which joins each pair of points by a
+circular arc; a *sharp* cap, curves that leave the body smoothly and close in a ridge; and an *edge*
+cap, straight lines to a ridge. A round or sharp cap is meant to continue the body without a crease.
 
+*The round cap's profile, written out.* A pair of points a distance $c$ apart, which the body leaves
+at the angle α to the line between them (α = 90° where the body leaves straight), is joined by the
+arc tangent to the body's direction at both. That arc has central angle 2α and radius
+$r = c/(2\sin\alpha)$. It is drawn as two cubic curves, each covering half of it, whose *handles*,
+the lengths along which each leaves its end, are
+
+$$
+h = k\,\tan\frac{\alpha}{4}\,\frac{c}{2\sin\alpha}, \qquad k = 1.332441 .
+$$
+
+On an 80 mm end, $h$ = 22.1 mm (0.276 $c$) where the body leaves straight, and 19.7 mm (0.246 $c$)
+where it leaves at −10° (α = 80°).
+
+*What was decided, and where it fails.* The construction decided in OQ-DES-OML23 applies this to the
+end section's *control points*, the points that shape its curve, not to the curve itself. It takes
+them in pairs, one of the bottom and the mirrored one of the top, joins each pair by its profile, and
+lets the cap between them follow the control points. It was measured on sections mirrored top to
+bottom, on bodies that leave the end straight along the axis. Outside those it has three faults.
 On the rounded rectangle measured:
 
-- **Where the cap meets the body.** Each control point's curve follows the body's direction, but the points between
-  them do not exactly, so a crease is left: up to 0.4° at an angle of 30°, and 2.3° at a slew of 20°.
-- **Within the cap.** Control points on the two sides of a *joint*, where a side meets a corner, are treated separately, so the cap has a crease along
-  each joint: 1.9° at an angle of 10°, 14.7° at 30°, and 26° at a slew of 20°, and 42° there with uneven corners.
-- **On a section not mirrored top to bottom** (a keystone, a skew, uneven corners, most free-form sections, a cambered airfoil), no rule is set for pairing
-  control points of different weight. Such a cap is refused.
+- **Where the cap meets the body.** Each control point's profile starts along the body's direction,
+  but the points of the curve between them start along a blend of their neighbors' directions,
+  which is not the body's own once the direction changes around the section. A crease is left: up
+  to 0.4° at an angle of 30°, and 2.3° at a slew of 20°.
+- **Within the cap.** Control points on the two sides of a *joint*, where a side meets a corner, are
+  treated separately, while the body's direction there changes its rate abruptly. So the cap has a
+  crease along each joint: 1.9° at an angle of 10°, 14.7° at 30°, and 26° at a slew of 20°, and 42°
+  there with uneven corners.
+- **On a section not mirrored top to bottom** (a keystone, a skew, uneven corners, most free-form
+  sections, a cambered airfoil), no rule is set for pairing control points of different weight.
+  Such a cap is refused.
+
+*What alternative 2 changes.* It applies the profile at every point of the curve: the starting
+direction is the body's own there, and the handle is the formula above with that point's own $c$
+and α, so it changes smoothly around the section. Where the body leaves straight and the section is
+mirrored, every point has α = 90° and the same factor 0.276, which is the decided cap.
 
 ![lines around a round cap, as decided and with handles that vary smoothly](img/oml_layout/cap_joints.svg)
 
-Flat ends are not affected, nor are caps on mirrored sections whose body leaves straight. Today's nose and tail have flat ends.
+*What is affected.* Flat ends are not affected, nor are caps on mirrored sections whose body leaves
+straight. Today's nose and tail have flat ends.
+
+*Re-posed 2026-12-25: rewritten to stand alone, with the caps defined, the round cap's profile and
+handle written out with an example, and why each fault arises. The question, the alternatives and
+the measurements are unchanged.*
 
 **Alternatives**
 
@@ -13330,13 +13363,41 @@ Round, sharp and edge caps on five sections, 57 bodies in all, were built in Fre
 
 **Problem**
 
-Next to a free-form station (`polygon`, `hermite_spline` or `bezier_spline`) the loft joins the points of two stations that have the same value of
-OpenVSP's section parameter $t$, which counts quarters of a turn around the section (OQ-DES-OML34). Each section type needs a rule that gives
-each of its points a $t$. A rounded rectangle and a circle take OpenVSP's own. The spiral-transition rounded rectangle (§3.6), whose corners ease into and out
-of their arcs, is this project's own type, which OpenVSP does not have. It has no rule, so a spiral station
-next to a free-form one is refused. So is one next to a `wedge` airfoil, whose corners carry a $t$ too.
+*How a free-form neighbor is joined.* Next to a free-form station (`polygon`, `hermite_spline` or
+`bezier_spline`) the loft joins the points of two stations that have the same value of OpenVSP's
+section parameter $t$, which counts quarters of a turn around the section: 0 at the right side's
+middle, 1 at the bottom's, 2 at the left's, 3 at the top's (OQ-DES-OML34). So each section type
+needs a rule that gives each of its points a $t$.
 
-A wrong rule joins points that do not correspond, which twists the span slightly and leaves creases at its joints.
+*OpenVSP's rule for a rounded rectangle.* Take the rectangle without its rounding. Each side's middle
+is at a whole $t$, and each corner's vertex at $t = q + a_q/(a_q + b_q)$ in quarter $q$, with $a_q$
+and $b_q$ the half sides before and after it. Each straight part of a side takes $t$ in proportion to
+its share of that half side, and the corner's arc takes what is left.
+
+*The gap.* The spiral-transition rounded rectangle (§3.6), whose corners ease into and out of their
+arcs through *transitions* of rising curvature, is this project's own type, which OpenVSP does not
+have. It has no rule, so a spiral station next to a free-form one is refused. So is one next to a
+`wedge` airfoil, whose corners carry a $t$ too. A wrong rule joins points that do not correspond,
+which twists the span slightly and leaves creases at its joints.
+
+*A worked example* (figure). A 100 mm × 80 mm spiral section with arcs of 15 mm radius and
+transitions 17 mm long. Each corner is set back 24.13 mm from the vertex, so its first quarter runs
+15.9 mm down the right side, 17.0 mm of transition, 6.4 mm of arc, 17.0 mm of transition and 25.9 mm
+along the bottom: 82.18 mm in all.
+- *By length* (alternative 1), $t$ is the distance along the quarter over 82.18 mm, so the corner
+  runs from $t$ = 15.9/82.18 = 0.193 to $t$ = 0.685.
+- *As a rounded rectangle* (alternative 2), the corner's vertex is at $t$ = 40/(40 + 50) = 0.444.
+  The right side's straight part takes 15.9/40 of the 0.444 before it, so the corner starts at
+  0.176. The bottom's takes 25.9/50 of the 0.556 after it, so the corner ends at 0.713.
+
+A free-form neighbor's point at a given $t$ is therefore joined to places on this section up to
+2.2 mm apart, depending on the rule.
+
+![one quarter of a spiral section unrolled, with where t reaches each tenth by length and as a rounded rectangle](img/oml_layout/spiral_t_layout.svg)
+
+*Re-posed 2026-12-25: rewritten to stand alone, with OpenVSP's rule for a rounded rectangle written
+out, a worked example of both layouts on a spiral quarter, and a figure. The question, the
+alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
