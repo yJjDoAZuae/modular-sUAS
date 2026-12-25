@@ -12789,27 +12789,48 @@ a square corner takes none. No alternative changes that; it stays reported by th
 
 **Problem**
 
-When the export adds a station, it writes the section as a closed curve. OpenVSP numbers the places around it from 0 to 4,
-and joins equal numbers on neighboring stations. The numbers 0, 1, 2 and 3 are the *quarter points*. OQ-DES-OML27 decided
-that they go at the section's right side, lowest point, left side and highest point. The joints where a straight side
-meets a rounded corner also get numbers, the same ones on every station of the span.
+*Numbers around a section.* When the export adds a station, it writes the section as a closed curve.
+OpenVSP numbers the places around it with a parameter $t$ from 0 to 4, rising from the right side
+down to the bottom, the left and the top (clockwise in the figure), and joins equal numbers on neighboring stations. The numbers 0, 1, 2 and 3 are the
+*quarter points*. OQ-DES-OML27 decided that they go at the section's right side, lowest point, left
+side and highest point. The *joints*, where a straight side meets a rounded corner, also get numbers,
+the same ones on every station of the span, so that the corners of neighboring stations are joined to
+each other. The numbers must rise in order around the section.
 
-A *slew* turns the direction in which the surface leaves a side, and makes the sections along the span twist slightly. The flat
-top of a rounded rectangle then tilts, and its highest point is no longer near the middle of the top but at one end of
-it, past the joint with the corner. The quarter point would have to come after a joint whose number is
-larger. The section then cannot be numbered, and the export stops with an error naming the span.
+*How it fails.* A *slew* turns the direction in which the surface leaves a side, and makes the
+sections along the span twist slightly. Skewed sections and blank controls can do the same. The flat
+top of a rounded rectangle then tilts, and its highest point is no longer near the middle of the top
+but at its higher end, past the joint with the corner (figure). Going clockwise along the top, from
+the left joint (numbered below 3) to the right joint (numbered above 3), the point that is to be
+$t$ = 3 now comes after the right joint. The section then cannot be numbered in order, and the
+export stops with an error naming the span.
 
-It happens in three situations:
+*A worked example.* A rounded rectangle 100 mm × 80 mm with corners of 10 mm radius, turned 2°
+counterclockwise. The right end of its top, the joint, moves to (38.58, 41.37) mm. The top-right
+corner's center moves to (38.93, 31.38) mm, so the corner's highest point is 10 mm above it, at
+(38.93, 41.38) mm: 0.006 mm higher than the joint and 0.35 mm along the corner past it. That is
+$r\gamma$, the radius times the angle turned in radians: the highest point of a corner is where its
+tangent is level, and turning the section moves that place along the arc by the same angle. However
+small the distance, the order is broken.
 
-- between two rounded rectangles with a slew of 5° or more at one end; 2° is written;
-- between a rounded rectangle (with or without a keystone or uneven corners) or a spiral one and a circle, where the controls are left blank and the body is stated
-  smooth, C1 or C2;
-- beside every skewed section, next to a circle or a rounded rectangle, even where the surface leaves straight.
+![a rounded rectangle level and turned, with its joints, its highest and lowest points, and the middles of its sides](img/oml_layout/quarter_points_corner.svg)
 
-It matters wherever a span between rounded rectangles is written as closed curves: beside a span that needs
-them now, and everywhere if OQ-DES-OML88 is decided for alternative 3. Today's nose and tail have none of these.
+*Where it happens.*
+- Between two rounded rectangles with a slew of 5° or more at one end; 2° is written.
+- Between a circle and a rounded rectangle (with or without a keystone or uneven corners) or a spiral
+  one, where the controls are left blank and the body is stated smooth, C1 or C2.
+- Beside every skewed section, next to a circle or a rounded rectangle, even where the surface leaves
+  straight.
+
+It matters wherever a span between rounded rectangles is written as closed curves: beside a span that
+needs them now, and everywhere if OQ-DES-OML88 is decided for alternative 3. Today's nose and tail
+have none of these.
 
 *Re-posed 2026-12-19: widened from slewed spans to blank controls and skewed sections, which the coverage review found refused for the same reason.*
+
+*Re-posed 2026-12-21: rewritten to stand alone, with the numbering and the joints defined, a worked
+example of how a turned section breaks the order, and a figure. The question, the alternatives and
+the measurements are unchanged.*
 
 **Alternatives**
 
@@ -12859,19 +12880,45 @@ OQ-DES-OML99.
 
 **Problem**
 
-OpenVSP and this tool draw slightly different surfaces between the same cross-sections. The export therefore adds
-cross-sections (*stations*) inside a span, cut from the FreeCAD solid, until OpenVSP's surface is within the tolerances:
-0.1 % of the body's width or height, whichever is larger, and 3° between the surfaces' directions. It cuts them with planes square to the body's one
-straight axis.
+*Why the export adds stations.* OpenVSP and this tool draw slightly different surfaces between the
+same cross-sections. The export therefore adds cross-sections (*stations*) inside a span, cut from
+the FreeCAD solid, until OpenVSP's surface is within the tolerances: 0.1 % of the body's width or
+height, whichever is larger, and 3° between the surfaces' directions. It cuts them with planes
+square to the body's one straight axis.
 
-Two kinds of body have no such axis. A *stack* places and turns each section from the one before, so a duct can bend. A fuselage can also have
-a station turned about its center, for example to meet a sloping bulkhead. A plane square to a fixed axis then cuts
-such a body askew, crosses the neighboring stations, or misses it.
+*Bodies with no such axis.* Two kinds of body have none. A *stack* places and turns each section
+from the one before, so a duct can bend. A fuselage can also have a station turned about its center,
+for example to meet a sloping bulkhead. A plane square to a fixed axis then cuts such a body askew,
+crosses the neighboring stations, or misses it.
 
-The export therefore writes these bodies with the definition's own stations and no others. On five bent or twisted ducts 2.8 m long and 0.3
-to 0.5 m wide, whose distance tolerances are 0.4 and 0.5 mm, OpenVSP's surface is then 0.7 to 27 mm and 2.8° to 26° off. The check
-reports it, but nothing brings the file within tolerance. Bodies whose stations are all unturned are not
-affected, and today's nose and tail are among them.
+*A worked example* (figure, panel A). A duct 0.4 m wide bends through 90° on a centerline of 1 m
+radius, with the designer's stations every 30°. In the last span, the middle of the centerline is at
+75°, at $x = \sin 75° \times 1$ m = 0.966 m. A plane square to the first station's axis there, the
+line $x$ = 0.966 m seen from above, passes outside the inner wall, whose radius is 0.8 m. It enters
+through the outer wall at 0.288 m and runs along the duct for 0.71 m, through the stations at 60°
+and 90°. In place of a cross-section 0.4 m across it cuts a long sliver that no station can be made
+of.
+
+![a duct bent through 90°, seen from above, cut by planes square to one fixed axis, and by planes that turn with each span](img/oml_layout/turned_station_planes.svg)
+
+*What is done now.* The export writes these bodies with the definition's own stations and no others.
+On five bent or twisted ducts 2.8 m long and 0.3 to 0.5 m wide, whose distance tolerances are 0.4 and
+0.5 mm, OpenVSP's surface is then 0.7 to 27 mm and 2.8° to 26° off. The check reports it, but nothing
+brings the file within tolerance. Bodies whose stations are all unturned are not affected, and
+today's nose and tail are among them.
+
+*Turning planes* (panel B, alternative 3). A plane a fraction $f$ of the way along a span stands
+through the middle of the surface there, and is turned from the first station's orientation toward
+the second's by the fraction $f$ of the turn between them. At $f$ = 0 and 1 it is the stations' own
+plane. Two such planes a distance $\Delta s$ apart along the centerline and turned by Δψ (rad)
+relative to each other meet on a line about $\Delta s/\Delta\psi$ from the centerline, on the inside
+of the bend: the centerline's radius of curvature. They meet inside the body, and the span cannot be
+cut, only where that radius is less than the body's half-width. In the example it is 1 m against a
+half-width of 0.2 m.
+
+*Re-posed 2026-12-21: rewritten to stand alone, with a worked example of a plane square to a fixed
+axis cutting a bent duct, the turning planes and where they meet worked out, and a figure. The
+question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 

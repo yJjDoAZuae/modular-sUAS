@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<rect width="900" height="470" fill="#ffffff"/>
+<text x="20.0" y="30.0" fill="#000000" text-anchor="start" font-weight="bold">A. Level: each quarter point lies between two joints</text>
+<path d="M390.0,134.0 L390.0,132.3 L389.8,130.5 L389.6,128.8 L389.3,127.1 L388.8,125.4 L388.3,123.8 L387.7,122.2 L387.0,120.6 L386.3,119.0 L385.4,117.5 L384.5,116.0 L383.5,114.6 L382.4,113.3 L381.2,112.0 L380.0,110.8 L378.7,109.6 L377.4,108.5 L376.0,107.5 L374.5,106.6 L373.0,105.7 L371.4,105.0 L369.8,104.3 L368.2,103.7 L366.6,103.2 L364.9,102.7 L363.2,102.4 L361.5,102.2 L359.7,102.0 L358.0,102.0 L102.0,102.0 L100.3,102.0 L98.5,102.2 L96.8,102.4 L95.1,102.7 L93.4,103.2 L91.8,103.7 L90.2,104.3 L88.6,105.0 L87.0,105.7 L85.5,106.6 L84.0,107.5 L82.6,108.5 L81.3,109.6 L80.0,110.8 L78.8,112.0 L77.6,113.3 L76.5,114.6 L75.5,116.0 L74.6,117.5 L73.7,119.0 L73.0,120.6 L72.3,122.2 L71.7,123.8 L71.2,125.4 L70.7,127.1 L70.4,128.8 L70.2,130.5 L70.0,132.3 L70.0,134.0 L70.0,326.0 L70.0,327.7 L70.2,329.5 L70.4,331.2 L70.7,332.9 L71.2,334.6 L71.7,336.2 L72.3,337.8 L73.0,339.4 L73.7,341.0 L74.6,342.5 L75.5,344.0 L76.5,345.4 L77.6,346.7 L78.8,348.0 L80.0,349.2 L81.3,350.4 L82.6,351.5 L84.0,352.5 L85.5,353.4 L87.0,354.3 L88.6,355.0 L90.2,355.7 L91.8,356.3 L93.4,356.8 L95.1,357.3 L96.8,357.6 L98.5,357.8 L100.3,358.0 L102.0,358.0 L358.0,358.0 L359.7,358.0 L361.5,357.8 L363.2,357.6 L364.9,357.3 L366.6,356.8 L368.2,356.3 L369.8,355.7 L371.4,355.0 L373.0,354.3 L374.5,353.4 L376.0,352.5 L377.4,351.5 L378.7,350.4 L380.0,349.2 L381.2,348.0 L382.4,346.7 L383.5,345.4 L384.5,344.0 L385.4,342.5 L386.3,341.0 L387.0,339.4 L387.7,337.8 L388.3,336.2 L388.8,334.6 L389.3,332.9 L389.6,331.2 L389.8,329.5 L390.0,327.7 L390.0,326.0 L390.0,134.0" fill="none" stroke="#1f3a5f" stroke-width="2.2"/>
+<path d="M385.0,129.0 L395.0,139.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M385.0,139.0 L395.0,129.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M353.0,97.0 L363.0,107.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M353.0,107.0 L363.0,97.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M97.0,97.0 L107.0,107.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M97.0,107.0 L107.0,97.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M65.0,129.0 L75.0,139.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M65.0,139.0 L75.0,129.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M65.0,321.0 L75.0,331.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M65.0,331.0 L75.0,321.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M97.0,353.0 L107.0,363.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M97.0,363.0 L107.0,353.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M353.0,353.0 L363.0,363.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M353.0,363.0 L363.0,353.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M385.0,321.0 L395.0,331.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M385.0,331.0 L395.0,321.0" fill="none" stroke="#000000" stroke-width="1.6"/>
+<circle cx="390.0" cy="230.0" r="4" fill="#b23a48" stroke="#b23a48" stroke-width="2"/>
+<circle cx="230.0" cy="358.0" r="4" fill="#b23a48" stroke="#b23a48" stroke-width="2"/>
+<circle cx="70.0" cy="230.0" r="4" fill="#b23a48" stroke="#b23a48" stroke-width="2"/>
+<circle cx="230.0" cy="102.0" r="4" fill="#b23a48" stroke="#b23a48" stroke-width="2"/>
+<text x="402.0" y="234.0" fill="#b23a48" text-anchor="start">t = 0</text>
+<text x="230.0" y="380.0" fill="#b23a48" text-anchor="middle">t = 1</text>
+<text x="58.0" y="234.0" fill="#b23a48" text-anchor="end">t = 2</text>
+<text x="230.0" y="90.0" fill="#b23a48" text-anchor="middle">t = 3</text>
+<text x="460.0" y="30.0" fill="#000000" text-anchor="start" font-weight="bold">B. Turned 8° (drawn large; 2° in the text)</text>
+<path d="M815.1,112.7 L814.8,111.0 L814.4,109.3 L813.9,107.6 L813.4,106.0 L812.7,104.4 L812.0,102.8 L811.2,101.3 L810.3,99.8 L809.3,98.3 L808.3,97.0 L807.1,95.7 L805.9,94.4 L804.7,93.2 L803.3,92.1 L802.0,91.1 L800.5,90.1 L799.0,89.2 L797.5,88.4 L795.9,87.7 L794.3,87.0 L792.7,86.5 L791.0,86.0 L789.3,85.7 L787.6,85.4 L785.9,85.2 L784.1,85.1 L782.4,85.1 L780.7,85.2 L778.9,85.4 L525.4,121.1 L523.7,121.3 L522.0,121.7 L520.4,122.2 L518.7,122.8 L517.1,123.4 L515.5,124.1 L514.0,125.0 L512.5,125.9 L511.1,126.8 L509.7,127.9 L508.4,129.0 L507.2,130.2 L506.0,131.5 L504.9,132.8 L503.8,134.2 L502.9,135.6 L502.0,137.1 L501.2,138.7 L500.4,140.2 L499.8,141.8 L499.3,143.5 L498.8,145.2 L498.4,146.9 L498.2,148.6 L498.0,150.3 L497.9,152.0 L497.9,153.7 L498.0,155.5 L498.2,157.2 L524.9,347.3 L525.2,349.0 L525.6,350.7 L526.1,352.4 L526.6,354.0 L527.3,355.6 L528.0,357.2 L528.8,358.7 L529.7,360.2 L530.7,361.7 L531.7,363.0 L532.9,364.3 L534.1,365.6 L535.3,366.8 L536.7,367.9 L538.0,368.9 L539.5,369.9 L541.0,370.8 L542.5,371.6 L544.1,372.3 L545.7,373.0 L547.3,373.5 L549.0,374.0 L550.7,374.3 L552.4,374.6 L554.1,374.8 L555.9,374.9 L557.6,374.9 L559.3,374.8 L561.1,374.6 L814.6,338.9 L816.3,338.7 L818.0,338.3 L819.6,337.8 L821.3,337.2 L822.9,336.6 L824.5,335.9 L826.0,335.0 L827.5,334.1 L828.9,333.2 L830.3,332.1 L831.6,331.0 L832.8,329.8 L834.0,328.5 L835.1,327.2 L836.2,325.8 L837.1,324.4 L838.0,322.9 L838.8,321.3 L839.6,319.8 L840.2,318.2 L840.7,316.5 L841.2,314.8 L841.6,313.1 L841.8,311.4 L842.0,309.7 L842.1,308.0 L842.1,306.3 L842.0,304.5 L841.8,302.8 L815.1,112.7" fill="none" stroke="#1f3a5f" stroke-width="2.2"/>
+<path d="M810.1,107.7 L820.1,117.7" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M810.1,117.7 L820.1,107.7" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M773.9,80.4 L783.9,90.4" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M773.9,90.4 L783.9,80.4" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M520.4,116.1 L530.4,126.1" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M520.4,126.1 L530.4,116.1" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M493.2,152.2 L503.2,162.2" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M493.2,162.2 L503.2,152.2" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M519.9,342.3 L529.9,352.3" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M519.9,352.3 L529.9,342.3" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M556.1,369.6 L566.1,379.6" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M556.1,379.6 L566.1,369.6" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M809.6,333.9 L819.6,343.9" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M809.6,343.9 L819.6,333.9" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M836.8,297.8 L846.8,307.8" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M836.8,307.8 L846.8,297.8" fill="none" stroke="#000000" stroke-width="1.6"/>
+<circle cx="783.4" cy="85.1" r="4" fill="#b23a48" stroke="#b23a48" stroke-width="2"/>
+<circle cx="556.6" cy="374.9" r="4" fill="#b23a48" stroke="#b23a48" stroke-width="2"/>
+<circle cx="828.4" cy="207.7" r="4" fill="none" stroke="#2a7f62" stroke-width="2"/>
+<circle cx="687.8" cy="356.8" r="4" fill="none" stroke="#2a7f62" stroke-width="2"/>
+<circle cx="511.6" cy="252.3" r="4" fill="none" stroke="#2a7f62" stroke-width="2"/>
+<circle cx="652.2" cy="103.2" r="4" fill="none" stroke="#2a7f62" stroke-width="2"/>
+<text x="803.4" y="71.1" fill="#b23a48" text-anchor="end">highest point: past the joint, on the corner</text>
+<text x="548.6" y="396.9" fill="#b23a48" text-anchor="middle">lowest point: likewise</text>
+<text x="652.2" y="125.2" fill="#2a7f62" text-anchor="middle">side middle</text>
+<text x="20.0" y="420.0" fill="#777777" text-anchor="start">Crosses: the joints where a straight side meets a corner, numbered the same on every station of the span. Red: the highest and lowest points,</text>
+<text x="20.0" y="438.0" fill="#777777" text-anchor="start">where the quarter points go now. Green circles: the middles of the sides, where alternative 2 puts them; they always lie between the same two joints.</text>
+</svg>
