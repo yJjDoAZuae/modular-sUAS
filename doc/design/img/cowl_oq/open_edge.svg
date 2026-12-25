@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="400" viewBox="0 0 920 400" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<rect width="920" height="400" fill="#ffffff"/>
+<text x="20.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">A. A closed shell: every edge borders two faces</text>
+<path d="M150.0,95.0 L240.9,147.5 L150.0,200.0 L59.1,147.5 Z" fill="#dfe7f1" stroke="#1f3a5f" stroke-width="1.5"/>
+<path d="M59.1,252.5 L150.0,305.0 L150.0,200.0 L59.1,147.5 Z" fill="#c9d6e6" stroke="#1f3a5f" stroke-width="1.5"/>
+<path d="M240.9,252.5 L150.0,305.0 L150.0,200.0 L240.9,147.5 Z" fill="#b7c8dc" stroke="#1f3a5f" stroke-width="1.5"/>
+<path d="M240.9,147.5 L150.0,200.0" fill="none" stroke="#2a7f62" stroke-width="4"/>
+<path d="M195.5,173.8 L275.0,133.8" fill="none" stroke="#2a7f62" stroke-width="0.8"/>
+<text x="280.0" y="129.8" fill="#2a7f62" text-anchor="start">this edge is shared by</text>
+<text x="280.0" y="143.8" fill="#2a7f62" text-anchor="start">the top and the side face</text>
+<text x="470.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">B. One open edge: it borders one face only</text>
+<path d="M600.0,95.0 L690.9,147.5 L600.0,200.0 L509.1,147.5 Z" fill="#dfe7f1" stroke="#1f3a5f" stroke-width="1.5"/>
+<path d="M509.1,252.5 L600.0,305.0 L600.0,200.0 L509.1,147.5 Z" fill="#c9d6e6" stroke="#1f3a5f" stroke-width="1.5"/>
+<path d="M690.9,252.5 L600.0,305.0 L600.0,200.0 L690.9,147.5 Z" fill="#b7c8dc" stroke="#1f3a5f" stroke-width="1.5"/>
+<path d="M656.4,167.4 L634.6,180.1" fill="none" stroke="#b23a48" stroke-width="5"/>
+<path d="M645.5,173.8 L725.0,133.8" fill="none" stroke="#b23a48" stroke-width="0.8"/>
+<text x="730.0" y="115.8" fill="#b23a48" text-anchor="start">along this stretch only the</text>
+<text x="730.0" y="129.8" fill="#b23a48" text-anchor="start">top face is attached: an edge</text>
+<text x="730.0" y="143.8" fill="#b23a48" text-anchor="start">with one face, 1.05867 mm long</text>
+<path d="M645.5,231.5 L725.0,261.5" fill="none" stroke="#1f3a5f" stroke-width="0.8"/>
+<text x="730.0" y="265.5" fill="#1f3a5f" text-anchor="start">the side face, an extruded</text>
+<text x="730.0" y="279.5" fill="#1f3a5f" text-anchor="start">wall</text>
+<text x="20.0" y="350.0" fill="#000000" text-anchor="start">Schematic. Faces are the pieces of surface; edges are the curves where they meet. A shell encloses volume only if every edge has a face on each side.</text>
+<text x="20.0" y="368.0" fill="#000000" text-anchor="start">In B the stretch is drawn far longer than it is. Of the cavity's 3 164 edges, 3 163 border two faces and one borders a single face, which</text>
+<text x="20.0" y="386.0" fill="#000000" text-anchor="start">lies on an extruded wall at one end of the fitted interior. FreeCAD's isValid() passes the shape all the same.</text>
+</svg>

@@ -4348,17 +4348,30 @@ available and is not in this question's gift.
 
 **Problem**
 
-Both cowl cells are built by cutting a fitted interior solid out of a buttress-notched blank. The
-intermediate result of that cut — the **cavity** — is checked four ways by the construction, one of
-which is `Shape.isValid()`, FreeCAD's wrapper over the kernel's own shape checker. Every
-`tail_shell` build reports `cavity closed: 1 solids, valid=True`.
+**Terms.** A solid in FreeCAD is bounded by a *shell*: a set of *faces*, the pieces of surface, joined
+along *edges*, the curves where two faces meet. A shell encloses a volume only if it is *closed*: every
+edge has a face on each side, so it borders exactly two faces (figure, panel A). An edge that borders
+one face is an *open edge*, a place where the boundary has a gap, however narrow (panel B). A
+*boolean* is a cut, union or intersection of two solids.
 
-**Measured 2026-10-12 on `tail_shell` at `U` = 0.5: that cavity has an open boundary in it.** Of its
-3 164 distinct edges, exactly one is adjacent to a single face rather than the two that every edge of
-a closed shell must have. It is 1.05867 mm long and lies on a `SurfaceOfExtrusion` face — one of the
-end-overrun walls the fitted interior is extended by. Four alternative explanations were tested and
+**What is checked.** Both cowl cells are built by cutting a fitted interior solid out of a blank whose
+exterior carries the buttress notches. The intermediate result of that cut, the **cavity**, is
+checked four ways by the construction. One of them is `Shape.isValid()`, FreeCAD's wrapper over the
+geometry engine's (the *kernel's*) own shape checker. Every `tail_shell` build reports
+`cavity closed: 1 solids, valid=True`.
+
+**Measured 2026-10-12 on `tail_shell` at `U` = 0.5 (the unit size, the multiplier that scales the
+airframe): that cavity has an open edge.** Counting, for each distinct edge, the faces it borders:
+3 163 of its 3 164 edges border two faces, and exactly one borders a single face. It is 1.05867 mm long
+and lies on a `SurfaceOfExtrusion` face, a surface swept by moving a curve along a straight line:
+a wall of one of the *end overruns*, the fitted interior's two end faces extruded 1 mm outward
+along the part's axis.
+
+![a closed shell in which every edge borders two faces, and a shell in which a stretch of one edge borders only one face](img/cowl_oq/open_edge.svg)
+ Four alternative explanations were tested and
 all four are excluded: it is not a parameterization pole (it has length), not an artifact of the
-measurement's own edge matching (the kernel's `ancestorsOfType` independently reports one face), not
+measurement's own edge matching (the kernel's own query for the faces around an edge,
+`ancestorsOfType`, independently reports one face), not
 a stray face left beside the solid by a boolean (1 060 of 1 060 faces belong to a solid), and not a
 periodic surface's closing seam (the surface is periodic in neither direction). The full evidence,
 including two errors in the first version of the diagnosis, is
@@ -4380,6 +4393,10 @@ anywhere (OQ-DES-CW26).
 would **fail every `tail_shell` build today**, on configurations whose finished walls are sound by
 every other measure. So the choice is not "should the construction be correct" but "what should it
 refuse", and refusing a build that produces a good part has a real cost.
+
+*Re-posed 2026-12-25: given its terms (shell, face, edge, closed, open edge, boolean, kernel, unit
+size, extruded surface, end overrun), the closed-shell rule as a count with the measured numbers, and
+a figure. The question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
