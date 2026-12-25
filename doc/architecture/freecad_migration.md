@@ -3214,46 +3214,120 @@ the cowl kinds at several `U`.
 
 **Problem**
 
-[OQ-ARCH-19](#open-questions) decided when two builds of one part are the same part: the
-symmetric difference `XOR / (A · 100U)` at most **1.0e-6**, and no sampled surface gap over
-**5.0e-5** of `100U`. Both numbers come from `solid_measure.surface_difference`, which
-estimates them by scattering points over one solid's surface and measuring each one's distance
-to the other solid. The decision fixed the two **thresholds**. It did not fix the **sampling** —
-how many points, under which random seed, and how repeated estimates combine.
-`SURFACE_SAMPLES` defaults to 800 and the function's `seed` defaults to 99, both by
-convenience rather than by decision.
+This question is about how two builds of the same part are compared, and specifically about
+the random sampling inside that comparison. Some terms first.
 
-Near the thresholds, that omission decides the answer. Measured 2026-09-12 on the first pair
-IP-FC-117's soak judged — two independent builds of `nose_cowl_shell` at `U` = 0.5:
+- A **build** is one run of the FreeCAD generator producing a solid. Two builds from
+  identical inputs ought to be the same part, but the kernel's surface fitting can make them
+  differ very slightly.
+- The **soak** (plan item IP-FC-117) builds each part several times and asks whether the
+  builds reproduce. `freecad/soak_compare.py` judges each pair of builds.
+- The **gap** at a point on one build's surface is its distance to the other build's
+  surface, written $d$ and measured in millimeters.
+- The **symmetric difference** of two solids is the material in one and not in the other.
+  For two nearly identical solids it is a thin band over their shared surface, and its
+  volume, $V_{\mathrm{XOR}}$, is the gap integrated over that surface.
+- $A$ is the surface area of the first build, in square millimeters. $L = 100U$ millimeters
+  is the unit width of the part, where $U$ is the size multiplier, so $L$ = 50 mm at
+  $U$ = 0.5.
+- A **seed** is the number that starts a pseudo-random number generator. The same seed
+  always produces the same sequence of random numbers.
 
-| samples | seed | `XOR / (A · 100U)` | `max gap / (100U)` |
-| ---: | ---: | ---: | ---: |
-| 400 | 99 | 7.369e-07 | 5.002e-05 |
-| 800 | 99 | 6.889e-07 | 5.002e-05 |
-| 1200 | 99 | 7.434e-07 | 5.002e-05 |
-| 2400 | 99 | 7.027e-07 | 5.002e-05 |
-| 800 | 7 | **1.087e-06** | **5.284e-05** |
-| 800 | 1234 | 7.010e-07 | 4.940e-05 |
+**The criterion.** [OQ-ARCH-19](#open-questions) decided that two builds are the same part
+when both of these ratios are within their limits:
 
-Two things fall out. **The gap half does not converge with sample count**, because it is a
-maximum and a maximum cannot average down — here it is pinned at 0.00250 mm from 400 samples
-on, since it is finding a real, spatially extended feature of the gap field rather than a rare
-outlier. **And both halves move with the seed**, far enough to cross both thresholds: the XOR
-ratio spans 6.889e-07 to 1.087e-06 across a 1.0e-6 bar, and the gap ratio 4.940e-05 to
-5.284e-05 across a 5.0e-5 bar. One run of one comparison returns "same part" or "differs"
-according to which seed it was handed.
+$$
+r_{\mathrm{mean}} = \frac{V_{\mathrm{XOR}}}{A\,L} \le 1.0\times10^{-6},
+\qquad
+r_{\mathrm{max}} = \frac{\max |d|}{L} \le 5.0\times10^{-5}
+$$
 
-This only bites near the bar. The tail pair at `U` = 1 that calibrated the thresholds measured
-2.45e-7 and 1.28e-5, about four times inside, and no plausible seed moves that.
+Since $V_{\mathrm{XOR}} = \int |d|\,\mathrm{d}A$, the first ratio is the mean gap over the
+surface divided by $L$; the second is the largest gap divided by $L$.
 
-**A related observation, offered as a hypothesis and not as a finding, because it rests on one
-pair.** The gap threshold scales the allowed gap with `U`: 5.0e-5 × `100U` is 2.5 µm at
-`U` = 0.5, 5 µm at `U` = 1 and 20 µm at `U` = 4. If build-to-build disagreement is set by the
-fit's own **absolute** tolerance τ = 0.05 mm rather than by how big the part is, then the
-disagreement is roughly constant in millimeters and a `U`-normalized budget is hardest to meet
-on the smallest parts. The one pair measured is consistent with that — the `U` = 0.5 nose uses
-100 % of its budget where the `U` = 1 tail used 26 % — and IP-FC-117's soak is exactly the
-evidence that would establish or refute it. **It should not be decided ahead of that run.**
+**How they are measured.** `solid_measure.surface_difference()` cannot integrate the gap
+exactly, so it samples it. It draws $N$ points scattered at random over the first build's
+surface, evenly by area, and measures the gap $d_i$ at each. Then
+
+$$
+V_{\mathrm{XOR}} \approx A\cdot\frac{1}{N}\sum_{i=1}^{N}|d_i|,
+\qquad
+\text{standard error} = \frac{A\,\sigma}{\sqrt{N}},
+\qquad
+\max|d| \approx \max_i |d_i|
+$$
+
+where $\sigma$ is the spread (standard deviation) of the $|d_i|$. The mean has a standard
+error that shrinks as more points are drawn. The maximum does not: it is only the largest
+gap among the points drawn, so it can only be **at or below** the true largest gap. A
+sampled maximum over the limit proves that a gap over the limit exists; a sampled maximum
+under the limit proves nothing about the points not drawn.
+
+![how sampling measures the gap, and six measured runs](img/arch_oq/reproducibility_sampling.svg)
+
+**What OQ-ARCH-19 did not fix.** It fixed the two limits. It did not fix the sampling: how
+many points, which seeds, and how the results of several seeds combine into one verdict.
+`surface_difference()` itself defaults to $N$ = 800 (`SURFACE_SAMPLES`) and seed 99, chosen
+for convenience. `soak_compare.py` already goes further, without a decision behind it: it
+runs 800 points at each of three seeds (99, 7 and 1234), and reports **SAME PART** if every
+seed passes both limits, **DIFFERS** if none does, and **MARGINAL** otherwise.
+
+**Worked example: the pair that exposed this.** Measured 2026-09-12 on the first pair the
+soak judged, two independent builds of `nose_cowl_shell` at $U$ = 0.5. Here $L$ = 50 mm,
+so the limits are a mean gap of $1.0\times10^{-6}\times 50$ = 5.0e-5 mm (0.05 µm) and a
+largest gap of $5.0\times10^{-5}\times 50$ = 2.5e-3 mm (2.5 µm).
+
+| samples | seed | $r_{\mathrm{mean}}$ | mean gap (µm) | $r_{\mathrm{max}}$ | largest gap found (µm) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 400 | 99 | 7.369e-07 | 0.0368 | 5.002e-05 | 2.501 |
+| 800 | 99 | 6.889e-07 | 0.0344 | 5.002e-05 | 2.501 |
+| 1200 | 99 | 7.434e-07 | 0.0372 | 5.002e-05 | 2.501 |
+| 2400 | 99 | 7.027e-07 | 0.0351 | 5.002e-05 | 2.501 |
+| 800 | 7 | **1.087e-06** | 0.0544 | **5.284e-05** | 2.642 |
+| 800 | 1234 | 7.010e-07 | 0.0351 | 4.940e-05 | 2.470 |
+
+Under `soak_compare.py`'s rule this pair is MARGINAL: seed 1234 passes both limits, seed 99
+fails the largest-gap limit by 0.001 µm, and seed 7 fails both. One run with one seed would
+have said "same part" or "differs" depending only on which seed it was given.
+
+Two readings of the table need care.
+
+- **The largest gap does not change from 400 to 2,400 points at seed 99, but that is not
+  convergence.** Each point uses a fixed count of three random numbers, so with one seed the
+  first 400 points of a 2,400-point run are the same 400 points as the 400-point run. The
+  largest gap stayed at 2.501 µm only because the 2,000 extra points found nothing larger.
+  Seed 7 found 2.642 µm in 800 points, so larger gaps exist and occupy a small part of the
+  surface. (The comment beside `SEEDS` in `soak_compare.py`, and the earlier posing of this
+  question, read the unchanging maximum as a large feature already found; the seed 7 run
+  shows otherwise.)
+- **By the lower-bound argument above, this pair's largest gap is at least 2.642 µm**, over
+  the 2.5 µm limit. Two of the three seeds prove a real exceedance, so on the largest-gap
+  half the pair differs; MARGINAL describes the seeds' disagreement, not a doubt about the
+  part. Only the mean half can honestly straddle its limit, because only it is an estimate
+  with error on both sides.
+
+This only matters near the limits. The tail pair at $U$ = 1 that calibrated them measured
+$r_{\mathrm{mean}}$ = 2.45e-7 and $r_{\mathrm{max}}$ = 1.28e-5, about four times inside,
+and no seed is likely to move that.
+
+**A related hypothesis, not a finding, because it rests on one pair.** The largest-gap limit
+scales with the part: $5.0\times10^{-5}\cdot L$ is 2.5 µm at $U$ = 0.5, 5 µm at $U$ = 1 and
+20 µm at $U$ = 4. If the disagreement between builds is set by the surface fit's own fixed
+tolerance, τ = 0.05 mm, rather than by the size of the part, then it is roughly constant in
+millimeters and the smallest parts have the least room. The one pair measured fits that: the
+$U$ = 0.5 nose uses about 106 % of its budget (2.642 of 2.5 µm) where the $U$ = 1 tail used
+26 %. IP-FC-117's full soak, not yet run, is the evidence that would settle it, and it should
+not be decided ahead of that run.
+
+Nothing is blocked on this question. It decides how the soak's verdicts are read, and so
+whether a pair near the limits counts as reproducing.
+
+*Re-posed 2026-12-25: rewritten to define its terms, write out the estimates, convert the
+measurements to micrometers, and draw the method. It corrects the earlier reading that the
+unchanging seed 99 maximum showed a large feature already found: the runs share their first
+400 points, and seed 7 found a larger gap. Because a sampled maximum is a lower bound,
+alternative 6 was added, and the recommendation moved to it. It also records that
+`soak_compare.py` already applies alternatives 1 and 5.*
 
 **Alternatives**
 
@@ -3294,13 +3368,34 @@ evidence that would establish or refute it. **It should not be decided ahead of 
    decision to every future reader of the report.
    *Prerequisites.* None stated.
 
+6. **Judge each half by what it can prove.** For the largest gap, a pair fails if any seed
+   finds a gap over the limit, because a sampled maximum is a lower bound on the true one;
+   it passes only if no seed does, and that pass means "no exceedance among the points
+   drawn". For the mean gap, pool every seed's points into one mean (with equal $N$ and the
+   same $A$, the average of the seeds' ratios) and compare that with its limit. On the
+   worked example: seeds 99 and 7 both find gaps over 2.5 µm, so the pair DIFFERS; the
+   pooled mean ratio is $(6.889 + 10.87 + 7.010)	imes10^{-7}/3$ = 8.26e-7, inside its limit.
+   *Benefits.* each verdict says only what its statistic can support: a failure of the
+   largest-gap half is a proven gap, not a seed's opinion, and the mean is estimated from
+   all 2,400 points rather than judged three times on 800. It removes MARGINAL from the
+   largest-gap half, where it was never a real doubt.
+   *Drawbacks.* stricter than the single-seed run the 5.0e-5 limit was calibrated against,
+   so pairs near that limit that passed before will now fail, and if the $U$ hypothesis above
+   holds those will mostly be the smallest parts. A pass of the largest-gap half remains a
+   weaker statement than a failure.
+   *Prerequisites.* None.
+
 **Recommendation**
 
-**Alternative 1, with alternative 5 kept alongside it.** Writing down the sampling protocol
-costs nothing, is precisely what the criterion is missing, and leaves thresholds that were set
-by measurement untouched. Keeping `MARGINAL` as a reportable verdict is the honest treatment of
-pairs the method genuinely cannot separate from the bar, rather than forcing them one way on
-the strength of a seed.
+**Alternative 6, with alternative 1's fixed sample count and seeds written into the
+criterion.** The earlier recommendation (alternatives 1 and 5, which `soak_compare.py`
+already applies) rested on reading the largest gap as a seed-dependent estimate that can err
+either way. It cannot: a sampled maximum only ever underestimates, so a seed that finds a gap
+over the limit has found a real one, and calling that pair MARGINAL reports a known failure
+as a doubt. Alternative 6 keeps the three seeds of 800 points, judges the mean on all of them
+together, and lets any proven exceedance fail the pair. If the soak then fails the small
+parts systematically, that is evidence about the limit's scaling with $U$, the hypothesis
+above, and belongs to a revisit of OQ-ARCH-19 rather than to a looser sampling rule.
 
 ### OQ-ARCH-22 — How does the pytest tier reach FreeCAD? — RESOLVED 2026-10-06
 
