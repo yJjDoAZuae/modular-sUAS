@@ -13437,14 +13437,46 @@ Both have degree 9 around the body. By length, beside a `polygon`, a `hermite_sp
 
 **Problem**
 
-A body can close to a point, a *tip*. The tip sets how the surface leaves it on each of four sides: an angle and a
-strength, say steeper on top than at the bottom. The surface in between is given by an ellipse-like rule built from the
-two sides bounding each quarter (§3.3 item 10). Where the top and the bottom differ, the rule changes from the one to the other at the right and left
-sides' middles. The surface's direction there is the same from both quarters, but how fast it changes is not.
+*A tip and its sides.* A body can close to a point, a *tip*. The tip sets how the surface leaves it on
+each of four sides, right, bottom, left and top: an angle θ and a strength $S$, say steeper on top
+than at the bottom. A point has no outline, so a unit circle $\mathbf{p} = (p_y, p_z)$ stands in for
+it. In each quarter, the surface leaves the tip with the derivative (§3.3 item 10)
 
-Where the next station's outline crosses those middles squarely, as an upright rounded rectangle or a circle does, this makes no crease. Where it does not,
-because the station is sheared (*skew*), tapered (*keystone*) or turned about the axis (*rolled*), a crease runs along the body from the tip: 0.6° to 0.7° to a skewed or keystoned
-station, 0.8° to 1.6° where the station is rolled by 15°, and up to 3.6° at 45°. Tips whose opposite sides agree have none. Today's nose and tail do not close to a point.
+$$
+\mathbf{D} = \ell\Big[\big(S_y\cos\theta_y\,p_y^2 + S_z\cos\theta_z\,p_z^2\big)\,\hat{\mathbf{a}}
++ S_y\sin\theta_y\,p_y\,\hat{\mathbf{e}}_y + S_z\sin\theta_z\,p_z\,\hat{\mathbf{e}}_z\Big],
+$$
+
+where the subscripts $y$ and $z$ name the two sides that bound the quarter (right or left, and top
+or bottom), $\hat{\mathbf{e}}_y$ and $\hat{\mathbf{e}}_z$ are the unit vectors across the body toward
+them, $\hat{\mathbf{a}}$ is along the body and ℓ (m) is the length scale. The part across the body
+traces a quarter of an ellipse whose half axes are the two sides' $\ell S\sin\theta$.
+
+*Where the crease comes from.* At the right side's middle, $p_z$ = 0, so $\mathbf{D}$ is the same
+from the top quarter and the bottom one. But how fast $\mathbf{D}$ changes going around the tip is
+not. With ψ the angle around, the rate there is $\ell S_{\text{top}}\sin\theta_{\text{top}}$ straight
+up on the top side of the middle and $\ell S_{\text{bottom}}\sin\theta_{\text{bottom}}$ straight up on
+the bottom side. It jumps by the difference. Where the next station's outline crosses the middle
+squarely, as an upright rounded rectangle or a circle does, its side there is vertical, the jump runs
+along it, and it only slides points along the side within the surface: no crease. Where the station is
+sheared (*skew*), tapered (*keystone*) or turned about the axis (*rolled*), its side there leans, part
+of the jump crosses it, and a crease runs along the body from the tip.
+
+*A worked example* (figure). A tip leaves at 20° on the right and left, 30° on top and 10° at the
+bottom, with $S$ = 1 and ℓ = 60 mm. The ellipse's half axes are 20.5 mm across, 30.0 mm up and
+10.4 mm down. At the right side's middle the rate around the tip jumps from 10.4 to 30.0 mm per
+radian, by 19.6 mm per radian, straight up. Beside a station rolled 15°, $19.6 \sin 15°$ = 5.1 mm per
+radian of it crosses the station's side.
+
+![the part of a tip's derivative across the body, two half ellipses of different heights meeting at the side's middles, and the jump in its rate beside an upright and a rolled side](img/oml_layout/tip_rate_jump.svg)
+
+*How large.* 0.6° to 0.7° to a skewed or keystoned station, 0.8° to 1.6° where the station is rolled
+by 15°, and up to 3.6° at 45°. Tips whose opposite sides agree have none. Today's nose and tail do
+not close to a point.
+
+*Re-posed 2026-12-25: rewritten to stand alone, with the tip's derivative written out, why the rate
+jumps at the side's middles and when that creases, a worked example and a figure. The question, the
+alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
