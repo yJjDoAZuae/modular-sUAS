@@ -13634,20 +13634,60 @@ With the body leaving at 0.12 rad the figures are of the same order, and alterna
 
 **Problem**
 
-A rounded rectangle has four corners and four sides, and the loft gives each corner and each half of a side its own surface along
-the body. The two meet at a line along the body, a *joint*. A corner radius may be as large as half the section's height. The two corners on
-that side then meet, and nothing is left of the straight side between them: a capsule-shaped section, which is a common one for a fuselage.
+*Corners, sides and joints.* A rounded rectangle has four corners and four sides. The loft, the
+surface that blends one station's outline into the next along the body, gives each corner and each
+half of a side its own piece of surface. Neighboring pieces meet along a line that runs the length of
+the span, a *joint*.
 
-Beside a circle, a free-form section or another section without that side, this is built: the side has no length at either station and
-gets no surface. Beside a section that has a straight part there, the side's surface starts from a point and opens out. No rule is
-decided for that. Along a joint the loft matches how fast the two surfaces' own parameters run, so that they join without a crease, and a
-side without length has no speed to match.
+*The capsule.* A corner radius may be as large as half the section's height. The two corners on each
+side then meet at the side's middle, and nothing is left of the straight side between them. The
+result is a capsule-shaped section, a common one for a fuselage. Beside a circle, a free-form section
+or another section without that side, this is built: the side has no length at either station and
+gets no surface. Beside a section that has a straight part there, the side's piece of surface starts
+from a point at the capsule and opens out to the straight part at the next station (figure, drawn to other sizes than
+the example below). No rule is decided for how.
 
 ![a capsule-shaped station and one with straight, leaning sides, and the side opening out between them](img/oml_layout/side_opening.svg)
 
-A side that is very short but not absent has the same trouble. Its speed must be raised so much to match the corner's that its surface exceeds FreeCAD's degree limit of 25:
-beside a rounded rectangle when its straight part is less than about 2 % of the height, and beside a section with square corners, less than about 5 %. Both
-cases are refused. Today's nose and tail have neither.
+*How the loft keeps a joint smooth.* Each piece of surface is drawn by two numbers, one along the
+body and one around it. Its *speed* around the body is how far a point moves per unit of the number
+around it. Two pieces meet without a crease where, along their joint, they move in the same direction
+around the body. The loft ensures this by matching their speeds at the joint, so that the two
+directions are blended alike from one station to the next. A side with no length at the capsule has
+no speed there to match.
+
+*Leaning sides.* A station's sides lean when it is tapered sideways or sheared. A *keystone* $k$ (0.5
+for a rectangle) makes the top and bottom widths differ by $2(1 - 2k)\,w$, and a *skew* $k_s$ shifts
+the top sideways by $k_s w$, so on a section of width $w$ and height $h$ the sides lean by
+
+$$
+\beta = \arctan\frac{(1 - 2k)\,w}{h} \qquad\text{or}\qquad \beta = \arctan\frac{k_s\,w}{h}.
+$$
+
+*Where a crease would come from.* At the capsule station the corner reaches the side's middle going
+straight up. At the next station the corner meets the straight side in line with it, leaning by β.
+Between them, the corner's direction at the joint turns from straight up to the lean. Left to itself,
+the side's piece has no direction of its own at the capsule, where it is a point, so it takes the next
+station's direction, the lean, all along the span. Beside the capsule the two directions then differ
+by β, and a crease runs along each joint, largest there and fading to nothing at the next station.
+Where the two stations' sides are parallel, β is zero and nothing creases.
+
+*A worked example.* A 100 mm × 80 mm capsule (corners of 40 mm), 60 mm from an 80 mm × 64 mm
+rounded rectangle with 12 mm corners and a keystone of 0.4. The rounded station's sides lean by
+$\arctan(0.2 \times 80/64)$ = 14.0°, and the crease beside the capsule, built with the side left
+unmatched, is 14.5°. At a keystone of 0.3 the lean is 26.6° and the crease 28.4°; at a skew of 0.3,
+20.6° and 22.7°. The crease is within 2° of the lean in each case.
+
+*A side that is short but not absent.* Matching its speed then needs a surface of very high degree
+around the body (the degree is the highest power in the polynomial that draws the surface). As the
+straight part shrinks to 5 %, 2 % and 1 % of the height, the degree needed rises to 9, 19 and past
+FreeCAD's limit of 25. Beside a rounded rectangle the limit is passed below about 2 % of the height,
+and beside a section with square corners, below about 5 %. Both cases are refused today, as is the
+capsule. Today's nose and tail have neither.
+
+*Re-posed 2026-12-25: rewritten to stand alone, with the joint, speed, keystone, skew and degree
+defined, why the crease is about the lean of the sides, and a worked example. The question, the
+alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
@@ -13701,19 +13741,57 @@ built in FreeCAD. Its patches are of the same kind as alternative 2's, with a hi
 
 **Problem**
 
-Every section of OpenVSP's Cobra is a superellipse, whose exponent sets how square it is: at 2 it is an ellipse, and above 2 its top and sides grow
-flatter. The exponent may change along the body, from the nose's value to the aft end's. FreeCAD builds the body as one smooth surface along its length, fitted to the
+*The Cobra and its sections.* A Cobra is one of OpenVSP's body types: a body defined by a formula,
+not by stations. Its cross-section at each place along the body is a *superellipse* in each half,
+above and below the middle. With $y$ (m) across and $z$ (m) up from the section's center, $a$ (m)
+the half-width and $b$ (m) the half-height, the section is
+
+$$
+\left|\frac{y}{a}\right|^n + \left|\frac{z}{b}\right|^n = 1,
+$$
+
+where the *exponent* $n$ sets how square it is. At $n$ = 2 it is an ellipse; above 2 its top and
+sides grow flatter, toward a rectangle. The exponent may change along the body, from the nose's
+value to the aft end's. FreeCAD builds the body as one smooth surface along its length, fitted to the
 formula within 0.002 % of the body's size.
 
-At an exponent of exactly 2 the section's curvature at its top, and at its other three axis points, is an ellipse's. Just above 2 it is zero there: that is a defining
-feature of the superellipse, and is kept (§3.5, decided in OQ-DES-OML70). So at the station where the exponent leaves 2 the curvature at those four points steps from the ellipse's to zero,
-within a width of at most 0.01 of the half-width. One surface that is continuous in curvature cannot hold both. Panel A of the figure shows the curvature beside the top for exponents of 2, 2.01 and 2.1.
+*The curvature at the top.* The *curvature* of the section at a point is one over the radius of the
+circle that fits it best there. Near the top, solving for $z$ and keeping the leading term in small
+$y$,
+
+$$
+z = b\left(1 - \left|\frac{y}{a}\right|^n\right)^{1/n} \approx b - \frac{b}{n}\left|\frac{y}{a}\right|^n,
+\qquad
+\kappa \approx |z''| = \frac{b\,(n - 1)}{a^2}\left|\frac{y}{a}\right|^{n-2}.
+$$
+
+As a fraction of the ellipse's curvature at its top, $b/a^2$, this is $(n - 1)\,|y/a|^{n-2}$. At
+$n$ = 2 it is 1 everywhere near the top. For any $n$ above 2 it is 0 at $y$ = 0 itself, since
+$|y/a|^{n-2}$ is, but rises steeply beside it. The same holds at the bottom and at both sides, the
+four *axis points*. That zero is a defining feature of the superellipse, and the design keeps it
+(§3.5, decided in OQ-DES-OML70).
+
+*A worked example* (figure, panel A). At $n$ = 2.1 the curvature is 0.74 of the ellipse's at a
+fiftieth of the half-width from the top, 0.69 at a hundredth, 0.51 at 0.0005 of it, and 0 on the axis.
+At $n$ = 2.01 it is 0.97 at a hundredth and still 0.80 at $10^{-10}$ of the half-width: nearly all
+of the fall to zero happens in a width too small to draw.
+
+*Why one surface cannot hold it.* Where the exponent leaves 2, the curvature at the four axis points
+steps from the ellipse's, on the side where $n$ = 2, to zero just past it. One surface whose
+curvature is continuous cannot follow a step. So a single surface fitted along the whole body cannot
+meet the fit's limits on both sides of that station.
 
 ![curvature beside the axis for exponents at and above 2, the top of the section at and just above an exponent of 1, and the two ways to join the surfaces at the station](img/oml_approximated/kind_change.svg)
 
-Every Cobra is affected whose exponent is 2 or less at one end and above 2 at the other, above or below: a round nose that becomes a squarish body is a
-common one. They are refused until this is decided. A Cobra whose exponent stays above 2, or at 2 or below, is built. The sections on
-either side of the station stay as decided in both alternatives: an ellipse at 2, and zero curvature on the axes above it.
+*What is affected.* Every Cobra whose exponent is 2 or less at one end and above 2 at the other,
+above or below the middle, is affected. A round nose that becomes a squarish body is a common one. They are refused until this is decided.
+A Cobra whose exponent stays above 2, or at 2 or below, is built. In both alternatives the sections
+on either side of the station stay as decided: an ellipse at 2, and zero curvature at the axis points
+above it. Panels C and D of the figure show the two ways of joining the surfaces at the station.
+
+*Re-posed 2026-12-25: rewritten to stand alone, with the Cobra, the superellipse and curvature
+defined, the curvature beside the top derived, and a worked example read from the figure. The
+question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
