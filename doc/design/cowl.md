@@ -6287,7 +6287,8 @@ tail's outward excursions show it is not purely one-sided where the section is c
 
 **Problem**
 
-**The question:** the OML may now be a body fused with copies of itself across planes, as twin
+**The question:** the OML (the *outer mold line*, the aircraft's outer surface) may now be a body
+fused with copies of itself across planes, as twin
 intake ducts converging on one engine are ([OQ-DES-OML43](oml.md#open-questions), decided
 2026-12-15), and several such segments fused along the body
 ([OQ-DES-OML44](oml.md#open-questions), decided the same day). How should the cowls be built from such an OML?
@@ -6297,14 +6298,35 @@ of the body between the OML's mirror planes (an eighth of the nose, a half of th
 buttress notches and its cavity there, and reflects the finished cell across the mirror planes to
 make the whole part ([cowl_interior_surface.md §4.5](cowl_interior_surface.md#45-closing-the-solid)). That relies on two
 properties of a mirror plane: the body is its own mirror image in it, and the surface meets it
-square, so the reflected wall continues the cell's smoothly. A shell's wall is each section moved
-inward by the wall thickness point by point, which refuses a section with a corner, since the moved
-points fold.
+square (its normal, the direction straight out of it, lies in the plane), so the reflected wall
+continues the cell's smoothly. A shell's wall is each section moved inward by the wall thickness $t$
+point by point, square to the surface, which refuses a section with a corner: at a corner the moved
+points cross where the material's angle is less than half a turn, and separate where it is more.
 
 **What a fused OML is.** A body fused with its copy across a plane is exactly symmetric about that
 plane, and its half on one side is a valid solid, so a cell can be cut from it. But where the body
-meets its copy on the plane, the surface crosses it along a crease, not square, and a section
-through the junction has a corner on the plane. Measured on two fused ducts
+meets its copy on the plane, the surface crosses it along a *crease* (a sharp edge), not square, and
+a section through the junction has a corner on the plane (figure, panel A). For a round duct of
+radius $r$ running parallel to the plane with its center a distance $d$ from it, the surface meets
+the plane with its normal tilted out of the plane by
+
+$$
+\theta = \arcsin\frac{d}{r},
+$$
+
+the angle *off square*, and the two ducts' surfaces turn by $2\theta$ across the crease. With
+$r$ = 42.5 mm, $d$ = 20 mm gives 28.1° and $d$ = 30 mm gives 44.9°. The round duct measured below,
+whose center runs from 30 mm to 20 mm off the plane, meets it at up to 38.8°, between the two.
+
+*What it does to the wall* (panel B). At the top and bottom of the crease the material wraps more
+than half a turn, so each half's inner surface, moved $t$ square to its own side, ends $t \sin\theta$
+short of the plane. Reflected, the two halves leave a gap of $2t\sin\theta$ between their inner
+surfaces instead of meeting. At the measured 38.8° and $t$ = 0.6 mm the gap is 0.75 mm, more than
+the wall is thick.
+
+![a section through two fused round ducts, where each meets the copy's plane off square by arcsin of d over r, and the top of the crease enlarged, where each half's wall moved inward stops short of the plane and leaves a gap](img/cowl_oq/fused_ducts.svg)
+
+Measured on two fused ducts
 ([cw44_fused_oml.csv](../data/cw44_fused_oml.csv)):
 
 | Duct | Symmetric about the copy's plane | Half is a valid solid | Off square at the plane |
@@ -6316,6 +6338,11 @@ It affects only an OML with copies or segments; today's nose and tail have neith
 changes.
 
 *Posed 2026-12-15, a consequence of OQ-DES-OML43's decision.*
+
+*Re-posed 2026-12-25: the off-square angle derived for a duct parallel to the plane, what it does
+to a wall moved inward worked out as a gap of 2t sin θ, a figure of the section and of the crease,
+and the terms OML, normal, crease and off square defined. The question, the alternatives and the
+measurements are unchanged.*
 
 **Alternatives**
 
