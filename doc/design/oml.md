@@ -13091,20 +13091,48 @@ are (0.000000 mm).
 
 **Problem**
 
-A rounded rectangle's corner radius may be zero, a square corner. Where the next station along the body has a round
-corner in the same place, the corner's surface starts from a point and opens out into the round corner. It is bounded
-by two lines along the body, the *joints*, where it meets the sides.
+*The corner between a square and a round one.* A rounded rectangle's corner radius may be zero, a
+square corner. Where the next station along the body has a round corner in the same place, the
+corner's surface starts from a point and opens out into the round corner. It is bounded by two lines
+along the body, the *joints*, where it meets the sides.
 
-At the round corner's end the corner and the side are in line, and nothing is creased. At the square end the sides
-genuinely meet at an angle. In between, the surface should open out smoothly from the point. It does where the two stations'
-sides are parallel. Where they are not, because one section is tapered sideways (*keystone*) or sheared (*skew*), the corner's surface
-always leaves the joint in the round corner's direction, while the side's surface turns gradually from one station's direction to the
-other's. The two disagree, so there is a crease along each joint. It is largest beside the square corner and fades to nothing at the round one.
+*Leaning sides.* A station's sides lean when the section is tapered sideways or sheared. A
+*keystone* $k$ (0.5 for a rectangle) makes the top and bottom widths differ by $2(1 - 2k)\,w$, so a
+section of width $w$ and height $h$ has sides that lean by
+
+$$
+\beta = \arctan\frac{(1 - 2k)\,w}{h}.
+$$
+
+A *skew* $k_s$ shifts the top side sideways by $k_s w$, so the sides lean by
+$\beta = \arctan(k_s w/h)$.
+
+*Where the crease comes from.* At the round corner's end the corner and the side are in line, and
+nothing is creased. At the square end the sides genuinely meet at an angle. In between, the surface
+should open out smoothly from the point, and it does where the two stations' sides are parallel.
+Where they are not, the two surfaces at a joint disagree near the square station:
+- the corner's surface spreads from the point toward the round corner, and the round corner leaves
+  its joint in line with the round station's side;
+- the side's surface leaves the square station in line with the square station's own side.
+
+The two directions differ by the lean β, so beside the square station the surfaces meet at the angle
+β. There is a crease along each joint. It is largest beside the square corner and fades to nothing
+at the round one.
+
+*A worked example.* A 100 mm × 80 mm rectangle with square corners, 60 mm from a 110 mm × 88 mm one
+with 15 mm corners and a keystone of 0.4. The rounded station's sides lean by
+$\arctan\bigl((1 - 0.8) \times 110/88\bigr) = \arctan 0.25$ = 14.0°, and the crease beside the
+square corner is 14.0°. At a keystone of 0.3, $\arctan 0.5$ = 26.6°. At a skew of 0.3,
+$\arctan(0.3 \times 110/88)$ = 20.6°. All three are what the loft as built shows.
 
 ![a square-cornered station and a leaning, round-cornered one, and a corner near the square end as built and as corrected](img/oml_layout/square_corner_crease.svg)
 
-It measures 14.0° to a keystone of 0.4, 26.6° to 0.3, and 10.6° to a skew of 0.15. Beside a circle, a
-spiral corner or a rounded rectangle with parallel sides there is none. Today's nose and tail have no square corners.
+*What is affected.* Beside a circle, a spiral corner or a rounded rectangle with parallel sides there
+is no crease. Today's nose and tail have no square corners.
+
+*Re-posed 2026-12-25: rewritten to stand alone, with keystone and skew defined, why the crease equals
+the lean of the sides, and a worked example that matches the loft as built. The question, the
+alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
@@ -13154,19 +13182,44 @@ corners, and with angles and slews besides, were each built in FreeCAD as one va
 
 **Problem**
 
-A station sets how the surface leaves it on each of four sides, right, bottom, left and top: an angle, a slew, a
-strength and a curvature. Where the four differ, they have to change from one to the next
-somewhere around the section. On a rounded rectangle they change across each corner. On a circle the change is spread
-over each quarter turn (§3.3 item 7).
+*Four sides, one value at each point.* A station sets how the surface leaves it on each of four
+sides, right, bottom, left and top: an angle, a slew, a strength and a curvature. Call one of these
+$v_0$, $v_1$, $v_2$ and $v_3$ on the right, bottom, left and top. Every point around the section
+needs one value, so where the four differ they must change from one to the next somewhere. On a
+rounded rectangle they change across each corner. On a circle the change is spread over each
+quarter turn by the quintic smoothstep $g(x) = 10x^3 - 15x^4 + 6x^5$, which runs from 0 to 1 with
+zero slope and zero second derivative at both ends (§3.3 item 7).
 
-The other sections have neither straight sides nor corners in the same places: the free-form types (`polygon`, `hermite_spline`, `bezier_spline`), the
-ellipse, the superellipse, the airfoils and the general fuselage section. No rule is decided for them. The free-form types are refused when their sides differ,
-which includes every station that leaves its controls blank beside neighbors that differ from side to side; the rest are not built yet.
+*The gap.* The other sections have neither straight sides nor corners in the same places: the
+free-form types (`polygon`, `hermite_spline`, `bezier_spline`), the ellipse, the superellipse, the
+airfoils and the general fuselage section. No rule is decided for them. The free-form types are
+refused when their sides differ, which includes every station that leaves its controls blank beside
+neighbors that differ from side to side; the rest are not built yet.
 
-OpenVSP spreads the values by position around the section, so that a flat panel of a polygon, whose
-angle then changes along it, is twisted.
+*The two rules, written out.* They differ in what counts the quarter over which the value changes.
+Written with the same smooth step $g$, to compare them:
+- *By position* (alternative 1, the way OpenVSP spreads the values, by its own curve in $t$). With
+  $t$ the parameter that counts quarters around the section, 0 at the right side's middle, 1 at the
+  bottom, 2 at the left and 3 at the top, and $q$ the whole part of $t$:
+  $v(t) = v_q + g(t - q)\,(v_{q+1} - v_q)$.
+- *By the direction the outline faces* (alternative 2). With ψ the direction of the outline's
+  outward normal, 0 facing right, 90° down, 180° left and 270° up, and $q$ the whole part of
+  ψ/90°: $v(\psi) = v_q + g(\psi/90° - q)\,(v_{q+1} - v_q)$.
+
+On a circle ψ = 90° × $t$, so the two are the same rule. On a straight stretch ψ is constant, so by
+direction it has one value, while by position the value keeps changing along it.
+
+*A worked example.* Take a pentagon whose right side is set to 6° and bottom to −6°, and one of its
+flat panels facing ψ = 30°, running from $t$ = 0.1 to $t$ = 0.6. By direction the whole panel takes
+$6° + g(1/3)(-12°) = 6° - 0.210 \times 12°$ = 3.48°. By position it takes 5.90° at its start and
+$6° + g(0.6)(-12°)$ = −2.19° at its end, so the angle at which the surface leaves the panel changes
+by 8.1° along a flat panel, and the surface beyond it is twisted. The figure shows the same on a
+pentagon set to 6°, −6°, 12° and 3°.
 
 ![the angle around a pentagon by each rule](img/oml_layout/side_spread.svg)
+
+*Re-posed 2026-12-25: rewritten to stand alone, with both rules as formulas and a worked example of
+a flat panel. The question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
