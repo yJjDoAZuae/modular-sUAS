@@ -195,84 +195,121 @@ One definition describes a shape, and both tools are derived from it.
 
 ### 2.1 What it holds
 
-Each segment of the definition holds exactly what an OpenVSP `FuselageGeom` holds, so that a
-`.vsp3` reads into it and writes back from it without loss
-([cowl.md §1.2](cowl.md#12-the-representation-sections-skinning-loft)):
+The definition is the shape written as data. It holds exactly what an OpenVSP fuselage component
+(`FuselageGeom`) holds, so that a `.vsp3` file reads into it and writes back from it without loss
+([cowl.md §1.2](cowl.md#12-the-representation-sections-skinning-loft)). Figure 1 shows its parts
+on today's nose.
 
-- **Segments** (decided 2026-12-15, [OQ-DES-OML44](#open-questions)): one or more, each its own
-  loft with everything listed below but the limits, and each one OpenVSP fuselage component.
-  The segments are fused into one solid where they overlap along the body, as twin intake ducts
-  that converge on one engine and the round body behind it are. A definition is always a list of
-  segments; a shape of one loft is a list of one. The import is given the names of the components
-  that are one OML's segments, and the export writes each segment as a component of its name
-  (decided 2026-12-15, [OQ-DES-OML46](#open-questions)). The definition file is a list of
-  segments, `[[segment]]` ([oml_definition.md](../schemas/oml_definition.md)) (IP-OML-41), which
-  the import and export carry as components (IP-OML-43) and the builder fuses into one solid
-  (§3.2; IP-OML-42). The rendered views take one segment and the cowls one segment without copies,
-  each refusing more. A segment may be a body of revolution, of either of two kinds, a
-  round run of circles or a revolved cross-section, each built the same way whether it is one
-  segment or the whole body (decided 2026-12-15, [OQ-DES-OML45](#open-questions); §3.9).
-  Segments that do not all meet are kept as one compound of separate solids (§3.2).
-- **Placement** (decided 2026-12-16, [OQ-DES-OML64](#open-questions)): every segment, of every
-  kind, holds a location `location_m` (three numbers, m) and a rotation `rotation_rad` (three
-  numbers, rad), each zero when left out, and may name another segment of the definition as its
-  parent. A point $\mathbf{p}$ of the segment, in its own frame, goes to
-  $\mathbf{l} + \mathbf{R}_x \mathbf{R}_y \mathbf{R}_z \mathbf{p}$: turned about the segment's
-  origin about the fixed $z$ axis, then $y$, then $x$, then moved by the location $\mathbf{l}$,
-  as OpenVSP places a component with its `Origin` at 0. With a parent, the result is then placed
-  by the parent's placement, and so on up the chain, which must end and never loop back. This is
-  OpenVSP's parent and child with both attach flags set to the component. A segment's stations
-  and mirror planes are in its own frame, so a turned or offset piece keeps its own symmetry, and
-  copies are made about the model's origin after it is placed. The import reads OpenVSP's whole
-  transform, folding a nonzero `Origin` $c$ along the axis exactly into the location
-  ($\mathbf{l} + \mathbf{c} - \mathbf{R} \mathbf{c}$), and refuses OpenVSP's other attach
-  modes; the export writes `Origin` 0, the rotations in degrees, the parent (created before its
-  child) and both attach flags. Measured exact against OpenVSP
-  ([oml64_placement.csv](../data/oml64_placement.csv)). The import reads a component's stations
-  from its own origin, so a segment's stations always start at 0 on import and where the first
-  one sat goes into the location: a definition whose first station is at $x_0 \ne 0$
-  exports and
-  imports back as the same body with its stations shifted by $-x_0$ and $x_0$ added along its
-  turned $x$ axis to its location. Today's tail is such a body, at 0.15 m. The FreeCAD builder
-  places each segment's solid by its composed placement, a rigid motion of exact geometry, before
-  making its copies (IP-OML-69). The equivalence check places the solid and the definition's
-  points the same way, so that it compares them with OpenVSP's surface in the model's frame and
-  reports positions there (§6).
-- **Stations**: the position of each cross-section along the segment's own $x$ axis, in model
-  units, from its origin.
-- **A cross-section per station**: its type and that type's parameters (for a rounded
-  rectangle, width, height and corner radii; for an ellipse, its axes; and so on).
-- **Loft controls per station and side**: angle, strength, curvature, slew and the continuity
-  order (`ContinuityTop` and the like: C0, C1 or C2 along the body), with the flags that set them
-  and tie sides together. What each means is in §2.4.
-- **Mirror planes**: the planes the shape is symmetric about, which the FreeCAD construction
-  enforces. They are a field of the definition file, each given by its unit normal; a `.vsp3`
-  does not record them, so the import takes them as an input and writes them into the definition
-  file it produces ([OQ-DES-OML4](#open-questions), resolved 2026-11-30).
-- **Copies** (decided 2026-12-15, [OQ-DES-OML43](#open-questions)): OpenVSP's component symmetry,
-  copies of the whole body reflected in a plane (`Sym_Planar_Flag`: XY, XZ, YZ) or rotated about
-  an axis (`Sym_Axial_Flag`, with `Sym_Rot_N` copies), held per segment, apart from its mirror
-  planes. A
-  mirror plane states the body's own symmetry and constrains its stations; a copy adds another
-  body, which need not be symmetric about the copy's plane and may overlap the first, as twin
-  intake ducts that converge on one engine do. A `.vsp3` records copies, so the import reads them
-  and the export writes them. Only copies in the model's own frame are held. The definition
-  file holds them per segment as `[segment.copies]`, in the coordinate planes and about the
-  coordinate axes that OpenVSP copies in and about
-  ([oml_definition.md](../schemas/oml_definition.md)), refusing a copy plane that is a mirror
-  plane (IP-OML-38). The import reads them and the export writes them (IP-OML-39), and the
-  builder makes and fuses them (§3.2; IP-OML-40). The cowls refuse a body with copies until
-  [OQ-DES-CW44](cowl.md#open-questions) is decided.
-- **The analysis tessellation**: the number of points around the body (OpenVSP's `Tess_W`) and
-  along each span (`SectTess_U`) that OpenVSP's analysis tools facet the surface with. It is not
-  part of the shape and drives nothing here: the equivalence tolerances and the stations the export
-  adds follow from the body's size (§5, §6), and the facet counts are the analyst's, adjusted in
-  OpenVSP as part of the analysis (decided 2026-12-16, [OQ-DES-OML24](#open-questions), which
-  superseded the station budget of [OQ-DES-OML26](#open-questions) and
-  [OQ-DES-OML28](#open-questions)). The definition records it, the import reads the file's own
-  values and the export writes them back, so an analyst's choice survives a round trip; today's
-  bodies record the committed `.vsp3`'s. Specified in the schema (IP-OML-29); implemented in
-  the reader, the import and the export (IP-OML-30).
+![today's nose from above: four stations, their cross-sections, a loft control, and end on the three mirror planes and the symmetry cell](img/oml_definition/anatomy.svg)
+
+*Figure 1. Today's nose (`oml/nose.toml`), seen from above at `U` = 1, in millimeters. A
+**station** is a plane across the body at a distance $x$ along its axis; the nose has four. Each
+holds a **cross-section**, drawn end on above its plane: a 60 mm circle, an 85 mm circle, and two
+100 mm squares with 10 mm corner radii. Between stations the surface is lofted, and **loft
+controls** at each station set how it leaves: at station 2 the surface leaves at 30° to the axis,
+with the strength, curvature and continuity listed (§2.4 defines each). Right: station 3 end on,
+with the nose's three **mirror planes**. They divide the section into eight identical parts; the
+shaded one is the **symmetry cell**, the only part FreeCAD builds before reflecting it (§3.2).
+The outline is computed from the definition, not sketched.*
+
+The definition holds the following, per segment. The units are those of the definition file,
+which is SI ([oml_definition.md](../schemas/oml_definition.md)).
+
+| Part | What it is | Unit | Decided in |
+| --- | --- | --- | --- |
+| Segment | One lofted body. A definition is a list of one or more. | — | [OQ-DES-OML44](#open-questions) |
+| Placement | Where the segment sits in the model: a location, a rotation and optionally a parent segment. | m, rad | [OQ-DES-OML64](#open-questions) |
+| Station | The position of a cross-section along the segment's own $x$ axis, from its origin. | m | — |
+| Cross-section | At each station, a type and that type's dimensions: for a rounded rectangle its width, height and corner radii; for an ellipse its axes; and so on (§3.1). | m | — |
+| Loft controls | At each station and on each side (top, bottom, left, right): angle, strength, curvature, slew and continuity order (C0, C1 or C2 along the body), any of which may be left blank (§2.4). | rad, — | — |
+| Mirror planes | The planes the segment is symmetric about, each given by its unit normal. | — | [OQ-DES-OML4](#open-questions) |
+| Copies | Further copies of the whole segment, reflected in a coordinate plane or rotated about a coordinate axis, as OpenVSP's component symmetry makes them. | — | [OQ-DES-OML43](#open-questions) |
+| Analysis tessellation | The number of points around the body and along each span that OpenVSP's analysis tools use to facet the surface. Not part of the shape. | — | [OQ-DES-OML24](#open-questions) |
+
+**Segments.** A body that is not one loft is several segments, each its own loft and its own
+OpenVSP fuselage component. An intake duct and the round body behind the engine it feeds are
+two segments. FreeCAD fuses segments that overlap into one solid; segments that
+do not all meet stay separate solids, kept together as one compound (§3.2,
+[OQ-DES-OML63](#open-questions)). A shape of one loft is a list of one segment. The import is
+told which components of a model form one OML, and the export writes each segment as a component
+of the same name ([OQ-DES-OML46](#open-questions)). A segment may be a body of revolution, either
+a run of circles or a revolved cross-section, built the same way whether it is one segment or the
+whole body (§3.9, [OQ-DES-OML45](#open-questions)). The rendered views and the cowls take a
+single segment and refuse more.
+
+**Placement.** Each segment has its own frame, in which its stations and mirror planes are given.
+Its placement takes that frame into the model's (Figure 2).
+
+![the nose and the tail from the side, each in its own frame, and the tail's location placing its frame in the model's](img/oml_definition/placement.svg)
+
+*Figure 2. Today's nose and tail seen from the side, at `U` = 1, in millimeters. The nose's frame
+is the model's. The tail's stations are given in its own frame, from 0 to 100 mm, and its
+location of 0.15 m moves that frame along the model's $x$ axis, so its stations stand at 150 and
+250 mm in the model. The tail's second station is also raised 20 mm, which is a property of the
+station, not of the placement.*
+
+A placement is a location $\mathbf{l}$ (`location_m`, three numbers in meters) and three rotation
+angles $\alpha$, $\beta$, $\gamma$ about the $x$, $y$ and $z$ axes (`rotation_rad`, in radians),
+each zero when left out. A point $\mathbf{p}$ given in the segment's frame is at
+
+$$
+\mathbf{p}_{\mathrm{model}} = \mathbf{l} + \mathbf{R}_x(\alpha)\,\mathbf{R}_y(\beta)\,\mathbf{R}_z(\gamma)\,\mathbf{p}
+$$
+
+in the model, where $\mathbf{R}_x(\alpha)$ is the rotation by $\alpha$ about the $x$ axis, and so
+on. Read from right to left: the point is turned about the segment's origin, first about the
+fixed $z$ axis, then $y$, then $x$, and then moved by $\mathbf{l}$. This is how OpenVSP places a
+component whose rotation origin (`Origin`) is 0.
+
+*Worked example.* The tail has $\mathbf{l} = (0.15, 0, 0)$ m and no rotation, so
+$\mathbf{R} = \mathbf{I}$. Its second station's center, at $\mathbf{p} = (0.1, 0, 0.02)$ m in its
+own frame, is at $(0.25, 0, 0.02)$ m in the model.
+
+A segment may name another segment as its **parent**. Its placed points are then placed again by
+the parent's placement, and so on up the chain, which must end and must not loop back; the reader
+refuses a loop, naming the segment. This is OpenVSP's parent and child with both attach flags set
+to the component. Because stations and mirror planes are in the segment's own frame, a turned or
+moved segment keeps its own symmetry. Copies are made about the model's origin after the segment
+is placed.
+
+OpenVSP can also turn a component about a point $\mathbf{c} = (c, 0, 0)$ on its axis rather than
+about its origin. The point then goes to
+$\mathbf{l} + \mathbf{c} + \mathbf{R}(\mathbf{p} - \mathbf{c}) = (\mathbf{l} + \mathbf{c} - \mathbf{R}\mathbf{c}) + \mathbf{R}\mathbf{p}$,
+which is a placement with its origin at 0 and the location $\mathbf{l} + \mathbf{c} - \mathbf{R}\mathbf{c}$.
+The import folds a nonzero `Origin` into the location this way, exactly. For example, with
+$c$ = 0.05 m and $\gamma$ = 90°, $\mathbf{R}\mathbf{c} = (0, 0.05, 0)$ m, so the location gains
+$(0.05, -0.05, 0)$ m. The import refuses OpenVSP's other attach modes. The export writes `Origin`
+as 0, the rotations in degrees, the parent (created before its child) and both attach flags.
+Every case was measured exact against OpenVSP
+([oml64_placement.csv](../data/oml64_placement.csv)).
+
+The import reads a component's stations from the component's own origin, so on import a segment's
+first station is always at 0 and where it sat goes into the location. A definition whose first
+station is at $x_0 \ne 0$ therefore comes back from a round trip as the same body, with its
+stations shifted by $-x_0$ and $x_0$ added to its location along its own turned $x$ axis. The
+FreeCAD builder places each segment's solid by its composed placement, a rigid motion of exact
+geometry, before making its copies, and the equivalence check places the solid and the
+definition's points the same way, so that both are compared in the model's frame (§6).
+
+**Mirror planes and copies are different things.** A mirror plane states the segment's own
+symmetry: it constrains the stations, which must be symmetric about it, and lets FreeCAD build
+the symmetry cell and reflect it (Figure 1, §3.2). A `.vsp3` file does not record mirror planes,
+so the import is given them and writes them into the definition. A copy adds another body. It
+need not be symmetric about the copy's plane and may overlap the first, as two converging intake
+ducts do (§3.2 draws one). OpenVSP records copies (`Sym_Planar_Flag` for the XY, XZ and YZ
+planes; `Sym_Axial_Flag` and `Sym_Rot_N` for copies about an axis), so the import reads them and
+the export writes them. Only copies in the model's own frame are held, and a plane cannot be both
+a copy plane and a mirror plane. The cowls refuse a body with copies until
+[OQ-DES-CW44](cowl.md#open-questions) is decided.
+
+**The analysis tessellation drives nothing here.** It is OpenVSP's `Tess_W`, the points around
+the body, and `SectTess_U`, the points along each span. The equivalence tolerances and the
+stations the export adds follow from the body's size (§5, §6), not from these counts, which are
+the analyst's to adjust in OpenVSP. The definition records them only so that an analyst's choice
+survives a round trip: the import reads the file's own values and the export writes them back.
+Today's nose records 201 points around and 50, 50 and 2 along its three spans; the tail records
+401 around and 100 along. This choice superseded the station budget of
+[OQ-DES-OML26](#open-questions) and [OQ-DES-OML28](#open-questions).
 
 ### 2.2 The definition, not either tool's surface, is the shape
 
