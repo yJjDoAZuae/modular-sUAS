@@ -814,32 +814,92 @@ None.
 
 **Problem**
 
-`make_web` is a boolean passed into the bulkhead geometry that decides whether
-a section carries its internal web — the thin span, `plate_thickness` tall, that stiffens
-the bulkhead between the bolt bosses and the flange.
+This question is about one feature of the bulkhead, the *web*, and about how the code
+decides whether a bulkhead has it. Some terms first.
 
-**Original intent is not recoverable** (2026-08-06): whether it was meant to allow lighter
-bulkhead variants, or was only ever a mechanization of the differences between bulkhead
-types, is not remembered. Recorded so nobody spends time trying to recover it. What the
-code establishes still constrains the decision:
+- A **bulkhead** is the square frame that closes one bay of the fuselage. It is printed
+  flat, lying on the print bed.
+- The **wall**, which the code calls the *flange*, is the frame's outer rim: a strip
+  0.8 mm thick and 6 mm tall that runs around the inside of the fuselage skin.
+- The **web** is a thin flat ledge lying on the print bed against the inside of the wall.
+  It is 0.8 mm thick (`plate_thickness`), reaches 3 mm in from the wall (`web_width`), and
+  meets the wall through a 1 mm chamfer, a 45° fill in the corner between them. At each
+  corner it widens into a pad that joins the wall to the bolt boss. It stiffens the thin
+  wall against bending inward and outward.
+- A **bolt boss** is the thick ring at each corner that a bolt passes through to join one
+  bay to the next. The thin ring around its foot comes from a separate module,
+  `bolt_web()`, which this question does not touch.
+- An **interconnect** is the bulkhead that joins two bays. It is two bulkhead halves
+  stacked: 12 mm tall at the corners, and cut back to the lower 6 mm between the corners
+  to save material.
+- A **variation table** is a CSV file in `variant_param/` with one row per variant. The
+  sweep builds every combination of the rows of all the tables, so each column in a table
+  is a choice that the sweep explores.
 
-- **Nothing ever chooses it.** `make_web` is `true` for every non-interconnect bulkhead
-  and for exactly one half of every interconnect, fixed by position in
-  `bulkhead_section_octant()`. No variation table has a column for it. Functionally it is
-  a mechanization today, whatever it was intended to be.
-- **But the idea exists elsewhere in the same family.**
-  `boom_bulkhead_type_variants.csv` *does* carry `make_vert_web` and `make_lower_web` as
-  variation columns. So "web presence as a variant" is realised for the boom bulkhead and
-  not for the standard one — which is as consistent with an unfinished intent as with a
-  deliberate difference.
-- **It is not a simple on/off for one feature.** `make_web` reaches three places:
-  `bulkhead_web()` itself, `bulkhead_flange_positive()`, and `outer_corner_fillet()`. It
-  is closer to "this is the web-bearing face of the section", and the flange and fillet
-  change to suit. Promoting it to a variation axis is therefore more than exposing a
-  boolean — it changes three features at once, and the two halves of an interconnect must
-  stay complementary.
+The figure below cuts through one side of the wall at the U = 1 size (100 mm unit width),
+square to the wall. Panel A is today's standard bulkhead. Panel B is the same wall with
+the web turned off. Panel C is an interconnect near a corner: its lower half has the web
+and its upper half does not.
 
-The question is therefore not *what was meant* but *what it should be*.
+![sections through the bulkhead wall with and without the web](img/bulkhead_web/web_sections.svg)
+
+The corner close-ups below were rendered with OpenSCAD from the current geometry modules.
+Panel B was made by changing the one argument described next, so it shows exactly what the
+argument removes.
+
+![one corner of a standard bulkhead, a webless one and an interconnect](img/bulkhead_web/corner_renders.png)
+
+**What the code does.** In `scad/fuselage_bulkhead_geometry.scad`, a boolean argument
+`make_web` decides whether a section of the bulkhead gets the web. It changes three
+things together:
+
+1. `bulkhead_web()`, the ledge and the corner pad, is built only when it is true.
+2. `bulkhead_flange_positive()` adds the 1 mm chamfer between wall and ledge only when it
+   is true. The cowling bulkhead never gets the chamfer.
+3. `outer_corner_fillet()` rounds the outer corner of the wall differently: when it is
+   true the rounding steps around the ledge and its chamfer, and when it is false the
+   rounding runs the full 6 mm height.
+
+Nothing outside the geometry file sets `make_web`. `bulkhead_section_octant()` fixes it by
+position: it is true for the only section of every non-interconnect bulkhead, true for the
+lower half of an interconnect, and false for the upper half. The upper half is a mirror
+image of the lower one, so a web on it would lie along the top of the part, 11.2 mm to
+12 mm above the bed, as a ledge with nothing under it. *Inference:* that is why the upper
+half is webless. No variation table
+has a column for it: `bulkhead_type_variants.csv` has the columns `is_end`,
+`is_interconnect`, `is_cowling`, `is_boom` and `is_anchor`, and nothing else.
+
+**Why it is a question.** The name `make_web` reads like a design choice (build the web or
+not), but today it only records which half of the part a section is. Whether it was ever
+meant to allow lighter bulkheads is not remembered (recorded 2026-08-06, so nobody spends
+time trying to find out). Two facts make both readings plausible:
+
+- The boom bulkhead, a related part in its own geometry file, does put web choices in its
+  variation table: `boom_bulkhead_type_variants.csv` has the columns `make_vert_web` and
+  `make_lower_web`. Those choose which flat strips hold the boom's clamp ring, so they are
+  different features from this ledge, but they show that the family already treats web
+  presence as a swept choice somewhere.
+- A webless standard bulkhead is a real mass saving. At U = 1 the OpenSCAD model's solid
+  volume is 5,720.9 mm³ with the web and 4,731.1 mm³ without it, a difference of
+  989.9 mm³, or 17.3 %. In PLA at 1.24 g/cm³ that is 7.09 g against 5.87 g, a saving of
+  1.23 g per bulkhead. The volumes were measured from STL files exported by OpenSCAD 2021.01
+  from `fuselage_bulkhead.scad`'s own settings, with `make_web` changed by hand for the
+  webless case. The two exports have 1,267 and 1,078 facets.
+
+The price of the saving is stiffness: without the ledge, the 0.8 mm wall is held against
+bending only by the bolt bosses at the corners, whose centers are 64 mm apart at U = 1. No load case or stiffness
+measurement exists for either version, so the code cannot say today whether the webless
+wall is strong enough.
+
+The question is therefore not what `make_web` was meant to be, but what it should be: a
+positional detail of how the interconnect is built, or a design choice the sweep offers.
+Nothing is blocked on it. It affects every standard bulkhead (end, cowling, and their
+anchor versions) if the choice is exposed; the interconnect keeps its fixed lower-half and
+upper-half split under every alternative, because its upper half cannot carry a web.
+
+*Re-posed 2026-12-25: rewritten to define its terms, show the web in figures, and measure
+what turning it off saves. The question, the alternatives and the recommendation are
+unchanged.*
 
 **Alternatives**
 
