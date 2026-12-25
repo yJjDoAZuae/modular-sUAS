@@ -4994,18 +4994,25 @@ No separate record; this subsection holds the decision.
 
 **Problem**
 
-`src/Fuselage/freecad/cowl_interior.py` builds a cowl's interior cavity and its finished wall. It
-has two entry points: `cavity`, which fits the interior surface and cuts the printed ribs out of
-it, and `shell_solid`, which extends that cavity across the cell boundary planes, cuts it from the
-notched blank and mirrors the result. Neither takes any measurement argument, and no build
+`src/Fuselage/freecad/cowl_interior.py` builds a cowl's interior cavity and its finished wall. A
+cowl is built as one *cell*, a wedge of it (45° on a nose cowl), and mirrored into the whole part
+across the cell's *boundary
+planes*. The *notched blank* is the solid cowl with the buttress notches cut into its exterior. The
+module has two entry points: `cavity`, which fits the interior surface and cuts the
+printed ribs out of it, and `shell_solid`, which extends that cavity across the cell's boundary
+planes, cuts it from the notched blank and mirrors the result. Neither takes any measurement argument, and no build
 configures either of them.
 
 Measuring what the construction does to a deliberately perturbed interior surface requires reaching
-two decisions `cavity` makes for itself and returns no handle on. The first is the **eroded
-cross-section** each fit row is built from — the curve the interpolating surface passes through,
+two decisions `cavity` makes for itself and returns no handle on. The interior surface is fitted
+through cross-sections of the exterior taken at heights along the axis, the *stations*, each
+*eroded* (shrunk inward by the wall thickness $t$); a *fit row* is one station's eroded section. The
+first decision is the **eroded cross-section** each fit row is built from — the curve the
+interpolating surface passes through,
 which is what a perturbation has to be applied to if every row the construction later builds is to
-carry it. The second is the **station floor**, `station_floor(t)` = `max(t, MIN_INTERVAL)`, 0.600 mm
-at the current wall, which is the minimum axial separation two fit stations may have; overriding it
+carry it. The second is the **station floor**, `station_floor(t)` = `max(t, MIN_INTERVAL_M)`: with
+$t$ = 0.600 mm and `MIN_INTERVAL_M` = 0.20 mm, max(0.600, 0.20) = 0.600 mm. It is the minimum axial
+separation two fit stations may have; overriding it
 to 0.0 restores the unfiltered station union a build seeded before that filter existed. `cavity`
 derives both internally and returns only a finished solid.
 
@@ -5014,11 +5021,29 @@ exactly two call sites through two one-line accessors, `_probe_contour(z, pts)` 
 `_probe_floor(default)`, each the identity when `_probe is None`. All the measurement vocabulary —
 what a probe is, what it may change, and the context manager that installs one and removes it
 whether the build returns or raises — is in `src/Fuselage/tools/wall_measure/probe.py`, which
-`cowl_interior` never imports. That is about **eight lines of production code in a 3 541-line
+`cowl_interior` never imports. That is about **eight lines of production code in a 3 613-line
 module**, and `_probe is None` is the only state any build has ever had, so **no shipped geometry,
 recorded figure or acceptance verdict depends on how this question is answered.** The seam's own
 design, and the measurements it has carried, are
-[cowl_interior_surface.md §4.4](cowl_interior_surface.md#44-the-surface).
+[cowl_interior_surface.md §4.4](cowl_interior_surface.md#44-the-surface). The figure shows where the
+two seams sit.
+
+```mermaid
+flowchart LR
+    subgraph prod["cowl_interior.py (every build)"]
+        cav["cavity"] --> fit["fit_at: builds each fit row"]
+        cav --> loop["patch loop: places the stations"]
+        fit --> pc["_probe_contour(z, pts)<br/>identity when _probe is None"]
+        loop --> pf["_probe_floor(default)<br/>identity when _probe is None"]
+        pc --> var["_probe = None"]
+        pf --> var
+    end
+    subgraph meas["wall_measure/probe.py (measurement only)"]
+        ctx["context manager: installs a probe,<br/>removes it on return or raise"]
+    end
+    ctx -. "sets _probe for one build" .-> var
+```
+
 
 **The cost of leaving it is not the eight lines.** It is three things. *First*, a reader of the
 construction meets two calls that do nothing, in the one function every wall figure in this
@@ -5036,13 +5061,18 @@ pin that a future call site still reads through it.
 
 **The structural alternative is larger than it has been described.**
 [OQ-DES-CW34](#open-questions) called it "promoting the three closures to module level". Measured
-on the compiled module rather than estimated: `cavity` is **847 lines** and holds **eight named
+on the compiled module rather than estimated: `cavity` is **about 845 lines** and holds **eight named
 nested functions** — `key`, `body_arc`, `fit_at`, `outer_at`, `finished_outer_at`,
 `assemble_patch`, `fuse_smooth` and `cut_and_check` — capturing **21 distinct names** from its
 scope between them, including `body`, `notched`, `planes`, `t`, `tool`, `report` and three separate
 position caches. The contour seam sits inside `fit_at` and the floor seam inside the patch loop, so
 a decomposition that removes the seam has to lift the fit sources as well as the assembly trio, and
 all 21 captured names have to become explicit arguments or a context object.
+
+*Re-posed 2026-12-25: given its terms (cell, boundary planes, notched blank, station, erosion, fit
+row), the station floor worked out, a diagram of where the two seams sit, and the module's and
+`cavity`'s sizes re-measured on the current code (3 613 and about 845 lines, from 3 541 and 847). The
+question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
@@ -5667,15 +5697,18 @@ is not refit, so with the new OML there is no refit whose ladder this question c
 
 **Problem**
 
-Between the revision before the units conversion and the revision after it, a
-`tail_shell`'s finished wall volume moved from 23617.2932 to 23617.3047 mm3 — 4.9e-7 relative. The
-conversion changed stored constants from millimeters to meters and changed no geometry, so a moved
-figure is a defect in the conversion, a kernel effect, or a measurement artifact, and it has to be
-one of the three.
+Between the revision before the *units conversion* (the change that restated the module's stored
+constants in meters instead of millimeters) and the revision after it, a `tail_shell`'s finished
+wall volume moved from 23 617.2932 to 23 617.3047 mm³: a change of 0.0115 mm³, or
+0.0115/23 617.2932 = $4.9 \times 10^{-7}$ relative. The conversion changed no geometry, so a moved
+figure is a defect in the conversion, an effect of the geometry engine (the *kernel*, OpenCASCADE),
+or an artifact of the measurement, and it has to be one of the three.
 
 Measured 2026-11-02, it is none of the ones already understood. The nose's equivalent movement has
-a known cause, resolved as OQ-DES-CW36: a kernel offset sitting on its own failure boundary, so a
-last-bit difference in a station position flips which retry rung builds the part. **That mechanism
+a known cause, resolved as OQ-DES-CW36. The construction fits a curve through points sampled on each
+station's section and offsets it inward by the wall thickness (`makeOffset2D`); when the kernel's
+offset fails, it refits through more points and tries again, a ladder of *rungs*. On the nose one offset sits on its own failure boundary, so a difference in the last bit of a
+station's height flips which rung builds the part. **That mechanism
 is excluded here from both sides.** Going forward through the construction, the tail's fitted
 interior surface (294462.4022 mm3), its closed cavity (290850.6976 mm3) and its notched blank are
 **bit-identical** across the two revisions; the divergence appears only at the cell-wall step —
@@ -5686,13 +5719,22 @@ there is no rung difference available to explain anything.
 
 Each revision also reproduces *itself* bit-for-bit on repeated builds, so this is not run-to-run
 noise. It is a deterministic difference between two revisions, arising at a step whose inputs
-compare as identical.
+compare as identical:
+
+```mermaid
+flowchart LR
+    fit["fitted interior surface<br/>294 462.4022 mm³<br/>identical"] --> cav["closed cavity<br/>290 850.6976 mm³<br/>identical"]
+    blank["notched blank<br/>identical"] --> step
+    cav --> step["cell-wall step:<br/>notched.cut(inside),<br/>_extend_across_cell,<br/>_strip_seam,<br/>common with the cell"]
+    step --> wall["finished wall<br/>23 617.2932 → 23 617.3047 mm³<br/>differs by 4.9e-7"]
+```
 
 **The instrument is the part of this that is least established.** "Bit-identical" above means
 identical under `solid_measure.solid_identity`, which compares solid, face, edge and vertex counts,
 the validity flag, the analytic volume and area, the bounding box, and every vertex coordinate.
-It does **not** compare the underlying surfaces — a B-spline face's poles, knots, multiplicities or
-parametrization. Two faces can therefore agree on every quantity that function records while
+It does **not** compare the underlying surfaces. A B-spline face is defined by a grid of control
+points (its *poles*) and by *knots*, the parameter values where its polynomial pieces join, each with
+a *multiplicity* that sets how smoothly they join; none of these is compared. Two faces can therefore agree on every quantity that function records while
 differing in the last bits of their control points, and a boolean cut is computed from the surfaces,
 not from the vertices. This subsystem has produced four instruments that each gave a plausible
 wrong answer about a distance, and the whole of OQ-DES-CW36 began with a volume comparison made on
@@ -5706,6 +5748,11 @@ bit-identical across the two revisions. The practical consequence is that
 [cowl_interior_surface.md §10.0](cowl_interior_surface.md) states a 1e-5 reproducibility floor whose
 stated mechanism covers the nose only, and tells a tail reader to apply the same floor for a reason
 that is explicitly not the stated one.
+
+*Re-posed 2026-12-25: given its terms (units conversion, kernel, offset rungs, poles, knots,
+multiplicity), the relative change worked out, and a diagram of the construction marking where the
+two revisions agree and where they first differ. The question, the alternatives and the measurements
+are unchanged.*
 
 **Alternatives**
 
