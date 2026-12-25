@@ -13518,21 +13518,58 @@ A pointed tip with differing sides ahead of a keystone at an angle of −10° wa
 
 **Problem**
 
-The equivalence check compares the FreeCAD solid with the body OpenVSP builds from the exported file. At points all over both
-surfaces it measures two things: how far the other surface is, which may be at most 0.1 % of the body's size (0.1 mm on a 100 mm body), and the angle
-between the two surfaces' directions there, which may be at most 3°. The export adds stations to the file until both hold.
+*The equivalence check.* The body is defined by *stations*, cross-sections set at places along it, and
+the surface between them is a *loft* that blends one station's outline into the next. FreeCAD builds
+that surface as a solid, and the exported file lets OpenVSP build its own. The equivalence check
+compares the two at points all over both surfaces. At each point it finds the nearest point of the
+other surface and measures two things:
 
-A rounded rectangle may have square corners at one station and round ones at the next. Between the two the corner's radius grows from nothing. Just
-past the square end it is smaller than 0.1 mm, and the surface turns through 90° within that distance. Two surfaces that lie 0.01 mm apart then face up to
-90° apart at their nearest points, because one point is on the corner and the other is already past it.
+- the *distance* between them, which may be at most 0.1 % of the body's size (0.1 mm on a 100 mm
+  body);
+- the *angle* between the directions the two surfaces face there (each surface's *normal*, the
+  direction straight out of it), which may be at most 3°.
 
-More stations do not help, since the radius passes through zero however many there are. With 12 stations added the surfaces are within 0.012 mm,
-an eighth of what is allowed, and the check still reads 89°. So the export of every body that joins a square corner to a round one fails the
-direction check, whatever its stations. Bodies whose corners are round at every station, or square at every station, are not affected. Today's nose and tail are
-not.
+The export adds stations to the file until both limits hold.
 
-The check already makes one allowance of this kind. Where the solid has a crease, a sharp edge, within 0.1 mm of a point, the angle is taken to
-the nearer of the directions on its two sides. A corner with a radius of 0.01 mm is not a crease, so the allowance does not cover it.
+*Why a small corner breaks the angle.* Two surfaces that lie close together can still face very
+differently at their nearest points if one of them turns sharply there. Take one corner of a
+cross-section with radius $r$ (m), and the other surface's corner of the same radius with one of its
+sides a distance $d$ (m) away (figure, panel A). A point P where the first corner leaves its side
+faces straight out from that side. The point of the other surface nearest P lies on its corner,
+along the line from that corner's center through P. That line is $r$ across and $d$ up, so the second
+surface faces at
+
+$$
+\alpha = \arctan\frac{d}{r}
+$$
+
+to the first there. On a flat or broad surface ($r \gg d$) this is small. On a corner whose radius is
+smaller than the distance the surfaces may be apart, it approaches 90°.
+
+*A worked example.* With $d$ = 0.05 mm, half the distance allowed, a corner of $r$ = 12 mm gives
+0.24°, one of 1 mm gives 2.9°, and one of 0.01 mm gives 78.7°, with P and its nearest point only
+0.041 mm apart (figure, panel B). The measured angles below are of the size this gives: at a radius
+of 0.0009 mm, 0.006 mm apart, it gives 81.5° against 81.67° measured, and at 1.2 mm and 0.010 mm,
+0.48° against 0.5°. The measured distance is the largest at each place along the body, not the
+distance at each point, so the agreement is in size only.
+
+![a corner of radius 0.01 mm and another 0.05 mm away facing 78.7 degrees apart at their nearest points, and the angle arctan of d over r falling below 3 degrees once the radius passes 1 mm](img/oml_layout/narrow_corner_angle.svg)
+
+*Where this happens.* A rounded rectangle may have square corners at one station and round ones at
+the next. Between the two, the corner's radius grows from nothing, so just past the square end it is
+smaller than any distance the check allows. More stations do not help, since the radius passes
+through zero however many there are. With 12 stations added the surfaces are within 0.012 mm, an
+eighth of what is allowed, and the check still reads 89°. So the export of every body that joins a
+square corner to a round one fails the angle check, whatever its stations. Bodies whose corners are
+round at every station, or square at every station, are not affected. Today's nose and tail are not.
+
+*The allowance the check already makes.* Where the solid has a *crease*, a sharp edge, within 0.1 mm
+of a point, the angle is taken to the nearer of the directions on its two sides. A corner with a
+radius of 0.01 mm is not a crease, so the allowance does not cover it.
+
+*Re-posed 2026-12-25: rewritten to stand alone, with the terms defined, the angle at two nearby
+corners derived as arctan(d/r), a worked example checked against the measurements, and a figure. The
+question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
