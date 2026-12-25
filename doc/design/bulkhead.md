@@ -864,8 +864,9 @@ Nothing outside the geometry file sets `make_web`. `bulkhead_section_octant()` f
 position: it is true for the only section of every non-interconnect bulkhead, true for the
 lower half of an interconnect, and false for the upper half. The upper half is a mirror
 image of the lower one, so a web on it would lie along the top of the part, 11.2 mm to
-12 mm above the bed, as a ledge with nothing under it. *Inference:* that is why the upper
-half is webless. No variation table
+12 mm above the bed, as a ledge with nothing under it. *Inference:* the upper half is
+webless because the two halves are fused, so a second web would add mass without adding
+stiffness, and because of that unsupported ledge. No variation table
 has a column for it: `bulkhead_type_variants.csv` has the columns `is_end`,
 `is_interconnect`, `is_cowling`, `is_boom` and `is_anchor`, and nothing else.
 
@@ -895,7 +896,8 @@ The question is therefore not what `make_web` was meant to be, but what it shoul
 positional detail of how the interconnect is built, or a design choice the sweep offers.
 Nothing is blocked on it. It affects every standard bulkhead (end, cowling, and their
 anchor versions) if the choice is exposed; the interconnect keeps its fixed lower-half and
-upper-half split under every alternative, because its upper half cannot carry a web.
+upper-half split under every alternative, because none of them puts a web on its upper
+half.
 
 *Re-posed 2026-12-25: rewritten to define its terms, show the web in figures, and measure
 what turning it off saves. The question, the alternatives and the recommendation are
@@ -1079,17 +1081,75 @@ Nothing changed; the result is recorded here and in OQ-DES-B4.
 
 **Problem**
 
-The enum lists
-`END`, `INTERCONNECT`, `COWLING` and `TAIL_BOOM` as peers, but the first three are frame
-bulkheads and the fourth is an interstitial plate — a different kind of part with a
-different mating vocabulary, different symmetry, its own geometry file, its own sweep
-function and its own variation table. The code has already separated them everywhere except
-in the type.
+This question is about how the code names the kinds of bulkhead, not about their geometry.
+Some terms first.
 
-This matters now rather than later because **the plate family is expected to grow**: UC-6
-names landing-gear attachment bulkheads and structural blocks, and the boom bulkhead is
-explicitly the first of a set. Each addition made against a flat enum widens the gap between
-how the parts are organized and how they are named.
+- A **bulkhead** is a transverse frame or plate that closes or joins bays of the fuselage.
+- An **enum** (enumeration) is a Python type whose values are a fixed list of names.
+  `BulkheadType`, in `tools/fuselage_variants.py`, has five values: `NULL` (unset), `END`,
+  `INTERCONNECT`, `COWLING` and `TAIL_BOOM`.
+- A **variation table** is a CSV file in `variant_param/` with one row per variant. The sweep
+  builds every combination of rows across the tables it is given.
+- A **family**, as this document uses the word, is a group of bulkhead kinds that share a
+  geometry file, a variation table, a sweep function and a way of mating with the
+  neighboring parts.
+
+The figure shows the four kinds that `BulkheadType` names, rendered at U = 1 (100 mm unit
+width) from the current OpenSCAD modules.
+
+![the three frame bulkheads beside the plate bulkhead](img/bulkhead_types/families.png)
+
+The first three are **frame bulkheads**. Each is a rim that runs around the inside of the
+fuselage. All three are built by `scad/fuselage_bulkhead_geometry.scad`, read their rows
+from `bulkhead_type_variants.csv`, and are swept by `run_bulkhead_parametric_sweep()`. The
+fourth, the boom bulkhead, is a **plate bulkhead**: a flat plate, symmetric top to bottom,
+used between two bays, with none of the frame's mating features (the corner snap posts,
+the skin slot, the cowl lip). It has its own
+geometry file (`scad/fuselage_boom_bulkhead_geometry.scad`), its own table
+(`boom_bulkhead_type_variants.csv`) and its own sweep (`run_boom_bulkhead_parametric_sweep()`).
+The code has separated the two families everywhere except in the enum, which lists all
+four kinds as equals.
+
+**How the enum is set and read today.** Neither table holds an enum value. Each row carries
+five true-or-false columns, `is_end`, `is_interconnect`, `is_cowling`, `is_boom` and
+`is_anchor`, and `derived_parameters()` turns the first four into one enum value with
+`encode_bulkhead_type()`, taking the first that is true. `is_anchor` (a threaded insert in
+place of a through-bolt) stays a separate boolean, so `end_bolt` and `end_anchor` share the
+value `END`.
+
+```mermaid
+flowchart LR
+    T1["bulkhead_type_variants.csv<br/>5 rows"] --> E
+    T2["boom_bulkhead_type_variants.csv<br/>3 rows"] --> E
+    E["encode_bulkhead_type()<br/>first true of is_end, is_interconnect,<br/>is_cowling, is_boom"] --> V["dp.bulkhead.type<br/>one BulkheadType value"]
+    V --> R1["bulkhead_validity_check(): COWLING"]
+    V --> R2["bulkhead_parameters(), bulkhead_render():<br/>decode_bulkhead_type()"]
+    V --> R3["drawing_families.py: END, COWLING"]
+    V --> R4["export_parameters.py: COWLING"]
+    V --> R5["four drawing and analysis tools: END"]
+```
+
+Two things that look as if they depend on the enum do not. `derived_parameters()` chooses
+the boom's web width and boom parameters from the `is_boom` column directly, and the output
+filenames come from each row's `bulkhead_type_name` text, through a separate filename
+function for each family. No code compares against `TAIL_BOOM` by name. The value exists
+only so that every bulkhead has a type, and it reaches `drawing_families.py` as part of each
+part's topology signature (the set of fields that decide which drawing sheet a part uses).
+
+**Why it matters now.** The plate family is expected to grow. UC-6 of the
+[migration architecture](../architecture/freecad_migration.md) names landing-gear attachment
+bulkheads and structural blocks, and the boom bulkhead is the first of that set. Each new
+plate kind added to a flat enum is listed as an equal of `COWLING`. That invites treating it
+as a frame bulkhead, for example by sending it through `decode_bulkhead_type()` or the
+frame-only validity check. The longer the enum stays flat, the more call sites a later
+split has to touch: today there are 11 lines in 7 files, the five places in the diagram.
+
+Nothing is blocked on this question, and no part's geometry changes under any alternative.
+
+*Re-posed 2026-12-25: rewritten to define its terms, show the two families, and trace where
+the enum is set and read. Alternative 1's drawbacks were corrected: they said
+`derived_parameters()` and the filename scheme branch on the enum, and neither does. The
+question and the recommendation are unchanged.*
 
 **Alternatives**
 
@@ -1097,8 +1157,9 @@ how the parts are organized and how they are named.
    *Benefits.* the type says which family a part belongs to; validity checks and geometry
    dispatch stop needing to know that `TAIL_BOOM` is the odd one; new plate types are added
    without touching the frame path.
-   *Drawbacks.* `derived_parameters()` and the filename scheme both branch on the single
-   enum today, so both change; the variation tables' boolean columns need rethinking.
+   *Drawbacks.* the 11 lines that read the type change, and `encode_bulkhead_type()` must
+   return a value of one enum or the other; the five true-or-false type columns, which
+   both tables carry, no longer map onto one enum and need rethinking.
    *Prerequisites.* none.
 
 2. **Keep one enum, add a family attribute** — a `family` field beside `type`.
