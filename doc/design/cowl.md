@@ -4447,22 +4447,26 @@ is a statement about one axis of the input space.
 
 **Problem**
 
-The cowl's interior surface is built by fitting a smooth surface through a stack of eroded
-cross-sections taken at discrete axial positions, called **stations**, and then subtracting the
-buttress ribs from it. How many stations a stretch of the part gets is decided by `cowl_interior`'s
-`_seed`:
+The cowl's interior surface is built by fitting a smooth surface through a stack of cross-sections
+of the exterior, each *eroded* (shrunk inward by the wall's 0.6 mm), taken at heights along the
+part's axis called **stations**, and then subtracting the buttress ribs from it. The fit is made
+over one *patch*, a stretch of the part between two of its features; every current build has one.
+How many stations a stretch starts with, its *seed*, is decided by `cowl_interior`'s `_seed`:
 
 ```
-n = SEED_MAX if (z_hi - z_lo) >= SEED_LONG_MM else SEED_MIN
+n = SEED_MAX if (z_hi_m - z_lo_m) >= SEED_LONG_M else SEED_MIN
 ```
 
-with `SEED_MAX` = 6, `SEED_MIN` = 2 and `SEED_LONG_MM` = 3.0 mm. **That is a count, not a spacing.**
+with `SEED_MAX` = 6, `SEED_MIN` = 2 and `SEED_LONG_M` = 3.0 mm, spread evenly over the stretch from
+$z_\text{lo}$ to $z_\text{hi}$. **That is a count, not a spacing.**
 Any stretch longer than 3 mm gets six stations whether it is 22 mm long or 176 mm. A refinement pass
-then bisects between them and stops as soon as the surface it predicts is within `TAU` = 0.05 mm of
-the erosion, so a coarser start is accepted at a coarser resolution rather than refined back to a
-fixed quality.
+(*pass 1*) then bisects between them and stops as soon as the surface it predicts is within
+`TAU` = 0.05 mm of the erosion, so a coarser start is accepted at a coarser resolution rather than
+refined back to a fixed quality. A second pass (*pass 2*) checks the wall predicted after the ribs
+are cut, against the notched exterior.
 
-The cowls are generated across a size parameter `U`, and a `nose_cowl_shell`'s single stretch runs
+The cowls are generated across a unit size `U`, the multiplier that scales the airframe, and a
+`nose_cowl_shell`'s single stretch runs
 22 mm at `U` = 0.5 and 176 mm at `U` = 4.0 — eightfold. The printed wall is an absolute 0.600 mm at
 every size, because it is `cowl_n_perimeters * extrusion_width` and extrusion width is a property of
 the machine. So nothing here is supposed to scale with `U`, and the wall's error does
@@ -4476,8 +4480,19 @@ the machine. So nothing here is supposed to scale with `U`, and the wall's error
 | 3.0 | 132.00 mm | 10 | 14.67 mm | 0.00997 mm |
 | 4.0 | 176.00 mm | 11 | 17.60 mm | **0.01530 mm** |
 
-The station count is 10 or 11 throughout while the spacing grows sevenfold, and the error tracks the
-spacing to within ±13 %. The acceptance tolerance on the finished wall is **`WALL_TOL` = 0.01 mm**,
+The station count is 10 or 11 throughout while the spacing grows sevenfold. With $L$ the stretch's
+length and $n$ its stations, the spacing is $s = L/(n - 1)$, and the error tracks it as
+
+$$
+e \approx 7.7 \times 10^{-4}\, s
+$$
+
+to within ±13 %, the mean of the five ratios $e/s$. As a worked example, at `U` = 4,
+$s$ = 176/10 = 17.6 mm, and the rule gives 0.0135 mm against 0.0153 mm measured. It reaches
+`WALL_TOL` at a spacing of about 13 mm.
+
+![stations along a nose cowl's stretch at U = 0.5 and U = 4, the same count at seven times the spacing, and the finished wall error rising in proportion to the spacing, crossing the tolerance near 13 mm](img/cowl_oq/seed_spacing.svg)
+ The acceptance tolerance on the finished wall is **`WALL_TOL` = 0.01 mm**,
 set by what a slicer does with a too-thin perimeter: a cowl prints in spiral-vase mode as a single
 0.6 mm perimeter with nothing behind it, so a wall materially under tolerance does not print thin,
 it prints open. **`U` = 4.0 is the only `nose_cowl_shell` configuration that fails that tolerance,
@@ -4557,11 +4572,17 @@ corpus needs re-measuring** — which is IP-WTM-46, and is the real price. The n
 **one kind at one `U`** on the nose plus one tail configuration.
 
 **One addition since this question was written: the lever is not nose-only.** IP-WTM-30 measured the
-same direction on a `tail_shell` at `U` = 0.5 — Spearman's rho of +0.556 on the incumbent and +0.599
-crease-excluded against the fit-row interval width, so the tail also reads thinner where its rows are
+same direction on a `tail_shell` at `U` = 0.5: Spearman's rho (a rank correlation, +1 when one
+quantity always rises with the other, 0 when they are unrelated) of +0.556 on the incumbent measure
+and +0.599 on the crease-excluded one, against the spacing between fit rows, so the tail also reads thinner where its rows are
 further apart, and every interval under 1.7 mm reads under 0.0031 mm. That makes alternative 1
 relevant to both kinds rather than a nose fix, and it also means the tail's build-time cost is the
 real unknown rather than an incidental one.
+
+*Re-posed 2026-12-25: given its terms (erosion, patch, seed, pass 1 and 2, unit size, Spearman's
+rho), the spacing rule and the error's proportion to it written out with a worked example, a figure
+of the stations and of the error against spacing, and the constant's name corrected to `SEED_LONG_M`,
+as the code now has it. The question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
@@ -4725,23 +4746,37 @@ that stays in production until planar ribs are built.
 
 **Problem**
 
-The acceptance gate decides whether a finished cowl wall is at least `t` = 0.6 mm thick by sectioning
-it at twelve stations and measuring, **within each section plane**, from the inner loop to the outer
-loop. Both candidate measures in OQ-DES-CW29 work that way, and so does `cavity`'s own convergence
-criterion.
+The acceptance gate decides whether a finished cowl wall is at least $t$ = 0.6 mm thick. It cuts
+the wall with horizontal planes at twelve heights, the *stations*; each cut is a *section*, with an
+*inner loop* (the cavity's outline) and an *outer loop* (the exterior's). It then measures **within
+each section plane**, from the inner loop to the outer loop. Both candidate measures in OQ-DES-CW29
+work that way, and so does `cavity`'s own convergence criterion. The cowl prints one horizontal
+layer at a time, so these planes are also the *layer planes*.
 
-A plane cutting a slab that is inclined to it does not measure the slab's thickness. It measures
-`thickness / cos θ`, where θ is the inclination — always **larger**. So wherever the wall's inner
-surface is not perpendicular to the layer plane, every in-plane measure in this subsystem reads the
-wall as thicker than it is, and reads it as compliant sooner than it should.
+A plane cutting a slab that is inclined to it does not measure the slab's thickness (figure,
+panel A). With $n$ the thickness measured along the wall's *normal* (the direction straight out of
+its surface) and θ the wall's inclination from upright, the width in the plane is
+
+$$
+w = \frac{n}{\cos\theta},
+$$
+
+always **larger** than $n$. So wherever the wall's inner surface is not upright, every in-plane
+measure in this subsystem reads the wall as thicker than it is, and reads it as compliant sooner than
+it should. The *deficit* of a reading is how far it falls short of $t$, $t - w$ or $t - n$.
 
 **This is measured, not inferred**
 ([cowl_interior_surface.md §6.8.2.2](cowl_interior_surface.md#6822-the-wall-measured-perpendicular-to-itself-and-the-two-populations-it-separates)).
-`wall_measure.normal_distance` leaves the inner boundary along its own outward normal and bisects
-`Shape.isInside` for the depth of material; it is checked against closed-form fixtures first, reading
-0.6 mm on a uniform tube, 0.45 inside a patch cut into the outer surface and 1.0 mm on a rib raised
-off the inner one. On `tail_shell` at `U` = 0.5, at the four samples that sit on the fitted interior
-surface rather than on a cut face:
+`wall_measure.normal_distance` leaves the inner boundary along its own outward normal and finds the
+depth of material by *bisection*: it asks FreeCAD whether points along the normal are inside the
+solid (`Shape.isInside`), halving the interval between the last point inside and the first outside
+until the exit is found (figure, panel B). It is checked against shapes whose answer is known first,
+reading 0.6 mm on a uniform tube, 0.45 inside a patch cut into the outer surface and 1.0 mm on a rib
+raised off the inner one. The *obliquity* below is θ, and the *ratio* is the normal deficit over the
+in-plane one. On three walls (`U` is the unit size, the multiplier that scales the airframe), at
+the samples that sit on the fitted interior surface rather than on a cut face:
+
+![a vertical cut through an inclined wall, where the horizontal width is the normal thickness over the cosine of the incline, and the bisection along the normal that finds the normal thickness](img/cowl_oq/inclined_wall.svg)
 
 | wall | station | samples | worst in-plane | **worst normal, 3-D** | obliquity | ratio |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -4760,7 +4795,9 @@ at `U` = 4 under OQ-DES-CW28.
 
 **The consequence, quantified.** The real worst deficits are **0.0943, 0.0790 and 0.0645 mm — six to
 nine times `WALL_TOL`** — where the in-plane figures at those same samples read 0.0135, 0.0140 and
-0.0226. **No measure the gate has or is choosing between can see any of it.**
+0.0226. As a worked example on the first wall: $t - n$ = 0.6 − 0.50570 = 0.0943 mm against
+$t - w$ = 0.6 − 0.58655 = 0.01345 mm, a ratio of 7.0; and $\cos\theta$ = 0.50570/0.58655 = 0.862
+gives θ = 30.4°, within the measured obliquity. **No measure the gate has or is choosing between can see any of it.**
 
 **And it is not localized.** How much of a wall's thin population is real varies enormously with
 configuration — 0 of 109 readings on a compliant `nose_cowl_shell` at `U` = 1.0, 24 of 372 on a
@@ -4768,8 +4805,9 @@ configuration — 0 of 109 readings on a compliant `nose_cowl_shell` at `U` = 1.
 `U` = 1.0. At one station there, `z` = -72.2723, **1 954 of 4 267 samples are thin on the fitted
 surface: 46 % of the section's circumference.**
 
-**A census tolerance was biasing those proportions and had to be corrected first.** `distToShape` to
-a planar face is exact; to a trimmed B-spline it is an iterative solve. A 1e-6 mm "on this face"
+**A census tolerance was biasing those proportions and had to be corrected first.** The census
+assigns each sample to the face it lies on by its distance to each face, `distToShape`. To a planar
+face that distance is exact; to a trimmed B-spline surface it is an iterative solve. A 1e-6 mm "on this face"
 threshold therefore placed cheek samples and rejected fitted-surface ones — and of the samples no
 face claimed at 1e-6, **every one** lands on a B-spline at 1e-4 (20 of 20, 86 of 86, 336 of 336).
 That moved the nose at `U` = 4.0 from 3 % real to **37 %** real.
@@ -4780,6 +4818,12 @@ fifteen `isInside` calls to bisect — against a vectorized in-plane measure tha
 samples a station in well under a second. Twelve stations at twelve samples each is **770 s** on a
 `tail_shell`, measured. A tail builds in 525–856 s, so a full confirmation pass roughly doubles the
 cost of producing and checking one.
+
+*Re-posed 2026-12-25: given its terms (station, section, inner and outer loop, layer plane,
+normal, deficit, obliquity, ratio, bisection, unit size, census), the in-plane identity written out
+with a worked example, and a figure of the inclined wall and of the bisection. The table's lead-in
+said it covered four samples on one wall; it covers three walls, as it now says. The question, the
+alternatives and the measurements are unchanged.*
 
 **Alternatives**
 

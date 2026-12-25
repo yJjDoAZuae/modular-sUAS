@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="432" viewBox="0 0 940 432" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<rect width="940" height="432" fill="#ffffff"/>
+<text x="20.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">A. Stations along a nose cowl's stretch, to one scale</text>
+<path d="M30.0,80.0 L78.4,80.0" fill="none" stroke="#888888" stroke-width="2"/>
+<path d="M30.0,68.0 L30.0,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M35.4,68.0 L35.4,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M40.8,68.0 L40.8,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M46.1,68.0 L46.1,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M51.5,68.0 L51.5,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M56.9,68.0 L56.9,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M62.3,68.0 L62.3,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M67.6,68.0 L67.6,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M73.0,68.0 L73.0,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M78.4,68.0 L78.4,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="30.0" y="60.0" fill="#1f3a5f" text-anchor="start">U = 0.5: 22 mm, 10 stations, 2.44 mm apart</text>
+<path d="M30.0,160.0 L417.2,160.0" fill="none" stroke="#888888" stroke-width="2"/>
+<path d="M30.0,148.0 L30.0,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M68.7,148.0 L68.7,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M107.4,148.0 L107.4,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M146.2,148.0 L146.2,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M184.9,148.0 L184.9,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M223.6,148.0 L223.6,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M262.3,148.0 L262.3,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M301.0,148.0 L301.0,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M339.8,148.0 L339.8,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M378.5,148.0 L378.5,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M417.2,148.0 L417.2,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="30.0" y="140.0" fill="#1f3a5f" text-anchor="start">U = 4.0: 176 mm, 11 stations, 17.60 mm apart</text>
+<text x="20.0" y="220.0" fill="#000000" text-anchor="start">The seed gives any stretch longer than 3 mm the same six</text>
+<text x="20.0" y="236.0" fill="#000000" text-anchor="start">stations, and refinement adds a few. The count stays at 10 or</text>
+<text x="20.0" y="252.0" fill="#000000" text-anchor="start">11 while the stretch grows eightfold, so the spacing between</text>
+<text x="20.0" y="268.0" fill="#000000" text-anchor="start">stations, s = stretch / (stations − 1), grows sevenfold.</text>
+<text x="500.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">B. Finished wall error against station spacing</text>
+<path d="M550.0,60.0 L550.0,340.0 L910.0,340.0" fill="none" stroke="#000000" stroke-width="1"/>
+<path d="M550.0,340.0 L550.0,345.0" fill="none" stroke="#000000" stroke-width="1.0"/>
+<text x="550.0" y="360.0" fill="#000000" text-anchor="middle">0</text>
+<path d="M640.0,340.0 L640.0,345.0" fill="none" stroke="#000000" stroke-width="1.0"/>
+<text x="640.0" y="360.0" fill="#000000" text-anchor="middle">5</text>
+<path d="M730.0,340.0 L730.0,345.0" fill="none" stroke="#000000" stroke-width="1.0"/>
+<text x="730.0" y="360.0" fill="#000000" text-anchor="middle">10</text>
+<path d="M820.0,340.0 L820.0,345.0" fill="none" stroke="#000000" stroke-width="1.0"/>
+<text x="820.0" y="360.0" fill="#000000" text-anchor="middle">15</text>
+<path d="M910.0,340.0 L910.0,345.0" fill="none" stroke="#000000" stroke-width="1.0"/>
+<text x="910.0" y="360.0" fill="#000000" text-anchor="middle">20</text>
+<text x="730.0" y="378.0" fill="#000000" text-anchor="middle">spacing between stations s (mm)</text>
+<path d="M545.0,340.0 L550.0,340.0" fill="none" stroke="#000000" stroke-width="1.0"/>
+<text x="542.0" y="344.0" fill="#000000" text-anchor="end">0</text>
+<path d="M545.0,262.2 L550.0,262.2" fill="none" stroke="#000000" stroke-width="1.0"/>
+<text x="542.0" y="266.2" fill="#000000" text-anchor="end">0.005</text>
+<path d="M545.0,184.4 L550.0,184.4" fill="none" stroke="#000000" stroke-width="1.0"/>
+<text x="542.0" y="188.4" fill="#000000" text-anchor="end">0.01</text>
+<path d="M545.0,106.7 L550.0,106.7" fill="none" stroke="#000000" stroke-width="1.0"/>
+<text x="542.0" y="110.7" fill="#000000" text-anchor="end">0.015</text>
+<text x="542.0" y="50.0" fill="#000000" text-anchor="end">error (mm)</text>
+<path d="M550.0,184.4 L910.0,184.4" fill="none" stroke="#b23a48" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="556.0" y="178.4" fill="#b23a48" text-anchor="start">WALL_TOL = 0.01 mm</text>
+<path d="M550.0,340.0 L910.0,101.4" fill="none" stroke="#888888" stroke-width="1.2" stroke-dasharray="3,3"/>
+<text x="901.0" y="98.2" fill="#888888" text-anchor="end">7.7 × 10⁻⁴ s</text>
+<circle cx="593.9" cy="310.6" r="4" fill="#1f3a5f"/>
+<text x="599.9" y="324.6" fill="#1f3a5f" text-anchor="start">U 0.5</text>
+<circle cx="638.0" cy="282.4" r="4" fill="#1f3a5f"/>
+<text x="644.0" y="296.4" fill="#1f3a5f" text-anchor="start">1</text>
+<circle cx="708.4" cy="236.4" r="4" fill="#1f3a5f"/>
+<text x="714.4" y="250.4" fill="#1f3a5f" text-anchor="start">2</text>
+<circle cx="814.1" cy="184.9" r="4" fill="#1f3a5f"/>
+<text x="820.1" y="198.9" fill="#1f3a5f" text-anchor="start">3</text>
+<circle cx="866.8" cy="102.0" r="4" fill="#1f3a5f"/>
+<text x="872.8" y="116.0" fill="#1f3a5f" text-anchor="start">4</text>
+<circle cx="776.3" cy="226.0" r="4" fill="#c07a00"/>
+<circle cx="676.7" cy="229.6" r="4" fill="#c07a00"/>
+<text x="751.6" y="268.4" fill="#c07a00" text-anchor="start">U = 4 seeded more densely</text>
+<text x="751.6" y="284.4" fill="#c07a00" text-anchor="start">levels off near 0.0071 mm</text>
+<text x="500.0" y="404.0" fill="#000000" text-anchor="start">Blue: the five sizes as built. Orange: U = 4 with SEED_MAX</text>
+<text x="500.0" y="420.0" fill="#000000" text-anchor="start">raised to 12 and 24, at TAU = 0.05.</text>
+</svg>
