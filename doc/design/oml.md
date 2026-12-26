@@ -4910,322 +4910,569 @@ The sections did not include one whose corners use up a side, which was found af
 
 ## 4. Import from OpenVSP — §4
 
-**Implemented** (IP-OML-5, IP-OML-6, IP-OML-30, which reads the analysis tessellation, and
-IP-OML-15, a file that holds the export's added stations). The import reads a `.vsp3` through OpenVSP's Python API, not its XML:
-the XML's section-type labels are stale and have already produced wrong answers
-([cowl.md §1.1](cowl.md#11-what-the-model-actually-contains)). It fills the definition (§2) from
-the model, takes the mirror planes as an input, since a `.vsp3` does not record them, and writes
-both into a fresh definition file (§2.3). OpenVSP's component symmetry becomes the definition's
-copies (§2.1): each `Sym_Planar_Flag` bit (XY, XZ, YZ) a plane by its normal, and
-`Sym_Axial_Flag` (X, Y, Z) with `Sym_Rot_N` the axis and its count (IP-OML-39). Only copies in
-the model's own frame are read: `Sym_Ancestor` 0, or 1 with `Sym_Ancestor_Origin_Flag` on for a
-component with no parent. Otherwise the copy is made about another origin (with the flag off, about
-the component's own, which moves a YZ copy by twice the component's $x$ position; measured
-2026-12-16), and the import refuses it. It refuses too a copy in the plane of a mirror plane it is
-given (§3.2). Each component of the OML becomes one segment, with the mirror planes given for it;
-the import is given their names, each with its mirror planes, and names each segment after its
-component (decided 2026-12-15, [OQ-DES-OML46](#open-questions); IP-OML-43). The definition's
-own name is given too, since no component's is the shape's. A name that is not exactly one
-component of the model, or one given twice, is refused. On the command line each component is
-written `NAME=plane:ny,nz/plane:ny,nz`.
+**Implemented.** The import reads an OpenVSP model, a `.vsp3` file, and writes a fresh definition
+file (§2.3) holding the same shape. This section says what the import reads, how it turns
+OpenVSP's components and their copies into the definition's segments, what it refuses and why, how
+it checks that the shape really has the symmetry it is told about, and what becomes of a file that
+the export (§5) wrote.
 
-Each component's placement is read as its segment's (§2.1; IP-OML-69): its stations from its own
-origin, its location and rotations from `XForm`, with a nonzero `Origin` folded into the location,
-and its parent by name. The import refuses, naming the component and the flag, a child attached to
-its parent in translation or rotation alone, and a child whose parent is not among the components
-imported. Each segment's symmetry is checked against its mirror planes in its own frame.
+| Term | Meaning |
+| --- | --- |
+| Component | OpenVSP's unit of a model: one fuselage, pod, body of revolution, stack and so on, with its own placement. |
+| Segment | The definition's unit (§2.1). Each component of the OML becomes one segment. |
+| Copy | A component repeated by symmetry: mirrored in a plane, or turned about an axis a number of times. OpenVSP calls this the component's symmetry; the definition holds it as the segment's copies (§2.1). |
+| Mirror plane | A plane the shape is symmetric about, which the construction uses to build half or a quarter of it (§2.1, §3.2). A `.vsp3` does not record it. |
+| `XForm` | OpenVSP's group of a component's placement settings: its location, rotations and parent. |
 
-The import reads a fuselage, a body of revolution (§3.9), and a pod, an ellipsoid and a Cobra
-(§3.11). It refuses, naming the component and what it found, any other kind of component, a fuselage marked as a
-void (`Negative_Volume_Flag`), and a station, or a body of revolution's section, that OpenVSP moves, turns or scales off its place
-(`DeltaX`, `DeltaY`, `Theta`, `Scale`, `ShiftLE`) or gives a chevron, since the definition holds
-none of these. It reads a fuselage station's three rotations (IP-OML-59) and refuses its `Spin`. **Implemented** (IP-OML-44). Each of the five moves OpenVSP's surface of today's nose
-by 0.014 to 0.021 m when set at one station; OpenVSP 3.50.5's fuselage section has no `DeltaZ`.
+#### What the import reads
 
-The import reads a stack (§3.11; IP-OML-57) with its offsets, turns and policy. It refuses, naming
-the station, what would move a section without the definition holding it: `Spin`, which renumbers the
-points around a section, and a section's `VAlign`; and it refuses a loop that starts at a point. A stack's `Origin` is left out, since
-OpenVSP 3.50.5 moves nothing by it.
+**It reads the model through OpenVSP's Python API, not the file's XML.** The XML's section-type
+labels are stale and have already produced wrong answers
+([cowl.md §1.1](cowl.md#11-what-the-model-actually-contains)). From the model it fills the
+definition (§2), including the analysis tessellation the file holds and any stations the export
+added (§5), and writes both the definition and the mirror planes into a fresh definition file.
 
-Before building, it checks that OpenVSP's own surface is symmetric about each specified plane,
-by evaluating it at mirrored points, and refuses the shape, naming the plane and the largest
-asymmetry found, if it is not within tolerance. A mirror plane is a claim about the design, and
-the import does not enforce a symmetry the authored shape does not have. A pod or a body of
-revolution is not evaluated: it is symmetric about every plane through its axis, which every mirror plane contains, and the
-search's starting guesses follow a fuselage's parameters around a section, so on a pod it reports
-the far side, 1.6 m on a pod 0.8 m in radius. A slew that breaks a given
-plane, nonzero on a side whose middle the plane crosses, is caught exactly from the station's
-values before the surface is evaluated, and refused naming the station, the side and the plane
-(§3.2); OpenVSP's own station ties do not prevent such a slew, so a model with its default ties can
-carry one ([OQ-DES-OML20](#open-questions)). **Implemented** (IP-OML-60).
+Some of what the definition needs is not in a `.vsp3`, so it is given to the import:
 
-**The file is authoritative** (decided 2026-12-13, [OQ-DES-OML29](#open-questions)). The import
-writes every station the file holds, as the file holds it, and makes no reference to any earlier
-definition. A file the export wrote is read like any other: the stations the export added between
-the definition's own (§5) become stations of the new definition, and a station written as an
-`EDIT_CURVE` comes back as the free-form type its curve type names (§3.1), a `bezier_spline` for
-every station the export writes. So an export followed by an import does not return the definition
-that was exported wherever the export added stations or wrote `EDIT_CURVE`s. On today's tail, the
-span between its two rounded rectangles comes back as 10 `bezier_spline` stations with blank
-controls and C2, and today's nose comes back with its 4 stations as `bezier_spline`s. That is
-intended: a file that was not edited in OpenVSP has no reason to be imported, and one that was comes
-back as the designer saw it there. Such a definition's free-form spans are laid out in OpenVSP's
-parameter $t$ ([OQ-DES-OML34](#open-questions)), with a set angle on a cubic section measured from
-the direction [OQ-DES-OML35](#open-questions) decided (§3.3).
+| Given to the import | Why |
+| --- | --- |
+| The names of the components that make the OML, each with its mirror planes | A `.vsp3` records no mirror planes. Each segment is named after its component (decided 2026-12-15, [OQ-DES-OML46](#open-questions)). |
+| The definition's own name | No component's name is the shape's. |
+
+On the command line each component is written `NAME=plane:ny,nz/plane:ny,nz`, a mirror plane
+being given by its normal. A name that is not exactly one component of the model, or that is given
+twice, is refused.
+
+**What each kind of component becomes:**
+
+| OpenVSP component | Becomes |
+| --- | --- |
+| Fuselage | A segment of stations (§2.1), each station's three rotations read as they are |
+| Body of revolution | A revolved cross-section (§3.9) |
+| Pod, ellipsoid, Cobra | The kind of the same name (§3.11) |
+| Stack | A stack (§3.11), with its offsets, turns and policy |
+| Anything else | Refused, naming the component and what it found |
+
+#### Copies
+
+**OpenVSP's component symmetry becomes the definition's copies** (§2.1):
+
+| OpenVSP setting | The definition's copy |
+| --- | --- |
+| Each bit of `Sym_Planar_Flag` (XY, XZ, YZ) | A mirror copy in that plane, given by its normal |
+| `Sym_Axial_Flag` (X, Y, Z) with `Sym_Rot_N` | A turned copy about that axis, `Sym_Rot_N` times around |
+
+**Only copies in the model's own frame are read.** That is `Sym_Ancestor` 0, or 1 with
+`Sym_Ancestor_Origin_Flag` on for a component with no parent. Any other setting makes the copy about
+another origin, and the import refuses it. With the origin flag off, for instance, the copy is made
+about the component's own origin, which moves a copy across the YZ plane by twice the component's
+$x$ position (measured 2026-12-16; Figure 59). The import also refuses a copy in the plane of a
+mirror plane it is given (§3.2).
+
+![A component at x = 0.3 m copied across the YZ plane about the model's origin, landing on the other side of x = 0, and about its own origin, landing beside itself, 0.6 m from the first copy](img/oml_io/copy_origin.svg)
+
+*Figure 59. A component (black) whose origin is at x = 0.3 m, copied across the YZ plane. About the
+model's origin (teal), the copy the import reads, it is mirrored across x = 0. About the component's
+own origin (red), which OpenVSP does when `Sym_Ancestor_Origin_Flag` is off, it is mirrored across
+x = 0.3 m instead, and lands 0.6 m from the first copy: twice the component's position. The import
+refuses that copy. A schematic; the body's shape is illustrative.*
+
+#### Placement
+
+**Each component's placement is read as its segment's** (§2.1):
+
+| The segment's | Read from |
+| --- | --- |
+| Stations | The component's stations, measured from its own origin |
+| Location and rotations | `XForm`, with a nonzero `Origin` folded into the location |
+| Parent | The parent component, by name |
+
+The import refuses, naming the component and the flag, a child attached to its parent in translation
+alone or in rotation alone, and a child whose parent is not among the components imported. Each
+segment's symmetry is checked against its mirror planes in its own frame.
+
+#### What the import refuses
+
+**The definition holds no setting that moves a section off the place its station gives it**, so the
+import refuses every such setting rather than drop it. Each refusal names the component, or the
+station, and what it found.
+
+| Refused | Where | Why |
+| --- | --- | --- |
+| `Negative_Volume_Flag` | A fuselage | It marks the fuselage as a void cut from the others; the OML is a solid. |
+| `DeltaX`, `DeltaY`, `Theta`, `Scale`, `ShiftLE` | A station, or a body of revolution's section | Each moves, turns or scales the section off its place. Set at one station, each moves OpenVSP's surface of today's nose by 0.014 to 0.021 m. OpenVSP 3.50.5's fuselage section has no `DeltaZ`. |
+| A chevron | A station | It bends the section's edge out of its plane. |
+| `Spin` | A fuselage station, or a stack's | It renumbers the points around a section. |
+| `VAlign` | A stack's section | It moves the section without the definition holding it. |
+| A loop that starts at a point | A stack | — |
+| A copy about another origin, or in a mirror plane | Any component | See Copies above. |
+
+A stack's `Origin` is not read: OpenVSP 3.50.5 moves nothing by it.
+
+#### The symmetry is checked before building
+
+**A mirror plane is a claim about the design, and the import does not enforce a symmetry the
+authored shape does not have.** So before building, it evaluates OpenVSP's own surface at mirrored
+points about each plane it is given, and refuses the shape, naming the plane and the largest
+asymmetry found, if that is not within tolerance.
+
+Two cases are handled without evaluating the surface:
+
+- **A pod or a body of revolution** is not evaluated. It is symmetric about every plane through its
+  axis, and every mirror plane contains the axis. Evaluating it would also mislead: the search's
+  starting guesses follow a fuselage's parameters around a section, so on a pod it reports the far
+  side, 1.6 m on a pod 0.8 m in radius.
+- **A slew that breaks a given plane** is caught exactly from the station's values: a slew that is
+  nonzero on a side whose middle the plane crosses. It is refused naming the station, the side and
+  the plane (§3.2). OpenVSP's own station ties do not prevent such a slew, so a model with its
+  default ties can carry one ([OQ-DES-OML20](#open-questions)).
+
+#### The file is authoritative
+
+**The import writes every station the file holds, as the file holds it, and makes no reference to
+any earlier definition** (decided 2026-12-13, [OQ-DES-OML29](#open-questions)). A file the export
+wrote is read like any other:
+
+| In the file | Comes back as |
+| --- | --- |
+| A station the export added between the definition's own (§5) | A station of the new definition |
+| A station written as an `EDIT_CURVE` | The free-form type its curve type names (§3.1): a `bezier_spline` for every station the export writes |
+
+So an export followed by an import does not return the definition that was exported wherever the
+export added stations or wrote edit curves. On today's tail, the span between its two rounded
+rectangles comes back as 10 `bezier_spline` stations with blank controls and C2 continuity, and
+today's nose comes back with its 4 stations as `bezier_spline`s. That is intended: a file that was
+not edited in OpenVSP has no reason to be imported, and one that was comes back as the designer saw
+it there. Such a definition's free-form spans are laid out in OpenVSP's parameter $t$
+([OQ-DES-OML34](#open-questions)), with a set angle on a cubic section measured from the direction
+[OQ-DES-OML35](#open-questions) decided (§3.3).
 
 ---
 
 ## 5. Export to OpenVSP — §5
 
-**Implemented** (IP-OML-4, IP-OML-10, IP-OML-24, and IP-OML-13, the stations it adds), with the
-definition's analysis tessellation written in place of OpenVSP's default of 17 points around
-the circumference (IP-OML-30). **Not yet implemented:** the cases of the added stations named below.
-`python -m oml.added_stations DEFINITION.toml OUT.vsp3`, run from `src/Fuselage/tools`, finds how many
-stations each span needs, writes the file, runs the equivalence check (§6) on it and
-writes the report beside it; `vsp_io.export` writes a definition's stations as they are. The export writes a `.vsp3` from the definition through the same API:
-each station, cross-section type and parameter, and loft control, set to the definition's
-values, with a side that sets a curvature and leaves its direction blank written with the
-direction the loft finds at that side's middle set (§3.3, IP-OML-61): its angle, its strength and,
-where the stations' centers move sideways, its slew, the part along the side. Measured in OpenVSP
-3.50.5, its surface then leaves all four sides in the direction found and does not move when it is
-rebuilt or reopened. The definition's copies are written
-as the component's symmetry flags, leaving `Sym_Ancestor` and its origin flag at OpenVSP's
-defaults, which copy a component with no parent about the model's origin (IP-OML-39), each segment as one fuselage component of its name (IP-OML-43), placed as §2.1 says: its parent's component created first, the child attached to it in translation and rotation, its location the segment's with its first station's position added along its turned axis, less the parent's first station's, so that the component's stations start at its origin, its rotations in degrees and `Origin` 0. A child with copies is written `Sym_Ancestor` 0, which copies it about the model's origin as the definition does (IP-OML-69). A shape that came in through §4 goes back out with the same values it came in with. The
-exported file is then opened again through the API and checked against the definition, so that
-a value the API silently clamps or ignores is caught.
+**Implemented**, except for the cases of the added stations named below as not yet held. The export
+writes a `.vsp3` from the definition through OpenVSP's API. Where OpenVSP would build a different
+surface from the same stations than the exact FreeCAD loft is, it also writes stations of its own
+between the definition's, taken from the loft, until OpenVSP's surface is within the equivalence
+tolerances (§6). This section says what each station carries, how copies, placement and revolved
+sections are written, and then how the added stations are chosen, shaped, placed and counted.
 
-**A revolved cross-section** goes out as OpenVSP's body of revolution (**implemented**, IP-OML-47):
-its section's type and parameters, its `Mode`, and for a ring its `Diameter` and `Angle`, which act
-in no other mode and are not written there. OpenVSP counts points along the section by `Tess_W` and
-around the axis by `Tess_U`, the other way about from its other components. The component has no
-cross-section id, so its section is reached by parameter name, and OpenVSP's functions for an edit
-curve's points cannot be used on it. The points are parameters, whose values can be set but whose
-number, 13 at first, no function changes. So the export writes the open model to a temporary file,
-changes the number there, reads it back, and then sets each point's value; a parameter $t$ is held
-between its neighbors' last values, so the values are set again until they hold. OpenVSP keeps two
-points' $t$ at least 4 × 10⁻⁴ apart, and a section with closer ones is caught by the check on the
-file written. A spiral-cornered section goes out as its edit curve, within the same tolerance as at
-a station (§3.6).
+| Term | Meaning |
+| --- | --- |
+| Station | A cross-section at a position along the body, with its loft controls (§2.1, §2.3). |
+| Span | The stretch of a body between two neighboring stations of the definition. |
+| Added station | A station the export writes between the definition's own, cut from the FreeCAD loft. |
+| Edit curve | OpenVSP's free-form cross-section type `EDIT_CURVE`. The export writes it as a closed curve of cubic Bézier segments. |
+| $t$ | OpenVSP's parameter around a cross-section: 0 to 4 once around, starting at the right side. |
+| Quarter point | A point of a section at a whole value of $t$: 0 on the right side, 1 at the bottom, 2 on the left, 3 at the top. |
+| Knot | A point where one segment of an edit curve ends and the next begins. |
+| Piece | A stretch of the loft's section between two of its joints: a side, a half side or a corner (§3.3). |
+| Continuity C0, C1, C2 | Whether the surface is continuous at a station in position only, also in direction, or also in curvature. |
+| Analysis tessellation | The number of points around the circumference, and along each span, that OpenVSP uses in its analysis (§2.3). |
 
-**The export adds stations to hold a tolerance** (decided 2026-12-01). OpenVSP evaluates the same
-definition differently from the FreeCAD construction in three ways:
+#### Running it
 
-- it measures angles from its assumed circle;
-- it splines controls around the whole section;
-- it joins points of equal parameter rather than corresponding features.
+`python -m oml.added_stations DEFINITION.toml OUT.vsp3`, run from `src/Fuselage/tools`, finds how
+many stations each span needs, writes the file, runs the equivalence check (§6) on it and writes the
+check's report beside it. `vsp_io.export` writes a definition's stations as they are, adding none.
+
+#### What each station carries
+
+**Each station is written with the definition's values**: its cross-section type and parameters, and
+its loft controls. Two values need more than copying:
+
+| Value | How it is written |
+| --- | --- |
+| A side that sets a curvature and leaves its direction blank | With the direction the loft finds at that side's middle set (§3.3): its angle, its strength and, where the stations' centers move sideways, its slew, the part of the direction along the side. Measured in OpenVSP 3.50.5, its surface then leaves all four sides in the direction found, and does not move when it is rebuilt or reopened. |
+| The analysis tessellation | The definition's, in place of OpenVSP's default of 17 points around the circumference. |
+
+#### Copies and placement
+
+**Each segment is written as one fuselage component of its name**, with its copies and placement as
+§2.1 defines them:
+
+| The segment's | Written as |
+| --- | --- |
+| Copies | The component's symmetry flags. `Sym_Ancestor` and its origin flag are left at OpenVSP's defaults, which copy a component with no parent about the model's origin. A child with copies is written `Sym_Ancestor` 0, which copies it about the model's origin as the definition does. |
+| Parent | The parent's component is created first, and the child attached to it in translation and rotation. |
+| Location | The segment's location, with its first station's position added along its turned axis, less the parent's first station's, so that the component's stations start at its origin. `Origin` is 0. |
+| Rotations | The segment's, in degrees. |
+
+A shape that came in through the import (§4) goes back out with the same values it came in with.
+**The exported file is then opened again through the API and checked against the definition**, so
+that a value the API silently clamps or ignores is caught.
+
+#### A revolved cross-section
+
+**A revolved cross-section goes out as OpenVSP's body of revolution** (§3.9): its section's type and
+parameters, its `Mode`, and for a ring its `Diameter` and `Angle`, which act in no other mode and are
+not written there. A spiral-cornered section goes out as its edit curve, within the same tolerance
+as at a station (§3.6). OpenVSP counts a body of revolution's points along the section by `Tess_W`
+and around the axis by `Tess_U`, the other way about from its other components. Its section has to
+be written around four more of OpenVSP's limits:
+
+| OpenVSP's behavior | What the export does |
+| --- | --- |
+| The component has no cross-section id, so OpenVSP's functions for an edit curve's points cannot be used on it. | Reaches the section by parameter name. |
+| The points are parameters whose values can be set, but whose number, 13 at first, no function changes. | Writes the open model to a temporary file, changes the number there, reads it back, and then sets each point's value. |
+| A point's $t$ is held between its neighbors' last values. | Sets the values again until they hold. |
+| It keeps two points' $t$ at least $4 \times 10^{-4}$ apart. | A section with closer ones is caught by the check on the file written. |
+
+#### Why the export adds stations
+
+**OpenVSP evaluates the same definition differently from the FreeCAD construction in three ways**
+(decided 2026-12-01):
+
+1. it measures angles from its assumed circle;
+2. it splines the loft controls around the whole section;
+3. it joins points of equal parameter, rather than corresponding features.
 
 So its surface departs from the FreeCAD OML between stations wherever these matter. The export
-therefore writes, between the definition's own stations, additional stations taken from the
-FreeCAD OML, as many as keep OpenVSP's surface within the equivalence tolerance (§6). The
-definition's own stations go out with their own values; the added ones are generated.
+therefore writes additional stations between the definition's own, taken from the FreeCAD OML, as
+many as keep OpenVSP's surface within the equivalence tolerances (§6). The definition's own stations
+go out with their own values; the added ones are generated.
 
-**How the added stations are made** (decided 2026-12-02, [OQ-DES-OML12](#open-questions)):
+#### How the added stations are made
 
-- **Which spans.** Only spans where OpenVSP departs from the FreeCAD OML: those where an angle,
-  curvature or slew is nonzero on a non-circular section, or where a circle meets a rounded
-  rectangle. A slew counts because OpenVSP turns it about its assumed circle's direction rather
-  than the section's true normal (§2.4, step 2; §3.3 "The slew"), which differ on a non-circular
-  section (derived; not yet measured). A span this rule leaves alone is measured all the same, and
-  is written with edit curves if it is over a tolerance. Where one span has edit curves, so has
-  every span that does not close to a point: the station two spans share has one section, whose
-  parameter has to serve both.
-  A span that closes to a point gets none, and is written with the definition's own controls,
+Decided 2026-12-02 ([OQ-DES-OML12](#open-questions)), with the later decisions each rule names.
+
+| Question | Rule | Where |
+| --- | --- | --- |
+| Which spans get stations | Those where OpenVSP departs from the loft, and any other that measures over a tolerance | Which spans |
+| What each added station is | The loft's section by a plane across the body | Section |
+| How it is written | As an edit curve, in an edit-curve span; a rounded-rectangle span gets none yet | Edit-curve spans; Derivatives |
+| Where they go | Evenly spaced in an edit-curve span; mid-span spacing in a rounded-rectangle span | Placement |
+| How many | The fewest that bring the span within both between-stations tolerances | Count |
+
+##### Which spans
+
+**Only spans where OpenVSP departs from the FreeCAD OML get stations by rule**: those where an angle,
+curvature or slew is nonzero on a non-circular section, or where a circle meets a rounded rectangle.
+A slew counts because OpenVSP turns it about its assumed circle's direction rather than the section's
+true normal (§2.4, step 2; §3.3, the slew), and the two differ on a non-circular section (derived;
+not yet measured).
+
+- A span this rule leaves alone is measured all the same, and is written with edit curves if it is
+  over a tolerance.
+- Where one span has edit curves, so has every span that does not close to a point: the station two
+  spans share has one section, whose parameter has to serve both.
+- A span that closes to a point gets none, and is written with the definition's own controls,
   rescaled to the export's length scale. It is not exact: OpenVSP spreads a point's controls over
   only four samples around it, and the spread sags by 2.8 % between them (§2.4, step 5). How such a
   span is brought within tolerance is [OQ-DES-OML89](#open-questions).
-- **Section.** Each added station is the FreeCAD OML's section by a plane across the body,
-  $x = x_k$, since an OpenVSP station is planar. Where the loft's sections between the span's
-  stations are rounded rectangles, it was decided to be an OpenVSP rounded rectangle, with the
-  derivatives given below. Measured since, that misses the tolerance on direction at any count, so
-  the export adds no station to such a span, and refuses one that needs them, until
-  [OQ-DES-OML88](#open-questions) is decided. Where the sections are
-  not rounded rectangles, the span is an edit-curve span (next bullet). That is so wherever a station's sides carry
-  different controls, as on today's tail, where a rounded rectangle departs from the section by up to
-  0.81 mm, and where a circle meets a rounded rectangle, as on today's nose, where it departs by
-  1.5 mm (measured 2026-12-11, [oml30_nose_controls.csv](../data/oml30_nose_controls.csv)).
-- **A stack, or a fuselage with a turned station, is written with its own stations only** (IP-OML-57,
-  IP-OML-59). The planes across the body above need sections that all stand across one straight axis, which
-  these do not have. Its export is still checked, and reports a span over a
-  tolerance. How stations are added to one is [OQ-DES-OML92](#open-questions).
-- **Edit-curve spans** (decided 2026-12-10, [OQ-DES-OML27](#open-questions)). Every station of
-  the span, the added ones and the definition's own two at its ends, is written as a closed
-  cubic-Bézier edit curve of the loft's plane section, so that OpenVSP joins every pair of
-  neighbors by the loft's own correspondence:
-  - *Frame.* The station's center is midway between the section's highest and lowest points, its
-    height is the distance between them, and its width is twice the section's half width at the
-    center's height. OpenVSP's four quarter points, $t$ = 0 to 3 (right side at the center's
-    height, bottom, left, top), are then exact points of the loft. Where one of them has moved past a
-    corner's joint, as a slew of 5° on a rounded rectangle moves it, the section cannot be numbered
-    and the export refuses the span; what it does instead is [OQ-DES-OML91](#open-questions).
-  - *Knots.* Knots sit at the loft's piece joints and at the quarter points, with four segments per
-    piece, each the cubic Hermite interpolant of the exact section between its knots. A quarter
-    point within half a segment of a knot replaces that knot: OpenVSP 3.50.5 keeps an edit curve's
-    points 4 × 10⁻⁴ apart in $t$, and corrupts its heap when two knots come within about 10⁻⁵.
-    A piece too short in $t$ for four segments 10⁻³ long has fewer. A superellipse's piece, which is cut at its fit's
-    knots, is divided as one piece, with a knot at each of the cuts that the same spacing leaves room for. On a smooth section the quarter points
-    are added to the knots and replace none, since its curvature changes everywhere. At the middle of a span the edit curves written for eleven superellipses are within 0.013 mm of
-    the loft's own section, 100 mm wide (IP-OML-77).
-  - *Parameter.* The piece joints take the same $t$ on every station of the span, and $t$ is linear
-    in the loft's own parameter within each piece, and on each side of a quarter point that falls
-    inside a piece. Where two edit-curve spans meet, the second takes the first's $t$ at the
-    station they share, point for point. A corner that is square at that station and rounded farther along one of the
-    spans has two joints there, at one point but at two values of $t$, and the station has one section. So the other span gets a piece of
-    no length in that place, whose sections stay at their own point of the surface between the two values, and OpenVSP joins the
-    corner to it as the loft does (IP-OML-99). A span touching a free-form station has that station's own
-    $t$ (§2.1), and its neighbors take theirs from it. Where an end has an edge, sharp or round cap, OpenVSP
-    joins $t$ on the section's bottom half to 4 − $t$ on its top, so the span there has its joints' $t$
-    averaged with their mirror images': the cap then joins the points the solid's does, on a keystone or with uneven
-    corners as on a symmetric section (IP-OML-102). With four stations added, a keystone's round cap is then 0.85 mm from the solid's in place
-    of 1.76 mm, against 0.81 mm on a section without a keystone (measured 2026-12-19); what remains is OQ-DES-OML90's.
-  - *Steps of $t$.* Each knot's $t$ is rounded to a multiple of 2⁻¹². This moves no point of the
-    section, since $t$ is only a label, and the knots the stations share stay shared. It is needed because
-    OpenVSP does not join the curve it is given. It first redraws each section (`VspCurve::ToBinaryCubic`,
-    version 3.50.5) as cubics whose ends lie at the section's corners and at repeated halvings of $t$ between them, then
-    joins the stations at all those values together. Corners at $t$ = 0.9 and 1.7 put a halving at 1.5
-    give or take a rounding error, beside the exact 1.5 of a station without corners, and OpenVSP goes wrong where two
-    values nearly coincide. With $t$ as computed its surface was up to 47 mm off its own sections on a
-    pentagon joined to a rounded rectangle, and with $t$ in steps of 2⁻³⁰ or 2⁻²⁰ it
-    crashed. In steps of 2⁻¹² the halvings of two stations are either the same or well apart, and
-    the surface is within 0.004 mm of every section on all seven bodies
-    tried, at 0 to 10 stations added (measured 2026-12-19,
-    [oml13_label_steps.csv](../data/oml13_label_steps.csv)).
-  - *Controls* (decided 2026-12-11, [OQ-DES-OML30](#open-questions)). Where stations are added, they
-    carry none: every side's angle, slew, strength and curvature is left unset, with continuity C2, and
-    OpenVSP solves for a surface whose direction and curvature are continuous through them. The
-    definition's own two stations at the span's ends are written with continuity C0 and no controls on
-    the side facing the span; on their other side they keep the definition's controls, rescaled to
-    the export's length scale, and where the definition leaves one blank there for the loft to find by
-    continuity, the value the loft found is written, since nothing crosses a C0 station. Leaving the ends unset is essential: with the definition's controls
-    there, which set both a direction and a curvature, the solve diverges (15.7 mm off with 4
-    stations added to today's tail, 704 mm with 8). Where no station is added, the definition's
-    own controls are kept on both sides. The import keeps all of these stations as the file holds
-    them ([OQ-DES-OML29](#open-questions)).
 
-  On today's tail the curves hold the section within 0.011 mm, and OpenVSP's surface is within
-  0.176, 0.105, 0.047 and 0.016 mm of the loft, and 2.8°, 2.2°, 1.9° and 1.1° of its direction, with
-  6, 8, 12 and 20 stations added. Today's nose needs none: its own stations as edit curves hold
-  0.020 mm and 0.33°.
-- **Derivatives, in a rounded-rectangle span** (not built; OQ-DES-OML88). Every added station sets its angle, slew, strength
-  and curvature on every side, equal on its L and R sides, from the FreeCAD OML's exact first and
-  second derivatives at that side's midpoint, where OpenVSP's assumed circle and the true normal
-  agree. Nothing is left to OpenVSP's continuity solve. An edit-curve span carries none of these
-  (above): set at the four sides, they leave the corners' direction wrong at every added station, by
-  up to 8.9° on today's tail and 24° on its nose, however many are added. Neither of today's bodies
-  has a rounded-rectangle span that needs stations, so this rule rests on the station study's
-  stand-ins. Measured on two spans of rounded rectangles, it leaves the surface's direction 9° to
-  12° wrong with 4, 8 and 16 stations added (2026-12-18,
-  [oml88_rounded_span.csv](../data/oml88_rounded_span.csv)).
-- **Placement: mid-span spacing, or even spacing in an edit-curve span.** With $N$ stations added
-  to a rounded-rectangle span, station $k = 1, \dots, N$ sits at the span's lengthwise parameter
+##### Section
 
-  $$
-  s_k = \frac{1}{2}\left(f_k + \frac{\arccos(1 - 2 f_k)}{\pi}\right), \qquad f_k = \frac{k}{N + 1},
-  $$
+**Each added station is the FreeCAD OML's section by a plane across the body**, $x = x_k$, since an
+OpenVSP station is planar. What it is written as depends on the loft's sections in the span:
 
-  halfway between even spacing and its inverse-cosine map, which crowds stations toward the middle
-  of the span. That is where the error is largest: at the definition's own stations a section's
-  corners and sides move outward at the same rate, and four side values carry them exactly, but
-  inside the span, as a circle squares up, the corners move faster, and the spline of four side
-  values that OpenVSP spreads around an added station cannot follow. In an edit-curve span the
-  stations are evenly spaced along the body, $x_k = x_a + k\,(x_b - x_a)/(N + 1)$ between the
-  span's stations at $x_a$ and $x_b$: even spacing was
-  chosen over mid-span spacing on today's tail, with the controls set (0.125 mm against 0.240 mm with
-  20 added, OQ-DES-OML27); the two have not been compared with the controls unset.
-- **Count.** Each span gets the smallest $N$, from zero, that brings OpenVSP's surface within both
-  between-stations tolerances (§6): 0.1 % of the body's size in distance and 3° in direction
-  (decided 2026-12-16, [OQ-DES-OML24](#open-questions)). On today's bodies that is 9 stations
-  on the tail (0.083 mm, 1.7°; 8 give 0.108 mm) and none on the nose (0.002 mm, 0.1°). In an
-  edit-curve span the error falls faster than $1/N^2$, and
-  the count is found by building the span and measuring it (`added_stations.choose`), raising the count
-  of each span over a tolerance by one. The error can rise at first, so the search gives up only
-  when eight counts in a row have brought it no lower. It took 3 minutes on the tail and 50 s
-  on the nose. In a rounded-rectangle span it falls as
-  $1/N$, with a constant of about 2.7 mm on the station study's circle-to-square stand-in and 2.5 mm
-  on its tail.
-- **Zero is often enough where a circle meets a rounded rectangle.** Edit curves make OpenVSP join
-  those two sections feature to feature. On today's nose that alone takes the span from 0.161 mm to
-  0.020 mm, and to 0.002 mm with every station written as one.
-- **An end cap on an angled end is not yet held.** OpenVSP's round, edge and sharp caps start in the
-  direction of OpenVSP's surface at the end, so they depart from the solid's where the end station has an
-  angle or a slew, and added stations close the gap only slowly
-  ([OQ-DES-OML90](#open-questions)). Flat caps, as on today's bodies, do not depend on it.
+| The loft's sections between the span's stations | Written as |
+| --- | --- |
+| Rounded rectangles | It was decided to be an OpenVSP rounded rectangle, with the derivatives under Derivatives below. Measured since, that misses the tolerance on direction at any count, so the export adds no station to such a span, and refuses one that needs them, until [OQ-DES-OML88](#open-questions) is decided. |
+| Anything else | An edit curve (Edit-curve spans, below). |
 
-The measurements behind these choices, and the measurement script that reproduces them, are in
+The loft's sections are not rounded rectangles wherever a station's sides carry different controls,
+as on today's tail, where a rounded rectangle departs from the section by up to 0.81 mm, and where a
+circle meets a rounded rectangle, as on today's nose, where it departs by 1.5 mm (measured
+2026-12-11, [oml30_nose_controls.csv](../data/oml30_nose_controls.csv)).
+
+##### Stacks and turned stations
+
+**A stack, or a fuselage with a turned station, is written with its own stations only.** The planes
+across the body above need sections that all stand across one straight axis, which these do not
+have. Its export is still checked, and the report names any span over a tolerance. How stations are
+added to one is [OQ-DES-OML92](#open-questions).
+
+##### Edit-curve spans
+
+Decided 2026-12-10 ([OQ-DES-OML27](#open-questions)). **Every station of the span, the added ones and
+the definition's own two at its ends, is written as a closed cubic-Bézier edit curve of the loft's
+plane section**, so that OpenVSP joins every pair of neighbors by the loft's own correspondence. Five
+rules make that so.
+
+**Frame.** The station's center is midway between the section's highest and lowest points, its
+height is the distance between them, and its width is twice the section's half width at the center's
+height. OpenVSP's four quarter points, $t$ = 0 to 3 (the right side at the center's height, the
+bottom, the left, the top), are then exact points of the loft (Figure 60). Where one of them has moved
+past a corner's joint, as a slew of 5° on a rounded rectangle moves it, the section cannot be
+numbered and the export refuses the span; what it does instead is [OQ-DES-OML91](#open-questions).
+
+**Knots.** Knots sit at the loft's piece joints and at the quarter points, with four segments to each
+piece, each segment the cubic Hermite interpolant of the exact section between its knots (Figure 60).
+
+- A quarter point within half a segment of a knot replaces that knot. OpenVSP 3.50.5 keeps an edit
+  curve's points $4 \times 10^{-4}$ apart in $t$, and corrupts its memory when two knots come within
+  about $10^{-5}$.
+- A piece too short in $t$ for four segments $10^{-3}$ long has fewer.
+- A superellipse's piece, which is cut at its fit's knots, is divided as one piece, with a knot at
+  each of the cuts that the same spacing leaves room for.
+- On a smooth section the quarter points are added to the knots and replace none, since its
+  curvature changes everywhere. At the middle of a span the edit curves written for eleven
+  superellipses are within 0.013 mm of the loft's own section, 100 mm wide.
+
+![The edit curve the export writes on a keystone rounded rectangle: its center midway between top and bottom, its width at the center's height, the four quarter points at the middles of the sides, the joints where corners meet sides, and four knots to each piece between them](img/oml_io/edit_curve_frame.svg)
+
+*Figure 60. The edit curve the export writes halfway along a span between two keystone rounded
+rectangles, 100 by 80 mm with 10 mm corners, drawn from the export's own code
+(`oml/plane_sections.py`). The frame's center (black dot) is midway between the highest and lowest
+points, and its width is measured at the center's height. OpenVSP's quarter points (red) fall here
+on the section's joints at the middles of its sides. Black dots mark the other joints, where a corner
+meets a side, and purple dots the knots between them, four cubic segments to each piece: 48 in all.*
+
+**Parameter.** The piece joints take the same $t$ on every station of the span, and $t$ is linear in
+the loft's own parameter within each piece, and on each side of a quarter point that falls inside a
+piece. Four cases need more:
+
+| Case | What $t$ does |
+| --- | --- |
+| Two edit-curve spans meet | The second takes the first's $t$ at the station they share, point for point. |
+| A corner square at the shared station and rounded farther along one of the spans | It has two joints there, at one point but at two values of $t$, and the station has one section. So the other span gets a piece of no length in that place, whose sections stay at their own point of the surface between the two values, and OpenVSP joins the corner to it as the loft does. |
+| The span touches a free-form station | It has that station's own $t$ (§2.1), and its neighbors take theirs from it. |
+| An end has an edge, sharp or round cap | OpenVSP joins $t$ on the section's bottom half to $4 - t$ on its top, so the span there has its joints' $t$ averaged with their mirror images'. The cap then joins the points the solid's does, on a keystone or with uneven corners as on a symmetric section. With four stations added, a keystone's round cap is then 0.85 mm from the solid's in place of 1.76 mm, against 0.81 mm on a section without a keystone (measured 2026-12-19); what remains is [OQ-DES-OML90](#open-questions)'s. |
+
+**Steps of $t$.** Each knot's $t$ is rounded to a multiple of $2^{-12}$. This moves no point of the
+section, since $t$ is only a label, and the knots the stations share stay shared. It is needed
+because OpenVSP does not join the curve it is given. It first redraws each section
+(`VspCurve::ToBinaryCubic`, version 3.50.5) as cubics whose ends lie at the section's corners and at
+repeated halvings of $t$ between them, then joins the stations at all those values together.
+Corners at $t$ = 0.9 and 1.7 put a halving at 1.5, give or take a rounding error, beside the exact
+1.5 of a station without corners, and OpenVSP goes wrong where two values nearly coincide. In steps
+of $2^{-12}$ the halvings of two stations are either the same or well apart. Measured on a pentagon
+joined to a rounded rectangle, and on seven bodies at 0 to 10 stations added (2026-12-19,
+[oml13_label_steps.csv](../data/oml13_label_steps.csv)):
+
+| $t$ written | OpenVSP's surface |
+| --- | --- |
+| As computed | Up to 47 mm off its own sections, on the pentagon joined to a rounded rectangle |
+| In steps of $2^{-30}$ or $2^{-20}$ | OpenVSP crashed |
+| In steps of $2^{-12}$ | Within 0.004 mm of every section, on all seven bodies |
+
+**Controls** (decided 2026-12-11, [OQ-DES-OML30](#open-questions)):
+
+| Station | Its controls |
+| --- | --- |
+| An added station | None: every side's angle, slew, strength and curvature is left unset, with continuity C2, and OpenVSP solves for a surface whose direction and curvature are continuous through them. |
+| The definition's own station at an end of the span, on the side facing the span | Continuity C0 and no controls. |
+| The same station, on its other side | The definition's controls, rescaled to the export's length scale. Where the definition leaves one blank there for the loft to find by continuity, the value the loft found is written, since nothing crosses a C0 station. |
+| A station of a span where no station is added | The definition's own controls, on both sides. |
+
+Leaving the ends unset is essential: with the definition's controls there, which set both a direction
+and a curvature, the solve diverges, 15.7 mm off with 4 stations added to today's tail and 704 mm
+with 8. The import keeps all of these stations as the file holds them
+([OQ-DES-OML29](#open-questions)).
+
+**On today's tail** the curves hold the section within 0.011 mm, and OpenVSP's surface comes within
+the loft as follows. Today's nose needs no added stations: its own stations, written as edit curves,
+hold 0.020 mm and 0.33°.
+
+| Stations added to today's tail | 6 | 8 | 12 | 20 |
+| --- | --- | --- | --- | --- |
+| Largest distance from the loft | 0.176 mm | 0.105 mm | 0.047 mm | 0.016 mm |
+| Largest angle from the loft's direction | 2.8° | 2.2° | 1.9° | 1.1° |
+
+##### Derivatives, in a rounded-rectangle span
+
+**Not built** ([OQ-DES-OML88](#open-questions)). Every added station would set its angle, slew,
+strength and curvature on every side, equal on its L and R sides, from the FreeCAD OML's exact first
+and second derivatives at that side's midpoint, where OpenVSP's assumed circle and the true normal
+agree. Nothing would be left to OpenVSP's continuity solve.
+
+An edit-curve span carries none of these (above): set at the four sides, they leave the corners'
+direction wrong at every added station, by up to 8.9° on today's tail and 24° on its nose, however
+many are added. Neither of today's bodies has a rounded-rectangle span that needs stations, so this
+rule rests on the station study's stand-ins. Measured on two spans of rounded rectangles, it leaves
+the surface's direction 9° to 12° wrong with 4, 8 and 16 stations added (2026-12-18,
+[oml88_rounded_span.csv](../data/oml88_rounded_span.csv)).
+
+##### Placement
+
+**In an edit-curve span the stations are evenly spaced along the body**: with $N$ stations added
+between the span's stations at $x_a$ and $x_b$, station $k = 1, \dots, N$ is at
+
+$$
+x_k = x_a + k\,\frac{x_b - x_a}{N + 1}.
+$$
+
+**In a rounded-rectangle span they are placed by mid-span spacing**: station $k$ sits at the span's
+lengthwise parameter
+
+$$
+s_k = \frac{1}{2}\left(f_k + \frac{\arccos(1 - 2 f_k)}{\pi}\right), \qquad f_k = \frac{k}{N + 1},
+$$
+
+| Symbol | Meaning |
+| --- | --- |
+| $N$ | The number of stations added to the span |
+| $k$ | The added station's number, 1 to $N$ |
+| $f_k$ | Even spacing: the fraction $k/(N+1)$ of the span |
+| $s_k$ | The station's place in the span's lengthwise parameter, 0 at its first station and 1 at its last |
+
+$s_k$ is halfway between even spacing and its inverse-cosine map, which crowds stations toward the
+middle of the span (Figure 61). That is where the error is largest. At the definition's own stations
+a section's corners and sides move outward at the same rate, and four side values carry them exactly;
+inside the span, as a circle squares up, the corners move faster, and the spline of four side values
+that OpenVSP spreads around an added station cannot follow.
+
+*Worked example.* With $N = 3$, $f_k$ = 0.25, 0.5 and 0.75, and $\arccos(1 - 2f_k)/\pi$ = 1/3, 1/2
+and 2/3, so $s_k$ = 0.292, 0.5 and 0.708, against 0.25, 0.5 and 0.75 evenly spaced.
+
+Even spacing was chosen for edit-curve spans over mid-span spacing on today's tail, with the controls
+set: 0.125 mm against 0.240 mm with 20 added ([OQ-DES-OML27](#open-questions)). The two have not been
+compared with the controls unset.
+
+![Added stations placed along a span for 3, 6 and 9 stations: by mid-span spacing, closer together toward the middle, and by even spacing](img/oml_io/added_spacing.svg)
+
+*Figure 61. Where the export puts $N$ added stations in a span, for $N$ = 3, 6 and 9, computed from
+the two formulas above. Mid-span spacing (red), for a rounded-rectangle span, crowds them toward the
+middle, where OpenVSP's error is largest. Even spacing (teal) is what an edit-curve span uses.*
+
+##### Count
+
+**Each span gets the smallest $N$, from zero, that brings OpenVSP's surface within both
+between-stations tolerances** (§6): 0.1 % of the body's size in distance and 3° in direction
+(decided 2026-12-16, [OQ-DES-OML24](#open-questions)).
+
+| Body | Stations added | Distance | Direction |
+| --- | --- | --- | --- |
+| Today's tail | 9 (8 give 0.108 mm) | 0.083 mm | 1.7° |
+| Today's nose | 0 | 0.002 mm | 0.1° |
+
+- **In an edit-curve span** the error falls faster than $1/N^2$, and the count is found by building the
+  span and measuring it (`added_stations.choose`), raising the count of each span over a tolerance by
+  one. The error can rise at first, so the search gives up only when eight counts in a row have
+  brought it no lower. It took 3 minutes on the tail and 50 s on the nose.
+- **In a rounded-rectangle span** the error falls as $1/N$, with a constant of about 2.7 mm on the
+  station study's circle-to-square stand-in and 2.5 mm on its tail.
+
+**Zero is often enough where a circle meets a rounded rectangle.** Edit curves make OpenVSP join
+those two sections feature to feature. On today's nose that alone takes the span from 0.161 mm to
+0.020 mm, and to 0.002 mm with every station written as one.
+
+##### An end cap on an angled end is not yet held
+
+OpenVSP's round, edge and sharp caps start in the direction of OpenVSP's surface at the end, so they
+depart from the solid's where the end station has an angle or a slew, and added stations close the
+gap only slowly ([OQ-DES-OML90](#open-questions)). Flat caps, as on today's bodies, do not depend on
+it.
+
+#### Measurements and speed
+
+The measurements behind these choices, and the script that reproduces them, are in
 [oml_export_stations.csv](../data/oml_export_stations.csv) and
 [measure_export.py](../../src/Fuselage/tools/oml_station_study/measure_export.py).
 
-**Building the export through OpenVSP's API is slow at high station counts.** Each station's
-position must be set and the model updated in turn, since the API clamps a station between its
-neighbors' last-updated positions: 78 s at 30 stations, about 2.3 h at 102. With edit curves and
-unset controls on today's tail the prototype took 5 s with 6 stations added, 24 s with 12 and 108 s with 20;
-the export takes 2, 4, 5 and 8 s with 6, 8, 9 and 12, and 0.5 s on the nose (measured 2026-12-18).
+**Building the export through OpenVSP's API is slow at high station counts.** Each station's position
+must be set and the model updated in turn, since the API clamps a station between its neighbors'
+last-updated positions. Measured 2026-12-18:
+
+| Build | Stations added | Time |
+| --- | --- | --- |
+| Through the API, one station at a time | 30 / 102 | 78 s / about 2.3 h |
+| The prototype, edit curves and unset controls, today's tail | 6 / 12 / 20 | 5 / 24 / 108 s |
+| The export, today's tail | 6 / 8 / 9 / 12 | 2 / 4 / 5 / 8 s |
+| The export, today's nose | 0 | 0.5 s |
 
 ---
 
 ## 6. Equivalence check — §6
 
-The check (`oml.equivalence.check`) compares a FreeCAD OML solid with OpenVSP's evaluation of a
-`.vsp3`, in either direction, and writes a `.json` report of:
+**Implemented.** The check (`oml.equivalence.check`) compares a FreeCAD OML solid with OpenVSP's
+evaluation of a `.vsp3`, in either direction, and writes a `.json` report saying how far apart the
+two are and whether that is within tolerance. It is how the export (§5) knows how many stations to
+add, and how a designer's own `.vsp3` is compared with the exact loft. This section says what the
+report holds, how each measure is taken, what today's bodies measure, and what the tolerances are.
 
-- the largest and root-mean-square distance between the two surfaces, measured both ways (each
-  surface's points to the other surface), so that a missing or extra region is caught as well as
-  a displaced one;
-- the same at each station's cross-section, where the difference is OpenVSP's approximation of
-  that cross-section, separately from between stations, where it is the two lofts differing;
-- the largest angle between the two surfaces' normals at the points where the distance between
-  the stations is measured, without the normals' sign, taking the nearest of the faces that
-  meet where a point lies on a crease of the solid, and skipping a point where OpenVSP's normal
-  has no direction, as at the pole of a flat end cap (IP-OML-31) or at an end station that is a
-  point, and searched between the grid
-  points for its peak as the distance is (decided 2026-12-16, [OQ-DES-OML62](#open-questions);
-  IP-OML-67);
-- the enclosed volume and the wetted area, FreeCAD's against OpenVSP's `CompGeom`, and the
-  tessellation `CompGeom` ran on;
-- each measure's tolerance (IP-OML-31), and pass or fail against it, a measure equal to its
-  tolerance passing, with the report's verdict pass only when every judged measure passes
-  (IP-OML-16). The caller states whether the file was exported from the definition or authored
-  by a designer, which decides what is judged. The tolerances are below.
+| Term | Meaning |
+| --- | --- |
+| At the stations | On the definition's cross-sections. A difference there is OpenVSP's approximation of the cross-section itself. |
+| Between the stations | On the surface between the cross-sections. A difference there is the two lofts differing. |
+| Both ways | Measured from each surface's points to the other surface, so that a missing or extra region is caught as well as a displaced one. |
+| $u$, $v$ | OpenVSP's parameters of a surface, along the body and around it. |
+| Size | A body's largest station width or height. The tolerances are fractions of it. |
+| Crease | An edge of a surface where its direction turns sharply, such as a square corner or the rim of a flat end. |
+| Symmetry cell | The part of the solid the construction builds before mirroring (§3.2). |
+| `CompGeom` | OpenVSP's analysis that meshes the model and reports its volume and wetted area. |
 
-How each measure is taken:
+#### What the report holds
 
-- **At the stations, FreeCAD to OpenVSP.** Each station's exact section is sampled at 64 points
-  and each point projected onto OpenVSP's surface. The search starts from the four places nearest the
-  point among the samples of the body, and from four more on each of its two ends, and keeps the nearest result. Samples at the same place count
-  as one, since a corner that is square at a station covers a whole stretch of OpenVSP's parameter there. Each step goes to the nearest
-  point of the surface's tangent plane, or of one of its two directions, taken on each side of the point apart, because a crease has other directions on its two sides.
-  A half and a quarter of each step are tried too. Where the two directions are almost parallel, as on the middle line of a flat end behind a rounded
-  corner, the whole step overshoots, and the search crept to a stop 0.011 mm from a point on the surface.
-  A point still farther than 10⁻⁴ of the body's length is looked for again by walking over the surface in halving steps. The walk also tries the nearest
-  point of the surface's tangent planes and as far again as it has come, because steps in OpenVSP's two parameters alone creep along
-  a cap's rim or a corner's crease: 3.6 million steps at one point, and 1.5 mm short of the nearest point
-  after 400,000 at another. Compared with walking from three times as many starts, over five bodies and two distances, the result was at most 0.003 mm
-  farther (measured 2026-12-19, IP-OML-109).
+| Measure | What it gives |
+| --- | --- |
+| Distance, at the stations and between them | The largest and the root-mean-square distance between the two surfaces, both ways, at each station's cross-section and between the stations separately. |
+| Angle | The largest angle between the two surfaces' normals, where the distance between the stations is measured, searched between the grid points for its peak as the distance is (decided 2026-12-16, [OQ-DES-OML62](#open-questions)). Taken without the normals' sign, to the nearer face at a crease (below), and skipping a point where OpenVSP's normal has no direction, as at the pole of a flat end cap or at an end station that is a point. |
+| Volume and wetted area | FreeCAD's against OpenVSP's `CompGeom`, and the tessellation `CompGeom` ran on. |
+| Verdict | Each measure's tolerance, and pass or fail against it, a measure equal to its tolerance passing. The report's verdict is pass only when every judged measure passes. |
 
-  OpenVSP's own searches are not used. Its global search takes 4 to 20 s for 150 points and settles in the wrong place beside
-  sharp edges. Its local one was used until 2026-12-19. In OpenVSP 3.50.5 it reads outside its memory and ends the process from some starts, on a flat
-  end cap and where a corner has narrowed to a few micrometers. Together with its starts it also missed the body for points just inside a flat
-  end's rim, where every sample nearby is on the end: up to 0.8 mm was reported for points on the surface itself. The same search now checks an imported
-  body's symmetry ([§4](#4-import-from-openvsp--4)).
-- **At the stations, OpenVSP to FreeCAD.** OpenVSP's section is taken at the median of the
-  parameters those projections landed on, sampled at 64 points around the circumference, and each point's distance
-  to the solid measured by OpenCASCADE's exact point-to-shape distance.
-- **Between the stations, OpenVSP to FreeCAD.** OpenVSP's surface on a grid of 41 values along by
-  64 around, leaving out any within 0.02 of a station's parameter, measured to the solid the same
-  way. In a file with added stations the grid has at least four values along each of its spans, and the
-  band left out beside a station is at most a tenth of one. Where two neighbors around the body lie
-  farther apart than a tenth of its size, as on a free-form section whose parameter covers a long
-  side in a small part of a turn, points are added between them. Each of the definition's spans
-  and each end cap is searched for its peak on its own, so that the export knows which span to add a
-  station to.
-- **Between the stations, FreeCAD to OpenVSP.** Every patch of the symmetry cell, the loft's and
-  the end caps', at a 5 by 5 grid of interior points, projected onto OpenVSP's surface.
-- **Volume and wetted area.** `CompGeom` is run on a set holding the checked fuselage alone,
-  since a `.vsp3` may hold several bodies, as today's holds the nose and the tail. It measures
-  OpenVSP's tessellation, not its surface: the same tail measured 2.9 % less volume at the
-  export's default of 17 points around the circumference than at the committed file's 401, and 0.8 % less at 73.
-  So the check runs it at 401 points around, whatever the file holds, and its verdict does not
-  depend on the analyst's setting (decided 2026-12-16; IP-OML-31). The file's own value is
-  restored afterward.
+**The caller states whether the file was exported from the definition or authored by a designer**,
+which decides what is judged (Tolerances, below).
+
+#### How each measure is taken
+
+##### At the stations, FreeCAD to OpenVSP
+
+**Each station's exact section is sampled at 64 points, and each point is projected onto OpenVSP's
+surface** by the check's own search:
+
+1. **Starts.** The search starts from the four places nearest the point among the samples of the body,
+   and from four more on each of its two ends, and keeps the nearest result. Samples at the same
+   place count as one, since a corner that is square at a station covers a whole stretch of OpenVSP's
+   parameter there.
+2. **Steps.** Each step goes to the nearest point of the surface's tangent plane, or of one of its two
+   directions, taken on each side of the point apart, because a crease has other directions on its
+   two sides. A half and a quarter of each step are tried too. Where the two directions are almost
+   parallel, as on the middle line of a flat end behind a rounded corner, the whole step overshoots,
+   and the search crept to a stop 0.011 mm from a point on the surface.
+3. **Walk.** A point still farther than $10^{-4}$ of the body's length is looked for again by walking
+   over the surface in halving steps. The walk also tries the nearest point of the surface's tangent
+   planes, and as far again as it has come, because steps in OpenVSP's two parameters alone creep
+   along a cap's rim or a corner's crease: 3.6 million steps at one point, and 1.5 mm short of the
+   nearest point after 400,000 at another.
+
+Compared with walking from three times as many starts, over five bodies and two distances, the
+result was at most 0.003 mm farther (measured 2026-12-19).
+
+**OpenVSP's own searches are not used.** Its global search takes 4 to 20 s for 150 points and settles
+in the wrong place beside sharp edges. Its local one was used until 2026-12-19. In OpenVSP 3.50.5 it
+reads outside its memory and ends the process from some starts, on a flat end cap and where a corner
+has narrowed to a few micrometers. Together with its starts it also missed the body for points just
+inside a flat end's rim, where every sample nearby is on the end: up to 0.8 mm was reported for points
+on the surface itself. The same search now checks an imported body's symmetry
+([§4](#4-import-from-openvsp--4)).
+
+##### At the stations, OpenVSP to FreeCAD
+
+OpenVSP's section is taken at the median of the parameters those projections landed on, sampled at
+64 points around the circumference, and each point's distance to the solid is measured by
+OpenCASCADE's exact point-to-shape distance.
+
+##### Between the stations, OpenVSP to FreeCAD
+
+**OpenVSP's surface is sampled on a grid of 41 values along by 64 around, leaving out any within
+0.02 of a station's parameter**, and each point is measured to the solid the same way (Figure 62).
+
+- In a file with added stations the grid has at least four values along each of its spans, and the
+  band left out beside a station is at most a tenth of one.
+- Where two neighbors around the body lie farther apart than a tenth of its size, as on a free-form
+  section whose parameter covers a long side in a small part of a turn, points are added between
+  them.
+- Each of the definition's spans and each end cap is searched for its peak on its own, so that the
+  export knows which span to add a station to.
+
+##### Between the stations, FreeCAD to OpenVSP
+
+Every patch of the symmetry cell, the loft's and the end caps', is sampled at a 5 by 5 grid of
+interior points, each projected onto OpenVSP's surface.
+
+##### Volume and wetted area
+
+**`CompGeom` is run on a set holding the checked fuselage alone**, since a `.vsp3` may hold several
+bodies, as today's holds the nose and the tail. It measures OpenVSP's tessellation, not its surface:
+the same tail measured 2.9 % less volume at the export's default of 17 points around the circumference
+than at the committed file's 401, and 0.8 % less at 73. So the check runs it at 401 points around,
+whatever the file holds, and its verdict does not depend on the analyst's setting (decided
+2026-12-16). The file's own value is restored afterward.
+
+#### Today's bodies
 
 Today's nose and tail at `U` = 1, against the committed `.vsp3` (measured 2026-12-08):
 
@@ -5238,50 +5485,92 @@ Today's nose and tail at `U` = 1, against the committed `.vsp3` (measured 2026-1
 | Wetted area, OpenVSP relative to FreeCAD | +0.006 % | −0.19 % |
 | `CompGeom` tessellation, along by around the circumference | 16 by 201 | 16 by 401 |
 
+**Where the differences come from.** The nose's difference at its stations is OpenVSP's circle,
+which it draws as four cubics whose radius departs from the true one by up to $2.7 \times 10^{-4}$ of
+it, 0.0116 mm on the 85 mm circle. The tail's difference between its stations peaks at the bottom
+corners, at 45° below the horizontal on each side, midway along the span. There the bottom side's
+controls (an angle of −30° and a strength of 0.35) differ from the right and left sides' (−12.5° and
+0.83), and the decided loft spreads them across each corner by its quintic rule where OpenVSP splines
+them around the section (§2.3, §3.3). That is the difference §5's added stations exist to close; its
+constant there, about 2.5 mm on this span, agrees with it.
+
+#### The search between the grid points
+
 **The check's grid can miss a narrow peak.** Measured again on 2026-12-11, the nose's largest
 difference between stations is 0.161 mm, at x = 21.7 mm between its circle and its first rounded
 square. The peak is only about 0.01 wide in OpenVSP's parameter around the body, and the check's 64
 points around, 0.016 apart, fall on either side of it and read 0.117 mm
-([oml24_loft_fit.csv](../data/oml24_loft_fit.csv)). The check has to search between its grid points
-before it can give a verdict, and it does (IP-OML-33): from each of the five largest values on
-OpenVSP's grid it searches a square of 9 by 9 points over one grid cell each way, then twice more
-around the best found, each a quarter the size, keeping the grid's distance from the stations.
-That is 1215 more points; on the nose it finds 0.1608 mm at x = 22.1 mm, and on the tail 2.335 mm
-where the grid reads 2.301 mm (measured 2026-12-16). The report gives the grid's largest, the
-searched largest and the point where it lies. A local search finds the largest value near the
-grid's largest ones, which is what the grid misses, not provably the global largest. It searches
-the distance from OpenVSP's surface to the solid. The angle between the normals is searched the
-same way, from its own largest grid values, since the grid misses its peak on today's tail by
-3.3°, more than its tolerance (decided 2026-12-16, [OQ-DES-OML62](#open-questions)); a verdict on
-the angle is judged on the searched largest (IP-OML-67). On today's tail exported with no stations
-added it finds 24.7° at x = 219 mm, where the grid reads 21.4°.
+([oml24_loft_fit.csv](../data/oml24_loft_fit.csv)).
 
-**Beside a crease the angle is taken to either face.** Two surfaces can each have a sharp edge, one
-lying a little beside the other, well within the tolerance on distance. A point between them lies past
-one edge and not the other, and the nearest normals there differ by the whole turn of the edge, up to
-90° on a square corner. So where the solid has a crease of more than 0.01 rad within the between-stations
-distance tolerance of a point, the angle is to the nearer of the normals on its two sides. And where
-OpenVSP's surface has a crease at the point itself, its reported normal is a mixture of its two faces',
-half the crease from either, so its normals 10⁻⁴ of a turn to each side are used and the larger angle
-kept. On a pentagon joined to a rounded rectangle the first reading was 3.3°, level at any count; the
+**So the check searches between its grid points before it gives a verdict.** From each of the five
+largest values on OpenVSP's grid it searches a square of 9 by 9 points over one grid cell each way,
+then twice more around the best found, each a quarter the size, keeping the grid's distance from the
+stations (Figure 62). That is 1215 more points:
+
+$$
+5 \times (9 \times 9) \times 3 = 1215 .
+$$
+
+| Body | The grid's largest | The searched largest |
+| --- | --- | --- |
+| Today's nose, distance | 0.117 mm | 0.1608 mm, at x = 22.1 mm |
+| Today's tail, distance | 2.301 mm | 2.335 mm |
+| Today's tail exported with no stations added, angle | 21.4° | 24.7°, at x = 219 mm |
+
+Measured 2026-12-16. The report gives the grid's largest, the searched largest and the point where it
+lies. A local search finds the largest value near the grid's largest ones, which is what the grid
+misses, not provably the global largest. It searches the distance from OpenVSP's surface to the
+solid. **The angle between the normals is searched the same way**, from its own largest grid values,
+since the grid misses its peak on today's tail by 3.3°, more than its tolerance (decided 2026-12-16,
+[OQ-DES-OML62](#open-questions)), and a verdict on the angle is judged on the searched largest.
+
+![The check's samples in OpenVSP's parameters for a body of two spans: the stations as lines, the grid between them with a band beside each station left out, and five search squares around the largest values, each with a smaller square inside](img/oml_io/check_sampling.svg)
+
+*Figure 62. Where the check samples OpenVSP's surface between the stations of a body of two spans, in
+its parameters $u$ along the body and $v$ around it. Red lines are the stations, each measured
+instead on its exact section at 64 points. The grid is 41 values along by 64 around, less those
+within 0.02 of a station's $u$ (shaded). From each of the five largest grid values the search tries 9
+by 9 points over one grid cell each way (purple), then twice more around the best found, each a
+quarter the size (teal, the first of the two; the second is too small to draw). The grid and the
+counts are the check's; the five places are illustrative.*
+
+#### Beside a crease the angle is taken to either face
+
+**Two surfaces can each have a sharp edge, one lying a little beside the other, well within the
+tolerance on distance.** A point between them lies past one edge and not the other, and the nearest
+normals there differ by the whole turn of the edge, up to 90° on a square corner (Figure 63). So:
+
+- **At a crease of the solid.** Where the solid has a crease of more than 0.01 rad within the
+  between-stations distance tolerance of a point, the angle is to the nearer of the normals on the
+  crease's two sides.
+- **At a crease of OpenVSP's surface.** Where OpenVSP's surface has a crease at the point itself, its
+  reported normal is a mixture of its two faces', half the crease from either. So its normals
+  $10^{-4}$ of a turn to each side are used, and the larger angle kept.
+
+On a pentagon joined to a rounded rectangle the first reading was 3.3°, level at any count; the
 surfaces agree there to 0.003° on both sides (measured 2026-12-18).
 
-The nose's difference at its stations is OpenVSP's circle, which it draws as four cubics whose
-radius departs from the true one by up to 2.7 × 10⁻⁴ of it, 0.0116 mm on the 85 mm circle. The
-tail's difference between its stations peaks at the bottom corners, at 45° below the horizontal
-on each side, midway along the span: the bottom side's controls (an angle of −30° and a strength
-of 0.35) differ from the right and left sides' (−12.5° and 0.83), and the decided loft spreads
-them across each corner by its quintic rule where OpenVSP splines them around the section (§2.3,
-§3.3). That is the difference §5's generated stations exist to close; its constant there, about
-2.5 mm on this span, agrees with it.
+![Two square corners, OpenVSP's a little beside the solid's; a point on OpenVSP's right face whose nearest point of the solid is the solid's corner, where the solid's bottom face's normal is 90 degrees from OpenVSP's and its right face's agrees](img/oml_io/crease_angle.svg)
 
-**Each measure has its own tolerance** ([OQ-DES-OML3](#open-questions), resolved 2026-11-30): the
-two-way distance at the stations, where it bounds OpenVSP's approximation of each cross-section type;
-the same between the stations, where it bounds the two lofts' difference, with the direction there;
-and the relative differences in volume and wetted area, which catch a gross error such as a missing
-region that sampled distances could miss. They are set for the analysis OpenVSP's representation
-serves, not against the parts' tolerances, because the parts are cut from the exact FreeCAD solid and
-equivalence governs only how faithfully OpenVSP's representation stands for it.
+*Figure 63. Why the angle beside a crease is taken to the nearer face. OpenVSP's surface (red) lies a
+little beside the solid's square corner (shaded). A point on OpenVSP's right face lies past the
+solid's edge, so its nearest point of the solid is the corner, where the solid's bottom face's normal
+is 90° from OpenVSP's and its right face's agrees. The check takes the nearer. A schematic; the gap is
+drawn far wider than the tolerance.*
+
+#### Tolerances
+
+**Each measure has its own tolerance** ([OQ-DES-OML3](#open-questions), resolved 2026-11-30):
+
+- the two-way distance at the stations, where it bounds OpenVSP's approximation of each
+  cross-section type;
+- the same between the stations, where it bounds the two lofts' difference, with the direction there;
+- the relative differences in volume and wetted area, which catch a gross error, such as a missing
+  region, that sampled distances could miss.
+
+They are set for the analysis OpenVSP's representation serves, not against the parts' tolerances,
+because the parts are cut from the exact FreeCAD solid, and equivalence governs only how faithfully
+OpenVSP's representation stands for it.
 
 **The tolerances are in proportion to the body's size**, its largest station width or height
 (decided 2026-12-16, [OQ-DES-OML24](#open-questions)):
@@ -5293,63 +5582,94 @@ equivalence governs only how faithfully OpenVSP's representation stands for it.
 | Angle between the two surfaces' normals, where the distance between the stations is measured | 3° | 3° |
 | Volume and wetted area, `CompGeom` at 401 points around | 0.5 % each | 0.5 % each |
 
-The two between-stations limits also set how many stations the export adds (§5). They judge exported
-files only: a `.vsp3` a designer drew has no added stations and differs from the loft between its
-stations by design, so there they are reported without a verdict. The largest difference found at
-the stations is 0.0116 mm, OpenVSP's cubic approximation of the nose's circle. Neither value has been
-tested against an aerodynamic result. The check computes them for every report (IP-OML-31) and
-judges against them (IP-OML-16): today's nose and tail pass against the committed `.vsp3` as
+**What is judged:**
+
+| File | Judged |
+| --- | --- |
+| Exported from the definition | Every measure. The two between-stations limits also set how many stations the export adds (§5). |
+| Authored by a designer | Every measure but the two between-stations limits, which are reported without a verdict: such a file has no added stations and differs from the loft between its stations by design. |
+
+The largest difference found at the stations is 0.0116 mm, OpenVSP's cubic approximation of the
+nose's circle. Neither value has been tested against an aerodynamic result. The check computes and
+judges every tolerance for every report: today's nose and tail pass against the committed `.vsp3` as
 authored files, and today's tail exported with no stations added fails between its stations, at
-2.3 mm and 24.7°, which the export's added stations exist to close (§5; IP-OML-13).
+2.3 mm and 24.7°, which the export's added stations exist to close (§5).
+
+#### A segment without stations
 
 **A segment without stations is judged over its whole surface against the at-stations tolerance**
-(decided 2026-12-17, [OQ-DES-OML68](#open-questions)). The pod, the ellipsoid and the Cobra
-(§3.11) have no stations to sample at and no spans to sample between, and their whole surface is
-OpenVSP's approximation of a defined shape, which is what the at-stations tolerance bounds. So
-OpenVSP's surface is sampled on a grid of its parameters and measured to the solid, and the solid's
-faces on a grid of theirs are projected onto OpenVSP's, both ways, as between the stations, and
-every distance is judged against 0.02 % of the size. The size is the largest width or height the
-kind reaches along its body. The angle, the volume and the wetted area are judged as for a loft.
-Measured on one case of each, OpenVSP's surface lies from the defined shape at 9.8 × 10⁻⁵ of the
-size for a pod, 1.87 × 10⁻⁴ for an ellipsoid and 1.0 × 10⁻⁵ to 6.7 × 10⁻⁵ for a Cobra away from
-its nose ([oml68_kind_departures.csv](../data/oml68_kind_departures.csv)). An elongated ellipsoid
-that fails would be a finding about OpenVSP's ellipsoid, as the nose circle's 0.0116 mm is. Such a
-segment closes to a point at its ends, and there its normal has no direction: at a pointed tip,
-such as the pod's tail, every direction of the tip's cone is a normal. So the angle skips a point
-at a pole of either surface, as it skips the pole of a flat end cap: on OpenVSP's surface where the
-points around the body at that u coincide, within 10⁻⁹ of the size, and on the solid where a face's
-parameter derivatives are parallel or one vanishes. The solid's faces are sampled on a 25 by 25 grid
-of each face's parameters, planar faces left out, and OpenVSP's surface on the 41 by 64 grid used
-between the stations, searched between its points as there (IP-OML-70).
-At a crease of the solid, such as a spindle's widest circle or a flat end's edge, or within the distance tolerance of one, the angle is to the
-nearer of the two faces' normals, whichever surface the point is taken from, since OpenVSP's surface just
-beside its own crease has one side's. A revolved cross-section's poles are at the ends of its section
-(OpenVSP's w), not at the ends of u, and OpenVSP gives no normal along a section's front and rear edges,
-where it bunches its parameter, so those points are skipped too.
+(decided 2026-12-17, [OQ-DES-OML68](#open-questions)). The pod, the ellipsoid and the Cobra (§3.11)
+have no stations to sample at and no spans to sample between, and their whole surface is OpenVSP's
+approximation of a defined shape, which is what the at-stations tolerance bounds.
+
+- **Sampling.** OpenVSP's surface is sampled on the 41 by 64 grid used between the stations, and
+  searched between its points as there, each point measured to the solid. The solid's faces are
+  sampled on a 25 by 25 grid of each face's parameters, planar faces left out, and projected onto
+  OpenVSP's surface. Every distance is judged against 0.02 % of the size, the size being the largest
+  width or height the kind reaches along its body. The angle, the volume and the wetted area are
+  judged as for a loft.
+- **Poles.** Such a segment closes to a point at its ends, and there its normal has no direction: at a
+  pointed tip, such as the pod's tail, every direction of the tip's cone is a normal. So the angle
+  skips a point at a pole of either surface, as it skips the pole of a flat end cap: on OpenVSP's
+  surface where the points around the body at that $u$ coincide, within $10^{-9}$ of the size, and on
+  the solid where a face's parameter derivatives are parallel or one vanishes. A revolved
+  cross-section's poles are at the ends of its section (OpenVSP's $w$), not at the ends of $u$, and
+  OpenVSP gives no normal along a section's front and rear edges, where it bunches its parameter, so
+  those points are skipped too.
+- **Creases.** At a crease of the solid, such as a spindle's widest circle or a flat end's edge, or
+  within the distance tolerance of one, the angle is to the nearer of the two faces' normals,
+  whichever surface the point is taken from, since OpenVSP's surface just beside its own crease has
+  one side's.
+
+Measured on one case of each, OpenVSP's surface lies from the defined shape at:
+
+| Kind | Departure, as a fraction of the size |
+| --- | --- |
+| Pod | $9.8 \times 10^{-5}$ |
+| Ellipsoid | $1.87 \times 10^{-4}$ |
+| Cobra, away from its nose | $1.0 \times 10^{-5}$ to $6.7 \times 10^{-5}$ |
+
+([oml68_kind_departures.csv](../data/oml68_kind_departures.csv)). An elongated ellipsoid that fails
+would be a finding about OpenVSP's ellipsoid, as the nose circle's 0.0116 mm is.
+
+#### The Cobra
 
 **The Cobra is judged as any other difference** (decided 2026-12-17,
-[OQ-DES-OML69](#open-questions)), including where OpenVSP's surface leaves its own formula. In its
-first span behind the tip OpenVSP's patches leave the tip with no slope where the formula's nose is
-round, up to 0.67 % of the size on the measured Cobras; and where the aft section is wider than the
-nose, OpenVSP stops its search for the tangent point short of it, so its aft line lies
-4.6 × 10⁻⁴ of the size from the formula. An exported Cobra therefore fails the check at its nose,
-and a wider-aft Cobra along its aft body as well. The report states where the largest difference
-lies, so that the failing verdict tells the analyst that OpenVSP's model of the Cobra differs from
-its definition there (implemented 2026-12-19, IP-OML-71). On OpenVSP's default Cobra the difference is 6.9 mm on a body 2 m wide, within the first
-span. The report also lists the Cobra as approximated, with the distance and curvature its fit reached, the length of each half's caps, and the stretches where
-an outline's curvature is not the formula's.
+[OQ-DES-OML69](#open-questions)), including where OpenVSP's surface leaves its own formula:
 
-**The volume and area of a fitted surface are integrated piece by piece** between its knots in `oml_solid.volume_and_area`. FreeCAD's own `Shape.Volume` takes too few points over a surface
-of so many pieces, and was off by up to 1.3 % on the Cobras measured, more than the check's 0.5 %. Its `Shape.Area` was off by up to 0.03 %. On a body with a superellipse it
-was off by up to 0.017 %, and on a superellipse revolved by up to 0.065 %, where this holds 0.001 % and 0.0001 %. Where a cut or a union has trimmed a fitted surface, both are
-those of a mesh within $10^{-4}$ of the body's length instead, the volume about 0.02 % low.
+| Where | What OpenVSP does | How far |
+| --- | --- | --- |
+| The first span behind the tip | Its patches leave the tip with no slope where the formula's nose is round | Up to 0.67 % of the size on the measured Cobras |
+| The aft line, where the aft section is wider than the nose | It stops its search for the tangent point short of it | $4.6 \times 10^{-4}$ of the size from the formula |
 
-The between-stations tolerance must admit the loft of §3.3
-([OQ-DES-OML2](#open-questions)), since a loft without OpenVSP's ridge differs
-from OpenVSP there by design.
+An exported Cobra therefore fails the check at its nose, and a wider-aft Cobra along its aft body as
+well. The report states where the largest difference lies, so that the failing verdict tells the
+analyst that OpenVSP's model of the Cobra differs from its definition there. On OpenVSP's default
+Cobra the difference is 6.9 mm on a body 2 m wide, within the first span. The report also lists the
+Cobra as approximated, with the distance and curvature its fit reached, the length of each half's
+caps, and the stretches where an outline's curvature is not the formula's.
 
-The check's job is also diagnostic: run on today's nose, it would report the §1.1 ridge as a
-measured difference at a known place, rather than as an offset refused five steps downstream.
+#### The volume and area of a fitted surface
+
+**The volume and area of a fitted surface are integrated piece by piece** between its knots, in
+`oml_solid.volume_and_area`. FreeCAD's own values take too few points over a surface of so many
+pieces:
+
+| Surface | FreeCAD's own values off by | Piece by piece |
+| --- | --- | --- |
+| The Cobras measured | Volume up to 1.3 %, more than the check's 0.5 %; area up to 0.03 % | — |
+| A body with a superellipse | Up to 0.017 % | Within 0.001 % |
+| A superellipse revolved | Up to 0.065 % | Within 0.0001 % |
+
+Where a cut or a union has trimmed a fitted surface, both are those of a mesh within $10^{-4}$ of the
+body's length instead, the volume about 0.02 % low.
+
+#### What the check is for
+
+The between-stations tolerance must admit the loft of §3.3 ([OQ-DES-OML2](#open-questions)), since a
+loft without OpenVSP's ridge differs from OpenVSP there by design. The check's job is also
+diagnostic: run on today's nose, it would report the §1.1 ridge as a measured difference at a known
+place, rather than as an offset refused five steps downstream.
 
 ---
 

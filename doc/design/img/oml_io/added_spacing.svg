@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" preserveAspectRatio="xMidYMid meet"><title>where the export puts the stations it adds: mid-span spacing crowds them toward the middle of a rounded-rectangle span, and an edit-curve span spaces them evenly</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+text.lbl   { font-family:monospace; font-size:10px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:10px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:10px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:10px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:10px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:10px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:11px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+}
+</style>
+<line class="axis" x1="150.00" y1="70.00" x2="850.00" y2="70.00"/>
+<line class="ink" x1="150.00" y1="62.00" x2="150.00" y2="78.00"/>
+<line class="ink" x1="850.00" y1="62.00" x2="850.00" y2="78.00"/>
+<circle class="hred" cx="354.17" cy="70.00" r="4.0"/>
+<circle class="hred" cx="500.00" cy="70.00" r="4.0"/>
+<circle class="hred" cx="645.83" cy="70.00" r="4.0"/>
+<text class="lbl" x="140.0" y="74.0" text-anchor="end">N = 3, mid-span</text>
+<line class="axis" x1="150.00" y1="92.00" x2="850.00" y2="92.00"/>
+<line class="ink" x1="150.00" y1="84.00" x2="150.00" y2="100.00"/>
+<line class="ink" x1="850.00" y1="84.00" x2="850.00" y2="100.00"/>
+<circle class="hteal" cx="325.00" cy="92.00" r="4.0"/>
+<circle class="hteal" cx="500.00" cy="92.00" r="4.0"/>
+<circle class="hteal" cx="675.00" cy="92.00" r="4.0"/>
+<text class="lbl" x="140.0" y="96.0" text-anchor="end">N = 3, even</text>
+<line class="axis" x1="150.00" y1="145.00" x2="850.00" y2="145.00"/>
+<line class="ink" x1="150.00" y1="137.00" x2="150.00" y2="153.00"/>
+<line class="ink" x1="850.00" y1="137.00" x2="850.00" y2="153.00"/>
+<circle class="hred" cx="286.36" cy="145.00" r="4.0"/>
+<circle class="hred" cx="375.66" cy="145.00" r="4.0"/>
+<circle class="hred" cx="459.03" cy="145.00" r="4.0"/>
+<circle class="hred" cx="540.97" cy="145.00" r="4.0"/>
+<circle class="hred" cx="624.34" cy="145.00" r="4.0"/>
+<circle class="hred" cx="713.64" cy="145.00" r="4.0"/>
+<text class="lbl" x="140.0" y="149.0" text-anchor="end">N = 6, mid-span</text>
+<line class="axis" x1="150.00" y1="167.00" x2="850.00" y2="167.00"/>
+<line class="ink" x1="150.00" y1="159.00" x2="150.00" y2="175.00"/>
+<line class="ink" x1="850.00" y1="159.00" x2="850.00" y2="175.00"/>
+<circle class="hteal" cx="250.00" cy="167.00" r="4.0"/>
+<circle class="hteal" cx="350.00" cy="167.00" r="4.0"/>
+<circle class="hteal" cx="450.00" cy="167.00" r="4.0"/>
+<circle class="hteal" cx="550.00" cy="167.00" r="4.0"/>
+<circle class="hteal" cx="650.00" cy="167.00" r="4.0"/>
+<circle class="hteal" cx="750.00" cy="167.00" r="4.0"/>
+<text class="lbl" x="140.0" y="171.0" text-anchor="end">N = 6, even</text>
+<line class="axis" x1="150.00" y1="220.00" x2="850.00" y2="220.00"/>
+<line class="ink" x1="150.00" y1="212.00" x2="150.00" y2="228.00"/>
+<line class="ink" x1="850.00" y1="212.00" x2="850.00" y2="228.00"/>
+<circle class="hred" cx="256.69" cy="220.00" r="4.0"/>
+<circle class="hred" cx="323.31" cy="220.00" r="4.0"/>
+<circle class="hred" cx="384.15" cy="220.00" r="4.0"/>
+<circle class="hred" cx="442.57" cy="220.00" r="4.0"/>
+<circle class="hred" cx="500.00" cy="220.00" r="4.0"/>
+<circle class="hred" cx="557.43" cy="220.00" r="4.0"/>
+<circle class="hred" cx="615.85" cy="220.00" r="4.0"/>
+<circle class="hred" cx="676.69" cy="220.00" r="4.0"/>
+<circle class="hred" cx="743.31" cy="220.00" r="4.0"/>
+<text class="lbl" x="140.0" y="224.0" text-anchor="end">N = 9, mid-span</text>
+<line class="axis" x1="150.00" y1="242.00" x2="850.00" y2="242.00"/>
+<line class="ink" x1="150.00" y1="234.00" x2="150.00" y2="250.00"/>
+<line class="ink" x1="850.00" y1="234.00" x2="850.00" y2="250.00"/>
+<circle class="hteal" cx="220.00" cy="242.00" r="4.0"/>
+<circle class="hteal" cx="290.00" cy="242.00" r="4.0"/>
+<circle class="hteal" cx="360.00" cy="242.00" r="4.0"/>
+<circle class="hteal" cx="430.00" cy="242.00" r="4.0"/>
+<circle class="hteal" cx="500.00" cy="242.00" r="4.0"/>
+<circle class="hteal" cx="570.00" cy="242.00" r="4.0"/>
+<circle class="hteal" cx="640.00" cy="242.00" r="4.0"/>
+<circle class="hteal" cx="710.00" cy="242.00" r="4.0"/>
+<circle class="hteal" cx="780.00" cy="242.00" r="4.0"/>
+<text class="lbl" x="140.0" y="246.0" text-anchor="end">N = 9, even</text>
+<text class="lbl" x="150.0" y="36.0" text-anchor="start">the span from the definition's station a (left) to station b (right), in its lengthwise parameter</text>
+<text class="lbl" x="150.0" y="286.0" text-anchor="start">red: mid-span spacing, s_k = (f_k + arccos(1 - 2 f_k) / π) / 2 with f_k = k / (N + 1); teal: even spacing, f_k</text>
+</svg>

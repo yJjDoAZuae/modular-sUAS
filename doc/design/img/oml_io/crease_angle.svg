@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" role="img" preserveAspectRatio="xMidYMid meet"><title>two square corners, OpenVSP's a little beside the solid's: a point on OpenVSP's right face has the solid's corner as its nearest point, where the solid's bottom face's normal is 90 degrees off and its right face's agrees, so the nearer is used</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+text.lbl   { font-family:monospace; font-size:10px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:10px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:10px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:10px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:10px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:10px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:11px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+}
+</style>
+<path class="band" d="M 42.0,150.0 L 250.0,150.0 L 250.0,46.0 L 42.0,46.0 Z"/>
+<path class="sec" d="M42.00,150.00 L250.00,150.00 L250.00,46.00"/>
+<path class="red" d="M73.20,181.20 L281.20,181.20 L281.20,77.20"/>
+<line class="rule" x1="281.20" y1="165.60" x2="250.00" y2="150.00"/>
+<line class="red" x1="281.20" y1="165.60" x2="354.70" y2="165.60"/>
+<path class="hred" d="M359.20,165.60 L354.20,167.70 L354.20,163.50 Z"/>
+<text class="gclbl" x="365.2" y="169.6" text-anchor="start">OpenVSP's normal</text>
+<line class="ink" x1="250.00" y1="150.00" x2="250.00" y2="236.50"/>
+<path class="hink" d="M250.00,241.00 L247.90,236.00 L252.10,236.00 Z"/>
+<text class="lbl" x="258.0" y="245.0" text-anchor="start">the solid's bottom face's normal: 90° off</text>
+<line class="ink" x1="250.00" y1="150.00" x2="323.50" y2="150.00"/>
+<path class="hink" d="M328.00,150.00 L323.00,152.10 L323.00,147.90 Z"/>
+<text class="lbl" x="334.0" y="132.0" text-anchor="start">its right face's normal:</text>
+<text class="lbl" x="334.0" y="146.0" text-anchor="start">0°, the nearer, used</text>
+<circle class="hpurple" cx="281.20" cy="165.60" r="3.5"/>
+<circle class="dotk" cx="250.00" cy="150.00" r="3.0"/>
+<text class="nclbl" x="289.2" y="187.6" text-anchor="start">point on OpenVSP's surface</text>
+<text class="lbl" x="242.0" y="142.0" text-anchor="end">nearest point of the solid</text>
+<text class="klbl" x="47.2" y="66.8" text-anchor="start">the solid (shaded)</text>
+<text class="gclbl" x="42.0" y="198.0" text-anchor="start">red: OpenVSP's surface</text>
+<text class="lbl" x="585.0" y="40.0" text-anchor="start">The point lies past the solid's edge but on</text>
+<text class="lbl" x="585.0" y="56.0" text-anchor="start">OpenVSP's right face. Its nearest point of the</text>
+<text class="lbl" x="585.0" y="72.0" text-anchor="start">solid is the corner, where two normals meet,</text>
+<text class="lbl" x="585.0" y="88.0" text-anchor="start">90° apart, though the surfaces are within the</text>
+<text class="lbl" x="585.0" y="104.0" text-anchor="start">distance tolerance of each other.</text>
+<text class="lbl" x="585.0" y="120.0" text-anchor="start"></text>
+<text class="lbl" x="585.0" y="136.0" text-anchor="start">So within that distance of a crease of the</text>
+<text class="lbl" x="585.0" y="152.0" text-anchor="start">solid (over 0.01 rad), the angle is taken to</text>
+<text class="lbl" x="585.0" y="168.0" text-anchor="start">the nearer of the normals on its two sides.</text>
+<text class="lbl" x="585.0" y="184.0" text-anchor="start">At a crease of OpenVSP's own, its normals</text>
+<text class="lbl" x="585.0" y="200.0" text-anchor="start">10⁻⁴ of a turn to each side are used, and the</text>
+<text class="lbl" x="585.0" y="216.0" text-anchor="start">larger angle kept.</text>
+<text class="lbl" x="585.0" y="232.0" text-anchor="start"></text>
+<text class="lbl" x="585.0" y="248.0" text-anchor="start">Schematic: the gap is drawn far wider than</text>
+<text class="lbl" x="585.0" y="264.0" text-anchor="start">the tolerance.</text>
+</svg>
