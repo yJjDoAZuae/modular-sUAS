@@ -57,7 +57,7 @@ def test_every_section_type_is_about_100_mm_across():
 
 
 def test_circle_arcs_take_the_squares_proportions():
-    # oml.md section 3.3, Figure 22 and item 2: 37.6, 14.8 and 37.6 degrees
+    # oml.md section 3.3, Figure 24 and item 2: 37.6, 14.8 and 37.6 degrees
     lengths, turns = dc.matched_pieces()
     assert sum(turns) == pytest.approx(np.pi / 2)
     assert np.degrees(turns) == pytest.approx([37.62, 14.77, 37.62], abs=0.01)

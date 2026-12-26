@@ -108,7 +108,7 @@ def _tail_stations():
 
 
 def test_flat_end_rescaling_gives_tail_tomls_strength():
-    # oml.md section 2.3, Figure 5: OpenVSP's strength 1.5 over a 50 mm scale is the definition's
+    # oml.md section 2.3, Figure 7: OpenVSP's strength 1.5 over a 50 mm scale is the definition's
     # strength over the 107.8 mm scale left once the point station is dropped
     pos = [np.array([dd.TAIL_X[i], 0.0, dd.TAIL_Z[i]]) for i in range(2)]
     scale = dd.length_scale_m(pos, dd.TAIL_HALF_W, dd.TAIL_HALF_H, 0)
