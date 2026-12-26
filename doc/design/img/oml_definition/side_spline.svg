@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 300" role="img" preserveAspectRatio="xMidYMid meet"><title>the loft angle around tail station 2: four side values joined by a periodic cubic spline</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+text.lbl   { font-family:monospace; font-size:10px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:10px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:10px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:10px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:10px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:10px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:11px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+}
+</style>
+<line class="join" x1="90.00" y1="92.50" x2="560.00" y2="92.50"/>
+<text class="lbl" x="84.0" y="96.5" text-anchor="end">0°</text>
+<line class="join" x1="90.00" y1="137.50" x2="560.00" y2="137.50"/>
+<text class="lbl" x="84.0" y="141.5" text-anchor="end">-10°</text>
+<line class="join" x1="90.00" y1="182.50" x2="560.00" y2="182.50"/>
+<text class="lbl" x="84.0" y="186.5" text-anchor="end">-20°</text>
+<line class="join" x1="90.00" y1="227.50" x2="560.00" y2="227.50"/>
+<text class="lbl" x="84.0" y="231.5" text-anchor="end">-30°</text>
+<line class="join" x1="90.00" y1="70.00" x2="90.00" y2="250.00"/>
+<line class="join" x1="207.50" y1="70.00" x2="207.50" y2="250.00"/>
+<line class="join" x1="325.00" y1="70.00" x2="325.00" y2="250.00"/>
+<line class="join" x1="442.50" y1="70.00" x2="442.50" y2="250.00"/>
+<line class="join" x1="560.00" y1="70.00" x2="560.00" y2="250.00"/>
+<text class="lbl" x="90.0" y="266.0" text-anchor="middle">t = 0</text>
+<text class="plbl" x="90.0" y="278.0" text-anchor="middle">right</text>
+<text class="lbl" x="207.5" y="266.0" text-anchor="middle">t = 1</text>
+<text class="plbl" x="207.5" y="278.0" text-anchor="middle">bottom</text>
+<text class="lbl" x="325.0" y="266.0" text-anchor="middle">t = 2</text>
+<text class="plbl" x="325.0" y="278.0" text-anchor="middle">left</text>
+<text class="lbl" x="442.5" y="266.0" text-anchor="middle">t = 3</text>
+<text class="plbl" x="442.5" y="278.0" text-anchor="middle">top</text>
+<text class="lbl" x="560.0" y="266.0" text-anchor="middle">t = 4</text>
+<text class="plbl" x="560.0" y="278.0" text-anchor="middle">right</text>
+<path class="teal" d="M90.00,148.75 L91.96,150.45 L93.92,152.16 L95.88,153.89 L97.83,155.63 L99.79,157.39 L101.75,159.16 L103.71,160.93 L105.67,162.72 L107.62,164.51 L109.58,166.30 L111.54,168.10 L113.50,169.90 L115.46,171.70 L117.42,173.50 L119.38,175.29 L121.33,177.08 L123.29,178.87 L125.25,180.64 L127.21,182.41 L129.17,184.17 L131.12,185.91 L133.08,187.64 L135.04,189.35 L137.00,191.05 L138.96,192.73 L140.92,194.39 L142.88,196.02 L144.83,197.63 L146.79,199.22 L148.75,200.78 L150.71,202.31 L152.67,203.82 L154.62,205.29 L156.58,206.73 L158.54,208.13 L160.50,209.50 L162.46,210.83 L164.42,212.12 L166.38,213.37 L168.33,214.58 L170.29,215.75 L172.25,216.87 L174.21,217.94 L176.17,218.97 L178.12,219.94 L180.08,220.86 L182.04,221.73 L184.00,222.55 L185.96,223.31 L187.92,224.01 L189.88,224.65 L191.83,225.23 L193.79,225.75 L195.75,226.21 L197.71,226.60 L199.67,226.92 L201.62,227.17 L203.58,227.35 L205.54,227.46 L207.50,227.50 L209.46,227.46 L211.42,227.35 L213.38,227.17 L215.33,226.92 L217.29,226.60 L219.25,226.21 L221.21,225.75 L223.17,225.23 L225.12,224.65 L227.08,224.01 L229.04,223.31 L231.00,222.55 L232.96,221.73 L234.92,220.86 L236.88,219.94 L238.83,218.97 L240.79,217.94 L242.75,216.87 L244.71,215.75 L246.67,214.58 L248.62,213.37 L250.58,212.12 L252.54,210.83 L254.50,209.50 L256.46,208.13 L258.42,206.73 L260.38,205.29 L262.33,203.82 L264.29,202.31 L266.25,200.78 L268.21,199.22 L270.17,197.63 L272.12,196.02 L274.08,194.39 L276.04,192.73 L278.00,191.05 L279.96,189.35 L281.92,187.64 L283.88,185.91 L285.83,184.17 L287.79,182.41 L289.75,180.64 L291.71,178.87 L293.67,177.08 L295.62,175.29 L297.58,173.50 L299.54,171.70 L301.50,169.90 L303.46,168.10 L305.42,166.30 L307.38,164.51 L309.33,162.72 L311.29,160.93 L313.25,159.16 L315.21,157.39 L317.17,155.63 L319.12,153.89 L321.08,152.16 L323.04,150.45 L325.00,148.75 L326.96,147.07 L328.92,145.41 L330.88,143.77 L332.83,142.15 L334.79,140.55 L336.75,138.97 L338.71,137.41 L340.67,135.88 L342.62,134.36 L344.58,132.86 L346.54,131.39 L348.50,129.94 L350.46,128.51 L352.42,127.11 L354.38,125.72 L356.33,124.36 L358.29,123.03 L360.25,121.72 L362.21,120.43 L364.17,119.17 L366.12,117.93 L368.08,116.72 L370.04,115.53 L372.00,114.37 L373.96,113.24 L375.92,112.13 L377.88,111.05 L379.83,109.99 L381.79,108.97 L383.75,107.97 L385.71,107.00 L387.67,106.06 L389.62,105.14 L391.58,104.26 L393.54,103.40 L395.50,102.58 L397.46,101.79 L399.42,101.02 L401.38,100.29 L403.33,99.58 L405.29,98.91 L407.25,98.27 L409.21,97.66 L411.17,97.09 L413.12,96.54 L415.08,96.03 L417.04,95.55 L419.00,95.11 L420.96,94.70 L422.92,94.32 L424.88,93.98 L426.83,93.67 L428.79,93.40 L430.75,93.16 L432.71,92.96 L434.67,92.80 L436.62,92.67 L438.58,92.57 L440.54,92.52 L442.50,92.50 L444.46,92.52 L446.42,92.57 L448.38,92.67 L450.33,92.80 L452.29,92.96 L454.25,93.16 L456.21,93.40 L458.17,93.67 L460.12,93.98 L462.08,94.32 L464.04,94.70 L466.00,95.11 L467.96,95.55 L469.92,96.03 L471.88,96.54 L473.83,97.09 L475.79,97.66 L477.75,98.27 L479.71,98.91 L481.67,99.58 L483.62,100.29 L485.58,101.02 L487.54,101.79 L489.50,102.58 L491.46,103.40 L493.42,104.26 L495.37,105.14 L497.33,106.06 L499.29,107.00 L501.25,107.97 L503.21,108.97 L505.17,109.99 L507.12,111.05 L509.08,112.13 L511.04,113.24 L513.00,114.37 L514.96,115.53 L516.92,116.72 L518.88,117.93 L520.83,119.17 L522.79,120.43 L524.75,121.72 L526.71,123.03 L528.67,124.36 L530.62,125.72 L532.58,127.11 L534.54,128.51 L536.50,129.94 L538.46,131.39 L540.42,132.86 L542.38,134.36 L544.33,135.88 L546.29,137.41 L548.25,138.97 L550.21,140.55 L552.17,142.15 L554.12,143.77 L556.08,145.41 L558.04,147.07 L560.00,148.75"/>
+<circle class="dotk" cx="90.00" cy="148.75" r="3.2"/>
+<circle class="dotk" cx="207.50" cy="227.50" r="3.2"/>
+<circle class="dotk" cx="325.00" cy="148.75" r="3.2"/>
+<circle class="dotk" cx="442.50" cy="92.50" r="3.2"/>
+<circle class="dotk" cx="560.00" cy="148.75" r="3.2"/>
+<text class="klbl" x="215.5" y="243.5" text-anchor="start">−30°</text>
+<text class="klbl" x="96.0" y="142.8" text-anchor="start">−12.5°</text>
+<text class="klbl" x="442.5" y="86.5" text-anchor="middle">0°</text>
+<path class="secf" d="M728.50,112.00 L728.41,110.14 L728.13,108.29 L727.68,106.48 L727.05,104.73 L726.26,103.04 L725.30,101.44 L724.19,99.95 L722.94,98.56 L721.55,97.31 L720.06,96.20 L718.46,95.24 L716.77,94.45 L715.02,93.82 L713.21,93.37 L711.36,93.09 L709.50,93.00 L690.50,93.00 L688.64,93.09 L686.79,93.37 L684.98,93.82 L683.23,94.45 L681.54,95.24 L679.94,96.20 L678.45,97.31 L677.06,98.56 L675.81,99.95 L674.70,101.44 L673.74,103.04 L672.95,104.73 L672.32,106.48 L671.87,108.29 L671.59,110.14 L671.50,112.00 L671.50,188.00 L671.59,189.86 L671.87,191.71 L672.32,193.52 L672.95,195.27 L673.74,196.96 L674.70,198.56 L675.81,200.05 L677.06,201.44 L678.45,202.69 L679.94,203.80 L681.54,204.76 L683.23,205.55 L684.98,206.18 L686.79,206.63 L688.64,206.91 L690.50,207.00 L709.50,207.00 L711.36,206.91 L713.21,206.63 L715.02,206.18 L716.77,205.55 L718.46,204.76 L720.06,203.80 L721.55,202.69 L722.94,201.44 L724.19,200.05 L725.30,198.56 L726.26,196.96 L727.05,195.27 L727.68,193.52 L728.13,191.71 L728.41,189.86 L728.50,188.00 Z"/>
+<circle class="dot" cx="728.50" cy="150.00" r="2.6"/>
+<text class="nclbl" x="734.5" y="154.0" text-anchor="start">right, −12.5°</text>
+<circle class="dot" cx="700.00" cy="207.00" r="2.6"/>
+<text class="nclbl" x="700.0" y="223.0" text-anchor="middle">bottom, −30°</text>
+<circle class="dot" cx="671.50" cy="150.00" r="2.6"/>
+<text class="nclbl" x="665.5" y="154.0" text-anchor="end">left, −12.5°</text>
+<circle class="dot" cx="700.00" cy="93.00" r="2.6"/>
+<text class="nclbl" x="700.0" y="85.0" text-anchor="middle">top, 0°</text>
+<text class="plbl" x="700.0" y="30.0" text-anchor="middle">tail station 2, end on</text>
+<text class="lbl" x="700.0" y="44.0" text-anchor="middle">30 × 60 mm, corners r 10 mm</text>
+<text class="plbl" x="90.0" y="30.0" text-anchor="start">angle θ(t) toward station 1</text>
+<text class="lbl" x="90.0" y="44.0" text-anchor="start">dots: the four values the definition gives; curve: the spline</text>
+</svg>
