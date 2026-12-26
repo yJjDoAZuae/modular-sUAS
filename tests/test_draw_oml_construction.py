@@ -24,6 +24,7 @@ def test_draw_all_writes_every_figure_as_well_formed_svg(tmp_path):
         "corner_spread.svg",
         "equal_parameter.svg",
         "fuse_by_halves.svg",
+        "other_bodies.svg",
         "pieces.svg",
         "revolved_modes.svg",
         "section_types.svg",
@@ -170,3 +171,23 @@ def test_naca_0012_is_one_exact_span_in_s():
     x = s**2
     published = 0.6 * (root * s + sum(c * x ** (j + 1) for j, c in enumerate(rest)))
     assert np.abs(pts[:, 1] - published).max() < 1e-12
+
+
+def test_pod_and_cobra_figure_values():
+    from oml import cobra as cb
+    from oml import pod as pd
+
+    length, fineness = dc.POD
+    spans = pd.outline_m(dc.od.Pod(length, fineness))
+    pts = np.vstack([dc.bezier_points(s, np.linspace(0, 1, 401)) for s in spans])
+    # OpenVSP's fineness ratio is the length over the largest radius, reached at half the length
+    assert pts[:, 1].max() == pytest.approx(length / fineness, rel=1e-12)
+    assert pts[np.argmax(pts[:, 1]), 0] == pytest.approx(length / 2, abs=1e-3)
+    f = cb.formula(dc.od.Cobra(**dc.COBRA))
+    for o in (f.waterline, f.upper, f.lower):
+        # the aft line leaves the nose curve along its tangent: the slopes either side agree
+        h = 1e-7
+        before = (o.radius(o.x0 - h) - o.radius(o.x0 - 2 * h)) / h
+        after = (o.radius(o.x0 + 2 * h) - o.radius(o.x0 + h)) / h
+        assert 0.0 < o.x0 < dc.COBRA["nose_x_radius_m"]
+        assert before == pytest.approx(after, abs=1e-4)

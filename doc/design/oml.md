@@ -4435,11 +4435,15 @@ Data: [oml47_airfoil_sections.csv](../data/oml47_airfoil_sections.csv),
 
 ### 3.11 Other OpenVSP bodies
 
-**Decided 2026-12-15 ([OQ-DES-OML49](#open-questions)). The pod, the ellipsoid and the Cobra are
-implemented** (IP-OML-53 to IP-OML-55, IP-OML-72), but for two kinds of blend of the Cobra's exponents, below. Besides the lofted segment and the body of revolution, a segment may be one of three
-more of OpenVSP's body components, each holding OpenVSP's own parameters and read and written as
-that component. Each is defined in its own frame from its own origin along $+x$, and placed in the
-model as every segment is (§2.1; [OQ-DES-OML64](#open-questions)):
+Besides the lofted segment and the body of revolution, a segment may be one of three more of
+OpenVSP's body components: the pod, the ellipsoid and the Cobra (decided 2026-12-15,
+[OQ-DES-OML49](#open-questions)). Each holds OpenVSP's own parameters and is read and written as
+that component. All three are implemented, except for two kinds of blend of the Cobra's exponents
+([The Cobra's solid](#the-cobras-solid), below). This section also covers two placements OpenVSP
+offers beyond a straight run of stations: the stack, and a rotated fuselage station.
+
+Each kind is defined in its own frame, from its own origin along $+x$, and placed in the model as
+every segment is (§2.1; [OQ-DES-OML64](#open-questions)):
 
 | Kind | Parameters | Built as | Exact? |
 | --- | --- | --- | --- |
@@ -4447,21 +4451,45 @@ model as every segment is (§2.1; [OQ-DES-OML64](#open-questions)):
 | Ellipsoid | three radii | a sphere scaled by the three radii, a rational B-spline surface | yes (8.9 × 10⁻¹⁶ from its equation) |
 | Cobra | OpenVSP's thirteen exponents and radii | its formula, approximated (§3.5) | no |
 
-**How the file writes a kind** (decided 2026-12-17, [OQ-DES-OML66](#open-questions)). A segment
-that is not a loft holds one table named after its kind, `[segment.pod]`, `[segment.ellipsoid]`,
-`[segment.cobra]`, `[segment.revolved]` or `[segment.stack]`, with that kind's parameters, and no
-stations; a segment with stations is a loft. Every kind takes the segment's `name`, copies,
-placement and `[segment.tessellation]`, whose `points_round` is OpenVSP's `Tess_W` and, for a kind
-without stations, `points_along` its `Tess_U` over the whole body. A mirror plane is checked
-against the kind's own symmetry and refused where the kind does not have it. A segment holding
-stations and a kind table, two kind tables, or neither is refused, naming the segment. Each kind's
-keys are written into the schema as it is built.
+![OpenVSP's pod outline from its two cubic Bezier spans, and a Cobra's outlines in side and plan view, each a superellipse nose joined to a straight aft line, with its sections](img/oml_construction/other_bodies.svg)
 
-**The pod** (implemented 2026-12-17, IP-OML-53). `[segment.pod]` holds `length_m` and
-`fineness_ratio` ([oml_definition.md](../schemas/oml_definition.md)). Its outline, in the plane
-through its axis, is the two cubic Bézier spans of OpenVSP 3.50.5's `PodGeom.cpp`, from its nose at
-its origin to its tail at the length $L$. With the largest radius $r = L / f$ for the fineness ratio
-$f$, the control points $(x, \rho)$, $\rho$ the distance from the axis, are
+*Figure 56. The pod and the Cobra, drawn from `oml/pod.py` and `oml/cobra.py`. A: a pod 1 m long of
+fineness ratio 5. Its outline is two cubic Bézier spans (poles in purple), revolved about the axis;
+the dashed curve is the outline half a turn round. Its largest radius is r = L/f. B and C: a Cobra
+in side view (its upper and lower half-heights $H_U$ and $H_L$) and in plan view (its half-width
+$W$). Each outline is a superellipse nose that meets a straight aft line at its tangent point (red
+dots), and the body ends in a flat aft face. The gray line is the nose's top, $X$ = 0. D: the
+Cobra's sections at the nose's top, midway along the aft body, and at the aft face. Each is a
+superellipse above and below $z = 0$, and its exponent blends from the nose's 2 toward the aft's 4
+above and 3 below, so the sections grow squarer toward the tail.*
+
+#### How the file writes a kind
+
+Decided 2026-12-17 ([OQ-DES-OML66](#open-questions)). A segment that is not a loft holds one table
+named after its kind, with that kind's parameters, and no stations:
+
+| Table | Kind |
+| --- | --- |
+| `[segment.pod]` | pod |
+| `[segment.ellipsoid]` | ellipsoid |
+| `[segment.cobra]` | Cobra |
+| `[segment.revolved]` | revolved cross-section (§3.9) |
+| `[segment.stack]` | stack (below) |
+
+A segment with stations is a loft. Every kind takes the segment's `name`, copies, placement and
+`[segment.tessellation]`. There, `points_round` is OpenVSP's `Tess_W`, and for a kind without
+stations `points_along` is its `Tess_U` over the whole body. A mirror plane is checked against the
+kind's own symmetry and refused where the kind does not have it. A segment holding stations and a
+kind table, two kind tables, or neither is refused, naming the segment. Each kind's keys are written
+into the schema as it is built.
+
+#### The pod
+
+`[segment.pod]` holds `length_m` and `fineness_ratio`
+([oml_definition.md](../schemas/oml_definition.md)). Its outline, in the plane through its axis, is
+the two cubic Bézier spans of OpenVSP 3.50.5's `PodGeom.cpp`, from its nose at its origin to its
+tail at the length $L$ (Figure 56 A). With the largest radius $r = L / f$ for the fineness ratio
+$f$, the control points $(x, \rho)$, with $\rho$ the distance from the axis, are:
 
 | Span | Control points |
 | --- | --- |
@@ -4469,49 +4497,67 @@ $f$, the control points $(x, \rho)$, $\rho$ the distance from the axis, are
 | Tail | $(0.5L, r)$, $(0.6L, r)$, $(0.95L, 0.3r)$, $(L, 0)$ |
 
 **OpenVSP's fineness ratio is the length over the largest radius**, not over the diameter as the
-term usually means: OpenVSP's default pod, 10 m long of fineness 15, is 1.333 m across. FreeCAD
-builds the pod as a round segment is built (§3.9): the outline, closed by the axis between its two
-ends, bounds a face that is revolved a full turn. Both ends are points on the axis, so it needs no
-end face. The surface lies on the spans revolved within $2.2 \times 10^{-14}$ m, the rounding of the
-check itself, and its volume is the spans' exact $\pi \int \rho^2 \, dx$ within $10^{-9}$ of it.
-OpenVSP's own surface of a 4 m pod of fineness 5 lies within $1.6 \times 10^{-4}$ m of FreeCAD's,
-both ways: OpenVSP draws each circle around the axis as cubics, whose radius departs most at 45°.
-A pod is symmetric about every plane through its axis, and every mirror plane contains the axis,
-so none is refused. OpenVSP takes only $4k + 1$ points around a pod, from 5 to 1001, where a
-fuselage takes $8k + 1$, and rounds any other count up; the reader refuses another count. Its
-points along the whole body are its `Tess_U`, from 2 to 1000. OpenVSP's end caps leave a pod's
-surface where it is, since both its ends are points, so they are neither read nor written
-(measured 2026-12-17).
+term usually means. OpenVSP's default pod, 10 m long of fineness 15, is 1.333 m across.
 
-**The ellipsoid** (implemented 2026-12-17, IP-OML-54). `[segment.ellipsoid]` holds `radii_m`, its
-radii $a$, $b$, $c$ along $x$, $y$ and $z$. As OpenVSP 3.50.5 places it, it runs along $+x$ from
-its origin to $2a$, centered at $(a, 0, 0)$. FreeCAD builds a unit sphere, scales it by $a$, $b$
-and $c$ along the three axes and moves it by $a$ along $x$. A sphere is a rational surface and an
-affine map keeps it rational with the same weights, so the result is one exact rational B-spline
-face: its points meet the equation $\left((x-a)/a\right)^2 + (y/b)^2 + (z/c)^2 = 1$ within
-$10^{-12}$ of the radius. OpenVSP's own surface of radii 1, 0.5 and 0.3 m lies within
-$3.8 \times 10^{-4}$ of the radius of it, its peak on a 240 by 240 grid of its parameters. The
-ellipsoid is symmetric about $y = 0$ and $z = 0$, and
-about every plane through its axis only where $b = c$; the reader refuses another mirror plane,
-naming it, and the import checks each against OpenVSP's surface as it does a fuselage's, since
-the ellipsoid's parameter around a section runs as a fuselage's does, from $+y$ through $-z$.
-Its points around are $4k + 1$, from 5 to 1001, as a pod's are, and its points along the whole
-body its `Tess_U`. It has no `Length`: OpenVSP measures its rotation center `Origin` along its
-whole length $2a$, so at `Origin` 0.5 it turns about its center, and the import folds the center
-in by that length (measured 2026-12-17). Its end caps, at its two points, are neither read nor
-written.
+**How it is built.** FreeCAD builds the pod as a round segment is built (§3.9): the outline, closed
+by the axis between its two ends, bounds a face that is revolved a full turn. Both ends are points
+on the axis, so it needs no end face.
+
+| Check | Result |
+| --- | --- |
+| surface against the spans revolved | within 2.2 × 10⁻¹⁴ m, the rounding of the check itself |
+| volume against the spans' exact $\pi \int \rho^2 \, dx$ | within 10⁻⁹ of it |
+| OpenVSP's own surface of a 4 m pod of fineness 5 against FreeCAD's, both ways | within 1.6 × 10⁻⁴ m; OpenVSP draws each circle around the axis as cubics, whose radius departs most at 45° |
+
+**Symmetry, tessellation and caps.** A pod is symmetric about every plane through its axis, and
+every mirror plane contains the axis, so none is refused. OpenVSP takes only $4k + 1$ points around
+a pod, from 5 to 1001, where a fuselage takes $8k + 1$, and rounds any other count up; the reader
+refuses another count. Its points along the whole body are its `Tess_U`, from 2 to 1000. OpenVSP's
+end caps leave a pod's surface where it is, since both its ends are points, so they are neither
+read nor written (measured 2026-12-17).
+
+#### The ellipsoid
+
+`[segment.ellipsoid]` holds `radii_m`, its radii $a$, $b$, $c$ along $x$, $y$ and $z$. As OpenVSP
+3.50.5 places it, it runs along $+x$ from its origin to $2a$, centered at $(a, 0, 0)$.
+
+**How it is built.** FreeCAD builds a unit sphere, scales it by $a$, $b$ and $c$ along the three
+axes, and moves it by $a$ along $x$. A sphere is a rational surface, and an affine map keeps it
+rational with the same weights, so the result is one exact rational B-spline face. Its points meet
+the equation
+
+$$
+\left(\frac{x-a}{a}\right)^2 + \left(\frac{y}{b}\right)^2 + \left(\frac{z}{c}\right)^2 = 1
+$$
+
+within 10⁻¹² of the radius. OpenVSP's own surface of radii 1, 0.5 and 0.3 m lies within
+3.8 × 10⁻⁴ of the radius of it, its peak on a 240 by 240 grid of its parameters.
+
+**Symmetry.** The ellipsoid is symmetric about $y = 0$ and $z = 0$, and about every plane through
+its axis only where $b = c$. The reader refuses another mirror plane, naming it. The import checks
+each against OpenVSP's surface as it does a fuselage's, since the ellipsoid's parameter around a
+section runs as a fuselage's does, from $+y$ through $-z$.
+
+**Tessellation, origin and caps.** Its points around are $4k + 1$, from 5 to 1001, as a pod's are,
+and its points along the whole body are its `Tess_U`. It has no `Length`: OpenVSP measures its
+rotation center `Origin` along its whole length $2a$, so at `Origin` 0.5 it turns about its center,
+and the import folds the center in by that length (measured 2026-12-17). Its end caps, at its two
+points, are neither read nor written.
+
+#### The Cobra
 
 **The Cobra is defined by what it means.** No FreeCAD surface represents it exactly. OpenVSP
 defines it as a formula: at each position along the body, a superellipse rib whose half-width and
-half-heights follow superellipse outlines in plan and side view, each joined aft to a tangent
-line, and whose exponent blends from the nose value to the aft value by a cosine; the ribs are
-spaced along the body by a power law. OpenVSP itself only approximates that formula, with cubic patches to a
-tolerance. So the definition holds the formula's parameters, the formula is written out below,
+half-heights follow superellipse outlines in plan and side view, each joined aft to a tangent line.
+The rib's exponent blends from the nose value to the aft value by a cosine, and the ribs are spaced
+along the body by a power law. OpenVSP itself only approximates that formula, with cubic patches to
+a tolerance. So the definition holds the formula's parameters, the formula is written out below,
 and FreeCAD builds an approximation of the formula, not of OpenVSP's patches, within the
 approximated class's tolerances (§3.5).
 
-**The Cobra's parameters** (implemented 2026-12-17, IP-OML-55). `[segment.cobra]` holds OpenVSP
-3.50.5's thirteen parameters, each under a name for what it sets
+##### Its parameters
+
+`[segment.cobra]` holds OpenVSP 3.50.5's thirteen parameters, each under a name for what it sets
 ([oml_definition.md](../schemas/oml_definition.md)):
 
 | Key | OpenVSP | Symbol | Meaning |
@@ -4526,180 +4572,283 @@ approximated class's tolerances (§3.5).
 | `aft_upper_radius_m`, `aft_lower_radius_m` | `ZradAU`, `ZradAL` | $r_U$, $r_L$ | its half-heights |
 | `aft_upper_power`, `aft_lower_power` | `PowAU`, `PowAL` | $n_{U,A}$, $n_{L,A}$ | its exponents |
 
-**The Cobra's formula**, from OpenVSP 3.50.5's `CobraGeom.cpp`. The segment runs along $+x$ from
-its tip at its origin to its flat aft face at $x = a + L_A$; write $X = x - a$, measured from the
-nose's top. Three outlines give the section's size along the body: its half-width $W(X)$ in plan
-view, and its upper and lower half-heights $H_U(X)$ and $H_L(X)$ in side view. Each is the same
-construction with its own nose radius $b$ and aft radius $r$ ($b_W$ and $r_W$ for the width, and so
-on): the nose superellipse
+##### Its formula
 
-$$
-\left|\frac{X}{a}\right|^{p} + \left(\frac{\rho}{b}\right)^{p} = 1,
-$$
+From OpenVSP 3.50.5's `CobraGeom.cpp`. The segment runs along $+x$ from its tip at its origin to its
+flat aft face at $x = a + L_A$. Write $X = x - a$, measured from the nose's top.
 
-with $\rho$ the distance from the axis, from the tip at $X = -a$ to the tangent point $X_0$, then
-the straight line from $(X_0, \rho_0)$ to the aft point $(L_A, r)$. The tangent point is where the
-line through the aft point touches the superellipse: behind the nose's top, $0 < X_0 < \min(a, L_A)$,
-when the aft radius is smaller than the nose's; ahead of it, $-a < X_0 < 0$, when it is larger; and
-the top itself when they are equal. Where the aft point lies inside the superellipse ($L_A < a$
-and $r$ below the curve there) no tangent exists, and the line starts from the top, $(0, b)$, with
-a crease, as OpenVSP takes it; FreeCAD keeps the crease. A nose radius of 0 makes that outline the
-line from the tip to the aft point, and an aft radius of 0 a pointed end.
+**Three outlines** give the section's size along the body (Figure 56 B and C): its half-width
+$W(X)$ in plan view, and its upper and lower half-heights $H_U(X)$ and $H_L(X)$ in side view. Each
+is the same construction, with its own nose radius $b$ and aft radius $r$ ($b_W$ and $r_W$ for the
+width, and so on):
 
-At each $X$ the section is a superellipse in each half, above and below $z = 0$:
+1. From the tip at $X = -a$ to the tangent point $X_0$, the nose superellipse
+   $$
+   \left|\frac{X}{a}\right|^{p} + \left(\frac{\rho}{b}\right)^{p} = 1,
+   $$
+   with $\rho$ the distance from the axis.
+2. From $(X_0, \rho_0)$, the straight line to the aft point $(L_A, r)$.
+
+The tangent point is where the line through the aft point touches the superellipse:
+
+| Aft radius against nose radius | Tangent point |
+| --- | --- |
+| smaller | behind the nose's top, $0 < X_0 < \min(a, L_A)$ |
+| equal | the top itself |
+| larger | ahead of the top, $-a < X_0 < 0$ |
+| aft point inside the superellipse ($L_A < a$ and $r$ below the curve there) | none exists: the line starts from the top, $(0, b)$, with a crease, as OpenVSP takes it; FreeCAD keeps the crease |
+
+A nose radius of 0 makes that outline the line from the tip to the aft point, and an aft radius of
+0 a pointed end.
+
+**The section.** At each $X$ the section is a superellipse in each half, above and below $z = 0$:
 
 $$
 \left|\frac{y}{W}\right|^{n_U} + \left(\frac{z}{H_U}\right)^{n_U} = 1 \quad (z \ge 0), \qquad
 \left|\frac{y}{W}\right|^{n_L} + \left(\frac{-z}{H_L}\right)^{n_L} = 1 \quad (z < 0).
 $$
 
-Each half's exponent $n$ is its nose value up to $X_s$, the last of $0$ and the tangent points of
-the width's outline and that half's height outline, and blends by a cosine to its aft value at the
-aft section:
+Each half's exponent $n$ is its nose value up to $X_s$, the last of $0$ and the tangent points of the
+width's outline and that half's height outline. From there it blends by a cosine to its aft value
+at the aft section (Figure 56 D):
 
 $$
 n(X) = n_N + \frac{n_A - n_N}{2}\left(1 - \cos\frac{\pi (X - X_s)}{L_A - X_s}\right),
 \qquad X_s \le X \le L_A.
 $$
 
-OpenVSP spaces its ribs along the body by $X = -a + (a + L_A)\,u^{p}$ and places each point of a
-section by keeping the ratio $y/z$ of the direction it is asked for; both are how OpenVSP samples
+OpenVSP spaces its ribs along the body by $X = -a + (a + L_A)\,u^{p}$, and places each point of a
+section by keeping the ratio $y/z$ of the direction it is asked for. Both are how OpenVSP samples
 the surface, not part of its shape.
 
-**What a Cobra may hold.** Every exponent is from 1 to 10, the range OpenVSP holds. At 1 an outline
-or a section is straight lines that meet at a corner on each axis, so the nose's outline meets its aft
-line at a corner at the top; where the aft point lies outside the nose's line carried on,
-$R_A > b\,(1 + L_A/a)$ with $R_A$ the aft radius of that outline, the outline is one straight line
-from the tip to the aft point. Both are the limits of the outlines of exponents just above 1. The two lengths must be above 0,
-since OpenVSP crashes at a nose length of 0 and fails at an aft length of 0; a radius may be 0, as
-OpenVSP takes it, but the body must have a width and a height somewhere (measured 2026-12-17).
-A Cobra is symmetric about $y = 0$; about $z = 0$ where its upper and lower radii and exponents are
-equal; about $y = \pm z$ where its half-widths equal those as well; and about every plane through
-its axis where, besides, every exponent is 2, so that every section is a circle. The reader refuses
-another mirror plane, naming it, and the import checks each against OpenVSP's surface, whose
-parameter around a section runs as a fuselage's does. Its points around are $4k + 1$, from 5 to
-1001, and its points along the whole body its `Tess_U`. It has no `Length`: OpenVSP measures its
-rotation center `Origin` along its whole length $a + L_A$. It closes its own aft end with a flat
-face, the second half of its parameter along the body, which no end-cap option moves, so its caps
-are neither read nor written. The export clears OpenVSP's `NoseULSymm` and `AftULSymm`, which would
-otherwise copy the upper values over the lower ones; the import reads the lower values OpenVSP
-builds, which are the upper ones where a flag is set. The import refuses a Cobra the definition
-cannot hold, naming OpenVSP's parameter (measured 2026-12-17).
+##### What a Cobra may hold
 
-OpenVSP's surface lies on the formula within twice its own fitting tolerance behind the nose
-where the aft lines are tangent: within $1.4 \times 10^{-4}$ of the body's size on the default,
-a tapered, a creased and a pointed-aft Cobra, and within $5 \times 10^{-5}$ on a tapered one with
-every exponent 1.2 or 1.5 (measured 2026-12-19). It departs in three places, all OpenVSP's: its
-first span behind the tip, which leaves the tip with no slope, by up to 0.9 % of the size where the nose's
-exponent is 1, though a Cobra with every exponent 1 is on the formula to rounding behind that span; the aft line of a Cobra wider aft
-than at its nose, where OpenVSP's tangent search stops short; and sections much taller than they
-are wide, which its cubics around the section cannot hold, up to 3 % of the size on a nose of no
-width, though they meet the formula's outlines. §6 judges all three as differences
-([OQ-DES-OML69](#open-questions)).
+| Rule | Detail |
+| --- | --- |
+| every exponent from 1 to 10 | the range OpenVSP holds |
+| an exponent of 1 | an outline or a section is straight lines that meet at a corner on each axis, so the nose's outline meets its aft line at a corner at the top; where the aft point lies outside the nose's line carried on, $R_A > b\,(1 + L_A/a)$ with $R_A$ that outline's aft radius, the outline is one straight line from the tip to the aft point; both are the limits of the outlines of exponents just above 1 |
+| both lengths above 0 | OpenVSP crashes at a nose length of 0 and fails at an aft length of 0 |
+| a radius may be 0 | as OpenVSP takes it, but the body must have a width and a height somewhere (measured 2026-12-17) |
 
-**The Cobra's solid** (built 2026-12-19, IP-OML-72, [`oml/cobra_fit.py`](../../src/Fuselage/tools/oml/cobra_fit.py) and
-[`oml/superellipse.py`](../../src/Fuselage/tools/oml/superellipse.py)). The formula is fitted as four B-spline surfaces, one for each quarter of the body between
-$y = 0$ and $z = 0$. FreeCAD is given their poles and knots, and closes the aft end with a flat face.
+**Symmetry.** A Cobra is symmetric about:
 
-- **The formula separates.** A point of the surface is $(x,\; W\,\eta,\; H\,\zeta)$, where $(\eta, \zeta)$ is a point of the superellipse of half-width and half-height 1 with the
-  section's exponent. So the surface is made from curves: along the body $x$, $W$, $H_U$, $H_L$ and the two exponents, and around it the superellipse
-  of each exponent. Each curve is a run of quintic pieces that take its own value and first two derivatives at their ends, so every surface is
-  continuous in curvature both ways.
-- **Around the body** the superellipse is built with the caps of §3.5. Where every section of a half is an ellipse the surface is a rational conic around
-  the body, which is exact. A half whose exponent changes uses the same knots for every section, placed so that each section's cap ends at the same knot. Between 1 and 2
-  a cap's length grows without limit as the exponent nears 2, and from 1.98 the knots stop following it.
-  Below 2 a cap ends inside the formula's half-width, by at most 0.002 % of it, and from 2 up it does not. Each section is widened by that amount, so that an upper and
-  a lower half of different exponents have the same edge along the side.
-- **Along the body** the parameter is the length along the nose's curve at its largest radius, and then the distance. The nose's curve is blunt at the tip, where $x$ would not do as a parameter.
+| Plane | Where |
+| --- | --- |
+| $y = 0$ | always |
+| $z = 0$ | where its upper and lower radii and exponents are equal |
+| $y = \pm z$ | where, besides, its half-widths equal those |
+| every plane through its axis | where, besides, every exponent is 2, so that every section is a circle |
+
+The reader refuses another mirror plane, naming it. The import checks each against OpenVSP's
+surface, whose parameter around a section runs as a fuselage's does.
+
+**Tessellation, origin, caps and flags.** Its points around are $4k + 1$, from 5 to 1001, and its
+points along the whole body are its `Tess_U`. It has no `Length`: OpenVSP measures its rotation
+center `Origin` along its whole length $a + L_A$. It closes its own aft end with a flat face, the
+second half of its parameter along the body, which no end-cap option moves, so its caps are neither
+read nor written. The export clears OpenVSP's `NoseULSymm` and `AftULSymm`, which would otherwise
+copy the upper values over the lower ones. The import reads the lower values OpenVSP builds, which
+are the upper ones where a flag is set. The import refuses a Cobra the definition cannot hold,
+naming OpenVSP's parameter (measured 2026-12-17).
+
+**Against OpenVSP.** Behind the nose, where the aft lines are tangent, OpenVSP's surface lies on the
+formula within twice its own fitting tolerance: within 1.4 × 10⁻⁴ of the body's size on the
+default, a tapered, a creased and a pointed-aft Cobra, and within 5 × 10⁻⁵ on a tapered one with
+every exponent 1.2 or 1.5 (measured 2026-12-19). It departs in three places, all OpenVSP's:
+
+- its first span behind the tip, which leaves the tip with no slope: by up to 0.9 % of the size
+  where the nose's exponent is 1, though a Cobra with every exponent 1 is on the formula to
+  rounding behind that span;
+- the aft line of a Cobra wider aft than at its nose, where OpenVSP's tangent search stops short;
+- sections much taller than they are wide, which its cubics around the section cannot hold: up to
+  3 % of the size on a nose of no width, though they meet the formula's outlines.
+
+§6 judges all three as differences ([OQ-DES-OML69](#open-questions)).
+
+##### The Cobra's solid
+
+Built 2026-12-19 in [`oml/cobra_fit.py`](../../src/Fuselage/tools/oml/cobra_fit.py) and
+[`oml/superellipse.py`](../../src/Fuselage/tools/oml/superellipse.py). The formula is fitted as
+four B-spline surfaces, one for each quarter of the body between $y = 0$ and $z = 0$. FreeCAD is
+given their poles and knots, and closes the aft end with a flat face.
+
+- **The formula separates.** A point of the surface is $(x,\; W\,\eta,\; H\,\zeta)$, where
+  $(\eta, \zeta)$ is a point of the superellipse of half-width and half-height 1 with the section's
+  exponent. So the surface is made from curves: along the body $x$, $W$, $H_U$, $H_L$ and the two
+  exponents, and around it the superellipse of each exponent. Each curve is a run of quintic pieces
+  that take its own value and first two derivatives at their ends, so every surface is continuous in
+  curvature both ways.
+- **Around the body** the superellipse is built with the caps of §3.5. Where every section of a half
+  is an ellipse, the surface is a rational conic around the body, which is exact. A half whose
+  exponent changes uses the same knots for every section, placed so that each section's cap ends at
+  the same knot. Between 1 and 2 a cap's length grows without limit as the exponent nears 2, and
+  from 1.98 the knots stop following it. Below 2 a cap ends inside the formula's half-width, by at
+  most 0.002 % of it, and from 2 up it does not. Each section is widened by that amount, so that an
+  upper and a lower half of different exponents have the same edge along the side.
+- **Along the body** the parameter is the length along the nose's curve at its largest radius, and
+  then the distance. The nose's curve is blunt at the tip, where $x$ would not do as a parameter.
   The outlines have the same caps, at the tip and at the nose's top.
-- **Where an outline's curvature steps,** from the nose's curve to the straight aft line, or at the start of a blend of exponents, the fit goes evenly from one side to the
-  other over a window, as §3.5 does at any step. A window across the nose's top may be shorter than the cap there. It then starts from the cap, and the rest of the cap is kept before it.
-- **At a crease** the surface is split into two that meet in an edge, and the crease is kept. An outline that is one line from the tip is built as one.
-- **The limits** are §3.5's. An outline's cap or window takes at most two fifths of the distance, a section's cap a half, and a blend's window a quarter, so
-  that they still fit where they meet. The pieces are halved where a section or an outline misses a limit, checked against the formula at 9 places along and 13 around each
-  piece. One that needs more than eight rounds is refused. None did among 1140 random Cobras: 820 over the whole range of exponents, whose radii were 0 in many, and 320 whose aft radii were
-  close to the nose's.
+- **Where an outline's curvature steps**, from the nose's curve to the straight aft line, or at the
+  start of a blend of exponents, the fit goes evenly from one side to the other over a window, as
+  §3.5 does at any step. A window across the nose's top may be shorter than the cap there; it then
+  starts from the cap, and the rest of the cap is kept before it.
+- **At a crease** the surface is split into two that meet in an edge, and the crease is kept. An
+  outline that is one line from the tip is built as one.
+- **The limits** are §3.5's. An outline's cap or window takes at most two fifths of the distance, a
+  section's cap a half, and a blend's window a quarter, so that they still fit where they meet. The
+  pieces are halved where a section or an outline misses a limit, checked against the formula at 9
+  places along and 13 around each piece. One that needs more than eight rounds is refused. None did
+  among 1140 random Cobras: 820 over the whole range of exponents, whose radii were 0 in many, and
+  320 whose aft radii were close to the nose's.
 
-A fit takes 1 to 15 seconds and a quarter some 150 by 100 poles. Two kinds of blend are refused, naming the open question, because the section's curve changes kind on the way: a half whose
-exponent is 2 or less at one end and above 2 at the other ([OQ-DES-OML101](#open-questions), IP-OML-113, **not yet implemented**), and one whose exponent is 1 at one end
-only ([OQ-DES-OML102](#open-questions), IP-OML-114, **not yet implemented**).
+A fit takes 1 to 15 seconds, and a quarter has some 150 by 100 poles. Two kinds of blend are
+refused, naming the open question, because the section's curve changes kind on the way:
+
+| Blend refused | Open question | Plan item |
+| --- | --- | --- |
+| a half whose exponent is 2 or less at one end and above 2 at the other | [OQ-DES-OML101](#open-questions) | IP-OML-113, **not yet implemented** |
+| a half whose exponent is 1 at one end only | [OQ-DES-OML102](#open-questions) | IP-OML-114, **not yet implemented** |
+
+#### The stack
 
 **The stack is a kind of segment** (decided 2026-12-15, [OQ-DES-OML53](#open-questions)). It holds
-a chain of sections, each placed from the one before by OpenVSP's three offsets (`XDelta`,
-`YDelta`, `ZDelta`) and three rotations (`XRotate`, `YRotate`, `ZRotate`), applied in that order,
-so that section $i$'s placement is $M_i = M_{i-1}\,T(\Delta_i)\,R_x R_y R_z$; each section carries
-its loft controls, measured in its own frame as OpenVSP measures them; and the chain has OpenVSP's
-free or loop policy, under which the last section is a copy of the first and the surface closes
-into a ring, its seam joined in position only, as OpenVSP joins it.
+a chain of sections, each placed from the one before:
+
+- **Placement.** Each section is placed from the one before by OpenVSP's three offsets (`XDelta`,
+  `YDelta`, `ZDelta`) and three rotations (`XRotate`, `YRotate`, `ZRotate`), applied in that order.
+  So section $i$'s placement is $M_i = M_{i-1}\,T(\Delta_i)\,R_x R_y R_z$, where $T(\Delta_i)$ is the
+  translation by the three offsets and $R_x$, $R_y$, $R_z$ the three rotations.
+- **Controls.** Each section carries its loft controls, measured in its own frame as OpenVSP
+  measures them.
+- **Free or loop.** The chain has OpenVSP's free or loop policy. Under the loop policy the last
+  section is a copy of the first, and the surface closes into a ring, its seam joined in position
+  only, as OpenVSP joins it.
 
 ![a stack's sections each placed from the one before, bent into a duct; and looped into a nacelle and its duct](img/oml_layout/stack.svg)
 
-The figure shows what a stack holds. In A, each section is placed from the one before: section 2
-is moved by `XDelta` and `ZDelta` from section 1, and section 3 is moved from 2 and turned by
-`YRotate` from 2's plane. There is no common axis, so the body bends wherever its sections do. B
-is a looped stack, drawn schematically: each dot is the top of a circular section centered on the
-axis, upper half shown. Section 4 steps back (a negative `XDelta`) and the loop joins it to
-section 1, so the surface closes into the ring of a nacelle around its open duct.
+*Figure 57. What a stack holds. A: each section is placed from the one before. Section 2 is moved by
+`XDelta` and `ZDelta` from section 1, and section 3 is moved from section 2 and turned by `YRotate`
+from section 2's plane. There is no common axis, so the body bends wherever its sections do. B: a
+looped stack, drawn schematically. Each dot is the top of a circular section centered on the axis,
+upper half shown. Section 4 steps back (a negative `XDelta`), and the loop joins it to section 1, so
+the surface closes into the ring of a nacelle around its open duct.*
 
-It is built in two steps, each exact. First the loft (§3.7) is built for the same sections laid
-along a straight axis, each the distance $\lvert\Delta_i\rvert$ from the one before, which is the
-center distance OpenVSP's stack uses to scale its controls. Then each span's patches are moved
-into place: a span is a quintic blend along the body, and of its six rows of control points the
-three at its start are a point of the first station plus that station's own direction and
-curvature vectors, and the three at its end the same for the second station. Each group of three
-is moved by its own station's placement. A rigid motion moves points and vectors without
-distortion and keeps every weight, so each patch is still a rational Bézier patch FreeCAD holds
-exactly. Where controls are blank they are solved (§3.3) on the placed stations, since a stack's
-blank directions depend on where its stations actually are; the solve is a weighted sum of station
-positions, which a rigid motion keeps exact. A mirror plane applies only if every station's
-placement maps it to itself, and is otherwise refused, naming the station. OpenVSP leaves each
-section along its own axis, so a section stepped backward without a turn is still left forward
-and the surface folds back past it, as OpenVSP's does.
+**How it is built.** In two steps, each exact (Figure 58):
+
+1. The loft (§3.7) is built for the same sections laid along a straight axis, each the distance
+   $\lvert\Delta_i\rvert$ from the one before. That is the center distance OpenVSP's stack uses to
+   scale its controls.
+2. Each span's patches are moved into place. A span is a quintic blend along the body, with six
+   rows of control points. The three at its start are a point of the first station plus that
+   station's own direction and curvature vectors, and the three at its end the same for the second
+   station. Each group of three is moved by its own station's placement.
+
+A rigid motion moves points and vectors without distortion and keeps every weight, so each patch is
+still a rational Bézier patch FreeCAD holds exactly.
 
 ![a span's six rows of control points: the straight loft's rows near each station moved by that station's own offset and turn](img/oml_layout/stack_construction.svg)
 
-Measured against OpenVSP's stack on a bent duct, a twisted duct, a looped torus and a looped
-nacelle with a section stepped back, the construction adds nothing to the difference the same
-sections show as a fuselage, and every body builds as valid FreeCAD geometry
-([oml53_stack_prototype.csv](../data/oml53_stack_prototype.csv)). **Implemented** (IP-OML-57):
-the tests hold the same five bodies to the prototype's figures, 3 × 10⁻⁵ to 1.2 × 10⁻⁴ m.
+*Figure 58. The stack's two steps on one span. A: the loft built along a straight axis, stations a
+and b at the distance between their centers. Rows 0 to 2 of its control points are a's point plus
+a's direction and curvature vectors; rows 3 to 5 are b's. B: each station's rows moved by its own
+placement, b's chained from a's. A rigid motion keeps points, vectors and weights, so the patch stays
+exact.*
+
+**Blank controls, mirror planes and backward steps.** Where controls are blank, they are solved
+(§3.3) on the placed stations, since a stack's blank directions depend on where its stations
+actually are. The solve is a weighted sum of station positions, which a rigid motion keeps exact. A
+mirror plane applies only if every station's placement maps it to itself, and is otherwise refused,
+naming the station. OpenVSP leaves each section along its own axis, so a section stepped backward
+without a turn is still left forward, and the surface folds back past it, as OpenVSP's does.
+
+**Against OpenVSP.** Measured on a bent duct, a twisted duct, a looped torus and a looped nacelle
+with a section stepped back, the construction adds nothing to the difference the same sections show
+as a fuselage, and every body builds as valid FreeCAD geometry
+([oml53_stack_prototype.csv](../data/oml53_stack_prototype.csv)). It is implemented: the tests hold
+the same five bodies to the prototype's figures, 3 × 10⁻⁵ to 1.2 × 10⁻⁴ m.
 
 A stack whose controls are blank differs from OpenVSP's by much more where its sections move
-sideways from one another: 9 to 74 mm on bent ducts 2.8 m long, by which controls are blank and the
-continuity ([oml57_stack_blank_controls.csv](../data/oml57_stack_blank_controls.csv)). This is the
-difference §3.3's solve was already decided to have from OpenVSP's, not one the stack adds:
-the same centers without turns are 4 to 29 mm apart as a fuselage, and OpenVSP's own stack and
-fuselage through them are one surface to 2 × 10⁻¹⁵ m.
+sideways from one another: 9 to 74 mm on bent ducts 2.8 m long, depending on which controls are
+blank and on the continuity
+([oml57_stack_blank_controls.csv](../data/oml57_stack_blank_controls.csv)). This is the difference
+§3.3's solve was already decided to have from OpenVSP's, not one the stack adds. The same centers
+without turns are 4 to 29 mm apart as a fuselage, and OpenVSP's own stack and fuselage through them
+are one surface to 2 × 10⁻¹⁵ m.
 
-A loop gives neither its last station's section nor its place in the file, since both are the first's.
-A stack is refused the `round` declaration, since it has no one straight axis. Its controls' angles may
-be up to ±π, twice a fuselage's limit, since OpenVSP's own nacelles turn back with angles of −165° and −180°.
+**Other rules.**
+
+- A loop gives neither its last station's section nor its place in the file, since both are the
+  first's.
+- A stack is refused the `round` declaration, since it has no one straight axis.
+- Its controls' angles may be up to ±π, twice a fuselage's limit, since OpenVSP's own nacelles turn
+  back with angles of −165° and −180°.
+
+#### A rotated fuselage station
 
 **A fuselage station may be rotated** (decided 2026-12-15, [OQ-DES-OML55](#open-questions)). It
-carries three rotations, one to one with OpenVSP's `XRotate`, `YRotate` and `ZRotate`, applied
-about its center after it is placed along the body, $M_i = T(x_i)\,R_x R_y R_z$, not chained from the
-station before as a stack's placements are. It is built by the stack's move: the loft is built
-unrotated and each span's three rows of control points at the station are rotated with it, and
-blank controls are solved on the rotated stations. A mirror plane that a station's rotation does
-not map to itself is refused, naming the station; a rotation about $y$ keeps the plane $y = 0$.
-`Spin`, which re-parameterizes a section rather than moving it, stays refused. Each rotation is at
-most half a turn either way, OpenVSP's own limit. A station that is turned ends the run of a `round`
-segment, which is refused, since its stations all face along one axis. Measured, a tilted or
-turned section adds nothing to the difference the same sections show unrotated, within
-3 × 10⁻⁵ m ([oml55_fuselage_rotations.csv](../data/oml55_fuselage_rotations.csv)). **Implemented**
-(IP-OML-59): the tests hold the same six bodies to the prototype's figures.
+carries three rotations, one to one with OpenVSP's `XRotate`, `YRotate` and `ZRotate`, applied about
+its center after it is placed along the body:
+
+$$
+M_i = T(x_i)\,R_x R_y R_z ,
+$$
+
+not chained from the station before as a stack's placements are.
+
+**How it is built.** By the stack's move: the loft is built unrotated, and each span's three rows of
+control points at the station are rotated with it. Blank controls are solved on the rotated
+stations.
+
+| Rule | Detail |
+| --- | --- |
+| mirror planes | a plane that a station's rotation does not map to itself is refused, naming the station; a rotation about $y$ keeps the plane $y = 0$ |
+| `Spin` | stays refused: it re-parameterizes a section rather than moving it |
+| size of each rotation | at most half a turn either way, OpenVSP's own limit |
+| `round` segments | a turned station ends the run, and is refused, since a round segment's stations all face along one axis |
+
+Measured, a tilted or turned section adds nothing to the difference the same sections show
+unrotated, within 3 × 10⁻⁵ m ([oml55_fuselage_rotations.csv](../data/oml55_fuselage_rotations.csv)).
+It is implemented: the tests hold the same six bodies to the prototype's figures.
 
 Data: [oml49_openvsp_components.csv](../data/oml49_openvsp_components.csv).
 
 ### 3.12 What each combination of features does
 
-Reviewed and measured 2026-12-19, before building what is left: every cross-section type (§3.1) with every feature a body may have. A cell says
-**built** (measured, with no defect found), what is open or not yet built about it, or **refused** with the reason. A
-refusal here is a decision, not a gap.
+Every cross-section type (§3.1) was reviewed and measured with every feature a body may have, on
+2026-12-19, before building what is left. This section is the result: one matrix for lofted
+bodies, and one for the bodies that are not lofts.
 
-"Rounded" is the rounded rectangle with any keystone, skew and uneven corners. "Smooth" is the ellipse, the superellipse, the general
-fuselage section and the airfoils, laid out by §3.3's item 13. In its column, **built** is said of the ellipse, the superellipse and the airfoils §3.10 builds. The general fuselage section has no loft yet (IP-OML-115).
-A wedge is drawn through points with a $t$ each, so it is as a free-form section, and beside spiral corners it waits on OQ-DES-OML97 with them. A superellipse's curvature jumps at its widest points where its halves differ, so a slew leaves a crease there, 1.7° on the sections tried.
+**How to read a cell.**
+
+| Cell says | Meaning |
+| --- | --- |
+| **built** | measured, with no defect found |
+| an open question or plan item | what is open, or not yet built, about the combination |
+| **refused**, with the reason | the combination is refused by decision; a refusal here is a decision, not a gap |
+| has none, closes by itself | the feature does not arise for that section |
+
+**The columns.**
+
+| Column | Sections it covers |
+| --- | --- |
+| Rounded | the rounded rectangle, with any keystone, skew and uneven corners |
+| Square corners | a rounded rectangle with one or more square corners, each laid out as a corner piece of zero length (§3.3) |
+| Circle | the circle |
+| Spiral corners | the spiral-transition rounded rectangle (§3.6) |
+| Free-form | `polygon`, `hermite_spline` and `bezier_spline` (§3.1), and the wedge (below) |
+| Point | a point station |
+| Smooth | the ellipse, the superellipse, the general fuselage section and the airfoils, laid out by §3.3's item 13 |
+
+Three notes on the columns:
+
+- In the Smooth column, **built** is said of the ellipse, the superellipse and the airfoils §3.10
+  builds. The general fuselage section has no loft yet (IP-OML-115).
+- A wedge is drawn through points with a $t$ each, so it behaves as a free-form section, and beside
+  spiral corners it waits on OQ-DES-OML97 with them.
+- A superellipse's curvature jumps at its widest points where its halves differ, so a slew leaves a
+  crease there: 1.7° on the sections tried.
+
+#### Lofted bodies
 
 | Feature | Rounded | Square corners | Circle | Spiral corners | Free-form | Point | Smooth |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -4718,11 +4867,24 @@ A wedge is drawn through points with a $t$ each, so it is as a free-form section
 | Export, own stations only | built; [OQ-DES-OML79](#open-questions) with some sides blank | as rounded | as rounded | built, as its edit curve | built | built | built, as its edit curve beside a rounded station |
 | Export, stations added | built; [OQ-DES-OML88](#open-questions), [OQ-DES-OML91](#open-questions) | built; OQ-DES-OML91 | built; OQ-DES-OML91 | built; OQ-DES-OML91 | built | [OQ-DES-OML89](#open-questions) | as free-form |
 
-A cap whose end also has an angle or a slew, or whose top and bottom corners differ in kind, is further from OpenVSP's than the limits allow
-([OQ-DES-OML90](#open-questions)), and the stations added to a stack or a body with a turned station are
-[OQ-DES-OML92](#open-questions).
+Two combinations cut across the columns:
 
-The bodies that are not lofts take fewer features. None has stations, loft controls or end caps of its own:
+- A cap whose end also has an angle or a slew, or whose top and bottom corners differ in kind, is
+  further from OpenVSP's than the limits allow ([OQ-DES-OML90](#open-questions)).
+- The stations added to a stack, or to a body with a turned station, are
+  [OQ-DES-OML92](#open-questions).
+
+**Creases that are accepted.** Beside a free-form station, points are joined at equal $t$, as
+OpenVSP joins them ([OQ-DES-OML34](#open-questions)). Where one of the two sections has a round
+corner, its speed in $t$ jumps at the corner's joints, and that leaves a crease there between the
+stations: 0.3° to 15° over the sections measured, depending on how the two stations' labels fit.
+Labels written by the tool of §3.3 keep it small. Three more creases are ones the definition asks
+for: a joint at a station stated C0, a vertex, and a square corner between two parallel square
+corners.
+
+#### Bodies that are not lofts
+
+These take fewer features. None has stations, loft controls or end caps of its own.
 
 | Kind | Mirror planes | Copies, placement, children | Export and import | Open |
 | --- | --- | --- | --- | --- |
@@ -4732,18 +4894,17 @@ The bodies that are not lofts take fewer features. None has stations, loft contr
 | Cobra (§3.11) | where the shape has them | built | built | exponents that leave 1, OQ-DES-OML102, or pass from 2 to above it, OQ-DES-OML101 |
 | Stack (§3.11) | where every station's placement keeps the plane | built | built, with its own stations | OQ-DES-OML92 |
 
-**Creases that are accepted.** Beside a free-form station points are joined at equal $t$, as OpenVSP joins them
-([OQ-DES-OML34](#open-questions)). Where one of the two sections has a round corner, its speed in $t$ jumps at the
-corner's joints, and that leaves a crease there between the stations: 0.3° to 15° over the sections measured,
-depending on how the two stations' labels fit. Labels written by the tool above keep it small. A joint at a station stated C0, a vertex, and a
-square corner between two parallel square corners are creases the definition asks for.
+#### How it was measured
 
-**How it was measured.** The loft was built for 1,716 bodies of three stations, 12 section types between 13 neighbors
-with 11 settings of the controls ([oml_coverage_loft.csv](../data/oml_coverage_loft.csv)). Of them 1,242 build, none runs backward along the body, and none is wider or
-higher than 1.16 times its largest station. The other 474 are each refused for a reason in the table. Besides: 2,275 bodies with one to three mirror planes, whose cut
-edges all lie on the planes and cross them square, or which are refused; 440 bodies in FreeCAD, every one of the 325 buildable one valid closed solid; about 900
-moved, turned, bent and twisted bodies; and about 480 exports to OpenVSP, each read back and compared. The sections did not include one whose corners use up a side,
-which was found afterwards (§3.3).
+| What | How many | Result |
+| --- | --- | --- |
+| bodies of three stations: 12 section types between 13 neighbors, with 11 settings of the controls ([oml_coverage_loft.csv](../data/oml_coverage_loft.csv)) | 1,716 | 1,242 build; none runs backward along the body, and none is wider or higher than 1.16 times its largest station; the other 474 are each refused for a reason in the table |
+| bodies with one to three mirror planes | 2,275 | every cut edge lies on its plane and crosses it square, or the body is refused |
+| bodies built in FreeCAD | 440 | every one of the 325 buildable is one valid closed solid |
+| moved, turned, bent and twisted bodies | about 900 | — |
+| exports to OpenVSP, each read back and compared | about 480 | — |
+
+The sections did not include one whose corners use up a side, which was found afterwards (§3.3).
 
 ---
 

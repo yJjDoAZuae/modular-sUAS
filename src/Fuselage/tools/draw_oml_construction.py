@@ -1017,6 +1017,114 @@ def fig_airfoil_construction(out: Path) -> Path:
     return svg.save(out, "airfoil_construction.svg")
 
 
+# ---------------------------------------------------------------- 3.11, the pod and the Cobra
+POD = (1.0, 5.0)  # length (m) and OpenVSP's fineness ratio, length over the largest radius
+COBRA = {
+    "nose_x_radius_m": 0.3,
+    "x_power": 2.5,
+    "nose_y_radius_m": 0.2,
+    "nose_upper_radius_m": 0.15,
+    "nose_lower_radius_m": 0.12,
+    "nose_upper_power": 2.0,
+    "nose_lower_power": 2.0,
+    "aft_length_m": 1.0,
+    "aft_y_radius_m": 0.1,
+    "aft_upper_radius_m": 0.06,
+    "aft_lower_radius_m": 0.04,
+    "aft_upper_power": 4.0,
+    "aft_lower_power": 3.0,
+}
+
+
+def fig_other_bodies(out: Path) -> Path:
+    """OpenVSP's pod from its two Bezier spans, and a Cobra's outlines in side and plan view with
+    their tangent points, and its sections, from the formula of section 3.11."""
+    from oml import cobra as cb
+    from oml import pod as pd
+
+    W, H = 900, 600
+    svg = Svg(
+        W,
+        H,
+        "OpenVSP's pod outline from its two cubic Bezier spans, and a Cobra's outlines in side and "
+        "plan view, each a superellipse nose joined to a straight aft line, with its sections",
+    )
+    # A: the pod
+    pod = od.Pod(*POD)
+    k = 330.0
+    ox, oy = 40, 150
+
+    def ta(q):
+        return (ox + q[0] * k, oy - q[1] * k)
+
+    svg.line((ox - 10, oy), (ox + POD[0] * k + 10, oy), "axis")
+    for span in pd.outline_m(pod):
+        svg.path([ta(q) for q in span], "poly")
+        for q in span:
+            svg.dot(ta(q), "dot", 2.4)
+        pts = bezier_points(span, np.linspace(0, 1, 80))
+        svg.path([ta(q) for q in pts], "sec")
+        svg.path([ta(q) for q in pts * [1, -1]], "ghost")
+    r = pd.radius_m(pod)
+    svg.line(ta((0.5 * POD[0], 0)), ta((0.5 * POD[0], r)), "rule")
+    svg.text((ta((0.5 * POD[0], r / 2))[0] + 6, ta((0.5 * POD[0], r / 2))[1]), "r = L / f", "lbl")
+    svg.text((ox, 30), f"A. Pod: L = {POD[0]:g} m, fineness f = {POD[1]:g}", "plbl")
+    svg.text((ox, 46), "two cubic Bézier spans (poles purple), revolved", "lbl")
+    # B and C: the Cobra in side and plan view; D: its sections
+    c = od.Cobra(**COBRA)
+    f = cb.formula(c)
+    a = c.nose_x_radius_m
+    kb = 330.0
+    xs = np.linspace(-a, c.aft_length_m, 400)
+
+    def outline_pts(o, sign):
+        return [(x + a, sign * o.radius(x)) for x in xs]
+
+    for j, (title, top, bottom, top_label, bottom_label) in enumerate(
+        [
+            ("B. Cobra, side view", f.upper, f.lower, "H_U(X)", "H_L(X)"),
+            ("C. Cobra, plan view", f.waterline, f.waterline, "W(X)", ""),
+        ]
+    ):
+        bx, by = 40, 330 + 170 * j
+
+        def tb(q, bx=bx, by=by):
+            return (bx + q[0] * kb, by - q[1] * kb)
+
+        svg.line((bx - 10, by), (bx + (a + c.aft_length_m) * kb + 10, by), "axis")
+        svg.path([tb(q) for q in outline_pts(top, 1)], "sec")
+        svg.path([tb(q) for q in outline_pts(bottom, -1)], "sec")
+        for o, sign in ((top, 1), (bottom, -1)):
+            svg.dot(tb((o.x0 + a, sign * o.r0)), "hred", 3.0)
+        svg.line(tb((a, -0.17)), tb((a, 0.17)), "join")
+        end = a + c.aft_length_m
+        svg.line(tb((end, -bottom.r_aft)), tb((end, top.r_aft)), "sec")
+        svg.text((bx, by - 85), title, "plbl")
+        svg.text((tb((0.62 * (a + c.aft_length_m), 0))[0], by - 40 - 30 * j), top_label, "lbl")
+        if bottom_label:
+            svg.text((tb((0.62 * (a + c.aft_length_m), 0))[0], by + 50), bottom_label, "lbl")
+    svg.text(
+        (40, H - 14),
+        "Red dots: the tangent points, where each nose superellipse meets its "
+        "straight aft line. Gray line: the nose's top, X = 0.",
+        "lbl",
+    )
+    # D: sections at the nose's top, midway along the aft body, and at the aft face
+    dx, dy = 650, 420
+    kd = 600.0
+    svg.text((dx - 80, 245), "D. Cobra, sections", "plbl")
+    svg.text((dx - 80, 261), "teal: X = 0, the nose's top", "plbl")
+    svg.text((dx - 80, 275), "purple: X = L_A / 2", "nclbl")
+    svg.text((dx - 80, 289), "red: X = L_A, the flat aft face", "gclbl")
+    svg.line((dx - 130, dy), (dx + 130, dy), "join")
+    svg.line((dx, dy - 110), (dx, dy + 90), "join")
+    for x_m, cls in ((a, "teal"), (a + c.aft_length_m / 2, "purple"), (a + c.aft_length_m, "red")):
+        ang = np.linspace(0, 2 * np.pi, 241)
+        pts = [f.point(x_m, np.cos(t), np.sin(t)) for t in ang]
+        svg.path([(dx + y * kd, dy - z * kd) for y, z in pts], cls, close=True)
+    return svg.save(out, "other_bodies.svg")
+
+
 FIGURES = (
     fig_section_types,
     fig_square_at_plane,
@@ -1028,6 +1136,7 @@ FIGURES = (
     fig_transition_ramps,
     fig_revolved_modes,
     fig_airfoil_construction,
+    fig_other_bodies,
 )
 
 
