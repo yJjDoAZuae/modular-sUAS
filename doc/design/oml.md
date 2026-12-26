@@ -913,6 +913,13 @@ coefficients as conditions, and the whole run of spans is one square linear syst
   along the outward normal (§3.3, [OQ-DES-OML33](#open-questions)).
 - **A tie makes the surface depend on the order of the stations.** On those circles, the surface
   differs by 4.06 mm depending on which end of the body comes first.
+
+  ![five circles with the middle one C1 and blank: OpenVSP builds a different surface depending on which end is first](img/oml_blank/order.svg)
+
+  *Figure 12a. The top line of a body of five circles 20 mm apart, its radius drawn to scale, with
+  the middle station continuous in slope (C1) and its controls blank and the others set. Code-Eli
+  gives the blank derivative to the earlier span on a tie, so OpenVSP builds one line front to back
+  and another back to front. A rule that does not depend on order gives the same line either way.*
 - **FreeCAD does not copy this rule.** Where the conditions leave a choice, the FreeCAD loft takes
   the least-jerk curve instead (§3.3, decided by [OQ-DES-OML56](#open-questions)). The difference is
   OpenVSP's departure, which the equivalence check reports (§2.2).
@@ -1151,27 +1158,53 @@ are exactly 1 for it; a transition whose peak rate is twice the ramp's scores 2 
 
 ## 3. Exact construction in FreeCAD — §3
 
-**Implemented** (IP-OML-7 to IP-OML-12 and IP-OML-19 to IP-OML-25: the sections and loft in
-[`tools/oml/`](../../src/Fuselage/tools/oml/), the solid in [`freecad/oml_solid.py`](../../src/Fuselage/freecad/oml_solid.py)).
+FreeCAD builds the solid from the definition in four stages. Each cross-section is built as the
+exact curve it names (§3.1). The loft joins the sections into a surface for one symmetry cell, with
+the continuity the definition asks for (§3.3, §3.7). The cell is reflected across the mirror planes
+into a whole body (§3.2). Bodies, their copies and the segments are then fused into one solid, which
+must meet the requirements of §3.4. The sections and loft are in
+[`tools/oml/`](../../src/Fuselage/tools/oml/), and the solid is assembled in
+[`freecad/oml_solid.py`](../../src/Fuselage/freecad/oml_solid.py).
+
+```mermaid
+flowchart LR
+    def["definition<br/>(§2)"] --> sec["exact cross-sections<br/>§3.1, §3.5, §3.6, §3.10"]
+    sec --> loft["loft of one symmetry cell<br/>§3.3, §3.7"]
+    loft --> mirror["reflect across<br/>the mirror planes §3.2"]
+    mirror --> fuse["fuse copies and<br/>segments §3.2"]
+    fuse --> solid["checked solid<br/>§3.4"]
+```
+
+§3.8 records the measurements behind the loft's layout, and §3.9 to §3.12 cover bodies of
+revolution, airfoil sections, OpenVSP's other body types and how the features combine.
 
 ### 3.1 Cross-sections are built from what they mean
 
-Each cross-section type is built as the geometry it names, not as OpenVSP's approximation of
-it. **Every OpenVSP cross-section type is supported at a station** (decided 2026-12-18 by the
-project owner, replacing the deferral of the superellipse and the refusal of the types not yet read
-in [OQ-DES-OML1](#open-questions)). OpenVSP 3.50.5 has twenty, and takes every one of them at a
+Each cross-section type is built as the geometry it names, not as OpenVSP's approximation of it. A
+circle is a true circle; a rounded rectangle's corners are true arcs.
+
+**Every OpenVSP cross-section type is supported at a station** (decided 2026-12-18 by the project
+owner, replacing the deferral of the superellipse and the refusal of the types not yet read in
+[OQ-DES-OML1](#open-questions)). OpenVSP 3.50.5 has twenty types and takes every one of them at a
 fuselage station, its airfoils included. A type with an exact form is built exactly. One without is
 built as the approximated class (§3.5), to a stated tolerance, and reported as approximated, never
-silently. Until a type below is marked as held by the definition, the import and the definition
-file's reader refuse it, naming the station and the type.
+silently. Until a type in the table below is marked as held by the definition, the import and the
+definition file's reader refuse it, naming the station and the type.
 
-"Exact" means one of two things, and the table says which:
+![one of each cross-section type the construction builds, each 100 mm across, colored by what exact means for it](img/oml_construction/section_types.svg)
 
-- **Exact to intent**: the type names a geometric object (a circle, an arc) that FreeCAD
-  builds exactly and OpenVSP only approximates. The two tools differ by OpenVSP's
-  approximation, and the equivalence check (§6) reports that difference at the station.
-- **Exact to the curve**: the type *is* a polynomial curve, so FreeCAD builds the same curve
-  OpenVSP holds, and the two agree to rounding.
+*Figure 16. One of each cross-section type the construction builds today, each about 100 mm
+across, drawn by the construction's own section builders (`oml.sections`). The color says what
+"exact" means for it, as defined below. The free-form examples share six points; the Hermite spline
+passes through them, and the polygon joins them by straight lines.*
+
+**"Exact" means one of two things**, and the table says which:
+
+- **Exact to intent.** The type names a geometric object, such as a circle or an arc, that FreeCAD
+  builds exactly and OpenVSP only approximates. The two tools differ by OpenVSP's approximation,
+  and the equivalence check (§6) reports that difference at the station.
+- **Exact to the curve.** The type *is* a polynomial curve, so FreeCAD builds the same curve OpenVSP
+  holds, and the two agree to rounding.
 
 | OpenVSP type | Definition type | What it defines | FreeCAD geometry | Exact |
 | --- | --- | --- | --- | --- |
@@ -1190,615 +1223,986 @@ file's reader refuse it, naming the station and the type.
 | The airfoils: `FOUR_SERIES`, `FOUR_DIGIT_MOD`, `FIVE_DIGIT`, `FIVE_DIGIT_MOD`, `ONE_SIX_SERIES`, `SIX_SERIES`, `BICONVEX`, `WEDGE`, `CST_AIRFOIL` | Each its own type (§3.10) | The NACA 4-digit, modified 4-digit, 5-digit, modified 5-digit, 16-series and 6-series, the biconvex, the wedge and the CST airfoil, the chord along $y$ | As §3.10, and a surface above degree 9 fitted (below) | As §3.10 |
 | `VKT_AIRFOIL`, `FILE_AIRFOIL` | Held as `karman_trefftz`; not yet | The Kármán–Trefftz airfoil and one given by a file of coordinates | As §3.10 | As §3.10 |
 
-`EDIT_CURVE` is OpenVSP's free-form type: the designer places points around the section, scaled
-by the station's width and height, and OpenVSP joins them by straight lines, by a smooth
-interpolating cubic, or by cubic Bézier segments whose handles the designer sets, with a sharp
-or smooth join at each point. It serves sections the parametric types cannot express: a flat
-bottom, a keel or chine line, a canopy bulge, a section that differs top to bottom, or one
-traced from a drawing. It is also the encoding the export (§5) falls back on for a section that
-has no native OpenVSP type.
+#### Free-form sections
+
+`EDIT_CURVE` is OpenVSP's free-form type. The designer places points around the section, as
+fractions of the station's width and height (§2.5, Figure 15), and OpenVSP joins them by straight
+lines, by a smooth interpolating cubic, or by cubic Bézier segments whose handles the designer
+sets, with a sharp or smooth join at each point. It serves sections the parametric types cannot
+express: a flat bottom, a keel or chine line, a canopy bulge, a section that differs top to bottom,
+or one traced from a drawing. It is also the encoding the export (§5) falls back on for a section
+that has no native OpenVSP type.
 
 The definition holds such a section as one of three types, each named for the curve it is:
 `polygon`, `hermite_spline` and `bezier_spline` (decided 2026-12-14,
-[OQ-DES-OML36](#open-questions)). They are not named after OpenVSP's type because they do not
-carry its meaning: their loft controls are measured from the section's own outward direction
-(§3.3), not from OpenVSP's assumed circle, so the same points and controls give a different
-surface in each tool, and OpenVSP's rounding of edit-curve points has no counterpart. The import
-reads an `EDIT_CURVE` as the type its curve type names, and the export writes each type back as
-an `EDIT_CURVE` of that curve type.
+[OQ-DES-OML36](#open-questions)). They are not named after OpenVSP's type because they do not carry
+its meaning: their loft controls are measured from the section's own outward direction (§3.3), not
+from OpenVSP's assumed circle (§2.4, step 2), so the same points and controls give a different
+surface in each tool; and OpenVSP's rounding of edit-curve points has no counterpart. The import
+reads an `EDIT_CURVE` as the type its curve type names, and the export writes each type back as an
+`EDIT_CURVE` of that curve type.
 
-**The types still to come** (read from OpenVSP 3.50.5's source and measured 2026-12-18;
-[oml72_section_types.csv](../data/oml72_section_types.csv)). `GENERAL_FUSE`, `FILE_FUSE` and
-`AC25_773` had been refused as unread or as having no exact form. All three have one: built from the
+#### The types still to come
+
+`GENERAL_FUSE`, `FILE_FUSE` and `AC25_773` had been refused as unread or as having no exact form.
+Read from OpenVSP 3.50.5's source and measured 2026-12-18
+([oml72_section_types.csv](../data/oml72_section_types.csv)), all three have one: built from the
 source's rules, they lie within 8 × 10⁻¹⁶ m, 7 × 10⁻⁶ m and 3 × 10⁻¹⁴ of OpenVSP's surface at the
-station, on sections 3 m, 3 m and 140 across. Where a general fuselage section's two curves meet at
-an angle and are rounded, OpenVSP's round is not an arc, and which is built is OQ-DES-OML73. The loft lays out each of these types, the ellipse and the superellipse by §3.3's item 13; a section with a cusp, which a superellipse with an exponent of 0.5 or less
-and an airfoil with a cusped trailing edge have, is [OQ-DES-OML75](#open-questions).
-**Not yet implemented** (IP-OML-74, IP-OML-75, IP-OML-78, IP-OML-79 and IP-OML-115).
+station, on sections 3 m, 3 m and 140 across. Where a general fuselage section's two curves meet at an angle and
+are rounded, OpenVSP's round is not an arc, and which of the two is built is
+[OQ-DES-OML73](#open-questions). The loft lays out each of these types, and the ellipse and the
+superellipse, by §3.3 item 13. A section with a cusp, as a superellipse with an exponent of 0.5 or
+less and an airfoil with a cusped trailing edge have, is [OQ-DES-OML75](#open-questions). **Not yet
+implemented.**
 
-**The superellipse is two halves** (read from OpenVSP 3.50.5's source and measured 2026-12-20; **implemented**, IP-OML-77). Each half is
-$|y / a|^m + |z / b|^n = 1$ about the point midway between the section's two widest points, with $a$ half the width, $b$ the half's own height, and exponents of its own. The widest points may be
-anywhere from 10 half-heights below the center to 10 above it: at the center the two halves are equally high, and at the top the upper half has no height
-and the section is flat there. Each half is built by itself, as four exact straight lines or
-elliptical arcs where its exponents allow, and fitted otherwise (§3.5). A `SUPER_ELLIPSE` whose halves OpenVSP ties (`Super_TopBotSym`) is
-read with the exponents it copies, and the tie goes out on where the station is symmetric top to bottom.
+#### The superellipse is two halves
 
-**An airfoil at a station lies across the body, its chord along $y$** (placed as OpenVSP 3.50.5 places it, measured 2026-12-20; **implemented**,
-IP-OML-116, for every type but those §3.10 says are not built). It is the section §3.10 describes, its chord centered on the station. Its trailing edge is at the right, where $t$ = 0, and
-its leading edge at the left, where $t$ = 2, with the lower surface first. A blunt trailing edge is closed by a straight line, and $t$ = 0 is that line's
-middle. Each half of the line takes exactly 0.004 of $t$, whatever its length, and the rest of each surface runs evenly in its length. OpenVSP's point at
-each $t$ is within 2.2 × 10⁻⁴ of the chord of ours on every type built, which is how far its curves differ from the published ones.
+Read from OpenVSP 3.50.5's source and measured 2026-12-20; implemented. Each half, above and below
+the section's widest points, is
+
+$$
+\left|\frac{y}{a}\right|^{m} + \left|\frac{z}{b}\right|^{n} = 1,
+$$
+
+measured from the point midway between the two widest points, where $a$ is half the width (m), $b$
+the half's own height (m), and $m$ and $n$ the half's own exponents. The widest points may be
+anywhere from 10 half-heights below the center to 10 above it: at the center the two halves are
+equally high, and at the top the upper half has no height and the section is flat there. Each half
+is built by itself, as four exact straight lines or elliptical arcs where its exponents allow (both
+exponents 1 give straight lines, both 2 an elliptical arc), and fitted otherwise (§3.5, where the
+halves are drawn). The superellipse in Figure 16 has exponents of 2.5 on top and 5 below. A
+`SUPER_ELLIPSE` whose halves OpenVSP ties (`Super_TopBotSym`) is read with the exponents it copies,
+and the export turns the tie on where the station is symmetric top to bottom.
+
+#### An airfoil at a station lies across the body, its chord along y
+
+Placed as OpenVSP 3.50.5 places it, measured 2026-12-20; implemented for every type except those
+§3.10 says are not built. The section is the airfoil of §3.10, its chord centered on the station.
+Its trailing edge is at the right, where $t = 0$, and its leading edge at the left, where $t = 2$,
+with the lower surface first ($0 < t < 2$). A blunt trailing edge is closed by a straight line,
+and $t = 0$ is that line's middle. Each half of the line takes exactly 0.004 of $t$, whatever its
+length, and the rest of each surface runs evenly in its length. OpenVSP's point at each $t$ is
+within 2.2 × 10⁻⁴ of the chord of ours on every type built, which is how far its curves differ from
+the published ones.
 
 ![a NACA 4414 at a station: its four quarters and OpenVSP's t, its blunt trailing edge, and the points the loft joins beside a rounded rectangle](img/oml_layout/airfoil_station.svg)
 
-- **A surface above degree 9 is fitted at a station.** The blend between two stations has the sum of their degrees, and 5 more where an angle is measured from a
-  normal, and FreeCAD holds no more than 25, so two airfoils of degree 9 reach 23. The NACA forms are within it. A CST surface of degree $n$
-  is of degree $2n + 3$, so one above degree 3 is fitted by the same quintic spline, within the same limits, as the approximated class (§3.5), and listed in the equivalence report.
-  A revolved cross-section joins nothing and keeps it exact.
-- **A wedge is drawn through points, so it is lofted as a polygon.** Its corners each carry the $t$ the designer gave them (`corner_t`), and the loft joins
-  them by it, as it does a free-form section's points (§3.3). Turned upside down it runs around the other way, so $t$ becomes $4 - t$.
-- **An airfoil takes only the mirror planes it is symmetric about**: the level one where its two surfaces are alike, and the upright one for a
-  biconvex or a wedge whose front and rear are alike too. Any other is refused, naming the plane. Where the level plane is given, a CST airfoil and a wedge hold their upper surface's
-  values alone.
+*Figure 17. A NACA 4414 at a station: its four quarters and OpenVSP's $t$, its blunt trailing edge
+closed by a short straight line centered on $t = 0$, and the points of equal $t$ that the loft joins
+to a rounded rectangle beside it.*
+
+Three rules follow for airfoils at stations:
+
+- **A surface above degree 9 is fitted.** The blend between two stations has the sum of their
+  degrees, and 5 more where an angle is measured from a normal, and FreeCAD holds no more than 25,
+  so two airfoils of degree 9 reach 23. The NACA forms are within that. A CST airfoil's surface of
+  degree $n$ is of degree $2n + 3$, so one above degree 3 is fitted by the same quintic spline,
+  within the same limits, as the approximated class (§3.5), and listed in the equivalence report. A
+  revolved cross-section (§3.9) joins nothing and stays exact.
+- **A wedge is drawn through points, so it is lofted as a polygon.** Each of its corners carries
+  the $t$ the designer gave it (`corner_t`), and the loft joins the corners by it, as it does a
+  free-form section's points (§3.3). Turned upside down, a wedge runs around the other way, so $t$
+  becomes $4 - t$.
+- **An airfoil takes only the mirror planes it is symmetric about**: the level one where its two
+  surfaces are alike, and the upright one for a biconvex or a wedge whose front and rear are alike
+  too. Any other plane is refused, naming the plane. Where the level plane is given, a CST airfoil
+  and a wedge hold only their upper surface's values.
 
 ### 3.2 One symmetry cell, mirrored
 
-The solid is built in one symmetry cell, bounded by the mirror planes, and mirrored across each
-plane in turn. Symmetry is then exact by construction, as `cowl_tree` already does for the
-cowls. The cell's surface must meet each mirror plane **square** (its tangent across the
-section perpendicular to the plane): reflecting a curve that meets a plane square continues it
-with matching tangent and curvature, so tangency and curvature are continuous across every
-mirror plane without further constraint. The rate of change of curvature is continuous there only
-where it is zero at the plane ([oml_loft.md §5.1](../algorithms/oml_loft.md#51-meeting-a-mirror-plane-square)).
+The solid is built in one symmetry cell, the part of the body bounded by the mirror planes (§2.3,
+Figure 3), and then reflected across each plane in turn. The body is then exactly symmetric by
+construction, as `cowl_tree` already makes the cowls.
 
-**Copies are made from the finished body and fused** (decided 2026-12-15,
-[OQ-DES-OML43](#open-questions)). Each copy is the whole body, built from its cell as above,
-reflected in its plane or rotated about its axis, which is exact; the body and its copies are
-then fused into one solid by OpenCASCADE's Boolean. A copy's plane is a plane of symmetry of the
-fused solid but not a mirror plane in the sense above: where the body meets its copy on the plane
-the surface crosses it along a crease, not square (38.8° off square where two round ducts meet;
-[cw44_fused_oml.csv](../data/cw44_fused_oml.csv)). So a copy's plane is never given as a mirror
-plane, which the loft refuses since it does not hold the stations' centers. The builder
-reflects the finished body in every combination of the copy planes, turns each result about the
-copy axis to its evenly spaced places, all about the model's origin, and fuses them, merging the
-faces that lie on one surface (IP-OML-40).
+**The cell's surface must meet each mirror plane square**, meaning that its tangent across the
+section is perpendicular to the plane. Reflecting a curve that meets a plane square continues it
+with the same tangent and curvature, so tangency and curvature are continuous across every mirror
+plane without any further constraint. A curve that meets the plane at an angle reflects into a
+crease. The rate of change of curvature is continuous across the plane only where it is zero there
+([oml_loft.md §5.1](../algorithms/oml_loft.md#51-meeting-a-mirror-plane-square)).
+
+![a circle centered on the plane meets it square and reflects smoothly; one centered above it meets it at 20 degrees and reflects into a crease](img/oml_construction/square_at_plane.svg)
+
+*Figure 18. Why the cell must meet a mirror plane square. Left: a 100 mm circle centered on the
+plane z = 0 reaches it with its tangent perpendicular to the plane, and its reflection (dashed)
+continues it smoothly. Right: the same circle centered 17.1 mm above the plane reaches it 20° off
+square, and its reflection turns back the other way, making a 40° crease. Every station is centered
+on the mirror planes and symmetric about them (§2.3), which is what makes its outline meet them
+square. Computed.*
+
+#### Copies are made from the finished body and fused
+
+Decided 2026-12-15 ([OQ-DES-OML43](#open-questions)). A copy is the whole body again, reflected in
+a plane or rotated about an axis (§2.1), as OpenVSP's symmetry settings make them. Each copy is
+built from the finished body, which is exact, and the body and its copies are then fused into one
+solid by OpenCASCADE's Boolean.
+
+**A copy's plane is not a mirror plane.** It is a plane of symmetry of the fused solid, but the
+surface crosses it along a crease where the body meets its copy, not square: 38.8° off square where
+two round ducts meet ([cw44_fused_oml.csv](../data/cw44_fused_oml.csv)). So a copy's plane is never
+given as a mirror plane, which the loft would refuse anyway, since the stations' centers do not lie
+on it.
 
 ![a duct off the center plane, its copy, and the two meeting at the engine face](img/oml_layout/copy_symmetry.svg)
 
-The figure is a schematic top view of the case copies exist for: an intake duct whose first
-station is 30 mm off the center plane and whose last station lies on it, at the engine face.
-OpenVSP's XZ symmetry adds the duct's reflection in y = 0 (red, dashed). The two overlap near the
-plane, and the fuse makes them one solid. The plane y = 0 is not a mirror plane of the duct, since
-the duct's stations are not centered on it, which is why copies are a field of their own.
+*Figure 19. The case copies exist for, as a schematic top view: an intake duct whose first station
+is 30 mm off the center plane and whose last station lies on it, at the engine face. OpenVSP's XZ
+symmetry adds the duct's reflection in y = 0 (red, dashed). The two overlap near the plane, and the
+fuse makes them one solid. The plane y = 0 is not a mirror plane of the duct, since the duct's
+stations are not centered on it.*
 
-A body nearly symmetric about its copy's plane has faces that lie nearly on their images, and
-OpenCASCADE's Boolean fails on such faces, sometimes returning a valid solid with one of the bodies
-missing: a duct 40 mm off the plane, with a different slew on every side, came back as one duct of
-740,289 mm³ in place of 1,407,107 mm³, with no error. So the copy across a plane is fused by halves
-(IP-OML-84): the body is cut at the plane, the half on one side is fused with the image of the half
-on the other, and the result is fused with its own image, which shares a planar face with it. It is
-the same body, and exactly symmetric about the plane. And every fusing, of copies or segments, is
-checked: 9 points of each face of each body must lie in the result, within 0.01 mm, or the
-build is refused, naming the body and the point. Of 42 ducts with a copy, 18 of them slewed, fusing
-the whole body with its whole image failed on 5, all slewed; by halves 3 failed, each refused: two
-that lie on the plane itself, almost on their own images, and one 10 mm off it
-([oml84_copy_fusing.csv](../data/oml84_copy_fusing.csv)).
+**How the builder places the copies.** It reflects the finished body in every combination of the
+copy planes, turns each result about the copy axis to its evenly spaced places, all about the
+model's origin, and fuses them, merging the faces that lie on one surface.
 
-Today's tail as a duct converging on the center plane, fused with its XZ copy, is one valid solid of 870,016.1 mm³, as measured before it was built. A
-body whose copies do not all meet it gives several solids, which are kept together as one compound,
-each solid fused from the pieces that overlap (decided 2026-12-16,
-[OQ-DES-OML63](#open-questions)); today's tail moved 60 mm off the center plane and copied across
-it is two valid solids of 1,186,335.1 mm³ in all (IP-OML-68). The cowls refuse a body with copies until how they take
-the creases is decided ([OQ-DES-CW44](cowl.md#open-questions)).
+**A copy across a plane is fused by halves.** A body nearly symmetric about its copy's plane has
+faces that lie almost on their own images, and OpenCASCADE's Boolean fails on such faces, sometimes
+returning a valid solid with one of the bodies missing. A duct 40 mm off the plane, with a different
+slew on every side, came back as one duct of 740,289 mm³ in place of 1,407,107 mm³, with no error. So
+the fuse is done in three steps, none of which meets faces lying almost on each other:
 
-**Under a mirror plane, no slew may break the body's symmetry about it** (decided 2026-12-16,
-[OQ-DES-OML20](#open-questions)). A slew turns a lofting line along the section (§3.3, "The slew"),
-and reflecting in a mirror plane turns it the other way. Where the plane crosses the section, at
-the middle of a side or at a corner, a nonzero slew would move the lofting line that starts on the
-plane off it, normal to the plane: 2.5 mm at 10° on a 100 mm span between 100 mm squares, so the
-cell could not be reflected into a closed body. So the slew must be zero there. At a side's middle
-that is the side's own value, which the reader refuses if it is nonzero, naming the file, the
-station, the side and the plane; at a corner the values the cell holds give it by reflection.
-Slews whose perturbation is parallel to the plane are built: equal right and left slews under the
-plane y = 0 keep the body symmetric about it to within 10⁻¹³ mm
-([oml20_slew_mirror.csv](../data/oml20_slew_mirror.csv)). A copy's plane (above) sets no such limit,
-since a copy reflects the body as built. The reader makes this check (IP-OML-56).
+1. cut the body at the plane;
+2. fuse the half on one side with the image of the half on the other;
+3. fuse the result with its own image, which shares a planar face with it on the plane.
 
-**Segments are built each on its own and fused** (decided 2026-12-15,
-[OQ-DES-OML44](#open-questions)). Each segment, with its copies, is built as one body is built
-above, from its own cell and mirror planes; then all the segments are fused into one solid by
-OpenCASCADE's Boolean. Segments may overlap, as OpenVSP's components do; where they meet, the
-surface has creases along their lines of intersection, which no mirror plane may cross. Twin round
-ducts converging on a body of revolution that starts inside their ends fused to one valid solid
-of 55 faces and 1,480,059.5 mm³ ([oml44_segments.csv](../data/oml44_segments.csv)). The builder
-builds each segment with its copies and fuses them, merging faces that lie on one surface
-(`oml_solid.build_definition`; IP-OML-42), checking the result as it does copies', and reproduces that volume. Segments that do not meet
-give several solids, which are kept as one compound, as copies that do not meet are (above;
-[OQ-DES-OML63](#open-questions); IP-OML-68).
+The result is the same body, and exactly symmetric about the plane.
+
+![fusing a body with its mirror copy by halves, in three steps](img/oml_construction/fuse_by_halves.svg)
+
+*Figure 20. The three steps of fusing by halves, as a schematic top view of a duct that is nearly
+symmetric about y = 0 and crosses it. In step 1 the body (teal) and its image (dashed) lie almost on
+each other, which is where a whole-body fuse fails. In step 2 the part above the plane is fused with
+the image of the part below it (purple). In step 3 that result is fused with its own image; the two
+meet only on the plane, along a shared flat face.*
+
+**Every fuse is checked.** Nine points on each face of each body must lie in the result, within
+0.01 mm, or the build is refused, naming the body and the point. Of 42 ducts with a copy, 18 of them
+slewed, fusing the whole body with its whole image failed on 5, all slewed. Fused by halves, 3
+failed, and each was refused rather than built wrong: two that lie on the plane itself, almost on
+their own images, and one 10 mm off it ([oml84_copy_fusing.csv](../data/oml84_copy_fusing.csv)).
+
+**Examples.** Today's tail, as a duct converging on the center plane and fused with its XZ copy, is
+one valid solid of 870,016.1 mm³, as measured before the builder was written. A body whose copies do
+not all meet it gives several solids, kept together as one compound, each solid fused from the
+pieces that overlap (decided 2026-12-16, [OQ-DES-OML63](#open-questions)): today's tail moved 60 mm
+off the center plane and copied across it is two valid solids of 1,186,335.1 mm³ in all. The cowls
+refuse a body with copies until how they take the creases is decided
+([OQ-DES-CW44](cowl.md#open-questions)).
+
+#### Under a mirror plane, no slew may break the body's symmetry
+
+Decided 2026-12-16 ([OQ-DES-OML20](#open-questions)). A slew turns a lofting line sideways, along
+the section (§2.4 step 3; drawn in §3.8, "The slew"), and reflecting in a mirror plane turns it the
+other way. Where the plane crosses the section, at the middle of a side or at a corner, a nonzero
+slew would move the lofting line that starts on the plane off it, normal to the plane: 2.5 mm at 10°
+on a 100 mm span between 100 mm squares. The cell could then not be reflected into a closed body.
+
+So the slew must be zero wherever a mirror plane crosses the section. At a side's middle that is
+the side's own value, which the reader refuses if it is nonzero, naming the file, the station, the
+side and the plane; at a corner, the values the cell holds give it by reflection. Slews that move
+the line parallel to the plane are built: equal right and left slews under the plane y = 0 keep the
+body symmetric about it to within 10⁻¹³ mm ([oml20_slew_mirror.csv](../data/oml20_slew_mirror.csv)).
+A copy's plane sets no such limit, since a copy reflects the body as built.
+
+#### Segments are built each on its own and fused
+
+Decided 2026-12-15 ([OQ-DES-OML44](#open-questions)). Each segment, with its copies, is built as
+one body is built above, from its own cell and mirror planes; then all the segments are fused into
+one solid by OpenCASCADE's Boolean, checked as copies are. Segments may overlap, as OpenVSP's
+components do. Where they meet, the surface has creases along their lines of intersection, which no
+mirror plane may cross.
+
+**Example.** Twin round ducts converging on a body of revolution that starts inside their ends fuse
+to one valid solid of 55 faces and 1,480,059.5 mm³
+([oml44_segments.csv](../data/oml44_segments.csv)); the builder (`oml_solid.build_definition`)
+reproduces that volume. Segments that do not meet give several solids, kept as one compound, as
+copies that do not meet are ([OQ-DES-OML63](#open-questions)).
 
 ### 3.3 Curvature is continuous except where the definition says it steps
 
-Within the cell, curvature across the section steps only where a cross-section's own geometry
-steps it (a rounded rectangle's arc meeting its side), and nowhere does the construction add
-curvature the definition does not contain: no overshoot of the kind in §1.1. What causes such
-overshoot, and what a loft must do to avoid it, is in §3.7.
+Within the cell, curvature around the section steps only where a cross-section's own geometry
+steps it, as where a rounded rectangle's arc meets its straight side. Nowhere does the
+construction add curvature the definition does not contain: there is no overshoot of the kind §1.1
+describes. What causes such overshoot, and what a loft must do to avoid it, is in §3.7.
+
+**Two things decide a lofted surface**, and this section takes them in turn:
+
+- **What leaves each station.** At every point of a station's section, the loft controls give a
+  first derivative $\mathbf{D}$ and a second derivative $\mathbf{E}$ along the body (§2.4,
+  step 5). Spread over the whole section, these form the station's *field*. The field decides how
+  the surface leaves the station and with what continuity it crosses it.
+- **Which points are joined.** The loft joins the point at each value of the section parameter
+  $v$ on one station to the point at the same $v$ on the next. So how $v$ is laid out around each
+  station, its *layout*, decides which point of one section flows into which point of the next.
+
+| Part | What it settles | Where |
+| --- | --- | --- |
+| The controls' field | how the surface leaves each point of a station | "The controls' field" |
+| The layout of a span | which point of one station is joined to which of the next | items 1 to 9 |
+| Points, ends and smooth sections | the stations that have no sides or corners | items 10 to 13 |
+| Sharp points | the places where a section's normal has two values | "A sharp point takes one direction" |
+| Free-form stations | spans laid out in OpenVSP's parameter $t$ | "A span touching a free-form station" |
+| Blank controls | controls the definition leaves for the loft to find | "Each station sets, or leaves blank" |
+
+#### The controls' field
+
+OpenVSP's lengthwise controls are applied along the body with the meaning §2.4 gives them, with
+four departures, each decided so that FreeCAD's surface is exact and adds no crease.
+
+**The field is evaluated exactly, never sampled** (decided 2026-12-01). At every joined point,
+$\mathbf{D}$ and $\mathbf{E}$ are computed from the formula of §2.4, step 5, at that point's own
+section parameter. OpenVSP instead samples them at its re-approximated section's junctions and
+interpolates with a spline (§2.4, Figure 11); the construction reproduces neither that nor the
+re-approximation behind it. The departure from OpenVSP is at most 0.0012 mm on today's nose and
+0.0098 mm on its tail.
+
+**Angles are measured from each section's true outward normal** (decided 2026-12-01,
+[OQ-DES-OML10](#open-questions)), not from OpenVSP's assumed circle $\hat{\mathbf{w}}(t)$ (§2.4,
+step 2, Figure 8). The surface therefore leaves every station in the plane of the body axis and the
+section's own normal, with no sideways lean. Where θ or $K$ is nonzero on a rounded rectangle this
+differs from OpenVSP's evaluation of the same definition (0.52 mm on today's tail as authored), and
+the export closes that gap with added stations (§5).
+
+**On a cubic free-form section the true normal is replaced by a stand-in** (decided 2026-12-15,
+[OQ-DES-OML35](#open-questions)). A `hermite_spline` or `bezier_spline` segment $\mathbf{C}(f)$ has
+the true unit normal $J\mathbf{C}'/\lvert\mathbf{C}'\rvert$, where $J$ turns a vector a quarter turn
+outward. Its length $\lvert\mathbf{C}'\rvert$ is the square root of a polynomial, so no NURBS patch
+holds the surface it gives. At a station of those types that sets a nonzero angle or curvature, the
+normal is instead
+
+$$
+\hat{\mathbf{n}} = \frac{J\mathbf{C}'(f)}{s(f)},
+$$
+
+where $s$ is, on each segment, the quintic equal to $\lvert\mathbf{C}'\rvert$ and to its first and
+second derivatives at both ends. Its direction is the true normal's everywhere, and its length
+departs from 1 by under 0.0004 % on the cases measured, so the surface adds no crease and no
+curvature step along a knot line and lies within 0.00002 mm of the true-normal surface
+([oml_loft.md §3.4](../algorithms/oml_loft.md#34-a-stand-in-for-the-unit-normal-on-a-cubic-segment)).
+
+- Where both stations of a span use it, the patch is degree 13 around the body; above FreeCAD's
+  limit of 25 the loft refuses the patch, naming it.
+- A segment whose quintic is not positive everywhere, or with a handle of zero length (no speed at
+  that end), is refused, naming the station.
+- A slew's part runs along the segment's own direction, the same derivative over the same quintic.
+- Every other cubic free-form station keeps its segments' polynomial form.
+
+**Each control is constant along each straight side.** A station's four values of each control
+apply along the whole straight run of their side and change only across the corners. OpenVSP
+instead splines the four values around the whole section (§2.4, step 3, Figure 9), which carries a
+difference between sides into the straight runs and curves them.
+
+**Across a corner, the derivatives' components follow the quintic smoothstep** (decided
+2026-12-05, [OQ-DES-OML11](#open-questions)). Write each side's derivatives in the local frame of
+the body axis $\hat{\mathbf{p}}$ and the section's true outward normal $\hat{\mathbf{n}}$:
+
+$$
+\mathbf{d} = S(\cos\theta\,\hat{\mathbf{p}} + \sin\theta\,\hat{\mathbf{n}}), \qquad
+\mathbf{e} = K(\cos\theta\,\hat{\mathbf{n}} - \sin\theta\,\hat{\mathbf{p}}).
+$$
+
+Across a corner between sides $a$ and $b$,
+
+$$
+\mathbf{D} = \ell\,\big[(1 - g)\,\mathbf{d}_a + g\,\mathbf{d}_b\big], \qquad
+\mathbf{E} = \ell\,\big[(1 - g)\,\mathbf{e}_a + g\,\mathbf{e}_b\big], \qquad
+g = 10\psi^3 - 15\psi^4 + 6\psi^5 ,
+$$
+
+where $\ell$ is the station's length scale (§2.4, step 4) and ψ ∈ [0, 1] is the corner's own
+parameter: on a rounded rectangle the arc's own rational parameter, on a circle the quarter's own
+parameter. The field therefore belongs to the station's geometry, not to a span's $v$ (item 6).
+
+- **What is blended** is the four coefficients $S\cos\theta$, $S\sin\theta$, $-K\sin\theta$ and
+  $K\cos\theta$, each a polynomial of degree 5 in ψ, so the field is rational on the arc's own
+  weights and FreeCAD holds it exactly. Where a corner's two sides agree, the field is constant
+  around it.
+- **Why the smoothstep.** $g$ has zero first and second derivatives at both ends, so the controls
+  add no crease and no step in curvature around the section at a corner's ends; the only steps are
+  the ones the section's own geometry makes. It is the same rule at every corner, which is why the
+  definition carries no per-corner rule (§2.3).
+
+![the smoothstep, and the angle and strength it gives across tail station 2's corner](img/oml_construction/corner_spread.svg)
+
+*Figure 21. Left: the smoothstep $g$, which leaves each side with zero slope and zero curvature.
+Middle and right: the angle and strength across today's tail station 2's bottom-right corner, from
+the right side (θ = −12.5°, $S$ = 0.835) to the bottom (θ = −30°, $S$ = 0.348). Blending the
+components (teal) gives −17.6° mid-corner, where blending the angle itself (dashed) would give
+−21.25°, and a strength of 0.586 against 0.591, 1 % lower. Computed from `oml/tail.toml`.*
+
+What a blend of components gives mid-corner is therefore not a blend of angle and strength: two
+sides 90° apart in angle would blend to a strength 29 % low mid-corner. A corner whose sides differ
+also bends the sections near it more tightly than the stations, by how far its sides' controls carry
+the corner's two ends apart along the body (§3.8): 0.229 mm⁻¹ against the stations' 0.1 on today's
+tail. On a spiral corner's transitions the field is exact, since each is a Pythagorean-hodograph
+quintic whose unit normal is rational (§3.6; decided 2026-12-06, [OQ-DES-OML14](#open-questions)).
+
+**Across a spiral corner, ψ is linear in each piece, with its rate matched at the inner joints**
+(decided 2026-12-07, [OQ-DES-OML17](#open-questions)). A spiral corner is a transition, an arc and a
+mirrored transition (§3.6). Each has its own parameter $\tau \in [0, 1]$, taken before any
+reweighting (item 8), which changes neither shape nor field, and each τ is taken in the direction ψ
+runs, so the mirrored transition's runs from its arc end to its side. ψ runs over the whole corner:
+
+$$
+\psi = a\,\tau \ \text{(transition)}, \qquad
+\psi = a + b\,\tau \ \text{(arc)}, \qquad
+\psi = 1 - a + a\,\tau \ \text{(mirrored transition)},
+$$
+
+and matching ψ's rate along the section, $\mathrm{d}\psi/\mathrm{d}s$, at both inner joints gives
+
+$$
+\frac{a}{\sigma_T} = \frac{b}{\sigma_A}, \quad 2a + b = 1
+\quad\Longrightarrow\quad
+a = \frac{1}{2 + \sigma_A/\sigma_T}, \qquad b = 1 - 2a ,
+$$
+
+where $\sigma_T$ is the transition's parameter speed at its arc end and $\sigma_A$ the arc's at its
+ends (m per unit of τ; equal at both ends of the symmetric arc). The controls' rate of change then
+does not step at the inner joints. At the outer joints, $g$'s zero first and second derivatives
+make ψ's rate irrelevant. A corner too shallow to have an arc has $b = 0$ and $a = \tfrac{1}{2}$,
+its two transitions alike. ψ is linear in each piece's parameter, so the spread keeps degree 5 there
+and a patch keeps the degrees of item 8: 16 beside an arc, 18 between two spiral corners.
+
+The sections' curvature still steps slightly along each inner joint's line between stations, by
+about 3 % of $1/R$ in the case measured (§3.8, "The spread across a spiral corner"). Most of that is
+the station's own step in dκ/ds where a transition meets its arc, carried into the sections wherever
+the field's normal component changes; no rule for ψ that spreads over the transitions removes it.
+
+**What this gives: flat-wrap side panels.** Between two stations whose sides are joined side to
+side, with the true-normal reference and controls constant along each side, the derivatives'
+components off a side's own direction are the same at every point along it. So the side panel is a
+general cylinder along that direction, curved only along the body, for any angle, strength and
+curvature at either station. It needs the two sides to be parallel: no keystone, skew or rotation
+between the stations. The measurement that established these conditions is in OQ-DES-OML10's
+evidence. §3.4 item 6 requires such panels wherever the two sides are parallel.
+
+The FreeCAD surface therefore differs from OpenVSP's between stations wherever OpenVSP overshoots,
+by what the equivalence check (§6) reports.
+
+#### The layout of a span: matched pieces
 
 **The loft joins matched pieces, its corners in their own form and each station's parameter speed
-continuous at its joints** (decided 2026-12-05, [OQ-DES-OML2](#open-questions)). A loft joins the
-point at each value of the
-section parameter $v$ on one station to the point at the same $v$ on the next, so what it joins is
-set by how $v$ is laid out on each. Each span lays it out from its own two stations:
+continuous at its joints** (decided 2026-12-05, [OQ-DES-OML2](#open-questions)). Each span lays out
+$v$ from its own two stations, by items 1 to 9 below. The figure shows the result on today's nose.
 
-1. **Pieces.** Both stations are divided into the same list of pieces: in each quarter, a half
-   side, the corner and the next half side, 12 in all, every straight side split at its midpoint.
-   Piece $k$ of one station is joined to piece $k$ of the other, and each piece receives the same
-   range of $v$ on both: a share in proportion to its two stations' lengths averaged, as in every
-   measurement of §3.8 (decided 2026-12-05, [OQ-DES-OML15](#open-questions);
-   [oml_loft.md §4.1](../algorithms/oml_loft.md#41-common-degree-common-knots-corresponding-features)).
-   Pieces are defined for the point (all at the point), the circle (item 2), the rounded
-   rectangle and the spiral-transition rounded rectangle (item 9). A point's derivatives are
-   item 10's, and those of a span with an ellipse or another smooth section item 13's. A flat end closes the first or last station with a planar face, with no point
-   station (item 11), and a point lying flat in its neighbor's plane is refused, naming the span. A rounded rectangle whose corner arc reaches past the midpoint of a side it
-   joins is refused, naming the span. A span that touches a free-form section (`polygon`, `hermite_spline` or
-   `bezier_spline`, §3.1) is laid out in OpenVSP's parameter instead (below).
-2. **A circle takes its neighbor's proportions.** A circle has no sides of its own. In each span
-   it is divided into arcs: in each quarter, each half side's arc turns a quarter turn times that
-   half side's share of the other station's quarter length, and the corner's arc turns the rest.
-   The quarter points, which are the side midpoints, are joints in every layout. A circle between
-   two spans is divided for each separately, so its joints can differ on its two sides. No piece
-   has zero length: a circle whose sides have zero length cannot be built, since speed continuity
-   then forces a ridge that grows without bound toward it (§3.8).
-3. **One layout in a span between circles.** In a span between two circles, both take one
-   layout: that of the rounded rectangle nearest the span along the body, the forward one where two
-   are equally near, or three equal arcs per quarter where the body has none. In a span from a
-   point to a circle, the circle's layout is chosen the same way; a point's pieces all lie at the
-   point, so it needs no layout of its own. Divided alike, two circles loft to the circle between them at
-   every section, so the choice of layout does not change the surface. Divided differently, the
-   span loses symmetry both circles have, which §3.4 item 7 forbids (§3.8).
-4. **Within a piece.** Each piece is first its own exact form: a line spread evenly by length, an
-   arc as its symmetric rational quadratic. Each corner keeps that form: a rounded rectangle's
-   corner arc, and a circle's middle arc in each quarter. Each half side is reparameterized by a
-   monotone polynomial $r(f)$ with $r(0) = 0$, $r(1) = 1$ and end slopes chosen so that the
-   station's parameter speed is the same on both sides of every joint. At a corner joint the half
-   side takes the corner's own speed; at a side midpoint the two half sides meet at the geometric
-   mean of their speeds
-   ([oml_loft.md §3.2](../algorithms/oml_loft.md#32-making-a-stations-parameter-speed-continuous-at-its-joints)).
-   A station's tangent then changes neither direction nor length across a joint, so no weighted
-   sum of two stations' tangents turns there, and the span has no edge at its joints. The corners
-   are left alone because the controls' field changes across them (below), and reshaping a piece
-   multiplies the degree of the field on it.
+![the matched pieces of a span from an 85 mm circle to a 100 mm square](img/oml_construction/pieces.svg)
 
-   The polynomial is the cubic where both end slopes are at most 3. Above that the cubic would run
-   backward. A straight half side then takes the least degree $j \ge$ the sum of its slopes whose
-   Bernstein coefficients rise evenly: today's tail needs a slope of 4.05 on station 2's 5 mm
-   bottom half side beside its 15.7 mm corner, and degree 6. A circle's half side is an arc, whose
-   degree a polynomial multiplies, so a slope above 3 there is refused, naming the span and the
-   piece. The proportional arcs of item 2 keep the slopes near 1 (0.82 to 1.10 measured over 14
-   rectangle proportions).
-5. **A station is parameterized per span.** The slopes depend on both stations, so a station
-   shared by two spans is parameterized differently in each. Each span is therefore its own
-   surface, one exact rational Bézier patch per piece. Only the pieces inside the symmetry cell
-   (§3.2) are built. A mirror plane crosses a symmetric station at a side midpoint, which is a
-   joint, or at the middle of a corner, where the corner's patch is cut exactly by Bézier
-   subdivision. A patch carries the product of its two stations' weights
-   ([oml_loft.md §4.2](../algorithms/oml_loft.md#42-the-surface-through-compatible-cross-sections)).
-   Around the body it has degree 4 between two corner arcs, $4 + 5 = 9$ where one station spreads
-   its controls across the corner, and 9 still where both do, since each spread shares its own arc's
-   weight. Between straight half sides it is 3, or the
-   polynomial's degree; beside a circle's half side, an arc composed with a cubic, it is 9, and 12
-   between two circles' half sides. Along the body it has the span's lengthwise degree. The spans
-   meet along each station's curve, which FreeCAD's sewing joins, splitting a circle's edges at both
-   sides' joints by itself. FreeCAD refuses B-spline surfaces above degree 25, and every case
-   above is within it; the one that is not is item 7's.
+*Figure 22. One quarter of the span from today's nose station 2, an 85 mm circle, to station 3, a
+100 mm square with 10 mm corners, both drawn end on and centered together. The square's quarter is
+three pieces: a 40 mm half side, a 15.7 mm corner arc and another 40 mm half side. The circle,
+which has no sides of its own, is divided into arcs in the same proportions: 37.6°, 14.8° and 37.6°.
+Each piece of one station is joined to the same piece of the other (black lines at the joints;
+gray lines at equal fractions within each piece). Compare §2.4's Figure 13, where OpenVSP's equal
+$t$ puts the square's whole corner against only 18° of the circle. Computed.*
 
-   The limit is OpenCASCADE's, not FreeCAD's. `Geom_BSplineSurface::MaxDegree` and
-   `Geom_BezierSurface::MaxDegree` both return `BSplCLib::MaxDegree`, the constant 25, and
-   FreeCAD's `Part.BSplineSurface.MaxDegree` and `Part.BezierSurface.MaxDegree` pass it through
-   without adding a limit of their own. It applies to each direction separately and to curves
-   as well as surfaces. It is the same in OpenCASCADE 7.8.1, which FreeCAD 1.1.3 here runs, in
-   8.0.2, and on its development branch as of 2026-12-06. FreeCAD 26.3, released 2026-12-03,
-   builds against OpenCASCADE 8 or 7 and so keeps it. On the development branch the constant
-   sizes fixed buffers inside the B-spline evaluator, and several checks raise an error unless
-   it is exactly 25. A later release is therefore unlikely to raise it. Measured in FreeCAD 1.1.3
-   on 2026-12-06: both surface types report 25, and raising a Bézier surface to degree 26 is
-   refused.
-6. **Continuity across a station is the controls'.** The lengthwise controls act on a station's
-   points and normals, not on $v$, so a station parameterized differently in its two spans still
-   joins them with the continuity its controls set (§3.8). That holds for any derivative field
-   defined on the station's points. A field defined on a span's $v$ would differ between the
-   station's two spans and crease the surface along it; how the controls change across a corner,
-   [OQ-DES-OML11](#open-questions), is therefore written on the station's own geometry (below).
+##### 1. Pieces
 
-   The same rule closes the surface around the section. Neighboring patches in a span meet along
-   a lengthwise edge running from a joint of one station's section to the matching joint of the
-   next. Each patch builds that edge from the two joint points and from the direction and
-   curvature the controls give there, and since the controls are a single field over the station's
-   points, both patches read the same values and build the same edge. No constraint is solved to
-   join them: they share the edge by construction. A blank control keeps this, because it is
-   found as a weighted sum of the run's whole sections, each continuous through the joint. The
-   one place a field has two values is a sharp point: a rounded rectangle's corner of radius zero,
-   a `polygon` vertex or a kinked `bezier_spline` point, where the normal a set angle or curvature
-   is measured from jumps. There both sides take one shared direction (below, "A sharp point
-   takes one direction its two sides share"), so that they share the edge as well.
-7. **A circle whose sides' controls differ spreads them over each whole quarter,** from one side's
-   midpoint to the next, by the quintic smoothstep in the quarter's own parameter ψ, the 90° arc's rational
-   one. Each piece keeps its own arc form, in which ψ is a Möbius map of the piece's own
-   parameter, so the spread brings a denominator, the map's to the fifth power, into every piece
-   of the quarter. Beside a rounded rectangle's half side such a patch reaches degree 24
-   (measured, beside a square, a 30 mm by 60 mm rectangle and a spiral corner). In a span between two
-   such circles, both stations have the same denominator, since they are divided alike (item 3), and the patch
-   takes it once. A span between circles, or between a point and a circle, whose sides differ takes three equal arcs per quarter
-   whatever the rest of the body has, since the layout there does not change the surface (to 2 × 10⁻¹³ mm). Equal arcs already meet at
-   one speed, so nothing is reparameterized. Two such circles then have degree 7 around the body, and a point and such a circle 9
-   (**implemented**, IP-OML-100; measured 2026-12-19). In the proportions of a nearby rectangle, with the denominators multiplied, the first would have 42 and the
-   second 33, over FreeCAD's limit. No circle today has controls that differ by side. Blank controls found differently by side are
-   spread the same way for now, which exceeds the limit in more cases; how they are spread is
-   [OQ-DES-OML77](#open-questions).
-8. **A spiral corner's transitions are reweighted, not reshaped** (decided 2026-12-06,
-   [OQ-DES-OML14](#open-questions)). A spiral corner's transitions and arc keep their own form, as
-   a plain corner's arc does, so the field across the corner keeps its degree. At each inner joint,
-   between a transition and its arc, the transition is composed per station and span with the
-   rational-linear reparameterization $t = \mu f / \big((1 - f) + \mu f\big)$, $\mu > 0$, chosen so
-   that the ratio of the station's parameter speeds across the joint is the same on both stations.
-   That removes the edge the joint would otherwise trace between them. The map multiplies the
-   transition's $i$-th homogeneous control point by $\mu^i$, so its shape and field are unchanged
-   and it is monotone for every $\mu$
-   ([oml_loft.md §3.2](../algorithms/oml_loft.md#32-making-a-stations-parameter-speed-continuous-at-its-joints)).
-   A transition whose numerator has degree 9 over its speed's 4 enters at 9 over 9: 16 beside an
-   arc with the quintic spread, built, and 18 between two spiral corners with one station's
-   transitions reweighted, derived (§3.8). Item 9 extends this to every joint of a spiral corner
-   and to the pieces it is cut into.
-9. **A spiral corner and its neighbor are cut at each other's joints, at equal fractions of
-   length** (decided 2026-12-07, [OQ-DES-OML18](#open-questions)). A spiral-transition rounded
-   rectangle's pieces are, in each quarter, half of one straight side, a transition, the corner's
-   arc, the mirrored transition, and half of the next straight side. Its corner's two joints are
-   the points where a transition meets the arc; a corner too shallow to have an arc has one joint,
-   in its middle, where its two transitions meet. In a span where either station has a spiral
-   corner, the two stations' corners at the same place in the section are made to have the same
-   number of pieces like this:
+Both stations are divided into the same list of pieces: in each quarter, a half side, the corner
+and the next half side, 12 in all, every straight side split at its midpoint. Piece $k$ of one
+station is joined to piece $k$ of the other, and each piece receives the same range of $v$ on both:
+a share in proportion to its two stations' lengths averaged, as in every measurement of §3.8
+(decided 2026-12-05, [OQ-DES-OML15](#open-questions);
+[oml_loft.md §4.1](../algorithms/oml_loft.md#41-common-degree-common-knots-corresponding-features)).
 
-   - Wherever one corner has a joint, the other corner is cut at the same fraction of its own
-     length as that joint is of the first corner's length. Each corner is cut at the other's joints
-     only, and where the two corners already have a joint at the same fraction, no cut is added.
-   - A plain corner's arc beside a spiral corner is therefore cut twice. Beside the decided
-     transition at $L_t$ = 1.132 R on a 90° corner, the cuts are at 42.0 % and 58.0 % of the arc's
-     length. A circle's corner arc (item 2) is cut in the same way.
-   - Two spiral corners whose transitions have the same proportion, $L_t/R$, have their joints at
-     the same fractions and are not cut. Two whose transitions differ are each cut at the other's
-     two joints, and have five pieces each.
+Pieces are defined for the point (all at the point), the circle (item 2), the rounded rectangle and
+the spiral-transition rounded rectangle (item 9). The other stations are laid out elsewhere:
 
-   Piece $k$ of one corner is then connected to piece $k$ of the other, and each piece receives its
-   share of $v$ by item 1's rule. Cutting a piece is Bézier subdivision of its own parameter: it
-   keeps the piece's exact form and degree, so a patch stays at 16 beside an arc and 18 between
-   transitions. The corner spread's parameter ψ is written on the station's uncut pieces, so a cut
-   piece carries the part of it that lies on that piece, still linear in the piece's parameter.
+| Station | Laid out by |
+| --- | --- |
+| point | item 10, its derivatives a differential ellipse |
+| ellipse and other smooth sections | item 13, their own parameter |
+| free-form section (`polygon`, `hermite_spline`, `bezier_spline`) | OpenVSP's parameter $t$ ("A span touching a free-form station") |
+| flat end | no station: a planar face (item 11) |
 
-   At every joint and every cut, the speed ratios are matched as in item 8, by the rational-linear
-   reparameterization of the pieces on either side. A piece's factor multiplies its starting speed
-   and divides its ending speed, so the factors follow from the corner's middle piece, which takes
-   factor 1 by the corner's symmetry, outward to its ends. Only the ratio of the two stations'
-   factors on a piece changes the surface: reparameterizing one station's piece by μ connects the
-   same points as reparameterizing the other station's by 1/μ. By convention the forward station's
-   pieces carry the factors, and the aft station's pieces keep their own parameterization. Measured,
-   the factors stay within 1.08 of 1 (§3.8).
-10. **A point station's derivatives are a differential ellipse made from its own side controls**
-    (decided 2026-12-07, [OQ-DES-OML19](#open-questions)). A point has no curve, and so no outward
-    normal to measure its controls from. In each span from a point, a unit circle stands in for
-    it. The circle is laid out and parameterized exactly as a circle station in the same span
-    would be: divided into the neighbor's pieces in the neighbor's proportions (items 2 and 3),
-    each half side reparameterized so that its speed is continuous at the joints (item 4), and
-    cut beside a spiral corner as item 9 cuts a circle. Its point
-    $\mathbf{p}(v) = (p_y, p_z)$, with $p_y^2 + p_z^2 = 1$, is stretched by the point's controls
-    on the two sides that bound its quarter: $y$, the side across (right or left), and $z$, the
-    side up or down (top or bottom). With $\hat{\mathbf{e}}_y$ and $\hat{\mathbf{e}}_z$ the unit
-    vectors across the body toward those sides,
+Two spans are refused, naming the span: a point lying flat in its neighbor's plane, and a rounded
+rectangle whose corner arc reaches past the midpoint of a side it joins.
 
-    $$
-    \mathbf{D} = \ell\Big[\big(S_y\cos\theta_y\,p_y^2 + S_z\cos\theta_z\,p_z^2\big)\,\hat{\mathbf{a}}
-    + S_y\sin\theta_y\,p_y\,\hat{\mathbf{e}}_y + S_z\sin\theta_z\,p_z\,\hat{\mathbf{e}}_z\Big],
-    $$
+##### 2. A circle takes its neighbor's proportions
 
-    $$
-    \mathbf{E} = \ell\Big[-\big(K_y\sin\theta_y\,p_y^2 + K_z\sin\theta_z\,p_z^2\big)\,\hat{\mathbf{a}}
-    + K_y\cos\theta_y\,p_y\,\hat{\mathbf{e}}_y + K_z\cos\theta_z\,p_z\,\hat{\mathbf{e}}_z\Big].
-    $$
+A circle has no sides of its own. In each span it is divided into arcs: in each quarter, each half
+side's arc turns a quarter turn times that half side's share of the other station's quarter length,
+and the corner's arc turns the rest. **Example** (Figure 22): beside the 100 mm square, whose quarter
+is 40 + 15.7 + 40 = 95.7 mm, each half side's arc turns 90° × 40 / 95.7 = 37.6° and the corner's
+14.8°.
 
-    The parts across the body trace an ellipse whose half axes are the two sides'
-    $\ell S\sin\theta$. With the same controls on every side, $\mathbf{D} = \ell S(\cos\theta\,
-    \hat{\mathbf{a}} + \sin\theta\,\mathbf{p})$, and $\mathbf{p}$ is a unit vector on a circle, so
-    the surface leaves the point with the written strength in every direction. The parts along
-    the axis are blended by $p_y^2$ and $p_z^2$, not by the corner's quintic. That blend is what
-    gives a blunt tip (an angle of ±90°) one curvature in every direction, the Euler form
-    $\kappa_1\cos^2\psi + \kappa_2\sin^2\psi$ with $\kappa_1 = K_y/(S_y^2\ell)$ and
-    $\kappa_2 = K_z/(S_z^2\ell)$, for any side controls whose opposite sides are equal (§3.8).
+The quarter points, which are the side midpoints, are joints in every layout. A circle between two
+spans is divided for each separately, so its joints can differ on its two sides. No piece has zero
+length: a circle beside a section whose sides have zero length cannot be built, since speed
+continuity then forces a ridge that grows without bound toward it (§3.8).
 
-    Nothing new is written: the point's side controls are those the definition already holds,
-    and the export writes them to OpenVSP's point station, and the import reads them back,
-    unchanged. OpenVSP reads the same four side vectors as a periodic cubic spline in its own
-    section parameter (§2.4, steps 3 and 5), so its surface differs from this one by a measured
-    0.4 mm to 0.6 mm on spans 50 mm to 100 mm long (§3.8).
+##### 3. One layout in a span between circles
 
-    Each patch is exact, of degree 15 around the body on a half side and 6 on a corner, within
-    FreeCAD's limit of 25 (measured, §3.8). The point has no length, so each piece's share of $v$
-    is the neighbor's own proportion. The neighbor's half sides then take end slopes between
-    $\sin h / h$ and 1, $h$ being half the corner's turn (0.900 at a 90° corner), and the point's
-    circle's take slopes near 1 (1.015 beside today's square), so the cubic of item 4 always
-    suffices beside a point and 15 is the most beside a rounded rectangle (derived). The
-    reparameterization of the point's circle is what keeps the surface free of an edge at its
-    joints next to the point. Left in its own parameter, the circle leaves an edge of up to 0.15°
-    (measured, §3.8).
-11. **Every end that is not a point is closed by a planar face** (decided 2026-12-07,
-    [OQ-DES-OML21](#open-questions)). In FreeCAD, the body's first or last station, when it is
-    not a point, is closed by the region of its own plane inside its section: FreeCAD's planar face
-    on the section's wire, cut to the symmetry cell like every other face. No point station is
-    needed for it, and none is lofted: the face is exact, has no parameterization to fold and no
-    singular point, and joins the station's lofted surface along the section's own edges. This
-    holds whether the OpenVSP model leaves that end open, as some analysis tasks need, or caps it flat:
-    the FreeCAD OML must be a solid (§3.4 item 1), so an end open in OpenVSP is closed flat in
-    FreeCAD. A point station remains the way to close the body at a tip, pointed or blunt, lofted by
-    item 10. OpenVSP also closes an end with caps that stand out ahead of the station, round, edge
-    and sharp (§3.8, "OpenVSP's end caps"). A definition records each end's OpenVSP closure, and a
-    point station lying in its neighbor's plane is not a way to write a flat end (§2.3, decided
-    2026-12-07, [OQ-DES-OML22](#open-questions)); FreeCAD builds the round, edge and sharp caps
-    by item 12.
-12. **Edge, sharp and round caps are OpenVSP's construction on the FreeCAD section's own control
-    net** (decided 2026-12-07, [OQ-DES-OML23](#open-questions)). The end section's exact pieces are
-    split where the bottom half's and the top half's joints fall at mirrored places along the
-    section, as OpenVSP splits its own, and each pair of mirrored pieces is raised to a common
-    degree; both are exact. Each column of paired control points is then joined by the cap's
-    profile, built as OpenVSP builds it (§3.8, "OpenVSP's end caps"), from the pair's chord, the
-    body's outward lengthwise direction at each, and the closure's length factor, offset, strength
-    and sweep flag. The round cap's arc is an exact circular arc, a rational quadratic, rather than
-    Code-Eli's two-cubic approximation of one. Every quantity in the recipe is then a number per
-    column, so the cap is an exact rational B-spline surface of the section's degree around the
-    body. Where a pair's two control points carry different weights, as on an arc paired with a
-    line on a section not symmetric top to bottom, a rule for carrying the weights across the
-    profile is not yet set, and such a cap is refused, naming the station, until it is; so is a
-    pair whose top piece does not mirror its bottom one. Where the body leaves the end at an angle or a slew, the
-    cap as decided has a crease where it meets the body and along its own joints. How such caps are built is
-    [OQ-DES-OML96](#open-questions). A cap on a free-form section is refused until it is decided. A square corner takes no patch of its
-    own: the cap's patches on its two sides meet along one edge, since both sides leave the corner in one direction (IP-OML-97). A cap joins top to bottom, so it is
-    symmetric about the vertical mirror plane, and, with no offset, the horizontal one, and about
-    no other: a cap on a body with a diagonal mirror plane, or with an offset on a body mirrored
-    top to bottom, is refused, naming the station and the plane. Measured against OpenVSP's own
-    caps (§3.8), the construction lies within 0.0005 mm of an edge or sharp cap and 0.010 mm of a
-    round one on a rounded rectangle, and within 0.016 mm on a circle, where the body leaves the
-    end straight along x. Where it leaves at an angle or a slew the two caps are 0.9 mm to 3.4 mm
-    apart on a 100 mm section (angles of 10° and 20°, slews of 10°, measured 2026-12-18,
-    [oml60_cap_directions.csv](../data/oml60_cap_directions.csv)): each cap starts along its own
-    body's direction, and the loft holds that direction along a flat side and turns it at the corner,
-    where OpenVSP turns it gradually all along the side, by up to 12° from the loft's where the side
-    meets the corner. The directions agree at the middle of each side and of each corner.
+In a span between two circles, both take one layout: that of the rounded rectangle nearest the
+span along the body, the forward one where two are equally near, or three equal arcs per quarter
+where the body has none. In a span from a point to a circle, the circle's layout is chosen the same
+way; a point's pieces all lie at the point, so it needs no layout of its own. Divided alike, two
+circles loft to the circle between them at every section, so the choice of layout does not change
+the surface. Divided differently, the span loses a symmetry both circles have, which §3.4 item 7
+forbids (§3.8).
 
-13. **A smooth section keeps its own parameter** (decided 2026-12-20, [OQ-DES-OML74](#open-questions)). An ellipse, a superellipse, an airfoil
-    and a general fuselage section have no straight sides and no corners of their own. Such a section has four quarters, which meet at the middles of
-    its right, bottom, left and top sides, and a parameter of its own whose speed does not jump anywhere around it. An ellipse's is the exact rational
-    parameter of its four quarters. A run of spans with such a section in it, and no free-form station, is laid out from that parameter:
+##### 4. Within a piece
 
-    - Beside a rounded rectangle each quarter is cut in two places, where its length from each end is the fraction of the quarter that the
-      rectangle's half side is of its own quarter (item 2's proportions). That gives it a piece for each half side and one for the corner.
-    - Each piece's share of $v$ is the part of the section's own parameter it covers. The section is therefore not reshaped at all, and it has no jump in
-      speed at the cuts. Beside a spiral corner the piece for the corner is cut again at the spiral's joints, as item 9 cuts an arc.
-    - The rounded rectangle's corners keep their own form. Its straight half sides are reparameterized as in item 4, with those shares, so that its speed does not
-      jump either. A spiral corner's pieces take item 8's factors, and the smooth section none.
-    - A circle in such a run is laid out as an ellipse whose axes are equal, and so is the unit circle that stands in for a point (item 10).
-      Where no station of the run is a rounded rectangle, nothing is cut: each station is its four whole quarters, so a span between two
-      ellipses that leave straight is an ellipse at every section.
-    - In a run of several spans, which blank controls make, the nearest rounded rectangle gives the proportions, as for a circle (`circle_layout`).
-      Every smooth section is cut at the same values of its parameter, those found on the first one, so that none of them has a jump.
+Each piece is first its own exact form: a line spread evenly by length, an arc as its symmetric
+rational quadratic. Each corner keeps that form: a rounded rectangle's corner arc, and a circle's
+middle arc in each quarter. The corners are left alone because the controls' field changes across
+them (above), and reshaping a piece multiplies the degree of the field on it.
 
-    An angle or a curvature is measured from the outward normal, which on these sections is not a ratio of polynomials. It is held as quintic
-    polynomials in the section's parameter, equal to the true unit normal and to its first and second derivatives at the ends of each. Each
-    piece is halved until the normal is within 10⁻⁶ of the true one everywhere, and the surface is cut there; halves nest, so the cuts of two such stations leave no sliver. With no angle, curvature or slew set, nothing is approximated
-    on an ellipse.
+Each half side is reparameterized by a monotone polynomial $r(f)$, with $r(0) = 0$, $r(1) = 1$ and
+end slopes chosen so that the station's parameter speed is the same on both sides of every joint.
+At a corner joint the half side takes the corner's own speed; at a side midpoint the two half sides
+meet at the geometric mean of their speeds
+([oml_loft.md §3.2](../algorithms/oml_loft.md#32-making-a-stations-parameter-speed-continuous-at-its-joints)).
+A station's tangent then changes neither direction nor length across a joint, so no weighted sum of
+two stations' tangents turns there, and the span has no edge at its joints.
 
-    Beside a free-form station these sections are laid out in OpenVSP's $t$, as a circle is (below). An ellipse's $t$ runs evenly in the angle whose tangent is
-    $(z / b) / (y / a)$, with $a$ half the width and $b$ half the height, as a circle's does in its own angle.
+The polynomial is the cubic where both end slopes are at most 3; above that the cubic would run
+backward.
 
-    Joined at equal $t$ to a rounded rectangle, these sections would leave an edge of 2.0° to 6.3° along the body; laid out this way they leave none,
-    with angles of 0° to −30° ([oml74_section_layouts.csv](../data/oml74_section_layouts.csv),
-    [oml74_own_parameter.csv](../data/oml74_own_parameter.csv)). **Implemented for the ellipse** (IP-OML-76, measured 2026-12-20): between an
-    ellipse and every other type that has no sharp corner, the surface's direction turns by less than 2 × 10⁻⁴ degrees at every joint around the
-    body. The patches have degree 4 to 12 around the body, and 16 beside a spiral corner. Exported with no added stations, a span from an ellipse to
-    a rounded rectangle is 0.0021 mm and 0.09° from OpenVSP's surface of the file.
+- A straight half side then takes the least degree $j$, at least the sum of its slopes, whose
+  Bernstein coefficients rise evenly. **Example:** today's tail needs a slope of 4.05 on station 2's
+  5 mm bottom half side beside its 15.7 mm corner, and so degree 6.
+- A circle's half side is an arc, whose degree a polynomial would multiply, so a slope above 3 there
+  is refused, naming the span and the piece. The proportional arcs of item 2 keep the slopes near 1
+  (0.82 to 1.10 measured over 14 rectangle proportions).
 
-    **A superellipse's own parameter runs evenly along the length of each fitted quarter** (implemented, IP-OML-77). Where its upper and lower halves
-    differ in height or shape their quarters differ in length, so their speeds would differ at the two widest points. Each quarter's speed there is
-    changed to the geometric mean of the two, and goes smoothly back to its own toward the top or bottom. An
-    exact elliptical quarter does the same through its weights, which leaves its shape alone. Where the halves are equal nothing is changed. Where they meet at a
-    sharp point, with an exponent on $z$ of 1 or less, or where one has no height, there is no smooth joint to keep, and nothing is changed either.
-    OpenVSP spaces a superellipse evenly along each quarter, so with unequal halves the points this loft joins are slightly
-    different from those OpenVSP joins, and the export's check (§5) adds stations where that shows. Beside a free-form station the
-    superellipse's $t$ is OpenVSP's, even along each quarter's length.
+##### 5. A station is parameterized per span
 
-    A superellipse's exponent of 1 or less makes a sharp point of the section's middle of a side, which takes the one direction its two sides share, as a free-form section's sharp point
-    does (below).
+The slopes depend on both stations, so a station shared by two spans is parameterized differently
+in each. Each span is therefore its own surface, one exact rational Bézier patch per piece, and a
+patch carries the product of its two stations' weights
+([oml_loft.md §4.2](../algorithms/oml_loft.md#42-the-surface-through-compatible-cross-sections)).
+Only the pieces inside the symmetry cell (§3.2) are built. A mirror plane crosses a symmetric
+station at a side midpoint, which is a joint, or at the middle of a corner, where the corner's patch
+is cut exactly by Bézier subdivision. The spans meet along each station's curve, which FreeCAD's
+sewing joins, splitting a circle's edges at both sides' joints by itself.
 
-    **The patches of one piece are joined into one surface** ([`oml/joined.py`](../../src/Fuselage/tools/oml/joined.py)). A fitted quarter's knots are crowded toward the axes, down to a few micrometers apart, and a
-    face that narrow is hard on FreeCAD's later operations. The pieces' curvature is continuous across those knots, so between two joints of the section
-    the patches are one B-spline surface, with the cuts as its knots. The joined surface is compared with the patches and must agree within 10⁻¹¹ m;
-    otherwise the patches are kept apart. The same is done where an ellipse's surface is cut for its normal, and for the curves that a body of revolution is made from (§3.9).
+The patches' degrees around the body:
 
-    **An airfoil's own parameter is that of its exact curves, with its speed evened at their joints** (implemented, IP-OML-116; [`oml/own_parameter.py`](../../src/Fuselage/tools/oml/own_parameter.py)). Its quarters
-    meet at the trailing edge, at the leading edge and where $t$ is 1 and 3, near the middle of each surface. A surface is one or more polynomial curves, each in a parameter of its own
-    (§3.10). In each quarter they are given parts of $v$ that make the speed the same on both sides of every joint between two of them. The speeds of two quarters still differ where they meet, so each quarter
-    takes a changed pace: its parameter $u$ is replaced by $k u / (1 + (k - 1) u)$, with the number $k$ chosen for each quarter so that the speeds are equal at every joint where the
-    outline is smooth, and the changes are the least that do that. The curve's shape and degree are unchanged and only its weights are, so the section stays exact. A blunt trailing edge's
-    two halves take equal parts of their quarters and stay straight lines. At a corner, as at a sharp trailing edge, the speeds need not be equal.
+| Between | Degree |
+| --- | --- |
+| two corner arcs | 4 |
+| a corner arc and one where the station spreads its controls across the corner | 4 + 5 = 9 |
+| two corners that both spread their controls | 9, since each spread shares its own arc's weight |
+| straight half sides | 3, or the reparameterizing polynomial's degree |
+| a straight half side and a circle's half side (an arc composed with a cubic) | 9 |
+| two circles' half sides | 12 |
 
-    **A surface's weights are kept within a ratio of 100.** A changed pace multiplies a curve's weights by a power of $k$ that grows with its degree, so between two
-    airfoils the largest weight of a patch reached 950 to 7000 times the smallest. FreeCAD builds such a body as a valid solid, and its fuller check passes it, yet every cut of it
-    returns nothing, without an error. The cause is the weights alone: one body between two ellipses, given the same surfaces with different weights, was cut correctly
-    at every ratio up to 300, and gave nothing at 1000 and above. Dividing the patch in two halves its parameter and brings the ratio to about 45 for the
-    NACA 0012 and 73 for a CST airfoil, and both are then cut correctly
-    ([oml_weight_ratio_cuts.csv](../data/oml_weight_ratio_cuts.csv)). So [`oml/net.py`](../../src/Fuselage/tools/oml/net.py) divides every surface whose ratio is above 100, as often as needed. The division is exact: the surface is the same and
-    its parts meet smoothly. The neighboring span need not be divided at the same places.
+Along the body each patch has the span's lengthwise degree. FreeCAD refuses B-spline surfaces above
+degree 25, and every case above is within it; the one that is not is item 7's.
 
-    Between an airfoil that has no jump in curvature and any other section without a sharp corner, a body that leaves straight has an edge only at the trailing edge (and at a sharp leading one). The patches are of degree 5 to 11 around the
-    body, and up to 24 beside a spiral corner or another airfoil. An airfoil drawn through points by OpenVSP's own curve, as a 6-series is, has 400 spans, and its patches are joined into as few surfaces as its curvature
-    allows.
+**The limit of 25 is OpenCASCADE's, not FreeCAD's.** `Geom_BSplineSurface::MaxDegree` and
+`Geom_BezierSurface::MaxDegree` both return `BSplCLib::MaxDegree`, the constant 25, and FreeCAD's
+`Part.BSplineSurface.MaxDegree` and `Part.BezierSurface.MaxDegree` pass it through without a limit
+of their own. It applies to each direction separately, and to curves as well as surfaces. It is the
+same in OpenCASCADE 7.8.1, which FreeCAD 1.1.3 here runs, in 8.0.2, and on its development branch
+as of 2026-12-06; FreeCAD 26.3, released 2026-12-03, builds against OpenCASCADE 8 or 7 and so keeps
+it. On the development branch the constant sizes fixed buffers inside the B-spline evaluator, and
+several checks raise an error unless it is exactly 25, so a later release is unlikely to raise it.
+Measured in FreeCAD 1.1.3 on 2026-12-06: both surface types report 25, and raising a Bézier surface
+to degree 26 is refused.
 
-    An angle set at a sharp trailing edge leaves it by the rule for any sharp point (below): the two sides share one direction, which is the angle divided by the sine of half the edge's own
-    angle. On a NACA 0012, whose edge is 16°, the edge moves 7 times as far as the sides do.
+##### 6. Continuity across a station is the controls'
 
-    A general fuselage section is **not yet implemented** (IP-OML-115).
+The lengthwise controls act on a station's points and normals, not on $v$, so a station
+parameterized differently in its two spans still joins them with the continuity its controls set
+(§3.8). That holds for any derivative field defined on the station's points. A field defined on a
+span's $v$ would differ between the station's two spans and crease the surface along it; that is
+why the spread across a corner ([OQ-DES-OML11](#open-questions)) is written in the corner's own
+parameter ψ (above).
 
-**What remains.** In four places a crease the definition does not ask for is left between two
-smooth stations, and whether each is removed is open: beside a rounded rectangle's angle or curvature
-([OQ-DES-OML76](#open-questions), described here), beside any slewed corner ([OQ-DES-OML93](#open-questions)), beside a square corner opposite a
-round one on sides that are not parallel ([OQ-DES-OML94](#open-questions)), and behind a tip whose opposite sides differ ([OQ-DES-OML98](#open-questions)).
-§3.12 lists those that are accepted. Where a rounded
-rectangle carries a nonzero angle or curvature beside a station whose
-sides are not parallel to its own, an edge remains at its joints, reduced but not removed (3.7°
-against 5.4° at keystone 0.3 with an angle of 10°). The controls move the surface along each
-section's normal, whose rate of turn jumps at a joint with the curvature, and no layout of $v$
-cancels that. The same happens at a free-form section's smooth points where its curvature jumps. A circle's curvature does not jump at its joints, so a circle's controls leave none.
+The same rule closes the surface around the section. Neighboring patches in a span meet along a
+lengthwise edge running from a joint of one station's section to the matching joint of the next.
+Each patch builds that edge from the two joint points and from the direction and curvature the
+controls give there; since the controls are a single field over the station's points, both patches
+read the same values and build the same edge. No constraint is solved to join them: they share the
+edge by construction. A blank control keeps this, because it is found as a weighted sum of the
+run's whole sections, each continuous through the joint. The one place a field has two values is a
+sharp point: a rounded rectangle's corner of radius zero, a `polygon` vertex or a kinked
+`bezier_spline` point, where the normal a set angle or curvature is measured from jumps. There both
+sides take one shared direction ("A sharp point takes one direction its two sides share", below),
+so that they share the edge as well.
 
-**A sharp point takes one direction its two sides share** (decided 2026-12-16,
-[OQ-DES-OML59](#open-questions)). A sharp point is where a section's outline turns abruptly: a
-`rounded_rectangle` corner of radius zero, a `polygon` vertex, and a `bezier_spline` point whose two
-handles do not lie on one line on opposite sides of it. There the outward normal has two values,
-one from each side. If each side took the direction and curvature measured from its own normal,
-the two sides' corner edges would part, by 0.90 mm on a 100 mm square tapering to an 80 mm one 50 mm
-on at θ = −5°, and the sides would cross each other wherever the section shrinks or grows. Where
-a square corner meets a rounded one, the corner patch would fold back over itself near the point.
+##### 7. A circle whose sides' controls differ spreads them over each whole quarter
+
+The spread runs from one side's midpoint to the next, by the quintic smoothstep in the quarter's
+own parameter ψ, the 90° arc's rational one. Each piece keeps its own arc form, in which ψ is a
+Möbius map (a ratio of two linear functions) of the piece's own parameter, so the spread brings a
+denominator, the map's to the fifth power, into every piece of the quarter. Beside a rounded
+rectangle's half side such a patch reaches degree 24 (measured beside a square, a 30 mm by 60 mm
+rectangle and a spiral corner).
+
+- In a span between two such circles, both stations have the same denominator, since they are
+  divided alike (item 3), and the patch takes it once.
+- A span between circles, or between a point and a circle, whose sides differ takes three equal
+  arcs per quarter whatever the rest of the body has, since the layout there does not change the
+  surface (to 2 × 10⁻¹³ mm). Equal arcs already meet at one speed, so nothing is reparameterized.
+  Two such circles then have degree 7 around the body, and a point and such a circle 9
+  (implemented; measured 2026-12-19). In the proportions of a nearby rectangle, with the
+  denominators multiplied, the first would have 42 and the second 33, over FreeCAD's limit.
+
+No circle today has controls that differ by side. Blank controls found differently by side are
+spread the same way for now, which exceeds the limit in more cases; how they are spread is
+[OQ-DES-OML77](#open-questions).
+
+##### 8. A spiral corner's transitions are reweighted, not reshaped
+
+Decided 2026-12-06 ([OQ-DES-OML14](#open-questions)). A spiral corner's transitions and arc keep
+their own form, as a plain corner's arc does, so the field across the corner keeps its degree. At
+each inner joint, between a transition and its arc, the transition is composed, per station and
+span, with the rational-linear reparameterization
+
+$$
+t = \frac{\mu f}{(1 - f) + \mu f}, \qquad \mu > 0,
+$$
+
+with μ chosen so that the ratio of the station's parameter speeds across the joint is the same on
+both stations. That removes the edge the joint would otherwise trace between them. The map
+multiplies the transition's $i$-th homogeneous control point by $\mu^i$, so its shape and field are
+unchanged and it is monotone for every μ
+([oml_loft.md §3.2](../algorithms/oml_loft.md#32-making-a-stations-parameter-speed-continuous-at-its-joints)).
+A transition whose numerator has degree 9 over its speed's 4 enters at 9 over 9: 16 beside an arc
+with the quintic spread, built, and 18 between two spiral corners with one station's transitions
+reweighted, derived (§3.8). Item 9 extends this to every joint of a spiral corner and to the pieces
+it is cut into.
+
+##### 9. A spiral corner and its neighbor are cut at each other's joints, at equal fractions of length
+
+Decided 2026-12-07 ([OQ-DES-OML18](#open-questions)). A spiral-transition rounded rectangle's pieces
+are, in each quarter, half of one straight side, a transition, the corner's arc, the mirrored
+transition, and half of the next straight side. Its corner's two joints are the points where a
+transition meets the arc; a corner too shallow to have an arc has one joint, in its middle, where
+its two transitions meet. In a span where either station has a spiral corner, the two stations'
+corners at the same place in the section are given the same number of pieces:
+
+- Wherever one corner has a joint, the other corner is cut at the same fraction of its own length
+  as that joint is of the first corner's length. Each corner is cut at the other's joints only, and
+  where the two already have a joint at the same fraction, no cut is added.
+- A plain corner's arc beside a spiral corner is therefore cut twice. **Example:** beside the
+  decided transition at $L_t$ = 1.132 R on a 90° corner, the cuts are at 42.0 % and 58.0 % of the
+  arc's length. A circle's corner arc (item 2) is cut in the same way.
+- Two spiral corners whose transitions have the same proportion $L_t/R$ have their joints at the
+  same fractions and are not cut. Two whose transitions differ are each cut at the other's two
+  joints, and have five pieces each.
+
+Piece $k$ of one corner is then joined to piece $k$ of the other, and each piece receives its share
+of $v$ by item 1's rule. Cutting a piece is Bézier subdivision of its own parameter: it keeps the
+piece's exact form and degree, so a patch stays at 16 beside an arc and 18 between transitions. The
+corner spread's parameter ψ is written on the station's uncut pieces, so a cut piece carries the
+part of it that lies on that piece, still linear in the piece's parameter.
+
+At every joint and every cut, the speed ratios are matched as in item 8, by the rational-linear
+reparameterization of the pieces on either side. A piece's factor multiplies its starting speed and
+divides its ending speed, so the factors follow from the corner's middle piece, which takes factor 1
+by the corner's symmetry, outward to its ends. Only the ratio of the two stations' factors on a
+piece changes the surface: reparameterizing one station's piece by μ joins the same points as
+reparameterizing the other station's by 1/μ. By convention the forward station's pieces carry the
+factors and the aft station's keep their own parameterization. Measured, the factors stay within
+1.08 of 1 (§3.8).
+
+#### Points, ends and smooth sections
+
+##### 10. A point station's derivatives are a differential ellipse made from its own side controls
+
+Decided 2026-12-07 ([OQ-DES-OML19](#open-questions)). A point has no curve, and so no outward
+normal to measure its controls from. In each span from a point, a unit circle stands in for it. The
+circle is laid out and parameterized exactly as a circle station in the same span would be: divided
+into the neighbor's pieces in the neighbor's proportions (items 2 and 3), each half side
+reparameterized so that its speed is continuous at the joints (item 4), and cut beside a spiral
+corner as item 9 cuts a circle.
+
+Its point $\mathbf{p}(v) = (p_y, p_z)$, with $p_y^2 + p_z^2 = 1$, is stretched by the point's
+controls on the two sides that bound its quarter: $y$ for the side across (right or left) and $z$
+for the side up or down (top or bottom). With $\hat{\mathbf{a}}$ the body axis and
+$\hat{\mathbf{e}}_y$, $\hat{\mathbf{e}}_z$ the unit vectors across the body toward those sides,
+
+$$
+\mathbf{D} = \ell\Big[\big(S_y\cos\theta_y\,p_y^2 + S_z\cos\theta_z\,p_z^2\big)\,\hat{\mathbf{a}}
++ S_y\sin\theta_y\,p_y\,\hat{\mathbf{e}}_y + S_z\sin\theta_z\,p_z\,\hat{\mathbf{e}}_z\Big],
+$$
+
+$$
+\mathbf{E} = \ell\Big[-\big(K_y\sin\theta_y\,p_y^2 + K_z\sin\theta_z\,p_z^2\big)\,\hat{\mathbf{a}}
++ K_y\cos\theta_y\,p_y\,\hat{\mathbf{e}}_y + K_z\cos\theta_z\,p_z\,\hat{\mathbf{e}}_z\Big].
+$$
+
+- **Across the body** the parts trace an ellipse whose half axes are the two sides'
+  $\ell S\sin\theta$. With the same controls on every side,
+  $\mathbf{D} = \ell S(\cos\theta\,\hat{\mathbf{a}} + \sin\theta\,\mathbf{p})$, and $\mathbf{p}$ is
+  a unit vector on a circle, so the surface leaves the point with the written strength in every
+  direction.
+- **Along the axis** the parts are blended by $p_y^2$ and $p_z^2$, not by the corner's quintic. That
+  blend gives a blunt tip (an angle of ±90°) one curvature in every direction, the Euler form
+  $\kappa_1\cos^2\psi + \kappa_2\sin^2\psi$ with $\kappa_1 = K_y/(S_y^2\ell)$ and
+  $\kappa_2 = K_z/(S_z^2\ell)$, for any side controls whose opposite sides are equal (§3.8, where
+  the tip's sections and normals are drawn).
+
+Nothing new is written: the point's side controls are those the definition already holds; the
+export writes them to OpenVSP's point station, and the import reads them back unchanged. OpenVSP
+reads the same four side vectors as a periodic cubic spline in its own section parameter (§2.4,
+steps 3 and 5), so its surface differs from this one by a measured 0.4 mm to 0.6 mm on spans 50 mm
+to 100 mm long (§3.8).
+
+Each patch is exact, of degree 15 around the body on a half side and 6 on a corner, within
+FreeCAD's limit of 25 (measured, §3.8). The point has no length, so each piece's share of $v$ is the
+neighbor's own proportion. The neighbor's half sides then take end slopes between $\sin h / h$ and
+1, $h$ being half the corner's turn (0.900 at a 90° corner), and the point's circle's take slopes
+near 1 (1.015 beside today's square), so the cubic of item 4 always suffices beside a point and 15
+is the most beside a rounded rectangle (derived). The reparameterization of the point's circle is
+what keeps the surface free of an edge at its joints next to the point; left in its own parameter,
+the circle leaves an edge of up to 0.15° (measured, §3.8).
+
+##### 11. Every end that is not a point is closed by a planar face
+
+Decided 2026-12-07 ([OQ-DES-OML21](#open-questions)). In FreeCAD, the body's first or last station,
+when it is not a point, is closed by the region of its own plane inside its section: FreeCAD's
+planar face on the section's wire, cut to the symmetry cell like every other face. No point station
+is needed and none is lofted: the face is exact, has no parameterization to fold and no singular
+point, and joins the station's lofted surface along the section's own edges.
+
+This holds whether the OpenVSP model leaves that end open, as some analysis tasks need, or caps it
+flat: the FreeCAD OML must be a solid (§3.4 item 1), so an end open in OpenVSP is closed flat in
+FreeCAD. A point station remains the way to close the body at a tip, pointed or blunt, lofted by
+item 10. OpenVSP also closes an end with caps that stand out ahead of the station, round, edge and
+sharp, which item 12 builds. A definition records each end's OpenVSP closure, and a point station
+lying in its neighbor's plane is not a way to write a flat end (§2.3, decided 2026-12-07,
+[OQ-DES-OML22](#open-questions)).
+
+##### 12. Edge, sharp and round caps are OpenVSP's construction on the FreeCAD section's own control net
+
+Decided 2026-12-07 ([OQ-DES-OML23](#open-questions)). The cap profiles are drawn in §3.8,
+"OpenVSP's end caps".
+
+- **How it is built.** The end section's exact pieces are split where the bottom half's and the top
+  half's joints fall at mirrored places along the section, as OpenVSP splits its own, and each pair
+  of mirrored pieces is raised to a common degree; both steps are exact. Each column of paired
+  control points is then joined by the cap's profile, built as OpenVSP builds it, from the pair's
+  chord, the body's outward lengthwise direction at each, and the closure's length factor, offset,
+  strength and sweep flag. The round cap's arc is an exact circular arc, a rational quadratic,
+  rather than Code-Eli's two-cubic approximation of one. Every quantity in the recipe is a number
+  per column, so the cap is an exact rational B-spline surface of the section's degree around the
+  body.
+- **A square corner takes no patch of its own:** the cap's patches on its two sides meet along one
+  edge, since both sides leave the corner in one direction.
+- **Symmetry.** A cap joins top to bottom, so it is symmetric about the vertical mirror plane, and,
+  with no offset, the horizontal one, and about no other.
+- **Refused**, naming the station: a pair whose two control points carry different weights, as on an
+  arc paired with a line on a section not symmetric top to bottom, until a rule for carrying the
+  weights across the profile is set; a pair whose top piece does not mirror its bottom one; a cap on
+  a free-form section; and a cap on a body with a diagonal mirror plane, or with an offset on a body
+  mirrored top to bottom (naming the plane as well).
+- **Where the body leaves at an angle or a slew**, the cap as decided has a crease where it meets the
+  body and along its own joints. How such caps are built is [OQ-DES-OML96](#open-questions).
+
+**Measured against OpenVSP's own caps** (§3.8), the construction lies within 0.0005 mm of an edge
+or sharp cap and 0.010 mm of a round one on a rounded rectangle, and within 0.016 mm on a circle,
+where the body leaves the end straight along x. Where it leaves at an angle or a slew the two caps
+are 0.9 mm to 3.4 mm apart on a 100 mm section (angles of 10° and 20°, slews of 10°, measured
+2026-12-18, [oml60_cap_directions.csv](../data/oml60_cap_directions.csv)). Each cap starts along its
+own body's direction, and the loft holds that direction along a flat side and turns it at the
+corner, where OpenVSP turns it gradually all along the side, by up to 12° from the loft's where the
+side meets the corner. The directions agree at the middle of each side and of each corner.
+
+##### 13. A smooth section keeps its own parameter
+
+Decided 2026-12-20 ([OQ-DES-OML74](#open-questions)). An ellipse, a superellipse, an airfoil and a
+general fuselage section have no straight sides and no corners of their own. Such a section has
+four quarters, which meet at the middles of its right, bottom, left and top sides, and a parameter
+of its own whose speed does not jump anywhere around it. An ellipse's is the exact rational
+parameter of its four quarters. A run of spans with such a section in it, and no free-form station,
+is laid out from that parameter:
+
+- **Beside a rounded rectangle**, each quarter is cut in two places, where its length from each end
+  is the fraction of the quarter that the rectangle's half side is of its own quarter (item 2's
+  proportions). That gives it a piece for each half side and one for the corner. Beside a spiral
+  corner the piece for the corner is cut again at the spiral's joints, as item 9 cuts an arc.
+- **Each piece's share of $v$** is the part of the section's own parameter it covers. The section is
+  therefore not reshaped at all, and its speed does not jump at the cuts.
+- **The rounded rectangle's** corners keep their own form, and its straight half sides are
+  reparameterized as in item 4, with those shares, so that its speed does not jump either. A spiral
+  corner's pieces take item 8's factors, and the smooth section none.
+- **A circle in such a run** is laid out as an ellipse whose axes are equal, and so is the unit circle
+  that stands in for a point (item 10). Where no station of the run is a rounded rectangle, nothing
+  is cut: each station is its four whole quarters, so a span between two ellipses that leave
+  straight is an ellipse at every section.
+- **In a run of several spans**, which blank controls make, the nearest rounded rectangle gives the
+  proportions, as for a circle (`circle_layout`). Every smooth section is cut at the same values of
+  its parameter, those found on the first one, so that none of them has a jump.
+
+**The normal is held as a quintic.** An angle or a curvature is measured from the outward normal,
+which on these sections is not a ratio of polynomials. It is held as quintic polynomials in the
+section's parameter, equal to the true unit normal and to its first and second derivatives at the
+ends of each piece. Each piece is halved until the normal is within 10⁻⁶ of the true one everywhere,
+and the surface is cut there; halves nest, so the cuts of two such stations leave no sliver. With no
+angle, curvature or slew set, nothing is approximated on an ellipse.
+
+**Beside a free-form station** these sections are laid out in OpenVSP's $t$, as a circle is (below).
+An ellipse's $t$ runs evenly in the angle whose tangent is $(z / b) / (y / a)$, with $a$ half the
+width and $b$ half the height, as a circle's does in its own angle.
+
+**The ellipse is implemented** (measured 2026-12-20). Joined at equal $t$ to a rounded rectangle,
+these sections would leave an edge of 2.0° to 6.3° along the body; laid out this way they leave
+none, with angles of 0° to −30° ([oml74_section_layouts.csv](../data/oml74_section_layouts.csv),
+[oml74_own_parameter.csv](../data/oml74_own_parameter.csv)). Between an ellipse and every other type
+that has no sharp corner, the surface's direction turns by less than 2 × 10⁻⁴ degrees at every joint
+around the body. The patches have degree 4 to 12 around the body, and 16 beside a spiral corner.
+Exported with no added stations, a span from an ellipse to a rounded rectangle is 0.0021 mm and
+0.09° from OpenVSP's surface of the file.
+
+**A superellipse's own parameter runs evenly along the length of each fitted quarter**
+(implemented). Where its upper and lower halves differ in height or shape, their quarters differ in
+length, so their speeds would differ at the two widest points. Each quarter's speed there is changed
+to the geometric mean of the two, and goes smoothly back to its own toward the top or bottom; an
+exact elliptical quarter does the same through its weights, which leaves its shape alone. Nothing is
+changed where the halves are equal, where they meet at a sharp point (an exponent on $z$ of 1 or
+less), or where one has no height, since there is no smooth joint to keep. OpenVSP spaces a
+superellipse evenly along each quarter, so with unequal halves the points this loft joins are
+slightly different from those OpenVSP joins, and the export's check (§5) adds stations where that
+shows. Beside a free-form station the superellipse's $t$ is OpenVSP's, even along each quarter's
+length. A superellipse exponent of 1 or less makes a sharp point of the middle of a side, which
+takes the one direction its two sides share, as a free-form section's sharp point does (below).
+
+**The patches of one piece are joined into one surface**
+([`oml/joined.py`](../../src/Fuselage/tools/oml/joined.py)). A fitted quarter's knots are crowded
+toward the axes, down to a few micrometers apart, and a face that narrow is hard on FreeCAD's later
+operations. The pieces' curvature is continuous across those knots, so between two joints of the
+section the patches are one B-spline surface, with the cuts as its knots. The joined surface is
+compared with the patches and must agree within 10⁻¹¹ m; otherwise the patches are kept apart. The
+same is done where an ellipse's surface is cut for its normal, and for the curves a body of
+revolution is made from (§3.9).
+
+**An airfoil's own parameter is that of its exact curves, with its speed evened at their joints**
+(implemented; [`oml/own_parameter.py`](../../src/Fuselage/tools/oml/own_parameter.py)). Its quarters
+meet at the trailing edge, at the leading edge, and where $t$ is 1 and 3, near the middle of each
+surface. A surface is one or more polynomial curves, each in a parameter of its own (§3.10). In
+each quarter they are given parts of $v$ that make the speed the same on both sides of every joint
+between two of them. The speeds of two quarters still differ where they meet, so each quarter takes
+a changed pace: its parameter $u$ is replaced by
+
+$$
+\frac{k u}{1 + (k - 1) u},
+$$
+
+with the number $k$ chosen for each quarter so that the speeds are equal at every joint where the
+outline is smooth, and the changes are the least that do that. The curve's shape and degree are
+unchanged and only its weights are, so the section stays exact. A blunt trailing edge's two halves
+take equal parts of their quarters and stay straight lines. At a corner, as at a sharp trailing
+edge, the speeds need not be equal.
+
+**A surface's weights are kept within a ratio of 100.** A changed pace multiplies a curve's weights
+by a power of $k$ that grows with its degree, so between two airfoils the largest weight of a patch
+reached 950 to 7000 times the smallest. FreeCAD builds such a body as a valid solid, and its fuller
+check passes it, yet every cut of it returns nothing, without an error. The cause is the weights
+alone: one body between two ellipses, given the same surfaces with different weights, was cut
+correctly at every ratio up to 300, and gave nothing at 1000 and above. Dividing the patch in two
+halves its parameter and brings the ratio to about 45 for the NACA 0012 and 73 for a CST airfoil,
+and both are then cut correctly
+([oml_weight_ratio_cuts.csv](../data/oml_weight_ratio_cuts.csv)). So
+[`oml/net.py`](../../src/Fuselage/tools/oml/net.py) divides every surface whose ratio is above 100,
+as often as needed. The division is exact: the surface is the same and its parts meet smoothly. The
+neighboring span need not be divided at the same places.
+
+**Airfoil spans.** Between an airfoil that has no jump in curvature and any other section without a
+sharp corner, a body that leaves straight has an edge only at the trailing edge (and at a sharp
+leading one). The patches are of degree 5 to 11 around the body, and up to 24 beside a spiral corner
+or another airfoil. An airfoil drawn through points by OpenVSP's own curve, as a 6-series is, has
+400 spans, and its patches are joined into as few surfaces as its curvature allows. An angle set at
+a sharp trailing edge leaves it by the rule for any sharp point (below): the two sides share one
+direction, which is the angle divided by the sine of half the edge's own angle. **Example:** on a
+NACA 0012, whose edge is 16°, the edge moves $1/\sin 8° \approx 7$ times as far as the sides do.
+
+A general fuselage section is **not yet implemented**.
+
+#### What remains: creases the definition does not ask for
+
+In four places a crease the definition does not ask for is left between two smooth stations, and
+whether each is removed is open:
+
+| Where | Open question |
+| --- | --- |
+| beside a rounded rectangle's angle or curvature (described below) | [OQ-DES-OML76](#open-questions) |
+| beside any slewed corner | [OQ-DES-OML93](#open-questions) |
+| beside a square corner opposite a round one, on sides that are not parallel | [OQ-DES-OML94](#open-questions) |
+| behind a tip whose opposite sides differ | [OQ-DES-OML98](#open-questions) |
+
+§3.12 lists those that are accepted. Where a rounded rectangle carries a nonzero angle or curvature
+beside a station whose sides are not parallel to its own, an edge remains at its joints, reduced but
+not removed (3.7° against 5.4° at keystone 0.3 with an angle of 10°). The controls move the surface
+along each section's normal, whose rate of turn jumps at a joint with the curvature, and no layout
+of $v$ cancels that. The same happens at a free-form section's smooth points where its curvature
+jumps. A circle's curvature does not jump at its joints, so a circle's controls leave none.
+
+#### A sharp point takes one direction its two sides share
+
+Decided 2026-12-16 ([OQ-DES-OML59](#open-questions)). A sharp point is where a section's outline
+turns abruptly: a `rounded_rectangle` corner of radius zero, a `polygon` vertex, and a
+`bezier_spline` point whose two handles do not lie on one line on opposite sides of it. There the
+outward normal has two values, one from each side. If each side took the direction and curvature
+measured from its own normal, the two sides' corner edges would part, by 0.90 mm on a 100 mm square
+tapering to an 80 mm one 50 mm on at θ = −5°, and the sides would cross each other wherever the
+section shrinks or grows. Where a square corner meets a rounded one, the corner patch would fold back
+over itself near the point.
 
 ![a tapering square span, the directions at its corner, and the two failures a direction per side gives](img/oml_layout/sharp_point.svg)
 
-Instead both sides take, at the sharp point, the one $\mathbf{D}$ and the one $\mathbf{E}$ that lie in
-both sides' surfaces. The part of $\mathbf{D}$ along the body stays $\ell S\cos\theta\cos\phi$, φ
-the slew, and its part in the station's plane is the vector whose part along each side's normal is
-that side's own $\ell S\sin\theta$; $\mathbf{E}$ is found the same way from $\ell K$, where the
-sides' parts of $\mathbf{E}$ along the body agree (where they differ, see
-[OQ-DES-OML71](#open-questions)). On a square
-with the same controls on both sides, that vector runs along the corner's diagonal. A set angle
-fixes only the part of $\mathbf{D}$ along the side's own normal, which is how steeply the side
-leaves the station, so each side keeps its angle and curvature. The part each side gains along
-its own direction is spread along the side linearly in its parameter, from its value at one end to
-its value at the other, and is zero at a smooth end; on a cubic segment the side's direction is
-the derivative over the quintic speed that stands in for the normal (above). Where the two
-stations' sides are parallel that part only slides the lengthwise lines along the side, so the
-side's surface does not move and the flat wraps of §3.4 item 6 are kept; the corner edge is where
-the two sides meet, and a straight taper builds an exact frustum. A collapsed corner piece takes
-the shared direction along its whole length
+*Figure 23. A square tapering along the body, the directions at its corner, and the two failures
+that a direction per side gives: the corner edges part, and the sides cross. The shared direction
+closes the corner.*
+
+**The rule.** Both sides take, at the sharp point, the one $\mathbf{D}$ and the one $\mathbf{E}$
+that lie in both sides' surfaces:
+
+- the part of $\mathbf{D}$ along the body stays $\ell S\cos\theta\cos\phi$, φ being the slew;
+- its part in the station's plane is the vector whose component along each side's normal is that
+  side's own $\ell S\sin\theta$ (on a square with the same controls on both sides, that vector runs
+  along the corner's diagonal);
+- $\mathbf{E}$ is found the same way from $\ell K$, where the sides' parts of $\mathbf{E}$ along the
+  body agree (where they differ, see [OQ-DES-OML71](#open-questions)).
+
+A set angle fixes only the part of $\mathbf{D}$ along the side's own normal, which is how steeply
+the side leaves the station, so each side keeps its angle and curvature. The part each side gains
+along its own direction is spread along the side linearly in its parameter, from its value at one end
+to its value at the other, and is zero at a smooth end; on a cubic segment the side's direction is
+the derivative over the quintic speed that stands in for the normal (above). Where the two stations'
+sides are parallel, that part only slides the lengthwise lines along the side, so the side's surface
+does not move and the flat wraps of §3.4 item 6 are kept; the corner edge is where the two sides
+meet, and a straight taper builds an exact frustum. A collapsed corner piece takes the shared
+direction along its whole length
 ([oml_loft.md §4.5](../algorithms/oml_loft.md#45-a-direction-shared-at-a-sharp-point)).
 
-The shared direction needs the two sides' speeds along the body, $\ell S\cos\theta\cos\phi$, to be
-equal at the point. So every side of a station joined to another through a sharp point takes, at
-that station, the mean of their speeds, by scaling its strength along its whole length, which
-keeps its angle and its flat wrap; a blank side's solved direction at that station is scaled the
-same way. The loft reports each strength it changed, naming the station and the side. For a top
-and bottom at −2° beside sides at −5° the strengths become 0.9984 and 1.0016, and the sides move
-0.0024 mm; at −3° and −15°, 0.9836 and 1.0169, and 0.022 mm.
+**The sides' speeds along the body are made equal.** The shared direction needs the two sides'
+speeds along the body, $\ell S\cos\theta\cos\phi$, to be equal at the point. So every side of a
+station joined to another through a sharp point takes, at that station, the mean of their speeds, by
+scaling its strength along its whole length, which keeps its angle and its flat wrap; a blank side's
+solved direction at that station is scaled the same way. The loft reports each strength it changed,
+naming the station and the side. **Examples:** for a top and bottom at −2° beside sides at −5°, the
+strengths become 0.9984 and 1.0016, and the sides move 0.0024 mm; at −3° and −15°, 0.9836 and
+1.0169, and 0.022 mm.
 
-**An inward angle that folds the surface is refused** (implemented 2026-12-20, `loft.refuse_folds`). Points moved inward along their normals pass one another where the section's radius is smaller than the distance they move, and the
-surface folds over itself. FreeCAD calls such a solid valid and then cuts it wrongly without a message. So before a body goes to FreeCAD, each patch is looked at in 17 sections across it, and one whose outline
-runs backward is refused, naming the two stations. One straight there is not: it covers the same line twice and folds nothing. How such a body is built instead is [OQ-DES-OML103](#open-questions) (IP-OML-117).
-
-**A side the corners use up.** A corner radius of half the section's height or width leaves nothing straight of the side between two
-corners. What rounding leaves of it, under 10⁻¹² of the section's size, is taken as no length. Where that half of the
-side has no length at any station of the run, it gets no surface, as a corner that is square at every station gets none, and the two corners
-meet at the side's middle (**implemented**, IP-OML-99). So a capsule-shaped section is built beside a circle, whose arcs then have no half
-side there either, beside a free-form section and beside another one like it. Beside a section with a straight part on that side the span is refused, naming
-the side, until [OQ-DES-OML100](#open-questions) is decided.
-
-The rule applies however a sharp point gets a value from each side: a set angle or curvature, a
+**It applies however a sharp point gets a value from each side:** a set angle or curvature, a
 curvature with the direction blank, a slew, a station that sets some sides and leaves others blank,
 and a blank station between a free-form span and an ordinary one, which is built as if set. A run
-whose controls are all blank, and whose stations all have a sharp point there, already gives it
-one direction. Across 32 cases,
-convex, concave and with tips down to 0.5°, every corner edge closed and no slice crossed itself;
-where the stations' sides are not parallel the sides moved by up to 0.17 mm
+whose controls are all blank, and whose stations all have a sharp point there, already gives it one
+direction. Across 32 cases, convex, concave and with tips down to 0.5°, every corner edge closed and
+no slice crossed itself; where the stations' sides are not parallel the sides moved by up to 0.17 mm
 ([oml59_sharp_point_cases.csv](../data/oml59_sharp_point_cases.csv)).
 
 ![four kinds of sharp point, a direction per side against the shared direction](img/oml_layout/sharp_point_cases.svg)
 
-A square corner is laid out as a corner piece of zero length: opposite a rounded corner it is built
-as a patch with one edge collapsed to the point, as at a point station, and opposite another square
-corner it has no area and is dropped. Refused, naming the point: a cusp, until it is built, a point whose two handles
-lie on one line on the same side, where the two normals point in opposite directions and no one
-direction lies in both sides (every OpenVSP section is supported and some have cusps, so it will be
-lofted; with what tip is [OQ-DES-OML75](#open-questions)); and a square corner that a mirror plane crosses, as the diagonal
-plane crosses a square's corners, which cannot meet the plane square (§3.4 item 3), naming the
-plane as well. A rounded rectangle's square corner is built with every side set (IP-OML-63). Its
-corner piece is collapsed to the point, and beside it each half side keeps its own parameter speed,
-since the section turns there and there is no speed to keep continuous. Where controls are blank
-the two sides' derivatives at the corner are the ones their own solves find, any part along the
-side included, and the rule is applied to those (IP-OML-64). It is needed at a fully blank station
-too, wherever its run has a rounded corner there: the ends of the rounded corner lie apart, so the
-solve gives the square corner's two sides different directions, and left so they cross beyond it.
-Each station is corrected by itself, after the run is solved, so a square corner changes nothing at
-the run's other stations. Square corners whose two sides' second derivatives along the body differ
-are refused, naming the station and the sides, while [OQ-DES-OML71](#open-questions) is open
-(IP-OML-73). That is the case where set sides have a curvature and different angles, and in nearly
-every run where a station sets some sides and leaves others blank. At a free-form station, whose
-controls are the same all the way around, a `polygon` vertex and a sharp spline point take the
-shared direction from the same controls on both sides, so neither its speeds nor its second
-derivatives can differ there. Straight segments that run on in one line count as one side, along
-which the added part is linear in length. Two directions within $10^{-9}$ (the sine of the angle between them) are one,
-and the point is smooth.
+*Figure 24. Four kinds of sharp point, each lofted with a direction per side and with the shared
+direction.*
 
-**A span touching a free-form station is laid out in OpenVSP's parameter $t$** (decided
-2026-12-16, [OQ-DES-OML34](#open-questions)). A free-form station has no sides or corners for item
-1's pieces. A span that touches one therefore lays out both its stations in OpenVSP's section
-parameter $t$, which counts quarters of a turn: 0 at the middle of the right side, 1 at the bottom,
-2 at the left, 3 at the top. A free-form station is laid out by its definition's field `t`, which
-labels each knot, $t$ running evenly with each segment between its knots' labels. A rounded
-rectangle or a circle is laid out as OpenVSP lays it out, measured in OpenVSP 3.50.5: each straight
-half side runs evenly in length at the rate of the rectangle without its rounding, half a unit of
-$t$ per half height or half width, and each corner takes the rest of its quarter in two halves that
-meet at $t$ = 0.5, 1.5, 2.5 or 3.5, where the rectangle's sharp corner would be, each half turning
-45° evenly in angle over its own side's remainder. A circle has no half sides, so its $t$ runs
-evenly in angle
-([oml_loft.md §4.3](../algorithms/oml_loft.md#43-joining-at-openvsps-section-parameter)). Both stations are cut at every boundary
-either has, by exact subdivision, so that every boundary is a joint at the same $t$ on both; the
-pieces between joints are joined in order, each keeping its own exact parameter, and each piece's
-share of $v$ is its interval of $t$; nothing is reparameterized. So points of equal $t$ are joined
-at the joints, and between them as each piece's own parameter runs, which on an arc is not evenly
-in angle. Where the controls are set with no angle or curvature, the surface is the one
-OpenVSP builds from the same stations, and between free-form stations each patch is cubic around
-the body. A station's $t$ is its own, so it has the same layout in both its spans when both touch a
-free-form station.
+**Square corners.** A square corner is laid out as a corner piece of zero length. Opposite a rounded
+corner it is built as a patch with one edge collapsed to the point, as at a point station; opposite
+another square corner it has no area and is dropped. Beside it each half side keeps its own
+parameter speed, since the section turns there and there is no speed to keep continuous. A rounded
+rectangle's square corner is built with every side set. Where controls are blank, the two sides'
+derivatives at the corner are the ones their own solves find, any part along the side included, and
+the rule is applied to those. It is needed at a fully blank station too, wherever its run has a
+rounded corner there: the ends of the rounded corner lie apart, so the solve gives the square
+corner's two sides different directions, which left alone cross beyond it. Each station is corrected
+by itself, after the run is solved, so a square corner changes nothing at the run's other stations.
+
+**Refused**, naming the point:
+
+- a cusp, until it is built: a point whose two handles lie on one line on the same side, where the
+  two normals point in opposite directions and no one direction lies in both sides. Every OpenVSP
+  section is supported and some have cusps, so it will be lofted; with what tip is
+  [OQ-DES-OML75](#open-questions);
+- a square corner that a mirror plane crosses, as the diagonal plane crosses a square's corners,
+  which cannot meet the plane square (§3.4 item 3), naming the plane as well;
+- square corners whose two sides' second derivatives along the body differ, naming the station and
+  the sides, while [OQ-DES-OML71](#open-questions) is open. That is the case where set sides have a
+  curvature and different angles, and nearly every run where a station sets some sides and leaves
+  others blank.
+
+At a free-form station, whose controls are the same all the way around, a `polygon` vertex and a
+sharp spline point take the shared direction from the same controls on both sides, so neither its
+speeds nor its second derivatives can differ there. Straight segments that run on in one line count
+as one side, along which the added part is linear in length. Two directions within $10^{-9}$ (the
+sine of the angle between them) are one, and the point is smooth.
+
+**A side the corners use up.** A corner radius of half the section's height or width leaves nothing
+straight of the side between two corners. What rounding leaves of it, under 10⁻¹² of the section's
+size, is taken as no length. Where that half of the side has no length at any station of the run, it
+gets no surface, as a corner that is square at every station gets none, and the two corners meet at
+the side's middle (implemented). So a capsule-shaped section is built beside a circle, whose arcs
+then have no half side there either, beside a free-form section, and beside another one like it.
+Beside a section with a straight part on that side the span is refused, naming the side, until
+[OQ-DES-OML100](#open-questions) is decided.
+
+**An inward angle that folds the surface is refused** (implemented 2026-12-20, `loft.refuse_folds`).
+Points moved inward along their normals pass one another where the section's radius is smaller than
+the distance they move, and the surface folds over itself. FreeCAD calls such a solid valid and then
+cuts it wrongly without a message. So before a body goes to FreeCAD, each patch is looked at in 17
+sections across it, and one whose outline runs backward is refused, naming the two stations. One
+that is straight there is not refused: it covers the same line twice and folds nothing. How such a
+body is built instead is [OQ-DES-OML103](#open-questions).
+
+#### A span touching a free-form station is laid out in OpenVSP's parameter t
+
+Decided 2026-12-16 ([OQ-DES-OML34](#open-questions)). A free-form station has no sides or corners
+for item 1's pieces. A span that touches one therefore lays out both its stations in OpenVSP's
+section parameter $t$, which counts quarters of a turn: 0 at the middle of the right side, 1 at the
+bottom, 2 at the left, 3 at the top (§2.4).
+
+- **A free-form station** is laid out by its definition's field `t`, which labels each knot, $t$
+  running evenly with each segment between its knots' labels.
+- **A rounded rectangle** is laid out as OpenVSP lays it out, measured in OpenVSP 3.50.5: each
+  straight half side runs evenly in length at the rate of the rectangle without its rounding, half a
+  unit of $t$ per half height or half width, and each corner takes the rest of its quarter in two
+  halves that meet at $t$ = 0.5, 1.5, 2.5 or 3.5, where the rectangle's sharp corner would be, each
+  half turning 45° evenly in angle over its own side's remainder. One that does not key its corners
+  (`key_corner` false) has its corner's two halves meet not at 0.5 of the quarter but at the first
+  half side's share of the quarter's two half sides, kept between 0.001 and 0.999, as OpenVSP does.
+- **A circle** has no half sides, so its $t$ runs evenly in angle
+  ([oml_loft.md §4.3](../algorithms/oml_loft.md#43-joining-at-openvsps-section-parameter)).
+- **A point** next to a free-form station is laid out as a circle there is, its derivatives item
+  10's (implemented). Spans from a pointed and a blunt tip to three free-form sections have degree 5
+  to 7 around the body, and each is one valid closed solid in FreeCAD (measured 2026-12-19).
+
+Both stations are cut at every boundary either has, by exact subdivision, so that every boundary is
+a joint at the same $t$ on both. The pieces between joints are joined in order, each keeping its own
+exact parameter, and each piece's share of $v$ is its interval of $t$; nothing is reparameterized.
+So points of equal $t$ are joined at the joints, and between them as each piece's own parameter
+runs, which on an arc is not evenly in angle. Where the controls are set with no angle or curvature,
+the surface is the one OpenVSP builds from the same stations, and between free-form stations each
+patch is cubic around the body. A station's $t$ is its own, so it has the same layout in both its
+spans when both touch a free-form station.
+
+**Which points are joined is decided by the `t` the designer writes.** Labels that do not mark the
+neighbor's corresponding points twist the span: by 4.1° between two identical rounded squares when
+the free-form one's segments are labeled evenly, a third of a quarter each, and not at all when they
+are labeled with OpenVSP's layout above.
 
 ![one quarter of the hand-written square and its neighbor, unrolled, with lines joining points of equal t](img/oml_layout/t_twist.svg)
 
-The figure shows one quarter of a span unrolled flat, from a hand-written `bezier_spline` at
-x = 50 mm to a rounded rectangle at x = 100 mm, with the distance around the quarter (96 mm) running
-across. Each line joins the points of equal $t$ on the two stations, as the rule above joins them.
-On the left the free-form station's `t` was written evenly, so its corner takes $t$ from 1/3 to
-2/3 while the rectangle's corner takes 0.4 to 0.6: the lines through the corner lean and the
-surface twists there. On the right its `t` was written to OpenVSP's layout of the rectangle, so
-both corners take 0.4 to 0.6 and the lines run straight. The rule joins whatever `t` the file
-gives; writing `t` to match a neighbor is the tool's job (below, "A tool writes a free-form
-station's `t` from a neighbor").
+*Figure 25. One quarter of a span unrolled flat, from a hand-written `bezier_spline` at x = 50 mm to
+a rounded rectangle at x = 100 mm, with the distance around the quarter (96 mm) running across. Each
+line joins the points of equal $t$ on the two stations. Left: the free-form station's `t` was
+written evenly, so its corner takes $t$ from 1/3 to 2/3 while the rectangle's corner takes 0.4 to
+0.6; the lines through the corner lean, and the surface twists there. Right: its `t` was written to
+OpenVSP's layout of the rectangle, so both corners take 0.4 to 0.6 and the lines run straight.
+Writing `t` to match a neighbor is the labeling tool's job (below).*
 
-Every span that touches no free-form station keeps item 1's layout, even beside one: the project
+Two stations' boundaries within $10^{-7}$ of each other in $t$ are one boundary: a file holds labels
+to about eight digits, and two digits' rounding must not cut a sliver of a patch. Such points are
+joined where each is, and nothing is moved. Two points of one station that close are refused,
+naming the station.
+
+**Every span that touches no free-form station keeps item 1's layout, even beside one:** the project
 owner requires that a span's loft not change because a station elsewhere is free-form. A station
 that is not free-form, between a span touching a free-form station and an ordinary span, is
 therefore laid out in $t$ on one side and by item 1 on the other. Its set controls are fields over
 its own curve, so its two sides meet without a crease; its blank ones are found as "How blank
 controls are found" says (below).
 
-Which points are joined is then decided by the `t` the designer writes. Labels that do not mark the
-neighbor's corresponding points twist the span: by 4.1° between two identical rounded squares when
-the free-form one's segments are labeled evenly, a third of a quarter each, and not at all when
-they are labeled with OpenVSP's layout above. Two stations' boundaries within $10^{-7}$ of each
-other in $t$ are one boundary: a file holds labels to about eight digits, and two digits' rounding
-must not cut a sliver of a patch. Such points are joined where each is, and nothing is moved. Two
-points of one station that close are refused, naming the station.
-
-A rounded rectangle that does not key its corners (`key_corner` false) has its corner's two halves
-meet not at $t$ = 0.5 of the quarter but at the first half side's share of the quarter's two half
-sides, kept between 0.001 and 0.999, as OpenVSP does.
-
-A point next to a free-form station is laid out as a circle there is, its derivatives item 10's (**implemented**, IP-OML-101).
-Spans from a pointed and a blunt tip to three free-form sections have degree 5 to 7
-around the body, and are each one valid closed solid in FreeCAD (measured 2026-12-19). Two spans are refused, naming the span, while a question is open: a free-form
-station whose four sides carry different controls, or are found different in a blank run ([OQ-DES-OML95](#open-questions)); and one next to a
-spiral rounded rectangle ([OQ-DES-OML97](#open-questions)). A `polygon`'s vertex and a `bezier_spline`
-point whose two handles do not lie on one line on opposite sides of it take the shared direction
-of a sharp point (above). A free-form section with a cusp is refused whatever its controls until
-[OQ-DES-OML75](#open-questions) decides its tip (IP-OML-79).
+**Refused**, naming the span, while a question is open: a free-form station whose four sides carry
+different controls, or are found different in a blank run ([OQ-DES-OML95](#open-questions)); and one
+next to a spiral rounded rectangle ([OQ-DES-OML97](#open-questions)). A free-form section with a
+cusp is refused whatever its controls until [OQ-DES-OML75](#open-questions) decides its tip. A
+`polygon`'s vertex and a `bezier_spline` point whose two handles do not lie on one line on opposite
+sides of it take the shared direction of a sharp point (above).
 
 [`oml/free_form.py`](../../src/Fuselage/tools/oml/free_form.py) gives each section's segments their
 stretches of $t$, cuts them, and finds the quintic speed and the sharp points;
@@ -1809,65 +2213,68 @@ writes of today's nose and tail, read back, the surface is within 0.0003 mm (nos
 
 **A tool writes a free-form station's `t` from a neighbor** (decided 2026-12-16,
 [OQ-DES-OML38](#open-questions)), so that the designer need not know OpenVSP's layouts. It moves no
-point and changes only the labels. Each knot's `t` becomes the neighbor's $t$ at the point whose
-outward normal points the same way (rule G); where both stations have a straight stretch with that
-normal, the knot goes to the same fraction of the neighbor's stretch
-([oml_loft.md §4.4](../algorithms/oml_loft.md#44-labels-by-normal-direction-and-a-weighted-mean-of-two-labelings)).
-That joins side to side and
-corner to corner whatever the two stations' proportions: on today's tail, its 100 mm × 100 mm
-station written as a `bezier_spline` and labeled so lofts within 0.072 mm and 1.6° of the exact
-loft to the 30 mm × 60 mm station, its corners labeled exactly where OpenVSP labels the neighbor's,
-$t$ = 0.333 to 0.833 in the first quarter. Where the station has a straight stretch and the
-neighbor has none with its normal, as against a circle, rule G cannot place the stretch's knots;
-the whole station is then labeled by rule L instead, each knot at the neighbor's $t$ at the same
-fraction of the same quarter's length, and the tool says so, naming the station. A
-`hermite_spline`, whose curve moves with `t`, is first written as the `bezier_spline` of the same
-cubics, each point's handles where its slopes put them and every point marked smooth, and the tool
-says so, naming the station (decided 2026-12-15, [OQ-DES-OML40](#open-questions)). A sharp knot,
-a `polygon`'s vertex or a `bezier_spline` point whose handles do not lie on one line on opposite
-sides of it, has two normals, one for the segment before it and one for the segment after; it gets
-the neighbor's $t$ at the point whose normal bisects them (decided 2026-12-16,
-[OQ-DES-OML60](#open-questions)). That joins a vertex to the middle of the neighbor's corner
-whatever the two stations' proportions, which is where OpenVSP's own layout puts a sharp
-rectangle's corner: a 100 mm square `polygon`'s vertex goes to $t$ = 0.5 on the 30 mm × 60 mm
-station, and where the two have the same proportions the point it joins is the corner's nearest,
-4.14 mm from the vertex on a 10 mm corner. Where the neighbor's normal names no single point, the
-tool joins middle to middle (decided 2026-12-16, [OQ-DES-OML61](#open-questions)). A knot whose
-normal is that of one of the neighbor's straight stretches, where the station is not straight with
-that normal, gets the $t$ of the stretch's middle: a 30 mm × 60 mm `polygon`'s vertex beside the
-same rectangle with 10 mm chamfers goes to the chamfer's middle, 7.07 mm from it, its nearest point.
-Where the neighbor has a sharp point, the station's point whose normal bisects the range of
-directions the sharp point's normal turns through, a knot or not, is joined to it, and the knots
-whose normals fall within that range are labeled by length fraction between that point and the
-nearest knots rule G places on each side. A 100 mm square's rounded corner beside a 30 mm × 60 mm
-`polygon` then straddles the polygon's vertex, its middle on it, where rule L would put the whole
-corner on the side. The labels it
-writes are a field of the definition, which the designer can edit. Where the station has a neighbor on
-each side, the designer gives the tool a weight $w$ from 0 to 1, with no default, and each knot's
-label is $t = w\,t_{\text{after}} + (1 - w)\,t_{\text{before}}$, from the labels each neighbor
-calls for, the quarter points staying at 0, 1, 2 and 3 (decided 2026-12-16,
-[OQ-DES-OML39](#open-questions)). A station has one set of labels and two spans, so where its two
-neighbors are laid out differently no weight removes the twist; the weight places it. On today's
-nose with its first square written by hand, between the 85 mm circle and an identical square,
-$w$ = 0 leaves 0.95° in the span from the circle and 1.81° in the span to the square and $w$ = 1
-leaves 2.20° and 0.07°; the second falls steadily between, and the first is least, 0.71°, near
-$w$ = ¼ ([oml62_neighbor_weight.csv](../data/oml62_neighbor_weight.csv)). An end station takes no
-weight; at $w$ = 0 or 1 the neighbor that has no say is not looked at; a weight outside 0 to 1, or a missing one where it is needed, is refused, naming the
-station.
+point and changes only the labels, by these rules:
 
-The tool is [`oml_t_labels.py`](../../src/Fuselage/tools/oml_t_labels.py), built on
+| Rule | A knot that is | gets the neighbor's $t$ at |
+| --- | --- | --- |
+| G | smooth | the point whose outward normal points the same way; where both have a straight stretch with that normal, the same fraction of the neighbor's stretch ([oml_loft.md §4.4](../algorithms/oml_loft.md#44-labels-by-normal-direction-and-a-weighted-mean-of-two-labelings)) |
+| L | on a straight stretch whose normal the neighbor lacks, as against a circle | the same fraction of the same quarter's length, for the whole station; the tool says so, naming the station |
+| sharp (decided 2026-12-16, [OQ-DES-OML60](#open-questions)) | a `polygon` vertex or a kinked `bezier_spline` point, with two normals | the point whose normal bisects them |
+| middle (decided 2026-12-16, [OQ-DES-OML61](#open-questions)) | where the neighbor's normal names no single point | the middle of the neighbor's matching stretch |
+
+- **Rule G joins side to side and corner to corner whatever the two stations' proportions.**
+  **Example:** on today's tail, its 100 mm × 100 mm station written as a `bezier_spline` and labeled
+  so lofts within 0.072 mm and 1.6° of the exact loft to the 30 mm × 60 mm station, its corners
+  labeled exactly where OpenVSP labels the neighbor's, $t$ = 0.333 to 0.833 in the first quarter.
+- **The sharp rule joins a vertex to the middle of the neighbor's corner**, which is where OpenVSP's
+  own layout puts a sharp rectangle's corner. **Example:** a 100 mm square `polygon`'s vertex goes to
+  $t$ = 0.5 on the 30 mm × 60 mm station; where the two have the same proportions the point it joins
+  is the corner's nearest, 4.14 mm from the vertex on a 10 mm corner.
+- **The middle rule.** A knot whose normal is that of one of the neighbor's straight stretches, where
+  the station is not straight with that normal, gets the $t$ of the stretch's middle. **Example:** a
+  30 mm × 60 mm `polygon`'s vertex beside the same rectangle with 10 mm chamfers goes to the
+  chamfer's middle, 7.07 mm from it, its nearest point.
+- **Beside a neighbor's sharp point**, the station's point whose normal bisects the range of
+  directions the sharp point's normal turns through, a knot or not, is joined to it, and the knots
+  whose normals fall within that range are labeled by length fraction between that point and the
+  nearest knots rule G places on each side. **Example:** a 100 mm square's rounded corner beside a
+  30 mm × 60 mm `polygon` then straddles the polygon's vertex, its middle on it, where rule L would
+  put the whole corner on the side.
+- **A `hermite_spline`**, whose curve moves with `t`, is first written as the `bezier_spline` of the
+  same cubics, each point's handles where its slopes put them and every point marked smooth, and the
+  tool says so, naming the station (decided 2026-12-15, [OQ-DES-OML40](#open-questions)).
+
+**A station between two neighbors takes a weight** (decided 2026-12-16,
+[OQ-DES-OML39](#open-questions)). The designer gives the tool a weight $w$ from 0 to 1, with no
+default, and each knot's label is
+
+$$
+t = w\,t_{\text{after}} + (1 - w)\,t_{\text{before}},
+$$
+
+from the labels each neighbor calls for, the quarter points staying at 0, 1, 2 and 3. A station has
+one set of labels and two spans, so where its two neighbors are laid out differently no weight
+removes the twist; the weight places it. **Example:** on today's nose with its first square written
+by hand, between the 85 mm circle and an identical square, $w$ = 0 leaves 0.95° in the span from the
+circle and 1.81° in the span to the square, and $w$ = 1 leaves 2.20° and 0.07°; the second falls
+steadily between, and the first is least, 0.71°, near $w$ = ¼
+([oml62_neighbor_weight.csv](../data/oml62_neighbor_weight.csv)). An end station takes no weight; at
+$w$ = 0 or 1 the neighbor that has no say is not looked at; a weight outside 0 to 1, or a missing
+one where it is needed, is refused, naming the station.
+
+The labels the tool writes are a field of the definition, which the designer can edit. The tool is
+[`oml_t_labels.py`](../../src/Fuselage/tools/oml_t_labels.py), built on
 [`oml/t_labels.py`](../../src/Fuselage/tools/oml/t_labels.py). It writes the labeled definition to a
-new file, since a designer's comments live in the original (§2.3), and prints the labels for pasting.
-It labels against whatever the loft lays out in $t$: a circle, a rounded rectangle or another
-free-form station. Two directions within $10^{-6}$ rad are one to it, so that a side typed to eight
-digits still matches its neighbor's. Rule L goes by quarters, which a section with no point labeled
-$t$ = 1, 2 or 3 does not show; such a station is refused where rule L is needed, naming it
+new file, since a designer's comments live in the original (§2.3), and prints the labels for
+pasting. It labels against whatever the loft lays out in $t$: a circle, a rounded rectangle or
+another free-form station. Two directions within $10^{-6}$ rad are one to it, so that a side typed
+to eight digits still matches its neighbor's. Rule L goes by quarters, which a section with no point
+labeled $t$ = 1, 2 or 3 does not show; such a station is refused where rule L is needed, naming it
 ([OQ-DES-OML87](#open-questions)).
 
-OpenVSP's lengthwise controls are applied along the body, with the meaning §2.4 gives them.
+#### Each station sets, or leaves blank, its direction, its curvature and its continuity
 
-**Each station sets, or leaves blank, its direction, its curvature and its continuity** (decided
-2026-12-11). As in OpenVSP, every station of a definition may set the direction (θ, with its
+Decided 2026-12-11. As in OpenVSP, every station of a definition may set the direction (θ, with its
 strength $S$) and the curvature $K$ on each of its four sides, toward each neighbor, or leave either
 blank. A station between the ends also states its continuity: C0 (position only), C1 (direction
 too) or C2 (curvature too). The definition file already holds all of this
@@ -1879,262 +2286,169 @@ this section says.
 **Where the conditions leave a lengthwise curve free, the loft takes the least-jerk quintic, then
 the least-bending one** (decided 2026-12-15, [OQ-DES-OML56](#open-questions)). The conditions on a
 lengthwise curve are that it passes through every station, has every set slope and curvature, and
-keeps every continuity the stations state. They are kept exactly; among the quintic curves that
-meet them the loft takes the one of least integrated squared third derivative, and among those the
-one of least integrated squared second derivative, which is unique. It adds no condition of its
-own and does not depend on which end of the body comes first. Through blank stations the curve is
-the natural quintic spline, and every condition's influence on the surface decays away from it, by
-about 0.43 per span
+keeps every continuity the stations state. They are kept exactly. Among the quintic curves that meet
+them, the loft takes the one of least integrated squared third derivative (the jerk), and among
+those the one of least integrated squared second derivative (the bending), which is unique. It adds
+no condition of its own and does not depend on which end of the body comes first. Through blank
+stations the curve is the natural quintic spline, and every condition's influence on the surface
+decays away from it, by about 0.43 per span
 ([oml_loft.md §6.3](../algorithms/oml_loft.md#63-a-fixed-quintic-chosen-by-an-order-of-smoothness-measures),
-[§6.4](../algorithms/oml_loft.md#64-how-far-a-conditions-value-moves-the-curve)). OpenVSP gives
-each span only as many coefficients as conditions instead (§2.4 item 7), so where a control is
-blank the two surfaces differ, by up to 3.02 mm on five circles 20 mm apart; that is OpenVSP's
-departure (§2.2). With every control set there is no choice and the two agree.
+[§6.4](../algorithms/oml_loft.md#64-how-far-a-conditions-value-moves-the-curve)). OpenVSP gives each
+span only as many coefficients as conditions instead (§2.4, step 7), so where a control is blank the
+two surfaces differ, by up to 3.02 mm on five circles 20 mm apart; that is OpenVSP's departure
+(§2.2). With every control set there is no choice and the two agree.
 
-**The loft reports where it chose** (decided 2026-12-15, [OQ-DES-OML57](#open-questions)). For
-each run and side it reports the number of free parameters the conditions leave and, for each
-span, how many of them touch it; a span with none is fixed by the conditions, and no measure could
-change it. For each free span it also reports the largest distance, in mm, between the surface it
-builds and the least-degree curve, the rule of §2.4 item 7 wherever that rule does not depend on
-station order: how much of the span's shape is the loft's choice rather than the designer's
+**The loft reports where it chose** (decided 2026-12-15, [OQ-DES-OML57](#open-questions)). For each
+run and side it reports the number of free parameters the conditions leave and, for each span, how
+many of them touch it; a span with none is fixed by the conditions, and no measure could change it.
+For each free span it also reports the largest distance, in mm, between the surface it builds and
+the least-degree curve, the rule of §2.4 step 7 wherever that rule does not depend on station order:
+how much of the span's shape is the loft's choice rather than the designer's
 ([oml_loft.md §6.6](../algorithms/oml_loft.md#66-which-spans-the-conditions-fix)). The report is
-information; a free curve is built, never refused.
+information; a free curve is built, never refused. `loft.freedom_report` returns it.
 
-**How blank controls are found** (decided 2026-12-16, [OQ-DES-OML31](#open-questions)). Each
-side's run is solved whole, for every point of the section, not at the four sides alone. Every
-blank direction and curvature in the run is a fixed weighted sum of the run's own station sections
-plus its set controls; the weights are found once per run and side by the lengthwise rule above, and
-a weighted sum of exact sections is an exact section
-([oml_loft.md §6.7](../algorithms/oml_loft.md#67-blank-derivatives-as-weighted-sums-of-the-stations-sections)). Where a station sets some sides and leaves
-others blank, the run is solved with each side's settings and the two results are blended across
-the corner between them by the rule set controls use. So that points of different stations can be
-summed, the whole run shares one layout of pieces and parameter speeds; one layout per span would
-crease the surface along the lengthwise joints wherever the run includes a circle (0.6° on the
-nose). A run of spans that touch free-form stations shares OpenVSP's parameter $t$ (above), which is
-each station's own.
+**How blank controls are found** (decided 2026-12-16, [OQ-DES-OML31](#open-questions)). Each side's
+run is solved whole, for every point of the section, not at the four sides alone. Every blank
+direction and curvature in the run is a fixed weighted sum of the run's own station sections plus
+its set controls. The weights are found once per run and side by the lengthwise rule above, and a
+weighted sum of exact sections is an exact section
+([oml_loft.md §6.7](../algorithms/oml_loft.md#67-blank-derivatives-as-weighted-sums-of-the-stations-sections)).
+
+- **A run** is every span joined through stations that leave some side's direction or curvature to
+  be shared. A span with every control set is in no run, and is built as it would be without the
+  blank ones.
+- **The whole run shares one layout**, so that points of different stations can be summed: each
+  station is cut wherever any of them has a corner joint, and each piece's share of $v$ is its
+  length averaged over the run's stations, points left out. One layout per span would crease the
+  surface along the lengthwise joints wherever the run includes a circle (0.6° on the nose). A run
+  of spans that touch free-form stations shares OpenVSP's parameter $t$ (above), which is each
+  station's own. A sum of rational pieces has their common denominator, which is why a run's
+  patches have higher degrees than a set span's.
+- **A station that sets some sides and leaves others blank**: the run is solved with each side's
+  settings, and the two results are blended across the corner between them by the rule set controls
+  use. For now the blank sides count the two spans alike, as the set sides do, so that the corner
+  between them has no crease; how they are to be counted is [OQ-DES-OML78](#open-questions).
+- **Circles and points** whose sides are found differently are blended over a quarter as items 7 and
+  10 say ([OQ-DES-OML77](#open-questions)).
 
 ![the top right corner of a section between stations, solved two ways](img/oml_blank/corner.svg)
 
-The figure shows the top right corner of a section cut at x = 77.5 mm on a tail-like body with 2
-blank stations between its ends. The dashed line is the body the stations were taken from. Solving
-the run at the four sides alone and spreading the result over the corner (red) leaves the corner
-1.20 mm off that body; solving it for every point of the section (blue), the method above, leaves
-it 0.46 mm off.
+*Figure 26. The top-right corner of a section cut at x = 77.5 mm on a tail-like body with 2 blank
+stations between its ends; dashed, the body the stations were taken from. Solving the run at the
+four sides alone and spreading the result over the corner (red) leaves the corner 1.20 mm off that
+body; solving it for every point of the section (blue), the method above, leaves it 0.46 mm off.*
 
-A station that is not free-form, between a span touching a free-form station and an ordinary span,
-has no one layout for the run through it (decided 2026-12-16, [OQ-DES-OML37](#open-questions)).
-On each of its sides left blank, that run is solved along the lengthwise lines through the side
-midpoints only, which need no layout. The direction and curvature found there at the station
-become its angle, strength, slew and curvature on that side. A set curvature acts across the
-direction, in its plane with the normal, so the other two parts of the curvature vector, along the
-direction and out of that plane, are dropped. At a C2 station between spans of different lengths the
-strength differs toward the two by the ratio of the lengths, and the curvature by its square, since
-the derivatives there go as the spans' lengths. The station is then built as if they
-were set, and the runs before and after it end there and are solved separately. The ordinary span
-is then unchanged by the free-form station (0.0000 mm on today's nose with its first circle made
-free-form), but one value per side does not follow a section that changes shape: on that nose the
-surface is 3.18 mm and 16.1° from the whole-run solve of the same body with the circle exact. A run whose patches would exceed FreeCAD's degree limit of 25 is refused, naming the span:
-four spiral-corner stations of different proportions would need degree 67. A blank C1 station
-takes a step in curvature, since the least-jerk curve leaves it free on each side. Where every
-control is set, or every station is C0, the surface is OpenVSP's; from a smooth body, 16 blank
-stations bring it within 0.016 mm and 0.9°
+**A station between a free-form span and an ordinary one has no one layout for the run through it**
+(decided 2026-12-16, [OQ-DES-OML37](#open-questions)). On each of its sides left blank, that run is
+solved along the lengthwise lines through the side midpoints only, which need no layout.
+
+- The direction and curvature found there become the station's angle, strength, slew and curvature
+  on that side. A set curvature acts across the direction, in its plane with the normal, so the
+  other two parts of the curvature vector, along the direction and out of that plane, are dropped.
+- At a C2 station between spans of different lengths, the strength differs toward the two by the
+  ratio of the lengths, and the curvature by its square, since the derivatives there go as the
+  spans' lengths.
+- The station is then built as if those were set, and the runs before and after it end there and
+  are solved separately. The ordinary span is unchanged by the free-form station (0.0000 mm on
+  today's nose with its first circle made free-form), but one value per side does not follow a
+  section that changes shape: on that nose the surface is 3.18 mm and 16.1° from the whole-run solve
+  of the same body with the circle exact.
+
+A blank C1 station takes a step in curvature, since the least-jerk curve leaves it free on each side.
+Where every control is set, or every station is C0, the surface is OpenVSP's; from a smooth body, 16
+blank stations bring it within 0.016 mm and 0.9°
 ([oml31_blank_controls.csv](../data/oml31_blank_controls.csv)).
 
-In a run, each span counts by its length, not as one unit as OpenVSP counts it: the move of the
-section's center combined with the larger change in half width or half height, the measure the
-station's length scale uses (§2.4, step 4) (decided 2026-12-16, [OQ-DES-OML32](#open-questions)).
-Counting every span as one unit makes the surface overshoot next to a short span and, from a span
-about twice its neighbor's length, run backward along the body; by length it ran backward in no case
-measured, and follows a smooth body within 0.9 mm and 5.1° at every ratio of spans up to 9. A span
-whose surface still runs backward is refused, naming it. Behind a blunt tip that sets both its
-controls the rule bulges the surface a little beyond the stations: 52.3 mm of half width where the
-stations have 50 mm, on today's nose with its second station blank.
+**In a run, each span counts by its length** (decided 2026-12-16, [OQ-DES-OML32](#open-questions)),
+not as one unit as OpenVSP counts it: the move of the section's center combined with the larger
+change in half width or half height, the measure the station's length scale uses (§2.4, step 4,
+Figure 10). Counting every span as one unit makes the surface overshoot next to a short span and,
+from a span about twice its neighbor's length, run backward along the body. By length it ran
+backward in no case measured, and follows a smooth body within 0.9 mm and 5.1° at every ratio of
+spans up to 9. Behind a blunt tip that sets both its controls the rule bulges the surface a little
+beyond the stations: 52.3 mm of half width where the stations have 50 mm, on today's nose with its
+second station blank.
 
 ![the same five stations lofted with equal spans and with spans by distance](img/oml_blank/spacing.svg)
 
-The figure lofts the same five stations, at x = 0, 5, 50, 55 and 100 mm with half widths falling
-from 50 to 15 mm, where their controls are blank. Counting every span as one unit (left, OpenVSP's
-rule) makes the surface overshoot past the first station and cut across the body the stations were
-taken from (dashed). Counting each span by its length (right), the rule above, follows that body.
+*Figure 27. The same five stations, at x = 0, 5, 50, 55 and 100 mm with half widths falling from 50
+to 15 mm, lofted with their controls blank. Counting every span as one unit (left, OpenVSP's rule)
+makes the surface overshoot past the first station and cut across the body the stations were taken
+from (dashed). Counting each span by its length (right) follows that body.*
 
-A side that sets a curvature $K$ and leaves its direction blank bends along the section's outward
-normal, $\mathbf{E} = \ell K\,\hat{\mathbf{n}}$, the formula with θ = 0 (decided 2026-12-16,
-[OQ-DES-OML33](#open-questions)). OpenVSP instead reads whatever angle is stored in the blank field and
-overwrites it at each build, so it has no one surface there; the export writes such a side with the
-direction the loft finds set (§5).
+**A curvature set with the direction blank bends along the section's outward normal**,
+$\mathbf{E} = \ell K\,\hat{\mathbf{n}}$, the formula with θ = 0 (decided 2026-12-16,
+[OQ-DES-OML33](#open-questions)). OpenVSP instead reads whatever angle is stored in the blank field
+and overwrites it at each build, so it has no one surface there; the export writes such a side with
+the direction the loft finds set (§5).
 
-The loft solves blank controls in two steps. [`oml/lengthwise.py`](../../src/Fuselage/tools/oml/lengthwise.py)
-takes each side's settings and the spans' lengths and returns the weights, with no geometry.
-[`oml/loft.py`](../../src/Fuselage/tools/oml/loft.py) then forms the weighted sums of the run's
-exact pieces. A run is every span joined through stations that leave some side's direction or
-curvature to be shared. All its stations take one layout: each is cut wherever any of them has a
-corner joint, and each piece's share of $v$ is its length averaged over the run's stations, points
-left out. A sum of rational pieces has their common denominator, which is why a run's patches
-have higher degrees than a set span's. A span with every control set is in no run and is built as
-it would be without the blank ones. Where a circle's or a point's sides are found differently
-they are blended over its quarter as item 7 and item 10 say
-([OQ-DES-OML77](#open-questions)).
-
-At a station that sets some sides and leaves others blank, the blank sides for now count the two
-spans alike, as the set sides do, so that the corner between them has no crease; how they are to
-be counted is [OQ-DES-OML78](#open-questions).
-
-The loft refuses, naming the span or station: a run whose patches exceed degree 25, and a solved span
-whose surface runs backward along the body. `loft.freedom_report` returns, for
-each run and side, the free parameters, the spans each touches and each free span's largest
-distance from the least-degree curve. Built in FreeCAD, every kind of blank station measured
-gives one valid closed solid, its patches within 10⁻¹³ mm of the weighted sums evaluated
-directly, with no crease above 2 × 10⁻⁶° except across a station stated C0 and along the joints
+**How it is built.** [`oml/lengthwise.py`](../../src/Fuselage/tools/oml/lengthwise.py) takes each
+side's settings and the spans' lengths and returns the weights, with no geometry.
+[`oml/loft.py`](../../src/Fuselage/tools/oml/loft.py) then forms the weighted sums of the run's exact
+pieces. The loft refuses, naming the span or station: a run whose patches exceed degree 25 (four
+spiral-corner stations of different proportions would need degree 67), and a solved span whose
+surface runs backward along the body. Built in FreeCAD, every kind of blank station measured gives
+one valid closed solid, its patches within 10⁻¹³ mm of the weighted sums evaluated directly, with no
+crease above 2 × 10⁻⁶° except across a station stated C0 and along the joints
 [OQ-DES-OML76](#open-questions) describes.
-
-**The lengthwise derivative field is evaluated exactly, never sampled** (decided 2026-12-01).
-At every joined point, $\mathbf{D}$ and $\mathbf{E}$ are computed from the formula in §2.4, step 5,
-at that point's own section parameter. OpenVSP instead samples them at its re-approximated
-section's junctions and interpolates with a spline; the construction does not reproduce that, nor
-the re-approximation behind it. The project builds exact geometry in FreeCAD, and this departure
-from OpenVSP is at most 0.0012 mm on today's nose and 0.0098 mm on its tail.
-
-**Angles are measured from each section's true outward normal** (decided 2026-12-01,
-[OQ-DES-OML10](#open-questions)), not from OpenVSP's assumed circle $\hat{\mathbf{w}}(t)$ (§2.4,
-step 2). The surface therefore leaves every station in the plane of the body axis and the
-section's own normal, with no sideways lean. Where θ or K is nonzero on a rounded rectangle, it
-differs from OpenVSP's evaluation of the same definition (0.52 mm on today's tail as authored),
-and the export closes that gap with added stations (§5).
-
-**On a cubic free-form section the true normal is replaced by the turned derivative over a
-quintic speed** (decided 2026-12-15, [OQ-DES-OML35](#open-questions)). A `hermite_spline` or
-`bezier_spline` segment $\mathbf{C}(f)$ has the true unit normal $J\mathbf{C}'/\lvert\mathbf{C}'\rvert$,
-where $J$ turns a vector a quarter turn outward; its length $\lvert\mathbf{C}'\rvert$ is the square
-root of a polynomial, so no NURBS patch holds the surface it gives. At a station of those types that
-sets a nonzero angle or curvature, $\hat{\mathbf{n}} = J\mathbf{C}'(f)/s(f)$ instead, where $s$ is,
-on each segment, the quintic equal to $\lvert\mathbf{C}'\rvert$ and to its first and second
-derivatives at both ends. Its direction is the true normal's everywhere and its length departs from
-1 by under 0.0004% on the cases measured, so the surface adds no crease and no curvature step along
-a knot line and lies within 0.00002 mm of the true-normal surface. A segment whose quintic is not
-positive everywhere is refused, naming the station. Every other cubic free-form station keeps its
-segments' polynomial form. Where both stations of a span use it the patch is degree 13 around the
-body ([oml_loft.md §3.4](../algorithms/oml_loft.md#34-a-stand-in-for-the-unit-normal-on-a-cubic-segment)); above FreeCAD's limit of 25 the loft refuses the patch, naming it. A segment with a handle of zero
-length has no speed at that end and is refused the same way. A slew's part runs along the segment's
-own direction, the same derivative over the same quintic.
-
-**Each control is constant along each straight side.** A station's four values of each control
-apply along the whole straight run of their side, and change only across the corners. OpenVSP
-instead splines the four values around the whole section, which carries a difference between sides
-through the straight runs and curves them.
-
-**Across a corner, the derivatives' components follow the quintic smoothstep** (decided
-2026-12-05, [OQ-DES-OML11](#open-questions)). Write each side's derivatives in the local frame of
-the body axis $\hat{\mathbf{p}}$ and the section's true outward normal $\hat{\mathbf{n}}$:
-$\mathbf{d} = S(\cos\theta\,\hat{\mathbf{p}} + \sin\theta\,\hat{\mathbf{n}})$ and
-$\mathbf{e} = K(\cos\theta\,\hat{\mathbf{n}} - \sin\theta\,\hat{\mathbf{p}})$. Across a corner
-between sides $a$ and $b$,
-
-$$
-\mathbf{D} = \ell\,\big[(1 - g)\,\mathbf{d}_a + g\,\mathbf{d}_b\big], \qquad
-\mathbf{E} = \ell\,\big[(1 - g)\,\mathbf{e}_a + g\,\mathbf{e}_b\big], \qquad
-g = 10\psi^3 - 15\psi^4 + 6\psi^5 ,
-$$
-
-where ψ ∈ [0, 1] is the corner's own parameter: on a rounded rectangle the arc's own rational
-parameter $t$, on a circle the quarter's own parameter, so that the field belongs to the station's
-geometry and not to a span's $v$ (item 6 above). The four coefficients $S\cos\theta$, $S\sin\theta$,
-$-K\sin\theta$ and $K\cos\theta$ are what is blended, each a polynomial of degree 5 in ψ, so the
-field is rational on the arc's own weights and FreeCAD holds it exactly. Where a corner's two sides
-agree the field is constant around it.
-
-$g$ has zero first and second derivatives at both ends. So the controls add no crease and no step
-in curvature around the section at a corner's ends; the only steps are the ones the section's own
-geometry makes. It is the same rule at every corner: no simpler spread can be chosen.
-
-What a blend of components gives mid-corner is not a blend of angle and strength. On today's tail,
-at station 2 between its right and bottom sides, the surface leaves mid-corner at −17.6°, where
-interpolating the angle would give −21.25°, with strength 1 % lower; two sides 90° apart in angle
-would blend to a strength 29 % low mid-corner. A corner whose sides differ also bends the sections
-near it tighter than the stations, by how far its sides' controls carry the corner's two ends
-apart along the body (§3.8): 0.229 mm⁻¹ against the stations' 0.1 on today's tail. On a spiral
-corner's transitions the field is exact, since each is a Pythagorean-hodograph quintic whose unit
-normal is rational (§3.6; decided 2026-12-06, [OQ-DES-OML14](#open-questions)).
-
-**Across a spiral corner, ψ is linear in each piece, with its rate matched at the inner joints**
-(decided 2026-12-07, [OQ-DES-OML17](#open-questions)). A spiral corner's transition, arc and
-mirrored transition each have their own parameter $\tau \in [0, 1]$, taken before any reweighting
-(item 8), which changes neither shape nor field. ψ runs over the whole corner:
-
-$$
-\psi = a\,\tau \ \text{(transition)}, \qquad
-\psi = a + b\,\tau \ \text{(arc)}, \qquad
-\psi = 1 - a + a\,\tau \ \text{(mirrored transition)},
-$$
-
-$$
-\frac{a}{\sigma_T} = \frac{b}{\sigma_A}, \quad 2a + b = 1
-\quad\Longrightarrow\quad
-a = \frac{1}{2 + \sigma_A/\sigma_T}, \qquad b = 1 - 2a ,
-$$
-
-where $\sigma_T$ is the transition's parameter speed at its arc end and $\sigma_A$ the arc's at its
-ends (m per unit of τ; equal at both ends of the symmetric arc). Each piece's τ is taken in the
-direction ψ runs, so the mirrored transition's runs from its arc end to its side. ψ's rate along the section, $\mathrm{d}\psi/\mathrm{d}s$, is then continuous
-at both inner joints, so the controls' rate of change does not step there. At the outer joints
-$g$'s zero first and second derivatives make ψ's rate irrelevant. A corner too shallow to have an
-arc has $b = 0$ and $a = \tfrac{1}{2}$, its two transitions alike. ψ is linear in each piece's
-parameter, so the spread keeps degree 5 there and a patch keeps the degrees of item 8: 16 beside an
-arc, 18 between two spiral corners.
-
-The sections' curvature still steps slightly along each inner joint's line between stations, by
-about 3 % of 1/R in the case measured (§3.8, "The spread across a spiral corner"). Most of that is
-the station's own step in dκ/ds where a transition meets its arc, carried into the sections
-wherever the field's normal component changes; no rule for ψ that spreads over the transitions
-removes it.
-
-**What this gives: flat-wrap side panels.** Between two stations whose sides are joined side to
-side, with the true-normal reference and controls constant along each side, the derivatives'
-components off a side's own direction are the same at every point along it. So the side panel is
-a general cylinder along that direction, curved only along the body, for any angle, strength and
-curvature at either station. It needs the two sides to be parallel: no keystone, skew or rotation
-between the stations. The measurement that established these conditions is in OQ-DES-OML10's
-evidence.
-
-The FreeCAD
-surface therefore differs from OpenVSP's between stations wherever OpenVSP overshoots, by what the
-equivalence check (§6) reports.
 
 ### 3.4 Requirements on the solid
 
-The OML solid must:
+The OML solid must meet seven requirements. The cowls and every other part are cut from it, so each
+is a condition those cuts rely on.
 
-1. be a closed, valid solid at every `U` the sweep covers. The loft solves no constraint for
-   this: its patches share their edges because the controls are fields over the stations' points
-   (§3.3 item 6), and at a sharp point, where a field would have two values, both sides take one
-   shared direction (§3.3);
-2. be exactly symmetric about every specified mirror plane;
-3. meet every mirror plane square, to a tolerance fixed by the same measurement that sets the
-   equivalence tolerances (§6);
-4. survive the cowl construction's booleans at every `U` the sweep covers, the property
-   `oml_blank`'s conditioning currently provides ([OQ-DES-CW17](cowl.md#open-questions));
-5. carry no curvature, across the section or along it, beyond what the definition's
-   cross-sections and loft controls imply (§3.3);
-6. make every side panel between the straight sides of consecutive stations a flat wrap, curved
-   only along the body, for any tangents set at the bulkheads, wherever the two sides are parallel
-   (decided 2026-12-01, [OQ-DES-OML10](#open-questions); the conditions are in §3.3);
-7. keep, in every span, every symmetry that all the stations shaping it share: a mirror plane
-   through the body axis or a rotation about it that maps each of those stations to itself, its
-   cross-section and its loft controls alike, maps the span's surface to itself. Where both of the
-   span's stations set their controls, the stations shaping it are those two. Where a control is left
-   blank, they are every station of that side's run, its end stations included (§3.3), since a blank
-   value is worked out from all of them (decided 2026-12-16,
-   [OQ-DES-OML42](#open-questions)). Reflection turns a slew the other way around
-   the section, so a station whose slew is nonzero where a plane crosses it is not mapped to itself
-   by that plane, whatever symmetry it names (§2.3, §3.3 "The slew"). A series of stations that all have a symmetry
-   therefore gives a loft that has it, and a span between two circles is symmetric under every
-   rotation about the axis and every mirror plane through it (set 2026-12-04). Item 2 makes the
-   specified mirror planes exact by construction (§3.2); this item covers every other symmetry,
-   such as a circle's, which no finite set of mirror planes builds. The loft's layout meets it
-   through §3.3's rule that both circles of a span share one layout (§3.8). A symmetry only some of
-   a run's stations have is not kept in general, and the loft adds no constraint to keep it: a blank
-   control imposes none. So a span between two circles in a run that reaches a square comes out out
-   of round, by up to 0.102 mm on today's nose with every control blank. A designer who needs it
-   round sets the circle's controls, which ends the run there.
+1. **A closed, valid solid** at every `U` the sweep covers. The loft solves no constraint for this:
+   its patches share their edges because the controls are fields over the stations' points (§3.3
+   item 6), and at a sharp point, where a field would have two values, both sides take one shared
+   direction (§3.3, "A sharp point takes one direction its two sides share").
+2. **Exactly symmetric** about every specified mirror plane, which building one cell and reflecting
+   it gives by construction (§3.2).
+3. **Square to every mirror plane**, to a tolerance fixed by the same measurement that sets the
+   equivalence tolerances (§6); §3.2's Figure 18 shows why.
+4. **Robust under the cowl construction's Booleans** at every `U` the sweep covers, the property
+   `oml_blank`'s conditioning currently provides ([OQ-DES-CW17](cowl.md#open-questions)).
+5. **No curvature beyond the definition's**, across the section or along it: none beyond what the
+   cross-sections and loft controls imply (§3.3).
+6. **Flat-wrap side panels.** Every side panel between the straight sides of consecutive stations is
+   a flat wrap, curved only along the body, for any tangents set at the bulkheads, wherever the two
+   sides are parallel (decided 2026-12-01, [OQ-DES-OML10](#open-questions); the conditions are in
+   §3.3, "What this gives: flat-wrap side panels").
+7. **Every symmetry the shaping stations share is kept** in every span (decided 2026-12-16,
+   [OQ-DES-OML42](#open-questions); set for circles 2026-12-04). Detailed below.
+
+**Item 7 in detail.** A symmetry here is a mirror plane through the body axis, or a rotation about
+it, that maps a station to itself, its cross-section and its loft controls alike. If every station
+shaping a span has such a symmetry, the span's surface must have it too. Which stations shape a
+span depends on its controls:
+
+- where both of the span's stations set their controls, the stations shaping it are those two;
+- where a control is left blank, they are every station of that side's run, its end stations
+  included (§3.3, "How blank controls are found"), since a blank value is worked out from all of
+  them.
+
+Reflection turns a slew the other way around the section, so a station whose slew is nonzero where
+a plane crosses it is not mapped to itself by that plane, whatever symmetry it names (§2.3; §3.2,
+"Under a mirror plane, no slew may break the body's symmetry"). So a series of stations that all
+have a symmetry gives a loft that has it, and a span between two circles is symmetric under every
+rotation about the axis and every mirror plane through it.
+
+Item 2 makes the specified mirror planes exact by construction; item 7 covers every other symmetry,
+such as a circle's, which no finite set of mirror planes builds. The loft's layout meets it through
+§3.3's rule that both circles of a span share one layout (item 3; measured in §3.8).
+
+**A symmetry only some of a run's stations have is not kept in general,** and the loft adds no
+constraint to keep it: a blank control imposes none. So a span between two circles, in a run that
+reaches a square, comes out slightly out of round: by up to 0.102 mm on today's nose with every
+control blank. A designer who needs it round sets the circle's controls, which ends the run there.
+
+![on today's nose with the 85 mm circle's controls blank, the line through a corner leaves that circle steeper than the line through a side's middle](img/oml_layout/run_symmetry.svg)
+
+*Figure 28. Why a run that reaches a square does not keep a circle's roundness. Schematic, not to
+scale: on today's nose with the 85 mm circle's controls blank, the solve works out the slope around
+the circle from every station of the run, the square included. The lengthwise line through the
+square's corner therefore leaves the circle more steeply than the line through a side's middle, and
+the span before the circle is not exactly round. Setting the circle's controls ends the run at the
+circle and keeps the span round.*
 
 ### 3.5 Approximated cross-sections — the superellipse
 

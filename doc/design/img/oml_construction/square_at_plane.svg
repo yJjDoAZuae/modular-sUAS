@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 400" role="img" preserveAspectRatio="xMidYMid meet"><title>a cell's outline meeting a mirror plane square reflects into a smooth curve; one meeting it off square reflects into a crease</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+text.lbl   { font-family:monospace; font-size:10px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:10px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:10px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:10px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:10px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:10px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:11px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+}
+</style>
+<line class="rule" x1="110.00" y1="200.00" x2="320.00" y2="200.00"/>
+<text class="lbl" x="322.0" y="204.0" text-anchor="start">z = 0</text>
+<path class="teal" d="M130.00,90.00 L132.19,90.02 L134.37,90.09 L136.56,90.20 L138.74,90.35 L140.92,90.54 L143.09,90.78 L145.26,91.06 L147.42,91.39 L149.58,91.76 L151.73,92.17 L153.87,92.62 L156.00,93.12 L158.12,93.65 L160.23,94.23 L162.32,94.86 L164.41,95.52 L166.48,96.22 L168.53,96.97 L170.58,97.76 L172.60,98.58 L174.61,99.45 L176.60,100.36 L178.57,101.30 L180.52,102.29 L182.46,103.31 L184.37,104.37 L186.26,105.47 L188.13,106.61 L189.97,107.79 L191.79,109.00 L193.59,110.24 L195.36,111.53 L197.11,112.84 L198.83,114.19 L200.52,115.58 L202.18,117.00 L203.82,118.45 L205.43,119.93 L207.00,121.45 L208.55,123.00 L210.07,124.57 L211.55,126.18 L213.00,127.82 L214.42,129.48 L215.81,131.17 L217.16,132.89 L218.47,134.64 L219.76,136.41 L221.00,138.21 L222.21,140.03 L223.39,141.87 L224.53,143.74 L225.63,145.63 L226.69,147.54 L227.71,149.48 L228.70,151.43 L229.64,153.40 L230.55,155.39 L231.42,157.40 L232.24,159.42 L233.03,161.47 L233.78,163.52 L234.48,165.59 L235.14,167.68 L235.77,169.77 L236.35,171.88 L236.88,174.00 L237.38,176.13 L237.83,178.27 L238.24,180.42 L238.61,182.58 L238.94,184.74 L239.22,186.91 L239.46,189.08 L239.65,191.26 L239.80,193.44 L239.91,195.63 L239.98,197.81 L240.00,200.00"/>
+<path class="ghost" d="M130.00,310.00 L132.19,309.98 L134.37,309.91 L136.56,309.80 L138.74,309.65 L140.92,309.46 L143.09,309.22 L145.26,308.94 L147.42,308.61 L149.58,308.24 L151.73,307.83 L153.87,307.38 L156.00,306.88 L158.12,306.35 L160.23,305.77 L162.32,305.14 L164.41,304.48 L166.48,303.78 L168.53,303.03 L170.58,302.24 L172.60,301.42 L174.61,300.55 L176.60,299.64 L178.57,298.70 L180.52,297.71 L182.46,296.69 L184.37,295.63 L186.26,294.53 L188.13,293.39 L189.97,292.21 L191.79,291.00 L193.59,289.76 L195.36,288.47 L197.11,287.16 L198.83,285.81 L200.52,284.42 L202.18,283.00 L203.82,281.55 L205.43,280.07 L207.00,278.55 L208.55,277.00 L210.07,275.43 L211.55,273.82 L213.00,272.18 L214.42,270.52 L215.81,268.83 L217.16,267.11 L218.47,265.36 L219.76,263.59 L221.00,261.79 L222.21,259.97 L223.39,258.13 L224.53,256.26 L225.63,254.37 L226.69,252.46 L227.71,250.52 L228.70,248.57 L229.64,246.60 L230.55,244.61 L231.42,242.60 L232.24,240.58 L233.03,238.53 L233.78,236.48 L234.48,234.41 L235.14,232.32 L235.77,230.23 L236.35,228.12 L236.88,226.00 L237.38,223.87 L237.83,221.73 L238.24,219.58 L238.61,217.42 L238.94,215.26 L239.22,213.09 L239.46,210.92 L239.65,208.74 L239.80,206.56 L239.91,204.37 L239.98,202.19 L240.00,200.00"/>
+<circle class="dotk" cx="130.00" cy="200.00" r="2.4"/>
+<circle class="dot" cx="240.00" cy="200.00" r="2.6"/>
+<text class="plbl" x="120.0" y="30.0" text-anchor="start">centered on z = 0: meets it square</text>
+<text class="lbl" x="120.0" y="44.0" text-anchor="start">the reflection continues it smoothly</text>
+<line class="green" x1="240.00" y1="200.00" x2="240.00" y2="165.50"/>
+<path class="hgreen" d="M240.00,160.00 L242.52,166.00 L237.48,166.00 Z"/>
+<line class="green" x1="240.00" y1="200.00" x2="240.00" y2="234.50"/>
+<path class="hgreen" d="M240.00,240.00 L237.48,234.00 L242.52,234.00 Z"/>
+<text class="xlbl" x="252.0" y="170.0" text-anchor="start">tangent</text>
+<text class="xlbl" x="252.0" y="238.0" text-anchor="start">its image's</text>
+<line class="rule" x1="530.00" y1="200.00" x2="740.00" y2="200.00"/>
+<text class="lbl" x="742.0" y="204.0" text-anchor="start">z = 0</text>
+<path class="teal" d="M550.00,52.38 L552.67,52.41 L555.34,52.51 L558.01,52.67 L560.68,52.90 L563.33,53.19 L565.98,53.55 L568.62,53.97 L571.25,54.45 L573.87,55.00 L576.47,55.61 L579.06,56.28 L581.63,57.02 L584.18,57.82 L586.71,58.68 L589.22,59.61 L591.70,60.59 L594.16,61.63 L596.60,62.74 L599.01,63.90 L601.38,65.12 L603.73,66.39 L606.05,67.73 L608.33,69.12 L610.58,70.56 L612.79,72.06 L614.97,73.62 L617.11,75.22 L619.21,76.88 L621.26,78.58 L623.28,80.34 L625.25,82.14 L627.18,84.00 L629.06,85.90 L630.89,87.84 L632.68,89.83 L634.42,91.86 L636.11,93.93 L637.75,96.04 L639.33,98.19 L640.87,100.38 L642.35,102.61 L643.77,104.87 L645.14,107.17 L646.45,109.50 L647.71,111.86 L648.91,114.24 L650.05,116.66 L651.13,119.11 L652.15,121.58 L653.11,124.07 L654.01,126.59 L654.85,129.13 L655.63,131.68 L656.35,134.26 L657.00,136.85 L657.59,139.46 L658.11,142.08 L658.57,144.71 L658.97,147.36 L659.30,150.01 L659.57,152.67 L659.77,155.34 L659.91,158.00 L659.99,160.68 L660.00,163.35 L659.94,166.02 L659.82,168.69 L659.63,171.36 L659.38,174.02 L659.07,176.68 L658.69,179.32 L658.24,181.96 L657.74,184.58 L657.16,187.19 L656.53,189.79 L655.83,192.37 L655.07,194.93 L654.25,197.48 L653.37,200.00"/>
+<path class="ghost" d="M550.00,347.62 L552.67,347.59 L555.34,347.49 L558.01,347.33 L560.68,347.10 L563.33,346.81 L565.98,346.45 L568.62,346.03 L571.25,345.55 L573.87,345.00 L576.47,344.39 L579.06,343.72 L581.63,342.98 L584.18,342.18 L586.71,341.32 L589.22,340.39 L591.70,339.41 L594.16,338.37 L596.60,337.26 L599.01,336.10 L601.38,334.88 L603.73,333.61 L606.05,332.27 L608.33,330.88 L610.58,329.44 L612.79,327.94 L614.97,326.38 L617.11,324.78 L619.21,323.12 L621.26,321.42 L623.28,319.66 L625.25,317.86 L627.18,316.00 L629.06,314.10 L630.89,312.16 L632.68,310.17 L634.42,308.14 L636.11,306.07 L637.75,303.96 L639.33,301.81 L640.87,299.62 L642.35,297.39 L643.77,295.13 L645.14,292.83 L646.45,290.50 L647.71,288.14 L648.91,285.76 L650.05,283.34 L651.13,280.89 L652.15,278.42 L653.11,275.93 L654.01,273.41 L654.85,270.87 L655.63,268.32 L656.35,265.74 L657.00,263.15 L657.59,260.54 L658.11,257.92 L658.57,255.29 L658.97,252.64 L659.30,249.99 L659.57,247.33 L659.77,244.66 L659.91,242.00 L659.99,239.32 L660.00,236.65 L659.94,233.98 L659.82,231.31 L659.63,228.64 L659.38,225.98 L659.07,223.32 L658.69,220.68 L658.24,218.04 L657.74,215.42 L657.16,212.81 L656.53,210.21 L655.83,207.63 L655.07,205.07 L654.25,202.52 L653.37,200.00"/>
+<circle class="dotk" cx="550.00" cy="162.38" r="2.4"/>
+<circle class="dot" cx="653.37" cy="200.00" r="2.6"/>
+<text class="plbl" x="540.0" y="30.0" text-anchor="start">centered 17.1 mm above: 20° off square</text>
+<text class="lbl" x="540.0" y="44.0" text-anchor="start">the reflection makes a 40° crease</text>
+<line class="green" x1="653.37" y1="200.00" x2="665.17" y2="167.58"/>
+<path class="hgreen" d="M667.05,162.41 L667.36,168.91 L662.63,167.19 Z"/>
+<line class="green" x1="653.37" y1="200.00" x2="665.17" y2="232.42"/>
+<path class="hgreen" d="M667.05,237.59 L662.63,232.81 L667.36,231.09 Z"/>
+<text class="xlbl" x="665.4" y="170.0" text-anchor="start">tangent</text>
+<text class="xlbl" x="665.4" y="238.0" text-anchor="start">its image's</text>
+<text class="lbl" x="420.0" y="388.0" text-anchor="middle">teal: a 100 mm circle's arc down to the plane, the cell's outline; dashed: its reflection in z = 0; black dot: the center</text>
+</svg>

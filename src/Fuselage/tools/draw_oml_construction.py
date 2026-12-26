@@ -1,0 +1,540 @@
+"""The figures of `doc/design/oml.md` section 3, the exact construction in FreeCAD, drawn by the
+construction's own code.
+
+Section 3 says how FreeCAD builds the solid from the definition. Each figure here is drawn from
+the functions that build it (`oml.sections` and its neighbors), not from a separate sketch, so a
+figure cannot show a shape the construction does not make:
+
+  * `section_types.svg` (3.1) -- one of each cross-section type the construction builds, each
+    100 mm across, grouped by what "exact" means for it.
+  * `square_at_plane.svg` (3.2) -- a circle centered on a mirror plane reflects smoothly; one
+    centered off it reflects into a crease.
+  * `fuse_by_halves.svg` (3.2) -- the three Booleans that fuse a body with its copy across a plane
+    it nearly lies on (a schematic).
+  * `pieces.svg` (3.3) -- the matched pieces of the nose's span from its circle to its square.
+  * `corner_spread.svg` (3.3) -- the quintic smoothstep, and the angle and strength it gives across
+    tail station 2's corner.
+
+Geometry is in meters until it is placed on the page; labels are in millimeters, the unit a
+reader of the part works in.
+
+    uv run python src/Fuselage/tools/draw_oml_construction.py [--out DIR]
+
+Writes `doc/design/img/oml_construction/*.svg` by default.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+import numpy as np
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+from draw_oml_loft import Svg  # noqa: E402
+from oml import definition as od  # noqa: E402
+from oml import sections as sc  # noqa: E402
+
+IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "oml_construction"
+
+MM = 1000.0
+
+_CORNERS = list(od.Corner)
+# A free-form outline in fractions of the width and height, with the t of each point.
+_FREE_POINTS = ((0.5, 0.0), (0.3, -0.5), (-0.3, -0.5), (-0.5, 0.0), (-0.2, 0.5), (0.2, 0.5))
+_FREE_T = (0.0, 0.75, 1.25, 2.0, 2.75, 3.25)
+_BEZIER_POINTS = (
+    (0.5, 0.0),
+    (0.5, -0.3),
+    (0.3, -0.5),
+    (0.0, -0.5),
+    (-0.3, -0.5),
+    (-0.5, -0.3),
+    (-0.5, 0.0),
+    (-0.5, 0.15),
+    (-0.2, 0.5),
+    (0.0, 0.5),
+    (0.2, 0.5),
+    (0.5, 0.15),
+)
+
+INTENT, CURVE, FITTED, PUBLISHED = (
+    "exact to intent",
+    "exact to the curve",
+    "approximated (fitted)",
+    "from the publication",
+)
+
+# name, values, how exact it is, and the builder
+SECTION_TYPES: tuple[tuple[str, str, str, Callable[[], sc.Section]], ...] = (
+    ("point", "a vertex", INTENT, lambda: sc.Section(())),
+    ("circle", "diameter 100 mm", INTENT, lambda: sc.circle(0.1)),
+    ("ellipse", "100 × 70 mm", INTENT, lambda: sc.ellipse(od.Ellipse(0.1, 0.07))),
+    (
+        "rounded_rectangle",
+        "100 × 80 mm, r 10 mm",
+        INTENT,
+        lambda: sc.rounded_rectangle(
+            od.RoundedRectangle(0.1, 0.08, dict.fromkeys(_CORNERS, 0.01), 0, 0, 0.5, True), "s"
+        ),
+    ),
+    (
+        "spiral_rounded_rectangle",
+        "r 15 mm, transitions 15 mm",
+        INTENT,
+        lambda: sc.spiral_rounded_rectangle(
+            od.SpiralRoundedRectangle(
+                0.1, 0.08, dict.fromkeys(_CORNERS, 0.015), dict.fromkeys(_CORNERS, 0.015)
+            ),
+            "s",
+        ),
+    ),
+    (
+        "polygon",
+        "six points",
+        CURVE,
+        lambda: sc.free_form(od.Polygon(0.1, 0.08, _FREE_POINTS, _FREE_T), "s"),
+    ),
+    (
+        "hermite_spline",
+        "the same six points",
+        CURVE,
+        lambda: sc.free_form(od.HermiteSpline(0.1, 0.08, _FREE_POINTS, _FREE_T), "s"),
+    ),
+    (
+        "bezier_spline",
+        "four smooth segments",
+        CURVE,
+        lambda: sc.free_form(
+            od.BezierSpline(0.1, 0.08, _BEZIER_POINTS, (0.0, 1.0, 2.0, 3.0), (True,) * 4), "s"
+        ),
+    ),
+    (
+        "superellipse",
+        "exponents 2.5 top, 5 bottom",
+        FITTED,
+        lambda: sc.superellipse(od.SuperEllipse(0.1, 0.08, 2.5, 2.5, 5.0, 5.0)),
+    ),
+    (
+        "naca_4_digit",
+        "NACA 4414, chord 100 mm",
+        PUBLISHED,
+        lambda: sc.airfoil_section(
+            od.Naca4Digit(
+                chord_m=0.1,
+                thickness=0.14,
+                sharp_trailing_edge=False,
+                camber=0.04,
+                camber_position=0.4,
+            )
+        ),
+    ),
+)
+
+_CLASS_STYLE = {INTENT: "teal", CURVE: "purple", FITTED: "red", PUBLISHED: "green"}
+_CLASS_TEXT = {INTENT: "plbl", CURVE: "nclbl", FITTED: "gclbl", PUBLISHED: "xlbl"}
+
+
+def outline(section: sc.Section, n: int = 40) -> np.ndarray:
+    """Points around a section, segment by segment, as the construction evaluates it."""
+    if section.is_point:
+        return np.zeros((1, 2))
+    return np.array(
+        [g.point(f) for g in section.segments for f in np.linspace(0.0, 1.0, n, endpoint=False)]
+    )
+
+
+def fig_section_types(out: Path) -> Path:
+    W, H = 900, 420
+    svg = Svg(
+        W,
+        H,
+        "one of each cross-section type the construction builds, each 100 mm across, colored by "
+        "what exact means for it",
+    )
+    k = 1.15  # px per mm
+    cols = 5
+    for n, (name, values, kind, build) in enumerate(SECTION_TYPES):
+        cx, cy = 90 + 180 * (n % cols), 120 + 175 * (n // cols)
+        pts = outline(build())
+        svg.line((cx - 62, cy), (cx + 62, cy), "join")
+        svg.line((cx, cy - 52), (cx, cy + 52), "join")
+        if len(pts) == 1:
+            svg.dot((cx, cy), "dotk", 3.5)
+        else:
+            svg.path([(cx + y * MM * k, cy - z * MM * k) for y, z in pts], "secf", close=True)
+            svg.path(
+                [(cx + y * MM * k, cy - z * MM * k) for y, z in pts], _CLASS_STYLE[kind], close=True
+            )
+        svg.text((cx, cy + 66), name, _CLASS_TEXT[kind], "middle")
+        svg.text((cx, cy + 78), values, "lbl", "middle")
+    x = 16
+    for kind in (INTENT, CURVE, FITTED, PUBLISHED):
+        svg.line((x, 22), (x + 22, 22), _CLASS_STYLE[kind])
+        svg.text((x + 28, 26), kind, _CLASS_TEXT[kind])
+        x += 46 + 7 * len(kind)
+    svg.text(
+        (W - 16, H - 10), "drawn by oml.sections; gray cross: the station's center", "lbl", "end"
+    )
+    return svg.save(out, "section_types.svg")
+
+
+# ---------------------------------------------------------------- 3.2, mirror planes and copies
+def fig_square_at_plane(out: Path) -> Path:
+    """Reflecting a curve that meets the plane square continues it smoothly; one that meets it at
+    an angle gives a crease. Both are a 100 mm circle's arc down to the plane z = 0: centered on
+    the plane it meets it square; centered 17.1 mm above, it meets it 20 degrees off square."""
+    W, H = 840, 400
+    svg = Svg(
+        W,
+        H,
+        "a cell's outline meeting a mirror plane square reflects into a smooth curve; one meeting "
+        "it off square reflects into a crease",
+    )
+    k = 2.2
+    radius = 0.05
+    lean = np.radians(20.0)
+    for p, (rise, title, sub) in enumerate(
+        (
+            (0.0, "centered on z = 0: meets it square", "the reflection continues it smoothly"),
+            (
+                radius * np.sin(lean),
+                "centered 17.1 mm above: 20° off square",
+                "the reflection makes a 40° crease",
+            ),
+        )
+    ):
+        cx, cy = 130 + 420 * p, 200
+        end = -np.arcsin(rise / radius)
+        ang = np.linspace(np.pi / 2, end, 80)
+        pts = np.column_stack([radius * np.cos(ang), rise + radius * np.sin(ang)])
+
+        def to(q, cx=cx, cy=cy):
+            return (cx + q[0] * MM * k, cy - q[1] * MM * k)
+
+        svg.line((cx - 20, cy), (cx + 190, cy), "rule")
+        svg.text((cx + 192, cy + 4), "z = 0", "lbl")
+        svg.path([to(q) for q in pts], "teal")
+        svg.path([to((q[0], -q[1])) for q in pts], "ghost")
+        svg.dot(to((0.0, rise)), "dotk", 2.4)
+        foot = np.array(to(pts[-1]))
+        svg.dot(foot)
+        svg.text((cx - 10, 30), title, "plbl")
+        svg.text((cx - 10, 44), sub, "lbl")
+        up = np.array([np.sin(-end), -np.cos(-end)])  # page direction of the tangent, upward
+        svg.arrow(foot, foot + 40 * up, "green", head=6)
+        svg.arrow(foot, foot + 40 * np.array([up[0], -up[1]]), "green", head=6)
+        svg.text((foot[0] + 12, foot[1] - 30), "tangent", "xlbl")
+        svg.text((foot[0] + 12, foot[1] + 38), "its image's", "xlbl")
+    svg.text(
+        (W / 2, H - 12),
+        "teal: a 100 mm circle's arc down to the plane, the cell's outline; dashed: its "
+        "reflection in z = 0; black dot: the center",
+        "lbl",
+        "middle",
+    )
+    return svg.save(out, "square_at_plane.svg")
+
+
+def _clip(poly: np.ndarray, keep_positive: bool) -> np.ndarray:
+    """The part of a closed polygon on one side of y = 0 (Sutherland-Hodgman, one plane)."""
+    out = []
+    for a, b in zip(poly, np.roll(poly, -1, axis=0), strict=True):
+        ina, inb = (a[1] >= 0) == keep_positive, (b[1] >= 0) == keep_positive
+        if ina:
+            out.append(a)
+        if ina != inb:
+            f = a[1] / (a[1] - b[1])
+            out.append(a + f * (b - a))
+    return np.array(out)
+
+
+def fig_fuse_by_halves(out: Path) -> Path:
+    """A schematic top view of the three Booleans that fuse a body with its copy across a plane
+    it nearly lies on, so that no Boolean ever meets faces lying almost on each other."""
+    W, H = 900, 330
+    svg = Svg(
+        W,
+        H,
+        "fusing a body with its mirror copy by halves: cut at the plane, fuse one half with the "
+        "other's image, then fuse that with its own image",
+    )
+    x = np.linspace(0.0, 0.2, 60)
+    center = 0.006 - 0.014 * (x / 0.2) ** 2  # nearly symmetric about y = 0, crossing it
+    half = 0.018 + 0.006 * np.cos(np.pi * x / 0.2)
+    body = np.vstack(
+        [np.column_stack([x, center + half]), np.column_stack([x, center - half])[::-1]]
+    )
+    image = body * np.array([1.0, -1.0])
+    k = 1.0
+    panels = (
+        (
+            "1. the body and its image",
+            "they overlap almost everywhere:",
+            "fusing them whole can fail",
+        ),
+        ("2. cut at the plane", "fuse the upper half with the", "image of the lower half"),
+        ("3. fuse with its own image", "the two share a planar face", "on y = 0: a safe Boolean"),
+    )
+    for p, (title, s1, s2) in enumerate(panels):
+        ox, oy = 50 + 290 * p, 180
+
+        def to(q, ox=ox, oy=oy):
+            return (ox + q[0] * MM * k, oy - q[1] * MM * k)
+
+        svg.line((ox - 14, oy), (ox + 214, oy), "rule")
+        svg.text((ox + 216, oy + 4), "y = 0", "lbl")
+        if p == 0:
+            svg.path([to(q) for q in body], "secf", close=True)
+            svg.path([to(q) for q in body], "teal", close=True)
+            svg.path([to(q) for q in image], "ghost", close=True)
+        elif p == 1:
+            upper = _clip(body, True)
+            lower_image = _clip(body, False) * np.array([1.0, -1.0])
+            svg.path([to(q) for q in upper], "secf", close=True)
+            svg.path([to(q) for q in upper], "teal", close=True)
+            svg.path([to(q) for q in lower_image], "band", close=True)
+            svg.path([to(q) for q in lower_image], "purple", close=True)
+            svg.path([to(q) for q in _clip(body, False)], "ghost", close=True)
+        else:
+            upper = _clip(body, True)
+            lower_image = _clip(body, False) * np.array([1.0, -1.0])
+            for shape in (upper, lower_image):
+                svg.path([to(q) for q in shape], "secf", close=True)
+                svg.path([to(q * np.array([1.0, -1.0])) for q in shape], "band", close=True)
+            svg.path([to(q) for q in upper], "teal", close=True)
+            svg.path([to(q) for q in lower_image], "teal", close=True)
+            svg.path([to(q * np.array([1.0, -1.0])) for q in upper], "purple", close=True)
+            svg.path([to(q * np.array([1.0, -1.0])) for q in lower_image], "purple", close=True)
+        svg.text((ox, 34), title, "plbl")
+        svg.text((ox, 48), s1, "lbl")
+        svg.text((ox, 60), s2, "lbl")
+    svg.text(
+        (W / 2, H - 12),
+        "schematic top view; teal: the body or its upper part; purple: images in y = 0; "
+        "dashed: what is set aside",
+        "lbl",
+        "middle",
+    )
+    return svg.save(out, "fuse_by_halves.svg")
+
+
+# ---------------------------------------------------------------- 3.3, the loft's layout and field
+NOSE_CIRCLE_R = 0.0425  # nose station 2
+NOSE_SQUARE_HALF, NOSE_SQUARE_R = 0.05, 0.01  # nose station 3
+
+
+def matched_pieces() -> tuple[list[float], list[float]]:
+    """Item 1 and 2 of section 3.3 on the top-right quarter of nose stations 2 and 3: the square's
+    piece lengths (half side, corner, half side) and the circle's arc turns in their proportions."""
+    side = NOSE_SQUARE_HALF - NOSE_SQUARE_R
+    corner = np.pi / 2 * NOSE_SQUARE_R
+    lengths = [side, corner, side]
+    quarter = sum(lengths)
+    turns = [np.pi / 2 * piece / quarter for piece in lengths]
+    return lengths, turns
+
+
+def fig_pieces(out: Path) -> Path:
+    """The pieces a span between nose stations 2 and 3 joins, one quarter shown, each piece of one
+    station joined to the same piece of the other."""
+    W, H = 840, 420
+    svg = Svg(
+        W,
+        H,
+        "the matched pieces of a span from an 85 mm circle to a 100 mm square with 10 mm corners: "
+        "the circle is divided in the square's proportions",
+    )
+    k = 5.0
+    ox, oy = 90, 370
+    lengths, turns = matched_pieces()
+    side, corner = lengths[0], lengths[1]
+
+    def to(q):
+        return (ox + q[0] * MM * k, oy - q[1] * MM * k)
+
+    def square_at(piece: int, f: float) -> np.ndarray:
+        if piece == 0:  # right half side, upward
+            return np.array([NOSE_SQUARE_HALF, side * f])
+        if piece == 1:  # corner arc
+            a = np.pi / 2 * f
+            c = NOSE_SQUARE_HALF - NOSE_SQUARE_R
+            return np.array([c + NOSE_SQUARE_R * np.cos(a), c + NOSE_SQUARE_R * np.sin(a)])
+        return np.array([side * (1 - f), NOSE_SQUARE_HALF])  # top half side, leftward
+
+    def circle_at(piece: int, f: float) -> np.ndarray:
+        a = sum(turns[:piece]) + turns[piece] * f
+        return NOSE_CIRCLE_R * np.array([np.cos(a), np.sin(a)])
+
+    colors = ("teal", "red", "teal")
+    for piece in range(3):
+        fs = np.linspace(0, 1, 40)
+        svg.path([to(square_at(piece, f)) for f in fs], colors[piece])
+        svg.path([to(circle_at(piece, f)) for f in fs], colors[piece])
+        for f in np.linspace(0, 1, 6 if piece != 1 else 3)[1:-1]:
+            svg.line(to(circle_at(piece, f)), to(square_at(piece, f)), "join")
+    for piece in range(4):
+        a = circle_at(min(piece, 2), 1.0 if piece == 3 else 0.0)
+        b = square_at(min(piece, 2), 1.0 if piece == 3 else 0.0)
+        svg.line(to(a), to(b), "ink")
+        svg.dot(to(a), "dotk")
+        svg.dot(to(b), "dotk")
+    svg.line(to((0, 0)), to((0.058, 0)), "rule")
+    svg.line(to((0, 0)), to((0, 0.058)), "rule")
+    # labels
+    svg.text((to((0.05, 0.02))[0] + 8, to((0.05, 0.02))[1]), "half side 40 mm", "plbl")
+    svg.text((to((0.02, 0.05))[0], to((0.02, 0.05))[1] - 8), "half side 40 mm", "plbl", "middle")
+    c = to((0.047, 0.047))
+    svg.text((c[0] + 8, c[1] - 6), f"corner arc {corner * MM:.1f} mm", "gclbl")
+    deg = [np.degrees(t) for t in turns]
+    p = to(circle_at(0, 0.5))
+    svg.text(
+        (p[0] - 6, p[1]), f"{deg[0]:.1f}° = {NOSE_CIRCLE_R * turns[0] * MM:.1f} mm", "plbl", "end"
+    )
+    p = to(circle_at(1, 0.5))
+    svg.text(
+        (p[0] - 8, p[1] + 2),
+        f"{deg[1]:.1f}° = {NOSE_CIRCLE_R * turns[1] * MM:.1f} mm",
+        "gclbl",
+        "end",
+    )
+    svg.text((to((0.0, 0.0))[0] - 6, to((0.0, 0.0))[1] + 14), "axis", "lbl", "end")
+    tx = 470
+    svg.text((tx, 40), "one quarter, end on, both stations centered together", "plbl")
+    rows = [
+        "outer: station 3, 100 mm square, corners r 10 mm",
+        "inner: station 2, 85 mm circle",
+        "",
+        "the circle is divided in the square's proportions:",
+        f"  half side: 90° × 40 / {sum(lengths) * MM:.1f} = {deg[0]:.1f}°",
+        f"  corner:    90° × 15.7 / {sum(lengths) * MM:.1f} = {deg[1]:.1f}°",
+        "",
+        "black: the joints, joined piece to piece",
+        "gray: points at equal fractions of each piece",
+    ]
+    for j, s in enumerate(rows):
+        svg.text((tx, 58 + 13 * j), s, "lbl")
+    return svg.save(out, "pieces.svg")
+
+
+# Tail station 2's right and bottom sides, toward station 1: angle (rad) and strength.
+TAIL2_RIGHT = (-0.2181661564992912, 0.8347300123683029)
+TAIL2_BOTTOM = (-0.5235987755982988, 0.34780417182012624)
+
+
+def smoothstep(psi: np.ndarray) -> np.ndarray:
+    """Section 3.3: the quintic that spreads two sides' controls across a corner."""
+    return 10 * psi**3 - 15 * psi**4 + 6 * psi**5
+
+
+def corner_blend(psi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The angle (rad) and strength the blend of components gives across tail station 2's
+    bottom-right corner."""
+    g = smoothstep(psi)
+    da = TAIL2_RIGHT[1] * np.array([np.cos(TAIL2_RIGHT[0]), np.sin(TAIL2_RIGHT[0])])
+    db = TAIL2_BOTTOM[1] * np.array([np.cos(TAIL2_BOTTOM[0]), np.sin(TAIL2_BOTTOM[0])])
+    d = np.outer(1 - g, da) + np.outer(g, db)
+    return np.arctan2(d[:, 1], d[:, 0]), np.hypot(d[:, 0], d[:, 1])
+
+
+def fig_corner_spread(out: Path) -> Path:
+    """The smoothstep, and the angle and strength it gives across tail station 2's corner when the
+    components are blended, against blending the angle and strength themselves."""
+    W, H = 900, 330
+    svg = Svg(
+        W,
+        H,
+        "the quintic smoothstep across a corner, and the angle and strength the blend of components "
+        "gives on tail station 2",
+    )
+    psi = np.linspace(0, 1, 121)
+    g = smoothstep(psi)
+    ang, strength = corner_blend(psi)
+    naive_ang = (1 - g) * TAIL2_RIGHT[0] + g * TAIL2_BOTTOM[0]
+    naive_s = (1 - g) * TAIL2_RIGHT[1] + g * TAIL2_BOTTOM[1]
+    plots = (
+        ("g(ψ) = 10ψ³ − 15ψ⁴ + 6ψ⁵", [(g, "teal")], (0.0, 1.0), ("0", "1")),
+        (
+            "angle across the corner",
+            [(np.degrees(ang), "teal"), (np.degrees(naive_ang), "ghost")],
+            (-32.0, -10.0),
+            ("−32°", "−10°"),
+        ),
+        (
+            "strength across the corner",
+            [(strength, "teal"), (naive_s, "ghost")],
+            (0.3, 0.9),
+            ("0.3", "0.9"),
+        ),
+    )
+    for p, (title, curves, (lo, hi), (lo_s, hi_s)) in enumerate(plots):
+        x0, y0, w, h = 60 + 290 * p, 80, 220, 170
+
+        def to(x, y, x0=x0, y0=y0, w=w, h=h, lo=lo, hi=hi):
+            return (x0 + w * x, y0 + h * (hi - y) / (hi - lo))
+
+        svg.line((x0, y0), (x0, y0 + h), "rule")
+        svg.line((x0, y0 + h), (x0 + w, y0 + h), "rule")
+        svg.text((x0 - 4, y0 + 4), hi_s, "lbl", "end")
+        svg.text((x0 - 4, y0 + h + 4), lo_s, "lbl", "end")
+        svg.text((x0, y0 + h + 16), "ψ = 0", "lbl", "middle")
+        svg.text((x0 + w, y0 + h + 16), "1", "lbl", "middle")
+        for vals, cls in curves:
+            svg.path([to(x, y) for x, y in zip(psi, vals, strict=True)], cls)
+        svg.text((x0, 50), title, "plbl")
+        if p == 1:
+            m = to(0.5, float(np.degrees(ang[60])))
+            svg.dot(m)
+            svg.text((m[0] + 6, m[1] - 6), f"{np.degrees(ang[60]):.1f}°".replace("-", "−"), "nclbl")
+            n = to(0.5, float(np.degrees(naive_ang[60])))
+            svg.text(
+                (n[0] + 6, n[1] + 12), f"{np.degrees(naive_ang[60]):.2f}°".replace("-", "−"), "lbl"
+            )
+        if p == 2:
+            m = to(0.5, float(strength[60]))
+            svg.dot(m)
+            svg.text((m[0] + 6, m[1] - 6), f"{strength[60]:.3f}", "nclbl")
+            n = to(0.5, float(naive_s[60]))
+            svg.text((n[0] + 6, n[1] + 14), f"{naive_s[60]:.3f}", "lbl")
+        svg.text((x0, y0 + h + 34), ("right side", "", "right side")[p], "lbl")
+        svg.text((x0 + w, y0 + h + 34), ("bottom", "", "bottom")[p], "lbl", "end")
+    svg.text(
+        (W / 2, H - 12),
+        "tail station 2, right side θ −12.5°, S 0.835 to bottom θ −30°, S 0.348; teal: blend of "
+        "components; dashed: blend of angle and strength",
+        "lbl",
+        "middle",
+    )
+    return svg.save(out, "corner_spread.svg")
+
+
+FIGURES = (
+    fig_section_types,
+    fig_square_at_plane,
+    fig_fuse_by_halves,
+    fig_pieces,
+    fig_corner_spread,
+)
+
+
+def draw_all(out: Path = IMG_DIR) -> list[Path]:
+    """Write every figure of oml.md section 3 into `out`."""
+    return [figure(out) for figure in FIGURES]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--out", type=Path, default=IMG_DIR, help="directory to write the SVGs to")
+    args = parser.parse_args(argv)
+    for path in draw_all(args.out):
+        print(path)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
