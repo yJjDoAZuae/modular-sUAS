@@ -3019,198 +3019,305 @@ radius falls below $\eta$.
 
 ### 3.8 Why the loft is laid out this way: what was measured
 
-The construction of §3.3 rests on the measurements below, made for
-[OQ-DES-OML2](#open-questions) and [OQ-DES-OML11](#open-questions), both decided 2026-12-05, and
-the spiral corner's, made for [OQ-DES-OML13](#open-questions) and [OQ-DES-OML14](#open-questions),
-decided 2026-12-06, and for [OQ-DES-OML17](#open-questions) and [OQ-DES-OML18](#open-questions),
-decided 2026-12-07. Lengths are in mm
-at `U` = 1, except on the spiral corner, whose geometry scales with its arc radius R and is given in
-units of it (§2.5). Each was measured on the defining formula evaluated exactly. The constructions
-that decided OQ-DES-OML2, OML11 and OML14 were also built in FreeCAD as exact patches and measured
-there; the transition's shape (OQ-DES-OML13), the spread across a spiral corner (OQ-DES-OML17)
-and the connection of a spiral corner to its neighbor (OQ-DES-OML18) were measured on their
-formulas only. Every table is reproduced by a script
-in [oml_station_study/](../../src/Fuselage/tools/oml_station_study/), with its data under
+The rules of §3.3 and §3.6 were chosen on measurements. This section records them, so that a
+later designer can see what each rule prevents and what it costs. Each subsection below names the
+question it answered:
+
+| Subsection | What it measured | Decision it informed | Rule it supports |
+| --- | --- | --- | --- |
+| The nose's ridge, and what removes it (below) | the edge on OpenVSP's nose, and four layouts that might remove it | [OQ-DES-OML2](#open-questions), 2026-12-05 | §3.3 items 1 to 4 |
+| The slew | a slew's effect on a span | [OQ-DES-OML20](#open-questions), 2026-12-16 | §2.4 step 3 |
+| Stations inside a body | a station or a circle between two spans, and a span between two circles | [OQ-DES-OML2](#open-questions) | §3.3 items 2 and 3 |
+| Corners left in their own form | the degree and curvature of leaving corners alone | [OQ-DES-OML2](#open-questions) | §3.3 item 4 |
+| The controls' spread across a corner | three spreads of a corner's controls | [OQ-DES-OML11](#open-questions), 2026-12-05 | §3.3, "The controls' field" |
+| A spiral corner's inner joints | reweighting a transition at an inner joint | [OQ-DES-OML14](#open-questions), 2026-12-06 | §3.3 item 8 |
+| A spiral transition's shape | the transition's curve family and rule | [OQ-DES-OML13](#open-questions), [OQ-DES-OML14](#open-questions), 2026-12-06 | §3.6 |
+| The spread across a spiral corner | three ways ψ can run across a spiral corner | [OQ-DES-OML17](#open-questions), 2026-12-07 | §3.3, "The controls' field" |
+| Connecting a spiral corner to its neighbor | three ways to cut and connect the corners | [OQ-DES-OML18](#open-questions), 2026-12-07 | §3.3 item 9 |
+| A point station's derivatives | four stand-ins for the normal a point lacks | [OQ-DES-OML19](#open-questions), 2026-12-07 | §3.3 item 10 |
+| OpenVSP's end caps | how OpenVSP closes a fuselage's ends | [OQ-DES-OML21](#open-questions) to [OQ-DES-OML23](#open-questions), 2026-12-07 | §3.3 item 12 |
+
+**How they were measured.** Lengths are in mm at `U` = 1, except on the spiral corner, whose
+geometry scales with its arc radius R and is given in units of R (§2.5). Each quantity was
+measured on the defining formula, evaluated exactly. The constructions that decided OQ-DES-OML2,
+OML11 and OML14 were also built in FreeCAD as exact patches and measured there. The transition's
+shape (OML13), the spread across a spiral corner (OML17) and the connection of a spiral corner to
+its neighbor (OML18) were measured on their formulas only. Every table is reproduced by a script in
+[oml_station_study/](../../src/Fuselage/tools/oml_station_study/), with its data under
 [doc/data/](../data/).
 
-**The nose's ridge is an edge.** OpenVSP's surface on today's nose, from its 85 mm circle to its
-100 mm square with 10 mm corners, reads 2.5 mm⁻¹ (a radius of 0.4 mm, against the 0.6 mm wall)
-near the square's corner junctions (§1.1). OpenVSP spreads $v$ evenly around the circle and gives
-each quarter of the square two fifths per half side and a fifth to the corner. Sampled at 4,001
-points, its square runs at 1.045 of its mean parameter speed on the sides and 0.82 to 0.84 on the
-corners, changing between $t$ = 0.32 and 0.40, while its circle varies smoothly within 0.978 to
-1.054. So at the corner's start the square's speed drops to 0.79 of the side's while the circle's
-tangent points 36° away.
-Joined exactly, OpenVSP's own two curves give every section an edge there (2.1° at mid-span), and
-inside every piece no section bends tighter than 0.098 mm⁻¹. Sampled ever more densely around one
-section, OpenVSP's surface peaks at the junction at 0.35, 1.05 and 1.53 mm⁻¹ for 4,000, 16,000 and
-64,000 samples while the tangent's turn across it stays near 2°: an edge squeezed into a fraction
-of a millimeter, not a section bent into a short arc. Setting the controls to zero left it.
-Writing the circles as rounded rectangles of corner radius half their width changed it by 2 %, since
-OpenVSP gives such a rectangle's zero-length sides no share of $v$. Data:
-[oml2_vsp_nose_edge.csv](../data/oml2_vsp_nose_edge.csv),
+#### The nose's ridge, and what removes it
+
+Four findings, in order, led to the decided layout. Each builds on the one before.
+
+| Finding | Layout tried | Result |
+| --- | --- | --- |
+| 1 | OpenVSP's own | a sharp edge at the square's corner junctions |
+| 2 | matched pieces | the edge removed between parallel sides only |
+| 3 | matched pieces, speed made continuous at the joints | the edge removed on every ruled loft |
+| 4 | the circle cut into arcs in its neighbor's proportions | no overshoot and no edge from any circle measured |
+
+**1. The nose's ridge is an edge.** OpenVSP's surface on today's nose runs from its 85 mm circle to
+its 100 mm square with 10 mm corners. It reads 2.5 mm⁻¹, a radius of 0.4 mm against the 0.6 mm
+wall, near the square's corner junctions (§1.1). The cause is the parameterization (Figure 7 shows
+the square's; §3.7 explains the mechanism):
+
+| Cross-section | How OpenVSP spreads $v$ | Parameter speed, sampled at 4,001 points, as a share of its mean |
+| --- | --- | --- |
+| 85 mm circle | evenly | varies smoothly within 0.978 to 1.054 |
+| 100 mm square | per quarter: two fifths to each half side, one fifth to the corner | 1.045 on the sides, 0.82 to 0.84 on the corners, changing between $t$ = 0.32 and 0.40 |
+
+So at the corner's start the square's speed drops to 0.79 of the side's, while the circle's
+tangent points 36° away. Joined exactly, OpenVSP's own two curves give every section an edge there:
+2.1° at mid-span. Inside every piece, no section bends tighter than 0.098 mm⁻¹.
+
+It is an edge squeezed into a fraction of a millimeter, not a section bent into a short arc.
+Sampled ever more densely around one section, OpenVSP's surface peaks at the junction at:
+
+| Samples around the section | Peak curvature |
+| --- | --- |
+| 4,000 | 0.35 mm⁻¹ |
+| 16,000 | 1.05 mm⁻¹ |
+| 64,000 | 1.53 mm⁻¹ |
+
+Meanwhile the tangent's turn across the junction stays near 2°. Setting the controls to zero left
+the edge. Writing the circles as rounded rectangles with a corner radius of half their width
+changed it by only 2 %, since OpenVSP gives such a rectangle's zero-length sides no share of $v$.
+Data: [oml2_vsp_nose_edge.csv](../data/oml2_vsp_nose_edge.csv),
 [oml2_circle_as_rounded_rectangle.csv](../data/oml2_circle_as_rounded_rectangle.csv).
 
-**Matched pieces remove it on parallel sides only.** Joining matched pieces, each spread as its
-exact form spreads it, removes the nose's edge (no section beyond the corner's 0.1 mm⁻¹), but
-leaves one wherever the stations' sides are not parallel: 1.6° from the 100 mm square to a
-100 × 80 mm keystone 0.4, 3.5° to keystone 0.3, and the keystone's whole 26.6° side tilt from the
-nose's circle with zero-length sides. A straight ruled loft has the same edges, since with angle
-and curvature zero its sections are the same family. The pieces' shares of $v$ cannot remove it:
-they scale both stations' speeds alike and cancel, and four share rules gave the same edge to
-10⁻⁴°. Spreading $v$ evenly by length within pieces, which FreeCAD cannot build exactly between
-arcs of different turn, overshot more (+6.0 % against +4.3 % at keystone 0.3). Data:
+**2. Matched pieces remove it on parallel sides only.** Here each station is cut into the same
+pieces, each spread as its exact form spreads it (Figure 22). That removes the nose's edge: no
+section bends beyond the corner's 0.1 mm⁻¹. But it leaves an edge wherever the stations' sides are
+not parallel:
+
+| Span | Edge |
+| --- | --- |
+| 100 mm square to a 100 × 80 mm keystone 0.4 | 1.6° |
+| 100 mm square to keystone 0.3 | 3.5° |
+| the nose's circle, with zero-length sides, to the keystone | the keystone's whole 26.6° side tilt |
+
+A straight ruled loft has the same edges, since with angle and curvature zero its sections are the
+same family. The pieces' shares of $v$ cannot remove the edge: they scale both stations' speeds
+alike, so the shares cancel. Four share rules gave the same edge to 10⁻⁴°. Spreading $v$ evenly by
+length within the pieces, which FreeCAD cannot build exactly between arcs of different turn,
+overshot more: +6.0 % against +4.3 % at keystone 0.3. Data:
 [oml2_joining_curvature.csv](../data/oml2_joining_curvature.csv).
 
-**Speed made continuous at the joints removes it.** Reparameterizing each piece by a cubic so
-that each station's speed is continuous at its joints removed the edge from every ruled loft
-measured; built in FreeCAD as exact patches, the normal from FreeCAD's own derivatives is
-continuous across every seam to 2 × 10⁻¹³° where the plain matched pieces turn 3.4°. Overshoot
-between rounded rectangles stayed close (+1.7 % and +4.8 % against +1.1 % and +4.3 %). Under a
-nonzero angle the edge is reduced, not removed (5.4° to 3.8° at keystone 0.3 with 10°).
+**3. Speed made continuous at the joints removes it.** Each piece was reparameterized by a cubic
+so that each station's speed is continuous at its joints (§3.7, item 2). That removed the edge from
+every ruled loft measured. Built in FreeCAD as exact patches, the normal from FreeCAD's own
+derivatives is continuous across every seam to 2 × 10⁻¹³°, where the plain matched pieces turn
+3.4°.
 
-**A circle needs pieces of length.** With its sides of zero length, a circle's corners must slow
-to zero speed at their ends, and the curvature grows without bound toward it: as $1/s$ on the
-square and about $1/s^2$ on the keystones, $s$ the fraction of the span from the circle. Given arc
-sides of a fixed turn it is bounded, but no one turn serves: the best ranged from 10° to 37.5° over
-the rectangles measured, and 35° overshot by up to 199 % on a square with 40 mm corners; below
-about 5° the cubic would run backward. Turned in the neighbor's proportions, the circle's arcs gave
-no overshoot and no edge on any of twelve rectangle proportions from the nose's 85 mm circle,
-largest +0.12 % at keystone 0.3, with end slopes 0.99 to 1.10. From a 60 mm circle, +3.0 % to the
-square and +6.6 % to the keystone remain, against +2.2 % and +5.8 % for the same pieces without the
-cubics: that comes from blending curves of different sizes, and stays far from the wall. Today's
-nose span with its controls has no edge and bends no tighter than its 10 mm corners. Data:
-[oml2_circle_joint_speed.csv](../data/oml2_circle_joint_speed.csv),
+| Measure | Matched pieces | Speed made continuous |
+| --- | --- | --- |
+| Overshoot between rounded rectangles | +1.1 % and +4.3 % | +1.7 % and +4.8 % |
+| Edge at keystone 0.3 with an angle of 10° | 5.4° | 3.8°: reduced, not removed |
+
+**4. A circle needs pieces of length.** A circle's sides have zero length. So for its speed to be
+continuous, its corners must slow to zero speed at their ends, and the curvature then grows without
+bound there:
+
+| Neighbor | Growth of curvature toward the circle |
+| --- | --- |
+| the square | as $1/s$ |
+| the keystones | about as $1/s^2$ |
+
+Here $s$ is the fraction of the span from the circle. Giving the circle arc sides of a fixed turn
+bounds the curvature, but no one turn serves:
+
+- the best turn ranged from 10° to 37.5° over the rectangles measured;
+- 35° overshot by up to 199 % on a square with 40 mm corners;
+- below about 5° the cubic would run backward.
+
+Turned in the neighbor's proportions instead (Figure 22), the circle's arcs gave no overshoot and no
+edge on any of twelve rectangle proportions from the nose's 85 mm circle. The largest overshoot was
++0.12 %, at keystone 0.3, with end slopes of 0.99 to 1.10. From a 60 mm circle, some overshoot
+remains: +3.0 % to the square and +6.6 % to the keystone, against +2.2 % and +5.8 % for the same
+pieces without the cubics. That comes from blending curves of different sizes, and stays far from
+the wall's limit. Today's nose span, with its controls, has no edge and bends no tighter than its
+10 mm corners. Data: [oml2_circle_joint_speed.csv](../data/oml2_circle_joint_speed.csv),
 [oml2_nose_arc_sides.csv](../data/oml2_nose_arc_sides.csv),
 [oml2_arc_angle_rule.csv](../data/oml2_arc_angle_rule.csv).
 
 #### The slew
 
-**The slew is built about the section's outward normal, with OpenVSP's signs** (decided
-2026-12-16, [OQ-DES-OML20](#open-questions)). At each point $P$ of a station's section the slew
-φ turns the first derivative $\mathbf{D}$, and the second derivative $\mathbf{E}$ with it, about
-the outward normal $\hat{\mathbf{n}}$ at $P$:
+A **slew** is OpenVSP's control that turns the direction in which the surface leaves a station
+sideways, along the station's outline, instead of only outward or inward. It is built about the
+section's outward normal, with OpenVSP's signs (decided 2026-12-16,
+[OQ-DES-OML20](#open-questions)).
+
+At each point $P$ of a station's section, the slew φ turns the first derivative $\mathbf{D}$, and
+the second derivative $\mathbf{E}$ with it, about the outward normal $\hat{\mathbf{n}}$ at $P$:
 
 $$
 \mathbf{D} = \ell S\,\big(\cos\theta\,(\cos\varphi\,\hat{\mathbf{x}} + \sin\varphi\,\hat{\mathbf{t}})
 + \sin\theta\,\hat{\mathbf{n}}\big),
 $$
 
-where $\hat{\mathbf{x}}$ is the unit vector along the body axis, $\hat{\mathbf{t}}$ the unit
-vector along the section's outline at $P$ in the direction the section parameter increases (on the
-right side, −z), θ the angle, $S$ the strength and $\ell$ the station's length scale (m). φ is a
-function around the section, spread from the four sides' values as the other controls are (§2.4,
-step 3), and entered negated on the bottom and left, so equal right and left values turn both sides
-toward the bottom.
+with these symbols:
+
+| Symbol | Meaning |
+| --- | --- |
+| $\hat{\mathbf{x}}$ | the unit vector along the body axis |
+| $\hat{\mathbf{t}}$ | the unit vector along the section's outline at $P$, in the direction the section parameter increases (−z on the right side) |
+| $\hat{\mathbf{n}}$ | the section's outward unit normal at $P$ |
+| θ (rad) | the angle (§2.4) |
+| $S$ | the strength (§2.4) |
+| $\ell$ (m) | the station's length scale (§2.4) |
+| φ (rad) | the slew, a function around the section |
+
+φ is spread around the section from the four sides' values, as the other controls are (§2.4,
+step 3). It is entered negated on the bottom and left, so equal right and left values turn both
+sides toward the bottom.
 
 ![the slew turns each lofting line about the section's outward normal](img/oml_slew/frame.svg)
 
-The figure shows two 100 mm squares, stations 1 and 2, in the planes x = 0 and x = 100 mm. At the
-point $P$ on station 1's right side it shows $\hat{\mathbf{n}}$ (+y), $\hat{\mathbf{t}}$ (−z), and
-the direction the lofting line leaves $P$ in, along x without a slew and turned 20° toward
-$\hat{\mathbf{t}}$ with one.
+*Figure 33. Two 100 mm squares, stations 1 and 2, in the planes x = 0 and x = 100 mm. At the point
+$P$ on station 1's right side, the figure shows $\hat{\mathbf{n}}$ (+y), $\hat{\mathbf{t}}$ (−z), and
+the direction in which the lofting line leaves $P$: along x without a slew, and turned 20° toward
+$\hat{\mathbf{t}}$ with one.*
 
-It is exact: $\hat{\mathbf{t}}$ is $\hat{\mathbf{n}}$ turned a quarter turn, a ratio of polynomials
-of the same degree on every line, arc and spiral transition, so it adds no degree to a patch. What
-it does, measured on 100 mm spans ([oml20_slew.csv](../data/oml20_slew.csv)):
+**It is exact.** $\hat{\mathbf{t}}$ is $\hat{\mathbf{n}}$ turned a quarter turn. On every line, arc
+and spiral transition, that is a ratio of polynomials of the same degree, so it adds no degree to a
+patch.
 
-- the station does not move or tilt, and every lofting line still starts at its point;
-- each line slides along the outline and back, by up to 2.5 mm at a fifth of the span for 10°;
-- where the outline is straight the surface is unchanged, its points re-spaced, so side panels stay
-  flat wraps (§3.4 item 6);
-- where the outline curves with radius $R$ the surface moves outward by about $\delta^2/(2R)$ for a
-  slide δ: 0.32 mm at 10° on 10 mm corners, 0.065 mm on a 100 mm circle;
-- at a joint between a straight side and a round corner, a crease is left along the body between the stations, 18.9°
-  at 10° on 10 mm corners (measured 2026-12-19). Whether it is removed is [OQ-DES-OML93](#open-questions);
-- with θ ≠ 0 the surface leaves the station at θ′ from x, $\tan\theta' = \tan\theta/\cos\varphi$:
-  10.15° for θ = φ = 10°.
+**What it does.** Measured on 100 mm spans ([oml20_slew.csv](../data/oml20_slew.csv)):
+
+| Where | Effect |
+| --- | --- |
+| the station | does not move or tilt; every lofting line still starts at its point |
+| each lofting line | slides along the outline and back, by up to 2.5 mm at a fifth of the span for 10° |
+| where the outline is straight | the surface is unchanged, only its points re-spaced, so side panels stay flat wraps (§3.4 item 6) |
+| where the outline curves with radius $R$ | the surface moves outward by about $\delta^2/(2R)$ for a slide δ: 0.32 mm at 10° on 10 mm corners, 0.065 mm on a 100 mm circle |
+| at a joint between a straight side and a round corner | a crease along the body between the stations, 18.9° at 10° on 10 mm corners (measured 2026-12-19); whether it is removed is [OQ-DES-OML93](#open-questions) |
+| with θ ≠ 0 | the surface leaves the station at θ′ from x, with $\tan\theta' = \tan\theta/\cos\varphi$: 10.15° for θ = φ = 10° |
 
 ![a slew's effect on the span between two 100 mm squares](img/oml_slew/curves.svg)
 
-Left: the right side seen from +y, its lofting lines without a slew (gray) and with 20° at both
-stations (red). Right: the section by x = 20 mm near the bottom right corner without the slew
-(dashed) and with it (red), and the top right corner's, mirrored in z = 0 onto it (purple): a slew
-on the right side breaks the symmetry about z = 0, which is why a mirror plane there allows none
-(§3.2).
+*Figure 34. A slew's effect on the span between the two squares of Figure 33. Left: the right side
+seen from +y, with its lofting lines without a slew (gray) and with 20° at both stations (red).
+Right: the section by the plane x = 20 mm near the bottom right corner, without the slew (dashed)
+and with it (red), and the top right corner's section mirrored in z = 0 onto it (purple). A slew on
+the right side breaks the symmetry about z = 0, which is why a mirror plane there allows none
+(§3.2).*
 
-Built by IP-OML-60 in [`oml/loft.py`](../../src/Fuselage/tools/oml/loft.py). The derivative's part
-along $\hat{\mathbf{t}}$ is spread around the section like its parts along the axis and the normal,
-each by the corner's quintic. Along the middle of each side the surface is OpenVSP's, to
-3 × 10⁻¹⁷ m on six bodies with a different slew on every side. Three places follow from rules
-already decided:
+**How it is built.** It is built in [`oml/loft.py`](../../src/Fuselage/tools/oml/loft.py). The
+derivative's part along $\hat{\mathbf{t}}$ is spread around the section like its parts along the
+axis and the normal, each by the corner's quintic. Along the middle of each side the surface is
+OpenVSP's, to 3 × 10⁻¹⁷ m, on six bodies with a different slew on every side. Three places follow
+from rules already decided:
 
-- **A point station.** Each of a quarter's two sides adds $\ell S\cos\theta\sin\varphi\,p$ along the
-  circle at that side's middle, with $p$ the circle's component toward that side, so the part
-  across the body stays one linear map of $\mathbf{p}$ within the quarter, as item 10's ellipse is.
-- **A square corner.** Both sides take the one derivative whose parts along their normals are each
-  side's own (oml_loft.md §4.5), which fixes the part along each side, so a slew does not slide the
-  corner. It lowers the side's speed along the body by $\cos\varphi$, which the sides the corner
-  joins then share.
-- **An end cap** rises from the station's field, the slew with it (item 12).
+| Place | What the slew does there |
+| --- | --- |
+| a point station | Each of a quarter's two sides adds $\ell S\cos\theta\sin\varphi\,p$ along the circle at that side's middle, with $p$ the circle's component toward that side. So the part across the body stays one linear map of $\mathbf{p}$ within the quarter, as item 10's ellipse is. |
+| a square corner | Both sides take the one derivative whose parts along their normals are each side's own ([oml_loft.md §4.5](../algorithms/oml_loft.md#45-a-direction-shared-at-a-sharp-point)). That fixes the part along each side, so a slew does not slide the corner. It lowers the side's speed along the body by $\cos\varphi$, which the sides the corner joins then share. |
+| an end cap | It rises from the station's field, the slew with it (item 12). |
 
-A section's way around counts in item 7: the same entered value on all four sides turns the right
-and top one way and the bottom and left the other, so two circles with it in one span are
-circles whose sides differ. Entered negated on the bottom and left, it is one turn all the way
-around.
+**A section's way around counts in item 7.** Suppose the same value were applied unchanged on all
+four sides. It would turn the right and top one way and the bottom and left the other, so two
+circles with it in one span would be circles whose sides differ. Entered negated on the bottom and
+left, the same value is one turn all the way around.
 
 #### Stations inside a body
 
-A body has stations between spans, and three cases arise there that a single span cannot show. Each
-was built in FreeCAD as exact patches, sewn, and measured. **The trapezoid** below is OpenVSP's
-rounded rectangle with keystone 0.3: OpenVSP's keystone $k$ sets the top edge to $2kw$ and the
-bottom to $2(1-k)w$ for a section of width $w$, so with $w$ = 100 mm its top is 60 mm and its bottom
-140 mm, 80 mm tall with 10 mm corners. It was chosen because its sides slant, so its joints do not
-fall at a square's angles. Next to the 100 mm square a circle's quarters are divided 37.6°, 14.8°,
-37.6°; next to the trapezoid they differ around the circle.
+A body has stations between spans. Three cases arise there that a single span cannot show: a
+station between two spans, a circle between two spans, and a span between two circles. Each was
+built in FreeCAD as exact patches, sewn, and measured.
+
+**The trapezoid** used below is OpenVSP's rounded rectangle with keystone 0.3. OpenVSP's keystone
+$k$ sets the top edge to $2kw$ and the bottom to $2(1-k)w$ for a section of width $w$ (§2.5). With
+$w$ = 100 mm its top is 60 mm and its bottom 140 mm; it is 80 mm tall with 10 mm corners. It was
+chosen because its sides slant, so its joints do not fall at a square's angles. Next to the 100 mm
+square a circle's quarters are divided 37.6°, 14.8°, 37.6°; next to the trapezoid the divisions
+differ around the circle (Figure 35).
 
 ![an 85 mm circle divided in the proportions of the 100 mm square and of the trapezoid, corresponding joints joined, each arc's turn labeled](img/oml_stations/layouts.svg)
 
-**A station between two spans.** Today's nose span, from its 85 mm circle at $x$ = 6 mm (today's
-controls) to its 100 mm square at $x$ = 50 mm, continued to the trapezoid at $x$ = 100 mm, built as
-24 patches each matching the span's formula to 10⁻¹⁶ m. The square's cubics differ in its two
-spans (end slopes 0.95 to 1.05 against 0.82 to 1.22), so at equal $v$ its two faces are 0.6 mm and
-2.4° apart. Compared at one point, at 21 points on each of its 12 pieces and under four settings of
-its controls (none, angle 10°, curvature 0.5, both), the faces agree to rounding: gap at most
-1.2 × 10⁻¹⁶ m, first and second derivatives across it within 1.5 × 10⁻¹⁵ and 6.3 × 10⁻¹⁵ of the
-first's length, normals within 3.4 × 10⁻¹³°. Sewn at 10⁻⁷ mm, the 24 faces make a valid shell of 60
-edges, the 24 at its ends free. The edges inside the spans (up to 3.1° with the square's angle at
-10°) are those the controls leave beside sides that are not parallel, and with no controls every
-seam is continuous. Data: [oml2_two_spans.csv](../data/oml2_two_spans.csv).
+*Figure 35. An 85 mm circle divided in its neighbor's proportions: beside the 100 mm square (left)
+and beside the trapezoid (right). Lines join corresponding joints, and each arc is labeled with its
+turn.*
+
+##### A station between two spans
+
+Today's nose span runs from its 85 mm circle at $x$ = 6 mm, with today's controls, to its 100 mm
+square at $x$ = 50 mm. It was continued to the trapezoid at $x$ = 100 mm and built as 24 patches,
+each matching the span's formula to 10⁻¹⁶ m.
+
+The square's cubics differ in its two spans: end slopes 0.95 to 1.05 in one, against 0.82 to 1.22
+in the other. So at equal $v$ its two faces are 0.6 mm and 2.4° apart. Compared at one point
+instead, the faces agree to rounding. That was checked at 21 points on each of its 12 pieces, under
+four settings of its controls (none, angle 10°, curvature 0.5, and both):
+
+| Measure across the square | Largest |
+| --- | --- |
+| gap between the faces | 1.2 × 10⁻¹⁶ m |
+| first derivatives, as a share of the first's length | 1.5 × 10⁻¹⁵ |
+| second derivatives, as a share of the first's length | 6.3 × 10⁻¹⁵ |
+| normals | 3.4 × 10⁻¹³° |
+
+Sewn at 10⁻⁷ mm, the 24 faces make a valid shell of 60 edges, the 24 at its ends free. The edges
+inside the spans, up to 3.1° with the square's angle at 10°, are those the controls leave beside
+sides that are not parallel (§3.3, "What remains"). With no controls every seam is continuous.
+Data: [oml2_two_spans.csv](../data/oml2_two_spans.csv).
 
 ![orthographic views of the circle-square-trapezoid body, hidden lines removed, every piece seam drawn](img/oml_stations/two_spans_ortho.png)
 
+*Figure 36. The circle–square–trapezoid body in orthographic views, with the square's controls at
+10° and 0.5 and hidden lines removed. Every line is a face edge: the piece seams along the body,
+the square's curve where the spans meet, and the two open ends. The square has the same 12 joints
+on both sides, so the seams of its two spans meet on it.*
+
 ![the circle-square-trapezoid body rendered, the first span blue and the second sand, neighboring pieces in alternating tones](img/oml_stations/two_spans_render.png)
 
-The drawings show the square's controls at 10° and 0.5. Every line is a face edge: the piece seams
-along the body, the square's curve where the spans meet, and the two open ends. The square has the
-same 12 joints on both sides, so the seams of its two spans meet on it.
+*Figure 37. The same body rendered: the first span blue and the second sand, with neighboring
+pieces in alternating tones.*
 
-**A circle between two spans.** A 100 mm square at $x$ = 0, an 85 mm circle at 50 mm and the
-trapezoid at 100 mm. The circle is divided as the square on its first side and as the trapezoid on
-its second, so only its 4 quarter points are joints on both, and it carries 20 joints in all.
+##### A circle between two spans
+
+Here a 100 mm square at $x$ = 0 is followed by an 85 mm circle at 50 mm and the trapezoid at
+100 mm. The circle is divided as the square on its first side and as the trapezoid on its second.
+So only its 4 quarter points are joints on both sides, and it carries 20 joints in all.
 
 ![the 85 mm circle between the square and the trapezoid: its joints facing each side, four in common](img/oml_stations/circle_two_sides.svg)
 
-At equal $v$ its two faces are 9.3 mm and 12.6° apart. Compared at one point under the same four
-settings of the circle's controls, they agree to rounding (gap 6 × 10⁻¹⁷ m, derivatives within
-2.3 × 10⁻¹⁵ and 1.2 × 10⁻¹⁴, normals within 2.3 × 10⁻¹²°), and no seam inside either span has an
-edge. Sewn at 10⁻⁷ mm without splitting anything first, the faces make a valid shell of 68 edges:
-the circle's 20 arcs between joints are each shared, the sewing having split the faces' edges at
-the other side's joints itself. Data:
+*Figure 38. The 85 mm circle between the square and the trapezoid: its joints facing each side,
+four of them in common.*
+
+At equal $v$ the circle's two faces are 9.3 mm and 12.6° apart. Compared at one point, under the
+same four settings of the circle's controls, they agree to rounding:
+
+| Measure across the circle | Largest |
+| --- | --- |
+| gap between the faces | 6 × 10⁻¹⁷ m |
+| first derivatives | 2.3 × 10⁻¹⁵ |
+| second derivatives | 1.2 × 10⁻¹⁴ |
+| normals | 2.3 × 10⁻¹²° |
+
+No seam inside either span has an edge. Sewn at 10⁻⁷ mm without splitting anything first, the faces
+make a valid shell of 68 edges. Each of the circle's 20 arcs between joints is shared: the sewing
+split the faces' edges at the other side's joints by itself. Data:
 [oml2_circle_between_spans.csv](../data/oml2_circle_between_spans.csv).
 
 ![orthographic views of the square-circle-trapezoid body, hidden lines removed, every piece seam drawn](img/oml_stations/circle_between_ortho.png)
 
+*Figure 39. The square–circle–trapezoid body in orthographic views, hidden lines removed, every
+piece seam drawn. Most seams of one span end on the circle where no seam of the other continues
+them; only the 4 at the quarter points cross it.*
+
 ![the square-circle-trapezoid body rendered, the first span blue and the second sand](img/oml_stations/circle_between_render.png)
 
-Most seams of one span end on the circle where none of the other's continues them; only the 4 at
-the quarter points cross it.
+*Figure 40. The same body rendered, the first span blue and the second sand.*
 
-**A span between two circles.** Today's nose has circles of 60 mm and 85 mm. Joined by a ruled
-loft, every section should be the circle between them. They were placed 50 mm apart, against about
-4 mm on today's nose; the spacing changes the span's length, not its section at a given fraction
-along it. The first two rows follow §3.3's rule; the last three break it on purpose, to show what
-the rule prevents.
+##### A span between two circles
+
+Today's nose has circles of 60 mm and 85 mm. Joined by a ruled loft, every section between them
+should be a circle. They were placed 50 mm apart, against about 4 mm on today's nose; the spacing
+changes the span's length, not its section at a given fraction along it.
+
+The first two rows below follow §3.3's rule that both circles of a span share one layout. The last
+three break it on purpose, to show what the rule prevents.
 
 | 60 mm circle divided as | 85 mm circle divided as | Departure from the circle between | Overshoot |
 | --- | --- | --- | --- |
@@ -3222,24 +3329,31 @@ the rule prevents.
 
 ![three 60 to 85 mm circle spans: divided alike under the rule, and two with the rule broken, as the square and the trapezoid and as the two extreme layouts; end and top views](img/oml_stations/circle_spans_ortho.png)
 
+*Figure 41. Three spans from the 60 mm to the 85 mm circle, in end and top views: divided alike
+under the rule, and two with the rule broken (as the square and the trapezoid, and as the two
+extreme layouts). In the end view each seam runs from a joint on the 60 mm circle to the joint of
+the same number on the 85 mm circle. Divided alike, every seam runs straight outward and every
+section is a circle. With the rule broken the seams lean, because they join points at different
+angles. In the extreme pair they lean far, and the top view shows them curving along the span.*
+
 ![the same three circle spans rendered, pieces in alternating tones](img/oml_stations/circle_spans_render.png)
 
-In the end view each seam runs from a joint on the 60 mm circle to the joint of the same number on
-the 85 mm circle. Divided alike, every seam runs straight outward and every section is a circle.
-With the rule broken, the seams lean, because they join points at different angles; in the extreme
-pair they lean far, and the top view shows them curving along the span.
+*Figure 42. The same three circle spans rendered, pieces in alternating tones.*
 
 ![departure from the circle around the section halfway along the span, for the two spans with the rule broken, against zero for circles divided alike](img/oml_stations/circle_span_departure.svg)
 
-The chart is the section halfway along the span: it departs inward between the quarter points,
-where the joints differ, and not at all at them. Its largest departures are 0.215 mm and 2.562 mm;
-a finer search along the span finds the largest near $s$ = 0.45, about 1 % more. Data:
-[oml2_span_between_circles.csv](../data/oml2_span_between_circles.csv).
+*Figure 43. The departure from a circle around the section halfway along the span, for the two
+spans with the rule broken, against zero for circles divided alike. The section departs inward
+between the quarter points, where the joints differ, and not at all at them. Its largest departures
+are 0.215 mm and 2.562 mm. A finer search along the span finds the largest near $s$ = 0.45, about
+1 % more.* Data: [oml2_span_between_circles.csv](../data/oml2_span_between_circles.csv).
 
-**Symmetry.** Sections at a quarter, half and three quarters of each span were mapped by the
-left/right mirror, the top/bottom mirror and a quarter turn about the axis, and the largest
-distance of a mapped section from the section itself recorded. About 10⁻¹⁴ mm is rounding; about
-2 × 10⁻⁵ mm is the sampling's own resolution.
+##### Symmetry
+
+Sections at a quarter, a half and three quarters of each span were mapped by three symmetries: the
+left/right mirror, the top/bottom mirror, and a quarter turn about the axis. The largest distance
+of a mapped section from the section itself was recorded. About 10⁻¹⁴ mm is rounding; about
+2 × 10⁻⁵ mm is the sampling's own resolution. "Kept" means within those.
 
 | Span | Symmetries the stations share | Left/right | Top/bottom | Quarter turn |
 | --- | --- | --- | --- | --- |
@@ -3251,29 +3365,35 @@ distance of a mapped section from the section itself recorded. About 10⁻¹⁴ 
 | circles, square's layout / trapezoid's (rule broken) | all | kept | 0.15 mm | 0.15 mm |
 | circles, 40 mm-corner square's / 100 × 40's (rule broken) | all | kept | kept | 1.6 mm |
 
-Under the rule every span keeps what its stations share. A circle's layout has only its neighbor's
-symmetries, and a span between two circles keeps only what both layouts have, so with the rule
-broken it loses symmetry both circles have. That the rule holds for every pair of stations, beyond
-those measured, follows from how a loft joins equal $v$ (a symmetry of both stations is kept
-exactly when it moves $v$ alike on both) and is derived, not measured. Data:
-[oml2_span_symmetry.csv](../data/oml2_span_symmetry.csv).
+Under the rule, every span keeps what its stations share. A circle's layout has only its
+neighbor's symmetries, and a span between two circles keeps only what both layouts have. So with
+the rule broken, a span loses symmetry that both its circles have.
 
-The drawings are made from the same bodies by
-[draw_oml_stations.py](../../src/Fuselage/tools/draw_oml_stations.py): the diagrams and the chart
-from the geometry, the line views by TechDraw from the sewn FreeCAD shell with hidden lines removed
-and every face edge shown, and the renders by VTK from a tessellation of the same shell
-([oml_station_figures.py](../../src/Fuselage/freecad/oml_station_figures.py)).
+That the rule holds for every pair of stations, beyond those measured, is derived, not measured. It
+follows from how a loft joins equal $v$: a symmetry of both stations is kept exactly when it moves
+$v$ alike on both. Data: [oml2_span_symmetry.csv](../data/oml2_span_symmetry.csv).
+
+**How the figures are made.** They are made from the same bodies by
+[draw_oml_stations.py](../../src/Fuselage/tools/draw_oml_stations.py):
+
+- the diagrams and the chart from the geometry;
+- the line views by TechDraw, from the sewn FreeCAD shell, with hidden lines removed and every face
+  edge shown;
+- the renders by VTK, from a tessellation of the same shell
+  ([oml_station_figures.py](../../src/Fuselage/freecad/oml_station_figures.py)).
 
 #### Corners left in their own form
 
 The measurements above reparameterized every piece, corners included, by a cubic. That multiplies
-the corner arc's degree by three, and with it the controls' field across the corner: a quintic
-spread then needs degree 27, over FreeCAD's limit of 25 (measured: 25 accepted, 26 refused with
-`Geom_BSplineSurface: invalid degree`, FreeCAD 1.1.3). The decided layout leaves the corners in their
-own form and reparameterizes only the half sides (§3.3 item 4). It was built in FreeCAD 1.1.3 by
-[corner_fixed.py](../../src/Fuselage/tools/oml_station_study/corner_fixed.py), in one symmetry cell
-cut exactly by Bézier subdivision where the mirror planes cross, mirrored and sewn, beside the
-every-piece layout.
+the corner arc's degree by three, and with it the degree of the controls' field across the corner.
+A quintic spread then needs degree 27, over FreeCAD's limit of 25 (measured in FreeCAD 1.1.3: 25
+accepted, 26 refused with `Geom_BSplineSurface: invalid degree`).
+
+So the decided layout leaves the corners in their own form and reparameterizes only the half sides
+(§3.3 item 4). It was built in FreeCAD 1.1.3 by
+[corner_fixed.py](../../src/Fuselage/tools/oml_station_study/corner_fixed.py), beside the
+every-piece layout. Each was built in one symmetry cell, cut exactly by Bézier subdivision where the
+mirror planes cross, then mirrored and sewn.
 
 | Case | Corners in own form: degree | Every piece reshaped: degree | Largest section curvature, own form against every piece (mm⁻¹) |
 | --- | --- | --- | --- |
@@ -3282,27 +3402,40 @@ every-piece layout.
 | Nose, stations 1 to 4 | 12 (built) | 12 (built) | 0.1000 against 0.1000 |
 | Square to keystone 0.3, 10° | 4 | 12 | 0.1183 against 0.1189 |
 
-Both built shells sewed valid, with free edges only at their two end stations. Each patch lay within
-1e-16 m of the span's defining formula evaluated point by point, and the largest turn across any
-seam was 2e-12° on the tail and 4e-13° on the nose. Across the nose's two inner stations the first
-and second derivatives matched to 1e-14, and the span between its circles was round to 5e-17 m.
-The every-piece layout slows the tail's corners to an end slope of 0.50, which is where its 29.5 %
-overshoot with flat controls comes from; leaving the corners alone, station 2 instead needed a
-slope of 4.05 on its 5 mm bottom half side, met by a polynomial of degree 6. On the ruled lofts
-from a circle to 14 rectangle proportions, the own-form layout's slopes were 0.82 to 1.10, no joint
-turned more than 2e-6° (the rounding of the end tangents), and it overshot no more than the
-every-piece layout to within 0.03 %, and less from a 60 mm circle (+2.25 % against +2.95 % to the
-square, +5.80 % against +6.58 % to keystone 0.3). The edge a rounded rectangle's angle leaves beside
-sides not parallel to its own stays: 3.74° against 3.68°. Data:
-[oml2_corner_fixed_bodies.csv](../data/oml2_corner_fixed_bodies.csv),
+**The built shells.** Both sewed valid, with free edges only at their two end stations:
+
+| Check | Result |
+| --- | --- |
+| each patch against the span's defining formula, point by point | within 10⁻¹⁶ m |
+| largest turn across any seam | 2 × 10⁻¹²° on the tail, 4 × 10⁻¹³° on the nose |
+| first and second derivatives across the nose's two inner stations | matched to 10⁻¹⁴ |
+| roundness of the span between the nose's circles | 5 × 10⁻¹⁷ m |
+
+**Why the every-piece layout overshoots on the tail.** It slows the tail's corners to an end slope
+of 0.50, which is where its 29.5 % overshoot with flat controls comes from. With the corners left
+alone, station 2 instead needed a slope of 4.05 on its 5 mm bottom half side, met by a polynomial
+of degree 6.
+
+**On ruled lofts from a circle to 14 rectangle proportions:**
+
+| Measure | Own form | Every piece |
+| --- | --- | --- |
+| end slopes | 0.82 to 1.10 | — |
+| largest turn at a joint | 2 × 10⁻⁶° (the rounding of the end tangents) | — |
+| overshoot from the 85 mm circle | within 0.03 % of the every-piece layout's | — |
+| overshoot from a 60 mm circle, to the square | +2.25 % | +2.95 % |
+| overshoot from a 60 mm circle, to keystone 0.3 | +5.80 % | +6.58 % |
+| edge a rounded rectangle's angle leaves beside sides not parallel to its own | 3.74° | 3.68° |
+
+Data: [oml2_corner_fixed_bodies.csv](../data/oml2_corner_fixed_bodies.csv),
 [oml2_corner_fixed_proportions.csv](../data/oml2_corner_fixed_proportions.csv).
 
 #### The controls' spread across a corner
 
 Where a corner's two sides carry different controls, the sections near it bend tighter than the
-stations. Today's tail span from station 1 to station 2 was built with station 2's corners spread
-by three rules, and its sections' largest curvature measured from exact derivatives of the patches.
-The stations' own is 0.1 mm⁻¹.
+stations do. Today's tail span from station 1 to station 2 was built with station 2's corners
+spread by three rules (the quintic is drawn in Figure 21). Its sections' largest curvature was
+measured from exact derivatives of the patches. The stations' own is 0.1 mm⁻¹.
 
 | Spread $g$ | Patch degree | Top-right corner (mm⁻¹) | Bottom-right corner (mm⁻¹) |
 | --- | --- | --- | --- |
@@ -3310,37 +3443,50 @@ The stations' own is 0.1 mm⁻¹.
 | cubic smoothstep | 7 | 0.3876 | 0.1885 |
 | quintic smoothstep | 9 | 0.2289 | 0.1349 |
 
-With flat controls no section exceeds 0.1000 mm⁻¹, so the peaks come from the field. The bend is
-almost all along the body. Across the top-right corner the strength changes from 3 at −12.5° to
-0.75 at 0°, so the surface leaves the corner's two ends at different rates; mid-span ($s$ = 0.665)
-the section rises 12.91 mm along the body across 19.2 mm of its projected length, while its
-projection on the station plane bends at only 0.015 to 0.024 mm⁻¹. The section's run along the body
-follows $g$, so it bends with $g''$.
+**The peaks come from the field, and the bend is along the body.** With flat controls no section
+exceeds 0.1000 mm⁻¹. Across the top-right corner the strength changes from 3 at −12.5° to 0.75 at
+0°, so the surface leaves the corner's two ends at different rates. Mid-span ($s$ = 0.665) the
+section rises 12.91 mm along the body across 19.2 mm of its projected length, while its projection
+on the station plane bends at only 0.015 to 0.024 mm⁻¹. The section's run along the body follows
+$g$, so it bends with $g''$.
 
-The cubic bends more than the quintic for two reasons, both about where its bend falls. Its $g''$
-is largest (6) at the corner's ends, where the section's projection moves slowest in $v$ (0.737 of
-its mean), so its bend along the body reaches 0.3873 mm⁻¹ per unit of projected length; the
-quintic's $g''$ is zero at the ends and peaks a sixth of the way in, where the section moves
-faster, reaching 0.2656. And at the cubic's peak the section is level, so all of that bend is
-curvature, while at the quintic's it already leans 0.27 to 0.42 mm along the body per mm across,
-which curvature discounts, bringing its peak to 0.2289. The cubic's peak at the corner's ends is
-also a step in curvature, since the half side beyond does not bend along the body. On a plain
-curve $y = A\,g(x/L)$ the cubic's largest curvature is $6A/L^2$ at every rise, while the quintic's
-falls behind as the rise grows: 0.572 against 0.600 (in units of $1/L$) at $A/L$ = 0.1, 4.108
-against 6.000 at 1.0. Today's tail rises at about 0.7. The linear spread does not bend along the body
-at all, at the cost of a crease (a step in slope) at the corner's ends, which was not measured.
+**Why the cubic bends more than the quintic.** Both reasons are about where the bend falls.
+
+- The cubic's $g''$ is largest (6) at the corner's ends, where the section's projection moves
+  slowest in $v$ (0.737 of its mean). So its bend along the body reaches 0.3873 mm⁻¹ per unit of
+  projected length. The quintic's $g''$ is zero at the ends and peaks a sixth of the way in, where
+  the section moves faster, reaching 0.2656.
+- At the cubic's peak the section is level, so all of that bend is curvature. At the quintic's, the
+  section already leans 0.27 to 0.42 mm along the body per mm across, which curvature discounts,
+  bringing its peak to 0.2289.
+
+The cubic's peak at the corner's ends is also a step in curvature, since the half side beyond does
+not bend along the body.
+
+On a plain curve $y = A\,g(x/L)$, with rise $A$ over length $L$, the cubic's largest curvature is
+$6A/L^2$ at every rise, while the quintic's falls behind as the rise grows:
+
+| Rise $A/L$ | Cubic (units of $1/L$) | Quintic (units of $1/L$) |
+| --- | --- | --- |
+| 0.1 | 0.600 | 0.572 |
+| 1.0 | 6.000 | 4.108 |
+
+Today's tail rises at about 0.7. The linear spread does not bend along the body at all, at the cost
+of a crease (a step in slope) at the corner's ends, which was not measured.
 
 #### A spiral corner's inner joints
 
 A spiral corner's transitions, left in their own form, trace an edge from each inner joint between
 stations wherever the two stations' ratios of parameter speed across it differ. Reweighting the
-transition (§3.3 item 8) was checked on one inner joint on 2026-12-06 by
+transition (§3.3 item 8) removes it. That was checked on one inner joint on 2026-12-06 by
 [spiral_joint.py](../../src/Fuselage/tools/oml_station_study/spiral_joint.py), in units of the
-first station's arc radius R. That station is a PH quintic transition of length 1.132 R and its
-arc. The other station, one R along the body, is an arc of radius 1.5 R turned 10° and cut at
-30 % of its turn, so the stations' speed ratios across the joint differ. The span is the cubic
-Hermite loft with a different angle and strength at each station, once with the controls constant
-and once with the quintic spread across the transition.
+first station's arc radius R:
+
+| Part of the test | Setup |
+| --- | --- |
+| first station | a PH quintic transition of length 1.132 R and its arc |
+| second station, one R along the body | an arc of radius 1.5 R turned 10°, cut at 30 % of its turn, so the stations' speed ratios across the joint differ |
+| span | the cubic Hermite loft with a different angle and strength at each station, once with the controls constant and once with the quintic spread across the transition |
 
 | Measure | Own form | Reweighted ($\mu$ = 6.06) |
 | --- | --- | --- |
@@ -3348,23 +3494,40 @@ and once with the quintic spread across the transition.
 | Reweighted transition against the original, curve and field | — | 8 × 10⁻¹⁶ R |
 | Patch beside the arc, built in FreeCAD 1.1.3 as one rational Bézier surface | — | 3 × 11 (constant controls), 3 × 16 (spread); valid faces within 6 × 10⁻¹⁶ R of the defining formula |
 
-The test's μ is large because its cut was chosen to differ; cut instead in proportion to the first
-station's pieces, the same stations need μ = 1.04. Its weights then span a factor of $\mu^9$, about 10⁷ at μ = 6.06,
-which FreeCAD evaluated without loss. Between two spiral corners nothing was built; degree 18 is
-derived.
+The test's μ is large because its cut was chosen to differ. Cut instead in proportion to the first
+station's pieces, the same stations need μ = 1.04. The weights span a factor of $\mu^9$, about 10⁷
+at μ = 6.06, which FreeCAD evaluated without loss. Between two spiral corners nothing was built;
+the degree of 18 there is derived.
 
 #### A spiral transition's shape
 
 The transition's rule (§3.6) was chosen on measurements made 2026-12-06 by
 [spiral_transition.py](../../src/Fuselage/tools/oml_station_study/spiral_transition.py) and
-[spiral_transition_rules.py](../../src/Fuselage/tools/oml_station_study/spiral_transition_rules.py),
-in units of the arc radius R, at seven transition lengths from 0.25 R to 2 R. Each searched a
-curve family's free numbers by multistart Nelder–Mead with monotone curvature enforced, and read
-dκ/ds on 40 001 samples. A peak dκ/ds is given over a linear ramp's $1/(R L_t)$, the least any
-monotone ramp from 0 to 1/R over $L_t$ can have; a total $\int (\mathrm{d}\kappa/\mathrm{d}s)^2\,
-\mathrm{d}s$ over a linear ramp's $1/(R^2 L_t)$, likewise the least.
+[spiral_transition_rules.py](../../src/Fuselage/tools/oml_station_study/spiral_transition_rules.py).
+They are in units of the arc radius R, at seven transition lengths from 0.25 R to 2 R. Each run
+searched a curve family's free numbers by multistart Nelder–Mead, with monotone curvature
+enforced, and read dκ/ds on 40,001 samples.
 
-**The least peak, by curve family.**
+Two measures are used, each given as a ratio to the least that any monotone ramp from 0 to 1/R
+over $L_t$ can have. That least is a linear ramp, whose curvature rises at a constant rate:
+
+| Measure | What it scores | Linear ramp's value, the divisor |
+| --- | --- | --- |
+| peak | the steepest rate of curvature rise, max dκ/ds | $1/(R L_t)$ |
+| total | the whole ramp's roughness, $\int (\mathrm{d}\kappa/\mathrm{d}s)^2\,\mathrm{d}s$ | $1/(R^2 L_t)$ |
+
+So 1.000 is a perfectly linear ramp, and 1.048 is a peak 4.8 % steeper than linear.
+
+![the decided spiral transition at three lengths: its shape, and the rate its curvature rises at, as a share of a linear ramp's, touching its peak twice](img/oml_construction/transition_ramps.svg)
+
+*Figure 44. The decided transition (a PH quintic with the least peak) at three lengths, drawn from
+the construction's code. Left: its shape, in units of R, from where it leaves the side; each ends
+at curvature 1/R. Right: its rate of curvature rise along its length, as a share of a linear ramp's.
+Each curve touches its peak twice, at the start and about 70 % of the way along, and dips between:
+the mark of a least-peak (minimax) shape. Longer transitions depart further from linear: peaks of
+1.009, 1.048 and 1.163.*
+
+**The least peak, by curve family.** Each family's lowest possible peak, at each length:
 
 | $L_t/R$ | Cubic (replaced) | PH quintic | PH septic |
 | --- | --- | --- | --- |
@@ -3376,10 +3539,10 @@ monotone ramp from 0 to 1/R over $L_t$ can have; a total $\int (\mathrm{d}\kappa
 | 1.5 | 1.2967 | 1.0869 | 1.0008 |
 | 2.0 | 1.5769 | 1.1633 | 1.0010 |
 
-The quintic, with as many free numbers as the cubic it replaced, cuts the cubic's excess over a
-linear ramp by two thirds or more at every length; the septic, declined under
+The quintic has as many free numbers as the cubic it replaced. It cuts the cubic's excess over a
+linear ramp by two thirds or more at every length. The septic (degree 7), declined under
 [OQ-DES-OML14](#open-questions) for its degree, comes within 0.1 %. Up to 1.132 R the three turn
-within 0.31° of each other; beyond that the cubic cannot reach the gentler shapes and turns less,
+within 0.31° of each other. Beyond that, the cubic cannot reach the gentler shapes and turns less:
 52.8° against the quintic's 57.7° at 2 R.
 
 **The least peak against the least total.** Each rule's quintic, scored under both measures:
@@ -3394,12 +3557,12 @@ within 0.31° of each other; beyond that the cubic cannot reach the gentler shap
 | 1.5 | 1.0869 | 1.0056 | 1.1320 | 1.0038 |
 | 2.0 | 1.1633 | 1.0164 | 1.2281 | 1.0125 |
 
-Both come close to a linear ramp's total, so the decided rule gives up at most 0.4 % on that
+Both come close to a linear ramp's total. So the decided rule gives up at most 0.4 % on that
 measure, while minimizing the total instead would steepen the peak by up to 6.5 points. The two
 turn within 1.12° of each other.
 
-**A written turn.** With the turn fixed at a multiple of the decided rule's φ, and the one free
-number left chosen for the least peak:
+**A written turn.** Suppose the turn were written, fixed at a multiple of the decided rule's φ, with
+the one free number left chosen for the least peak:
 
 | $L_t/R$ | 0.9 φ | 0.95 φ | φ | 1.05 φ | 1.1 φ |
 | --- | --- | --- | --- | --- | --- |
@@ -3411,20 +3574,30 @@ number left chosen for the least peak:
 
 The peak rises roughly in proportion to the turn's offset, not with its square: the least peak is a
 corner of the objective, not a smooth minimum. At 0.8 φ and 1.2 φ it is 1.33 to 2.39. Each 1 % of
-turn moves the arc's length by only 0.02 φR. A monotone transition exists up to 1.81 φ to 1.90 φ
-at 1.132 R and below, 1.66 φ at 1.5 R and 1.49 φ at 2 R, and at every smaller turn scanned, down to
-0.01 φ.
+turn moves the arc's length by only 0.02 φR. A monotone transition exists at every smaller turn
+scanned, down to 0.01 φ, and up to:
+
+| $L_t/R$ | Largest turn with a monotone transition |
+| --- | --- |
+| 1.132 and below | 1.81 φ to 1.90 φ |
+| 1.5 | 1.66 φ |
+| 2.0 | 1.49 φ |
 
 **A corner with no arc.** Its transitions each turn τ, half the corner's turn, with the end
-curvature free. Since κ(0) = 0 and dκ/ds ≤ M bound the turn over $L_t$ by $M L_t^2/2$, no such
-transition has a peak below $2\tau/L_t^2$. At τ from 0.25 φ to 0.9 φ, the quintic's least peak is
-within 0.01 % to 6.0 % of that bound, the most at 2 R and 0.9 φ. A monotone transition was found in
-every case, ending at 0.81 to 0.90 of 1/R at 0.9 φ, never above it.
+curvature free. Since κ(0) = 0 and dκ/ds ≤ M, the turn over $L_t$ is bounded by $M L_t^2/2$, so no
+such transition has a peak below $2\tau/L_t^2$. At τ from 0.25 φ to 0.9 φ, the quintic's least peak
+is within 0.01 % to 6.0 % of that bound, the most at 2 R and 0.9 φ. A monotone transition was found
+in every case, ending at 0.81 to 0.90 of 1/R at 0.9 φ, never above it.
 
 **Held by cubics for OpenVSP.** Each cubic passes through the quintic's points and tangents at equal
-steps of its parameter. At 1.132 R two per transition are within 2.82 × 10⁻⁴ R and 0.81 % of 1/R in
-curvature, four within 2.1 × 10⁻⁵ R and 0.16 %. The error grows with the length: at 2 R two reach
-2.7 % of 1/R and four 0.53 %.
+steps of its parameter:
+
+| $L_t/R$ | Cubics per transition | Distance from the quintic | Curvature error, as a share of 1/R |
+| --- | --- | --- | --- |
+| 1.132 | 2 | within 2.82 × 10⁻⁴ R | 0.81 % |
+| 1.132 | 4 | within 2.1 × 10⁻⁵ R | 0.16 % |
+| 2.0 | 2 | — | 2.7 % |
+| 2.0 | 4 | — | 0.53 % |
 
 Data: [oml14_spiral_transition_shapes.csv](../data/oml14_spiral_transition_shapes.csv),
 [oml14_spiral_transition_vsp_cubics.csv](../data/oml14_spiral_transition_vsp_cubics.csv),
@@ -3434,19 +3607,34 @@ Data: [oml14_spiral_transition_shapes.csv](../data/oml14_spiral_transition_shape
 
 #### The spread across a spiral corner
 
-How ψ runs across a spiral corner (§3.3) was chosen on a measurement made 2026-12-06 by
+How ψ, the corner spread's parameter, runs across a spiral corner (§3.3) was chosen on a
+measurement made 2026-12-06 by
 [spiral_spread.py](../../src/Fuselage/tools/oml_station_study/spiral_spread.py), in units of the
-arc radius R. The corner turns 90° with the decided transition at $L_t$ = 1.132 R, so its arc turns
-24.7° over 0.43 R of the corner's 2.69 R. Two stations with that section were joined along the body
-by the cubic Hermite span with the field $L(A\,\mathbf{e}_x + N\,\mathbf{n})$, where
-$A = S\cos\theta$, $N = S\sin\theta$, $L$ is the span and $\mathbf{n}$ the section's outward normal.
+arc radius R.
+
+**The test.** The corner turns 90° with the decided transition at $L_t$ = 1.132 R (Figure 31), so
+its arc turns 24.7° over 0.43 R of the corner's 2.69 R. Two stations with that section were joined
+along the body by the cubic Hermite span, with the field $L(A\,\mathbf{e}_x + N\,\mathbf{n})$:
+
+| Symbol | Meaning |
+| --- | --- |
+| $A = S\cos\theta$ | the field's part along the body axis $\mathbf{e}_x$ |
+| $N = S\sin\theta$ | its part along the section's outward normal $\mathbf{n}$ |
+| $L$ | the span's length |
+
 One station has $S$ = 1 and θ = 0 all around. The other carries the tail's top-right corner
-controls, $S$ = 3 at θ = −12.5° on one side and $S$ = 0.75 at θ = 0 on the other, blended by
-$g(\psi)$. The sections' curvature was evaluated from exact first and second derivatives in arc
-length on 79 sections between the stations, 4 001 points per piece. The step at each inner joint
-was taken from its two sides' limits. Three rules for ψ were compared: linear in each piece with
-its rate matched (the decided rule), degree 2 in each piece with its rate and the rate of its rate
-matched, and the spread on the arc alone.
+controls, blended by $g(\psi)$: $S$ = 3 at θ = −12.5° on one side and $S$ = 0.75 at θ = 0 on the
+other. The sections' curvature was evaluated from exact first and second derivatives in arc length,
+on 79 sections between the stations, at 4,001 points per piece. The step at each inner joint was
+taken from its two sides' limits.
+
+Three rules for ψ were compared:
+
+1. linear in each piece, with its rate matched at the joints (the decided rule);
+2. degree 2 in each piece, with its rate and the rate of its rate matched;
+3. the spread on the arc alone.
+
+Curvatures, in units of 1/R:
 
 | ψ | Span 7 R: largest curvature | Span 7 R: step at inner joints | Span 3.5 R: largest curvature | Span 3.5 R: step at inner joints |
 | --- | --- | --- | --- | --- |
@@ -3455,11 +3643,11 @@ matched, and the spread on the arc alone.
 | Arc only | 26.84 | 0 | 17.85 | 0 |
 | Plain 90° corner, for reference | 3.418 | — | 2.078 | — |
 
-Curvatures are in units of 1/R. At 3.5 R the largest under the first two rules is the stations' own
-1/R; the sections between them bend less. Spreading over the arc alone concentrates the change and
-bends the sections about twenty times as much.
+At 3.5 R, the largest curvature under the first two rules is the stations' own 1/R; the sections
+between them bend less. Spreading over the arc alone concentrates the change and bends the sections
+about twenty times as much.
 
-The step's source was isolated by changing one control at a time, at a span of 7 R:
+**Where the step comes from.** It was isolated by changing one control at a time, at a span of 7 R:
 
 | Station's controls across the corner | Linear, matched rates | Degree 2 | Arc only |
 | --- | --- | --- | --- |
@@ -3468,15 +3656,15 @@ The step's source was isolated by changing one control at a time, at a span of 7
 | Angle alone, −12.5° to 0, $S$ = 1 | 7.7 × 10⁻³ | 1.0 × 10⁻² | 0 |
 
 Under the degree-2 rule, ψ, the field and the station's position, tangent and curvature are all
-continuous at the inner joint with their rates; only the station's dκ/ds steps. That step reaches
-the sections' curvature where the field's normal component $N$ is changing, which turns the
-sections out of the station's plane, and not where only the strength changes or nothing does. The
-linear rule's step in ψ's second rate adds its own, the 2.0 × 10⁻³ of the strength-only row. On the
-arc alone the field does not change on the transitions, so neither reaches the sections. The
-measurement covers one corner and one set of controls, and the field's first derivative only: the
-second derivative's field, from $K$, was not included.
+continuous at the inner joint, with their rates; only the station's dκ/ds steps. That step reaches
+the sections' curvature where the field's normal part $N$ is changing, which turns the sections out
+of the station's plane. It does not where only the strength changes, or nothing does. The linear
+rule's step in ψ's second rate adds its own: the 2.0 × 10⁻³ of the strength-only row. On the arc
+alone the field does not change on the transitions, so neither step reaches the sections.
 
-Data: [oml17_spiral_spread.csv](../data/oml17_spiral_spread.csv).
+The measurement covers one corner, one set of controls, and the field's first derivative only: the
+second derivative's field, from $K$, was not included. Data:
+[oml17_spiral_spread.csv](../data/oml17_spiral_spread.csv).
 
 #### Connecting a spiral corner to its neighbor
 
@@ -3489,65 +3677,71 @@ units of the spiral station's arc radius R.
 
 ![a spiral corner and a plain corner of the same turn](img/oml_spiral_pieces/corners.svg)
 
-The figure shows a spiral corner (left) and a plain corner (right), both turning 90°. Each of the
+*Figure 45. A spiral corner (left) and a plain corner (right), both turning 90°. Each of the
 spiral's transitions is 1.132 R long and turns 32.7°, and its arc turns the remaining 24.7°. The
 plain corner is one arc with no joints, so it has no pieces of its own to connect to the spiral's
-three, and a rule is needed for where to cut it. Three rules were compared:
+three, and a rule is needed for where to cut it.*
 
-1. cut each corner at the other's joints, at the point where it has turned as far as the other
-   corner has at that joint (cut at equal turn);
-2. cut each corner at the other's joints, at the same fraction of its own length (cut at equal
-   fractions of length, the rule decided);
-3. between two spiral corners only, connect transition to transition and arc to arc, with no cuts
-   (piece to piece).
+Three rules were compared:
+
+1. **cut at equal turn**: cut each corner at the other's joints, at the point where it has turned as
+   far as the other corner has at that joint;
+2. **cut at equal fractions of length**, the rule decided: cut each corner at the other's joints,
+   at the same fraction of its own length;
+3. **piece to piece**, between two spiral corners only: connect transition to transition and arc to
+   arc, with no cuts.
 
 ![the plain corner's arc cut at equal turn and at equal fractions of length](img/oml_spiral_pieces/rules.svg)
 
-The figure shows where the first two rules cut a plain arc of radius R beside the spiral corner
-above, with the plain station drawn shifted outward so that the connecting lines can be seen. Cut at
-equal turn, each cut has the same tangent direction as the spiral joint it connects to. Cut at
-equal fractions of length, each cut's tangent direction differs from the spiral joint's by 5.1°.
+*Figure 46. Where the first two rules cut a plain arc of radius R beside the spiral corner of
+Figure 45. The plain station is drawn shifted outward so that the connecting lines can be seen. Cut
+at equal turn, each cut has the same tangent direction as the spiral joint it connects to. Cut at
+equal fractions of length, each cut's tangent direction differs from the spiral joint's by 5.1°.*
 
-The two corners were cut by each rule and connected piece to piece, with each piece reparameterized
-so that the surface has no crease at any joint. The lengthwise derivatives were along the body axis
-at both stations, so each cross-section between the stations is $(1 - h)\,C_a + h\,C_b$: the two
-corners $C_a$ and $C_b$ blended at connected points, with a weight $h$ that runs from 0 at the first
-station to 1 at the second. Nineteen cross-sections were measured, at $h$ = 0.05 to 0.95. Curvature
-and its rate of change along the cross-section, dκ/ds, were computed from exact first, second and
-third derivatives at 2 001 points on each piece. A step is the difference between the curvature on
-the two sides of a joint. No cross-section had a crease at any joint, under any rule.
-Reparameterizing the other station's pieces instead gave the same cross-sections, to rounding, in
-every case.
+**The test.** The two corners were cut by each rule and connected piece to piece, with each piece
+reparameterized so that the surface has no crease at any joint. The lengthwise derivatives were
+along the body axis at both stations, so each cross-section between the stations is
+$(1 - h)\,C_a + h\,C_b$: the two corners $C_a$ and $C_b$ blended at connected points, with a weight
+$h$ that runs from 0 at the first station to 1 at the second.
 
-A spiral corner next to a plain corner of radius r, both turning 90°. On the spiral station the
-steepest rise of curvature is 0.926/R² and the largest curvature 1/R. Each figure in the table is
-the largest over all nineteen cross-sections between the stations.
+- Nineteen cross-sections were measured, at $h$ = 0.05 to 0.95.
+- Curvature and its rate of change along the cross-section, dκ/ds, were computed from exact first,
+  second and third derivatives at 2,001 points on each piece.
+- A step is the difference between the curvature on the two sides of a joint.
 
-| Plain corner's radius r | Steepest rise of curvature, cut at equal turn (1/R²) | Steepest rise of curvature, cut at equal fractions of length (1/R²) | Largest curvature, cut at equal turn (1/R) | Largest curvature, cut at equal fractions of length (1/R) | Largest step at a joint, cut at equal fractions of length (1/R) |
+No cross-section had a crease at any joint, under any rule. Reparameterizing the other station's
+pieces instead gave the same cross-sections, to rounding, in every case.
+
+**A spiral corner next to a plain corner of radius r**, both turning 90°. On the spiral station the
+steepest rise of curvature is 0.926/R² and the largest curvature 1/R. Each value below is the
+largest over all nineteen cross-sections between the stations.
+
+| Plain corner's radius r | Steepest rise, cut at equal turn (1/R²) | Steepest rise, cut at equal fractions of length (1/R²) | Largest curvature, cut at equal turn (1/R) | Largest curvature, cut at equal fractions of length (1/R) | Largest step at a joint, cut at equal fractions of length (1/R) |
 | --- | --- | --- | --- | --- | --- |
 | 0.5 R | 14.32 | 2.49 | 1.905 | 1.979 | 2.9 × 10⁻³ |
 | R | 4.09 | 1.01 | 1.000 | 1.075 | 1.7 × 10⁻³ |
 | 1.608 R, so that both corners start the same distance from the vertex | 1.90 | 0.89 | 0.971 | 0.984 | 1.3 × 10⁻³ |
 | 3 R | 0.96 | 0.80 | 0.909 | 0.930 | 9.7 × 10⁻⁴ |
 
-When cut at equal turn there was no step at any joint. At corners turning 120° the steepest rises
+Cut at equal turn, there was no step at any joint. At corners turning 120°, the steepest rises
 followed the same pattern: 14.32, 4.09, 2.42 and 0.96 when cut at equal turn, and 2.31, 0.97, 0.91
-and 0.79 when cut at equal fractions of length; the largest curvature with r = R was 1.049/R. The
-plain arc was also cut at 24 places between 25 % and 48 % of its turn. The gentlest steepest rise
-came from cutting at 42 % for r = 0.5 R, R and 3 R, and at 43 % for r = 1.608 R. Cutting at equal
-fractions of length cuts at 42.0 %, and cutting at equal turn at 36.3 %.
+and 0.79 when cut at equal fractions of length; the largest curvature with r = R was 1.049/R.
+
+The plain arc was also cut at 24 places between 25 % and 48 % of its turn. The gentlest steepest
+rise came from cutting at 42 % for r = 0.5 R, R and 3 R, and at 43 % for r = 1.608 R. Cutting at
+equal fractions of length cuts at 42.0 %, and cutting at equal turn at 36.3 %.
 
 ![curvature along the corner of both stations and the section halfway](img/oml_spiral_pieces/curvature.svg)
 
-The figure shows the curvature along the corner of the spiral station (red), of a plain station of
-radius R (purple), and of the cross-section halfway between them (black), against distance along
-the corner as a fraction of the corner's length. A steeper rise is a larger dκ/ds. Left: cut at
-equal turn. The black curve has no steps at the joints, but near both ends it rises more steeply
-than the red one. Right: cut at equal fractions of length. The black curve rises about as steeply
-as the red one, but its middle lies 7 % above 1/R. Under both rules the black curve jumps at the
-corner's two ends, because the plain corner's curvature jumps there from zero to 1/R.
+*Figure 47. Curvature along the corner of the spiral station (red), of a plain station of radius R
+(purple), and of the cross-section halfway between them (black), against distance along the corner
+as a fraction of the corner's length. A steeper rise is a larger dκ/ds. Left: cut at equal turn.
+The black curve has no steps at the joints, but near both ends it rises more steeply than the red
+one. Right: cut at equal fractions of length. The black curve rises about as steeply as the red
+one, but its middle lies 7 % above 1/R. Under both rules the black curve jumps at the corner's two
+ends, because the plain corner's curvature jumps there from zero to 1/R.*
 
-Two spiral corners, both turning 90°. The first has radius R and transitions 1.132 R long; the
+**Two spiral corners**, both turning 90°. The first has radius R and transitions 1.132 R long; the
 second has radius $R_b$ and transitions $L_b$ long.
 
 | Second corner | Steepest rise, piece to piece (1/R²) | Largest step, piece to piece (1/R) | Steepest rise, cut at equal turn (1/R²) | Steepest rise, cut at equal fractions of length (1/R²) | Largest step, cut at equal fractions of length (1/R) |
@@ -3559,17 +3753,16 @@ second has radius $R_b$ and transitions $L_b$ long.
 
 ![two spiral corners joined piece to piece and at equal fractions of length](img/oml_spiral_pieces/two_spirals.svg)
 
-The figure shows the same for two spiral corners of the same radius, one with transitions 1.132 R
-long (red) and one with transitions 0.6 R long (teal). Left: piece to piece. The black curve jumps
-at both joints and wavers between them and the ends. Right: cut at equal fractions of length. The
-black curve lies between the two stations'.
+*Figure 48. The same for two spiral corners of the same radius, one with transitions 1.132 R long
+(red) and one with transitions 0.6 R long (teal). Left: piece to piece. The black curve jumps at
+both joints and wavers between them and the ends. Right: cut at equal fractions of length. The
+black curve lies between the two stations'.*
 
 The reparameterization factors stayed within 1.08 of 1 when cut at equal fractions of length,
 reached 1.89 when cut at equal turn, and 5.4 piece to piece. The measurement covers a lengthwise
 field along the body axis only, one transition length on the spiral station, and corners turning
-90° and 120°; nothing was built in FreeCAD.
-
-Data: [oml18_spiral_pieces.csv](../data/oml18_spiral_pieces.csv).
+90° and 120°; nothing was built in FreeCAD. Data:
+[oml18_spiral_pieces.csv](../data/oml18_spiral_pieces.csv).
 
 #### A point station's derivatives
 
@@ -3586,18 +3779,22 @@ ways of standing in for the normal a point does not have were compared:
 
 ![the direction the surface leaves a point station toward each joined point](img/oml_point/normals.svg)
 
-The figure shows the four on one quarter of today's 100 mm square with 10 mm corners, with the
+*Figure 49. The four rules on one quarter of today's 100 mm square with 10 mm corners, with the
 point at its center. The red arrows are drawn at the point, each the direction the surface leaves
 it toward one joined point, and the teal curve is traced by their tips. Along a straight side the
-true normal is the same at every point, and it is the side normal that the second uses there, so
-the first two agree along every side: all the side's arrows lie on top of each other, and the two
-differ only across the corners. The third and fourth fan out along the sides as well.
+true normal is the same at every point, and it is the side normal that the second rule uses there.
+So the first two rules agree along every side: all the side's arrows lie on top of each other, and
+the two differ only across the corners. The third and fourth fan out along the sides as well.*
 
 The measurements were made on single spans from a point to that square and to a 100 mm by 60 mm
-rectangle with 10 mm corners. A *pointed* tip leaves the point at 30° from the body axis, 100 mm
-ahead of the square, which it reaches at 10°. A *blunt* tip leaves the point at 90°, with
-curvature $K = -1$, 50 mm ahead, reaching the square along the axis. The *elliptical* tip is the
-blunt tip on the rectangle, with strength 1 on the right and left and 0.6 on the top and bottom.
+rectangle with 10 mm corners:
+
+| Tip | Neighbor | Point ahead of the neighbor | Leaves the point at | Reaches the neighbor |
+| --- | --- | --- | --- | --- |
+| pointed | 100 mm square | 100 mm | 30° from the body axis | at 10° |
+| blunt | 100 mm square | 50 mm | 90°, with curvature $K = -1$ | along the axis |
+| elliptical | 100 × 60 mm rectangle | 50 mm | as the blunt tip, with strength 1 on the right and left and 0.6 on the top and bottom | along the axis |
+
 Four things were found:
 
 - **A tangent plane exists only at a blunt tip.** Every curve from the point leaves along its own
@@ -3647,8 +3844,10 @@ fourth rule gives −28.29 and −14.15 1/m at every $v$.
 
 ![sections of a pointed nose close to the point, each scaled to the same size](img/oml_point/tip_sections.svg)
 
-The figure shows the pointed tip's sections at 0.1 %, 10 % and 50 % of the way to the square under
-each rule, each scaled to the same distance to a side's midpoint.
+*Figure 50. The pointed tip's sections at 0.1 %, 10 % and 50 % of the way to the square under
+each rule, each scaled to the same distance to a side's midpoint. Under the first and fourth rules
+the section starts as a circle; under the second as a diamond; under the third as the square's own
+shape.*
 
 The fourth rule was then built in FreeCAD and compared with OpenVSP:
 
@@ -3725,6 +3924,14 @@ nose, `CapUMaxOption` at the tail), with four parameters: a length factor $L$ (0
 an offset $O$ (−20 to 20, default 0), a strength $S$ (0 to 1, default 0.5) and a sweep flag.
 
 ![OpenVSP's end caps, in profile](img/oml_caps/profiles.svg)
+
+*Figure 51. OpenVSP's end caps on a 100 mm by 60 mm rounded rectangle, closing the nose end. Top:
+each cap on the vertical slice through the side midpoints, seen from the right, with the body to
+the right of the end plane (dashed). The edge cap runs straight lines to a ridge, the sharp cap
+quadratic curves to a ridge, and the round cap a circular arc stretched by the length factor $L$;
+the offset $O$ moves the tip across the gap. Bottom: the end seen from ahead. Each dot on the bottom
+half is paired with the dot above it, and each cap joins each pair by its profile. The flat and
+point caps join them by straight lines in the end plane.*
 
 Every cap is built the same way:
 

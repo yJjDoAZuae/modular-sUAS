@@ -775,6 +775,68 @@ def fig_equal_parameter(out: Path) -> Path:
     return svg.save(out, "equal_parameter.svg")
 
 
+# ---------------------------------------------------------------- 3.8, the transition's shape
+RAMP_LENGTHS_R = (0.5, SPIRAL_LENGTH_R, 2.0)  # transition lengths L_t / R drawn
+
+
+def transition_ramp(
+    length: float, n: int = 201
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+    """The decided transition at `length` (in R): its points, its distance along itself as a
+    fraction of its length, its rate of curvature rise over a linear ramp's 1/(R L_t), and the
+    peak of that ratio."""
+    tr = sp.transition(length)
+    t = np.linspace(0.0, 1.0, n)
+    pts = sp.bezier_eval(tr.poles, t)
+    s = np.array([sp.ph_length(tr.w, x) for x in t]) / tr.length
+    return pts, s, sp.ph_profile(tr.w, t).dkappa_ds * tr.length, tr.peak_ratio
+
+
+def fig_transition_ramps(out: Path) -> Path:
+    """The decided transition at three lengths: its shape, and how fast its curvature rises
+    against a linear ramp's constant rate."""
+    W, H = 900, 370
+    svg = Svg(
+        W,
+        H,
+        "the decided spiral transition at three lengths: its shape, and the rate its curvature "
+        "rises at, as a share of a linear ramp's, touching its peak twice",
+    )
+    classes = ("teal", "red", "purple")
+    labels = ("plbl", "gclbl", "nclbl")
+    k = 190.0
+    ox, oy = 50, 300
+    x0, y0, w, h = 540, 80, 320, 210
+    lo, hi = 0.4, 1.25
+
+    def tp(si, ri):
+        return (x0 + w * si, y0 + h * (hi - ri) / (hi - lo))
+
+    svg.line(tp(0, lo), tp(1, lo), "rule")
+    svg.line(tp(0, lo), tp(0, hi), "rule")
+    svg.path([tp(0, 1), tp(1, 1)], "ghost")
+    for r in (0.5, 1.0):
+        svg.text((x0 - 4, tp(0, r)[1] + 4), f"{r:g}", "lbl", "end")
+    svg.text((x0, tp(0, lo)[1] + 16), "0", "lbl", "middle")
+    svg.text((x0 + w, tp(0, lo)[1] + 16), "L_t", "lbl", "middle")
+    svg.text((x0 + w / 2, tp(0, lo)[1] + 32), "distance along the transition", "lbl", "middle")
+    svg.text((x0, 40), "rate of curvature rise, dκ/ds, as a share of", "plbl")
+    svg.text((x0, 54), "a linear ramp's 1/(R L_t) (dashed)", "plbl")
+    svg.line((ox - 10, oy), (ox + 2.1 * k, oy), "ink")
+    svg.text((ox, 40), "shape, in units of R, from where it leaves the side", "plbl")
+    for j, length in enumerate(RAMP_LENGTHS_R):
+        pts, s, ratio, peak = transition_ramp(length)
+        svg.path([(ox + p[0] * k, oy - p[1] * k) for p in pts], classes[j])
+        end = pts[-1]
+        svg.dot((ox + end[0] * k, oy - end[1] * k), "dotk")
+        svg.path([tp(a, b) for a, b in zip(s, ratio, strict=True)], classes[j])
+        svg.text((ox + end[0] * k + 8, oy - end[1] * k - 8), f"L_t = {length:g} R", labels[j])
+        svg.text(
+            (x0 + 8, tp(0, lo)[1] - 50 + 14 * j), f"L_t = {length:g} R: peak {peak:.3f}", labels[j]
+        )
+    return svg.save(out, "transition_ramps.svg")
+
+
 FIGURES = (
     fig_section_types,
     fig_square_at_plane,
@@ -783,6 +845,7 @@ FIGURES = (
     fig_corner_spread,
     fig_spiral_corner,
     fig_equal_parameter,
+    fig_transition_ramps,
 )
 
 

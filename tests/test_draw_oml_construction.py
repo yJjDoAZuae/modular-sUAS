@@ -27,6 +27,7 @@ def test_draw_all_writes_every_figure_as_well_formed_svg(tmp_path):
         "section_types.svg",
         "spiral_corner.svg",
         "square_at_plane.svg",
+        "transition_ramps.svg",
     ]
     for path in paths:
         root = ET.parse(path).getroot()
@@ -125,3 +126,14 @@ def test_blend_quarters_are_continuous_and_meet_at_both_ends():
         a, k = dc.blend_quarters(v, thirds)
         assert np.allclose(a[0], k[0]) and np.allclose(a[-1], k[-1])
         assert np.abs(np.diff(k, axis=0)).max() < 1e-4
+
+
+def test_transition_ramps_match_the_measured_least_peaks():
+    # oml.md section 3.8, "A spiral transition's shape": the PH quintic's least peak dkappa/ds
+    expected = {0.5: 1.0090, dc.SPIRAL_LENGTH_R: 1.0479, 2.0: 1.1633}
+    for length, peak in expected.items():
+        _pts, s, ratio, peak_ratio = dc.transition_ramp(length)
+        assert peak_ratio == pytest.approx(peak, abs=1e-4)
+        # the sampled ratio reaches the peak and never exceeds it
+        assert ratio.max() == pytest.approx(peak_ratio, abs=1e-4)
+        assert s[0] == 0.0 and s[-1] == pytest.approx(1.0, abs=1e-12)
