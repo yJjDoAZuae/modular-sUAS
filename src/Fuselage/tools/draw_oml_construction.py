@@ -16,6 +16,13 @@ figure cannot show a shape the construction does not make:
     tail station 2's corner.
   * `spiral_corner.svg` (3.6) -- a 90-degree spiral corner, drawn from `oml.spiral.corner`, beside
     a plain corner of the same radius, and the curvature along each.
+  * `equal_parameter.svg` (3.7) -- joining by equal parameter against joining by matched pieces,
+    and the edge angle and peak curvature the mismatch leaves.
+  * `transition_ramps.svg` (3.8) -- the spiral transition's curvature rate for three lengths.
+  * `revolved_modes.svg` (3.9) -- an ellipse revolved in upper mode, and as a flow-through ring
+    at an Angle of 0 and of 10 degrees.
+  * `airfoil_construction.svg` (3.10) -- a NACA 0012 built exactly in the square root of x.
+  * `other_bodies.svg` (3.11) -- OpenVSP's pod and a Cobra, from `oml.pod` and `oml.cobra`.
 
 Geometry is in meters until it is placed on the page; labels are in millimeters, the unit a
 reader of the part works in.
