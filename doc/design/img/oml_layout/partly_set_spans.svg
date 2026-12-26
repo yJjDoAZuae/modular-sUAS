@@ -1,64 +1,126 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="780" viewBox="0 0 900 780" font-family="Arial, Helvetica, sans-serif" font-size="12">
-<rect width="900" height="780" fill="#ffffff"/>
-<defs>
-<marker id="m1f3a5f" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f3a5f"/></marker>
-<marker id="mb23a48" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b23a48"/></marker>
-<marker id="m2a7f62" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2a7f62"/></marker>
-<marker id="mc07a00" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c07a00"/></marker>
-<marker id="m000000" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#000000"/></marker>
-<marker id="m777777" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#777777"/></marker>
-</defs>
-<text x="20.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">A. The middle station, seen along the body</text>
-<path d="M83.5,74.5 L216.5,74.5" fill="none" stroke="#1f3a5f" stroke-width="4"/>
-<path d="M83.5,245.5 L216.5,245.5" fill="none" stroke="#1f3a5f" stroke-width="4"/>
-<path d="M235.5,226.5 L235.5,93.5" fill="none" stroke="#c07a00" stroke-width="4"/>
-<path d="M64.5,226.5 L64.5,93.5" fill="none" stroke="#c07a00" stroke-width="4"/>
-<path d="M235.5,93.5 L235.3,90.8 L234.7,88.1 L233.8,85.6 L232.5,83.2 L230.9,81.1 L228.9,79.1 L226.8,77.5 L224.4,76.2 L221.9,75.3 L219.2,74.7 L216.5,74.5" fill="none" stroke="#b23a48" stroke-width="4"/>
-<path d="M83.5,74.5 L80.8,74.7 L78.1,75.3 L75.6,76.2 L73.2,77.5 L71.1,79.1 L69.1,81.1 L67.5,83.2 L66.2,85.6 L65.3,88.1 L64.7,90.8 L64.5,93.5" fill="none" stroke="#b23a48" stroke-width="4"/>
-<path d="M64.5,226.5 L64.7,229.2 L65.3,231.9 L66.2,234.4 L67.5,236.8 L69.1,238.9 L71.1,240.9 L73.2,242.5 L75.6,243.8 L78.1,244.7 L80.8,245.3 L83.5,245.5" fill="none" stroke="#b23a48" stroke-width="4"/>
-<path d="M216.5,245.5 L219.2,245.3 L221.9,244.7 L224.4,243.8 L226.8,242.5 L228.9,240.9 L230.9,238.9 L232.5,236.8 L233.8,234.4 L234.7,231.9 L235.3,229.2 L235.5,226.5" fill="none" stroke="#b23a48" stroke-width="4"/>
-<text x="150.0" y="61.2" fill="#1f3a5f" text-anchor="middle">top: set at −5°</text>
-<text x="150.0" y="274.0" fill="#1f3a5f" text-anchor="middle">bottom: set</text>
-<text x="245.0" y="160.0" fill="#c07a00" text-anchor="start">right: blank</text>
-<text x="55.0" y="160.0" fill="#c07a00" text-anchor="end">blank</text>
-<text x="233.6" y="65.0" fill="#b23a48" text-anchor="start">corner: the change</text>
-<text x="233.6" y="76.4" fill="#b23a48" text-anchor="start">from set to blank</text>
-<text x="20.0" y="290.0" fill="#777777" text-anchor="start">The middle square, 90 mm, with 10 mm corners,</text>
-<text x="20.0" y="306.0" fill="#777777" text-anchor="start">between a 100 mm square 20 mm before it and a</text>
-<text x="20.0" y="322.0" fill="#777777" text-anchor="start">60 mm square 80 mm after it.</text>
-<text x="440.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">B. The direction leaving the station at the corner's middle,</text>
-<text x="440.0" y="42.0" fill="#000000" text-anchor="start" font-weight="bold">in the span before (20 mm) and the span after (80 mm)</text>
-<text x="460.0" y="70.0" fill="#000000" text-anchor="start" font-weight="bold">2. Each side by its own rule</text>
-<path d="M450.0,140.0 L790.0,140.0" fill="none" stroke="#777777" stroke-width="0.8" stroke-dasharray="5,4"/>
-<text x="790.0" y="134.0" fill="#777777" text-anchor="end">along the body</text>
-<line x1="460.0" y1="140.0" x2="533.9" y2="170.6" stroke="#1f3a5f" stroke-width="2.4" marker-end="url(#m1f3a5f)"/>
-<text x="541.9" y="160.6" fill="#1f3a5f" text-anchor="start">before: −7.50°</text>
-<line x1="460.0" y1="140.0" x2="656.0" y2="239.9" stroke="#b23a48" stroke-width="1.8" marker-end="url(#mb23a48)"/>
-<text x="664.0" y="255.9" fill="#b23a48" text-anchor="start">after: −9.00°</text>
-<text x="460.0" y="268.0" fill="#b23a48" text-anchor="start">1.50° apart: the surface creases across the station</text>
-<text x="460.0" y="300.0" fill="#000000" text-anchor="start" font-weight="bold">4. The ratio between the spans spread too</text>
-<path d="M450.0,370.0 L790.0,370.0" fill="none" stroke="#777777" stroke-width="0.8" stroke-dasharray="5,4"/>
-<text x="790.0" y="364.0" fill="#777777" text-anchor="end">along the body</text>
-<line x1="460.0" y1="370.0" x2="533.9" y2="400.6" stroke="#1f3a5f" stroke-width="2.4" marker-end="url(#m1f3a5f)"/>
-<text x="541.9" y="390.6" fill="#1f3a5f" text-anchor="start">before: −7.50°</text>
-<line x1="460.0" y1="370.0" x2="663.3" y2="454.2" stroke="#b23a48" stroke-width="1.8" marker-end="url(#mb23a48)"/>
-<text x="671.3" y="470.2" fill="#b23a48" text-anchor="start">after: −7.50°</text>
-<text x="460.0" y="498.0" fill="#2a7f62" text-anchor="start">the same direction: no crease; the after one is 2.5 times as long</text>
-<text x="20.0" y="360.0" fill="#777777" text-anchor="start">Panel B is an illustration in the plane of the corner's</text>
-<text x="20.0" y="376.0" fill="#777777" text-anchor="start">normal, with angles drawn 3 times their size: the set top</text>
-<text x="20.0" y="392.0" fill="#777777" text-anchor="start">at −5°, the blank side's found direction taken as −10°,</text>
-<text x="20.0" y="408.0" fill="#777777" text-anchor="start">each span's speed in proportion to its length.</text>
-<text x="20.0" y="600.0" fill="#000000" text-anchor="start" font-weight="bold">C. Alternative 4: the ratio of the after span's derivative to the before span's, around the corner</text>
-<path d="M80.0,740.0 L860.0,740.0" fill="none" stroke="#e6e6e6" stroke-width="1"/>
-<text x="74.0" y="744.0" fill="#777777" text-anchor="end">1</text>
-<path d="M80.0,700.0 L860.0,700.0" fill="none" stroke="#e6e6e6" stroke-width="1"/>
-<text x="74.0" y="704.0" fill="#777777" text-anchor="end">2</text>
-<path d="M80.0,660.0 L860.0,660.0" fill="none" stroke="#e6e6e6" stroke-width="1"/>
-<text x="74.0" y="664.0" fill="#777777" text-anchor="end">3</text>
-<path d="M80.0,620.0 L860.0,620.0" fill="none" stroke="#e6e6e6" stroke-width="1"/>
-<text x="74.0" y="624.0" fill="#777777" text-anchor="end">4</text>
-<path d="M80.0,740.0 L83.9,740.0 L87.8,740.0 L91.8,740.0 L95.7,740.0 L99.6,740.0 L103.5,740.0 L107.4,740.0 L111.4,739.9 L115.3,739.9 L119.2,739.9 L123.1,739.8 L127.0,739.8 L131.0,739.7 L134.9,739.6 L138.8,739.5 L142.7,739.4 L146.6,739.3 L150.6,739.2 L154.5,739.1 L158.4,739.0 L162.3,738.8 L166.2,738.6 L170.2,738.5 L174.1,738.3 L178.0,738.0 L181.9,737.8 L185.8,737.6 L189.7,737.3 L193.7,737.1 L197.6,736.8 L201.5,736.5 L205.4,736.1 L209.3,735.8 L213.3,735.4 L217.2,735.1 L221.1,734.7 L225.0,734.3 L228.9,733.9 L232.9,733.4 L236.8,733.0 L240.7,732.5 L244.6,732.0 L248.5,731.5 L252.5,731.0 L256.4,730.4 L260.3,729.8 L264.2,729.3 L268.1,728.7 L272.1,728.1 L276.0,727.4 L279.9,726.8 L283.8,726.1 L287.7,725.4 L291.7,724.7 L295.6,724.0 L299.5,723.3 L303.4,722.5 L307.3,721.8 L311.3,721.0 L315.2,720.2 L319.1,719.4 L323.0,718.6 L326.9,717.7 L330.9,716.9 L334.8,716.0 L338.7,715.1 L342.6,714.2 L346.5,713.3 L350.5,712.4 L354.4,711.5 L358.3,710.5 L362.2,709.5 L366.1,708.6 L370.1,707.6 L374.0,706.6 L377.9,705.6 L381.8,704.6 L385.7,703.6 L389.6,702.5 L393.6,701.5 L397.5,700.4 L401.4,699.4 L405.3,698.3 L409.2,697.2 L413.2,696.2 L417.1,695.1 L421.0,694.0 L424.9,692.9 L428.8,691.8 L432.8,690.7 L436.7,689.6 L440.6,688.4 L444.5,687.3 L448.4,686.2 L452.4,685.1 L456.3,684.0 L460.2,682.8 L464.1,681.7 L468.0,680.6 L472.0,679.4 L475.9,678.3 L479.8,677.2 L483.7,676.0 L487.6,674.9 L491.6,673.8 L495.5,672.7 L499.4,671.6 L503.3,670.4 L507.2,669.3 L511.2,668.2 L515.1,667.1 L519.0,666.0 L522.9,664.9 L526.8,663.8 L530.8,662.8 L534.7,661.7 L538.6,660.6 L542.5,659.6 L546.4,658.5 L550.4,657.5 L554.3,656.4 L558.2,655.4 L562.1,654.4 L566.0,653.4 L569.9,652.4 L573.9,651.4 L577.8,650.5 L581.7,649.5 L585.6,648.5 L589.5,647.6 L593.5,646.7 L597.4,645.8 L601.3,644.9 L605.2,644.0 L609.1,643.1 L613.1,642.3 L617.0,641.4 L620.9,640.6 L624.8,639.8 L628.7,639.0 L632.7,638.2 L636.6,637.5 L640.5,636.7 L644.4,636.0 L648.3,635.3 L652.3,634.6 L656.2,633.9 L660.1,633.2 L664.0,632.6 L667.9,631.9 L671.9,631.3 L675.8,630.7 L679.7,630.2 L683.6,629.6 L687.5,629.0 L691.5,628.5 L695.4,628.0 L699.3,627.5 L703.2,627.0 L707.1,626.6 L711.1,626.1 L715.0,625.7 L718.9,625.3 L722.8,624.9 L726.7,624.6 L730.7,624.2 L734.6,623.9 L738.5,623.5 L742.4,623.2 L746.3,622.9 L750.3,622.7 L754.2,622.4 L758.1,622.2 L762.0,622.0 L765.9,621.7 L769.8,621.5 L773.8,621.4 L777.7,621.2 L781.6,621.0 L785.5,620.9 L789.4,620.8 L793.4,620.7 L797.3,620.6 L801.2,620.5 L805.1,620.4 L809.0,620.3 L813.0,620.2 L816.9,620.2 L820.8,620.1 L824.7,620.1 L828.6,620.1 L832.6,620.0 L836.5,620.0 L840.4,620.0 L844.3,620.0 L848.2,620.0 L852.2,620.0 L856.1,620.0 L860.0,620.0" fill="none" stroke="#2a7f62" stroke-width="2.6"/>
-<text x="80.0" y="758.0" fill="#1f3a5f" text-anchor="start">set side: 1, the derivative as written</text>
-<text x="860.0" y="758.0" fill="#c07a00" text-anchor="end">blank side: 80 / 20 = 4, the spans' lengths</text>
-<text x="478.0" y="684.0" fill="#2a7f62" text-anchor="start">2.5 at the middle</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 730" role="img" preserveAspectRatio="xMidYMid meet"><title>A partly set station's surface either side</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
+text.lbl   { font-family:monospace; font-size:11px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:11px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:11px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:11px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:11px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:11px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
+}
+</style>
+<text class="klbl" x="20.0" y="26.0" text-anchor="start">A. The middle station, seen along the body</text>
+<path class="teal thick" d="M83.50,74.50 L216.50,74.50"/>
+<path class="teal thick" d="M83.50,245.50 L216.50,245.50"/>
+<path class="purple thick" d="M235.50,226.50 L235.50,93.50"/>
+<path class="purple thick" d="M64.50,226.50 L64.50,93.50"/>
+<path class="red thick" d="M235.50,93.50 L235.34,91.02 L234.85,88.58 L234.05,86.23 L232.95,84.00 L231.57,81.93 L229.94,80.06 L228.07,78.43 L226.00,77.05 L223.77,75.95 L221.42,75.15 L218.98,74.66 L216.50,74.50"/>
+<path class="red thick" d="M83.50,74.50 L81.02,74.66 L78.58,75.15 L76.23,75.95 L74.00,77.05 L71.93,78.43 L70.06,80.06 L68.43,81.93 L67.05,84.00 L65.95,86.23 L65.15,88.58 L64.66,91.02 L64.50,93.50"/>
+<path class="red thick" d="M64.50,226.50 L64.66,228.98 L65.15,231.42 L65.95,233.77 L67.05,236.00 L68.43,238.07 L70.06,239.94 L71.93,241.57 L74.00,242.95 L76.23,244.05 L78.58,244.85 L81.02,245.34 L83.50,245.50"/>
+<path class="red thick" d="M216.50,245.50 L218.98,245.34 L221.42,244.85 L223.77,244.05 L226.00,242.95 L228.07,241.57 L229.94,239.94 L231.57,238.07 L232.95,236.00 L234.05,233.77 L234.85,231.42 L235.34,228.98 L235.50,226.50"/>
+<text class="plbl" x="150.0" y="61.2" text-anchor="middle">top: set at -5°</text>
+<text class="plbl" x="150.0" y="274.0" text-anchor="middle">bottom: set</text>
+<text class="nclbl" x="245.0" y="160.0" text-anchor="start">right: blank</text>
+<text class="nclbl" x="55.0" y="160.0" text-anchor="end">blank</text>
+<text class="gclbl" x="233.6" y="61.2" text-anchor="start">corner: the change</text>
+<text class="gclbl" x="233.6" y="75.2" text-anchor="start">from set to blank</text>
+<text class="lbl" x="20.0" y="290.0" text-anchor="start">The middle square, 90 mm, with 10 mm corners,</text>
+<text class="lbl" x="20.0" y="306.0" text-anchor="start">between a 100 mm square 20 mm before it and a</text>
+<text class="lbl" x="20.0" y="322.0" text-anchor="start">60 mm square 80 mm after it.</text>
+<text class="klbl" x="440.0" y="26.0" text-anchor="start">B. The direction leaving the station at the corner's middle,</text>
+<text class="klbl" x="440.0" y="42.0" text-anchor="start">in the span before (20 mm) and the span after (80 mm)</text>
+<text class="klbl" x="460.0" y="70.0" text-anchor="start">2. Each side by its own rule</text>
+<line class="ghost" x1="450.00" y1="140.00" x2="790.00" y2="140.00"/>
+<text class="lbl" x="790.0" y="134.0" text-anchor="end">along the body</text>
+<line class="teal" x1="460.00" y1="140.00" x2="526.06" y2="167.36"/>
+<path class="hteal" d="M533.91,170.61 L524.15,170.66 L527.04,163.68 Z"/>
+<text class="plbl" x="541.9" y="160.6" text-anchor="start">before: -7.50°</text>
+<line class="red" x1="460.00" y1="140.00" x2="648.44" y2="236.03"/>
+<path class="hred" d="M656.02,239.88 L646.28,239.17 L649.72,232.43 Z"/>
+<text class="gclbl" x="664.0" y="255.9" text-anchor="start">after: -9.00°</text>
+<text class="gclbl" x="460.0" y="268.0" text-anchor="start">1.50° apart: the surface creases across the station</text>
+<text class="klbl" x="460.0" y="300.0" text-anchor="start">4. The ratio between the spans spread too</text>
+<line class="ghost" x1="450.00" y1="370.00" x2="790.00" y2="370.00"/>
+<text class="lbl" x="790.0" y="364.0" text-anchor="end">along the body</text>
+<line class="teal" x1="460.00" y1="370.00" x2="526.06" y2="397.36"/>
+<path class="hteal" d="M533.91,400.61 L524.15,400.66 L527.04,393.68 Z"/>
+<text class="plbl" x="541.9" y="390.6" text-anchor="start">before: -7.50°</text>
+<line class="red" x1="460.00" y1="370.00" x2="655.40" y2="450.94"/>
+<path class="hred" d="M663.25,454.19 L653.49,454.24 L656.39,447.25 Z"/>
+<text class="gclbl" x="671.3" y="470.2" text-anchor="start">after: -7.50°</text>
+<text class="xlbl" x="460.0" y="498.0" text-anchor="start">same direction: no crease; the after one is 2.5 times as long</text>
+<text class="lbl" x="20.0" y="360.0" text-anchor="start">Panel B is an illustration in the plane of the corner's</text>
+<text class="lbl" x="20.0" y="376.0" text-anchor="start">normal, with angles drawn 3 times their size: the set top</text>
+<text class="lbl" x="20.0" y="392.0" text-anchor="start">at -5°, the blank side's found direction taken as -10°,</text>
+<text class="lbl" x="20.0" y="408.0" text-anchor="start">each span's speed in proportion to its length.</text>
+<text class="klbl" x="20.0" y="550.0" text-anchor="start">C. Alternative 4: the ratio of the after span's derivative to the before span's, around the corner</text>
+<line class="rule" x1="80.00" y1="692.00" x2="860.00" y2="692.00"/>
+<text class="lbl" x="72.0" y="696.4" text-anchor="end">1</text>
+<line class="rule" x1="80.00" y1="652.00" x2="860.00" y2="652.00"/>
+<text class="lbl" x="72.0" y="656.4" text-anchor="end">2</text>
+<line class="rule" x1="80.00" y1="612.00" x2="860.00" y2="612.00"/>
+<text class="lbl" x="72.0" y="616.4" text-anchor="end">3</text>
+<line class="rule" x1="80.00" y1="572.00" x2="860.00" y2="572.00"/>
+<text class="lbl" x="72.0" y="576.4" text-anchor="end">4</text>
+<path class="green thick" d="M80.00,692.00 L83.92,692.00 L87.84,692.00 L91.76,692.00 L95.68,691.99 L99.60,691.98 L103.52,691.97 L107.44,691.95 L111.36,691.93 L115.28,691.90 L119.20,691.86 L123.12,691.81 L127.04,691.76 L130.95,691.70 L134.87,691.63 L138.79,691.54 L142.71,691.45 L146.63,691.34 L150.55,691.23 L154.47,691.10 L158.39,690.96 L162.31,690.80 L166.23,690.64 L170.15,690.45 L174.07,690.26 L177.99,690.05 L181.91,689.82 L185.83,689.58 L189.75,689.32 L193.67,689.05 L197.59,688.76 L201.51,688.46 L205.43,688.14 L209.35,687.80 L213.27,687.44 L217.19,687.07 L221.11,686.68 L225.03,686.28 L228.94,685.85 L232.86,685.41 L236.78,684.96 L240.70,684.48 L244.62,683.99 L248.54,683.48 L252.46,682.95 L256.38,682.41 L260.30,681.84 L264.22,681.26 L268.14,680.66 L272.06,680.05 L275.98,679.42 L279.90,678.77 L283.82,678.10 L287.74,677.42 L291.66,676.72 L295.58,676.01 L299.50,675.28 L303.42,674.53 L307.34,673.76 L311.26,672.99 L315.18,672.19 L319.10,671.38 L323.02,670.56 L326.93,669.72 L330.85,668.86 L334.77,667.99 L338.69,667.11 L342.61,666.22 L346.53,665.31 L350.45,664.39 L354.37,663.45 L358.29,662.50 L362.21,661.55 L366.13,660.58 L370.05,659.59 L373.97,658.60 L377.89,657.60 L381.81,656.59 L385.73,655.56 L389.65,654.53 L393.57,653.49 L397.49,652.44 L401.41,651.38 L405.33,650.32 L409.25,649.24 L413.17,648.16 L417.09,647.08 L421.01,645.99 L424.92,644.89 L428.84,643.78 L432.76,642.68 L436.68,641.56 L440.60,640.45 L444.52,639.33 L448.44,638.21 L452.36,637.08 L456.28,635.95 L460.20,634.83 L464.12,633.70 L468.04,632.57 L471.96,631.43 L475.88,630.30 L479.80,629.17 L483.72,628.05 L487.64,626.92 L491.56,625.79 L495.48,624.67 L499.40,623.55 L503.32,622.44 L507.24,621.32 L511.16,620.22 L515.08,619.11 L518.99,618.01 L522.91,616.92 L526.83,615.84 L530.75,614.76 L534.67,613.68 L538.59,612.62 L542.51,611.56 L546.43,610.51 L550.35,609.47 L554.27,608.44 L558.19,607.41 L562.11,606.40 L566.03,605.40 L569.95,604.41 L573.87,603.42 L577.79,602.45 L581.71,601.50 L585.63,600.55 L589.55,599.61 L593.47,598.69 L597.39,597.78 L601.31,596.89 L605.23,596.01 L609.15,595.14 L613.07,594.28 L616.98,593.44 L620.90,592.62 L624.82,591.81 L628.74,591.01 L632.66,590.24 L636.58,589.47 L640.50,588.72 L644.42,587.99 L648.34,587.28 L652.26,586.58 L656.18,585.90 L660.10,585.23 L664.02,584.58 L667.94,583.95 L671.86,583.34 L675.78,582.74 L679.70,582.16 L683.62,581.59 L687.54,581.05 L691.46,580.52 L695.38,580.01 L699.30,579.52 L703.22,579.04 L707.14,578.59 L711.06,578.15 L714.97,577.72 L718.89,577.32 L722.81,576.93 L726.73,576.56 L730.65,576.20 L734.57,575.86 L738.49,575.54 L742.41,575.24 L746.33,574.95 L750.25,574.68 L754.17,574.42 L758.09,574.18 L762.01,573.95 L765.93,573.74 L769.85,573.55 L773.77,573.36 L777.69,573.20 L781.61,573.04 L785.53,572.90 L789.45,572.77 L793.37,572.66 L797.29,572.55 L801.21,572.46 L805.13,572.37 L809.05,572.30 L812.96,572.24 L816.88,572.19 L820.80,572.14 L824.72,572.10 L828.64,572.07 L832.56,572.05 L836.48,572.03 L840.40,572.02 L844.32,572.01 L848.24,572.00 L852.16,572.00 L856.08,572.00 L860.00,572.00"/>
+<text class="plbl" x="80.0" y="710.0" text-anchor="start">set side: 1, the derivative as written</text>
+<text class="nclbl" x="860.0" y="710.0" text-anchor="end">blank side: 80 / 20 = 4, the spans' lengths</text>
+<text class="xlbl" x="478.0" y="636.0" text-anchor="start">2.5 at the middle</text>
 </svg>

@@ -301,3 +301,35 @@ def test_scad_constants_evaluate_arithmetic_and_skip_the_rest():
     )
     c = render.scad_constants(text)
     assert c == {"w": 0.4, "layer": 0.2, "t": pytest.approx(0.8), "on": True, "neg": 0.6}
+
+
+def test_bezier_split_pieces_trace_the_curve():
+    poles = np.array([(0.0, 0.0), (1.0, 2.0), (3.0, 2.0), (4.0, 0.0)])
+    first, second = geometry.bezier_split(poles, 0.3)
+    t = np.linspace(0, 1, 11)
+    assert geometry.bezier_points(first, t) == pytest.approx(geometry.bezier_points(poles, 0.3 * t))
+    assert geometry.bezier_points(second, t) == pytest.approx(
+        geometry.bezier_points(poles, 0.3 + 0.7 * t)
+    )
+
+
+def test_bezier_length_and_tangent():
+    line = np.array([(0.0, 0.0), (1.0, 1.0), (2.0, 2.0), (3.0, 3.0)])
+    assert geometry.bezier_length(line) == pytest.approx(3 * math.sqrt(2))
+    assert geometry.bezier_length(line, 0.0, 0.5) == pytest.approx(1.5 * math.sqrt(2))
+    assert geometry.bezier_tangent(line, 0.7) == pytest.approx((1 / math.sqrt(2),) * 2)
+    # A quarter circle by the usual cubic: its length is within 0.03 % of pi/2.
+    k = 4 * (math.sqrt(2) - 1) / 3
+    quarter = np.array([(1.0, 0.0), (1.0, k), (k, 1.0), (0.0, 1.0)])
+    assert geometry.bezier_length(quarter) == pytest.approx(math.pi / 2, rel=3e-4)
+
+
+def test_bezier_curvature_sign_and_size():
+    k = 4 * (math.sqrt(2) - 1) / 3
+    quarter = np.array([(1.0, 0.0), (1.0, k), (k, 1.0), (0.0, 1.0)])
+    t = np.linspace(0, 1, 21)
+    # Counterclockwise turns left: positive, within 2.2 % of 1 / radius (0.979 at the ends).
+    assert geometry.bezier_curvature(quarter, t) == pytest.approx(np.ones_like(t), abs=0.025)
+    assert geometry.bezier_curvature(quarter[::-1], t) == pytest.approx(-np.ones_like(t), abs=0.025)
+    line = np.array([(0.0, 0.0), (1.0, 0.0), (2.0, 0.0)])
+    assert geometry.bezier_curvature(line, t) == pytest.approx(np.zeros_like(t))

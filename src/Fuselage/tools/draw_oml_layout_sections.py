@@ -1,0 +1,823 @@
+"""The section-type figures of `doc/design/oml.md`'s open questions on layout.
+
+  * `sharp_point_second_derivative.svg` (OQ-DES-OML71) -- a square corner, each side's
+    lengthwise curve side-on with its first and second derivatives, and the part of the second
+    derivative along the body under each alternative.
+  * `general_section_types.svg` (OQ-DES-OML72) -- OpenVSP's general fuselage, file and
+    pilot-view sections, sampled from OpenVSP.
+  * `rounded_joint.svg` (OQ-DES-OML73) -- OpenVSP's round of a joint between two curved
+    segments against the circular arc of the radius asked for, and its curvature.
+  * `cusp_tips.svg` (OQ-DES-OML75) -- sections with cusps, the three tips posed, and why one
+    direction along the body cannot keep both sides' angles at a cusp.
+  * `free_form_quarters.svg` (OQ-DES-OML87) -- where a polygon's quarters start under each
+    alternative, and the circle points each knot is joined to.
+
+The quoted numbers are computed here. OML72's sections are sampled from OpenVSP itself (the
+figure is about what OpenVSP builds), so this script needs an OpenVSP install; OML73's round is
+OpenVSP's rule, written out from Code-Eli's source, which the document quotes as confirmed
+against OpenVSP's surface. Lengths are millimeters except in OML72 and OML73, which the
+document gives in meters.
+
+    uv run python src/Fuselage/tools/draw_oml_layout_sections.py [--out DIR]
+
+Writes these figures into `doc/design/img/oml_layout/` by default.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+import numpy as np  # noqa: E402
+from figures import figure_set, vsp  # noqa: E402
+from figures.chart import Axes  # noqa: E402
+from figures.frame import Frame  # noqa: E402
+from figures.geometry import (  # noqa: E402
+    arc_points,
+    bezier_curvature,
+    bezier_derivative,
+    bezier_points,
+    bezier_split,
+    bezier_tangent,
+)
+from figures.svg import Svg  # noqa: E402
+
+IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "oml_layout"
+
+#: Text sizes (page units) for these figures, shown about 900 units wide.
+LABEL_PX, TITLE_PX = 11, 12
+
+
+def _page(w: float, h: float, title: str) -> Svg:
+    return Svg(w, h, title, label_px=LABEL_PX, title_px=TITLE_PX)
+
+
+# ---------------------------------------------------------------- OML71
+#: The worked example: a 50 mm span from a 100 mm square to an 80 mm one; the top and bottom
+#: leave at -2 deg, the sides at -5 deg, and every side has curvature strength K = 0.5.
+SHARP_SPAN_MM, SHARP_HALF_CHANGE_MM = 50.0, 10.0
+SHARP_TOP_DEG, SHARP_SIDE_DEG, SHARP_K = -2.0, -5.0, 0.5
+
+
+def sharp_length_mm() -> float:
+    """The length scale: the span combined with the change in half width."""
+    return math.hypot(SHARP_SPAN_MM, SHARP_HALF_CHANGE_MM)
+
+
+def e_along_mm(theta_deg: float, k: float = SHARP_K) -> float:
+    """The part of the second derivative E along the body: -l K sin(theta)."""
+    return -sharp_length_mm() * k * math.sin(math.radians(theta_deg))
+
+
+def e_normal_mm(theta_deg: float, k: float = SHARP_K) -> float:
+    """The part of E along the side's normal: l K cos(theta)."""
+    return sharp_length_mm() * k * math.cos(math.radians(theta_deg))
+
+
+def mean_along_mm() -> float:
+    """Alternative 1's shared part: the mean over the four joined sides, two at each angle."""
+    return (e_along_mm(SHARP_TOP_DEG) + e_along_mm(SHARP_SIDE_DEG)) / 2
+
+
+def tipped_deg(theta_deg: float) -> float:
+    """How far E is tipped off the normal once its part along the body is the mean."""
+    return math.degrees(math.atan2(mean_along_mm(), e_normal_mm(theta_deg)))
+
+
+def fig_sharp_point_second_derivative(out: Path) -> Path:
+    svg = _page(900, 870, "The second derivative at a sharp point")
+    svg.text((20, 26), "A. A station with square corners, seen looking along the body", "klbl")
+    x0, y0, a = 60.0, 80.0, 140.0
+    svg.path([(x0, y0), (x0 + a, y0), (x0 + a, y0 + a), (x0, y0 + a)], "ink thick", close=True)
+    c = (x0 + a, y0)
+    svg.dot(c, "dotk", 4)
+    svg.text((c[0] + 8, c[1] - 6), "C: a sharp point, where the top meets the right side", "klbl")
+    svg.arrow((x0 + a / 2, y0), (x0 + a / 2, y0 - 34), "green", 8)
+    svg.text((x0 + a / 2 + 6, y0 - 22), "n_top", "xlbl")
+    svg.arrow((x0 + a, y0 + a / 2), (x0 + a + 38, y0 + a / 2), "red", 8)
+    svg.text((x0 + a + 42, y0 + a / 2 + 4), "n_side", "gclbl")
+    svg.text((x0 + a / 2, y0 + 18), "top", "lbl", "middle")
+    svg.text((x0 + a - 8, y0 + a / 2 + 4), "side", "lbl", "end")
+    svg.ring((x0 + a / 2, y0 + a / 2 + 30), "ink", 7)
+    svg.dot((x0 + a / 2, y0 + a / 2 + 30), "dotk", 2)
+    svg.text((x0 + a / 2, y0 + a / 2 + 52), "x, out of the page", "lbl", "middle")
+    svg.notes(
+        (330, 110),
+        ("n_top and n_side: the sides' outward normals, unit vectors in the",
+         "station's plane, square to the outline. x: the unit vector along the body.",
+         "Each side leaves the station in its own plane: the top in the plane of",
+         "x and n_top, the right side in the plane of x and n_side. The lengthwise",
+         "curve that starts at C is the edge where the two sides meet, so it",
+         "belongs to both of them."),
+        step=17,
+    )  # fmt: skip
+
+    svg.text((20, 262), "B. Each side's lengthwise curve, seen side-on in its own plane (angles "
+             "exaggerated)", "klbl")  # fmt: skip
+    for ox, deg, cls, text, name, normal in (
+        (70.0, -10.0, "teal", "plbl", "The top: a small angle, so a small part of E along x",
+         "n_top"),
+        (500.0, -30.0, "red", "gclbl", "The side: a larger angle, so a larger part of E along x",
+         "n_side"),
+    ):  # fmt: skip
+        oy, th = 400.0, math.radians(deg)
+        svg.line((ox, oy), (ox + 300, oy), "ghost")
+        svg.text((ox + 304, oy + 4), "x", "lbl")
+        svg.line((ox, oy + 70), (ox, oy - 120), "ghost")
+        svg.text((ox + 5, oy - 112), normal, "lbl")
+        u = np.linspace(0, 230, 41)
+        bend = 0.0016 * u * u
+        curve = np.c_[
+            ox + u * math.cos(th) - bend * math.sin(th), oy - u * math.sin(th) - bend * math.cos(th)
+        ]
+        svg.path(curve, f"{cls} thick")
+        svg.dot((ox, oy), "dotk", 4)
+        svg.text((ox - 8, oy - 4), "C", "klbl", "end")
+        d = (ox + 95 * math.cos(th), oy - 95 * math.sin(th))
+        svg.arrow((ox, oy), d, "ink", 8)
+        svg.text((d[0] + 6, d[1] + 4), "D", "klbl")
+        svg.text((ox + 140, oy - 40), f"leaves at θ = {deg:g}°", text)
+        e = (ox - 85 * math.sin(th), oy - 85 * math.cos(th))
+        svg.arrow((ox, oy), e, "purple", 9)
+        svg.text((e[0] + 6, e[1]), "E", "nclbl")
+        svg.line(e, (e[0], oy), "purple dash thin")
+        svg.line((ox, oy + 3), (e[0], oy + 3), "purple thick")
+        svg.text((e[0] + 6, oy - 8), "part of E along x", "nclbl")
+        svg.text((ox - 30, oy + 92), name, text)
+    svg.notes(
+        (20, 522),
+        ("D: the direction and speed the curve leaves the station with. E: how fast that changes, "
+         "which bends the curve.",
+         "A curvature bends the curve square to D, so E is tipped off the normal by the same "
+         "angle θ. With an inward",
+         "angle (θ below zero) E leans forward along x; the steeper the side, the larger that "
+         "part."),
+        step=16,
+    )  # fmt: skip
+
+    top, side, mean = e_along_mm(SHARP_TOP_DEG), e_along_mm(SHARP_SIDE_DEG), mean_along_mm()
+    svg.text((20, 596), f"C. The part of E along x at C, in mm, for the worked example (top "
+             f"{SHARP_TOP_DEG:g}°, sides {SHARP_SIDE_DEG:g}°, K = {SHARP_K:g}, ℓ = "
+             f"{sharp_length_mm():.2f} mm)", "klbl")  # fmt: skip
+    scale = Axes(svg, (200, 620, 620, 210), (0.0, 2.5), (0.0, 1.0))
+    rows = (
+        ("As set (no shared E)", (top, side), ""),
+        ("1. Mean part along x", (mean, mean), "each side's part along its normal kept"),
+        ("2. Each curvature scaled", (mean, mean),
+         f"K of the top ×{mean / top:.2f}, of the side ×{mean / side:.2f}"),
+        ("3. No part along x", (0.0, 0.0), "each side's part along its normal kept"),
+        ("4. Refused", None, "the station is refused, naming it and the two sides: no body is built"),
+    )  # fmt: skip
+    for i, (name, parts, note) in enumerate(rows):
+        y = 631 + 42 * i
+        svg.text((20, y + 4), name, "klbl" if i == 0 else "lbl")
+        if parts is None:
+            svg.text((scale.x(0), y + 4), note, "lbl")
+            continue
+        svg.line((scale.x(0), y), (scale.x(2.5), y), "axis")
+        t, s = parts
+        if t == s:
+            svg.dot((scale.x(t), y), "hpurple", 6)
+            svg.text((scale.x(t) + 10, y - 8), f"{t:.3f} for both", "nclbl")
+            svg.text((scale.x(t) + 10, y + 16), note, "lbl")
+        else:
+            svg.dot((scale.x(t), y), "hteal", 6)
+            svg.text((scale.x(t), y - 10), f"top {t:.3f}", "plbl", "middle")
+            svg.dot((scale.x(s), y), "hred", 6)
+            svg.text((scale.x(s), y - 10), f"side {s:.3f}", "gclbl", "middle")
+    y = 631 + 42 * 5 - 12
+    for v in (0, 0.5, 1, 1.5, 2, 2.5):
+        svg.line((scale.x(v), y - 4), (scale.x(v), y + 4), "axis")
+        svg.text((scale.x(v), y + 18), f"{v:g}", "lbl", "middle")
+    svg.text((scale.x(2.5) + 26, y + 18), "mm", "lbl")
+    return svg.save(out, "sharp_point_second_derivative.svg")
+
+
+# ---------------------------------------------------------------- OML72, OML73
+#: OpenVSP's general fuselage defaults: each handle's strength.
+GENERAL_STRENGTH = 0.83
+
+
+@dataclass(frozen=True)
+class GeneralFuse:
+    """OpenVSP's GeneralFuseXSec settings (meters and degrees, as its parameters are)."""
+
+    width: float
+    height: float
+    max_width_loc: float = 0.0
+    top_angle_deg: float = 90.0
+    bottom_angle_deg: float = 90.0
+    top_strength: float = GENERAL_STRENGTH
+    upper_strength: float = GENERAL_STRENGTH
+    lower_strength: float = GENERAL_STRENGTH
+    bottom_strength: float = GENERAL_STRENGTH
+
+    def params(self) -> dict[str, float]:
+        """The settings by OpenVSP's parameter names."""
+        return {"Width": self.width, "Height": self.height, "MaxWidthLoc": self.max_width_loc,
+                "TopTanAngle": self.top_angle_deg, "BotTanAngle": self.bottom_angle_deg,
+                "TopStr": self.top_strength, "UpStr": self.upper_strength,
+                "LowStr": self.lower_strength, "BotStr": self.bottom_strength}  # fmt: skip
+
+    def halves(self) -> tuple[np.ndarray, np.ndarray]:
+        """The right half's two cubic Beziers (y, z): top to widest point, widest point to
+        bottom. Each handle is its strength times a third of the width or height."""
+        w, h = self.width, self.height
+        t0 = np.array([0.0, h / 2])
+        t3 = np.array([w / 2, self.max_width_loc * h / 2])
+        a, b = math.radians(self.top_angle_deg), math.radians(self.bottom_angle_deg)
+        t1 = t0 + [self.top_strength * w / 3, 0]
+        t2 = t3 - self.upper_strength * h / 3 * np.array([math.cos(a), -math.sin(a)])
+        b1 = t3 - self.lower_strength * h / 3 * np.array([math.cos(b), math.sin(b)])
+        b3 = np.array([0.0, -h / 2])
+        b2 = b3 + [self.bottom_strength * w / 3, 0]
+        return np.array([t0, t1, t2, t3]), np.array([t3, b1, b2, b3])
+
+
+#: OML72's two general sections, and the file section's points (y, z).
+GENERAL_DEFAULT = GeneralFuse(3.0, 3.0)
+GENERAL_LOWERED = GeneralFuse(3.0, 3.0, -0.3, 60.0, 110.0, 0.5, 1.2, 0.8, 1.0)
+FILE_POINT_COUNT, FILE_EXPONENT, FILE_LIFT_M = 20, 0.6, 0.25
+
+
+def file_points() -> list[tuple[float, float]]:
+    """The file section's points: a rounded box with a raised top, clockwise from the right."""
+    pts = []
+    for i in range(FILE_POINT_COUNT):
+        a = -2 * math.pi * i / FILE_POINT_COUNT
+        c, s = math.cos(a), math.sin(a)
+        y = 1.5 * math.copysign(abs(c) ** FILE_EXPONENT, c)
+        z = math.copysign(abs(s) ** FILE_EXPONENT, s) + FILE_LIFT_M * c * c
+        pts.append((y, z))
+    return pts
+
+
+def fig_general_section_types(out: Path) -> Path:
+    svg = _page(900, 1010, "OpenVSP's general fuselage, file and pilot-view sections")
+    svg.text((20, 26), "A. GENERAL_FUSE, the general fuselage section: four cubic Bézier curves, "
+             "mirrored left to right", "klbl")  # fmt: skip
+    cases = (
+        (GENERAL_DEFAULT, ("Every setting at OpenVSP's default",), 230.0),
+        (GENERAL_LOWERED, ("Widest point 0.3 of the half height down, arriving at 60°",
+                           "and leaving at 110°; strengths 0.5, 1.2, 0.8 and 1.0"), 670.0),
+    )  # fmt: skip
+    reach = 0.0
+    for section, label, cx in cases:
+        f = Frame(cx, 215, 95)
+        pts = vsp.section_points("GENERAL_FUSE", section.params())
+        reach = max(reach, float(pts[:, 0].max()))
+        svg.path(f.all(pts), "ink thick")
+        svg.line(f(-1.84, 0), f(2.0, 0), "ghost")
+        svg.line(f(0, -1.74), f(0, 1.74), "ghost")
+        up, lo = section.halves()
+        for half, cls, ring in ((up, "red dash thin", "red"), (lo, "green dash thin", "green")):
+            svg.path(f.all(half), cls)
+            for q in half[1:3]:
+                svg.ring(f(q), ring, 3.5)
+        for q in (up[0], up[3], lo[3]):
+            svg.dot(f(q), "dotk", 4)
+        svg.text((f(up[0])[0] + 6, f(up[0])[1] - 8), "top", "klbl")
+        svg.text((f(up[3])[0] + 8, f(up[3])[1] - 6), "widest point", "klbl")
+        svg.text((f(lo[3])[0] + 6, f(lo[3])[1] + 16), "bottom", "klbl")
+        svg.notes((cx - 175, 405), label, step=16)
+    svg.notes(
+        (20, 445),
+        ("Width W and Height H: the section's size (m). The widest point lies at y = W/2 and",
+         "z = MaxWidthLoc × H/2; 0 puts it at mid height.",
+         "Upper curve (red handles), top to widest point: leaves the top level, handle TopStr × W/3;",
+         "arrives at angle TopTanAngle, handle UpStr × H/3. Lower curve (green handles), widest",
+         "point to bottom: leaves at angle BotTanAngle, handle LowStr × H/3; arrives level, handle",
+         "BotStr × W/3. The angles are from the horizontal; at 90° both curves run straight down",
+         "there and meet smoothly; otherwise they meet at a corner, which CornerRad rounds",
+         f"(OQ-DES-OML73). The section can bulge past y = W/2: on the right it reaches {reach:.3f} m",
+         "with W = 3 m. Rings: handle ends."),
+        step=17,
+    )  # fmt: skip
+
+    svg.text((20, 620), "B. FILE_FUSE, a section read from a file of points", "klbl")
+    f = Frame(230, 760, 95)
+    pts = file_points()
+    svg.path(f.all(vsp.section_points("FILE_FUSE", file_points=pts)), "ink thick")
+    for p in pts:
+        svg.dot(f(p), "hred", 3.5)
+    svg.line(f(-1.84, 0), f(1.84, 0), "ghost")
+    svg.line(f(0, -1.26), f(0, 1.26), "ghost")
+    svg.notes((20, 905), (f"Red: the {FILE_POINT_COUNT} points as read, scaled to the width and",
+                          "height set (here 3 m by 2 m). Black: OpenVSP's closed curve",
+                          "through them, cubic between each two points."), step=16)  # fmt: skip
+
+    svg.text((470, 620), "C. AC25_773, the pilot's view of FAA AC 25.773", "klbl")
+    f = Frame(680, 760, 1.7)
+    for side, cls in (("XSEC_LEFT_SIDE", "teal thick"), ("XSEC_RIGHT_SIDE", "red thick")):
+        seat = {"CockpitSide": vsp.constant(side)}
+        svg.path(f.all(vsp.section_points("AC25_773", seat, n=2000)), cls)
+    svg.line(f(-126, 0), f(126, 0), "ghost")
+    svg.line(f(0, -47), f(0, 47), "ghost")
+    svg.text((f.ox - 120, f.oy + 70), "left seat", "plbl", "middle")
+    svg.text((f.ox + 120, f.oy + 70), "right seat", "gclbl", "middle")
+    svg.notes((470, 905), ("Fixed numbers, 140 across and 62 high, in whatever unit the",
+                           "model uses; the only choice is the seat. Each seat's outline is",
+                           "a polygon of 10 corners, the other seat's mirror image."),
+              step=16)  # fmt: skip
+    svg.text((20, 990), "Every view looks along the body, y to the right and z up, with the "
+             "station's center at the crossing of the dashed axes.")  # fmt: skip
+    return svg.save(out, "general_section_types.svg")
+
+
+# ---------------------------------------------------------------- OML73
+#: The worked example: a section 2.5 m wide and 3 m high whose curves meet the widest point at
+#: 45 deg (a turn of 90 deg), rounded with r = 0.45 m.
+ROUND_SECTION = GeneralFuse(2.5, 3.0, 0.0, 45.0, 45.0)
+ROUND_R_M = 0.45
+#: Code-Eli's handle factor for each half of its round.
+ELI_HANDLE = 4.0 / 3.0
+
+
+def _at_distance(poles: np.ndarray, corner: np.ndarray, d: float, lo: float, hi: float) -> float:
+    """The parameter between `lo` and `hi` whose point lies a straight distance `d` from
+    `corner`, by bisection (the distance falls monotonically from one end to the other)."""
+
+    def g(t: float) -> float:
+        return float(np.linalg.norm(bezier_points(poles, np.array([t]))[0] - corner)) - d
+
+    a, b = lo, hi
+    for _ in range(200):
+        m = (a + b) / 2
+        a, b = (m, b) if (g(a) > 0) == (g(m) > 0) else (a, m)
+    return (a + b) / 2
+
+
+@dataclass(frozen=True)
+class EliRound:
+    """Code-Eli's `piecewise::round` at the joint where curve `a` ends and `b` starts."""
+
+    a: np.ndarray  # the first curve, trimmed
+    halves: tuple[np.ndarray, np.ndarray]  # the round's two cubics
+    b: np.ndarray  # the second curve, trimmed
+    center: np.ndarray  # the center of the circle the round is aimed at
+    trim: float  # the straight distance from the joint to each cut
+
+
+def eli_round(a: np.ndarray, b: np.ndarray, r: float) -> EliRound:
+    """Code-Eli 709ed73's round, as OpenVSP builds a CornerRad: cut each curve a straight
+    distance r / tan(theta/2) from the joint (theta the corner's inside angle, taken from the
+    tangents at the joint), aim at the circle of radius r tangent to those tangents, and run a
+    cubic from each cut to the circle's nearest point with handles of (4/3) tan(beta/4) r."""
+    corner = a[-1]
+    u, v = bezier_tangent(a, 1.0), bezier_tangent(b, 0.0)
+    theta = math.acos(float(np.clip(-v @ u, -1, 1)))
+    trim = r / math.tan(theta / 2)
+    ta = _at_distance(a, corner, trim, 1.0, 0.0)
+    tb = _at_distance(b, corner, trim, 0.0, 1.0)
+    fa, fb = bezier_points(a, np.array([ta]))[0], bezier_points(b, np.array([tb]))[0]
+    da, db = bezier_tangent(a, ta), bezier_tangent(b, tb)
+    to_corner = corner - (fa + fb) / 2
+    to_corner /= np.linalg.norm(to_corner)
+    center = corner - to_corner * (r / math.sin(theta / 2))
+    near = center + to_corner * r
+    chord = (fb - fa) / np.linalg.norm(fb - fa)
+    handle = ELI_HANDLE * math.tan((math.pi - theta) / 2 / 4) * r
+    first = np.array([fa, fa + da * handle, near - chord * handle, near])
+    second = np.array([near, near + chord * handle, fb - db * handle, fb])
+    return EliRound(bezier_split(a, ta)[0], (first, second), bezier_split(b, tb)[1], center, trim)
+
+
+def _offset_point(poles: np.ndarray, t: float, r: float, side: int) -> np.ndarray:
+    d = bezier_points(bezier_derivative(poles), np.array([t]))[0]
+    n = side * np.array([-d[1], d[0]]) / np.linalg.norm(d)
+    return bezier_points(poles, np.array([t]))[0] + r * n
+
+
+def tangent_circle(a: np.ndarray, b: np.ndarray, r: float) -> tuple[np.ndarray, float, float]:
+    """The circle of radius r tangent to both curves inside the turn: its center, where the
+    curves' offsets by r cross, and the parameter on each curve where it touches. Newton's
+    method from the nearest pair on a grid; the inside is the side nearer the section's center."""
+    best: tuple[np.ndarray, float, float] | None = None
+    for side in (1, -1):
+        ta, tb = np.linspace(0.3, 1, 701), np.linspace(0, 0.7, 701)
+        oa = np.array([_offset_point(a, t, r, side) for t in ta])
+        ob = np.array([_offset_point(b, t, r, side) for t in tb])
+        gap = np.linalg.norm(oa[:, None] - ob[None], axis=2)
+        i, j = np.unravel_index(np.argmin(gap), gap.shape)
+        x = np.array([ta[i], tb[j]])
+        for _ in range(50):
+            f = _offset_point(a, x[0], r, side) - _offset_point(b, x[1], r, side)
+            h = 1e-7
+            jac = np.c_[
+                (_offset_point(a, x[0] + h, r, side) - _offset_point(a, x[0] - h, r, side))
+                / (2 * h),
+                -(_offset_point(b, x[1] + h, r, side) - _offset_point(b, x[1] - h, r, side))
+                / (2 * h),
+            ]
+            x = x - np.linalg.solve(jac, f)
+        center = _offset_point(a, x[0], r, side)
+        if best is None or np.linalg.norm(center) < np.linalg.norm(best[0]):
+            best = (center, float(x[0]), float(x[1]))
+    assert best is not None
+    return best
+
+
+def round_curvature_ratio() -> np.ndarray:
+    """OpenVSP's round's curvature times r, from one cut to the other."""
+    up, lo = ROUND_SECTION.halves()
+    t = np.linspace(0, 1, 400)
+    halves = eli_round(up, lo, ROUND_R_M).halves
+    return np.abs(np.r_[bezier_curvature(halves[0], t), bezier_curvature(halves[1], t)]) * ROUND_R_M
+
+
+def rounds_apart_m() -> float:
+    """How far apart the two rounds are at their middles: OpenVSP's circle point and the arc's
+    middle, both on the line from the joint to the centers."""
+    up, lo = ROUND_SECTION.halves()
+    eli = eli_round(up, lo, ROUND_R_M)
+    center, _, _ = tangent_circle(up, lo, ROUND_R_M)
+    corner = up[-1]
+    arc_mid = center + ROUND_R_M * (corner - center) / np.linalg.norm(corner - center)
+    return float(np.linalg.norm(eli.halves[0][-1] - arc_mid))
+
+
+def fig_rounded_joint(out: Path) -> Path:
+    svg = _page(900, 900, "OpenVSP's round of a joint between two curves")
+    up, lo = ROUND_SECTION.halves()
+    corner = up[-1]
+    eli = eli_round(up, lo, ROUND_R_M)
+    center, sa, sb = tangent_circle(up, lo, ROUND_R_M)
+    pa, pb = bezier_points(up, np.array([sa]))[0], bezier_points(lo, np.array([sb]))[0]
+    a0 = math.atan2(*(pa - center)[::-1])
+    a1 = math.atan2(*(pb - center)[::-1])
+    a1 -= 2 * math.pi if a1 > a0 else 0
+    arc = arc_points(center, ROUND_R_M, a0, a1, 200)
+    t = np.linspace(0, 1, 400)
+    rounded = np.vstack([bezier_points(h, t) for h in eli.halves])
+    trimmed = [bezier_points(eli.a, t), bezier_points(eli.b, t)]
+
+    svg.text((20, 26), f"A. A general fuselage section {ROUND_SECTION.width:g} m wide and "
+             f"{ROUND_SECTION.height:g} m high whose curves meet at 90°, rounded by r = "
+             f"{ROUND_R_M:g} m", "klbl")  # fmt: skip
+    f = Frame(200, 250, 62)
+    for sgn in (1, -1):
+        m = np.array([sgn, 1.0])
+        for c in (up, lo):
+            svg.path(f.all(bezier_points(c, t) * m), "ghost")
+        for piece in (*trimmed, rounded):
+            svg.path(f.all(piece * m), "ink thick")
+        svg.path(f.all(arc * m), "red")
+    svg.line(f(-1.77, 0), f(1.77, 0), "ghost")
+    svg.line(f(0, -1.77), f(0, 1.77), "ghost")
+    box0, box1 = f(corner + [-0.75, 0.75]), f(corner + [0.15, -0.75])
+    svg.rect(box0, box1[0] - box0[0], box1[1] - box0[1], "frame")
+    svg.text((box1[0] + 6, box0[1] + 12), "B", "klbl")
+    svg.notes((20, 380), ("Gray, dashed: the section before rounding.",), "lbl")
+    svg.notes((20, 396), ("Black: OpenVSP's round.",), "klbl")
+    svg.notes((20, 412), ("Red: the circular arc of radius r", "tangent to both curves."), "gclbl",
+              step=16)  # fmt: skip
+
+    svg.text((430, 60), "B. The joint, enlarged", "klbl")
+    z = Frame(790, 270, 300, corner[0], corner[1])
+
+    def clip(pts: np.ndarray) -> np.ndarray:
+        keep = (corner[0] - pts[:, 0] < 0.75) & (np.abs(pts[:, 1] - corner[1]) < 0.62)
+        return pts[keep]
+
+    fine = np.linspace(0, 1, 2000)
+    for c in (up, lo):
+        svg.path(z.all(clip(bezier_points(c, fine))), "ghost")
+    tu, tl = bezier_tangent(up, 1.0), bezier_tangent(lo, 0.0)
+    svg.line(z(corner - tu * 0.75), z(corner), "axis")
+    svg.line(z(corner), z(corner + tl * 0.75), "axis")
+    svg.text((z(corner - tu * 0.75)[0] - 4, z(corner - tu * 0.75)[1] - 4), "tangent at the joint",
+             "lbl", "end")  # fmt: skip
+    svg.dot(z(corner), "dotk", 4)
+    svg.text((z(corner)[0] + 8, z(corner)[1] + 4), "joint", "klbl")
+    svg.path(z.all(arc_points(eli.center, ROUND_R_M, 0, 2 * math.pi, 120)), "ghost")
+    svg.dot(z(eli.center), "dotk", 3)
+    svg.text((z(eli.center)[0] - 8, z(eli.center)[1] + 16), "center of OpenVSP's circle", "klbl",
+             "end")  # fmt: skip
+    svg.dot(z(center), "hred", 3)
+    svg.text((z(center)[0] - 8, z(center)[1] - 8), "the arc's center", "gclbl", "end")
+    for p in (eli.halves[0][0], eli.halves[1][-1]):
+        svg.ring(z(p), "ink", 4)
+        svg.text((z(p)[0] + 8, z(p)[1] - 4), "cut", "klbl")
+    for p in (pa, pb):
+        svg.ring(z(p), "red", 4)
+    svg.path(z.all(clip(rounded)), "ink thick")
+    svg.path(z.all(arc), "red")
+    svg.notes(
+        (430, 480),
+        ("Each curve is cut where it is a straight distance r·tan(turn/2) from",
+         f"the joint, here {eli.trim:.2f} m. A circle of radius r is placed toward the",
+         "joint, and two cubics run from the cuts to its nearest point. The",
+         "curves have bent away from their tangents by then, so the round is",
+         "not on that circle."),
+        step=16,
+    )  # fmt: skip
+    svg.text((430, 560), "Red rings: where the arc of radius r touches the curves.", "gclbl")
+
+    ratio = round_curvature_ratio()
+    svg.text((20, 590), "C. Curvature × r along the round, from one cut to the other (1 is a "
+             "circle of radius r)", "klbl")  # fmt: skip
+    b = Axes(svg, (80, 620, 780, 220), (0.0, 1.0), (0.0, 1.2))
+    b.y_ticks((0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2), fmt="{:.1f}".format)
+    for v in (0.2, 0.4, 0.6, 0.8, 1.0, 1.2):
+        b.line((0, v), (1, v), "rule")
+    b.line((0, 1), (1, 1), "red thick")
+    svg.text((b.x(1) - 4, b.y(1) - 6), "the arc: 1 everywhere", "gclbl", "end")
+    b.series(np.linspace(0, 1, len(ratio)), ratio, "ink thick")
+    svg.text((b.x(0.5), b.y(ratio[len(ratio) // 2]) + 18),
+             f"OpenVSP: {ratio.min():.2f} to {ratio.max():.2f}", "klbl", "middle")  # fmt: skip
+    for x, s in ((0, "first cut"), (0.5, "the circle's point"), (1, "second cut")):
+        svg.text((b.x(x), b.bottom + 18), s, "lbl", "middle")
+    return svg.save(out, "rounded_joint.svg")
+
+
+# ---------------------------------------------------------------- OML75
+#: The star's half size (mm) and exponent, and the other two sections drawn.
+CUSP_HALF_MM, STAR_EXPONENT, STAR_SHARPER_EXPONENT = 50.0, 0.5, 0.3
+CRESCENT_HALF_HEIGHT_MM, CRESCENT_RISE = 30.0, 2.0
+#: The tips posed: where alternative 3's flat lies and its width, and alternative 2's opened
+#: piece (the last 2 % of the side's parameter), from the document's measurements.
+CUT_FLAT_MM, CUT_BACK_MM, OPEN_BACK_MM = 0.02, math.sqrt(2.0), 1.98
+#: The example of panel C: length scale (mm) and the angle every side leaves at (deg).
+CUSP_ELL_MM, CUSP_ANGLE_DEG = 50.0, -5.0
+
+
+def superellipse_half(a: float, b: float, n: float, side: int) -> np.ndarray:
+    """The upper (`side` 1) or lower (-1) half of |y/a|^n + |z/b|^n = 1, left to right."""
+    y = np.linspace(-a, a, 2001)
+    return np.c_[y, side * b * np.maximum(0.0, 1 - np.abs(y / a) ** n) ** (1 / n)]
+
+
+def star_half_thickness_mm(d: np.ndarray) -> np.ndarray:
+    """The star's half thickness d mm back from its right-hand tip: 50 (1 - sqrt(1 - d/50))^2,
+    close to d^2/200 near the tip."""
+    return CUSP_HALF_MM * (1 - np.sqrt(1 - d / CUSP_HALF_MM)) ** 2
+
+
+def cusp_side_part_mm() -> float:
+    """The part s each side asks along its normal: l sin(theta)."""
+    return CUSP_ELL_MM * math.sin(math.radians(CUSP_ANGLE_DEG))
+
+
+def fig_cusp_tips(out: Path) -> Path:
+    svg = _page(900, 1060, "Sections with cusps, and the tips posed")
+    svg.text((20, 26), f"A. Sections with cusps, seen along the body (all "
+             f"{2 * CUSP_HALF_MM:g} mm across)", "klbl")  # fmt: skip
+    a = CUSP_HALF_MM
+
+    def star(n: float) -> np.ndarray:
+        return np.vstack([superellipse_half(a, a, n, 1), superellipse_half(a, a, n, -1)[::-1]])
+
+    rise = CRESCENT_RISE * CRESCENT_HALF_HEIGHT_MM
+    upper = superellipse_half(a, CRESCENT_HALF_HEIGHT_MM - rise, 2.0, 1) + [0, rise]
+    lower = (superellipse_half(a, CRESCENT_HALF_HEIGHT_MM + rise, 2.0, -1) + [0, rise])[::-1]
+    crescent = np.vstack([upper, lower]) - [0, CRESCENT_HALF_HEIGHT_MM / 2]
+    tips = [(a, 0), (-a, 0), (0, a), (0, -a)]
+    panels = (
+        (130.0, star(STAR_EXPONENT), tips, (f"exponent {STAR_EXPONENT:g}: the star of four",
+                                            "cubic Béziers measured below")),
+        (430.0, star(STAR_SHARPER_EXPONENT), tips, (f"exponent {STAR_SHARPER_EXPONENT:g}",
+                                                    "(OpenVSP allows 0.2 and up)")),
+        (735.0, crescent, [(a, rise - 15), (-a, rise - 15)],
+         (f"exponent 2, height {2 * CRESCENT_HALF_HEIGHT_MM:g} mm, widest points",
+          f"{CRESCENT_RISE:g} half-heights above the center: a crescent")),
+    )  # fmt: skip
+    for cx, pts, cusps, label in panels:
+        f = Frame(cx, 165, 1.6)
+        svg.path(f.all(pts), "ink thick")
+        for p in cusps:
+            svg.dot(f(p), "hred", 3.5)
+        svg.notes((cx, 272), label, step=16, anchor="middle")
+    svg.text((20, 318), "Red dots: the cusps. At each, the two sides arrive along one line, so the "
+             "tip has no angle and no thickness.", "gclbl")  # fmt: skip
+
+    svg.text((20, 362), "B. The star's right-hand tip, its height drawn 20 times its length, and "
+             "the three tips posed", "klbl")  # fmt: skip
+    view_mm = 3.2
+    d = np.linspace(0, view_mm, 400)
+    half = star_half_thickness_mm(d)
+    for cx, mode, title, lines in (
+        (30.0, "drawn", "1. The cusp as drawn", ("half-thickness ≈ d²/200 mm at",
+                                                 "d mm from the tip")),
+        (330.0, "open", "2. Opened (angle exaggerated)", ("the last 2 % of the side's",
+                                                          "parameter turned 1°: a 2° tip")),
+        (630.0, "cut", "3. Cut off (red flat)", (f"a flat {CUT_FLAT_MM:g} mm wide lies",
+                                                 f"{CUT_BACK_MM:.2f} mm back from the tip")),
+    ):  # fmt: skip
+        cy = 448.0
+
+        def p(dd: float, y: float, cx: float = cx, cy: float = cy) -> tuple[float, float]:
+            return cx + 62 * (view_mm - dd), cy - 1240 * y
+
+        def both(ds: np.ndarray, ys: np.ndarray, cls: str) -> None:
+            svg.path([p(u, v) for u, v in zip(ds, ys, strict=True)], cls)
+            svg.path([p(u, -v) for u, v in zip(ds, ys, strict=True)], cls)
+
+        if mode == "drawn":
+            both(d, half, "ink thick")
+            svg.dot(p(0, 0), "hred", 3.5)
+            svg.line(p(view_mm, 0), p(0, 0), "ghost")
+        else:
+            back = CUT_BACK_MM if mode == "cut" else OPEN_BACK_MM
+            kept = d >= back
+            both(d[kept], half[kept], "ink thick")
+            both(d[~kept], half[~kept], "ghost")
+            if mode == "cut":
+                svg.line(p(back, CUT_FLAT_MM / 2), p(back, -CUT_FLAT_MM / 2), "red thick")
+            else:
+                # A cubic from the cut to the tip, its slope at the tip exaggerated from tan 1 deg.
+                s = np.linspace(0, 1, 100)
+                y0, m0, m1 = back**2 / 200, 0.012, back / 100
+                opened = (
+                    (s**3 - 2 * s**2 + s) * back * m0
+                    + (-2 * s**3 + 3 * s**2) * y0
+                    + (s**3 - s**2) * back * m1
+                )
+                both(s * back, opened, "ink thick")
+                svg.dot(p(0, 0), "hgreen", 3.5)
+            svg.line(p(back, -0.06), p(0, -0.06), "axis")
+            svg.text(((p(back, 0)[0] + p(0, 0)[0]) / 2, p(0, -0.06)[1] + 14), f"{back:.2f} mm",
+                     "lbl", "middle")  # fmt: skip
+        svg.text((cx, cy + 112), title, "klbl")
+        svg.notes((cx, cy + 128), lines, step=16)
+    end = float(2 * star_half_thickness_mm(np.array([view_mm]))[0])
+    svg.notes((20, 612), ("Gray dashes: the section as drawn, where an alternative changes it.",
+                          f"The view is {view_mm:g} mm long; at its left end the star is "
+                          f"{end:.2f} mm thick."), step=16)  # fmt: skip
+
+    s = cusp_side_part_mm()
+    svg.text((20, 666), "C. Why one direction along the body cannot keep both sides' angles at a "
+             "cusp", "klbl")  # fmt: skip
+    cx, cy = 150.0, 790.0
+    svg.line((cx - 120, cy), (cx + 40, cy), "ghost")
+    u = np.linspace(0, 120, 60)
+    svg.path(np.c_[cx - 120 + u, cy - 0.004 * (120 - u) ** 2], "ink thick")
+    svg.path(np.c_[cx - 120 + u, cy + 0.004 * (120 - u) ** 2], "ink thick")
+    svg.dot((cx, cy), "hred", 4)
+    svg.arrow((cx, cy), (cx, cy - 55), "green", 8)
+    svg.text((cx + 8, cy - 45), "n̂_A: side A's normal", "xlbl")
+    svg.arrow((cx, cy), (cx, cy + 55), "green", 8)
+    svg.text((cx + 8, cy + 52), "n̂_B = −n̂_A", "xlbl")
+    svg.text((cx - 125, cy - 72), "side A", "klbl")
+    svg.text((cx - 125, cy + 66), "side B", "klbl")
+    svg.notes(
+        (340, 708),
+        ("Each side asks the across-body part p of the direction",
+         "the tip leaves along to have its own part s along its normal:",
+         "    p·n̂_A = s_A   and   p·n̂_B = s_B .",
+         "With n̂_B = −n̂_A the second reads p·n̂_A = −s_B, so both",
+         "hold only if s_A = −s_B. Equal angles give s_A = s_B = s,",
+         "and no p exists unless s = 0, the direction straight along",
+         f"the body. Example: ℓ = {CUSP_ELL_MM:g} mm, angle {CUSP_ANGLE_DEG:g}°, s = {s:.2f} mm;",
+         f"side A asks {s:.2f} mm, side B {-s:+.2f} mm, {2 * abs(s):.2f} mm apart."),
+        step=18,
+    )  # fmt: skip
+    g = Axes(svg, (110, 905, 750, 115), (180.0, 0.0), (0.0, 60.0))
+    for v in (0, 20, 40, 60):
+        g.line((180, v), (0, v), "rule")
+        svg.text((g.x(180) - 6, g.y(v) + 4), f"{v}", "lbl", "end")
+    for ang in (180, 150, 120, 90, 60, 30, 0):
+        svg.text((g.x(ang), g.bottom + 16), f"{ang}°", "lbl", "middle")
+    svg.text(((g.x(180) + g.x(0)) / 2, g.bottom + 32), "angle at the tip, α = 180° − φ (180°: no "
+             "point; 0°: a cusp)", "lbl", "middle")  # fmt: skip
+    svg.text((70, 884), "|p| / s = 1 / cos(φ/2) for a point that is not a cusp: the across-body "
+             "part grows without limit as the tip closes")  # fmt: skip
+    angles = np.linspace(179.9, 1.92, 600)
+    g.series(angles, 1 / np.sin(np.radians(angles) / 2), "ink thick")
+    for ang in (30, 10, 2):
+        v = 1 / math.sin(math.radians(ang) / 2)
+        svg.dot(g.at(ang, v), "dotk", 3.5)
+        svg.text((g.x(ang) - 10, g.y(v) + (-8 if ang == 30 else 4)), f"{v:.1f} at {ang}°", "klbl",
+                 "end")  # fmt: skip
+    return svg.save(out, "cusp_tips.svg")
+
+
+# ---------------------------------------------------------------- OML87
+#: The free-form polygon's knots, clockwise from the middle of its right side (mm), and the
+#: radius of the circle it is lofted to.
+QUARTER_KNOTS_MM = ((50, 0), (50, -30), (-20, -30), (-50, 10), (10, 30), (50, 25))
+QUARTER_CIRCLE_R_MM = 40.0
+
+
+class Polygon:
+    """A closed polygon measured by length from its first knot."""
+
+    def __init__(self, knots: tuple[tuple[float, float], ...]) -> None:
+        self.knots = np.array(knots, float)
+        ends = np.roll(self.knots, -1, axis=0)
+        self.sides = np.linalg.norm(ends - self.knots, axis=1)
+        self.starts = np.concatenate([[0.0], np.cumsum(self.sides)])
+        self.perimeter = float(self.starts[-1])
+
+    def at(self, s: float) -> np.ndarray:
+        """The point a length `s` round from the first knot."""
+        s %= self.perimeter
+        i = min(int(np.searchsorted(self.starts, s, side="right")) - 1, len(self.sides) - 1)
+        f = (s - self.starts[i]) / self.sides[i]
+        return self.knots[i] + f * (self.knots[(i + 1) % len(self.knots)] - self.knots[i])
+
+    def length_to(self, p: tuple[float, float]) -> float:
+        """The length round to a point that lies on the outline."""
+        q = np.array(p, float)
+        for i, a in enumerate(self.knots):
+            d = self.knots[(i + 1) % len(self.knots)] - a
+            f = float(np.dot(q - a, d) / np.dot(d, d))
+            if -1e-9 <= f <= 1 + 1e-9 and np.linalg.norm(a + f * d - q) < 1e-6:
+                return float(self.starts[i] + f * self.sides[i])
+        raise ValueError(f"{p} is not on the outline")
+
+
+def quarter_starts() -> dict[str, list[float]]:
+    """Where quarters 0 to 3 start, by length round the polygon, under alternatives 2 to 4."""
+    pg = Polygon(QUARTER_KNOTS_MM)
+    st = pg.starts
+    return {
+        "2": [0.0, st[1] + 0.5 * pg.sides[1], st[3], st[4] + 0.5 * pg.sides[4]],
+        "3": [
+            0.0,
+            pg.length_to((0, -30)),
+            pg.length_to((-42.5, 0)),
+            pg.length_to((0, 50 / 3 + 10)),
+        ],
+        "4": [0.0, pg.length_to((15, -30)), st[3], st[4]],
+    }
+
+
+def quarter_labels(starts: list[float] | None) -> list[float]:
+    """Each knot's label t: the quarter it lies in plus its share of that quarter's length, or,
+    with no quarters (alternative 5), four times its share of the whole outline."""
+    pg = Polygon(QUARTER_KNOTS_MM)
+    if starts is None:
+        return [4 * float(s) / pg.perimeter for s in pg.starts[:-1]]
+    labels = []
+    for s in pg.starts[:-1]:
+        q = max(i for i in range(4) if starts[i] <= s + 1e-9)
+        end = starts[q + 1] if q < 3 else pg.perimeter
+        labels.append(q + (s - starts[q]) / (end - starts[q]))
+    return labels
+
+
+def fig_free_form_quarters(out: Path) -> Path:
+    svg = _page(900, 650, "Where a free-form section's quarters start")
+    pg = Polygon(QUARTER_KNOTS_MM)
+    r = QUARTER_CIRCLE_R_MM
+    starts = quarter_starts()
+    panels = (
+        ("2. At the present labels (here equal steps)", starts["2"], "purple", "nclbl"),
+        ("3. Where the outline crosses the center lines", starts["3"], "green", "xlbl"),
+        ("4. Where the outline reaches farthest", starts["4"], "teal", "plbl"),
+        ("5. No quarters: the whole outline's length", None, "red", "gclbl"),
+    )
+    for i, (title, st, cls, text) in enumerate(panels):
+        f = Frame(225 + 450 * (i % 2), 175 + 290 * (i // 2), 2.3)
+        svg.text((f.ox - 205, f.oy - 125), title, "klbl")
+        svg.line(f(-62, 0), f(62, 0), "ghost")
+        svg.line(f(0, -40), f(0, 40), "ghost")
+        svg.path(f.all(np.vstack([pg.knots, pg.knots[:1]])), "ink thick")
+        svg.path(f.all(arc_points((0, 0), r, 0, 2 * math.pi, 120)), "ghost")
+        labels = quarter_labels(st)
+        for k, t in enumerate(labels):
+            angle = -t * math.pi / 2
+            on_circle = (r * math.cos(angle), r * math.sin(angle))
+            svg.line(f(pg.knots[k]), f(on_circle), cls)
+            svg.dot(f(pg.knots[k]), "dotk", 3.2)
+            svg.dot(f(on_circle), f"h{cls}", 2.6)
+            if i == 0:
+                kx, ky = pg.knots[k]
+                svg.text((f(kx, ky)[0] + (8 if kx > 0 else -8), f(kx, ky)[1] + (14 if ky < 0 else -6)),
+                         f"K{k}", "klbl", "start" if kx > 0 else "end")  # fmt: skip
+        if st is not None:
+            for q in (1, 2, 3):
+                svg.marker(f(pg.at(st[q])), "diamond", cls, 6)
+        svg.text((f.ox - 205, f.oy + 118), "labels: " + ", ".join(f"{t:.3f}" for t in labels), text)
+    svg.notes((20, 612), ("Black: a pentagon 100 mm × 60 mm, knots K0 to K5 from the middle of its "
+                          "right side, clockwise.",
+                          f"Gray, dashed: a circle of {2 * r:g} mm. Diamonds: where quarters 1, 2 "
+                          "and 3 start."), step=16)  # fmt: skip
+    return svg.save(out, "free_form_quarters.svg")
+
+
+FIGURES = (
+    fig_sharp_point_second_derivative,
+    fig_general_section_types,
+    fig_rounded_joint,
+    fig_cusp_tips,
+    fig_free_form_quarters,
+)
+
+
+def draw_all(out: Path = IMG_DIR) -> list[Path]:
+    return figure_set.draw(FIGURES, out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,87 +1,147 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="650" viewBox="0 0 900 650" font-family="Arial, Helvetica, sans-serif" font-size="12">
-<rect width="900" height="650" fill="#ffffff"/>
-<defs>
-<marker id="m1f3a5f" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f3a5f"/></marker>
-<marker id="mb23a48" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b23a48"/></marker>
-<marker id="m2a7f62" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2a7f62"/></marker>
-<marker id="mc07a00" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c07a00"/></marker>
-<marker id="m000000" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#000000"/></marker>
-<marker id="m777777" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#777777"/></marker>
-</defs>
-<text x="20.0" y="26.0" fill="#000000" text-anchor="start" font-size="12" font-weight="bold">A. The middle station's four sides: as defined, and what OpenVSP holds after it rebuilds the body</text>
-<path d="M78.5,99.5 L141.5,99.5" fill="none" stroke="#1f3a5f" stroke-width="4"/>
-<path d="M78.5,180.5 L141.5,180.5" fill="none" stroke="#1f3a5f" stroke-width="4"/>
-<path d="M150.5,108.5 L150.5,171.5" fill="none" stroke="#c07a00" stroke-width="4"/>
-<path d="M69.5,108.5 L69.5,171.5" fill="none" stroke="#c07a00" stroke-width="4"/>
-<path d="M150.5,108.5 L150.4,106.9 L150.0,105.4 L149.3,104.0 L148.4,102.7 L147.3,101.6 L146.0,100.7 L144.6,100.0 L143.1,99.6 L141.5,99.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<path d="M78.5,99.5 L76.9,99.6 L75.4,100.0 L74.0,100.7 L72.7,101.6 L71.6,102.7 L70.7,104.0 L70.0,105.4 L69.6,106.9 L69.5,108.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<path d="M69.5,171.5 L69.6,173.1 L70.0,174.6 L70.7,176.0 L71.6,177.3 L72.7,178.4 L74.0,179.3 L75.4,180.0 L76.9,180.4 L78.5,180.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<path d="M141.5,180.5 L143.1,180.4 L144.6,180.0 L146.0,179.3 L147.3,178.4 L148.4,177.3 L149.3,176.0 L150.0,174.6 L150.4,173.1 L150.5,171.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<text x="110.0" y="68.0" fill="#000000" text-anchor="middle" font-size="12" font-weight="bold">As defined</text>
-<text x="110.0" y="95.0" fill="#1f3a5f" text-anchor="middle" font-size="11">set −5°</text>
-<text x="156.8" y="141.8" fill="#c07a00" text-anchor="start" font-size="11">blank</text>
-<text x="110.0" y="206.0" fill="#777777" text-anchor="middle" font-size="11">top and bottom set,</text>
-<text x="110.0" y="221.0" fill="#777777" text-anchor="middle" font-size="11">sides blank</text>
-<path d="M298.5,99.5 L361.5,99.5" fill="none" stroke="#1f3a5f" stroke-width="4"/>
-<path d="M298.5,180.5 L361.5,180.5" fill="none" stroke="#1f3a5f" stroke-width="4"/>
-<path d="M370.5,108.5 L370.5,171.5" fill="none" stroke="#b23a48" stroke-width="4"/>
-<path d="M289.5,108.5 L289.5,171.5" fill="none" stroke="#b23a48" stroke-width="4"/>
-<path d="M370.5,108.5 L370.4,106.9 L370.0,105.4 L369.3,104.0 L368.4,102.7 L367.3,101.6 L366.0,100.7 L364.6,100.0 L363.1,99.6 L361.5,99.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<path d="M298.5,99.5 L296.9,99.6 L295.4,100.0 L294.0,100.7 L292.7,101.6 L291.6,102.7 L290.7,104.0 L290.0,105.4 L289.6,106.9 L289.5,108.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<path d="M289.5,171.5 L289.6,173.1 L290.0,174.6 L290.7,176.0 L291.6,177.3 L292.7,178.4 L294.0,179.3 L295.4,180.0 L296.9,180.4 L298.5,180.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<path d="M361.5,180.5 L363.1,180.4 L364.6,180.0 L366.0,179.3 L367.3,178.4 L368.4,177.3 L369.3,176.0 L370.0,174.6 L370.4,173.1 L370.5,171.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<text x="330.0" y="68.0" fill="#000000" text-anchor="middle" font-size="12" font-weight="bold">Written as now</text>
-<text x="330.0" y="95.0" fill="#1f3a5f" text-anchor="middle" font-size="11">set −5°</text>
-<text x="376.8" y="141.8" fill="#b23a48" text-anchor="start" font-size="11">set: stored</text>
-<text x="330.0" y="206.0" fill="#b23a48" text-anchor="middle" font-size="11">OpenVSP copies the top's</text>
-<text x="330.0" y="221.0" fill="#b23a48" text-anchor="middle" font-size="11">flag: sides set to stored</text>
-<text x="330.0" y="236.0" fill="#b23a48" text-anchor="middle" font-size="11">numbers; 7.7 mm off</text>
-<path d="M518.5,99.5 L581.5,99.5" fill="none" stroke="#c07a00" stroke-width="4"/>
-<path d="M518.5,180.5 L581.5,180.5" fill="none" stroke="#c07a00" stroke-width="4"/>
-<path d="M590.5,108.5 L590.5,171.5" fill="none" stroke="#c07a00" stroke-width="4"/>
-<path d="M509.5,108.5 L509.5,171.5" fill="none" stroke="#c07a00" stroke-width="4"/>
-<path d="M590.5,108.5 L590.4,106.9 L590.0,105.4 L589.3,104.0 L588.4,102.7 L587.3,101.6 L586.0,100.7 L584.6,100.0 L583.1,99.6 L581.5,99.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<path d="M518.5,99.5 L516.9,99.6 L515.4,100.0 L514.0,100.7 L512.7,101.6 L511.6,102.7 L510.7,104.0 L510.0,105.4 L509.6,106.9 L509.5,108.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<path d="M509.5,171.5 L509.6,173.1 L510.0,174.6 L510.7,176.0 L511.6,177.3 L512.7,178.4 L514.0,179.3 L515.4,180.0 L516.9,180.4 L518.5,180.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<path d="M581.5,180.5 L583.1,180.4 L584.6,180.0 L586.0,179.3 L587.3,178.4 L588.4,177.3 L589.3,176.0 L590.0,174.6 L590.4,173.1 L590.5,171.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<text x="550.0" y="68.0" fill="#000000" text-anchor="middle" font-size="12" font-weight="bold">Alternative 2</text>
-<text x="550.0" y="95.0" fill="#c07a00" text-anchor="middle" font-size="11">blank</text>
-<text x="596.8" y="141.8" fill="#c07a00" text-anchor="start" font-size="11">blank</text>
-<text x="550.0" y="206.0" fill="#c07a00" text-anchor="middle" font-size="11">all written blank; the set</text>
-<text x="550.0" y="221.0" fill="#c07a00" text-anchor="middle" font-size="11">−5° is lost; 3.6 mm off</text>
-<path d="M738.5,99.5 L801.5,99.5" fill="none" stroke="#1f3a5f" stroke-width="4"/>
-<path d="M738.5,180.5 L801.5,180.5" fill="none" stroke="#1f3a5f" stroke-width="4"/>
-<path d="M810.5,108.5 L810.5,171.5" fill="none" stroke="#2a7f62" stroke-width="4"/>
-<path d="M729.5,108.5 L729.5,171.5" fill="none" stroke="#2a7f62" stroke-width="4"/>
-<path d="M810.5,108.5 L810.4,106.9 L810.0,105.4 L809.3,104.0 L808.4,102.7 L807.3,101.6 L806.0,100.7 L804.6,100.0 L803.1,99.6 L801.5,99.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<path d="M738.5,99.5 L736.9,99.6 L735.4,100.0 L734.0,100.7 L732.7,101.6 L731.6,102.7 L730.7,104.0 L730.0,105.4 L729.6,106.9 L729.5,108.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<path d="M729.5,171.5 L729.6,173.1 L730.0,174.6 L730.7,176.0 L731.6,177.3 L732.7,178.4 L734.0,179.3 L735.4,180.0 L736.9,180.4 L738.5,180.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<path d="M801.5,180.5 L803.1,180.4 L804.6,180.0 L806.0,179.3 L807.3,178.4 L808.4,177.3 L809.3,176.0 L810.0,174.6 L810.4,173.1 L810.5,171.5" fill="none" stroke="#777777" stroke-width="1.5"/>
-<text x="770.0" y="68.0" fill="#000000" text-anchor="middle" font-size="12" font-weight="bold">Alternative 3</text>
-<text x="770.0" y="95.0" fill="#1f3a5f" text-anchor="middle" font-size="11">set −5°</text>
-<text x="816.8" y="141.8" fill="#2a7f62" text-anchor="start" font-size="11">set: found</text>
-<text x="770.0" y="206.0" fill="#2a7f62" text-anchor="middle" font-size="11">sides written with the loft's</text>
-<text x="770.0" y="221.0" fill="#2a7f62" text-anchor="middle" font-size="11">found values; 1.4 mm off</text>
-<text x="20.0" y="262.0" fill="#777777" text-anchor="start" font-size="12">Colors: blue set by the designer, orange blank, red set to numbers nobody chose, green set to the values the loft finds.</text>
-<text x="20.0" y="310.0" fill="#000000" text-anchor="start" font-size="12" font-weight="bold">B. The right side seen from above: its half-width along the body, and the directions the loft finds at the middle station</text>
-<path d="M140.0,540.0 L740.0,540.0" fill="none" stroke="#777777" stroke-width="0.8" stroke-dasharray="5,4"/>
-<text x="132.0" y="544.0" fill="#777777" text-anchor="end" font-size="12">25 mm</text>
-<path d="M140.0,540.0 L140.0,390.0" fill="none" stroke="#777777" stroke-width="1"/>
-<text x="140.0" y="561.0" fill="#777777" text-anchor="middle" font-size="12">0 mm</text>
-<text x="140.0" y="380.0" fill="#000000" text-anchor="middle" font-size="12">100 mm square</text>
-<path d="M440.0,540.0 L440.0,420.0" fill="none" stroke="#777777" stroke-width="1"/>
-<text x="440.0" y="561.0" fill="#777777" text-anchor="middle" font-size="12">50 mm</text>
-<text x="440.0" y="410.0" fill="#000000" text-anchor="middle" font-size="12">90 mm square</text>
-<path d="M740.0,540.0 L740.0,510.0" fill="none" stroke="#777777" stroke-width="1"/>
-<text x="740.0" y="561.0" fill="#777777" text-anchor="middle" font-size="12">100 mm</text>
-<text x="740.0" y="500.0" fill="#000000" text-anchor="middle" font-size="12">60 mm square</text>
-<text x="132.0" y="394.0" fill="#777777" text-anchor="end" font-size="12">50 mm</text>
-<path d="M140.0,390.0 L440.0,420.0 L740.0,510.0" fill="none" stroke="#c07a00" stroke-width="2.4"/>
-<line x1="440.0" y1="420.0" x2="260.9" y2="402.1" stroke="#2a7f62" stroke-width="2.6" marker-end="url(#m2a7f62)"/>
-<text x="290.0" y="462.0" fill="#2a7f62" text-anchor="middle" font-size="12">toward the 100 mm square: −5.71°, strength 1</text>
-<line x1="440.0" y1="420.0" x2="612.4" y2="471.7" stroke="#2a7f62" stroke-width="2.6" marker-end="url(#m2a7f62)"/>
-<text x="548.0" y="510.0" fill="#2a7f62" text-anchor="middle" font-size="12">toward the 60 mm square: −16.70°, strength 1.039</text>
-<text x="20.0" y="600.0" fill="#777777" text-anchor="start" font-size="12">The half-width of the right side along the body, true to scale, its axis starting at 25 mm. Each found direction is the straight</text>
-<text x="20.0" y="616.0" fill="#777777" text-anchor="start" font-size="12">taper to that neighbor, since the middle station allows a kink there (continuity 0). Alternative 3 writes these as the right side's</text>
-<text x="20.0" y="632.0" fill="#777777" text-anchor="start" font-size="12">values toward each neighbor, OpenVSP's RightLAngle and RightRAngle; the top and bottom keep their set −5°.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 650" role="img" preserveAspectRatio="xMidYMid meet"><title>Writing a partly set station to OpenVSP</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
+text.lbl   { font-family:monospace; font-size:11px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:11px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:11px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:11px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:11px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:11px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
+}
+</style>
+<text class="klbl" x="20.0" y="26.0" text-anchor="start">A. The middle station's four sides: as defined, and what OpenVSP holds after it rebuilds the body</text>
+<path class="teal thick" d="M78.50,99.50 L141.50,99.50"/>
+<path class="teal thick" d="M78.50,180.50 L141.50,180.50"/>
+<path class="purple thick" d="M150.50,108.50 L150.50,171.50"/>
+<path class="purple thick" d="M69.50,108.50 L69.50,171.50"/>
+<path class="ghost" d="M150.50,108.50 L150.39,107.09 L150.06,105.72 L149.52,104.41 L148.78,103.21 L147.86,102.14 L146.79,101.22 L145.59,100.48 L144.28,99.94 L142.91,99.61 L141.50,99.50"/>
+<path class="ghost" d="M78.50,99.50 L77.09,99.61 L75.72,99.94 L74.41,100.48 L73.21,101.22 L72.14,102.14 L71.22,103.21 L70.48,104.41 L69.94,105.72 L69.61,107.09 L69.50,108.50"/>
+<path class="ghost" d="M69.50,171.50 L69.61,172.91 L69.94,174.28 L70.48,175.59 L71.22,176.79 L72.14,177.86 L73.21,178.78 L74.41,179.52 L75.72,180.06 L77.09,180.39 L78.50,180.50"/>
+<path class="ghost" d="M141.50,180.50 L142.91,180.39 L144.28,180.06 L145.59,179.52 L146.79,178.78 L147.86,177.86 L148.78,176.79 L149.52,175.59 L150.06,174.28 L150.39,172.91 L150.50,171.50"/>
+<text class="klbl" x="110.0" y="68.0" text-anchor="middle">As defined</text>
+<text class="plbl" x="110.0" y="95.0" text-anchor="middle">set -5°</text>
+<text class="nclbl" x="156.8" y="141.8" text-anchor="start">blank</text>
+<text class="lbl" x="110.0" y="206.0" text-anchor="middle">top and bottom set,</text>
+<text class="lbl" x="110.0" y="221.0" text-anchor="middle">sides blank</text>
+<path class="teal thick" d="M298.50,99.50 L361.50,99.50"/>
+<path class="teal thick" d="M298.50,180.50 L361.50,180.50"/>
+<path class="red thick" d="M370.50,108.50 L370.50,171.50"/>
+<path class="red thick" d="M289.50,108.50 L289.50,171.50"/>
+<path class="ghost" d="M370.50,108.50 L370.39,107.09 L370.06,105.72 L369.52,104.41 L368.78,103.21 L367.86,102.14 L366.79,101.22 L365.59,100.48 L364.28,99.94 L362.91,99.61 L361.50,99.50"/>
+<path class="ghost" d="M298.50,99.50 L297.09,99.61 L295.72,99.94 L294.41,100.48 L293.21,101.22 L292.14,102.14 L291.22,103.21 L290.48,104.41 L289.94,105.72 L289.61,107.09 L289.50,108.50"/>
+<path class="ghost" d="M289.50,171.50 L289.61,172.91 L289.94,174.28 L290.48,175.59 L291.22,176.79 L292.14,177.86 L293.21,178.78 L294.41,179.52 L295.72,180.06 L297.09,180.39 L298.50,180.50"/>
+<path class="ghost" d="M361.50,180.50 L362.91,180.39 L364.28,180.06 L365.59,179.52 L366.79,178.78 L367.86,177.86 L368.78,176.79 L369.52,175.59 L370.06,174.28 L370.39,172.91 L370.50,171.50"/>
+<text class="klbl" x="330.0" y="68.0" text-anchor="middle">Written as now</text>
+<text class="plbl" x="330.0" y="95.0" text-anchor="middle">set -5°</text>
+<text class="gclbl" x="376.8" y="141.8" text-anchor="start">set: stored</text>
+<text class="gclbl" x="330.0" y="206.0" text-anchor="middle">OpenVSP copies the top's</text>
+<text class="gclbl" x="330.0" y="221.0" text-anchor="middle">flag: sides set to stored</text>
+<text class="gclbl" x="330.0" y="236.0" text-anchor="middle">numbers; 7.7 mm off</text>
+<path class="purple thick" d="M518.50,99.50 L581.50,99.50"/>
+<path class="purple thick" d="M518.50,180.50 L581.50,180.50"/>
+<path class="purple thick" d="M590.50,108.50 L590.50,171.50"/>
+<path class="purple thick" d="M509.50,108.50 L509.50,171.50"/>
+<path class="ghost" d="M590.50,108.50 L590.39,107.09 L590.06,105.72 L589.52,104.41 L588.78,103.21 L587.86,102.14 L586.79,101.22 L585.59,100.48 L584.28,99.94 L582.91,99.61 L581.50,99.50"/>
+<path class="ghost" d="M518.50,99.50 L517.09,99.61 L515.72,99.94 L514.41,100.48 L513.21,101.22 L512.14,102.14 L511.22,103.21 L510.48,104.41 L509.94,105.72 L509.61,107.09 L509.50,108.50"/>
+<path class="ghost" d="M509.50,171.50 L509.61,172.91 L509.94,174.28 L510.48,175.59 L511.22,176.79 L512.14,177.86 L513.21,178.78 L514.41,179.52 L515.72,180.06 L517.09,180.39 L518.50,180.50"/>
+<path class="ghost" d="M581.50,180.50 L582.91,180.39 L584.28,180.06 L585.59,179.52 L586.79,178.78 L587.86,177.86 L588.78,176.79 L589.52,175.59 L590.06,174.28 L590.39,172.91 L590.50,171.50"/>
+<text class="klbl" x="550.0" y="68.0" text-anchor="middle">Alternative 2</text>
+<text class="nclbl" x="550.0" y="95.0" text-anchor="middle">blank</text>
+<text class="nclbl" x="596.8" y="141.8" text-anchor="start">blank</text>
+<text class="nclbl" x="550.0" y="206.0" text-anchor="middle">all written blank; the set</text>
+<text class="nclbl" x="550.0" y="221.0" text-anchor="middle">-5° is lost; 3.6 mm off</text>
+<path class="teal thick" d="M738.50,99.50 L801.50,99.50"/>
+<path class="teal thick" d="M738.50,180.50 L801.50,180.50"/>
+<path class="green thick" d="M810.50,108.50 L810.50,171.50"/>
+<path class="green thick" d="M729.50,108.50 L729.50,171.50"/>
+<path class="ghost" d="M810.50,108.50 L810.39,107.09 L810.06,105.72 L809.52,104.41 L808.78,103.21 L807.86,102.14 L806.79,101.22 L805.59,100.48 L804.28,99.94 L802.91,99.61 L801.50,99.50"/>
+<path class="ghost" d="M738.50,99.50 L737.09,99.61 L735.72,99.94 L734.41,100.48 L733.21,101.22 L732.14,102.14 L731.22,103.21 L730.48,104.41 L729.94,105.72 L729.61,107.09 L729.50,108.50"/>
+<path class="ghost" d="M729.50,171.50 L729.61,172.91 L729.94,174.28 L730.48,175.59 L731.22,176.79 L732.14,177.86 L733.21,178.78 L734.41,179.52 L735.72,180.06 L737.09,180.39 L738.50,180.50"/>
+<path class="ghost" d="M801.50,180.50 L802.91,180.39 L804.28,180.06 L805.59,179.52 L806.79,178.78 L807.86,177.86 L808.78,176.79 L809.52,175.59 L810.06,174.28 L810.39,172.91 L810.50,171.50"/>
+<text class="klbl" x="770.0" y="68.0" text-anchor="middle">Alternative 3</text>
+<text class="plbl" x="770.0" y="95.0" text-anchor="middle">set -5°</text>
+<text class="xlbl" x="816.8" y="141.8" text-anchor="start">set: found</text>
+<text class="xlbl" x="770.0" y="206.0" text-anchor="middle">sides written with the loft's</text>
+<text class="xlbl" x="770.0" y="221.0" text-anchor="middle">found values; 1.4 mm off</text>
+<text class="lbl" x="20.0" y="262.0" text-anchor="start">Colors: teal set by the designer, purple blank, red set to numbers nobody chose, green set to the values the loft finds.</text>
+<text class="klbl" x="20.0" y="310.0" text-anchor="start">B. The right side seen from above: its half-width along the body, and the directions the loft finds at the middle station</text>
+<line class="ghost" x1="140.00" y1="540.00" x2="740.00" y2="540.00"/>
+<text class="lbl" x="132.0" y="544.0" text-anchor="end">25 mm</text>
+<line class="axis" x1="140.00" y1="540.00" x2="140.00" y2="390.00"/>
+<text class="lbl" x="140.0" y="561.0" text-anchor="middle">0 mm</text>
+<text class="klbl" x="140.0" y="380.0" text-anchor="middle">100 mm square</text>
+<line class="axis" x1="440.00" y1="540.00" x2="440.00" y2="420.00"/>
+<text class="lbl" x="440.0" y="561.0" text-anchor="middle">50 mm</text>
+<text class="klbl" x="440.0" y="410.0" text-anchor="middle">90 mm square</text>
+<line class="axis" x1="740.00" y1="540.00" x2="740.00" y2="510.00"/>
+<text class="lbl" x="740.0" y="561.0" text-anchor="middle">100 mm</text>
+<text class="klbl" x="740.0" y="500.0" text-anchor="middle">60 mm square</text>
+<text class="lbl" x="132.0" y="394.0" text-anchor="end">50 mm</text>
+<path class="purple thick" d="M140.00,390.00 L440.00,420.00 L740.00,510.00"/>
+<line class="green" x1="440.00" y1="420.00" x2="269.35" y2="402.94"/>
+<path class="hgreen" d="M260.89,402.09 L270.22,399.22 L269.47,406.75 Z"/>
+<text class="xlbl" x="158.0" y="432.0" text-anchor="start">toward the 100 mm square: -5.71°, strength 1</text>
+<line class="green" x1="440.00" y1="420.00" x2="604.27" y2="469.28"/>
+<path class="hgreen" d="M612.41,471.72 L602.70,472.76 L604.87,465.52 Z"/>
+<text class="xlbl" x="470.0" y="519.0" text-anchor="start">toward the 60 mm square: -16.70°, strength 1.039</text>
+<text class="lbl" x="20.0" y="600.0" text-anchor="start">The half-width of the right side along the body, true to scale, its axis starting at 25 mm. Each found direction is the</text>
+<text class="lbl" x="20.0" y="616.0" text-anchor="start">straight taper to that neighbor, since the middle station allows a kink there (continuity 0). Alternative 3 writes these as</text>
+<text class="lbl" x="20.0" y="632.0" text-anchor="start">the right side's values toward each neighbor, OpenVSP's RightLAngle and RightRAngle; the top and bottom keep their set -5°.</text>
 </svg>

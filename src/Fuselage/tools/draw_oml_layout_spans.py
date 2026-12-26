@@ -1,0 +1,594 @@
+"""The span figures of `doc/design/oml.md`'s open questions on layout.
+
+  * `crease_along_span.svg` (OQ-DES-OML76) -- a circle, a square set at an angle and a square,
+    with the joints' lengthwise lines that crease, and the largest crease along the body.
+  * `circle_spread.svg` (OQ-DES-OML77) -- a circle beside a square in three pieces, and the
+    fraction of the way from one side's values to the next around it, by each alternative.
+  * `partly_set_spans.svg` (OQ-DES-OML78) -- a station with its top and bottom set and its sides
+    blank, the direction leaving it at the corner in the spans either side, and the ratio
+    alternative 4 spreads round the corner.
+  * `partly_set_export.svg` (OQ-DES-OML79) -- what each alternative writes for that station's
+    sides, and the directions the loft finds for its blank right side.
+  * `revolved_off_axis.svg` (OQ-DES-OML80) -- revolved halves that end off the axis or dip
+    across it, and a ring too small for its section, with the volumes each way.
+
+OML76, OML77 and OML79 draw what `oml.loft` builds for bodies made through the definition
+reader; OML78 and OML80's first two panels are schematic, as their captions say. Lengths are
+millimeters on the page; the bodies are defined in meters.
+
+    uv run python src/Fuselage/tools/draw_oml_layout_spans.py [--out DIR]
+
+Writes these figures into `doc/design/img/oml_layout/` by default.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+import numpy as np  # noqa: E402
+from figures import bodies, figure_set  # noqa: E402
+from figures.chart import Axes  # noqa: E402
+from figures.frame import Frame, Oblique  # noqa: E402
+from figures.geometry import arc_points  # noqa: E402
+from figures.svg import Svg  # noqa: E402
+from oml import definition as od  # noqa: E402
+from oml import loft  # noqa: E402
+
+IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "oml_layout"
+
+#: Text sizes (page units) for these figures, shown about 900 units wide.
+LABEL_PX, TITLE_PX = 11, 12
+
+
+def _page(w: float, h: float, title: str) -> Svg:
+    return Svg(w, h, title, label_px=LABEL_PX, title_px=TITLE_PX)
+
+
+def _closed(pts: np.ndarray) -> np.ndarray:
+    return np.vstack([pts, pts[:1]])
+
+
+def smoothstep(x: float) -> float:
+    """The loft's quintic spread, 10x^3 - 15x^4 + 6x^5, from its Bernstein coefficients."""
+    return float(loft.bernstein_eval(loft.QUINTIC_SPREAD, x))
+
+
+#: The square of OML76, OML77 and OML79: 100 mm with 10 mm corners (m).
+SQUARE_M, SQUARE_CORNER_M = 0.1, 0.01
+
+
+def square(width_m: float = SQUARE_M) -> str:
+    return bodies.rounded_rectangle(width_m, width_m, SQUARE_CORNER_M)
+
+
+# ---------------------------------------------------------------- OML76
+#: The body: an 85 mm circle, then the square set at an angle, then the square.
+CREASE_CIRCLE_M, CREASE_ANGLES_DEG = 0.085, (-10.0, -30.0)
+#: A crease shown red on the body: larger than this (deg).
+CREASE_SHOWN_DEG = 0.3
+
+
+def crease_body(angle_deg: float) -> od.Segment:
+    d = bodies.body(bodies.circle(CREASE_CIRCLE_M), square(), square())
+    s0, s1, s2 = d.stations
+    middle = replace(s1, controls=bodies.every_side(math.radians(angle_deg)))
+    return replace(d, stations=(s0, middle, s2))
+
+
+def crease_deg(patches: list[loft.Patch], q: int, s: float) -> float:
+    """The crease across the joint after piece q at a fraction s along the span: the angle
+    between the two patches' normals there."""
+    a = loft.patch_normal(patches[q], s, 1.0)
+    b = loft.patch_normal(patches[(q + 1) % len(patches)], s, 0.0)
+    return math.degrees(math.acos(min(1.0, abs(float(a @ b)))))
+
+
+def crease_along(angle_deg: float, per_span: int = 41) -> list[tuple[float, float]]:
+    """The largest crease at any joint, at points along the body: (x m, degrees)."""
+    d = crease_body(angle_deg)
+    out = []
+    for i in range(len(d.stations) - 1):
+        patches = loft.span_patches(d, i)
+        for s in np.linspace(0, 1, per_span):
+            worst = max(crease_deg(patches, q, float(s)) for q in range(len(patches)))
+            out.append((d.stations[i].x_m + (d.stations[i + 1].x_m - d.stations[i].x_m) * s, worst))
+    return out
+
+
+def fig_crease_along_span(out: Path) -> Path:
+    svg = _page(900, 900, "The crease along a span from a circle to a square set at an angle")
+    first = CREASE_ANGLES_DEG[0]
+    svg.text((20, 26), f"A. The body at {first:g}°: an {CREASE_CIRCLE_M * 1000:g} mm circle, then a "
+             f"{SQUARE_M * 1000:g} mm square with {SQUARE_CORNER_M * 1000:g} mm corners, then the "
+             f"same square, {bodies.SPACING_M * 1000:g} mm apart", "klbl")  # fmt: skip
+    d = crease_body(first)
+    view = Oblique(300, 230, 2400, depth=0.45, angle_rad=math.radians(28))
+
+    def v(p: np.ndarray) -> tuple[float, float]:
+        return view(float(p[0]), float(p[1]), float(p[2]))
+
+    f = np.linspace(0, 1, 12)
+    for i in range(len(d.stations) - 1):
+        patches = loft.span_patches(d, i)
+        n = len(patches)
+        worst = [max(crease_deg(patches, q, float(s)) for s in np.linspace(0.05, 0.95, 10))
+                 for q in range(n)]  # fmt: skip
+        for q in range(n):
+            for s in (0.0, 0.25, 0.5, 0.75) if i == 0 else (0.0, 0.5):
+                svg.path([v(loft.patch_point(patches[q], s, u)) for u in np.linspace(0, 1, 9)],
+                         "ghost thin")  # fmt: skip
+            line = [v(loft.patch_point(patches[q], s, 1.0)) for s in np.linspace(0, 1, 30)]
+            svg.path(line, "red thick" if worst[q] > CREASE_SHOWN_DEG else "ink thin")
+        for q in range(n):
+            for s in (0.0, 1.0) if i == 0 else (1.0,):
+                svg.path([v(loft.patch_point(patches[q], s, u)) for u in f], "ink")
+    for x_m, label in ((0.0, "circle"), (0.05, f"square, set at {first:g}°"), (0.1, "square")):
+        svg.text(view(x_m, 0, -0.062), label, "klbl", "middle")
+    svg.notes((40, 412), ("Red: the joints' lengthwise lines across which the surface creases. "
+                          "Between the two squares,",
+                          "whose sides are parallel, the same lines carry no crease."), "gclbl",
+              step=16)  # fmt: skip
+
+    svg.text((20, 480), "B. The largest crease at any joint, along the body, from the loft as "
+             "built", "klbl")  # fmt: skip
+    b = Axes(svg, (110, 520, 710, 300), (0.0, 0.1), (0.0, 5.0))
+    b.y_ticks(range(6), fmt="{:g}°".format, grid=True)
+    for x_m, label in ((0.0, "circle"), (0.05, "square at θ"), (0.1, "square")):
+        b.line((x_m, 0), (x_m, 5), "ghost")
+        svg.text((b.x(x_m), b.bottom + 16), label, "lbl", "middle")
+        svg.text((b.x(x_m), b.bottom + 30), f"{x_m * 1000:.0f} mm", "lbl", "middle")
+    for angle, cls, text in ((CREASE_ANGLES_DEG[0], "teal thick", "plbl"),
+                             (CREASE_ANGLES_DEG[1], "red thick", "gclbl")):  # fmt: skip
+        pts = crease_along(angle)
+        b.series([p[0] for p in pts], [p[1] for p in pts], cls)
+        x_top, top = max(pts, key=lambda p: p[1])
+        # Labeled in the empty span between the squares, level with each peak.
+        svg.text((b.x(0.06), b.y(top) + 4), f"θ = {angle:g}°: largest {top:.2f}° at "
+                 f"{x_top * 1000:.0f} mm", text)  # fmt: skip
+    svg.text((20, 872), "Zero at each station, largest near the middle of the span from the "
+             "circle, and zero on the span between the squares.")  # fmt: skip
+    return svg.save(out, "crease_along_span.svg")
+
+
+# ---------------------------------------------------------------- OML77
+#: The circle beside the square (m).
+SPREAD_CIRCLE_M = 0.08
+
+
+def circle_pieces() -> tuple[float, float]:
+    """The turns (rad) of the circle's first quarter in the loft's layout beside the square: the
+    piece matched to the square's half side, and the one matched to its corner."""
+    d = bodies.body(square(), bodies.circle(SPREAD_CIRCLE_M), square())
+    pieces = loft.layout(d, 0).b.pieces
+    return abs(pieces[0].segment.turn_rad), abs(pieces[1].segment.turn_rad)
+
+
+def square_shares() -> tuple[float, float]:
+    """The square's half side and corner as shares of its quarter's length: the loft's
+    parameter shares on the circle beside it."""
+    half = SQUARE_M / 2 - SQUARE_CORNER_M
+    corner = math.pi / 2 * SQUARE_CORNER_M
+    quarter = 2 * half + corner
+    return half / quarter, corner / quarter
+
+
+def arc_parameter(phi: float, turn: float) -> float:
+    """The parameter of a symmetric rational quadratic arc of `turn` at angle `phi` from its
+    start: tan((phi - h)/2) = tan(h/2)(2 tau - 1), h half the turn."""
+    h = turn / 2
+    return 0.5 * (math.tan((phi - h) / 2) / math.tan(h / 2) + 1.0)
+
+
+def spread(phi: float, alternative: int) -> float:
+    """The fraction of the way from the right side's values to the bottom's at angle `phi`
+    round the circle's quarter, by alternative 1, 2 or 3."""
+    half_turn, corner_turn = circle_pieces()
+    if alternative == 1:
+        return smoothstep(arc_parameter(phi, math.pi / 2))
+    if alternative == 2:
+        if phi <= half_turn:
+            return 0.0
+        if phi <= half_turn + corner_turn:
+            return smoothstep(arc_parameter(phi - half_turn, corner_turn))
+        return 1.0
+    sh, sc = square_shares()
+    if phi <= half_turn:
+        return smoothstep(sh * arc_parameter(phi, half_turn))
+    if phi <= half_turn + corner_turn:
+        return smoothstep(sh + sc * arc_parameter(phi - half_turn, corner_turn))
+    return smoothstep(sh + sc + sh * arc_parameter(phi - half_turn - corner_turn, half_turn))
+
+
+def fig_circle_spread(out: Path) -> Path:
+    svg = _page(900, 570, "How a circle spreads side-by-side values beside a square")
+    half_turn, corner_turn = circle_pieces()
+    r = SPREAD_CIRCLE_M / 2 * 1000
+    a, c = SQUARE_M / 2 * 1000, SQUARE_CORNER_M * 1000
+    svg.notes((20, 26), (f"A. One quarter, seen along the body: the {2 * r:g} mm circle",
+                         f"and the {2 * a:g} mm square beside it ({c:g} mm corners)"), "klbl",
+              step=16)  # fmt: skip
+    f = Frame(60, 90, 6.0)
+    svg.path([f(a, 0), f(a, -(a - c))], "ghost")
+    svg.path(f.all(arc_points((a - c, -(a - c)), c, 0, -math.pi / 2, 30)), "ghost")
+    svg.path([f(a - c, -a), f(0, -a)], "ghost")
+    svg.text(f(a + 1, -20), "square:", "lbl")
+    svg.text(f(a + 1, -23), "half side", "lbl")
+    svg.text(f(a + 2, -47), "corner", "lbl")
+    start = 0.0
+    for turn, cls in (
+        (half_turn, "teal thick"),
+        (corner_turn, "red thick"),
+        (half_turn, "teal thick"),
+    ):
+        svg.path(f.all(arc_points((0, 0), r, -start, -(start + turn), 40)), cls)
+        start += turn
+    for angle, on_square in ((0, (a, 0)), (half_turn, (a, -(a - c))),
+                             (half_turn + corner_turn, (a - c, -a)), (math.pi / 2, (0, -a))):  # fmt: skip
+        p = (r * math.cos(-angle), r * math.sin(-angle))
+        svg.line(f(p), f(on_square), "ghost")
+        svg.dot(f(p), "dotk", 3.5)
+        svg.dot(f(on_square), "dot", 3.5)
+    svg.notes(f(2, -3), ("circle: three pieces, matched", "to the square's half side,",
+                         "corner and half side"), "plbl", step=18)  # fmt: skip
+    svg.text(f(22, -14), f"{math.degrees(half_turn):.1f}°", "plbl")
+    svg.text(f(16, -27), f"{math.degrees(corner_turn):.1f}°", "gclbl")
+    svg.text(f(5, -44), f"{math.degrees(half_turn):.1f}°", "plbl")
+    svg.dot(f(0, 0), "dotk", 2.5)
+    svg.text(f(1, 2), "center")
+    svg.notes((20, 448), ("Dashes join matched points. The red piece is the one",
+                          "matched to the corner; the teal ones to the half sides."), step=16)  # fmt: skip
+
+    svg.notes((420, 26), ("B. The fraction g of the way from the right side's values",
+                          "to the bottom's, around the circle's quarter"), "klbl", step=16)  # fmt: skip
+    b = Axes(svg, (460, 90, 410, 310), (0.0, 90.0), (0.0, 1.0))
+    b.y_ticks((0, 0.25, 0.5, 0.75, 1), grid=True)
+    b.x_ticks((0, 15, 30, 45, 60, 75, 90), fmt="{:g}°".format)
+    svg.text(((b.left + b.right) / 2, b.bottom + 34), "angle around the circle from the right "
+             "side's middle", "lbl", "middle")  # fmt: skip
+    for edge in (half_turn, half_turn + corner_turn):
+        b.line((math.degrees(edge), 0), (math.degrees(edge), 1), "red dash thin")
+    svg.text((b.x(45), b.y(1) - 8), "corner's piece", "gclbl", "middle")
+    phis = np.linspace(0, math.pi / 2, 400)
+    degs = np.degrees(phis)
+    b.series(degs, [spread(p, 1) for p in phis], "teal thick")
+    b.series(degs, [spread(p, 3) for p in phis], "purple dash")
+    b.series(degs, [spread(p, 2) for p in phis], "red")
+    svg.text((420, 456), "1. quintic in ψ, the quarter's own parameter", "plbl")
+    svg.text((420, 472), "3. quintic in the loft's parameter (dashed)", "nclbl")
+    svg.text((420, 488), "2. only across the corner's piece", "gclbl")
+    at = math.degrees(half_turn)
+    svg.notes((420, 512), (f"At {at:.1f}°, the end of the first piece: g = {spread(half_turn, 1):.3f} "
+                           f"in 1,", f"{spread(half_turn, 3):.3f} in 3, and 0 in 2.",
+                           f"Alternative 2 makes the whole change within {math.degrees(corner_turn):.1f}°; "
+                           "1 and 3 over 90°."), step=16)  # fmt: skip
+    return svg.save(out, "circle_spread.svg")
+
+
+# ---------------------------------------------------------------- OML78
+#: The illustration: the set top's angle, the blank side's found direction taken as, and the two
+#: spans' lengths (mm); the middle station 90 mm with 10 mm corners.
+PARTLY_SET_DEG, PARTLY_FOUND_DEG, SPAN_BEFORE_MM, SPAN_AFTER_MM = -5.0, -10.0, 20.0, 80.0
+#: How much larger than true the angles are drawn in panel B.
+ANGLE_DRAWN = 3
+
+
+def _direction(deg: float, length: float) -> np.ndarray:
+    return np.array([length * math.cos(math.radians(deg)), length * math.sin(math.radians(deg))])
+
+
+def corner_directions(alternative: int) -> tuple[np.ndarray, np.ndarray]:
+    """The derivative leaving the station at the corner's middle, toward the span before and the
+    span after: the set side's and the blank side's directions averaged, each span's speed in
+    proportion to its length (alternative 2), or the ratio between the spans spread too (4)."""
+    set_dir = _direction(PARTLY_SET_DEG, SPAN_BEFORE_MM)
+    before = 0.5 * set_dir + 0.5 * _direction(PARTLY_FOUND_DEG, SPAN_BEFORE_MM)
+    if alternative == 2:
+        after = 0.5 * set_dir + 0.5 * _direction(PARTLY_FOUND_DEG, SPAN_AFTER_MM)
+    else:
+        after = (1 + (SPAN_AFTER_MM / SPAN_BEFORE_MM - 1) * smoothstep(0.5)) * before
+    return before, after
+
+
+def _angle_deg(v: np.ndarray) -> float:
+    return math.degrees(math.atan2(v[1], v[0]))
+
+
+def fig_partly_set_spans(out: Path) -> Path:
+    svg = _page(900, 730, "A partly set station's surface either side")
+    svg.text((20, 26), "A. The middle station, seen along the body", "klbl")
+    f = Frame(150, 160, 1.9)
+    h, r = 45.0, 10.0
+    svg.path([f(-35, 45), f(35, 45)], "teal thick")
+    svg.path([f(-35, -45), f(35, -45)], "teal thick")
+    svg.path([f(45, -35), f(45, 35)], "purple thick")
+    svg.path([f(-45, -35), f(-45, 35)], "purple thick")
+    for k, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        a0 = math.pi / 2 * k
+        svg.path(f.all(arc_points((sx * (h - r), sy * (h - r)), r, a0, a0 + math.pi / 2, 12)),
+                 "red thick")  # fmt: skip
+    svg.text(f(0, 52), f"top: set at {PARTLY_SET_DEG:g}°", "plbl", "middle")
+    svg.text(f(0, -60), "bottom: set", "plbl", "middle")
+    svg.text(f(50, 0), "right: blank", "nclbl")
+    svg.text(f(-50, 0), "blank", "nclbl", "end")
+    svg.notes(f(44, 52), ("corner: the change", "from set to blank"), "gclbl", step=14)
+    svg.notes((20, 290), ("The middle square, 90 mm, with 10 mm corners,",
+                          f"between a 100 mm square {SPAN_BEFORE_MM:g} mm before it and a",
+                          f"60 mm square {SPAN_AFTER_MM:g} mm after it."), step=16)  # fmt: skip
+
+    svg.notes((440, 26), ("B. The direction leaving the station at the corner's middle,",
+                          f"in the span before ({SPAN_BEFORE_MM:g} mm) and the span after "
+                          f"({SPAN_AFTER_MM:g} mm)"), "klbl", step=16)  # fmt: skip
+    for oy, alternative, title in ((140, 2, "2. Each side by its own rule"),
+                                   (370, 4, "4. The ratio between the spans spread too")):  # fmt: skip
+        ox = 460.0
+        before, after = corner_directions(alternative)
+        svg.text((ox, oy - 70), title, "klbl")
+        svg.line((ox - 10, oy), (ox + 330, oy), "ghost")
+        svg.text((ox + 330, oy - 6), "along the body", "lbl", "end")
+        a1, a2 = _angle_deg(before), _angle_deg(after)
+        for a, length, cls, text, label, dy in ((a1, 80, "teal", "plbl", f"before: {a1:.2f}°", -10),
+                                                (a2, 220, "red", "gclbl", f"after: {a2:.2f}°", 16)):  # fmt: skip
+            e = (ox + length * math.cos(math.radians(ANGLE_DRAWN * a)),
+                 oy - length * math.sin(math.radians(ANGLE_DRAWN * a)))  # fmt: skip
+            svg.arrow((ox, oy), e, cls, 9)
+            svg.text((e[0] + 8, e[1] + dy), label, text)
+        if alternative == 2:
+            note, cls = (
+                f"{abs(a2 - a1):.2f}° apart: the surface creases across the station",
+                "gclbl",
+            )
+        else:
+            ratio = np.linalg.norm(after) / np.linalg.norm(before)
+            note, cls = (
+                f"same direction: no crease; the after one is {ratio:.1f} times as long",
+                "xlbl",
+            )
+        svg.text((ox, oy + 128), note, cls)
+    svg.notes((20, 360), ("Panel B is an illustration in the plane of the corner's",
+                          f"normal, with angles drawn {ANGLE_DRAWN} times their size: the set top",
+                          f"at {PARTLY_SET_DEG:g}°, the blank side's found direction taken as "
+                          f"{PARTLY_FOUND_DEG:g}°,",
+                          "each span's speed in proportion to its length."), step=16)  # fmt: skip
+
+    ratio = SPAN_AFTER_MM / SPAN_BEFORE_MM
+    svg.text((20, 550), "C. Alternative 4: the ratio of the after span's derivative to the before "
+             "span's, around the corner", "klbl")  # fmt: skip
+    c = Axes(svg, (80, 572, 780, 120), (0.0, 1.0), (1.0, ratio))
+    c.y_ticks(range(1, int(ratio) + 1), grid=True)
+    fs = np.linspace(0, 1, 200)
+    c.series(fs, [1 + (ratio - 1) * smoothstep(u) for u in fs], "green thick")
+    svg.text((c.x(0), c.bottom + 18), "set side: 1, the derivative as written", "plbl")
+    svg.text((c.x(1), c.bottom + 18), f"blank side: {SPAN_AFTER_MM:g} / {SPAN_BEFORE_MM:g} = "
+             f"{ratio:g}, the spans' lengths", "nclbl", "end")  # fmt: skip
+    mid = 1 + (ratio - 1) * smoothstep(0.5)
+    svg.text((c.x(0.5) + 8, c.y(mid) + 4), f"{mid:g} at the middle", "xlbl")
+    return svg.save(out, "partly_set_spans.svg")
+
+
+# ---------------------------------------------------------------- OML79
+#: The body: a 100 mm square, a 90 mm square with its top and bottom set and its sides blank, and
+#: a 60 mm square, every other control blank.
+EXPORT_WIDTHS_M, EXPORT_SET_DEG = (0.1, 0.09, 0.06), -5.0
+#: How far each way of writing the station lies from the loft, as the document measures it (mm).
+EXPORT_OFF_MM = {"now": 7.7, "2": 3.6, "3": 1.4}
+
+
+def export_body() -> od.Segment:
+    d = bodies.body(*(square(w) for w in EXPORT_WIDTHS_M))
+    blank = bodies.controls({})
+    middle = bodies.controls({
+        s: od.SideControls(math.radians(EXPORT_SET_DEG), 1.0, 0.0, 0.0)
+        for s in (od.Side.TOP, od.Side.BOTTOM)
+    })  # fmt: skip
+    s0, s1, s2 = d.stations
+    return replace(d, stations=(replace(s0, controls=blank), replace(s1, controls=middle),
+                                replace(s2, controls=blank)))  # fmt: skip
+
+
+def found_right(toward: od.Direction) -> od.SideControls:
+    """The controls the loft finds on the middle station's blank right side."""
+    return loft.found_controls(export_body(), 1, toward, od.Side.RIGHT)
+
+
+def fig_partly_set_export(out: Path) -> Path:
+    svg = _page(900, 650, "Writing a partly set station to OpenVSP")
+    svg.text((20, 26), "A. The middle station's four sides: as defined, and what OpenVSP holds "
+             "after it rebuilds the body", "klbl")  # fmt: skip
+    set_cls, blank_cls, wrong_cls, found_cls = "teal", "purple", "red", "green"
+    panels = (
+        (110, "As defined", (f"set {EXPORT_SET_DEG:g}°", set_cls), ("blank", blank_cls),
+         ("top and bottom set,", "sides blank"), "lbl"),
+        (330, "Written as now", (f"set {EXPORT_SET_DEG:g}°", set_cls), ("set: stored", wrong_cls),
+         ("OpenVSP copies the top's", "flag: sides set to stored",
+          f"numbers; {EXPORT_OFF_MM['now']:g} mm off"), "gclbl"),
+        (550, "Alternative 2", ("blank", blank_cls), ("blank", blank_cls),
+         ("all written blank; the set", f"{EXPORT_SET_DEG:g}° is lost; {EXPORT_OFF_MM['2']:g} mm off"),
+         "nclbl"),
+        (770, "Alternative 3", (f"set {EXPORT_SET_DEG:g}°", set_cls), ("set: found", found_cls),
+         ("sides written with the loft's", f"found values; {EXPORT_OFF_MM['3']:g} mm off"), "xlbl"),
+    )  # fmt: skip
+    text_of = {"teal": "plbl", "purple": "nclbl", "red": "gclbl", "green": "xlbl"}
+    for cx, title, (top_label, top_cls), (side_label, side_cls), note, note_cls in panels:
+        f = Frame(cx, 140, 0.9)
+        for a, b in (((-35, 45), (35, 45)), ((-35, -45), (35, -45))):
+            svg.path([f(a), f(b)], f"{top_cls} thick")
+        for a, b in (((45, 35), (45, -35)), ((-45, 35), (-45, -35))):
+            svg.path([f(a), f(b)], f"{side_cls} thick")
+        for k, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+            a0 = math.pi / 2 * k
+            svg.path(f.all(arc_points((sx * 35, sy * 35), 10, a0, a0 + math.pi / 2, 10)), "ghost")
+        svg.text((cx, 140 - 72), title, "klbl", "middle")
+        svg.text(f(0, 50), top_label, text_of[top_cls], "middle")
+        svg.text(f(52, -2), side_label, text_of[side_cls])
+        svg.notes((cx, 140 + 66), note, note_cls, step=15, anchor="middle")
+    svg.text((20, 262), "Colors: teal set by the designer, purple blank, red set to numbers nobody "
+             "chose, green set to the values the loft finds.")  # fmt: skip
+
+    svg.text((20, 310), "B. The right side seen from above: its half-width along the body, and the "
+             "directions the loft finds at the middle station", "klbl")  # fmt: skip
+    f = Frame(140, 540, 6.0, 0, 25)
+    xs = [round(i * bodies.SPACING_M * 1000) for i in range(3)]
+    halves = [w * 1000 / 2 for w in EXPORT_WIDTHS_M]
+    svg.line(f(0, 25), f(100, 25), "ghost")
+    svg.text((f(0, 25)[0] - 8, f(0, 25)[1] + 4), "25 mm", "lbl", "end")
+    for x, y, w in zip(xs, halves, EXPORT_WIDTHS_M, strict=True):
+        svg.line(f(x, 25), f(x, y), "axis")
+        svg.text(f(x, 21.5), f"{x} mm", "lbl", "middle")
+        svg.text((f(x, y)[0], f(x, y)[1] - 10), f"{w * 1000:g} mm square", "klbl", "middle")
+    svg.text((f(0, halves[0])[0] - 8, f(0, halves[0])[1] + 4), f"{halves[0]:g} mm", "lbl", "end")
+    svg.path([f(x, y) for x, y in zip(xs, halves, strict=True)], "purple thick")
+    for toward, sgn, at in (
+        (od.Direction.PREVIOUS, -1, (3, 43)),
+        (od.Direction.NEXT, 1, (55, 28.5)),
+    ):
+        found = found_right(toward)
+        deg = math.degrees(found.angle_rad or 0.0)
+        length = 30
+        tip = (xs[1] + sgn * length * math.cos(math.radians(deg)),
+               halves[1] + sgn * length * math.sin(math.radians(deg)))  # fmt: skip
+        svg.arrow(f(xs[1], halves[1]), f(tip), "green", 9)
+        neighbor = EXPORT_WIDTHS_M[0 if sgn < 0 else 2] * 1000
+        strength = f"{found.strength:.3f}".rstrip("0").rstrip(".")
+        svg.text(f(at), f"toward the {neighbor:g} mm square: {deg:.2f}°, strength {strength}",
+                 "xlbl")  # fmt: skip
+    svg.notes(
+        (20, 600),
+        ("The half-width of the right side along the body, true to scale, its axis starting at 25 "
+         "mm. Each found direction is the",
+         "straight taper to that neighbor, since the middle station allows a kink there (continuity "
+         "0). Alternative 3 writes these as",
+         f"the right side's values toward each neighbor, OpenVSP's RightLAngle and RightRAngle; the "
+         f"top and bottom keep their set {EXPORT_SET_DEG:g}°."),
+        step=16,
+    )  # fmt: skip
+    return svg.save(out, "partly_set_export.svg")
+
+
+# ---------------------------------------------------------------- OML80
+#: The ring of panel C: the circle's radius and how far its center is held off the axis (mm),
+#: and the volumes the document measures: OpenVSP's, and the solid FreeCAD builds (mm^3).
+RING_R_MM, RING_OFFSET_MM = 50.0, 40.0
+RING_OPENVSP_MM3, RING_BUILT_MM3 = 1_974_054, 1_984_287
+
+
+def ring_signed_mm3() -> float:
+    """Pappus's theorem, signed: 2 pi x the section's area x its centroid's distance."""
+    return 2 * math.pi * math.pi * RING_R_MM**2 * RING_OFFSET_MM
+
+
+def ring_beyond() -> tuple[float, float]:
+    """The circular segment beyond the axis: its area (mm^2), and how far its centroid lies
+    beyond the axis (mm), from 2 c^3 / (3 A) with c the half chord."""
+    r, d = RING_R_MM, RING_OFFSET_MM
+    c = math.sqrt(r * r - d * d)
+    area = r * r * math.acos(d / r) - d * c
+    return area, 2 * c**3 / (3 * area) - d
+
+
+def fig_revolved_off_axis(out: Path) -> Path:
+    svg = _page(900, 620, "A revolved section that ends off its axis or crosses it")
+    xs = np.linspace(0, 200, 400)
+    for ox, title, lines, outline, dips in (
+        (40.0, "A. A half that ends off the axis",
+         ("upper half, its front end 10 mm above the", "center line: the end is closed by a disc (red)"),
+         50 * np.sin(np.pi * xs / 200) + 10 * (1 - xs / 200), False),
+        (480.0, "B. A half that dips across the axis",
+         ("upper half, its top pressed 10 mm below the", "center line in the middle"),
+         50 * np.sin(np.pi * xs / 200) - 60 * np.exp(-(((xs - 100) / 22) ** 2)), True),
+    ):  # fmt: skip
+        f = Frame(ox, 180, 1.6)
+        svg.text((ox, 40), title, "klbl")
+        svg.notes((ox, 56), lines, step=14)
+        kept = np.maximum(outline, 0)
+        svg.polygon(f.all([(0, 0), *zip(xs, kept, strict=True), (200, 0)]), "fgreen")
+        svg.polygon(f.all([(0, 0), *zip(xs, -kept, strict=True), (200, 0)]), "fgreen")
+        if dips:
+            beyond = np.maximum(-outline, 0)
+            for sgn in (1, -1):
+                svg.polygon(
+                    f.all([*zip(xs, sgn * beyond, strict=True), (200, 0), (0, 0)]), "fpurple"
+                )
+        svg.line(f(-10, 0), f(210, 0), "ghost")
+        svg.text(f(212, -2), "axis", "lbl")
+        svg.path(f.all(np.c_[xs, outline]), "ink thick")
+        svg.path(f.all(np.c_[xs, -outline]), "ink dash thin")
+        if outline[0] != 0:
+            svg.line(f(0, 0), f(0, outline[0]), "red thick")
+    svg.notes(
+        (40, 300),
+        ("Black: the outline; black dashes: its image across the axis, which the sweep also makes. "
+         "Green: what alternative 2",
+         "builds, the outline's own side swept. Purple: the part across the axis, swept with its "
+         "radius taken as positive, which",
+         "alternative 3 adds; in B it gives a third solid between the two lobes, as OpenVSP's "
+         "surface shows. A and B are schematic;",
+         "C is to scale."),
+        step=16,
+    )  # fmt: skip
+
+    r, d = RING_R_MM, RING_OFFSET_MM
+    svg.text((40, 400), f"C. A ring too small for its section: a {2 * r:g} mm circle held {d:g} mm "
+             f"off the axis (a ring of {2 * d:g} mm diameter)", "klbl")  # fmt: skip
+    f = Frame(170, 570, 1.15)
+    circle = arc_points((0, d), r, 0, 2 * math.pi, 300)
+    svg.polygon(f.all(circle), "fgreen")
+    svg.path(f.all(circle), "ink thick")
+    half_angle = math.acos(d / r)
+    segment = arc_points((0, d), r, -math.pi / 2 - half_angle, -math.pi / 2 + half_angle, 60)
+    svg.polygon(f.all(segment), "fpurple")
+    svg.polygon(f.all(segment * [1, -1]), "fpurple")
+    svg.path(f.all(_closed(segment * [1, -1])), "purple thin")
+    svg.line(f(-80, 0), f(80, 0), "ghost")
+    svg.text(f(82, -3), "axis", "lbl")
+    svg.text(f(40, 85), "the section", "klbl")
+    svg.notes(
+        f(0, -24),
+        (f"purple: the part {r - d:g} mm beyond the axis,", "and its image, inside the ring"),
+        "nclbl",
+        step=14,
+        anchor="middle",
+    )
+    area, beyond = ring_beyond()
+    signed = ring_signed_mm3()
+    sweep = 2 * math.pi * area * beyond
+    svg.notes(
+        (330, 480),
+        ("OpenVSP counts the purple part as negative volume (Pappus's theorem, signed):",
+         f"2π × {math.pi * r * r:,.0f} mm² × {d:g} mm = {signed:,.0f} mm³ (OpenVSP: "
+         f"{RING_OPENVSP_MM3:,}).",
+         "Alternatives 2 and 3 take it as positive. Its image lies inside the swept ring,",
+         f"so it adds nothing, and the solid is the main part's sweep: {RING_BUILT_MM3:,} mm³.",
+         f"The difference is the purple part's own sweep: 2π × {area:.2f} mm² × {beyond:.3f} mm",
+         f"= {sweep:,.0f} mm³; the built solid is {RING_BUILT_MM3 - signed:,.0f} mm³ above the "
+         "signed volume."),
+        step=18,
+    )  # fmt: skip
+    return svg.save(out, "revolved_off_axis.svg")
+
+
+FIGURES = (
+    fig_crease_along_span,
+    fig_circle_spread,
+    fig_partly_set_spans,
+    fig_partly_set_export,
+    fig_revolved_off_axis,
+)
+
+
+def draw_all(out: Path = IMG_DIR) -> list[Path]:
+    return figure_set.draw(FIGURES, out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

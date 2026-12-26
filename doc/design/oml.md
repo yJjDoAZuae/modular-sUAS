@@ -13358,10 +13358,12 @@ V = 2\pi \times 40\ \text{mm} \times \pi\,(50\ \text{mm})^2 = 1{,}973{,}921\ \te
 $$
 
 and OpenVSP reports 1,974,054 mm³. The part beyond the axis is a circular segment 10 mm deep, of area
-$50^2\arccos(0.8) - 40 \times 30$ = 408.7 mm², whose centroid lies 4.03 mm beyond the axis. It sweeps
-$2\pi \times 4.03 \times 408.7$ = 10,349 mm³, which OpenVSP subtracts. Swept with its radius taken
-as positive, it lies inside the rest of the ring and adds nothing, so a solid is the sweep of the
-part on the section's own side: 1,984,287 mm³, built in FreeCAD.
+$A = 50^2\arccos(0.8) - 40 \times 30$ = 408.75 mm². Its centroid lies $2 \times 30^3 / (3A)$ =
+44.036 mm from the circle's center, 4.036 mm beyond the axis, so it sweeps
+$2\pi \times 4.036 \times 408.75$ = 10,367 mm³, which OpenVSP subtracts. Swept with its radius
+taken as positive, it lies inside the rest of the ring and adds nothing, so a solid is the sweep of
+the part on the section's own side: 1,984,287 mm³, built in FreeCAD, which is 10,366 mm³ above the
+signed volume.
 
 ![a half ending off the axis closed by a disc, a half dipping across the axis with the part beyond it, and a ring whose circular section crosses the axis, with what each alternative sweeps](img/oml_layout/revolved_off_axis.svg)
 

@@ -823,6 +823,62 @@
    "reason": "a share of the chord, as the airfoil's published definition counts x",
    "unit": "none"
   },
+  "draw_oml_layout_sections.ELI_HANDLE": {
+   "reason": "Code-Eli's handle factor for each half of its round",
+   "unit": "none"
+  },
+  "draw_oml_layout_sections.GENERAL_DEFAULT": {
+   "reason": "OpenVSP GeneralFuseXSec settings: width and height in m, angles in degrees as OpenVSP's parameters take them, strengths",
+   "unit": "record"
+  },
+  "draw_oml_layout_sections.GENERAL_LOWERED": {
+   "reason": "OpenVSP GeneralFuseXSec settings: width and height in m, angles in degrees as OpenVSP's parameters take them, strengths",
+   "unit": "record"
+  },
+  "draw_oml_layout_sections.GENERAL_STRENGTH": {
+   "reason": "OpenVSP's default handle strength, a fraction of a third of the width or height",
+   "unit": "none"
+  },
+  "draw_oml_layout_sections.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_layout_sections.QUARTER_CIRCLE_R_MM": {
+   "reason": "the circle of OQ-DES-OML87's figure, in mm as the document gives it",
+   "unit": "mm"
+  },
+  "draw_oml_layout_sections.QUARTER_KNOTS_MM": {
+   "reason": "OQ-DES-OML87's polygon knots, in mm as the document gives them",
+   "unit": "record"
+  },
+  "draw_oml_layout_sections.ROUND_R_M": {
+   "reason": "the corner radius of OQ-DES-OML73's worked example",
+   "unit": "m"
+  },
+  "draw_oml_layout_sections.ROUND_SECTION": {
+   "reason": "OQ-DES-OML73's section as OpenVSP settings: m and degrees",
+   "unit": "record"
+  },
+  "draw_oml_layout_spans.ANGLE_DRAWN": {
+   "reason": "how many times their size panel B's angles are drawn",
+   "unit": "none"
+  },
+  "draw_oml_layout_spans.CREASE_SHOWN_DEG": {
+   "reason": "the crease above which a joint line is drawn red, in degrees as the figure labels creases",
+   "unit": "deg"
+  },
+  "draw_oml_layout_spans.EXPORT_OFF_MM": {
+   "reason": "OQ-DES-OML79's measured distances, in mm as the document gives them",
+   "unit": "record"
+  },
+  "draw_oml_layout_spans.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_layout_spans.SPREAD_CIRCLE_M": {
+   "reason": "the circle of OQ-DES-OML77's body, a definition length",
+   "unit": "m"
+  },
   "draw_oml_layout_stations.CAP_CHORD_MM": {
    "reason": "the worked example's end section height, in mm as OQ-DES-OML90 quotes it",
    "unit": "mm"
@@ -1127,6 +1183,14 @@
    "reason": "ASME Y14.5 sheet, text and line sizes, which are page millimeters",
    "unit": "mm"
   },
+  "figures.bodies.SPACING_M": {
+   "reason": "the stations' spacing along a figure's body",
+   "unit": "m"
+  },
+  "figures.bodies.STRENGTH": {
+   "reason": "a loft control strength, a dimensionless scale of the derivative",
+   "unit": "none"
+  },
   "figures.chart.TICK": {
    "reason": "page units: a tick mark's length",
    "unit": "none"
@@ -1153,6 +1217,10 @@
   },
   "figures.svg.TITLE_PX": {
    "reason": "page units: the default title text size",
+   "unit": "none"
+  },
+  "figures.vsp._XSEC": {
+   "reason": "an index into OpenVSP's cross-sections",
    "unit": "none"
   },
   "fillet_intent.EPSILON": {
@@ -4342,6 +4410,14 @@
    "allowed": 76,
    "reason": "page lengths, and chart ranges and label offsets in chord fractions, in a declared presentation module"
   },
+  "draw_oml_layout_sections": {
+   "allowed": 58,
+   "reason": "page lengths, and chart ranges and label offsets in the worked examples' units, in a declared presentation module"
+  },
+  "draw_oml_layout_spans": {
+   "allowed": 27,
+   "reason": "page lengths, and chart ranges and label offsets in the worked examples' mm, in a declared presentation module"
+  },
   "draw_oml_layout_stations": {
    "allowed": 29,
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' mm, in a declared presentation module"
@@ -4722,6 +4798,8 @@
   "draw_oml_end_caps": "presentation",
   "draw_oml_io": "presentation",
   "draw_oml_layout_airfoils": "presentation",
+  "draw_oml_layout_sections": "presentation",
+  "draw_oml_layout_spans": "presentation",
   "draw_oml_layout_stations": "presentation",
   "draw_oml_loft": "presentation",
   "draw_oml_point_normal": "presentation",

@@ -77,6 +77,20 @@ SCRIPTS = {
         "table_airfoil.svg",
         "table_thickness.svg",
     ),
+    "draw_oml_layout_sections": (
+        "cusp_tips.svg",
+        "free_form_quarters.svg",
+        "general_section_types.svg",
+        "rounded_joint.svg",
+        "sharp_point_second_derivative.svg",
+    ),
+    "draw_oml_layout_spans": (
+        "circle_spread.svg",
+        "crease_along_span.svg",
+        "partly_set_export.svg",
+        "partly_set_spans.svg",
+        "revolved_off_axis.svg",
+    ),
     "draw_oml_layout_stations": (
         "cap_direction.svg",
         "narrow_corner_angle.svg",

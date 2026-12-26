@@ -1,0 +1,70 @@
+"""The values the span figures compute, against the numbers `oml.md` quotes beside them.
+
+OML76, OML77 and OML79 are measured on bodies the loft builds, so these tests also pin the
+loft's behavior on the documents' worked examples.
+"""
+
+import math
+
+import draw_oml_layout_spans as ds
+import pytest
+from oml import definition as od
+
+
+@pytest.mark.parametrize(("angle", "largest", "at_mm"), [(-10.0, 1.94, 21), (-30.0, 4.43, 20)])
+def test_crease_along_span(angle, largest, at_mm):
+    pts = ds.crease_along(angle)
+    x, top = max(pts, key=lambda p: p[1])
+    assert top == pytest.approx(largest, abs=0.005)
+    assert x * 1000 == pytest.approx(at_mm, abs=1)
+    # No crease between the two squares, whose sides are parallel.
+    assert max(c for x_m, c in pts if x_m > 0.0501) < 1e-5  # degrees: rounding only
+
+
+def test_circle_pieces_and_spread():
+    half, corner = ds.circle_pieces()
+    assert math.degrees(half) == pytest.approx(37.6, abs=0.05)
+    assert math.degrees(corner) == pytest.approx(14.8, abs=0.05)
+    assert 2 * half + corner == pytest.approx(math.pi / 2)
+    assert ds.spread(half, 1) == pytest.approx(0.356, abs=5e-4)
+    assert ds.spread(half, 3) == pytest.approx(0.349, abs=5e-4)
+    assert ds.spread(half, 2) == 0.0
+    for alternative in (1, 2, 3):
+        assert ds.spread(0.0, alternative) == pytest.approx(0.0, abs=1e-12)
+        assert ds.spread(math.pi / 2, alternative) == pytest.approx(1.0, abs=1e-12)
+
+
+def test_arc_parameter_runs_from_zero_to_one():
+    assert ds.arc_parameter(0.0, 1.0) == pytest.approx(0.0)
+    assert ds.arc_parameter(0.5, 1.0) == pytest.approx(0.5)
+    assert ds.arc_parameter(1.0, 1.0) == pytest.approx(1.0)
+
+
+def test_partly_set_corner_directions():
+    before, after = ds.corner_directions(2)
+    assert abs(ds._angle_deg(after) - ds._angle_deg(before)) == pytest.approx(1.50, abs=0.005)
+    before, after = ds.corner_directions(4)
+    assert ds._angle_deg(after) == pytest.approx(ds._angle_deg(before))
+    assert math.hypot(*after) / math.hypot(*before) == pytest.approx(2.5)
+
+
+def test_partly_set_export_found_directions():
+    back = ds.found_right(od.Direction.PREVIOUS)
+    ahead = ds.found_right(od.Direction.NEXT)
+    assert math.degrees(back.angle_rad) == pytest.approx(-5.71, abs=0.005)
+    assert back.strength == pytest.approx(1.0, abs=1e-9)
+    assert math.degrees(ahead.angle_rad) == pytest.approx(-16.70, abs=0.005)
+    assert ahead.strength == pytest.approx(1.039, abs=5e-4)
+
+
+def test_ring_volumes():
+    """OQ-DES-OML80 once quoted the segment's centroid as 4.03 mm and its sweep as 10,349 mm^3;
+    unrounded it is 4.036 mm and 10,367 mm^3, which accounts for the built solid's excess."""
+    area, beyond = ds.ring_beyond()
+    assert area == pytest.approx(408.75, abs=0.005)
+    assert beyond == pytest.approx(4.036, abs=5e-4)
+    signed = ds.ring_signed_mm3()
+    assert signed == pytest.approx(1_973_921, abs=0.5)
+    sweep = 2 * math.pi * area * beyond
+    assert sweep == pytest.approx(10_367, abs=0.5)
+    assert ds.RING_BUILT_MM3 - signed == pytest.approx(sweep, abs=1)

@@ -36,6 +36,47 @@ def bezier_points(poles: np.ndarray, t: np.ndarray) -> np.ndarray:
     return basis @ np.asarray(poles, float)
 
 
+def bezier_derivative(poles: np.ndarray) -> np.ndarray:
+    """The poles of a Bezier span's derivative: a span one degree lower."""
+    poles = np.asarray(poles, float)
+    return (len(poles) - 1) * (poles[1:] - poles[:-1])
+
+
+def bezier_tangent(poles: np.ndarray, t: float) -> np.ndarray:
+    """The unit tangent of a Bezier span at `t`, in the direction of rising parameter."""
+    d = bezier_points(bezier_derivative(poles), np.array([t]))[0]
+    return d / np.linalg.norm(d)
+
+
+def bezier_split(poles: np.ndarray, t: float) -> tuple[np.ndarray, np.ndarray]:
+    """The two spans a Bezier span divides into at `t`, by de Casteljau's construction: the
+    pieces trace exactly the curve's two parts, which is how a trimmed curve is drawn."""
+    rows = [np.asarray(poles, float)]
+    while len(rows[-1]) > 1:
+        r = rows[-1]
+        rows.append((1 - t) * r[:-1] + t * r[1:])
+    return np.array([r[0] for r in rows]), np.array([r[-1] for r in reversed(rows)])
+
+
+_GAUSS_T, _GAUSS_W = np.polynomial.legendre.leggauss(40)
+
+
+def bezier_length(poles: np.ndarray, t0: float = 0.0, t1: float = 1.0) -> float:
+    """The arc length of a Bezier span between two parameters, by 40-point Gauss-Legendre
+    quadrature, which is exact to rounding for the low-degree spans figures draw."""
+    t = t0 + (t1 - t0) * (_GAUSS_T + 1) / 2
+    speed = np.linalg.norm(bezier_points(bezier_derivative(poles), t), axis=1)
+    return float((t1 - t0) / 2 * np.sum(_GAUSS_W * speed))
+
+
+def bezier_curvature(poles: np.ndarray, t: np.ndarray) -> np.ndarray:
+    """The signed curvature of a planar Bezier span at each parameter: positive turning left."""
+    d1_poles = bezier_derivative(poles)
+    d1 = bezier_points(d1_poles, t)
+    d2 = bezier_points(bezier_derivative(d1_poles), t)
+    return (d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]) / np.linalg.norm(d1, axis=1) ** 3
+
+
 def cubic_chain_points(poles: np.ndarray, per: int = 12, closed: bool = True) -> np.ndarray:
     """Points along a chain of cubic Bezier spans that share end poles: poles 0 to 3 are the
     first span, 3 to 6 the second, and so on; `closed` takes the last span back to pole 0.
