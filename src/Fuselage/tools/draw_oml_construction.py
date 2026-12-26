@@ -837,6 +837,186 @@ def fig_transition_ramps(out: Path) -> Path:
     return svg.save(out, "transition_ramps.svg")
 
 
+# ---------------------------------------------------------------- 3.9, the revolved cross-section
+REVOLVED_SECTION = (0.1, 0.05)  # m, the ellipse drawn: width along the axis, height across it
+REVOLVED_DIAMETER_M = 0.12
+REVOLVED_ANGLE_RAD = np.radians(10.0)
+
+
+def revolved_points(kind: od.Revolved, n: int = 60) -> np.ndarray:
+    """The outline FreeCAD revolves, as (x, radius) points in m, from `oml.revolved.outline`."""
+    from math import comb
+
+    from oml import revolved
+
+    out = []
+    for span in revolved.outline(kind, "figure"):
+        deg = len(span.weights) - 1
+        t = np.linspace(0.0, 1.0, n)[:, None]
+        basis = np.hstack([comb(deg, i) * t**i * (1 - t) ** (deg - i) for i in range(deg + 1)])
+        wb = basis * span.weights
+        out.append((wb @ span.poles) / wb.sum(axis=1, keepdims=True))
+    return np.vstack(out)
+
+
+def fig_revolved_modes(out: Path) -> Path:
+    """One ellipse section placed by each mode: its upper half swept into a spheroid, and all of it
+    held off the axis and swept into a ring, untilted and tilted about its front point."""
+    W, H = 900, 330
+    svg = Svg(
+        W,
+        H,
+        "an ellipse section in the plane through the axis: its upper half swept into a spheroid, and "
+        "all of it held half the diameter off the axis and swept into a ring, untilted and tilted",
+    )
+    section = od.Ellipse(*REVOLVED_SECTION)
+    k = 1500.0
+    panels = [
+        ("upper mode", od.Revolved(od.RevolvedMode.UPPER, section)),
+        (
+            "flow-through, Angle 0",
+            od.Revolved(od.RevolvedMode.FLOW_THROUGH, section, REVOLVED_DIAMETER_M, 0.0),
+        ),
+        (
+            "flow-through, Angle 10°",
+            od.Revolved(
+                od.RevolvedMode.FLOW_THROUGH,
+                section,
+                REVOLVED_DIAMETER_M,
+                float(REVOLVED_ANGLE_RAD),
+            ),
+        ),
+    ]
+    for p, (title, kind) in enumerate(panels):
+        ox, oy = 50 + 295 * p, 250
+
+        def to(q, ox=ox, oy=oy):
+            return (ox + q[0] * k, oy - q[1] * k)
+
+        pts = revolved_points(kind)
+        svg.line((ox - 20, oy), (ox + 0.14 * k + 20, oy), "axis")
+        svg.text((ox + 0.14 * k + 20, oy + 14), "axis", "lbl", "end")
+        svg.path([to(q) for q in pts], "sec", close=p > 0)
+        svg.dot(to((0.0, 0.0 if p == 0 else REVOLVED_DIAMETER_M / 2)), "dotk", 3.0)
+        svg.text((ox, 30), title, "plbl")
+        if p == 0:
+            svg.text((ox, 46), "upper half swept: a spheroid", "lbl")
+        else:
+            svg.line(to((0.0, 0.0)), to((0.0, REVOLVED_DIAMETER_M / 2)), "rule")
+            svg.text((ox - 4, oy - REVOLVED_DIAMETER_M / 2 * k / 2), "D/2", "lbl", "end")
+            svg.text((ox, 46), "all of it swept: a ring", "lbl")
+        if p == 2:
+            # the untilted section, for comparison, and the chord's turn about the front point
+            base = revolved_points(panels[1][1])
+            svg.path([to(q) for q in base], "ghost", close=True)
+            front = np.array([0.0, REVOLVED_DIAMETER_M / 2])
+            a = REVOLVED_ANGLE_RAD
+            svg.line(to(front), to(front + [0.1, 0.0]), "join")
+            svg.line(to(front), to(front + 0.1 * np.array([np.cos(a), -np.sin(a)])), "red")
+            svg.text(to(front + [0.1, 0.004]), "α", "gclbl")
+    svg.text(
+        (50, H - 12),
+        "Dots: the middle of the section's front edge, on the axis in the upper mode and D/2 off it in a ring.",
+        "lbl",
+    )
+    return svg.save(out, "revolved_modes.svg")
+
+
+# ---------------------------------------------------------------- 3.10, airfoil sections
+AIRFOIL_CHORD_M = 0.1
+
+
+def bezier_points(poles: np.ndarray, t: np.ndarray) -> np.ndarray:
+    """A polynomial Bezier span's points at each t."""
+    from math import comb
+
+    deg = len(poles) - 1
+    basis = np.column_stack([comb(deg, i) * t**i * (1 - t) ** (deg - i) for i in range(deg + 1)])
+    return basis @ poles
+
+
+def naca_0012_upper() -> np.ndarray:
+    """The NACA 0012's upper surface as `oml.airfoil` builds it: one Bezier span in s = sqrt(x)."""
+    from oml import airfoil
+
+    _lower, upper = airfoil.surfaces(od.Naca4Digit(AIRFOIL_CHORD_M, 0.12, False))
+    assert len(upper) == 1
+    return upper[0]
+
+
+def fig_airfoil_construction(out: Path) -> Path:
+    """The exact symmetric 4-digit airfoil as one span in s, and a cambered one's thickness laid
+    perpendicular to its mean line, which steps in curvature at maximum camber."""
+    from oml import airfoil
+    from oml import mean_line as ml
+
+    W, H = 900, 560
+    svg = Svg(
+        W,
+        H,
+        "the NACA 0012 upper surface as one Bezier span in s with its poles and equal steps of s, "
+        "and the NACA 2412 with its mean line and thickness laid perpendicular to it",
+    )
+    k = 8000.0
+    # A: NACA 0012, exact
+    ox, oy = 50, 150
+    poles = naca_0012_upper()
+
+    def ta(q):
+        return (ox + q[0] * k, oy - q[1] * k)
+
+    pts = bezier_points(poles, np.linspace(0, 1, 300))
+    svg.line((ox - 5, oy), (ox + AIRFOIL_CHORD_M * k + 5, oy), "axis")
+    svg.path([ta(q) for q in pts], "sec")
+    svg.path([ta(q) for q in pts * [1, -1]], "ghost")
+    svg.path([ta(q) for q in poles], "poly")
+    for q in poles:
+        svg.dot(ta(q), "dot", 2.4)
+    for q in bezier_points(poles, np.linspace(0, 1, 11)):
+        svg.line(ta((q[0], 0.0)), ta(q), "join")
+        svg.dot(ta(q), "dotk", 2.0)
+    svg.text((ox, 30), f"A. NACA 0012: exact, one span of degree {len(poles) - 1} in s", "plbl")
+    svg.text((ox, 46), "purple: its Bézier poles; ticks: equal steps of s = √x", "lbl")
+    svg.text((ox, oy + 80), "x = s²: steps of s crowd toward the leading edge,", "lbl")
+    svg.text((ox, oy + 94), "where √x is steep, and the curve is a polynomial in s", "lbl")
+    # B: NACA 2412, its mean line and thickness laid perpendicular
+    ox2, oy2 = 50, 420
+    camber, position = 0.02, 0.4
+    line = ml.four_digit(camber, position)
+    lower, upper = airfoil.surfaces(od.Naca4Digit(AIRFOIL_CHORD_M, 0.12, False, camber, position))
+
+    def tb(q):
+        return (ox2 + q[0] * k, oy2 - q[1] * k)
+
+    svg.line((ox2 - 5, oy2), (ox2 + AIRFOIL_CHORD_M * k + 5, oy2), "axis")
+    for side in (lower, upper):
+        for span in side:
+            svg.path([tb(q) for q in bezier_points(span, np.linspace(0, 1, 120))], "sec")
+    x = np.linspace(0, 1, 200)
+    yc = np.where(x < position, line.ahead(x), line.behind(x))
+    svg.path(
+        [tb((AIRFOIL_CHORD_M * a, AIRFOIL_CHORD_M * b)) for a, b in zip(x, yc, strict=True)], "red"
+    )
+    root, *rest = airfoil.FOUR_DIGIT
+    half = (0.12 / airfoil.REFERENCE_THICKNESS) * (
+        root * np.sqrt(x) + sum(c * x ** (j + 1) for j, c in enumerate(rest))
+    )
+    for xi in (0.1, 0.25, 0.4, 0.6, 0.8):
+        p = line.ahead if xi < position else line.behind
+        slope = float(p.deriv()(xi))
+        nrm = np.array([-slope, 1.0]) / np.hypot(slope, 1.0)
+        c = np.array([xi, float(p(xi))])
+        t = float(np.interp(xi, x, half))
+        svg.line(tb(AIRFOIL_CHORD_M * (c - t * nrm)), tb(AIRFOIL_CHORD_M * (c + t * nrm)), "teal")
+    mc = (AIRFOIL_CHORD_M * position, AIRFOIL_CHORD_M * camber)
+    svg.dot(tb(mc), "hred", 3.5)
+    svg.text((tb(mc)[0] + 6, tb(mc)[1] + 80), "maximum camber, x = 0.4:", "gclbl")
+    svg.text((tb(mc)[0] + 6, tb(mc)[1] + 94), "the mean line's two parabolas meet", "gclbl")
+    svg.text((ox2, 290), "B. NACA 2412: cambered, fitted (§3.5)", "plbl")
+    svg.text((ox2, 306), "red: mean line; teal: thickness laid perpendicular to it", "lbl")
+    return svg.save(out, "airfoil_construction.svg")
+
+
 FIGURES = (
     fig_section_types,
     fig_square_at_plane,
@@ -846,6 +1026,8 @@ FIGURES = (
     fig_spiral_corner,
     fig_equal_parameter,
     fig_transition_ramps,
+    fig_revolved_modes,
+    fig_airfoil_construction,
 )
 
 

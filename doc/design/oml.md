@@ -4025,160 +4025,289 @@ OpenVSP's re-approximation of the section adds to both. Data:
 
 ### 3.9 Bodies of revolution
 
-**Decided 2026-12-15 ([OQ-DES-OML45](#open-questions)).** The round run of circles is implemented
-(IP-OML-45), and so is the revolved cross-section (IP-OML-46, IP-OML-47), with the airfoils §3.10
-lists as exact (IP-OML-48). A segment may be a body of revolution,
-round about its own axis, of either of two kinds. Each kind is built the same way whether it is one segment among several or the whole body,
-which is a definition of one segment. The two kinds differ in what the designer writes to give
-the body's outline along its axis (its *meridian*), and so in which outlines they can give:
-neither builds every shape the other does.
+A **body of revolution** is round about its own axis: every section across it is a circle centered
+on the axis. A segment may be one, of either of two kinds (decided 2026-12-15,
+[OQ-DES-OML45](#open-questions)). Both kinds are implemented, the revolved cross-section with the
+airfoils §3.10 lists as exact.
 
-**A round run of circles.** A lofted segment declares itself round. Each station is a circle
-centered on the segment's axis, given by its position along the axis and its diameter, with the
-loft controls every fuselage station has (§2.4): the slope at which the outline leaves the
-station, the strength of that slope, the curvature, and the continuity through the station. The
-reader requires every station to be such a circle with each control the same on all sides, and
-refuses the file otherwise, naming the station. Between stations the loft draws the outline as for
-any fuselage, one polynomial curve per span; the builder takes that outline on one side of the
-axis and revolves it, which gives the same surface as lofting the circles all the way around, in
-far fewer faces (4 against 34 measured). Blank controls are solved round, since every station of
-the run is a circle. A point may stand at either end, a circle of no diameter, as a
-rounded tip is written. An open, flat or point end is closed by the disc that revolving the
-outline's end line down to the axis sweeps out. OpenVSP's edge, sharp and round caps join top to
-bottom and are not round about the axis in general, so a round run takes them as decided
-2026-12-16 ([OQ-DES-OML65](#open-questions)): the cap is built from its patches as on any segment,
-closed by a disc at its rim, and fused to the revolved loft, one valid solid of 15 faces with no
-symmetric difference from the loft and cap sewn (IP-OML-66). It is exported as an OpenVSP fuselage of circles, and an imported
-fuselage whose stations are all circles on its axis with equal controls, each set, is read as round
-whatever its caps. Being
-polynomial, its outline only approximates a circular or elliptical arc: 0.245 mm from a 100 mm
-sphere with 2 spans and 0.007 mm with 16. A station may not lie behind the one before it, and each
-circle is filled, so it cannot make an outline that turns back along the axis or a ring with a
-hole through it. Two circles at the same position make a step exactly.
+Each kind is built the same way whether it is one segment among several or the whole body, which
+is a definition of one segment. The two differ in what the designer writes to give the body's
+outline along its axis, its **meridian**, and so in which outlines they can give. Neither builds
+every shape the other does:
+
+| | A round run of circles | A revolved cross-section |
+| --- | --- | --- |
+| What is written | stations, each a circle on the axis, with loft controls | one cross-section, a mode, and the position of its front point |
+| The meridian | the loft's outline, one polynomial curve per span | the section's own exact outline |
+| Spheres and spheroids | approximated: 0.245 mm from a 100 mm sphere with 2 spans, 0.007 mm with 16 | exact |
+| An outline that turns back along the axis | no: a station may not lie behind the one before | yes |
+| A ring with a hole through it | no: each circle is filled | yes, in the flow-through mode |
+| In OpenVSP | a fuselage of circles | the body-of-revolution component, one to one |
+
+#### A round run of circles
+
+A lofted segment declares itself round. Each station is then a circle centered on the segment's
+axis, given by its position along the axis and its diameter, with the loft controls every
+fuselage station has (§2.4): the slope at which the outline leaves the station, the strength of
+that slope, the curvature, and the continuity through the station. The reader requires every
+station to be such a circle, with each control the same on all sides, and refuses the file
+otherwise, naming the station.
 
 ![stations on the axis, each a circle, with the loft's outline between them](img/oml_layout/run_of_circles.svg)
 
-**A revolved cross-section,** one to one with OpenVSP's body-of-revolution component. The segment
-is one cross-section, a mode, and the position of the section's front point on the axis; it has no
-stations and no loft controls. Its front point lies at the segment's origin, and it is placed as
-every segment is (§2.1; [OQ-DES-OML64](#open-questions)). The section lies in a plane through the axis, its width along the
-axis. In the upper mode its horizontal center line lies on the axis and its upper half, swept
-around, is the body, so the section's height above its center line at each point along its width
-is the body's radius there; the lower mode uses the lower half. In the flow-through mode the whole
-section, its center half OpenVSP's `Diameter` off the axis and tilted about its front point by its
-`Angle`, sweeps out a ring. FreeCAD revolves the section's exact outline, so spheres, spheroids,
-rounded shoulders, outlines that turn back along the axis and rings are all exact. The section is
-placed as OpenVSP places it: $x$ is the section's horizontal coordinate plus half its width, so the
-left-hand edge of its box, not necessarily a point of a free-form outline, is at the origin; the
-halves part at its parameter $t = 2$, inside a segment if no point is there; and a positive angle
-turns the far end toward the axis, so a point at $(x, z)$ from the front edge's middle goes to
-$x' = x\cos\alpha + z\sin\alpha$ and the radius $D/2 - x\sin\alpha + z\cos\alpha$. The outline is
-[`oml/revolved.py`](../../src/Fuselage/tools/oml/revolved.py)'s, one rational Bézier span for each
-of the section's pieces, and one B-spline curve for each fitted quarter of a superellipse (§3.5). OpenVSP's surface of five such bodies lies within 2.0 × 10⁻⁴ of the largest
-radius of it (measured 2026-12-18), the error of the cubics it draws its circles with. A section that meets or
-crosses the axis anywhere but at a half's two ends is refused until
-[OQ-DES-OML80](#open-questions) decides what body it makes. It joins a
-lofted segment only by being fused with it (§3.2), along a crease. Besides the definition's own
-section types (§3.1) it takes airfoils (§3.10).
+*Figure 52. A run of circles. Gray: the stations, each a circle of diameter d at a position x on
+the axis. Black: the outline the loft draws from station to station, shaped at each station by its
+controls. Red, dashed: the same outline half a turn round. Every section across the body is a
+circle, and the outline swept around the axis is the body.*
+
+**How it is built.** Between stations the loft draws the outline as for any fuselage, one
+polynomial curve per span. The builder takes that outline on one side of the axis and revolves it.
+That gives the same surface as lofting the circles all the way around, in far fewer faces: 4
+against 34, measured. Blank controls are solved round, since every station of the run is a circle.
+
+**Ends.** A point may stand at either end, as a circle of no diameter; that is how a rounded tip is
+written. How each end is closed:
+
+| End | Closure |
+| --- | --- |
+| open, flat or point | the disc swept out by revolving the outline's end line down to the axis |
+| OpenVSP's edge, sharp or round cap | built from its patches as on any segment, closed by a disc at its rim, and fused to the revolved loft (decided 2026-12-16, [OQ-DES-OML65](#open-questions)) |
+
+The caps need the second treatment because they join top to bottom, so in general they are not
+round about the axis. Built that way, the result is one valid solid of 15 faces, with no symmetric
+difference from the loft and cap sewn together.
+
+**In OpenVSP.** It is exported as an OpenVSP fuselage of circles. An imported fuselage whose
+stations are all circles on its axis, with equal controls, each set, is read as round, whatever its
+caps.
+
+**What it cannot make.** Being polynomial, its outline only approximates a circular or elliptical
+arc: 0.245 mm from a 100 mm sphere with 2 spans, and 0.007 mm with 16. A station may not lie behind
+the one before it, and each circle is filled, so it cannot make an outline that turns back along
+the axis, or a ring with a hole through it. Two circles at the same position make a step exactly.
+
+#### A revolved cross-section
+
+This kind is one to one with OpenVSP's body-of-revolution component. The segment is one
+cross-section, a mode, and the position of the section's front point on the axis. It has no
+stations and no loft controls. Its front point lies at the segment's origin, and the segment is
+placed as every segment is (§2.1; [OQ-DES-OML64](#open-questions)).
+
+The section lies in a plane through the axis, with its width along the axis. The mode says which
+part of it is swept around the axis:
+
+| Mode | What is swept | The body |
+| --- | --- | --- |
+| upper | the half above the section's horizontal center line, which lies on the axis | the section's height above its center line, at each point along its width, is the body's radius there |
+| lower | the half below the center line | as upper, from the lower half |
+| flow-through | the whole section, its center half OpenVSP's `Diameter` off the axis and tilted about its front point by its `Angle` | a ring |
 
 ![one section through the axis: its upper half swept around, or all of it swept into a ring](img/oml_layout/revolved_section.svg)
+
+*Figure 53. The two ways a section becomes a body. A: in the upper mode the section's center line
+lies on the axis, and its upper half, swept around, is the body; the lower mode sweeps the lower half
+instead. B: in the flow-through mode the whole section is held off the axis by half the diameter, and
+swept around it makes a ring, whose hole is the gap down to the axis. In both, the section's width is
+the body's length along the axis.*
+
+**Exact.** FreeCAD revolves the section's exact outline, so spheres, spheroids, rounded shoulders,
+outlines that turn back along the axis, and rings are all exact. The outline is
+[`oml/revolved.py`](../../src/Fuselage/tools/oml/revolved.py)'s: one rational Bézier span for each of
+the section's pieces, and one B-spline curve for each fitted quarter of a superellipse (§3.5).
+
+**Placed as OpenVSP places it.** Three rules fix where the section goes:
+
+1. $x$ is the section's horizontal coordinate plus half its width. So the left-hand edge of its
+   box, which is not necessarily a point of a free-form outline, is at the origin.
+2. The halves part at the section's parameter $t = 2$, inside a segment if no point is there.
+3. A positive angle α turns the far end toward the axis. A point at $(x, z)$ from the front edge's
+   middle goes to
+
+$$
+x' = x\cos\alpha + z\sin\alpha,
+\qquad
+r = \frac{D}{2} - x\sin\alpha + z\cos\alpha ,
+$$
+
+where $r$ is its radius from the axis and $D$ is OpenVSP's `Diameter`.
+
+![an ellipse section in the plane through the axis: its upper half swept into a spheroid, and all of it held half the diameter off the axis and swept into a ring, untilted and tilted](img/oml_construction/revolved_modes.svg)
+
+*Figure 54. One 100 × 50 mm ellipse section placed by each mode, drawn from `oml/revolved.py`'s
+outline. Left: the upper mode, whose upper half sweeps out a spheroid, with its front point at the
+origin on the axis. Middle: the flow-through mode with `Diameter` 120 mm and `Angle` 0; the front
+edge's middle sits D/2 = 60 mm off the axis. Right: the same at `Angle` 10°. The section turns about
+the middle of its front edge, and its far end moves toward the axis, as the formula above gives: the
+chord's far end goes from (100, 60) mm to (98.5, 42.6) mm. Dashed: the untilted section.*
+
+**Checked against OpenVSP.** OpenVSP's surface of five such bodies lies within 2.0 × 10⁻⁴ of the
+body's largest radius (measured 2026-12-18). That is the error of the cubics OpenVSP draws its
+circles with.
+
+**Limits.** A section that meets or crosses the axis anywhere but at a half's two ends is refused
+until [OQ-DES-OML80](#open-questions) decides what body it makes. A revolved cross-section joins a
+lofted segment only by being fused with it (§3.2), along a crease. Besides the definition's own
+section types (§3.1) it takes airfoils (§3.10).
 
 Data: [oml45_revolution.csv](../data/oml45_revolution.csv),
 [oml45_reach.csv](../data/oml45_reach.csv).
 
 ### 3.10 Airfoil sections
 
-**Decided 2026-12-15 ([OQ-DES-OML47](#open-questions), [OQ-DES-OML48](#open-questions),
-[OQ-DES-OML50](#open-questions), [OQ-DES-OML51](#open-questions),
-[OQ-DES-OML52](#open-questions)).** Implemented for a revolved cross-section (IP-OML-48, IP-OML-51,
-IP-OML-52), but for three cases that are read, carried to OpenVSP and back, and refused when they are
-built, while open questions ask how: a cambered 16-series
-([OQ-DES-OML84](#open-questions)), a 4-digit mean line whose corner is too sharp for §3.5's limits
-([OQ-DES-OML85](#open-questions)) and the Kármán–Trefftz airfoil ([OQ-DES-OML86](#open-questions)).
-The table airfoil is **not yet implemented** (IP-OML-50). A revolved
-cross-section (§3.9) may be an airfoil, of any type OpenVSP has, cambered or not, and so may a
-loft's station (§3.1, decided 2026-12-18; implemented for the types built here, IP-OML-116, and the rest with them, IP-OML-78):
+A revolved cross-section (§3.9) may be an airfoil, of any type OpenVSP has, cambered or not. So may
+a loft's station (§3.1, decided 2026-12-18; implemented for the types built here, and the rest with
+them, IP-OML-78). The same sections will serve wings and tail surfaces when the roadmap adds them,
+so nothing in them is particular to bodies of revolution. The decisions are
+[OQ-DES-OML47](#open-questions), [OQ-DES-OML48](#open-questions),
+[OQ-DES-OML50](#open-questions), [OQ-DES-OML51](#open-questions) and
+[OQ-DES-OML52](#open-questions), all 2026-12-15.
 
-- the NACA 4-digit, modified 4-digit, 5-digit, modified 5-digit, 16-series and 6-series;
-- the biconvex, the wedge, the CST (class-shape transformation) airfoil and the Kármán–Trefftz
-  (VKT) airfoil;
-- an airfoil given as a table of coordinates, in the Selig or Lednicer layouts that airfoil
-  databases publish.
+The terms used:
 
-The same sections will serve wings and tail surfaces when the roadmap adds them, so nothing in them
-is particular to bodies of revolution.
+| Term | Meaning |
+| --- | --- |
+| chord | the straight line from the leading edge to the trailing edge, and its length $c$ |
+| $x$ | position along the chord, as a fraction of it, from 0 at the leading edge |
+| mean line | the curve halfway between the two surfaces; its height is the camber |
+| thickness form | the half thickness along the chord, laid off on each side of the mean line |
+| cambered | with a mean line that is not straight |
 
-**Built from the published definitions.** Each NACA airfoil is built from the NACA reports'
-equations and tables (Abbott and von Doenhoff, *Theory of Wing Sections*, 1959), not from OpenVSP's
-algorithm; OpenVSP's version is checked against them. Where they speak, OpenVSP agrees: its NACA
-0012 and 2412 lie within 8.2 × 10⁻⁷ and 3.3 × 10⁻⁶ of the chord of the published shapes. The 5-digit mean line's
-m and k₁ are solved exactly from the reports' equations for any position of maximum camber, as
-OpenVSP solves them, not taken from the reports' rounded table (up to 3.0 × 10⁻⁴ apart). Where the
-reports are silent the airfoil is OpenVSP's, and the definition records each such choice as
-OpenVSP's extension, not NACA's (decided 2026-12-15, [OQ-DES-OML50](#open-questions)): a sharp
-trailing edge by OpenVSP's re-solve of the five thickness coefficients (OpenVSP's default, 1.25 ×
-10⁻³ of the chord from the published blunt edge); a modified 4-digit's d₁ by OpenVSP's fit
-(Code-Eli's `four_digit_mod_thickness.hpp`) at any position of maximum thickness other than the
-reports' m = 0.2, 0.3, 0.4, 0.5 and 0.6, where the reports' value is used (so d₁ steps there, by
-up to 5.8 × 10⁻⁵); and a leading-edge index between whole numbers, its radius interpolated between
-the two indices either side. The other types are built from their published formulas.
+**The types, and their state:**
 
-**Exact where the formula allows.** Writing x = s², where x is the position along the chord as a
-fraction of it, turns √x into s, so a thickness form a₀√x + a₁x + a₂x² + … becomes a polynomial in
-s, which FreeCAD holds exactly. That makes exact:
+| Type | State |
+| --- | --- |
+| NACA 4-digit, modified 4-digit, 5-digit, modified 5-digit | implemented |
+| NACA 16-series | implemented, except cambered: read, carried to OpenVSP and back, and refused when built ([OQ-DES-OML84](#open-questions)) |
+| NACA 6-series | implemented, except a cambered 6A (below) |
+| biconvex, wedge, CST (class-shape transformation) | implemented |
+| Kármán–Trefftz (VKT) | read, carried and refused when built ([OQ-DES-OML86](#open-questions)) |
+| a table of coordinates, in the Selig or Lednicer layouts airfoil databases publish | constructions and reading implemented; the section that names one **not yet implemented** (IP-OML-50) |
 
-| Exact (polynomial in s) | Built as the approximated class (§3.5) |
+A 4-digit mean line whose corner is too sharp for §3.5's limits is also refused when built
+([OQ-DES-OML85](#open-questions); see [The corner at maximum camber](#the-corner-at-maximum-camber),
+below).
+
+#### Built from the published definitions
+
+Each NACA airfoil is built from the NACA reports' equations and tables (Abbott and von Doenhoff,
+*Theory of Wing Sections*, 1959), not from OpenVSP's algorithm. OpenVSP's version is checked
+against them. Where the reports speak, OpenVSP agrees: its NACA 0012 and 2412 lie within
+8.2 × 10⁻⁷ and 3.3 × 10⁻⁶ of the chord of the published shapes.
+
+The 5-digit mean line's m and k₁ are solved exactly from the reports' equations, for any position
+of maximum camber, as OpenVSP solves them. They are not taken from the reports' rounded table,
+which differs by up to 3.0 × 10⁻⁴.
+
+**Where the reports are silent, the airfoil is OpenVSP's.** The definition records each such
+choice as OpenVSP's extension, not NACA's (decided 2026-12-15, [OQ-DES-OML50](#open-questions)),
+and the file marks each with a comment, `# OpenVSP's, not NACA's: …`:
+
+| Gap in the reports | What is built |
+| --- | --- |
+| a sharp trailing edge | OpenVSP's re-solve of the five thickness coefficients (OpenVSP's default), 1.25 × 10⁻³ of the chord from the published blunt edge |
+| a modified 4-digit's d₁ at a position of maximum thickness other than the reports' m = 0.2, 0.3, 0.4, 0.5 and 0.6 | OpenVSP's fit (Code-Eli's `four_digit_mod_thickness.hpp`); at the reports' positions the reports' value is used, so d₁ steps there, by up to 5.8 × 10⁻⁵ |
+| a leading-edge index between whole numbers | its radius interpolated between the two indices either side |
+
+The other types are built from their published formulas.
+
+#### Exact where the formula allows
+
+The NACA thickness forms contain $\sqrt{x}$, which no polynomial holds. Writing $x = s^2$ turns
+$\sqrt{x}$ into $s$, so a thickness form becomes a polynomial in $s$, which FreeCAD holds exactly:
+
+$$
+a_0\sqrt{x} + a_1 x + a_2 x^2 + \dots
+\;=\; a_0 s + a_1 s^2 + a_2 s^4 + \dots
+$$
+
+Figure 55 shows the result on the NACA 0012.
+
+![the NACA 0012 upper surface as one Bezier span in s with its poles and equal steps of s, and the NACA 2412 with its mean line and thickness laid perpendicular to it](img/oml_construction/airfoil_construction.svg)
+
+*Figure 55. Two airfoils as the construction builds them, drawn from `oml/airfoil.py`. A: the NACA
+0012's upper surface, exact, as one Bézier span of degree 8 in $s = \sqrt{x}$, with its poles
+(purple). The ticks mark equal steps of $s$; they crowd toward the leading edge, where $\sqrt{x}$
+is steep. The dashed curve is the lower surface. B: the NACA 2412, cambered. Its thickness (teal)
+is laid perpendicular to the mean line (red), which makes the surfaces not polynomial, so they are
+fitted (§3.5). The mean line is two parabolas that meet at maximum camber, $x$ = 0.4 (red dot).*
+
+Which types are exact:
+
+| Exact (polynomial in $s$) | Built as the approximated class (§3.5) |
 | --- | --- |
 | symmetric NACA 4-digit, modified 4-digit, 5-digit, modified 5-digit and 16-series; CST up to degree 11; biconvex; wedge | every cambered NACA airfoil; the VKT; CST above degree 11 |
 
-Each surface is one Bézier span of degree 8 in s for the 4-digit form, and for the modified form one
-of degree 6 ahead of the maximum thickness and one of degree 3 in x behind it, where its formula has
-no square root. A part with no square root is always built in x: written in s the curve would stop at
-the nose, with no tangent there, and FreeCAD refuses to revolve it, as it did the modified form of
-index 0. A CST surface of degree n is of degree 2n + 3 in s, so FreeCAD's limit of degree 25 holds it
-exactly up to n = 11, and a higher one belongs to the approximated class. The biconvex is a parabola
-on each side and the wedge is lines. The coefficients are converted in exact arithmetic, so each
-surface is its formula within 10⁻¹² of the chord
-([`oml/airfoil.py`](../../src/Fuselage/tools/oml/airfoil.py)).
+How each exact type is held:
 
-A blunt trailing edge, the NACA reports' own, leaves the two surfaces' ends apart. Swept into a ring,
-they are joined by a straight line. The half of such a section used in the upper or lower mode ends
-off the axis by half that edge's thickness, so it waits on [OQ-DES-OML80](#open-questions); a
-sharp trailing edge does not.
+| Type | Curves |
+| --- | --- |
+| 4-digit form | one Bézier span of degree 8 in $s$ per surface |
+| modified form | one span of degree 6 in $s$ ahead of the maximum thickness, and one of degree 3 in $x$ behind it, where its formula has no square root |
+| CST of degree $n$ | degree $2n + 3$ in $s$, so FreeCAD's limit of degree 25 holds it exactly up to $n$ = 11; a higher one belongs to the approximated class |
+| biconvex | a parabola on each side |
+| wedge | lines |
 
-OpenVSP's curve of each lies within 10⁻⁶ to 9 × 10⁻⁵ of the chord of it: the modified forms' slope at the
-trailing edge is OpenVSP's fit there and the reports' value here, and OpenVSP joins 101 computed points. The
-file marks each value the NACA reports do not cover with a comment, `# OpenVSP's, not NACA's: …`.
-The fitted airfoils' curves lie within 6 × 10⁻⁵ of the chord of OpenVSP's.
+A part with no square root is always built in $x$. Written in $s$, the curve would stop at the
+nose with no tangent there, and FreeCAD refuses to revolve it, as it did the modified form of
+index 0. The coefficients are converted in exact arithmetic, so each surface is its formula within
+10⁻¹² of the chord ([`oml/airfoil.py`](../../src/Fuselage/tools/oml/airfoil.py)).
 
-**Two ends of OpenVSP's ranges draw no camber.** At a `Camber` of exactly 0.09, its largest, and at a
-5-digit `CamberLoc` of 0, OpenVSP 3.50.5 draws the airfoil with no camber and says nothing. A 5-digit
-mean line is highest ahead of 1 − √(1/3) = 0.42265 of the chord, and OpenVSP's range ends at 0.423. The
-import refuses a model at these values, naming the parameter, and so does the reader.
+**A blunt trailing edge**, the NACA reports' own, leaves the two surfaces' ends apart. Swept into a
+ring, they are joined by a straight line. The half of such a section used in the upper or lower
+mode ends off the axis by half that edge's thickness, so it waits on
+[OQ-DES-OML80](#open-questions). A sharp trailing edge does not.
 
-A cambered NACA airfoil lays its thickness perpendicular to the mean line, which divides by
-√(1 + y_c′²), where y_c′ is the mean line's slope, so it is not a polynomial and is fitted. The mean
-lines are the reports' ([`oml/mean_line.py`](../../src/Fuselage/tools/oml/mean_line.py)), each two
-polynomials that meet at one place.
+**Against OpenVSP.** OpenVSP's curve of each lies within 10⁻⁶ to 9 × 10⁻⁵ of the chord of it. The
+differences: the modified forms' slope at the trailing edge is OpenVSP's fit there and the reports'
+value here, and OpenVSP joins 101 computed points. The fitted airfoils' curves lie within
+6 × 10⁻⁵ of the chord of OpenVSP's.
 
-**Where the two meet, the surfaces are not smooth.** A cambered 4-digit or modified 4-digit section's
-curvature steps there, at maximum camber; the approximation, C2 throughout, smooths that step by
-design, which the project owner prefers for aerodynamics because it keeps the boundary layer attached
-better. A section that wanted the step would be built C1 to match it. The fit must smooth it with no
-curvature extremum the formula lacks (§3.5, [OQ-DES-OML58](#open-questions)).
+**Two ends of OpenVSP's ranges draw no camber.** At a `Camber` of exactly 0.09, its largest, and at
+a 5-digit `CamberLoc` of 0, OpenVSP 3.50.5 draws the airfoil with no camber and says nothing. (A
+5-digit mean line is highest ahead of $1 - \sqrt{1/3}$ = 0.42265 of the chord, and OpenVSP's range
+ends at 0.423.) The import refuses a model at these values, naming the parameter, and so does the
+reader.
 
-The published surfaces also have a small **corner** there, which the first study of this class did not
-see. The mean line's second derivative steps, and the thickness is laid perpendicular to the line, so
-wherever the thickness is not level the surface changes direction
-([curvature_steps.md §2](../algorithms/curvature_steps.md#2-cambered-naca-airfoils)). It is 0.02° on a
-NACA 2412, whose maximum camber is close to its greatest thickness, 0.4° on a 4212 and 2.1° on a 2112.
-A smooth curve can take a corner in with no rise of curvature of its own by changing to the second
-curvature early, but that moves it off the formula by an amount that grows with the square of the
-angle. Within §3.5's distance, in a body as wide as the chord, that builds every 4-digit mean line
-highest at 30 to 50 % of the chord, and at 12 % thickness every one highest at 20 % and behind. The
-rest are refused, naming
-[OQ-DES-OML85](#open-questions). A 5-digit line has no corner: its third derivative is the first to
-step, which gives the surfaces a step in curvature alone, and every one tried is built.
+#### Cambered airfoils are fitted
+
+A cambered NACA airfoil lays its thickness perpendicular to the mean line (Figure 55 B). That
+divides by $\sqrt{1 + y_c'^2}$, where $y_c'$ is the mean line's slope, so the surface is not a
+polynomial and is fitted. The mean lines are the reports'
+([`oml/mean_line.py`](../../src/Fuselage/tools/oml/mean_line.py)), each two polynomials that meet at
+one place.
+
+**Where the two meet, the surfaces are not smooth.** A cambered 4-digit or modified 4-digit
+section's curvature steps there, at maximum camber (Figure 30 shows it on the NACA 2412). The
+approximation is C2 throughout, so it smooths that step by design. The project owner prefers that
+for aerodynamics, because it keeps the boundary layer attached better. A section that wanted the
+step would be built C1 to match it. The fit must smooth it with no curvature extremum the formula
+lacks (§3.5, [OQ-DES-OML58](#open-questions)).
+
+#### The corner at maximum camber
+
+The published surfaces also have a small **corner** at maximum camber, which the first study of
+this class did not see. The mean line's second derivative steps there, and the thickness is laid
+perpendicular to the line, so wherever the thickness is not level the surface changes direction
+([curvature_steps.md §2](../algorithms/curvature_steps.md#2-cambered-naca-airfoils)):
+
+| Airfoil | Corner |
+| --- | --- |
+| NACA 2412 | 0.02° |
+| NACA 4212 | 0.4° |
+| NACA 2112 | 2.1° |
+
+The NACA 2412's corner is small because its maximum camber is close to its greatest thickness.
+
+A smooth curve can take a corner in, with no rise of curvature of its own, by changing to the
+second curvature early. But that moves it off the formula, by an amount that grows with the square
+of the angle. Within §3.5's distance, in a body as wide as the chord, that builds:
+
+- every 4-digit mean line highest at 30 to 50 % of the chord;
+- at 12 % thickness, every one highest at 20 % and behind.
+
+The rest are refused, naming [OQ-DES-OML85](#open-questions). A 5-digit line has no corner: its
+third derivative is the first to step, which gives the surfaces a step in curvature alone, and every
+one tried is built.
 
 | Airfoil, chord-sized body | Poles, lower and upper | Step, over the largest curvature | Smoothed over, of the chord |
 | --- | --- | --- | --- |
@@ -4190,92 +4319,111 @@ step, which gives the surfaces a step in curvature alone, and every one tried is
 | CST of degree 30 | 37 | none | none |
 
 In the upper and lower modes the body is about as wide as the section is thick, not as its chord is
-long, so the distance allowed is about 8 times smaller for a 12 % section and fewer corners fit it.
+long. So the distance allowed is about 8 times smaller for a 12 % section, and fewer corners fit it.
 
-**The 6-series** is defined by ordinates the NACA computed by conformal mapping, with no closed
-form. A circle is mapped to a near-circle, described by two functions of the circle's angle,
-$\psi(\varphi)$ and $\varepsilon(\varphi)$, and the near-circle to the airfoil by the Joukowski
-transformation; a family's thicker or thinner members scale both functions by one factor
-(Ladson, Brooks, Hill and Sproles, NASA TM-4741, 1996). The functions were never published, so
-each family's are recomputed from its published ordinates (NACA Report 824) by the inverse
-mapping, Theodorsen and Garrick's method, and any thickness is made by the forward mapping
+#### The 6-series
+
+The 6-series is defined by ordinates the NACA computed by conformal mapping, with no closed form.
+The mapping runs in two steps (Ladson, Brooks, Hill and Sproles, NASA TM-4741, 1996):
+
+1. A circle is mapped to a near-circle, described by two functions of the circle's angle φ:
+   $\psi(\varphi)$ and $\varepsilon(\varphi)$.
+2. The near-circle is mapped to the airfoil by the Joukowski transformation.
+
+A family's thicker or thinner members scale both functions by one factor. The functions were never
+published, so each family's are recomputed from its published ordinates (NACA Report 824) by the
+inverse mapping, Theodorsen and Garrick's method, and any thickness is made by the forward mapping
 (decided 2026-12-17, [OQ-DES-OML67](#open-questions)). The 1997 test release of TM-4741's program,
-whose tables hold the functions to five decimals, is adapted only to check the result. Report 824
-holds the 63- to 67- families; the 63A- to 65A- are from NACA Technical Note 1368 (Loftin, 1947),
-where they were first published. The section joins the ordinates, 201 on each surface evenly spaced
-around the circle, by the one of a table's four curves (below) that it names. OpenVSP has no
-parameter for the curve and draws its own, so the import writes that one.
+whose tables hold the functions to five decimals, is adapted only to check the result.
+
+| Families | Source of the ordinates |
+| --- | --- |
+| 63- to 67- | NACA Report 824 |
+| 63A- to 65A- | NACA Technical Note 1368 (Loftin, 1947), where they were first published |
+
+The section joins the ordinates, 201 on each surface evenly spaced around the circle, by the one of
+a table's four curves (below) that it names. OpenVSP has no parameter for the curve and draws its
+own, so the import writes that one.
 
 The ordinates are computed by `oml/naca6.py` from the published ones, held in
 `naca_6series_ordinates.csv`
-([naca_6series.md §1](../algorithms/naca_6series.md#1-the-thickness-form)). The recovered forms miss
-the published ordinates by at most 1.1 × 10⁻³ of the thickness, which at 12 % thickness is at most
-6.5 × 10⁻⁵ of the chord. The test release's forms miss them by up to 8.5 × 10⁻⁵ at that thickness
-and 3.4 × 10⁻⁴ over all. For the 63- to 67- families the two lie within 1.1 × 10⁻⁴ of the chord of
-each other at 12 %. The mean lines are the published ones: uniform load to a
-stated fraction of the chord, and the 6A-series' modified a = 0.8 line
-([naca_6series.md §2](../algorithms/naca_6series.md#2-the-mean-lines)), whose published parts do not
-meet ([OQ-DES-OML81](#open-questions)); a cambered 6A airfoil is refused when it is built until that
-is decided.
+([naca_6series.md §1](../algorithms/naca_6series.md#1-the-thickness-form)). How close they come:
 
-The NACA describes the 6A- sides as straight from about 80 % of the chord to a rounded trailing edge.
-No ordinate between 0.95 and 1 says so to the recovered mapping, which bulged up to 1.1 × 10⁻³ of the
-chord off the straight side there, as the test release's forms do by up to 1.0 × 10⁻³. Behind 0.85 the
-form is therefore the straight side through the mapping's own points at 0.85 and 0.95, closed by the
-circle that touches both sides
+| Comparison | Largest difference |
+| --- | --- |
+| recovered forms against the published ordinates | 1.1 × 10⁻³ of the thickness; at 12 % thickness, 6.5 × 10⁻⁵ of the chord |
+| the test release's forms against the published ordinates | 8.5 × 10⁻⁵ of the chord at 12 %, 3.4 × 10⁻⁴ over all |
+| recovered against the test release, 63- to 67- families at 12 % | 1.1 × 10⁻⁴ of the chord |
+
+**The mean lines** are the published ones: uniform load to a stated fraction of the chord, and the
+6A-series' modified a = 0.8 line
+([naca_6series.md §2](../algorithms/naca_6series.md#2-the-mean-lines)). The latter's published parts
+do not meet ([OQ-DES-OML81](#open-questions)), so a cambered 6A airfoil is refused when it is built
+until that is decided.
+
+**The 6A- trailing edge.** The NACA describes the 6A- sides as straight from about 80 % of the chord
+to a rounded trailing edge. But no ordinate between 0.95 and 1 tells the recovered mapping so, and
+it bulged up to 1.1 × 10⁻³ of the chord off the straight side there, as the test release's forms do
+by up to 1.0 × 10⁻³. Behind 0.85, the form is therefore the straight side through the mapping's own
+points at 0.85 and 0.95, closed by the circle that touches both sides
 ([naca_6series.md §1.3](../algorithms/naca_6series.md#13-the-6a-series-straight-sides-and-round-end)).
 That lies within 3.4 × 10⁻⁵ of the published sides.
 
-OpenVSP's 6-series airfoil lies within 5 × 10⁻⁵ of the chord of this one for a 64-012, within
-1.2 × 10⁻⁴ for any of the 63- to 67- families at 12 %, and within 3.4 × 10⁻⁴ up to 21 %. For the 6A-
-families it is 2.7 × 10⁻⁴ at 12 % and 3.7 × 10⁻⁴ at 15 %, at 98 % of the chord, where OpenVSP's surfaces are
-not straight.
+**Against OpenVSP**, as a share of the chord:
 
-**A table** is built by the construction the section names, one of four. The constructions and the
+| Airfoils | OpenVSP's 6-series against this one |
+| --- | --- |
+| 64-012 | within 5 × 10⁻⁵ |
+| any of the 63- to 67- families at 12 % | within 1.2 × 10⁻⁴ |
+| the same, up to 21 % | within 3.4 × 10⁻⁴ |
+| 6A- families | 2.7 × 10⁻⁴ at 12 % and 3.7 × 10⁻⁴ at 15 %, at 98 % of the chord, where OpenVSP's surfaces are not straight |
+
+#### A table of coordinates
+
+A table is built by the construction the section names, one of four. The constructions and the
 reading of a coordinate file, in the Selig or the Lednicer layout, are implemented
-([`oml/airfoil_table.py`](../../src/Fuselage/tools/oml/airfoil_table.py), IP-OML-87); the section
-that names one is **not yet implemented** (IP-OML-50), since how the definition holds a table
+([`oml/airfoil_table.py`](../../src/Fuselage/tools/oml/airfoil_table.py)). The section that names
+one is **not yet implemented** (IP-OML-50), since how the definition holds a table
 ([OQ-DES-OML82](#open-questions)) and OpenVSP's change of its thickness
 ([OQ-DES-OML83](#open-questions)) are open.
 
-| Construction | NACA 0012 table: curvature extrema on each surface (exact shape: 1) | Nose curvature over the chord (exact shape: 63.0) | Largest distance from the points |
+A **curvature extremum** is a local maximum or minimum of a curve's curvature. Each one beyond the
+shape's own is a ripple that the boundary layer feels. On the NACA 0012 table:
+
+| Construction | Curvature extrema on each surface (exact shape: 1) | Nose curvature over the chord (exact shape: 63.0) | Largest distance from the points |
 | --- | --- | --- | --- |
 | OpenVSP's curve: a cubic between each two points, matching slope only (C1) | 115 | 70.6 | 0 |
 | A C2 spline through every point | 10 | 64.8 | 0 |
 | A fairing within a stated distance (10⁻⁵, 10⁻⁴, 10⁻³ of the chord) | 7, 3, 1 | 65.7, 65.4, 62.7 | up to the distance |
 | A CST fit of a stated degree (6, 10) | 1, 3 | 67.4, 66.0 | 8.2 × 10⁻⁵, 3.0 × 10⁻⁵ |
 
-A *curvature extremum* is a local maximum or minimum of the curve's curvature; each one beyond the
-shape's own is a ripple that the boundary layer feels. OpenVSP's curve is the one OpenVSP draws,
-and the CST fit is exported as OpenVSP's CST type; OpenVSP draws any other construction's points
-with its own C1 curve. **Every table section names its construction, with no default**, and the
-fairing its distance and the CST fit its degree; a definition file that omits one is refused,
-naming the section (decided 2026-12-15, [OQ-DES-OML51](#open-questions)). The import writes
-OpenVSP's C1 curve for a `.vsp3` file airfoil, since that is what OpenVSP draws.
+OpenVSP's curve is the one OpenVSP draws, and the CST fit is exported as OpenVSP's CST type. OpenVSP
+draws any other construction's points with its own C1 curve.
 
-**Each curve but the CST fit is one run around both surfaces**, from the trailing edge under the
-section to the nose and back over it, so it is as smooth at the nose as everywhere else (§3.3). Its
-parameter is the length of the straight lines that join the points.
+**Every table section names its construction, with no default**: the fairing its distance, and the
+CST fit its degree. A definition file that omits one is refused, naming the section (decided
+2026-12-15, [OQ-DES-OML51](#open-questions)). The import writes OpenVSP's C1 curve for a `.vsp3`
+file airfoil, since that is what OpenVSP draws.
 
-- **OpenVSP's curve** takes its slope at each point from the parabola through that point and its two
-  neighbors, and at the trailing edge from the parabola through the last three. Its parameter runs
-  from 0 to 2 under the section and from 2 to 4 over it. It lies within 1.8 × 10⁻⁶ of the chord of
-  OpenVSP's own on the three tables measured.
-- **The C2 spline** has no curvature at the trailing edge.
-- **The fairing is a cubic B-spline with a single knot at every point**, parameterized by chord
-  length, minimizing the integral of its squared third derivative in that parameter while keeping
-  every point within the stated distance (decided 2026-12-15, [OQ-DES-OML52](#open-questions)). It
-  is linear, solved directly, and curvature-continuous; along the arc its measure is close to the
-  integral of κ′² + κ⁴, the curvature's change plus a term that grows only where the curve bends
-  hard. The leading edge and the trailing edge's points are held.
-- **The CST fit** is one curve a surface, fitted to the points' heights by least squares. The two
-  surfaces share the nose's radius, so its curvature is continuous there. A trailing edge with a
-  thickness is reached by adding a straight line to each surface, as OpenVSP's own fit closes one.
+**The four constructions.** Each but the CST fit is one run around both surfaces, from the trailing
+edge under the section to the nose and back over it, so it is as smooth at the nose as everywhere
+else (§3.3). Its parameter is the length of the straight lines that join the points.
 
-The fairing keeps the nose: within 10⁻³ of the chord the NACA 0012's nose curvature is 0.5 % from
-the exact shape's. The measurement it was decided on, which drew the upper surface alone and ended it
-at the nose, had about doubled the nose's radius there. A sharply curved nose with few points near it
-still loses some: the E205's falls from 165 to 134, with 10⁻³.
+| Construction | How it is made |
+| --- | --- |
+| OpenVSP's curve | takes its slope at each point from the parabola through that point and its two neighbors, and at the trailing edge from the parabola through the last three; its parameter runs from 0 to 2 under the section and from 2 to 4 over it; it lies within 1.8 × 10⁻⁶ of the chord of OpenVSP's own on the three tables measured |
+| the C2 spline | through every point, with no curvature at the trailing edge |
+| the fairing | a cubic B-spline with a single knot at every point, parameterized by chord length, minimizing the integral of its squared third derivative in that parameter while keeping every point within the stated distance (decided 2026-12-15, [OQ-DES-OML52](#open-questions)); the leading edge and the trailing edge's points are held |
+| the CST fit | one curve a surface, fitted to the points' heights by least squares; the two surfaces share the nose's radius, so its curvature is continuous there; a trailing edge with a thickness is reached by adding a straight line to each surface, as OpenVSP's own fit closes one |
+
+The fairing is linear, solved directly, and curvature-continuous. Along the arc its measure is
+close to the integral of κ′² + κ⁴: the curvature's change, plus a term that grows only where the
+curve bends hard.
+
+**The fairing keeps the nose.** Within 10⁻³ of the chord, the NACA 0012's nose curvature is 0.5 %
+from the exact shape's. The measurement it was decided on drew the upper surface alone and ended it
+at the nose, which had about doubled the nose's radius there. A sharply curved nose with few points
+near it still loses some: the E205's falls from 165 to 134, with 10⁻³.
 
 Data: [oml47_airfoil_sections.csv](../data/oml47_airfoil_sections.csv),
 [oml48_table_airfoils.csv](../data/oml48_table_airfoils.csv),

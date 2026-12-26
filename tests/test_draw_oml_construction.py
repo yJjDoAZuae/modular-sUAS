@@ -20,10 +20,12 @@ OML_DIR = dc._HERE.parent / "oml"
 def test_draw_all_writes_every_figure_as_well_formed_svg(tmp_path):
     paths = dc.draw_all(tmp_path)
     assert sorted(p.name for p in paths) == [
+        "airfoil_construction.svg",
         "corner_spread.svg",
         "equal_parameter.svg",
         "fuse_by_halves.svg",
         "pieces.svg",
+        "revolved_modes.svg",
         "section_types.svg",
         "spiral_corner.svg",
         "square_at_plane.svg",
@@ -137,3 +139,34 @@ def test_transition_ramps_match_the_measured_least_peaks():
         # the sampled ratio reaches the peak and never exceeds it
         assert ratio.max() == pytest.approx(peak_ratio, abs=1e-4)
         assert s[0] == 0.0 and s[-1] == pytest.approx(1.0, abs=1e-12)
+
+
+def test_revolved_points_follow_the_placement_formula():
+    width, height = dc.REVOLVED_SECTION
+    section = dc.od.Ellipse(width, height)
+    upper = dc.revolved_points(dc.od.Revolved(dc.od.RevolvedMode.UPPER, section))
+    assert upper[:, 1].min() == pytest.approx(0.0, abs=1e-12)
+    assert upper[:, 1].max() == pytest.approx(height / 2, rel=1e-6)
+    assert upper[:, 0].min() == pytest.approx(0.0, abs=1e-12)
+    a, d = float(dc.REVOLVED_ANGLE_RAD), dc.REVOLVED_DIAMETER_M
+    ring = dc.revolved_points(dc.od.Revolved(dc.od.RevolvedMode.FLOW_THROUGH, section, d, a))
+    # the far end of the chord, (width, 0) from the front edge's middle, goes to
+    # x' = x cos a + z sin a and radius D/2 - x sin a + z cos a
+    far = np.array([width * np.cos(a), d / 2 - width * np.sin(a)])
+    assert np.min(np.hypot(*(ring - far).T)) < 1e-6
+
+
+def test_naca_0012_is_one_exact_span_in_s():
+    # x = s^2: the poles' x run as a polynomial in s of degree 2 inside the degree 8 span, and the
+    # curve matches the published half thickness at every s
+    from oml import airfoil
+
+    poles = dc.naca_0012_upper()
+    assert len(poles) == 9
+    s = np.linspace(0.0, 1.0, 41)
+    pts = dc.bezier_points(poles, s) / dc.AIRFOIL_CHORD_M
+    assert np.allclose(pts[:, 0], s**2, atol=1e-12)
+    root, *rest = airfoil.FOUR_DIGIT
+    x = s**2
+    published = 0.6 * (root * s + sum(c * x ** (j + 1) for j, c in enumerate(rest)))
+    assert np.abs(pts[:, 1] - published).max() < 1e-12
