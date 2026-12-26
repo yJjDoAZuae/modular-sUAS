@@ -1,54 +1,25 @@
 """Tests for draw_oml_construction.py: the figures of doc/design/oml.md section 3.
 
-The figures are drawn by the construction's own code, so besides guarding that each is written as
-well-formed SVG and matches the committed copy, these check the numbers their captions quote:
-the circle's arcs in the square's proportions, the mid-corner angle and strength on today's tail,
-and that each section drawn has the size its label gives.
+The figures are drawn by the construction's own code, so these check the numbers their captions
+quote: the circle's arcs in the square's proportions, the mid-corner angle and strength on today's
+tail, and that each section drawn has the size its label gives. That each figure is written as
+well-formed SVG and matches the committed copy is checked for every script in
+`test_figure_scripts.py`.
 """
 
 import tomllib
-import xml.etree.ElementTree as ET
 
 import draw_oml_construction as dc
 import numpy as np
 import pytest
+from figures import geometry
 
-SVG_NS = "{http://www.w3.org/2000/svg}"
 OML_DIR = dc._HERE.parent / "oml"
-
-
-def test_draw_all_writes_every_figure_as_well_formed_svg(tmp_path):
-    paths = dc.draw_all(tmp_path)
-    assert sorted(p.name for p in paths) == [
-        "airfoil_construction.svg",
-        "corner_spread.svg",
-        "equal_parameter.svg",
-        "fuse_by_halves.svg",
-        "other_bodies.svg",
-        "pieces.svg",
-        "revolved_modes.svg",
-        "section_types.svg",
-        "spiral_corner.svg",
-        "square_at_plane.svg",
-        "transition_ramps.svg",
-    ]
-    for path in paths:
-        root = ET.parse(path).getroot()
-        assert root.tag == SVG_NS + "svg"
-        assert root.find(SVG_NS + "title") is not None
-
-
-def test_committed_figures_match_what_the_script_draws(tmp_path):
-    for path in dc.draw_all(tmp_path):
-        committed = dc.IMG_DIR / path.name
-        assert committed.read_bytes() == path.read_bytes(), (
-            f"{committed.name} is stale: run draw_oml_construction.py"
-        )
 
 
 def test_every_section_type_is_about_100_mm_across():
     for name, _, _, build in dc.SECTION_TYPES:
-        pts = dc.outline(build())
+        pts = geometry.section_points(build())
         if name == "point":
             assert pts.shape == (1, 2)
             continue
@@ -117,7 +88,7 @@ def test_blend_matches_the_worked_example_of_oml_loft():
     # oml_loft.md section 2.1: 47, 73 and 91 1/m with arc-length speed; an edge with thirds
     peaks = [dc.blend_peak_curvature(w) for w in (0.25, 0.5, 0.75)]
     assert [round(p) for p in peaks] == [47, 73, 91]
-    assert all(p < 1.0 / dc.BLEND_CORNER_R for p in peaks)
+    assert all(p < 1.0 / dc.BLEND_CORNER_R_M for p in peaks)
     # exact tangents at the first joint turn from 101.797 to 108.832 degrees
     assert dc.blend_edge_angle(0.5) == pytest.approx(7.035, abs=1e-3)
     assert dc.blend_edge_angle(0.5, 2 / 3) == pytest.approx(7.035, abs=1e-3)
@@ -143,7 +114,7 @@ def test_transition_ramps_match_the_measured_least_peaks():
 
 
 def test_revolved_points_follow_the_placement_formula():
-    width, height = dc.REVOLVED_SECTION
+    width, height = dc.REVOLVED_SECTION_M
     section = dc.od.Ellipse(width, height)
     upper = dc.revolved_points(dc.od.Revolved(dc.od.RevolvedMode.UPPER, section))
     assert upper[:, 1].min() == pytest.approx(0.0, abs=1e-12)
@@ -165,7 +136,7 @@ def test_naca_0012_is_one_exact_span_in_s():
     poles = dc.naca_0012_upper()
     assert len(poles) == 9
     s = np.linspace(0.0, 1.0, 41)
-    pts = dc.bezier_points(poles, s) / dc.AIRFOIL_CHORD_M
+    pts = geometry.bezier_points(poles, s) / dc.AIRFOIL_CHORD_M
     assert np.allclose(pts[:, 0], s**2, atol=1e-12)
     root, *rest = airfoil.FOUR_DIGIT
     x = s**2
@@ -179,7 +150,7 @@ def test_pod_and_cobra_figure_values():
 
     length, fineness = dc.POD
     spans = pd.outline_m(dc.od.Pod(length, fineness))
-    pts = np.vstack([dc.bezier_points(s, np.linspace(0, 1, 401)) for s in spans])
+    pts = np.vstack([geometry.bezier_points(s, np.linspace(0, 1, 401)) for s in spans])
     # OpenVSP's fineness ratio is the length over the largest radius, reached at half the length
     assert pts[:, 1].max() == pytest.approx(length / fineness, rel=1e-12)
     assert pts[np.argmax(pts[:, 1]), 0] == pytest.approx(length / 2, abs=1e-3)

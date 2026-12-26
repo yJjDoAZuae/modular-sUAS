@@ -1,40 +1,14 @@
 """Tests for draw_oml_io.py: the figures of doc/design/oml.md sections 4 to 6.
 
-Besides guarding that each figure is written as well-formed SVG and matches the committed copy,
-these check what the captions say the figures show: that a copy about the component's own origin
+These check what the captions say the figures show (`test_figure_scripts.py` checks that each
+figure is written and matches the committed copy): that a copy about the component's own origin
 lies twice its position from one about the model's, the two spacing rules, the edit curve's frame,
 segment count and quarter points, and the equivalence check's sample counts.
 """
 
-import xml.etree.ElementTree as ET
-
 import draw_oml_io as di
 import numpy as np
-
-SVG_NS = "{http://www.w3.org/2000/svg}"
-
-
-def test_draw_all_writes_every_figure_as_well_formed_svg(tmp_path):
-    paths = di.draw_all(tmp_path)
-    assert sorted(p.name for p in paths) == [
-        "added_spacing.svg",
-        "check_sampling.svg",
-        "copy_origin.svg",
-        "crease_angle.svg",
-        "edit_curve_frame.svg",
-    ]
-    for path in paths:
-        root = ET.parse(path).getroot()
-        assert root.tag == SVG_NS + "svg"
-        assert root.find(SVG_NS + "title") is not None
-
-
-def test_committed_figures_match_what_the_script_draws(tmp_path):
-    for path in di.draw_all(tmp_path):
-        committed = di.IMG_DIR / path.name
-        assert committed.read_bytes() == path.read_bytes(), (
-            f"{committed.name} is stale: run draw_oml_io.py"
-        )
+from figures import geometry
 
 
 def test_copy_about_own_origin_is_moved_by_twice_the_position():
@@ -62,7 +36,7 @@ def test_edit_curve_frame_matches_its_labels():
     assert np.isclose(knots[:, 1].max() - knots[:, 1].min(), 0.08)
     assert np.isclose(knots[0, 0] - knots[t == 2.0][0, 0], 0.1)
     # Every quarter point is one of the section's piece joints, at the sides' middles.
-    joints = di.joints(di.sc.rounded_rectangle(di.KEYSTONE_SECTION, "s"))
+    joints = geometry.section_joints(di.sc.rounded_rectangle(di.KEYSTONE_SECTION, "s"))
     for q in knots[quarter]:
         assert np.min(np.linalg.norm(joints - q, axis=1)) < 1e-9
 

@@ -18,7 +18,6 @@ Writes `doc/design/img/oml_point/` by default.
 
 from __future__ import annotations
 
-import argparse
 import sys
 from pathlib import Path
 
@@ -29,8 +28,9 @@ for p in (_HERE, _HERE / "oml_station_study"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-import draw_oml_loft as dl  # noqa: E402
 import point_tip as pt  # noqa: E402
+from figures import figure_set  # noqa: E402
+from figures.svg import Svg  # noqa: E402
 
 IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "oml_point"
 TITLES = {
@@ -57,7 +57,7 @@ def _direction(span: pt.Span, k: int, f: float) -> np.ndarray:
 
 def fig_normals(out: Path) -> Path:
     W, H = 1160, 400
-    svg = dl.Svg(W, H, "the direction the surface leaves a point station toward each joined point")
+    svg = Svg(W, H, "the direction the surface leaves a point station toward each joined point")
     for panel, field in enumerate(pt.FIELDS):
         span = pt.Span(SQUARE, field)
         ox, oy, scale = 40 + 280 * panel, 70, 4400.0
@@ -85,8 +85,7 @@ def fig_normals(out: Path) -> Path:
         "the side gets the side's own normal, so all those arrows lie on top of each other. They differ only at the corner.",
         "Under 4 the arrows are the points of a circle divided like the square, so they turn along the sides as well.",
     ]
-    for i, t in enumerate(lines):
-        svg.text((40, H - 90 + 14 * i), t, "lbl")
+    svg.notes((40, H - 90), lines)
     return svg.save(out, "normals.svg")
 
 
@@ -99,9 +98,7 @@ def _full(quarter: list[np.ndarray]) -> list[np.ndarray]:
 
 def fig_tip_sections(out: Path) -> Path:
     W, H = 1160, 400
-    svg = dl.Svg(
-        W, H, "sections of a pointed nose close to the point, each scaled to the same size"
-    )
+    svg = Svg(W, H, "sections of a pointed nose close to the point, each scaled to the same size")
     cuts = ((1e-3, "teal", "0.1 %"), (0.1, "purple", "10 %"), (0.5, "green", "50 %"))
     for panel, field in enumerate(pt.FIELDS):
         span = pt.Span(SQUARE, field)
@@ -130,14 +127,13 @@ def fig_tip_sections(out: Path) -> Path:
         "curve is the surface's section across the body, scaled so that its distance to a side's midpoint is the same.",
         "Close to the point the section is a circle under 1 and 4, a diamond under 2 and the square's own shape under 3.",
     ]
-    for i, t in enumerate(lines):
-        svg.text((40, y + 26 + 14 * i), t, "lbl")
+    svg.notes((40, y + 26), lines)
     return svg.save(out, "tip_sections.svg")
 
 
 def fig_cap_fold(out: Path) -> Path:
     W, H = 900, 600
-    svg = dl.Svg(W, H, "a flat end cap's lines of constant section parameter near one corner")
+    svg = Svg(W, H, "a flat end cap's lines of constant section parameter near one corner")
     caps = (pt.CAPS[0], pt.CAPS[1])
     lo, hi, scale = 0.012, 0.056, 8000.0  # the window, m from the center in y and in -z
 
@@ -186,19 +182,21 @@ def fig_cap_fold(out: Path) -> Path:
         "(left) the red lines are squeezed almost to a point at the corner's center but keep their order; on the tail's cap",
         "(right) they cross each other, so the cap's parameterization folds over itself in every corner.",
     ]
-    for i, t in enumerate(lines):
-        svg.text((40, y + 62 + 14 * i), t, "lbl")
+    svg.notes((40, y + 62), lines)
     return svg.save(out, "cap_fold.svg")
 
 
+FIGURES = (fig_normals, fig_tip_sections, fig_cap_fold)
+
+
+def draw_all(out: Path = IMG_DIR) -> list[Path]:
+    """Write every figure of oml.md's point stations and caps into `out`."""
+    return figure_set.draw(FIGURES, out)
+
+
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=IMG_DIR)
-    out = ap.parse_args(argv).out
-    for fig in (fig_normals, fig_tip_sections, fig_cap_fold):
-        print(fig(out))
-    return 0
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

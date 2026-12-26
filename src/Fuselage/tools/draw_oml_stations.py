@@ -46,10 +46,14 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-import draw_oml_loft as dl  # noqa: E402
 import freecad_render  # noqa: E402
 import render_sheets  # noqa: E402
 import vsp_loft_replica as rp  # noqa: E402
+from figures import figure_set  # noqa: E402
+from figures.chart import Axes, nice_step  # noqa: E402
+from figures.frame import Frame  # noqa: E402
+from figures.geometry import section_joints, section_points  # noqa: E402
+from figures.svg import Svg  # noqa: E402
 from oml import sections as sec  # noqa: E402
 from oml_station_study import circle_joints as cj  # noqa: E402
 from oml_station_study import circle_stations as cs  # noqa: E402
@@ -227,18 +231,6 @@ def _long_body_views() -> dict:
 
 
 # ---------------------------------------------------------------- SVG figures
-def _section_path(section: sec.Section, to) -> list[tuple[float, float]]:  # noqa: ANN001
-    pts = []
-    for seg in section.segments:
-        for f in np.linspace(0.0, 1.0, 60):
-            pts.append(to(seg.point(float(f))))
-    return pts
-
-
-def _joints(section: sec.Section) -> list[np.ndarray]:
-    return [seg.point(0.0) for seg in section.segments]
-
-
 def _arcs(section: sec.Section) -> list[sec.Arc]:
     """A divided circle's pieces, which are all arcs."""
     out = []
@@ -251,7 +243,7 @@ def _arcs(section: sec.Section) -> list[sec.Arc]:
 
 def fig_layouts(out: Path) -> Path:
     W, H = 820, 420
-    svg = dl.Svg(W, H, "an 85 mm circle divided in the proportions of a square and of a trapezoid")
+    svg = Svg(W, H, "an 85 mm circle divided in the proportions of a square and of a trapezoid")
     sc = 2.3e3  # px per m
     for panel, (title, section) in enumerate(
         (
@@ -260,14 +252,13 @@ def fig_layouts(out: Path) -> Path:
         )
     ):
         cx, cy = 205 + 410 * panel, 215
-
-        def to(p, cx=cx, cy=cy):
-            return (cx + p[0] * sc, cy - p[1] * sc)
-
+        to = Frame(cx, cy, sc)
         circle = divided_circle(cj.CIRCLE_DIAMETER_M, section)
-        svg.path(_section_path(section, to), "secf", close=True)
-        svg.path(_section_path(circle, to), "sec2", close=True)
-        for q, (p, c) in enumerate(zip(_joints(section), _joints(circle), strict=True)):
+        svg.path(to.all(section_points(section, per=60, endpoint=True)), "secf", close=True)
+        svg.path(to.all(section_points(circle, per=60, endpoint=True)), "sec2", close=True)
+        for q, (p, c) in enumerate(
+            zip(section_joints(section), section_joints(circle), strict=True)
+        ):
             quarter = q % 3 == 0
             svg.line(to(p), to(c), "joinm" if quarter else "joinh")
             svg.dot(to(p), "dotk", 2.4)
@@ -296,19 +287,18 @@ def fig_layouts(out: Path) -> Path:
 
 def fig_circle_two_sides(out: Path) -> Path:
     W, H = 620, 440
-    svg = dl.Svg(
+    svg = Svg(
         W, H, "the 85 mm circle between the square and the trapezoid: its joints on each side"
     )
     sc = 4.2e3
     cx, cy = 230, 225
 
-    def to(p):
-        return (cx + p[0] * sc, cy - p[1] * sc)
+    to = Frame(cx, cy, sc)
 
     r = cj.CIRCLE_DIAMETER_M / 2
     left = divided_circle(cj.CIRCLE_DIAMETER_M, square())
     right = divided_circle(cj.CIRCLE_DIAMETER_M, trapezoid())
-    svg.path(_section_path(left, to), "sec", close=True)
+    svg.path(to.all(section_points(left, per=60, endpoint=True)), "sec", close=True)
     a_left = [seg.start_angle_rad % math.tau for seg in _arcs(left)]
     a_right = [seg.start_angle_rad % math.tau for seg in _arcs(right)]
     common = [a for a in a_left if any(abs(a - b) < 1e-9 for b in a_right)]
@@ -344,7 +334,7 @@ def fig_circle_two_sides(out: Path) -> Path:
 
 def fig_circle_span_departure(out: Path) -> Path:
     W, H = 780, 470
-    svg = dl.Svg(
+    svg = Svg(
         W, H, "how far the section halfway along a circle-to-circle span departs from a circle"
     )
     x0, x1 = 90, 600
@@ -352,36 +342,33 @@ def fig_circle_span_departure(out: Path) -> Path:
         ("square / trapezoid", "square", "keystone 0.3", 60, 200, "red", "gclbl"),
         ("r40 square / 100 x 40", "square r40", "100 x 40", 260, 400, "purple", "nclbl"),
     ]
-
-    def tx(a):
-        return x0 + (x1 - x0) * a / math.tau
-
+    angles = [math.radians(deg) for deg in range(0, 361, 45)]
     alike = departure("square", "square")
     for title, small, large, top, bottom, cls, tcls in panels:
         s, ang, dev = departure(small, large)
         lim = float(np.max(np.abs(dev))) * M_TO_MM
-        step = _nice_step(lim)
+        step = nice_step(lim)
         span = step * math.ceil(lim / step)
-
-        def vy(d_mm, top=top, bottom=bottom, span=span):
-            return (top + bottom) / 2 - (bottom - top) / 2 * d_mm / span
-
-        for t in np.arange(-span, span + step / 2, step):
-            svg.line((x0, vy(t)), (x1, vy(t)), "rule")
-            svg.text((x0 - 7, vy(t) + 3), f"{t:+.2f}" if abs(t) > 1e-12 else "0", "lbl", "end")
-        for deg in range(0, 361, 45):
-            a = math.radians(deg)
-            svg.line((tx(a), bottom), (tx(a), bottom + 4), "axis")
-        svg.line((x0, vy(0.0)), (x1, vy(0.0)), "axis")
+        chart = Axes(svg, (x0, top, x1 - x0, bottom - top), (0.0, math.tau), (-span, span))
+        chart.y_ticks(
+            np.arange(-span, span + step / 2, step),
+            lambda t: f"{t:+.2f}" if abs(t) > 1e-12 else "0",
+            gap=7,
+            grid=True,
+        )
+        chart.x_ticks(angles, labeled=False)
+        chart.level(0.0, "axis")
         for a_s, d_s, line in ((alike[1], alike[2], "green"), (ang, dev, cls)):
             # Plotted thinned; the largest departure labeled is read from every sample.
             keep = np.unique(np.linspace(0, len(a_s) - 1, PLOT_POINTS).astype(int))
-            svg.path([(tx(a_s[i]), vy(d_s[i] * M_TO_MM)) for i in keep], line)
+            chart.series(a_s[keep], d_s[keep] * M_TO_MM, line)
         svg.text((x0, top - 10), f"{title}: section at s = {s:.3f}", "ttl")
-        svg.text((x1 + 12, vy(lim) + 4), f"largest {lim:.3f} mm", tcls)
-        svg.text((x1 + 12, vy(0.0) + 4), "divided alike: 0", "xlbl")
-    for deg in range(0, 361, 45):
-        svg.text((tx(math.radians(deg)), 420), f"{deg}°", "lbl", "middle")
+        # Beside the curve's extreme, whichever side of the circle it lies on.
+        extreme = float(dev[np.argmax(np.abs(dev))]) * M_TO_MM
+        chart.end_label(math.tau, extreme, f"largest {lim:.3f} mm", tcls, dx=12)
+        chart.end_label(math.tau, 0.0, "divided alike: 0", "xlbl", dx=12)
+    for a in angles:
+        svg.text((chart.x(a), 420), f"{round(math.degrees(a))}°", "lbl", "middle")
     svg.text(
         ((x0 + x1) / 2, 440), "angle round the circle, from the right side (+y)", "lbl", "middle"
     )
@@ -389,16 +376,12 @@ def fig_circle_span_departure(out: Path) -> Path:
     return svg.save(out, "circle_span_departure.svg")
 
 
-def _nice_step(limit: float) -> float:
-    raw = limit / 2
-    mag = 10 ** math.floor(math.log10(raw))
-    for m in (1, 2, 2.5, 5, 10):
-        if m * mag >= raw:
-            return m * mag
-    return 10 * mag
-
-
 SVG_FIGURES = (fig_layouts, fig_circle_two_sides, fig_circle_span_departure)
+
+
+def draw_all(out: Path = IMG_DIR) -> list[Path]:
+    """Write the SVG figures into `out`; the FreeCAD renders come from `freecad_figures`."""
+    return figure_set.draw(SVG_FIGURES, out)
 
 
 # ---------------------------------------------------------------- FreeCAD figures
@@ -443,8 +426,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=IMG_DIR, help="directory to write figures to")
     parser.add_argument("--no-freecad", action="store_true", help="draw only the SVG figures")
     args = parser.parse_args(argv)
-    for figure in SVG_FIGURES:
-        print(figure(args.out))
+    for path in draw_all(args.out):
+        print(path)
     if not args.no_freecad:
         for path in freecad_figures(args.out):
             print(path)

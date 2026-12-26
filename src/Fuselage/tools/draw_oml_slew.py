@@ -24,7 +24,6 @@ Writes `doc/design/img/oml_slew/` by default.
 
 from __future__ import annotations
 
-import argparse
 import csv
 import math
 import sys
@@ -37,27 +36,30 @@ for p in (_HERE, _HERE / "oml_station_study"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-import draw_oml_loft as dl  # noqa: E402
 import slew as sl  # noqa: E402
+from figures import figure_set  # noqa: E402
+from figures.chart import Axes  # noqa: E402
+from figures.svg import Svg  # noqa: E402
 
 IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "oml_slew"
 EXPORT_DATA = _HERE.parents[2] / "doc" / "data" / "oml_export_stations.csv"
 #: The shared stylesheet's 10 and 11 px text is too small to read in these figures.
-dl.CSS = dl.CSS.replace("font-size:10px", "font-size:15px").replace(
-    "font-size:11px", "font-size:16px"
-)
+#: Text sizes (page units): these figures are shown narrower than the page, so their text is
+#: drawn larger than the house default.
+LABEL_PX, TITLE_PX = 15, 16
 SLEW_RAD = math.radians(20.0)
 LINE = 21  # px between lines of text
 
 
-def _caption(svg: dl.Svg, y: float, lines: list[str]) -> None:
-    for i, txt in enumerate(lines):
-        svg.text((30, y + LINE * i), txt, "lbl")
-
-
 def fig_frame(out: Path) -> Path:
     W, H = 1280, 720
-    svg = dl.Svg(W, H, "the slew turns each lofting line about the section's outward normal")
+    svg = Svg(
+        W,
+        H,
+        "the slew turns each lofting line about the section's outward normal",
+        label_px=LABEL_PX,
+        title_px=TITLE_PX,
+    )
     a, b = sl.SPANS["square to square"]
     plain, slewed = sl.SlewSpan(a, b, 0.0, 0.0), sl.SlewSpan(a, b, 0.0, SLEW_RAD)
     s, ox, oy = 3.3, 600, 290
@@ -121,20 +123,26 @@ def fig_frame(out: Path) -> Path:
         e = (o[0] + 60 * vec[0], o[1] + 60 * vec[1])
         svg.arrow(o, e, "ink", head=10)
         svg.text((e[0] + at[0], e[1] + at[1]), label, "klbl", "start" if at[0] > 0 else "middle")
-    _caption(
-        svg,
-        H - 2 * LINE - 10,
+    svg.notes(
+        (30, H - 2 * LINE - 10),
         [
             f"Gray: lofting lines without a slew. Red: the lofting line from P with a slew of {math.degrees(SLEW_RAD):.0f} degrees at both",
             "stations. The stations do not move; only the direction each lofting line leaves them in turns.",
         ],
+        step=LINE,
     )
     return svg.save(out, "frame.svg")
 
 
 def fig_curves(out: Path) -> Path:
     W, H = 1100, 720
-    svg = dl.Svg(W, H, "a slew's effect on the span between two 100 mm squares")
+    svg = Svg(
+        W,
+        H,
+        "a slew's effect on the span between two 100 mm squares",
+        label_px=LABEL_PX,
+        title_px=TITLE_PX,
+    )
     a, b = sl.SPANS["square to square"]
     plain, slewed = sl.SlewSpan(a, b, 0.0, 0.0), sl.SlewSpan(a, b, 0.0, SLEW_RAD)
 
@@ -209,8 +217,12 @@ def fig_curves(out: Path) -> Path:
 
 def fig_unset(out: Path) -> Path:
     W, H = 1100, 500
-    svg = dl.Svg(
-        W, H, "OpenVSP's distance from the target as stations are added, derivatives set and unset"
+    svg = Svg(
+        W,
+        H,
+        "OpenVSP's distance from the target as stations are added, derivatives set and unset",
+        label_px=LABEL_PX,
+        title_px=TITLE_PX,
     )
     series: dict[tuple[str, str], list[tuple[int, float]]] = {}
     with EXPORT_DATA.open() as fh:
@@ -225,23 +237,13 @@ def fig_unset(out: Path) -> Path:
             ):
                 series.setdefault((r[0], r[3]), []).append((int(r[6]), float(r[8])))
     xs = [0, 2, 4, 8, 16, 32]
-    x0, x1, y0, y1 = 130, 640, 380, 50
-    lo, hi = -2, 8
-
-    def px(n: int) -> float:
-        return x0 + (x1 - x0) * xs.index(n) / (len(xs) - 1)
-
-    def py(v: float) -> float:
-        return y0 - (y0 - y1) * (math.log10(v) - lo) / (hi - lo)
-
-    svg.line((x0, y0), (x1, y0), "axis")
-    svg.line((x0, y0), (x0, y1), "axis")
-    for e in range(lo, hi + 1, 2):
-        svg.line((x0 - 4, py(10.0**e)), (x1, py(10.0**e)), "rule")
-        svg.text((x0 - 8, py(10.0**e) + 5), f"10^{e} mm", "lbl", "end")
-    for n in xs:
-        svg.text((px(n), y0 + 22), str(n), "lbl", "middle")
-    svg.text(((x0 + x1) / 2, y0 + 46), "stations added to the span", "lbl", "middle")
+    chart = Axes(svg, (130, 50, 510, 330), (0, len(xs) - 1), (1e-2, 1e8), y_log=True)
+    chart.frame()
+    chart.y_ticks(
+        [10.0**e for e in range(-2, 9, 2)], lambda v: f"10^{round(math.log10(v))} mm", grid=True
+    )
+    chart.x_ticks(range(len(xs)), lambda i: str(xs[int(i)]), gap=22)
+    chart.x_title("stations added to the span", gap=46)
     styles = {
         ("nose", "set"): "teal",
         ("tail", "set"): "green",
@@ -250,9 +252,9 @@ def fig_unset(out: Path) -> Path:
     }
     for key, cls in styles.items():
         pts = sorted(series[key])
-        svg.path([(px(n), py(v)) for n, v in pts], cls)
+        chart.series([xs.index(n) for n, _ in pts], [v for _, v in pts], cls)
         for n, v in pts:
-            svg.dot((px(n), py(v)), "dotk", 2.4)
+            svg.dot(chart.at(xs.index(n), v), "dotk", 2.4)
     labels = (
         ("teal", "nose span, derivatives set"),
         ("green", "tail span, derivatives set"),
@@ -262,20 +264,25 @@ def fig_unset(out: Path) -> Path:
     for i, (cls, label) in enumerate(labels):
         svg.line((680, 80 + LINE * i - 5), (712, 80 + LINE * i - 5), cls)
         svg.text((720, 80 + LINE * i), label, "lbl")
-    _caption(
-        svg, H - 20, ["Largest distance from OpenVSP's surface to the intended one (log scale)."]
+    svg.notes(
+        (30, H - 20),
+        ["Largest distance from OpenVSP's surface to the intended one (log scale)."],
+        step=LINE,
     )
     return svg.save(out, "unset.svg")
 
 
+FIGURES = (fig_frame, fig_curves, fig_unset)
+
+
+def draw_all(out: Path = IMG_DIR) -> list[Path]:
+    """Write every figure of oml.md's slew into `out`."""
+    return figure_set.draw(FIGURES, out)
+
+
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=IMG_DIR)
-    out = ap.parse_args(argv).out
-    for fig in (fig_frame, fig_curves, fig_unset):
-        print(fig(out))
-    return 0
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

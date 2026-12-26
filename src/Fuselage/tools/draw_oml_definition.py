@@ -35,7 +35,6 @@ Writes `doc/design/img/oml_definition/*.svg` by default.
 
 from __future__ import annotations
 
-import argparse
 import math
 import sys
 from math import comb
@@ -47,7 +46,11 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-from draw_oml_loft import Svg  # noqa: E402
+from figures import figure_set  # noqa: E402
+from figures.chart import Axes  # noqa: E402
+from figures.frame import Frame  # noqa: E402
+from figures.geometry import rounded_rectangle  # noqa: E402
+from figures.svg import Svg  # noqa: E402
 
 IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "oml_definition"
 
@@ -85,36 +88,28 @@ def control_vectors(theta: float, strength: float, curvature: float, scale: floa
 
 
 # ---------------------------------------------------------------- today's nose, from nose.toml
-NOSE_X = [0.0, 0.006, 0.05, 0.1]
-NOSE_HALF = [0.03, 0.0425, 0.05, 0.05]
-NOSE_ANGLE = [math.pi / 2, math.radians(30.0), 0.0, 0.0]
+NOSE_X_M = [0.0, 0.006, 0.05, 0.1]
+NOSE_HALF_M = [0.03, 0.0425, 0.05, 0.05]
+NOSE_ANGLE_RAD = [math.pi / 2, math.radians(30.0), 0.0, 0.0]
 NOSE_STRENGTH = [0.75, 1.25, 1.25, 1.0]
 NOSE_CURVATURE = [0.0, -1.0, 0.0, 0.0]
 
 
 def nose_outline() -> np.ndarray:
-    pos = [np.array([x, 0.0]) for x in NOSE_X]
-    scale = [length_scale_m(pos, NOSE_HALF, NOSE_HALF, i) for i in range(4)]
+    pos = [np.array([x, 0.0]) for x in NOSE_X_M]
+    scale = [length_scale_m(pos, NOSE_HALF_M, NOSE_HALF_M, i) for i in range(4)]
     pts = []
     for i in range(3):
-        d0, e0 = control_vectors(NOSE_ANGLE[i], NOSE_STRENGTH[i], NOSE_CURVATURE[i], scale[i], 1)
-        d1, e1 = control_vectors(
-            NOSE_ANGLE[i + 1], NOSE_STRENGTH[i + 1], NOSE_CURVATURE[i + 1], scale[i + 1], 1
+        d0, e0 = control_vectors(
+            NOSE_ANGLE_RAD[i], NOSE_STRENGTH[i], NOSE_CURVATURE[i], scale[i], 1
         )
-        c0 = np.array([NOSE_X[i], NOSE_HALF[i]])
-        c1 = np.array([NOSE_X[i + 1], NOSE_HALF[i + 1]])
+        d1, e1 = control_vectors(
+            NOSE_ANGLE_RAD[i + 1], NOSE_STRENGTH[i + 1], NOSE_CURVATURE[i + 1], scale[i + 1], 1
+        )
+        c0 = np.array([NOSE_X_M[i], NOSE_HALF_M[i]])
+        c1 = np.array([NOSE_X_M[i + 1], NOSE_HALF_M[i + 1]])
         pts.append(span_curve(c0, d0, e0, c1, d1, e1))
     return np.vstack(pts)
-
-
-def rounded_square(half: float, radius: float, n: int = 24) -> list[tuple[float, float]]:
-    pts = []
-    for q, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
-        cx, cy = sx * (half - radius), sy * (half - radius)
-        for k in range(n + 1):
-            a = math.pi / 2 * (q + k / n)
-            pts.append((cx + radius * math.cos(a), cy + radius * math.sin(a)))
-    return pts
 
 
 def fig_anatomy(out: Path) -> Path:
@@ -128,11 +123,10 @@ def fig_anatomy(out: Path) -> Path:
     k = 2.4  # px per mm in the plan view
     ox, oy = 70, 290  # page position of x = 0 on the axis
 
-    def to(x_m, y_m):
-        return (ox + x_m * MM * k, oy - y_m * MM * k)
+    to = Frame(ox, oy, MM * k)
 
     outline = nose_outline()
-    for x in NOSE_X:
+    for x in NOSE_X_M:
         svg.line(to(x, 0.058), to(x, -0.058), "join")
     svg.path([to(x, y) for x, y in outline], "sec")
     svg.path([to(x, -y) for x, y in outline], "sec")
@@ -150,14 +144,14 @@ def fig_anatomy(out: Path) -> Path:
         ("square 100 mm", "corners r 10 mm"),
         ("square 100 mm", "corners r 10 mm"),
     ]
-    for i, x in enumerate(NOSE_X):
+    for i, x in enumerate(NOSE_X_M):
         cx = to(x, 0)[0]
         icx = {0: cx - 34, 1: cx + 22}.get(i, cx)  # stations 1 and 2 are 14 px apart
-        half = NOSE_HALF[i] * MM * ks
+        half = NOSE_HALF_M[i] * MM * ks
         if i < 2:
             svg.add(f'<circle class="secf" cx="{icx:.1f}" cy="{inset_y:.1f}" r="{half:.1f}"/>')
         else:
-            sq = rounded_square(NOSE_HALF[i] * MM * ks, 10 * ks)
+            sq = rounded_rectangle(NOSE_HALF_M[i] * MM * ks, NOSE_HALF_M[i] * MM * ks, 10 * ks)
             svg.path([(icx + u, inset_y - v) for u, v in sq], "secf", close=True)
         svg.line((icx, inset_y + half + 3), (cx, to(x, 0.058)[1]), "join")
         svg.text((icx, 20), f"station {i + 1}", "plbl", "middle")
@@ -189,7 +183,11 @@ def fig_anatomy(out: Path) -> Path:
         for a in np.linspace(0, math.pi / 4, 10)
     ]
     svg.path(cell, "band", close=True)
-    svg.path([(ex + u, ey - v) for u, v in rounded_square(50 * ke, 10 * ke)], "sec", close=True)
+    svg.path(
+        [(ex + u, ey - v) for u, v in rounded_rectangle(50 * ke, 50 * ke, 10 * ke)],
+        "sec",
+        close=True,
+    )
     r = 64 * ke
     svg.line((ex - r, ey), (ex + r, ey), "rule")
     svg.line((ex, ey - r), (ex, ey + r), "rule")
@@ -203,21 +201,21 @@ def fig_anatomy(out: Path) -> Path:
 
 
 # ---------------------------------------------------------------- the tail, from tail.toml
-TAIL_LOCATION_X = 0.15
-TAIL_X = [0.0, 0.1]
-TAIL_Z = [0.0, 0.02]
-TAIL_HALF_W = [0.05, 0.015]
-TAIL_HALF_H = [0.05, 0.03]
+TAIL_LOCATION_X_M = 0.15
+TAIL_X_M = [0.0, 0.1]
+TAIL_Z_M = [0.0, 0.02]
+TAIL_HALF_W_M = [0.05, 0.015]
+TAIL_HALF_H_M = [0.05, 0.03]
 TAIL_TOP = [(0.0, 0.6956083436402525), (0.0, 0.20868250309207573)]
 TAIL_BOTTOM = [(0.0, 0.6956083436402525), (-0.5235987755982988, 0.34780417182012624)]
 
 
 def tail_side() -> tuple[np.ndarray, np.ndarray]:
-    pos = [np.array([TAIL_X[i], 0.0, TAIL_Z[i]]) for i in range(2)]
-    scale = [length_scale_m(pos, TAIL_HALF_W, TAIL_HALF_H, i) for i in range(2)]
+    pos = [np.array([TAIL_X_M[i], 0.0, TAIL_Z_M[i]]) for i in range(2)]
+    scale = [length_scale_m(pos, TAIL_HALF_W_M, TAIL_HALF_H_M, i) for i in range(2)]
     curves = []
     for side, outward in ((TAIL_TOP, 1), (TAIL_BOTTOM, -1)):
-        c = [np.array([TAIL_X[i], TAIL_Z[i] + outward * TAIL_HALF_H[i]]) for i in range(2)]
+        c = [np.array([TAIL_X_M[i], TAIL_Z_M[i] + outward * TAIL_HALF_H_M[i]]) for i in range(2)]
         d0, e0 = control_vectors(side[0][0], side[0][1], 0.0, scale[0], outward)
         d1, e1 = control_vectors(side[1][0], side[1][1], 0.0, scale[1], outward)
         curves.append(span_curve(c[0], d0, e0, c[1], d1, e1))
@@ -235,8 +233,7 @@ def fig_placement(out: Path) -> Path:
     k = 2.4
     ox, oy = 60, 205
 
-    def to(x_m, z_m):
-        return (ox + x_m * MM * k, oy - z_m * MM * k)
+    to = Frame(ox, oy, MM * k)
 
     svg.arrow(to(-0.012, 0), to(0.3, 0), "ink")
     svg.text((to(0.3, 0)[0] + 5, oy + 4), "model x", "klbl")
@@ -251,7 +248,7 @@ def fig_placement(out: Path) -> Path:
     svg.text(to(0.05, 0.058), "nose: its frame is the model's", "klbl", "middle")
 
     top, bottom = tail_side()
-    lx = TAIL_LOCATION_X
+    lx = TAIL_LOCATION_X_M
     svg.path([to(lx + x, z) for x, z in top], "sec2")
     svg.path([to(lx + x, z) for x, z in bottom], "sec2")
     svg.line(to(lx, 0.05), to(lx, -0.05), "sec2")
@@ -316,7 +313,7 @@ def fig_cells(out: Path) -> Path:
         "section's outline the file stores",
     )
     k = 1.5  # px per mm
-    outline = rounded_square(0.05, 0.01, n=40)
+    outline = rounded_rectangle(0.05, 0.05, 0.01, n=40)
     for p, ((title, sub, inside), holds) in enumerate(zip(CELL_PLANES, CELL_HOLDS, strict=True)):
         cx, cy = 140 + 280 * p, 150
 
@@ -358,8 +355,7 @@ def fig_cells(out: Path) -> Path:
         svg.text((cx, 26), title, "plbl", "middle")
         svg.text((cx, 40), sub, "lbl", "middle")
         svg.text((cx, 270), "the file stores:", "klbl", "middle")
-        for j, s in enumerate(holds):
-            svg.text((cx, 284 + 12 * j), s, "lbl", "middle")
+        svg.notes((cx, 284), holds, "lbl", step=12, anchor="middle")
     svg.text((W - 12, H - 8), "heavy: the outline the stored values describe", "nclbl", "end")
     return svg.save(out, "cells.svg")
 
@@ -382,8 +378,8 @@ def fig_flat_end(out: Path) -> Path:
     )
     k = 2.0
     top, bottom = tail_side()
-    pos = [np.array([TAIL_X[i], 0.0, TAIL_Z[i]]) for i in range(2)]
-    scale = length_scale_m(pos, TAIL_HALF_W, TAIL_HALF_H, 0)
+    pos = [np.array([TAIL_X_M[i], 0.0, TAIL_Z_M[i]]) for i in range(2)]
+    scale = length_scale_m(pos, TAIL_HALF_W_M, TAIL_HALF_H_M, 0)
     vec_m = VSP_TAIL_FORWARD_STRENGTH * VSP_TAIL_FORWARD_SCALE_M
     for p in range(2):
         ox, oy = 150 + 400 * p, 205
@@ -465,12 +461,12 @@ def fig_parameters(out: Path) -> Path:
         """Station i's outline at section parameter t: right, bottom, left, top at 0, 1, 2, 3."""
         a = math.pi * t / 2
         u, v = math.cos(a), -math.sin(a)  # y and z of the assumed-circle direction
-        half = NOSE_HALF[i]
+        half = NOSE_HALF_M[i]
         if i < 2:
             return half * u, half * v
         # the rounded square's point on the ray at this angle (a picture of the shape, not
         # OpenVSP's parameterization between the side midpoints)
-        corners = rounded_square(half, 0.01, n=24)
+        corners = rounded_rectangle(half, half, 0.01, n=24)
         # fill in the straight sides, which rounded_square leaves as gaps between its arcs
         sq = np.array(
             [
@@ -484,7 +480,7 @@ def fig_parameters(out: Path) -> Path:
         return float(sq[j, 0]), float(sq[j, 1])
 
     ts = np.linspace(0, 4, 241)
-    for i, x in enumerate(NOSE_X):
+    for i, x in enumerate(NOSE_X_M):
         pts = [to(x, *section(i, t)) for t in ts]
         svg.path(pts, "secf", close=True)
     # the side-midpoint curves at t = 0 (right), 1 (bottom), 2 (left, behind) and 3 (top)
@@ -493,8 +489,8 @@ def fig_parameters(out: Path) -> Path:
         svg.path(pts, "ghost" if dash else "teal")
     svg.line(to(-0.015, 0, 0), to(0.125, 0, 0), "rule")
     svg.text((to(0.125, 0, 0)[0] + 4, to(0.125, 0, 0)[1] + 4), "body axis", "lbl")
-    for i, x in enumerate(NOSE_X):
-        p = to(x, 0.0, NOSE_HALF[i])
+    for i, x in enumerate(NOSE_X_M):
+        p = to(x, 0.0, NOSE_HALF_M[i])
         svg.text((p[0] + (0 if i else -8), p[1] - 34 - 13 * (i == 1)), f"u = {i}", "klbl", "middle")
         svg.line((p[0], p[1] - 4), (p[0], p[1] - 30 - 13 * (i == 1)), "join")
     # t labels on station 4
@@ -530,21 +526,20 @@ def fig_length_scale(out: Path) -> Path:
     k = 4.8
     ox, oy = 150, 290
 
-    def to(x, y):
-        return (ox + k * MM * x, oy - k * MM * y)
+    to = Frame(ox, oy, k * MM)
 
     outline = nose_outline()
     svg.path([to(x, y) for x, y in outline], "sec")
     svg.line(to(-0.006, 0), to(0.108, 0), "rule")
-    pos = [np.array([x, 0.0]) for x in NOSE_X]
-    scales = [length_scale_m(pos, NOSE_HALF, NOSE_HALF, i) for i in range(4)]
-    for i, x in enumerate(NOSE_X):
-        svg.line(to(x, 0), to(x, NOSE_HALF[i]), "join")
-        svg.dot(to(x, NOSE_HALF[i]))
+    pos = [np.array([x, 0.0]) for x in NOSE_X_M]
+    scales = [length_scale_m(pos, NOSE_HALF_M, NOSE_HALF_M, i) for i in range(4)]
+    for i, x in enumerate(NOSE_X_M):
+        svg.line(to(x, 0), to(x, NOSE_HALF_M[i]), "join")
+        svg.dot(to(x, NOSE_HALF_M[i]))
     for i in range(3):
-        a, b = to(NOSE_X[i], NOSE_HALF[i]), to(NOSE_X[i + 1], NOSE_HALF[i + 1])
+        a, b = to(NOSE_X_M[i], NOSE_HALF_M[i]), to(NOSE_X_M[i + 1], NOSE_HALF_M[i + 1])
         svg.line(a, b, "red")
-        d = math.hypot(NOSE_X[i + 1] - NOSE_X[i], NOSE_HALF[i + 1] - NOSE_HALF[i])
+        d = math.hypot(NOSE_X_M[i + 1] - NOSE_X_M[i], NOSE_HALF_M[i + 1] - NOSE_HALF_M[i])
         m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         if i == 0:
             svg.text((m[0] - 14, m[1] + 4), f"{d * MM:.2f} mm", "gclbl", "end")
@@ -558,7 +553,7 @@ def fig_length_scale(out: Path) -> Path:
         ("station 3", "100 mm square", "min(44.63, 50.00)"),
         ("station 4", "100 mm square", "only neighbor: 3"),
     ]
-    for i, x in enumerate(NOSE_X):
+    for i, x in enumerate(NOSE_X_M):
         p = to(x, 0)
         dx = {0: -6, 1: 14}.get(i, 0)
         anchor = {0: "end", 1: "start"}.get(i, "middle")
@@ -582,7 +577,7 @@ def fig_length_scale(out: Path) -> Path:
 
 # Tail station 2's angles toward station 1, by side: right, bottom, left (the right's mirror
 # image across y = 0), top.
-TAIL2_ANGLE = (-0.2181661564992912, -0.5235987755982988, -0.2181661564992912, 0.0)
+TAIL2_ANGLE_RAD = (-0.2181661564992912, -0.5235987755982988, -0.2181661564992912, 0.0)
 
 
 def periodic_spline(values: tuple[float, ...], t: np.ndarray) -> np.ndarray:
@@ -616,49 +611,35 @@ def fig_side_spline(out: Path) -> Path:
         H,
         "the loft angle around tail station 2: four side values joined by a periodic cubic spline",
     )
-    x0, x1, yz = 90, 560, 70
-    deg_lo, deg_hi = -35.0, 5.0
-
-    def tx(t):
-        return x0 + (x1 - x0) * t / 4
-
-    def vy(d):
-        return yz + (deg_hi - d) / (deg_hi - deg_lo) * 180
-
-    for d in (0, -10, -20, -30):
-        svg.line((x0, vy(d)), (x1, vy(d)), "join")
-        svg.text((x0 - 6, vy(d) + 4), f"{d}°", "lbl", "end")
-    for t in range(5):
-        svg.line((tx(t), vy(deg_hi)), (tx(t), vy(deg_lo)), "join")
+    chart = Axes(svg, (90, 70, 470, 180), (0.0, 4.0), (-35.0, 5.0))
+    chart.y_ticks((0, -10, -20, -30), "{:g}°".format, gap=6, grid=True, grid_cls="join")
+    chart.x_grid(range(5), "join")
     names = ("right", "bottom", "left", "top", "right")
     for t in range(5):
-        svg.text((tx(t), vy(deg_lo) + 16), f"t = {t}", "lbl", "middle")
-        svg.text((tx(t), vy(deg_lo) + 28), names[t], "plbl", "middle")
+        svg.text((chart.x(t), chart.bottom + 16), f"t = {t}", "lbl", "middle")
+        svg.text((chart.x(t), chart.bottom + 28), names[t], "plbl", "middle")
     ts = np.linspace(0, 4, 241)
-    th = np.degrees(periodic_spline(TAIL2_ANGLE, ts))
-    svg.path([(tx(t), vy(d)) for t, d in zip(ts, th, strict=True)], "teal")
+    chart.series(ts, np.degrees(periodic_spline(TAIL2_ANGLE_RAD, ts)), "teal")
     for t in range(5):
-        d = math.degrees(TAIL2_ANGLE[t % 4])
-        svg.dot((tx(t), vy(d)), "dotk", 3.2)
-    svg.text((tx(1) + 8, vy(-30) + 16), "−30°", "klbl")
-    svg.text((tx(0) + 6, vy(-12.5) - 6), "−12.5°", "klbl")
-    svg.text((tx(3), vy(0) - 6), "0°", "klbl", "middle")
-    # the section itself, end on, with the sides marked
-    cx, cy, ks = 700, 150, 1.9
-    pts = []  # the 30 x 60 mm rounded rectangle
-    for q, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
-        ccx, ccy = sx * 0.005, sy * 0.02
-        for j in range(17):
-            a = math.pi / 2 * (q + j / 16)
-            pts.append((ccx + 0.01 * math.cos(a), ccy + 0.01 * math.sin(a)))
-    svg.path([(cx + ks * MM * y, cy - ks * MM * z) for y, z in pts], "secf", close=True)
+        svg.dot(chart.at(t, math.degrees(TAIL2_ANGLE_RAD[t % 4])), "dotk", 3.2)
+    for t, d, words, offset, anchor in (
+        (1, -30, "−30°", (8, 16), "start"),
+        (0, -12.5, "−12.5°", (6, -6), "start"),
+        (3, 0, "0°", (0, -6), "middle"),
+    ):
+        x, y = chart.at(t, d)
+        svg.text((x + offset[0], y + offset[1]), words, "klbl", anchor)
+    # the section itself, end on, with the sides marked: the 30 x 60 mm rounded rectangle
+    cx, cy = 700, 150
+    to = Frame(cx, cy, 1.9 * MM)
+    svg.path(to.all(rounded_rectangle(0.015, 0.03, 0.01, n=16)), "secf", close=True)
     for name, (y, z), anchor, dy in (
         ("right, −12.5°", (0.015, 0), "start", 4),
         ("bottom, −30°", (0, -0.03), "middle", 16),
         ("left, −12.5°", (-0.015, 0), "end", 4),
         ("top, 0°", (0, 0.03), "middle", -8),
     ):
-        p = (cx + ks * MM * y, cy - ks * MM * z)
+        p = to(y, z)
         svg.dot(p)
         svg.text(
             (p[0] + (6 if anchor == "start" else -6 if anchor == "end" else 0), p[1] + dy),
@@ -668,8 +649,10 @@ def fig_side_spline(out: Path) -> Path:
         )
     svg.text((cx, 30), "tail station 2, end on", "plbl", "middle")
     svg.text((cx, 44), "30 × 60 mm, corners r 10 mm", "lbl", "middle")
-    svg.text((x0, 30), "angle θ(t) toward station 1", "plbl")
-    svg.text((x0, 44), "dots: the four values the definition gives; curve: the spline", "lbl")
+    svg.text((chart.left, 30), "angle θ(t) toward station 1", "plbl")
+    svg.text(
+        (chart.left, 44), "dots: the four values the definition gives; curve: the spline", "lbl"
+    )
     return svg.save(out, "side_spline.svg")
 
 
@@ -742,8 +725,7 @@ def fig_relative_sizes(out: Path) -> Path:
         for j in range(0, 8, 2):
             svg.dot(to(poly[j]))
         svg.text((cx, 40), title, "plbl", "middle")
-        for j, s in enumerate(notes):
-            svg.text((cx, 270 + 12 * j), s, "lbl", "middle")
+        svg.notes((cx, 270), notes, "lbl", step=12, anchor="middle")
     # a free-form section's points as fractions of the width and height
     cx, cy = 110 + 225 * 3, 160
     frac = [(0.5, 0.0), (0.3, -0.5), (-0.3, -0.5), (-0.5, 0.0), (-0.2, 0.5), (0.2, 0.5)]
@@ -788,16 +770,11 @@ FIGURES = (
 
 def draw_all(out: Path = IMG_DIR) -> list[Path]:
     """Write every figure of oml.md section 2 into `out`."""
-    return [figure(out) for figure in FIGURES]
+    return figure_set.draw(FIGURES, out)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--out", type=Path, default=IMG_DIR, help="directory to write the SVGs to")
-    args = parser.parse_args(argv)
-    for path in draw_all(args.out):
-        print(path)
-    return 0
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
 
 
 if __name__ == "__main__":

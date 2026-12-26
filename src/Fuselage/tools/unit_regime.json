@@ -535,6 +535,158 @@
    "reason": "the NACA four-digit thickness polynomial's coefficients, thickness over chord (Abbott and von Doenhoff)",
    "unit": "none"
   },
+  "draw_oml_construction.AIRFOIL_CHORD_M": {
+   "reason": "the airfoil drawn's chord",
+   "unit": "m"
+  },
+  "draw_oml_construction.BLEND_CIRCLE_R_M": {
+   "reason": "the worked example's circle radius",
+   "unit": "m"
+  },
+  "draw_oml_construction.BLEND_CORNER_R_M": {
+   "reason": "the worked example's corner radius",
+   "unit": "m"
+  },
+  "draw_oml_construction.BLEND_HALF_M": {
+   "reason": "half the worked example's square",
+   "unit": "m"
+  },
+  "draw_oml_construction.COBRA": {
+   "reason": "the Cobra fuselage's parameters, each named with its unit (_m) or dimensionless",
+   "unit": "record"
+  },
+  "draw_oml_construction.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_construction.MM": {
+   "reason": "the meter-to-millimeter factor, for placing geometry in meters on a page drawn at so many page units per millimeter",
+   "unit": "none"
+  },
+  "draw_oml_construction.NOSE_CIRCLE_R_M": {
+   "reason": "nose station 2's circle radius",
+   "unit": "m"
+  },
+  "draw_oml_construction.POD": {
+   "reason": "a length in m and OpenVSP's dimensionless fineness ratio",
+   "unit": "record"
+  },
+  "draw_oml_construction.RAMP_LENGTHS_R": {
+   "reason": "transition lengths drawn, as multiples of the corner radius",
+   "unit": "none"
+  },
+  "draw_oml_construction.REVOLVED_ANGLE_RAD": {
+   "reason": "the revolved section's tilt",
+   "unit": "rad"
+  },
+  "draw_oml_construction.REVOLVED_DIAMETER_M": {
+   "reason": "the revolved section's placement diameter",
+   "unit": "m"
+  },
+  "draw_oml_construction.REVOLVED_SECTION_M": {
+   "reason": "the drawn ellipse's width along the axis and height across it",
+   "unit": "m"
+  },
+  "draw_oml_construction.SPIRAL_LENGTH_R": {
+   "reason": "the decided transition length as a multiple of the corner radius, L_t / R",
+   "unit": "none"
+  },
+  "draw_oml_construction.TAIL2_BOTTOM": {
+   "reason": "a loft angle in rad and a dimensionless strength, tail station 2's bottom side",
+   "unit": "record"
+  },
+  "draw_oml_construction.TAIL2_RIGHT": {
+   "reason": "a loft angle in rad and a dimensionless strength, tail station 2's right side",
+   "unit": "record"
+  },
+  "draw_oml_construction._BEZIER_POINTS": {
+   "reason": "a Bezier outline's poles as fractions of the section's width and height",
+   "unit": "none"
+  },
+  "draw_oml_construction._FREE_POINTS": {
+   "reason": "a free-form outline's points as fractions of the section's width and height",
+   "unit": "none"
+  },
+  "draw_oml_construction._FREE_T": {
+   "reason": "the section parameter t of each free-form point",
+   "unit": "none"
+  },
+  "draw_oml_definition.CELL_PLANES": {
+   "reason": "each mirror-plane case: a title, a caption and a test of a point (y, z) in m against the cell",
+   "unit": "record"
+  },
+  "draw_oml_definition.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_definition.MM": {
+   "reason": "the meter-to-millimeter factor, for placing geometry in meters on a page drawn at so many page units per millimeter",
+   "unit": "none"
+  },
+  "draw_oml_definition.NOSE_ANGLE_RAD": {
+   "reason": "today's nose stations' loft angles (oml/nose.toml)",
+   "unit": "rad"
+  },
+  "draw_oml_definition.NOSE_CURVATURE": {
+   "reason": "today's nose stations' loft curvatures, multiples of the loft scale (oml/nose.toml)",
+   "unit": "none"
+  },
+  "draw_oml_definition.NOSE_HALF_M": {
+   "reason": "today's nose stations' half sizes (oml/nose.toml)",
+   "unit": "m"
+  },
+  "draw_oml_definition.NOSE_STRENGTH": {
+   "reason": "today's nose stations' loft strengths, dimensionless (oml/nose.toml)",
+   "unit": "none"
+  },
+  "draw_oml_definition.NOSE_X_M": {
+   "reason": "today's nose stations' positions along x (oml/nose.toml)",
+   "unit": "m"
+  },
+  "draw_oml_definition.TAIL2_ANGLE_RAD": {
+   "reason": "tail station 2's loft angles toward station 1, by side",
+   "unit": "rad"
+  },
+  "draw_oml_definition.TAIL_BOTTOM": {
+   "reason": "each tail station's bottom side: a loft angle in rad and a dimensionless strength",
+   "unit": "record"
+  },
+  "draw_oml_definition.TAIL_HALF_H_M": {
+   "reason": "the tail stations' half heights (oml/tail.toml)",
+   "unit": "m"
+  },
+  "draw_oml_definition.TAIL_HALF_W_M": {
+   "reason": "the tail stations' half widths (oml/tail.toml)",
+   "unit": "m"
+  },
+  "draw_oml_definition.TAIL_LOCATION_X_M": {
+   "reason": "the tail's position along x (oml/tail.toml)",
+   "unit": "m"
+  },
+  "draw_oml_definition.TAIL_TOP": {
+   "reason": "each tail station's top side: a loft angle in rad and a dimensionless strength",
+   "unit": "record"
+  },
+  "draw_oml_definition.TAIL_X_M": {
+   "reason": "the tail stations' positions along x (oml/tail.toml)",
+   "unit": "m"
+  },
+  "draw_oml_definition.TAIL_Z_M": {
+   "reason": "the tail stations' heights (oml/tail.toml)",
+   "unit": "m"
+  },
+  "draw_oml_definition.VSP_TAIL_AFT_SCALE_M": {
+   "reason": "station 2's span to its own aft point",
+   "unit": "m"
+  },
+  "draw_oml_definition.VSP_TAIL_FORWARD_SCALE_M": {
+   "reason": "station 1's half width, the span to the point",
+   "unit": "m"
+  },
+  "draw_oml_definition.VSP_TAIL_FORWARD_STRENGTH": {
+   "reason": "OpenVSP's stored strength at the tail's forward point, dimensionless",
+   "unit": "none"
+  },
   "draw_oml_end_caps.IMG_DIR": {
    "reason": "a path, not a quantity",
    "unit": "none"
@@ -545,6 +697,42 @@
   },
   "draw_oml_end_caps.PANELS": {
    "reason": "each panel's cap type, OpenVSP's dimensionless length, strength and offset multipliers, a color and a label",
+   "unit": "none"
+  },
+  "draw_oml_io.COPY_X_M": {
+   "reason": "the component's position along x in the schematic",
+   "unit": "m"
+  },
+  "draw_oml_io.CREASE_GAP_M": {
+   "reason": "the drawn gap between the two surfaces, far larger than the tolerance so it can be seen",
+   "unit": "m"
+  },
+  "draw_oml_io.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_io.KEYSTONE_SECTION": {
+   "reason": "an oml.definition.RoundedRectangle: width, height and corner radii in m, then the dimensionless skew, vertical skew and keystone, and a flag",
+   "unit": "record"
+  },
+  "draw_oml_io.SEARCH_POINTS": {
+   "reason": "a count of points per search",
+   "unit": "none"
+  },
+  "draw_oml_io.SEARCH_STARTS": {
+   "reason": "a count of search starting points",
+   "unit": "none"
+  },
+  "draw_oml_io.SPACING_COUNTS": {
+   "reason": "counts of added stations drawn",
+   "unit": "none"
+  },
+  "draw_oml_io.SPAN_LENGTH_M": {
+   "reason": "the span's length in the schematic",
+   "unit": "m"
+  },
+  "draw_oml_io.STATION_BAND": {
+   "reason": "the band beside each station the check leaves out, as a fraction of the span",
    "unit": "none"
   },
   "draw_oml_loft.IMG_DIR": {
@@ -632,6 +820,58 @@
   "draw_oml_stations.SETTLE_POLLS": {
    "reason": "a count of polls",
    "unit": "none"
+  },
+  "draw_oml_use.COMB_FRACTION": {
+   "reason": "the tightest curvature's tooth as a fraction of the body's larger half size (freecad/oml_views.py)",
+   "unit": "none"
+  },
+  "draw_oml_use.COMB_TEETH": {
+   "reason": "a count of teeth around a section",
+   "unit": "none"
+  },
+  "draw_oml_use.COMB_TRANSITION_R": {
+   "reason": "the spiral corner's transition length as a multiple of its radius",
+   "unit": "none"
+  },
+  "draw_oml_use.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_use.THINNING_LIMIT_M": {
+   "reason": "how much thinner than the wall a blunt corner may leave it",
+   "unit": "m"
+  },
+  "draw_oml_use.WALL_M": {
+   "reason": "the wall thickness at U = 1 (cowl.md section 6.2)",
+   "unit": "m"
+  },
+  "draw_oml_why.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_why.NOSE_RIDGE": {
+   "reason": "section 1.1's table as the document gives it: a distance in mm and two curvatures in 1/mm, the figure's own axis units",
+   "unit": "record"
+  },
+  "draw_oml_why.PLOT_BOX": {
+   "reason": "page units: the charts' left, top, width and height",
+   "unit": "none"
+  },
+  "draw_oml_why.TAIL_CORNER_MM": {
+   "reason": "the intended corner radius, drawn on a chart whose axis is in mm because section 1.2's table is",
+   "unit": "mm"
+  },
+  "draw_oml_why.TAIL_FIRST_ROW": {
+   "reason": "section 1.2's first row, a range of distance and of radius, both in mm",
+   "unit": "record"
+  },
+  "draw_oml_why.TAIL_RADII": {
+   "reason": "section 1.2's table as the document gives it: a distance and a radius, both in mm, the figure's own axis units",
+   "unit": "record"
+  },
+  "draw_oml_why.WALL_MM": {
+   "reason": "the wall thickness, drawn on a chart whose axis is in mm because section 1.2's table is",
+   "unit": "mm"
   },
   "draw_register_rows.P": {
    "reason": "the parameter sheet's own row values, which a Spreadsheet evaluates in millimeters -- the same exemption `cowl.PARAMS_TAIL` carries",
@@ -786,6 +1026,34 @@
   "drawing_standard.WIDE_LINE_MM": {
    "reason": "ASME Y14.5 sheet, text and line sizes, which are page millimeters",
    "unit": "mm"
+  },
+  "figures.chart.TICK": {
+   "reason": "page units: a tick mark's length",
+   "unit": "none"
+  },
+  "figures.chart.X_LABEL_GAP": {
+   "reason": "page units: from the x axis to its tick labels",
+   "unit": "none"
+  },
+  "figures.chart.X_TITLE_GAP": {
+   "reason": "page units: from the x axis to its title",
+   "unit": "none"
+  },
+  "figures.chart.Y_LABEL_GAP": {
+   "reason": "page units: from the y axis to its tick labels",
+   "unit": "none"
+  },
+  "figures.chart.Y_TITLE_GAP": {
+   "reason": "page units: from the plot's top to the y axis title",
+   "unit": "none"
+  },
+  "figures.svg.LABEL_PX": {
+   "reason": "page units: the default label text size",
+   "unit": "none"
+  },
+  "figures.svg.TITLE_PX": {
+   "reason": "page units: the default title text size",
+   "unit": "none"
   },
   "fillet_intent.EPSILON": {
    "reason": "guards a division in a closed-form ratio; both operands are dimensionless",
@@ -3938,12 +4206,24 @@
    "allowed": 50,
    "reason": "page coordinates, label positions and plotted ranges in a declared presentation module, in the drawing's own normalized units"
   },
+  "draw_oml_construction": {
+   "allowed": 59,
+   "reason": "page coordinates, page scales and label offsets in a declared presentation module; the geometry it draws comes from the construction in meters and is placed on the page through figures.frame"
+  },
+  "draw_oml_definition": {
+   "allowed": 85,
+   "reason": "page coordinates, page scales and label offsets in a declared presentation module; the definitions it draws are in meters until placed on the page"
+  },
   "draw_oml_end_caps": {
    "allowed": 14,
    "reason": "a page scale, dot sizes and the drawn section's half sizes in m, in a declared presentation module"
   },
+  "draw_oml_io": {
+   "allowed": 43,
+   "reason": "page coordinates, page scales and label offsets in a declared presentation module, and the schematic's lengths in m"
+  },
   "draw_oml_loft": {
-   "allowed": 32,
+   "allowed": 38,
    "reason": "page lengths and plotted values in a declared presentation module -- a stroke width, a label offset, an axis tick. The geometry it draws stays in meters until it is placed on the page"
   },
   "draw_oml_point_normal": {
@@ -3951,19 +4231,27 @@
    "reason": "page scales and origins, an arrow length and a window in m, and a dot size, in a declared presentation module"
   },
   "draw_oml_slew": {
-   "allowed": 13,
+   "allowed": 15,
    "reason": "page scales and origins, the drawn stations' x in mm as the captions give it, and dot sizes, in a declared presentation module"
   },
   "draw_oml_spiral_pieces": {
-   "allowed": 14,
+   "allowed": 16,
    "reason": "unit radii and blend ends, and label offsets, in a declared presentation module"
   },
   "draw_oml_stations": {
-   "allowed": 35,
+   "allowed": 34,
    "reason": "page geometry, view directions and camera placement in a declared presentation module; the bodies it draws come from the study modules in meters and leave this module in millimeters only in the FreeCAD scene"
   },
+  "draw_oml_use": {
+   "allowed": 14,
+   "reason": "page coordinates, page scales and label offsets in a declared presentation module"
+  },
+  "draw_oml_why": {
+   "allowed": 13,
+   "reason": "label offsets in a declared presentation module, and section 1's tabulated values in mm, the unit the charts' axes read in"
+  },
   "draw_register_rows": {
-   "allowed": 16,
+   "allowed": 24,
    "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
   },
   "draw_sheet_alternatives": {
@@ -3977,6 +4265,14 @@
   "drawing_standard": {
    "allowed": 6,
    "reason": "page geometry in a human-facing view -- label positions, text sizes and widths on a sheet, which are millimeters through the display boundary"
+  },
+  "figures.geometry": {
+   "allowed": 2,
+   "reason": "the default sample counts and the straight-angle constants of the samplers, in a declared presentation module"
+  },
+  "figures.svg": {
+   "allowed": 1,
+   "reason": "page lengths in the figure library -- default marker sizes, the arrowhead's proportions and the dimension line's tick and gap"
   },
   "fillets": {
    "allowed": 2,
@@ -4293,16 +4589,27 @@
   "draw_flange_chamfer": "presentation",
   "draw_flat_offset": "presentation",
   "draw_oml_approximated": "presentation",
+  "draw_oml_construction": "presentation",
+  "draw_oml_definition": "presentation",
   "draw_oml_end_caps": "presentation",
+  "draw_oml_io": "presentation",
   "draw_oml_loft": "presentation",
   "draw_oml_point_normal": "presentation",
   "draw_oml_slew": "presentation",
   "draw_oml_spiral_pieces": "presentation",
   "draw_oml_stations": "presentation",
+  "draw_oml_use": "presentation",
+  "draw_oml_why": "presentation",
   "draw_register_rows": "presentation",
   "draw_sheet_alternatives": "presentation",
   "drawing": "presentation",
   "drawing_standard": "presentation",
+  "figures": "presentation",
+  "figures.chart": "presentation",
+  "figures.figure_set": "presentation",
+  "figures.frame": "presentation",
+  "figures.geometry": "presentation",
+  "figures.svg": "presentation",
   "fillet_scope_analysis.measure_clamped_gtw": "external",
   "fillet_scope_analysis.measure_fillet_context": "external",
   "fillet_scope_analysis.measure_fillet_share": "external",

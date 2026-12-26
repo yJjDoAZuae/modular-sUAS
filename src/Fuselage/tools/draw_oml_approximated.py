@@ -22,7 +22,6 @@ Writes `doc/design/img/oml_approximated/` by default.
 
 from __future__ import annotations
 
-import argparse
 import csv
 import sys
 from pathlib import Path
@@ -33,13 +32,15 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-import draw_oml_loft as dl  # noqa: E402
+from figures import figure_set  # noqa: E402
+from figures.chart import Axes  # noqa: E402
+from figures.svg import Svg  # noqa: E402
 
 IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "oml_approximated"
 #: The shared stylesheet's 10 and 11 px text is too small to read in this figure.
-dl.CSS = dl.CSS.replace("font-size:10px", "font-size:14px").replace(
-    "font-size:11px", "font-size:15px"
-)
+#: Text sizes (page units): these figures are shown narrower than the page, so their text is
+#: drawn larger than the house default.
+LABEL_PX, TITLE_PX = 14, 15
 
 THICKNESS, CAMBER, CAMBER_AT = 0.12, 0.02, 0.4  # the NACA 2412
 THICKNESS_COEFFS = (0.2969, -0.1260, -0.3516, 0.2843, -0.1015)  # Abbott and von Doenhoff
@@ -115,42 +116,23 @@ def superellipse_curvature(n: float, y: np.ndarray) -> np.ndarray:
     return np.abs(xpp) / (1 + xp**2) ** 1.5
 
 
-def _panel(svg, box, xs_list, ys_list, classes, xr, yr, xlabel, ylabel, ticks_x, ticks_y):
-    x0, y0, w, h = box
-
-    def to(x, y):
-        return (x0 + (x - xr[0]) / (xr[1] - xr[0]) * w, y0 + h - (y - yr[0]) / (yr[1] - yr[0]) * h)
-
-    svg.line(to(xr[0], yr[0]), to(xr[1], yr[0]), "axis")
-    svg.line(to(xr[0], yr[0]), to(xr[0], yr[1]), "axis")
-    for t in ticks_x:
-        svg.line(to(t, yr[0]), (to(t, yr[0])[0], to(t, yr[0])[1] + 5), "axis")
-        svg.text((to(t, yr[0])[0], to(t, yr[0])[1] + 20), f"{t:g}", "lbl", "middle")
-    for t in ticks_y:
-        svg.line(to(xr[0], t), (to(xr[0], t)[0] - 5, to(xr[0], t)[1]), "axis")
-        svg.text((to(xr[0], t)[0] - 8, to(xr[0], t)[1] + 5), f"{t:g}", "lbl", "end")
-    svg.text((x0 + w / 2, y0 + h + 42), xlabel, "lbl", "middle")
-    svg.text((x0, y0 - 12), ylabel, "lbl")
+def _panel(svg, box, xs_list, ys_list, classes, xr, yr, xlabel, ylabel, ticks_x, ticks_y):  # noqa: ANN001
+    """One chart of curves; returns its model-to-page map for placing labels."""
+    chart = Axes(svg, box, xr, yr)
+    chart.axes(ticks_x, ticks_y, xlabel, ylabel)
     for xs, ys, cls in zip(xs_list, ys_list, classes, strict=True):
-        segs, cur = [], []
-        for x, y in zip(xs, ys, strict=True):
-            if np.isnan(y):
-                if cur:
-                    segs.append(cur)
-                cur = []
-                continue
-            cur.append(to(x, y))
-        if cur:
-            segs.append(cur)
-        for seg in segs:
-            svg.path(seg, cls)
-    return to
+        chart.series(xs, ys, cls)
+    return chart.at
 
 
 def fig_curvature(out: Path) -> Path:
     W, H = 1180, 560
-    svg = dl.Svg(
-        W, H, "an approximated section's curvature: a step a C2 fit cannot follow, and a zero"
+    svg = Svg(
+        W,
+        H,
+        "an approximated section's curvature: a step a C2 fit cannot follow, and a zero",
+        label_px=LABEL_PX,
+        title_px=TITLE_PX,
     )
 
     # Left: the 2412's upper surface near x = 0.4.
@@ -222,7 +204,13 @@ def fig_corner(out: Path) -> Path:
     x, formula, absorbed, rounded = (
         np.array([float(r[k]) for r in rows]) for k in ("x", "formula", "absorbed", "rounded")
     )
-    svg = dl.Svg(760, 560, "a corner of a cambered airfoil, taken in or rounded")
+    svg = Svg(
+        760,
+        560,
+        "a corner of a cambered airfoil, taken in or rounded",
+        label_px=LABEL_PX,
+        title_px=TITLE_PX,
+    )
     step = int(np.argmax(np.diff(formula))) + 1
     broken = np.insert(formula, step, np.nan)
     to = _panel(
@@ -252,13 +240,17 @@ def fig_corner(out: Path) -> Path:
     return svg.save(out, "corner.svg")
 
 
-def main(argv: list[str] | None = None) -> None:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", type=Path, default=IMG_DIR)
-    args = ap.parse_args(argv)
-    print(fig_curvature(args.out))
-    print(fig_corner(args.out))
+FIGURES = (fig_curvature, fig_corner)
+
+
+def draw_all(out: Path = IMG_DIR) -> list[Path]:
+    """Write every figure of oml.md's approximated-section discussion into `out`."""
+    return figure_set.draw(FIGURES, out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

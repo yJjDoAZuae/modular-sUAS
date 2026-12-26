@@ -21,7 +21,6 @@ Writes `doc/design/img/oml_spiral_pieces/*.svg` by default.
 
 from __future__ import annotations
 
-import argparse
 import math
 import sys
 from pathlib import Path
@@ -33,8 +32,10 @@ for p in (_HERE, _HERE / "oml_station_study"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-import draw_oml_loft as dl  # noqa: E402
 import spiral_pieces as sp  # noqa: E402
+from figures import figure_set  # noqa: E402
+from figures.chart import Axes  # noqa: E402
+from figures.svg import Svg  # noqa: E402
 
 IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "oml_spiral_pieces"
 #: The corner drawn: 90 degrees, the decided transition at R = 1, a plain arc of the same radius.
@@ -95,19 +96,14 @@ class Frame:
         return (self.ox + p[0] * self.scale, self.oy - p[1] * self.scale)
 
 
-def _sides(svg: dl.Svg, to: Frame, reach: float) -> None:
+def _sides(svg: Svg, to: Frame, reach: float) -> None:
     svg.path([to(np.array([-reach, 0.0])), to(np.array([0.0, 0.0]))], "ghost")
     svg.path([to(np.array([0.0, 0.0])), to(np.array([0.0, reach]))], "ghost")
 
 
-def _label_lines(svg: dl.Svg, x: float, y: float, lines: list[str]) -> None:
-    for i, t in enumerate(lines):
-        svg.text((x, y + 14 * i), t, "lbl")
-
-
 def fig_corners(out: Path) -> Path:
     W, H = 780, 470
-    svg = dl.Svg(W, H, "a spiral corner and a plain corner of the same turn")
+    svg = Svg(W, H, "a spiral corner and a plain corner of the same turn")
     a = sp.spiral(1.0, sp.L_T, TURN_RAD)
     b = sp.plain(PLAIN_R, TURN_RAD)
     left, right = Frame(330, 300, 130), Frame(700, 300, 130)
@@ -133,10 +129,8 @@ def fig_corners(out: Path) -> Path:
         svg.dot(right(q), "dotk", 3.4)
     c = right(_pts(b.pieces[0], 3)[1])
     svg.text((c[0] - 10, c[1] - 6), "arc of radius R", "klbl", "end")
-    _label_lines(
-        svg,
-        40,
-        345,
+    svg.notes(
+        (40, 345),
         [
             "The spiral corner has three pieces: a",
             "transition, along which the curvature",
@@ -148,10 +142,8 @@ def fig_corners(out: Path) -> Path:
             "the corner's joints.",
         ],
     )
-    _label_lines(
-        svg,
-        420,
-        345,
+    svg.notes(
+        (420, 345),
         [
             "The plain corner is a single arc. It turns",
             "the whole 90° and has no joints, so it has",
@@ -170,7 +162,7 @@ def fig_corners(out: Path) -> Path:
 SHIFT = np.array([0.45, -0.45])
 
 
-def _rule_panel(svg: dl.Svg, to: Frame, rule: str) -> None:
+def _rule_panel(svg: Svg, to: Frame, rule: str) -> None:
     a = sp.spiral(1.0, sp.L_T, TURN_RAD)
     b = sp.plain(PLAIN_R, TURN_RAD)
     pa, pb = _matched(a, b, rule)
@@ -194,7 +186,7 @@ def _rule_panel(svg: dl.Svg, to: Frame, rule: str) -> None:
 
 def fig_rules(out: Path) -> Path:
     W, H = 780, 560
-    svg = dl.Svg(W, H, "the plain corner's arc cut at equal turn and at equal fractions of length")
+    svg = Svg(W, H, "the plain corner's arc cut at equal turn and at equal fractions of length")
     sp_corner = sp.spiral(1.0, sp.L_T, TURN_RAD)
     fr_turn = sp.joints(sp_corner, "turn")[0]
     fr_len = sp.joints(sp_corner, "length")[0]
@@ -202,10 +194,8 @@ def fig_rules(out: Path) -> Path:
     _rule_panel(svg, Frame(710, 300, 110), "length")
     svg.text((40, 28), "1. cut at equal turn", "ttl")
     svg.text((430, 28), "2. cut at equal fractions of length", "ttl")
-    _label_lines(
-        svg,
-        40,
-        410,
+    svg.notes(
+        (40, 410),
         [
             f"The plain arc is cut where it has turned {fr_turn * 90:.1f}°",
             f"and {90 - fr_turn * 90:.1f}°, the turns at which the spiral",
@@ -216,10 +206,8 @@ def fig_rules(out: Path) -> Path:
             "arc's length.",
         ],
     )
-    _label_lines(
-        svg,
-        430,
-        410,
+    svg.notes(
+        (430, 410),
         [
             "The plain arc is cut at the same fractions of",
             "its length as the spiral corner's joints are",
@@ -228,10 +216,8 @@ def fig_rules(out: Path) -> Path:
             "spiral joint it is joined to.",
         ],
     )
-    _label_lines(
-        svg,
-        40,
-        H - 24,
+    svg.notes(
+        (40, H - 24),
         [
             "The plain station (black) is drawn shifted outward so that the joining lines can be "
             "seen.",
@@ -242,27 +228,16 @@ def fig_rules(out: Path) -> Path:
     return svg.save(out, "rules.svg")
 
 
-def _plot(svg: dl.Svg, box: tuple[float, float, float, float], curves, title, kmax) -> None:  # noqa: ANN001
-    x0, y0, w, h = box
-    svg.line((x0, y0 + h), (x0 + w, y0 + h), "axis")
-    svg.line((x0, y0), (x0, y0 + h), "axis")
-    for k in np.arange(0.0, kmax + 1e-9, 0.5):
-        y = y0 + h - k / kmax * h
-        svg.line((x0 - 3, y), (x0, y), "axis")
-        svg.text((x0 - 6, y + 3), f"{k:.1f}", "lbl", "end")
-    one = y0 + h - 1.0 / kmax * h
-    svg.line((x0, one), (x0 + w, one), "rule")
-    svg.text((x0 + w + 4, one + 3), "1/R", "lbl")
+def _plot(svg: Svg, box: tuple[float, float, float, float], curves, title, kmax) -> None:  # noqa: ANN001
+    chart = Axes(svg, box, (0.0, 1.0), (0.0, kmax))
+    chart.frame()
+    chart.y_ticks(np.arange(0.0, kmax + 1e-9, 0.5), "{:.1f}".format, gap=6)
+    chart.level(1.0, "rule")
+    svg.text((chart.right + 4, chart.y(1.0) + 3), "1/R", "lbl")
     for s, k, cls in curves:
-        pts = [(x0 + si * w, y0 + h - ki / kmax * h) for si, ki in zip(s, k, strict=True)]
-        svg.path(pts, cls)
-    svg.text((x0, y0 - 8), title, "ttl")
-    svg.text(
-        (x0 + w / 2, y0 + h + 16),
-        "distance along the corner, as a fraction of its length",
-        "lbl",
-        "middle",
-    )
+        chart.series(s, k, cls)
+    svg.text((chart.left, chart.top - 8), title, "ttl")
+    chart.x_title("distance along the corner, as a fraction of its length", gap=16)
 
 
 def _with_sides(s: np.ndarray, k: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -272,7 +247,7 @@ def _with_sides(s: np.ndarray, k: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 def fig_curvature(out: Path) -> Path:
     W, H = 780, 380
-    svg = dl.Svg(W, H, "curvature along the corner of both stations and the section halfway")
+    svg = Svg(W, H, "curvature along the corner of both stations and the section halfway")
     a = sp.spiral(1.0, sp.L_T, TURN_RAD)
     b = sp.plain(PLAIN_R, TURN_RAD)
     sa, ka = _with_sides(*_profile(a.pieces))
@@ -289,10 +264,8 @@ def fig_curvature(out: Path) -> Path:
             title,
             1.5,
         )
-    _label_lines(
-        svg,
-        60,
-        H - 62,
+    svg.notes(
+        (60, H - 62),
         [
             "red: the spiral station's corner",
             "purple: the plain station's corner, an arc of radius R (curvature 1/R throughout)",
@@ -306,7 +279,7 @@ def fig_curvature(out: Path) -> Path:
 
 def fig_two_spirals(out: Path) -> Path:
     W, H = 780, 380
-    svg = dl.Svg(W, H, "two spiral corners joined piece to piece and at equal fractions of length")
+    svg = Svg(W, H, "two spiral corners joined piece to piece and at equal fractions of length")
     a = sp.spiral(1.0, sp.L_T, TURN_RAD)
     b = sp.spiral(*SECOND, TURN_RAD)
     sa, ka = _with_sides(*_profile(a.pieces))
@@ -323,10 +296,8 @@ def fig_two_spirals(out: Path) -> Path:
             title,
             1.5,
         )
-    _label_lines(
-        svg,
-        60,
-        H - 62,
+    svg.notes(
+        (60, H - 62),
         [
             f"red: a spiral corner with transitions {sp.L_T} R long",
             f"teal: a spiral corner of the same radius with transitions {SECOND[1]} R long",
@@ -341,14 +312,14 @@ def fig_two_spirals(out: Path) -> Path:
 FIGURES = (fig_corners, fig_rules, fig_curvature, fig_two_spirals)
 
 
+def draw_all(out: Path = IMG_DIR) -> list[Path]:
+    """Write every figure of the spiral corner's pieces in oml.md into `out`."""
+    return figure_set.draw(FIGURES, out)
+
+
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=IMG_DIR)
-    args = ap.parse_args(argv)
-    for fig in FIGURES:
-        print(fig(args.out))
-    return 0
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

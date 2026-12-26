@@ -1,0 +1,90 @@
+"""Every figure script writes the figures its document links, and the committed copies are current.
+
+The figures are committed so the design documents read on GitHub without running anything. This
+keeps each from drifting from the script that is its source: a script that changes what it
+draws fails here until its figures are redrawn and committed with it. The checks were written
+once per script before the shared library existed, and half the scripts had none; one
+parametrized test now covers them all, and `test_every_figure_script_is_listed` makes a new
+script join it.
+
+The figures' content is checked by eye when they change, against the document; the per-script
+test files check the values the captions quote.
+"""
+
+import importlib
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import pytest
+from figures import figure_set
+
+SVG_NS = "{http://www.w3.org/2000/svg}"
+TOOLS = Path(__file__).resolve().parents[1] / "src" / "Fuselage" / "tools"
+
+#: Each figure script and the files `draw_all` writes.
+SCRIPTS = {
+    "draw_oml_approximated": ("corner.svg", "curvature.svg"),
+    "draw_oml_construction": (
+        "airfoil_construction.svg",
+        "corner_spread.svg",
+        "equal_parameter.svg",
+        "fuse_by_halves.svg",
+        "other_bodies.svg",
+        "pieces.svg",
+        "revolved_modes.svg",
+        "section_types.svg",
+        "spiral_corner.svg",
+        "square_at_plane.svg",
+        "transition_ramps.svg",
+    ),
+    "draw_oml_definition": (
+        "anatomy.svg",
+        "cells.svg",
+        "flat_end.svg",
+        "length_scale.svg",
+        "parameters.svg",
+        "placement.svg",
+        "relative_sizes.svg",
+        "side_spline.svg",
+    ),
+    "draw_oml_end_caps": ("profiles.svg",),
+    "draw_oml_io": (
+        "added_spacing.svg",
+        "check_sampling.svg",
+        "copy_origin.svg",
+        "crease_angle.svg",
+        "edit_curve_frame.svg",
+    ),
+    "draw_oml_loft": ("equal_t.svg", "frame.svg", "parameter.svg", "sampling.svg", "span.svg"),
+    "draw_oml_point_normal": ("cap_fold.svg", "normals.svg", "tip_sections.svg"),
+    "draw_oml_slew": ("curves.svg", "frame.svg", "unset.svg"),
+    "draw_oml_spiral_pieces": ("corners.svg", "curvature.svg", "rules.svg", "two_spirals.svg"),
+    "draw_oml_stations": ("circle_span_departure.svg", "circle_two_sides.svg", "layouts.svg"),
+    "draw_oml_use": ("curvature_comb.svg", "wall_erosion.svg"),
+    "draw_oml_why": ("nose_ridge.svg", "tail_radii.svg"),
+}
+
+
+@pytest.mark.parametrize("name", sorted(SCRIPTS))
+def test_script_writes_its_figures_and_the_committed_copies_match(name, tmp_path):
+    module = importlib.import_module(name)
+    paths = module.draw_all(tmp_path / "drawn")
+    assert sorted(p.name for p in paths) == sorted(SCRIPTS[name])
+    for path in paths:
+        if path.suffix == ".svg":
+            root = ET.parse(path).getroot()
+            assert root.tag == SVG_NS + "svg"
+            assert root.find(SVG_NS + "title") is not None
+    stale = figure_set.stale(lambda _out: paths, module.IMG_DIR, tmp_path)
+    assert not stale, f"stale or missing in {module.IMG_DIR.name}: {stale}; run {name}.py"
+
+
+def test_every_figure_script_is_listed():
+    """A script drawing with the library is a figure script, and joins the check above."""
+    found = {
+        p.stem
+        for p in TOOLS.glob("draw_*.py")
+        if re.search(r"^from figures[ .]", p.read_text(encoding="utf-8"), re.M)
+    }
+    assert found == set(SCRIPTS)

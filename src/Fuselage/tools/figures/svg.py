@@ -1,0 +1,244 @@
+"""The page every figure is drawn on, and the house style it is drawn in.
+
+**One style sheet, with its sizes as arguments.** The style is written once, here, and embedded
+in every SVG so a figure renders the same on GitHub, in an editor and in a browser, in light and
+dark mode alike (`prefers-color-scheme`). The text sizes are arguments of `style_sheet` and of
+`Svg`, because figures shown at different widths need different sizes. They used to be changed
+by rewriting a module-level string on import, which changed every other figure drawn later in
+the same process.
+
+**Classes, not colors.** Drawing calls name a class (`"red"`, `"ghost"`, `"klbl"`), never a
+color, so dark mode is one block of overrides rather than a choice made at every call. The
+classes:
+
+  * strokes: `sec`, `sec2`, `ink`, `red`, `teal`, `green`, `purple`, `ghost` (gray, dashed),
+    `poly` (purple, dashed), `axis`, `rule` (gray, dotted), `join`, `joinh`, `joinm`, `tick`,
+    `tickm`;
+  * modifiers, written after a stroke class (`"red dash"`): `dash`, `thick`, `thin`;
+  * fills: `secf`, `band`, `dot`, `dotk`, the arrowhead fills `h<color>`, and the faces
+    `face1` to `face3` (ink at three strengths, for the sides of a solid);
+  * text: `lbl` (gray), `klbl` (ink, bold), `plbl` (teal), `nclbl` (purple), `gclbl` (red),
+    `xlbl` (green), `ttl` (a title).
+
+Text is in ink or gray rather than a series color wherever it can be, and a colored label sits
+beside the mark it names.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Sequence
+from pathlib import Path
+
+import numpy as np
+
+#: The default text sizes, in page units: labels, and titles.
+LABEL_PX = 10
+TITLE_PX = 11
+
+_STYLE = """<style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
+text.lbl   { font-family:monospace; font-size:{label}px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:{label}px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:{label}px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:{label}px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:{label}px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:{label}px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:{title}px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+}
+</style>"""
+
+Point = Sequence[float] | np.ndarray
+
+
+def style_sheet(label_px: float = LABEL_PX, title_px: float = TITLE_PX) -> str:
+    """The house style sheet with its text sizes filled in."""
+    return _STYLE.replace("{label}", f"{label_px:g}").replace("{title}", f"{title_px:g}")
+
+
+def _escape(s: str) -> str:
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+class Svg:
+    """One figure: a page `w` by `h` in page units, built up by drawing calls and then saved.
+
+    The calls take page coordinates. Place model coordinates with a `figures.frame.Frame` first.
+    """
+
+    def __init__(
+        self,
+        w: float,
+        h: float,
+        title: str,
+        *,
+        label_px: float = LABEL_PX,
+        title_px: float = TITLE_PX,
+    ) -> None:
+        self.w, self.h, self.title = w, h, title
+        self.items: list[str] = []
+        self.label_px, self.title_px = label_px, title_px
+
+    def add(self, s: str) -> None:
+        """Append raw SVG markup, for an element no method covers."""
+        self.items.append(s)
+
+    def path(self, pts: Iterable[Point], cls: str, close: bool = False) -> None:
+        d = "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in pts) + (" Z" if close else "")
+        self.add(f'<path class="{cls}" d="{d}"/>')
+
+    def polygon(self, pts: Iterable[Point], cls: str) -> None:
+        """A closed outline; give it a fill class such as `secf` or `face1` to shade it."""
+        self.path(pts, cls, close=True)
+
+    def runs(self, pts: Iterable[Point], cls: str) -> None:
+        """A polyline broken wherever a point is NaN, as a plotted series with gaps is."""
+        run: list[Point] = []
+        for p in pts:
+            if np.isnan(p[0]) or np.isnan(p[1]):
+                if run:
+                    self.path(run, cls)
+                run = []
+                continue
+            run.append(p)
+        if run:
+            self.path(run, cls)
+
+    def line(self, a: Point, b: Point, cls: str) -> None:
+        self.add(
+            f'<line class="{cls}" x1="{a[0]:.2f}" y1="{a[1]:.2f}" x2="{b[0]:.2f}" y2="{b[1]:.2f}"/>'
+        )
+
+    def arrow(self, a: Point, b: Point, color: str, head: float = 7) -> None:
+        """A shaft from `a` to `b` with a filled head at `b`; `color` names a stroke class that
+        has an `h<color>` fill (red, teal, green, purple, ink)."""
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        d = b - a
+        length = np.linalg.norm(d)
+        if length < 1e-9:
+            return
+        u = d / length
+        n = np.array([-u[1], u[0]])
+        base = b - u * head
+        self.line(a, base + u * 0.5, color)
+        tri = [b, base + n * head * 0.42, base - n * head * 0.42]
+        self.add(
+            '<path class="h{}" d="M{:.2f},{:.2f} L{:.2f},{:.2f} L{:.2f},{:.2f} Z"/>'.format(
+                color, *tri[0], *tri[1], *tri[2]
+            )
+        )
+
+    def text(self, p: Point, s: str, cls: str = "lbl", anchor: str = "start") -> None:
+        self.add(
+            f'<text class="{cls}" x="{p[0]:.1f}" y="{p[1]:.1f}" text-anchor="{anchor}">'
+            f"{_escape(s)}</text>"
+        )
+
+    def notes(
+        self,
+        origin: Point,
+        lines: Iterable[str],
+        cls: str = "lbl",
+        step: float | None = None,
+        anchor: str = "start",
+    ) -> float:
+        """Lines of text one under another from `origin`; returns the y below the last line.
+
+        `step` defaults to 1.4 times the label size, the spacing the house figures use.
+        """
+        step = 1.4 * self.label_px if step is None else step
+        i = 0
+        for i, s in enumerate(lines, start=1):
+            self.text((origin[0], origin[1] + step * (i - 1)), s, cls, anchor)
+        return origin[1] + step * i
+
+    def dot(self, p: Point, cls: str = "dot", r: float = 2.6) -> None:
+        self.add(f'<circle class="{cls}" cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="{r:.1f}"/>')
+
+    def square(self, p: Point, cls: str, half: float = 4.0) -> None:
+        """A square marker centered on `p`, the second marker shape after `dot`."""
+        self.rect((p[0] - half, p[1] - half), 2 * half, 2 * half, cls)
+
+    def rect(self, corner: Point, w: float, h: float, cls: str) -> None:
+        """An axis-aligned rectangle from its top-left `corner`."""
+        self.add(
+            f'<rect class="{cls}" x="{corner[0]:.1f}" y="{corner[1]:.1f}" '
+            f'width="{w:.1f}" height="{h:.1f}"/>'
+        )
+
+    def dimension(
+        self,
+        a: Point,
+        b: Point,
+        label: str,
+        cls: str = "axis",
+        text_cls: str = "lbl",
+        tick: float = 5.0,
+        gap: float = 8.0,
+    ) -> None:
+        """A dimension line from `a` to `b` with end ticks across it and `label` beside its
+        middle, `gap` to the left of travel."""
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        u = (b - a) / max(np.linalg.norm(b - a), 1e-9)
+        n = np.array([u[1], -u[0]])
+        self.line(a, b, cls)
+        for p in (a, b):
+            self.line(p - n * tick, p + n * tick, cls)
+        mid = (a + b) / 2 + n * gap
+        anchor = "middle" if abs(u[0]) > abs(u[1]) else ("end" if n[0] < 0 else "start")
+        self.text((mid[0], mid[1] + 0.4 * self.label_px), label, text_cls, anchor)
+
+    def markup(self) -> str:
+        body = "\n".join(self.items)
+        return (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" role="img" '
+            f'preserveAspectRatio="xMidYMid meet"><title>{_escape(self.title)}</title>'
+            f"{style_sheet(self.label_px, self.title_px)}\n{body}\n</svg>\n"
+        )
+
+    def save(self, out: Path, name: str) -> Path:
+        out.mkdir(parents=True, exist_ok=True)
+        # The project stores text with Unix endings (.gitattributes); write them on any OS.
+        (out / name).write_text(self.markup(), encoding="utf-8", newline="\n")
+        return out / name

@@ -1,0 +1,189 @@
+"""An x-y plot area: linear or logarithmic axes, ticks, grid lines, series and end labels.
+
+The documents' charts follow one form: one y axis, recessive gray axes and grid, series drawn
+as lines with a second encoding (a marker shape or a dash) and named by a label at the line's
+end rather than by a legend. Three scripts each wrote that form for themselves, with a
+logarithmic variant in one; `Axes` is the one copy. The defaults below are the spacing those
+figures used, so a chart drawn with them matches the rest.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
+
+from figures.svg import Svg
+
+#: Page lengths: a tick mark, and the gaps from an axis to its tick labels and its title.
+TICK = 5.0
+X_LABEL_GAP = 19.0
+Y_LABEL_GAP = 8.0
+X_TITLE_GAP = 40.0
+Y_TITLE_GAP = 14.0
+
+
+def nice_step(limit: float, count: float = 2.0) -> float:
+    """A round tick spacing -- 1, 2, 2.5 or 5 times a power of ten -- that puts about `count`
+    ticks between zero and `limit`."""
+    raw = limit / count
+    mag = 10 ** math.floor(math.log10(raw))
+    for m in (1, 2, 2.5, 5, 10):
+        if m * mag >= raw:
+            return m * mag
+    return 10 * mag
+
+
+@dataclass(frozen=True)
+class Scale:
+    """One axis: model range `lo` to `hi` onto page range `p0` to `p1`, optionally log10."""
+
+    lo: float
+    hi: float
+    p0: float
+    p1: float
+    log: bool = False
+
+    def __call__(self, v: float) -> float:
+        if self.log:
+            f = (math.log10(v) - math.log10(self.lo)) / (math.log10(self.hi) - math.log10(self.lo))
+        else:
+            f = (v - self.lo) / (self.hi - self.lo)
+        return self.p0 + f * (self.p1 - self.p0)
+
+
+class Axes:
+    """A plot area in `box` = (left, top, width, height), page units, showing `x_range` by
+    `y_range` in model units."""
+
+    def __init__(
+        self,
+        svg: Svg,
+        box: tuple[float, float, float, float],
+        x_range: tuple[float, float],
+        y_range: tuple[float, float],
+        *,
+        x_log: bool = False,
+        y_log: bool = False,
+    ) -> None:
+        self.svg = svg
+        self.left, self.top, self.width, self.height = box
+        self.x = Scale(x_range[0], x_range[1], self.left, self.left + self.width, x_log)
+        self.y = Scale(y_range[0], y_range[1], self.top + self.height, self.top, y_log)
+
+    @property
+    def bottom(self) -> float:
+        return self.top + self.height
+
+    @property
+    def right(self) -> float:
+        return self.left + self.width
+
+    def at(self, x: float, y: float) -> tuple[float, float]:
+        """The page point of model point (x, y)."""
+        return (self.x(x), self.y(y))
+
+    # ------------------------------------------------------------------ frame, ticks and grid
+    def frame(self, left: bool = True) -> None:
+        """The x axis along the bottom and, unless `left` is False, the y axis up the left."""
+        self.svg.line((self.left, self.bottom), (self.right, self.bottom), "axis")
+        if left:
+            self.svg.line((self.left, self.bottom), (self.left, self.top), "axis")
+
+    def x_ticks(
+        self,
+        ticks: Iterable[float],
+        fmt: Callable[[float], str] = "{:g}".format,
+        gap: float = X_LABEL_GAP,
+        labeled: bool = True,
+    ) -> None:
+        """Tick marks below the x axis, each labeled underneath unless `labeled` is False."""
+        for t in ticks:
+            px = self.x(t)
+            self.svg.line((px, self.bottom), (px, self.bottom + TICK), "axis")
+            if labeled:
+                self.svg.text((px, self.bottom + gap), fmt(t), "lbl", "middle")
+
+    def y_ticks(
+        self,
+        ticks: Iterable[float],
+        fmt: Callable[[float], str] = "{:g}".format,
+        gap: float = Y_LABEL_GAP,
+        grid: bool = False,
+        grid_cls: str = "rule",
+    ) -> None:
+        """Tick marks left of the y axis, labeled to their left; with `grid`, a line across the
+        plot at each (dotted, unless `grid_cls` says otherwise) instead of a tick mark."""
+        for t in ticks:
+            py = self.y(t)
+            if grid:
+                self.svg.line((self.left, py), (self.right, py), grid_cls)
+            else:
+                self.svg.line((self.left - TICK, py), (self.left, py), "axis")
+            self.svg.text((self.left - gap, py + 0.4 * self.svg.label_px), fmt(t), "lbl", "end")
+
+    def x_grid(self, ticks: Iterable[float], cls: str = "rule") -> None:
+        """A line up the plot at each x, unlabeled; label them with `x_ticks` or by hand."""
+        for t in ticks:
+            self.svg.line((self.x(t), self.bottom), (self.x(t), self.top), cls)
+
+    def x_title(self, s: str, gap: float = X_TITLE_GAP) -> None:
+        self.svg.text((self.left + self.width / 2, self.bottom + gap), s, "lbl", "middle")
+
+    def y_title(self, s: str, gap: float = Y_TITLE_GAP) -> None:
+        """The y axis's name, above its top end, read horizontally."""
+        self.svg.text((self.left, self.top - gap), s, "lbl")
+
+    def axes(
+        self,
+        x_ticks: Iterable[float],
+        y_ticks: Iterable[float],
+        x_title: str,
+        y_title: str,
+        *,
+        grid: bool = False,
+    ) -> None:
+        """The whole frame in the house form. Plain: both axes with ticks. With `grid`: a dotted
+        rule across the plot at each y tick and no y axis line, for a logarithmic scale whose
+        decades the reader reads across to."""
+        if grid:
+            self.y_ticks(y_ticks, grid=True)
+            self.x_ticks(x_ticks)
+            self.frame(left=False)
+        else:
+            self.frame()
+            self.x_ticks(x_ticks)
+            self.y_ticks(y_ticks)
+        self.x_title(x_title)
+        self.y_title(y_title)
+
+    # ------------------------------------------------------------------ data
+    def series(self, xs: Sequence[float], ys: Sequence[float], cls: str) -> None:
+        """A line through the points, broken at any NaN y."""
+        self.svg.runs([self.at(x, y) for x, y in zip(xs, ys, strict=True)], cls)
+
+    def line(self, a: tuple[float, float], b: tuple[float, float], cls: str) -> None:
+        """A straight line between two model points, such as a reference level."""
+        self.svg.line(self.at(*a), self.at(*b), cls)
+
+    def level(self, y: float, cls: str) -> None:
+        """A horizontal reference line across the whole plot at model `y`."""
+        self.svg.line((self.left, self.y(y)), (self.right, self.y(y)), cls)
+
+    def markers(
+        self, xs: Sequence[float], ys: Sequence[float], shape: str, cls: str, size: float = 4.0
+    ) -> None:
+        """A marker at each point: `shape` is "dot" or "square", `size` its half width."""
+        for x, y in zip(xs, ys, strict=True):
+            p = self.at(x, y)
+            if shape == "square":
+                self.svg.square(p, cls, size)
+            else:
+                self.svg.dot(p, cls, size)
+
+    def end_label(
+        self, x: float, y: float, s: str, cls: str = "klbl", dx: float = 10.0, dy: float = 4.0
+    ) -> None:
+        """A series' name beside its last point, in place of a legend entry."""
+        px, py = self.at(x, y)
+        self.svg.text((px + dx, py + dy), s, cls)

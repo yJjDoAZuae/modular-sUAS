@@ -21,6 +21,12 @@
 .hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
 .dot    { fill:#7a5ea8; stroke:none; }
 .dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
 text.lbl   { font-family:monospace; font-size:15px; fill:#5d6f79; }
 text.klbl  { font-family:monospace; font-size:15px; fill:#101619; font-weight:600; }
 text.plbl  { font-family:monospace; font-size:15px; fill:#0b6e80; font-weight:600; }
@@ -31,6 +37,7 @@ text.ttl   { font-family:monospace; font-size:16px; fill:#5d6f79; font-weight:60
 @media (prefers-color-scheme: dark) {
   .sec, .ink { stroke:#dce6ea; }
   .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
   .sec2, .purple, .poly { stroke:#b39ae0; }
   .ghost, .join, .axis, .rule { stroke:#5b6f79; }
   .joinh, .tick, .red { stroke:#ff6f5e; }
@@ -46,23 +53,29 @@ text.ttl   { font-family:monospace; font-size:16px; fill:#5d6f79; font-weight:60
 </style>
 <line class="axis" x1="130.00" y1="380.00" x2="640.00" y2="380.00"/>
 <line class="axis" x1="130.00" y1="380.00" x2="130.00" y2="50.00"/>
-<line class="rule" x1="126.00" y1="380.00" x2="640.00" y2="380.00"/>
-<text class="lbl" x="122.0" y="385.0" text-anchor="end">10^-2 mm</text>
-<line class="rule" x1="126.00" y1="314.00" x2="640.00" y2="314.00"/>
-<text class="lbl" x="122.0" y="319.0" text-anchor="end">10^0 mm</text>
-<line class="rule" x1="126.00" y1="248.00" x2="640.00" y2="248.00"/>
-<text class="lbl" x="122.0" y="253.0" text-anchor="end">10^2 mm</text>
-<line class="rule" x1="126.00" y1="182.00" x2="640.00" y2="182.00"/>
-<text class="lbl" x="122.0" y="187.0" text-anchor="end">10^4 mm</text>
-<line class="rule" x1="126.00" y1="116.00" x2="640.00" y2="116.00"/>
-<text class="lbl" x="122.0" y="121.0" text-anchor="end">10^6 mm</text>
-<line class="rule" x1="126.00" y1="50.00" x2="640.00" y2="50.00"/>
-<text class="lbl" x="122.0" y="55.0" text-anchor="end">10^8 mm</text>
+<line class="rule" x1="130.00" y1="380.00" x2="640.00" y2="380.00"/>
+<text class="lbl" x="122.0" y="386.0" text-anchor="end">10^-2 mm</text>
+<line class="rule" x1="130.00" y1="314.00" x2="640.00" y2="314.00"/>
+<text class="lbl" x="122.0" y="320.0" text-anchor="end">10^0 mm</text>
+<line class="rule" x1="130.00" y1="248.00" x2="640.00" y2="248.00"/>
+<text class="lbl" x="122.0" y="254.0" text-anchor="end">10^2 mm</text>
+<line class="rule" x1="130.00" y1="182.00" x2="640.00" y2="182.00"/>
+<text class="lbl" x="122.0" y="188.0" text-anchor="end">10^4 mm</text>
+<line class="rule" x1="130.00" y1="116.00" x2="640.00" y2="116.00"/>
+<text class="lbl" x="122.0" y="122.0" text-anchor="end">10^6 mm</text>
+<line class="rule" x1="130.00" y1="50.00" x2="640.00" y2="50.00"/>
+<text class="lbl" x="122.0" y="56.0" text-anchor="end">10^8 mm</text>
+<line class="axis" x1="130.00" y1="380.00" x2="130.00" y2="385.00"/>
 <text class="lbl" x="130.0" y="402.0" text-anchor="middle">0</text>
+<line class="axis" x1="232.00" y1="380.00" x2="232.00" y2="385.00"/>
 <text class="lbl" x="232.0" y="402.0" text-anchor="middle">2</text>
+<line class="axis" x1="334.00" y1="380.00" x2="334.00" y2="385.00"/>
 <text class="lbl" x="334.0" y="402.0" text-anchor="middle">4</text>
+<line class="axis" x1="436.00" y1="380.00" x2="436.00" y2="385.00"/>
 <text class="lbl" x="436.0" y="402.0" text-anchor="middle">8</text>
+<line class="axis" x1="538.00" y1="380.00" x2="538.00" y2="385.00"/>
 <text class="lbl" x="538.0" y="402.0" text-anchor="middle">16</text>
+<line class="axis" x1="640.00" y1="380.00" x2="640.00" y2="385.00"/>
 <text class="lbl" x="640.0" y="402.0" text-anchor="middle">32</text>
 <text class="lbl" x="385.0" y="426.0" text-anchor="middle">stations added to the span</text>
 <path class="teal" d="M130.00,305.56 L232.00,309.52 L334.00,317.40 L436.00,327.11 L538.00,336.56 L640.00,346.11"/>

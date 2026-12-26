@@ -34,7 +34,6 @@ Writes `doc/design/img/oml_construction/*.svg` by default.
 
 from __future__ import annotations
 
-import argparse
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -45,7 +44,11 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-from draw_oml_loft import Svg  # noqa: E402
+from figures import figure_set  # noqa: E402
+from figures.chart import Axes  # noqa: E402
+from figures.frame import Frame  # noqa: E402
+from figures.geometry import bezier_points, section_points  # noqa: E402
+from figures.svg import Svg  # noqa: E402
 from oml import definition as od  # noqa: E402
 from oml import sections as sc  # noqa: E402
 from oml import spiral as sp  # noqa: E402
@@ -150,15 +153,6 @@ _CLASS_STYLE = {INTENT: "teal", CURVE: "purple", FITTED: "red", PUBLISHED: "gree
 _CLASS_TEXT = {INTENT: "plbl", CURVE: "nclbl", FITTED: "gclbl", PUBLISHED: "xlbl"}
 
 
-def outline(section: sc.Section, n: int = 40) -> np.ndarray:
-    """Points around a section, segment by segment, as the construction evaluates it."""
-    if section.is_point:
-        return np.zeros((1, 2))
-    return np.array(
-        [g.point(f) for g in section.segments for f in np.linspace(0.0, 1.0, n, endpoint=False)]
-    )
-
-
 def fig_section_types(out: Path) -> Path:
     W, H = 900, 420
     svg = Svg(
@@ -171,7 +165,7 @@ def fig_section_types(out: Path) -> Path:
     cols = 5
     for n, (name, values, kind, build) in enumerate(SECTION_TYPES):
         cx, cy = 90 + 180 * (n % cols), 120 + 175 * (n // cols)
-        pts = outline(build())
+        pts = section_points(build())
         svg.line((cx - 62, cy), (cx + 62, cy), "join")
         svg.line((cx, cy - 52), (cx, cy + 52), "join")
         if len(pts) == 1:
@@ -335,7 +329,7 @@ def fig_fuse_by_halves(out: Path) -> Path:
 
 
 # ---------------------------------------------------------------- 3.3, the loft's layout and field
-NOSE_CIRCLE_R = 0.0425  # nose station 2
+NOSE_CIRCLE_R_M = 0.0425  # nose station 2
 NOSE_SQUARE_HALF, NOSE_SQUARE_R = 0.05, 0.01  # nose station 3
 
 
@@ -365,8 +359,7 @@ def fig_pieces(out: Path) -> Path:
     lengths, turns = matched_pieces()
     side, corner = lengths[0], lengths[1]
 
-    def to(q):
-        return (ox + q[0] * MM * k, oy - q[1] * MM * k)
+    to = Frame(ox, oy, MM * k)
 
     def square_at(piece: int, f: float) -> np.ndarray:
         if piece == 0:  # right half side, upward
@@ -379,7 +372,7 @@ def fig_pieces(out: Path) -> Path:
 
     def circle_at(piece: int, f: float) -> np.ndarray:
         a = sum(turns[:piece]) + turns[piece] * f
-        return NOSE_CIRCLE_R * np.array([np.cos(a), np.sin(a)])
+        return NOSE_CIRCLE_R_M * np.array([np.cos(a), np.sin(a)])
 
     colors = ("teal", "red", "teal")
     for piece in range(3):
@@ -404,12 +397,12 @@ def fig_pieces(out: Path) -> Path:
     deg = [np.degrees(t) for t in turns]
     p = to(circle_at(0, 0.5))
     svg.text(
-        (p[0] - 6, p[1]), f"{deg[0]:.1f}° = {NOSE_CIRCLE_R * turns[0] * MM:.1f} mm", "plbl", "end"
+        (p[0] - 6, p[1]), f"{deg[0]:.1f}° = {NOSE_CIRCLE_R_M * turns[0] * MM:.1f} mm", "plbl", "end"
     )
     p = to(circle_at(1, 0.5))
     svg.text(
         (p[0] - 8, p[1] + 2),
-        f"{deg[1]:.1f}° = {NOSE_CIRCLE_R * turns[1] * MM:.1f} mm",
+        f"{deg[1]:.1f}° = {NOSE_CIRCLE_R_M * turns[1] * MM:.1f} mm",
         "gclbl",
         "end",
     )
@@ -427,8 +420,7 @@ def fig_pieces(out: Path) -> Path:
         "black: the joints, joined piece to piece",
         "gray: points at equal fractions of each piece",
     ]
-    for j, s in enumerate(rows):
-        svg.text((tx, 58 + 13 * j), s, "lbl")
+    svg.notes((tx, 58), rows, "lbl", step=13)
     return svg.save(out, "pieces.svg")
 
 
@@ -568,8 +560,7 @@ def fig_spiral_corner(out: Path) -> Path:
     k = 120.0  # px per R
     ox, oy = 170, 330
 
-    def to(q):
-        return (ox + q[0] * k, oy - q[1] * k)
+    to = Frame(ox, oy, k)
 
     T = shape.setback
     svg.line(to((-0.4, 0)), to((0, 0)), "ink")
@@ -609,11 +600,10 @@ def fig_spiral_corner(out: Path) -> Path:
     plain_len = np.pi / 2
     span = (-0.5 - total / 2, 0.5 + total / 2)
 
-    def tp(si, ki):
-        return (x0 + w * (si - span[0]) / (span[1] - span[0]), y0 + h * (1.15 - ki) / 1.25)
-
-    svg.line(tp(span[0], 0), tp(span[1], 0), "rule")
-    svg.line(tp(span[0], 1), tp(span[1], 1), "join")
+    chart = Axes(svg, (x0, y0, w, h), span, (-0.1, 1.15))
+    tp = chart.at
+    chart.level(0, "rule")
+    chart.level(1, "join")
     svg.text((x0 - 4, tp(0, 1)[1] + 4), "1/R", "lbl", "end")
     svg.text((x0 - 4, tp(0, 0)[1] + 4), "0", "lbl", "end")
     sc_ = s - total / 2
@@ -645,23 +635,22 @@ def fig_spiral_corner(out: Path) -> Path:
         "dashed: the plain 90° corner of radius R,",
         "whose curvature jumps from 0 to 1/R",
     ]
-    for j, line in enumerate(notes):
-        svg.text((x0, 30 + 13 * j), line, "lbl")
+    svg.notes((x0, 30), notes, "lbl", step=13)
     return svg.save(out, "spiral_corner.svg")
 
 
 # ---------------------------------------------------------------- 3.7, blending at equal parameter
-BLEND_CIRCLE_R = 0.05  # m, the worked example of oml_loft.md section 2.1
-BLEND_HALF = 0.05  # m, half the 0.1 m square
-BLEND_CORNER_R = 0.01  # m
+BLEND_CIRCLE_R_M = 0.05  # m, the worked example of oml_loft.md section 2.1
+BLEND_HALF_M = 0.05  # m, half the 0.1 m square
+BLEND_CORNER_R_M = 0.01  # m
 
 
 def blend_quarters(v: np.ndarray, thirds: bool) -> tuple[np.ndarray, np.ndarray]:
     """A quarter circle parameterized by angle, and a quarter of the rounded square parameterized
     either by arc length or with each of its three pieces given a third of v, each at v in [0, 1]."""
-    a = BLEND_CIRCLE_R * np.column_stack([np.cos(v * np.pi / 2), np.sin(v * np.pi / 2)])
-    side = BLEND_HALF - BLEND_CORNER_R
-    arc = BLEND_CORNER_R * np.pi / 2
+    a = BLEND_CIRCLE_R_M * np.column_stack([np.cos(v * np.pi / 2), np.sin(v * np.pi / 2)])
+    side = BLEND_HALF_M - BLEND_CORNER_R_M
+    arc = BLEND_CORNER_R_M * np.pi / 2
     total = 2 * side + arc
     if thirds:
         breaks, lengths = (1 / 3, 2 / 3), (side, arc, side)
@@ -680,11 +669,11 @@ def blend_quarters(v: np.ndarray, thirds: bool) -> tuple[np.ndarray, np.ndarray]
     on_first = s <= side
     on_arc = (s > side) & (s < side + arc)
     on_last = s >= side + arc
-    k[on_first] = np.column_stack([np.full(on_first.sum(), BLEND_HALF), s[on_first]])
-    ang = (s[on_arc] - side) / BLEND_CORNER_R
-    k[on_arc] = side + BLEND_CORNER_R * np.column_stack([np.cos(ang), np.sin(ang)])
+    k[on_first] = np.column_stack([np.full(on_first.sum(), BLEND_HALF_M), s[on_first]])
+    ang = (s[on_arc] - side) / BLEND_CORNER_R_M
+    k[on_arc] = side + BLEND_CORNER_R_M * np.column_stack([np.cos(ang), np.sin(ang)])
     k[on_last] = np.column_stack(
-        [side - (s[on_last] - side - arc), np.full(on_last.sum(), BLEND_HALF)]
+        [side - (s[on_last] - side - arc), np.full(on_last.sum(), BLEND_HALF_M)]
     )
     return a, k
 
@@ -816,9 +805,9 @@ def fig_transition_ramps(out: Path) -> Path:
     x0, y0, w, h = 540, 80, 320, 210
     lo, hi = 0.4, 1.25
 
-    def tp(si, ri):
-        return (x0 + w * si, y0 + h * (hi - ri) / (hi - lo))
-
+    chart = Axes(svg, (x0, y0, w, h), (0.0, 1.0), (lo, hi))
+    tp = chart.at
+    shape = Frame(ox, oy, k)
     svg.line(tp(0, lo), tp(1, lo), "rule")
     svg.line(tp(0, lo), tp(0, hi), "rule")
     svg.path([tp(0, 1), tp(1, 1)], "ghost")
@@ -833,11 +822,11 @@ def fig_transition_ramps(out: Path) -> Path:
     svg.text((ox, 40), "shape, in units of R, from where it leaves the side", "plbl")
     for j, length in enumerate(RAMP_LENGTHS_R):
         pts, s, ratio, peak = transition_ramp(length)
-        svg.path([(ox + p[0] * k, oy - p[1] * k) for p in pts], classes[j])
-        end = pts[-1]
-        svg.dot((ox + end[0] * k, oy - end[1] * k), "dotk")
-        svg.path([tp(a, b) for a, b in zip(s, ratio, strict=True)], classes[j])
-        svg.text((ox + end[0] * k + 8, oy - end[1] * k - 8), f"L_t = {length:g} R", labels[j])
+        svg.path(shape.all(pts), classes[j])
+        end = shape(pts[-1])
+        svg.dot(end, "dotk")
+        chart.series(s, ratio, classes[j])
+        svg.text((end[0] + 8, end[1] - 8), f"L_t = {length:g} R", labels[j])
         svg.text(
             (x0 + 8, tp(0, lo)[1] - 50 + 14 * j), f"L_t = {length:g} R: peak {peak:.3f}", labels[j]
         )
@@ -845,7 +834,7 @@ def fig_transition_ramps(out: Path) -> Path:
 
 
 # ---------------------------------------------------------------- 3.9, the revolved cross-section
-REVOLVED_SECTION = (0.1, 0.05)  # m, the ellipse drawn: width along the axis, height across it
+REVOLVED_SECTION_M = (0.1, 0.05)  # m, the ellipse drawn: width along the axis, height across it
 REVOLVED_DIAMETER_M = 0.12
 REVOLVED_ANGLE_RAD = np.radians(10.0)
 
@@ -876,7 +865,7 @@ def fig_revolved_modes(out: Path) -> Path:
         "an ellipse section in the plane through the axis: its upper half swept into a spheroid, and "
         "all of it held half the diameter off the axis and swept into a ring, untilted and tilted",
     )
-    section = od.Ellipse(*REVOLVED_SECTION)
+    section = od.Ellipse(*REVOLVED_SECTION_M)
     k = 1500.0
     panels = [
         ("upper mode", od.Revolved(od.RevolvedMode.UPPER, section)),
@@ -933,15 +922,6 @@ def fig_revolved_modes(out: Path) -> Path:
 AIRFOIL_CHORD_M = 0.1
 
 
-def bezier_points(poles: np.ndarray, t: np.ndarray) -> np.ndarray:
-    """A polynomial Bezier span's points at each t."""
-    from math import comb
-
-    deg = len(poles) - 1
-    basis = np.column_stack([comb(deg, i) * t**i * (1 - t) ** (deg - i) for i in range(deg + 1)])
-    return basis @ poles
-
-
 def naca_0012_upper() -> np.ndarray:
     """The NACA 0012's upper surface as `oml.airfoil` builds it: one Bezier span in s = sqrt(x)."""
     from oml import airfoil
@@ -969,8 +949,7 @@ def fig_airfoil_construction(out: Path) -> Path:
     ox, oy = 50, 150
     poles = naca_0012_upper()
 
-    def ta(q):
-        return (ox + q[0] * k, oy - q[1] * k)
+    ta = Frame(ox, oy, k)
 
     pts = bezier_points(poles, np.linspace(0, 1, 300))
     svg.line((ox - 5, oy), (ox + AIRFOIL_CHORD_M * k + 5, oy), "axis")
@@ -992,8 +971,7 @@ def fig_airfoil_construction(out: Path) -> Path:
     line = ml.four_digit(camber, position)
     lower, upper = airfoil.surfaces(od.Naca4Digit(AIRFOIL_CHORD_M, 0.12, False, camber, position))
 
-    def tb(q):
-        return (ox2 + q[0] * k, oy2 - q[1] * k)
+    tb = Frame(ox2, oy2, k)
 
     svg.line((ox2 - 5, oy2), (ox2 + AIRFOIL_CHORD_M * k + 5, oy2), "axis")
     for side in (lower, upper):
@@ -1061,8 +1039,7 @@ def fig_other_bodies(out: Path) -> Path:
     k = 330.0
     ox, oy = 40, 150
 
-    def ta(q):
-        return (ox + q[0] * k, oy - q[1] * k)
+    ta = Frame(ox, oy, k)
 
     svg.line((ox - 10, oy), (ox + POD[0] * k + 10, oy), "axis")
     for span in pd.outline_m(pod):
@@ -1149,16 +1126,11 @@ FIGURES = (
 
 def draw_all(out: Path = IMG_DIR) -> list[Path]:
     """Write every figure of oml.md section 3 into `out`."""
-    return [figure(out) for figure in FIGURES]
+    return figure_set.draw(FIGURES, out)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--out", type=Path, default=IMG_DIR, help="directory to write the SVGs to")
-    args = parser.parse_args(argv)
-    for path in draw_all(args.out):
-        print(path)
-    return 0
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
 
 
 if __name__ == "__main__":

@@ -15,7 +15,6 @@ Writes `doc/design/img/oml_use/*.svg` by default.
 
 from __future__ import annotations
 
-import argparse
 import math
 import sys
 from pathlib import Path
@@ -26,7 +25,9 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-from draw_oml_loft import Svg  # noqa: E402
+from figures import figure_set  # noqa: E402
+from figures.frame import Frame  # noqa: E402
+from figures.svg import Svg  # noqa: E402
 from oml import definition as od  # noqa: E402
 from oml import sections as sc  # noqa: E402
 
@@ -155,8 +156,7 @@ def fig_wall_erosion(out: Path) -> Path:
     # A: a smooth stretch: points moved inward by the wall.
     ox, oy, k = 40, 250, 52.0
 
-    def ta(q):
-        return (ox + q[0] * k, oy - q[1] * k)
+    ta = Frame(ox, oy, k)
 
     s = np.linspace(0.0, 1.0, 13)
     curve = np.column_stack([4.6 * s, 2.2 * np.sin(np.pi * s * 0.9)])
@@ -173,8 +173,7 @@ def fig_wall_erosion(out: Path) -> Path:
     a = math.radians(40.0)
     ox, oy, k = 360, 270, 52.0
 
-    def tb(q):
-        return (ox + q[0] * k, oy - q[1] * k)
+    tb = Frame(ox, oy, k)
 
     corner = np.array([2.6, 0.0])
     ahead = np.array([math.cos(a), math.sin(a)])
@@ -200,8 +199,7 @@ def fig_wall_erosion(out: Path) -> Path:
     # C: a convex stretch curving tighter than the wall.
     ox, oy, k = 790, 215, 95.0
 
-    def tc(q):
-        return (ox + q[0] * k, oy - q[1] * k)
+    tc = Frame(ox, oy, k)
 
     r = 0.5 * eta
     ang = np.linspace(math.radians(20), math.radians(160), 9)
@@ -237,17 +235,11 @@ FIGURES = (fig_curvature_comb, fig_wall_erosion)
 
 def draw_all(out: Path = IMG_DIR) -> list[Path]:
     """Write every figure of oml.md section 7 and its Integration section into `out`."""
-    out.mkdir(parents=True, exist_ok=True)
-    return [figure(out) for figure in FIGURES]
+    return figure_set.draw(FIGURES, out)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--out", type=Path, default=IMG_DIR, help="directory to write the SVGs to")
-    args = parser.parse_args(argv)
-    for path in draw_all(args.out):
-        print(path)
-    return 0
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
 
 
 if __name__ == "__main__":

@@ -725,6 +725,16 @@ to see a construction before reading the paragraph about it.
 - **Draw from real values.** Dimensioned figures are generated from the actual parameters or
   measured geometry (SVG from a script, or a render from OpenSCAD or FreeCAD), not sketched by
   eye. A schematic that is not to scale says so in its caption.
+- **Draw with the figure library, from a tracked script.** A computed figure comes from a script
+  `src/Fuselage/tools/draw_<topic>.py` built on the library in `src/Fuselage/tools/figures/`:
+  `svg` for the page and the house style (light and dark), `frame` to place model coordinates,
+  `chart` for plots, `geometry` for sampling shapes, and `figure_set` for the script's
+  `draw_all` and command line. A script keeps only its data and where its labels go; a drawing
+  helper that a second figure needs goes into the library, not into a copy.
+  `tests/test_figure_scripts.py` lists every such script and fails when a committed figure is
+  not what its script draws, so a figure is redrawn and committed with the change that moves it.
+  A one-off script in a scratch directory is not a source: its figure cannot be checked or
+  redrawn.
 - **Caption every figure.** One or two sentences under it: what it shows, the parameter set
   (for example $U = 1$), the units (millimeters for anything on the OpenSCAD path), and which
   parts are measured and which are schematic.

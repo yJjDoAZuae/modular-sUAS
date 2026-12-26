@@ -16,8 +16,6 @@ Writes `doc/design/img/oml_why/*.svg` by default.
 
 from __future__ import annotations
 
-import argparse
-import math
 import sys
 from pathlib import Path
 
@@ -25,7 +23,9 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-from draw_oml_loft import Svg  # noqa: E402
+from figures import figure_set  # noqa: E402
+from figures.chart import Axes  # noqa: E402
+from figures.svg import Svg  # noqa: E402
 
 IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "oml_why"
 
@@ -47,40 +47,8 @@ TAIL_CORNER_MM = 10.0
 WALL_MM = 0.6
 
 
-class LogChart:
-    """A plot area with a linear x axis and a logarithmic y axis, in SVG units."""
-
-    def __init__(self, svg: Svg, box, x_range, y_range) -> None:
-        self.svg, (self.x0, self.y0, self.w, self.h) = svg, box
-        self.xr, self.yr = x_range, (math.log10(y_range[0]), math.log10(y_range[1]))
-
-    def at(self, x: float, y: float) -> tuple[float, float]:
-        fx = (x - self.xr[0]) / (self.xr[1] - self.xr[0])
-        fy = (math.log10(y) - self.yr[0]) / (self.yr[1] - self.yr[0])
-        return (self.x0 + fx * self.w, self.y0 + self.h * (1.0 - fy))
-
-    def axes(self, x_ticks, y_ticks, x_label: str, y_label: str) -> None:
-        svg = self.svg
-        for y in y_ticks:
-            a, b = self.at(self.xr[0], y), self.at(self.xr[1], y)
-            svg.line(a, b, "rule")
-            svg.text((a[0] - 8, a[1] + 4), f"{y:g}", "lbl", "end")
-        for x in x_ticks:
-            p = self.at(x, 10 ** self.yr[0])
-            svg.line(p, (p[0], p[1] + 5), "axis")
-            svg.text((p[0], p[1] + 19), f"{x:g}", "lbl", "middle")
-        svg.line(
-            self.at(self.xr[0], 10 ** self.yr[0]), self.at(self.xr[1], 10 ** self.yr[0]), "axis"
-        )
-        svg.text((self.x0 + self.w / 2, self.y0 + self.h + 40), x_label, "lbl", "middle")
-        svg.text((self.x0, self.y0 - 14), y_label, "lbl")
-
-
-def _square(svg: Svg, p, cls: str, half: float = 4.0) -> None:
-    svg.add(
-        f'<rect class="{cls}" x="{p[0] - half:.1f}" y="{p[1] - half:.1f}" '
-        f'width="{2 * half:.1f}" height="{2 * half:.1f}"/>'
-    )
+#: Both charts' plot area: left, top, width and height in page units.
+PLOT_BOX = (110, 50, 600, 260)
 
 
 def fig_nose_ridge(out: Path) -> Path:
@@ -92,12 +60,13 @@ def fig_nose_ridge(out: Path) -> Path:
         "radius) midway along the blend, against the corner's own curvature, which never exceeds "
         "0.038 per mm",
     )
-    chart = LogChart(svg, (110, 50, 600, 260), (0.0, 160.0), (0.005, 1.5))
+    chart = Axes(svg, PLOT_BOX, (0.0, 160.0), (0.005, 1.5), y_log=True)
     chart.axes(
         (0, 25, 50, 75, 100, 125, 150),
         (0.01, 0.1, 1),
         "distance from the tip, mm (U = 3)",
         "curvature across the section, 1/mm (log scale)",
+        grid=True,
     )
     junction = [chart.at(x, k) for x, k, _ in NOSE_RIDGE]
     corner = [chart.at(x, c) for x, _, c in NOSE_RIDGE]
@@ -106,7 +75,7 @@ def fig_nose_ridge(out: Path) -> Path:
     for p in junction:
         svg.dot(p, "hred", 4.0)
     for p in corner:
-        _square(svg, p, "hteal")
+        svg.square(p, "hteal")
     peak = chart.at(58.0, 0.83)
     svg.text((peak[0] + 12, peak[1] + 20), "0.83 /mm: a 1.2 mm radius", "lbl")
     end_j, end_c = junction[-1], corner[-1]
@@ -126,12 +95,13 @@ def fig_tail_radii(out: Path) -> Path:
         "the tail's tightest radius along its cell, falling from near the intended 10 mm corner to "
         "0.14 mm, below the 0.6 mm wall from 42 mm aft",
     )
-    chart = LogChart(svg, (110, 50, 600, 260), (0.0, 96.0), (0.1, 20.0))
+    chart = Axes(svg, PLOT_BOX, (0.0, 96.0), (0.1, 20.0), y_log=True)
     chart.axes(
         (0, 16, 32, 48, 64, 80, 96),
         (0.1, 1, 10),
         "distance aft of the cell's forward end, mm (U = 1)",
         "tightest radius in the surface, mm (log scale)",
+        grid=True,
     )
     for value, words in ((TAIL_CORNER_MM, "intended corner, 10 mm"), (WALL_MM, "wall, 0.6 mm")):
         a, b = chart.at(0.0, value), chart.at(96.0, value)
@@ -139,10 +109,7 @@ def fig_tail_radii(out: Path) -> Path:
         svg.text((b[0] + 8, b[1] + 4), words, "lbl")
     (xa, xb), (ra, rb) = TAIL_FIRST_ROW
     (u0, v1), (u1, v0) = chart.at(xa, rb), chart.at(xb, ra)
-    svg.add(
-        f'<rect class="hred" x="{u0:.1f}" y="{v1:.1f}" width="{u1 - u0:.1f}" '
-        f'height="{max(v0 - v1, 3.0):.1f}"/>'
-    )
+    svg.rect((u0, v1), u1 - u0, max(v0 - v1, 3.0), "hred")
     points = [chart.at(x, r) for x, r in TAIL_RADII]
     svg.path([chart.at(xb, (ra + rb) / 2), *points], "red")
     for p in points:
@@ -167,17 +134,11 @@ FIGURES = (fig_nose_ridge, fig_tail_radii)
 
 def draw_all(out: Path = IMG_DIR) -> list[Path]:
     """Write every figure of oml.md section 1 into `out`."""
-    out.mkdir(parents=True, exist_ok=True)
-    return [figure(out) for figure in FIGURES]
+    return figure_set.draw(FIGURES, out)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--out", type=Path, default=IMG_DIR, help="directory to write the SVGs to")
-    args = parser.parse_args(argv)
-    for path in draw_all(args.out):
-        print(path)
-    return 0
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
 
 
 if __name__ == "__main__":

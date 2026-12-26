@@ -1,0 +1,219 @@
+"""Tests for the figure library, `tools/figures`.
+
+Every document figure is drawn through these functions, so a fault here is a fault in every
+figure at once. The tests pin the behavior the figure scripts rely on: the page transform's
+direction and inverse, the chart scales, where blocks of text and markers land, that text is
+escaped, that the style sheet's sizes are per figure, and that the committed-copy check sees a
+missing or changed figure.
+"""
+
+import math
+import re
+import xml.etree.ElementTree as ET
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+from figures import figure_set, geometry
+from figures.chart import Axes, Scale, nice_step
+from figures.frame import Frame, Isometric, Oblique
+from figures.svg import Svg, style_sheet
+
+SVG_NS = "{http://www.w3.org/2000/svg}"
+
+
+# ---------------------------------------------------------------- svg
+def test_style_sheet_sizes_are_per_figure_and_leave_the_default_alone():
+    big = style_sheet(15, 16)
+    assert "font-size:15px" in big and "font-size:16px" in big and "font-size:10px" not in big
+    assert "font-size:10px" in style_sheet() and "font-size:11px" in style_sheet()
+    assert "{label}" not in big and "{title}" not in big
+
+
+def test_figures_with_different_sizes_do_not_change_each_other():
+    """The sizes used to be set by rewriting a shared string on import."""
+    a, b = Svg(10, 10, "a", label_px=15), Svg(10, 10, "b")
+    assert "font-size:15px" in a.markup() and "font-size:15px" not in b.markup()
+
+
+def test_text_and_title_are_escaped_and_the_markup_parses(tmp_path):
+    svg = Svg(100, 50, "K < 0 & more")
+    svg.text((1, 2), "a < b & c > d")
+    root = ET.parse(svg.save(tmp_path, "t.svg")).getroot()
+    assert root.find(SVG_NS + "title").text == "K < 0 & more"
+    assert root.find(SVG_NS + "text").text == "a < b & c > d"
+
+
+def test_saved_text_has_unix_line_endings(tmp_path):
+    path = Svg(1, 1, "t").save(tmp_path, "t.svg")
+    assert b"\r\n" not in path.read_bytes()
+
+
+def test_notes_step_down_from_the_origin_and_return_the_next_line():
+    svg = Svg(100, 100, "t")
+    below = svg.notes((5, 20), ["one", "two", "three"], step=12)
+    ys = [float(y) for y in re.findall(r'y="([\d.]+)"', "".join(svg.items))]
+    assert ys == [20.0, 32.0, 44.0]
+    assert below == 56.0
+
+
+def test_notes_default_step_follows_the_label_size():
+    svg = Svg(100, 100, "t", label_px=15)
+    assert svg.notes((0, 0), ["a"]) == pytest.approx(21.0)
+
+
+def test_runs_break_at_nan():
+    svg = Svg(100, 100, "t")
+    svg.runs([(0, 0), (1, 1), (math.nan, 0), (2, 2), (3, 3)], "ink")
+    assert len(svg.items) == 2
+
+
+def test_square_marker_is_centered():
+    svg = Svg(100, 100, "t")
+    svg.square((10, 20), "dotk", half=4)
+    assert 'x="6.0" y="16.0" width="8.0" height="8.0"' in svg.items[0]
+
+
+def test_zero_length_arrow_draws_nothing():
+    svg = Svg(100, 100, "t")
+    svg.arrow((5, 5), (5, 5), "red")
+    assert svg.items == []
+
+
+def test_dimension_draws_its_line_two_ticks_and_label():
+    svg = Svg(100, 100, "t")
+    svg.dimension((0, 50), (80, 50), "80 mm")
+    assert sum(item.startswith("<line") for item in svg.items) == 3
+    assert "80 mm" in svg.items[-1] and 'text-anchor="middle"' in svg.items[-1]
+
+
+# ---------------------------------------------------------------- frame
+def test_frame_puts_its_model_point_at_its_origin_and_y_up():
+    to = Frame(100, 200, 10.0, x0=1.0, y0=2.0)
+    assert to(1.0, 2.0) == (100, 200)
+    assert to((2.0, 3.0)) == (110.0, 190.0)
+    assert to.length(0.5) == 5.0
+    assert to.model(*to(4.0, -1.0)) == pytest.approx((4.0, -1.0))
+    assert to.all([(1.0, 2.0)]) == [(100, 200)]
+
+
+def test_oblique_recedes_up_and_right_by_its_depth():
+    to = Oblique(0, 0, 1.0, depth=0.5, angle_rad=math.radians(45))
+    x, y = to(0, 1, 0)
+    assert x == pytest.approx(-0.5 * math.cos(math.radians(45)))
+    assert y == pytest.approx(0.5 * math.sin(math.radians(45)))
+
+
+def test_isometric_axes_are_at_thirty_degrees():
+    to = Isometric(0, 0, 1.0)
+    x, y = to(1, 0, 0)
+    assert math.degrees(math.atan2(y, x)) == pytest.approx(30.0)
+    assert to(0, 0, 1) == pytest.approx((0.0, -1.0))
+
+
+# ---------------------------------------------------------------- chart
+def test_scale_is_linear_or_logarithmic():
+    assert Scale(0, 10, 100, 200)(5) == 150
+    assert Scale(1, 100, 0, 100, log=True)(10) == pytest.approx(50)
+
+
+def test_axes_put_y_up_and_the_box_where_asked():
+    chart = Axes(Svg(300, 200, "t"), (50, 20, 200, 100), (0, 1), (0, 10))
+    assert chart.at(0, 0) == (50, 120)
+    assert chart.at(1, 10) == (250, 20)
+    assert (chart.bottom, chart.right) == (120, 250)
+
+
+def test_grid_ticks_draw_rules_across_the_plot():
+    svg = Svg(300, 200, "t")
+    chart = Axes(svg, (50, 20, 200, 100), (0, 1), (0.01, 1), y_log=True)
+    chart.y_ticks((0.01, 0.1, 1), grid=True)
+    rules = [i for i in svg.items if 'class="rule"' in i]
+    assert len(rules) == 3 and all('x1="50.00"' in r and 'x2="250.00"' in r for r in rules)
+
+
+def test_unlabeled_x_ticks_draw_only_marks():
+    svg = Svg(300, 200, "t")
+    Axes(svg, (0, 0, 100, 100), (0, 1), (0, 1)).x_ticks((0, 0.5, 1), labeled=False)
+    assert all(i.startswith("<line") for i in svg.items) and len(svg.items) == 3
+
+
+@pytest.mark.parametrize(("limit", "step"), [(0.215, 0.2), (2.562, 2.0), (4.0, 2.0), (9.0, 5.0)])
+def test_nice_step_rounds_to_one_two_two_and_a_half_or_five(limit, step):
+    assert nice_step(limit) == pytest.approx(step)
+
+
+# ---------------------------------------------------------------- geometry
+def test_bezier_points_start_and_end_on_the_end_poles():
+    poles = np.array([[0.0, 0.0], [1.0, 2.0], [3.0, 2.0], [4.0, 0.0]])
+    pts = geometry.bezier_points(poles, np.array([0.0, 0.5, 1.0]))
+    assert pts[0] == pytest.approx(poles[0]) and pts[-1] == pytest.approx(poles[-1])
+    assert pts[1] == pytest.approx([2.0, 1.5])
+
+
+def test_closed_cubic_chain_passes_through_every_third_pole_and_closes():
+    poles = np.array(
+        [[1, 0], [1, 0.5], [0.5, 1], [0, 1], [-0.5, 1], [-1, 0.5]], dtype=float
+    )  # two spans, the second back to pole 0
+    pts = geometry.cubic_chain_points(poles, per=5)
+    assert len(pts) == 10
+    assert pts[0] == pytest.approx(poles[0]) and pts[4] == pytest.approx(poles[3])
+    assert pts[-1] == pytest.approx(poles[0])
+
+
+def test_section_points_sample_each_segment_and_skip_shared_ends():
+    seg = SimpleNamespace(point=lambda f: (f, 0.0))
+    section = SimpleNamespace(segments=[seg, seg])
+    assert len(geometry.section_points(section, per=4)) == 8
+    assert len(geometry.section_points(section, per=4, endpoint=True)) == 8
+    assert geometry.section_joints(section).tolist() == [[0.0, 0.0], [0.0, 0.0]]
+    point = SimpleNamespace(segments=[], is_point=True)
+    assert geometry.section_points(point).shape == (1, 2)
+
+
+def test_rounded_rectangle_reaches_its_half_sizes():
+    pts = np.array(geometry.rounded_rectangle(0.05, 0.03, 0.01, n=8))
+    assert pts[:, 0].max() == pytest.approx(0.05) and pts[:, 1].max() == pytest.approx(0.03)
+    assert len(pts) == 4 * 9
+
+
+def test_arc_points_lie_on_the_circle():
+    pts = geometry.arc_points((1.0, 2.0), 0.5, 0.0, math.pi, n=10)
+    assert np.linalg.norm(pts - [1.0, 2.0], axis=1) == pytest.approx(0.5)
+
+
+def test_offset_of_a_counterclockwise_circle_moves_it_inward():
+    a = np.linspace(0, 2 * math.pi, 200, endpoint=False)
+    circle = np.column_stack([np.cos(a), np.sin(a)])
+    inner = geometry.offset(circle, 0.1, closed=True)
+    assert np.linalg.norm(inner, axis=1) == pytest.approx(0.9, abs=1e-3)
+
+
+# ---------------------------------------------------------------- figure_set
+def test_draw_flattens_figures_that_write_several_files(tmp_path):
+    one = lambda out: out / "a.svg"  # noqa: E731
+    two = lambda out: [out / "b.png", out / "c.png"]  # noqa: E731
+    assert [p.name for p in figure_set.draw((one, two), tmp_path)] == ["a.svg", "b.png", "c.png"]
+
+
+def test_stale_reports_a_changed_and_a_missing_figure(tmp_path):
+    committed, scratch = tmp_path / "committed", tmp_path / "scratch"
+    committed.mkdir()
+    (committed / "same.svg").write_text("x", encoding="utf-8")
+    (committed / "changed.svg").write_text("old", encoding="utf-8")
+
+    def draw_all(out):
+        out.mkdir(parents=True, exist_ok=True)
+        for name, text in (("same.svg", "x"), ("changed.svg", "new"), ("new.svg", "y")):
+            (out / name).write_text(text, encoding="utf-8")
+        return [out / n for n in ("same.svg", "changed.svg", "new.svg")]
+
+    assert figure_set.stale(draw_all, committed, scratch) == ["changed.svg", "new.svg"]
+
+
+def test_main_writes_into_out_and_prints_each_path(tmp_path, capsys):
+    def draw_all(out):
+        return [out / "a.svg"]
+
+    assert figure_set.main(draw_all, tmp_path / "default", "doc", ["--out", str(tmp_path)]) == 0
+    assert capsys.readouterr().out.strip() == str(tmp_path / "a.svg")

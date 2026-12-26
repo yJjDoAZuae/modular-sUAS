@@ -1,15 +1,13 @@
 """Tests for draw_oml_why.py: the figures of doc/design/oml.md section 1.
 
-Besides guarding that each figure is written as well-formed SVG and matches the committed copy,
-these check that the charted values are the ones section 1's tables give.
+These check that the charted values are the ones section 1's tables give;
+`test_figure_scripts.py` checks that each figure is written and matches the committed copy.
 """
 
 import re
-import xml.etree.ElementTree as ET
 
 import draw_oml_why as dw
 
-SVG_NS = "{http://www.w3.org/2000/svg}"
 DOC = dw._HERE.parents[2] / "doc" / "design" / "oml.md"
 
 
@@ -25,23 +23,6 @@ def _rows(text: str) -> list[list[float]]:
         for line in text.splitlines()
         if line.startswith("| ") and re.match(r"\| \d", line)
     ]
-
-
-def test_draw_all_writes_every_figure_as_well_formed_svg(tmp_path):
-    paths = dw.draw_all(tmp_path)
-    assert sorted(p.name for p in paths) == ["nose_ridge.svg", "tail_radii.svg"]
-    for path in paths:
-        root = ET.parse(path).getroot()
-        assert root.tag == SVG_NS + "svg"
-        assert root.find(SVG_NS + "title") is not None
-
-
-def test_committed_figures_match_what_the_script_draws(tmp_path):
-    for path in dw.draw_all(tmp_path):
-        committed = dw.IMG_DIR / path.name
-        assert committed.read_bytes() == path.read_bytes(), (
-            f"{committed.name} is stale: run draw_oml_why.py"
-        )
 
 
 def test_nose_ridge_values_are_section_1_1s_table():

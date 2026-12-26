@@ -23,7 +23,6 @@ Writes `doc/design/img/oml_io/*.svg` by default.
 
 from __future__ import annotations
 
-import argparse
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -35,7 +34,10 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 import oml_export  # noqa: E402
-from draw_oml_loft import Svg  # noqa: E402
+from figures import figure_set  # noqa: E402
+from figures.frame import Frame  # noqa: E402
+from figures.geometry import cubic_chain_points, section_joints  # noqa: E402
+from figures.svg import Svg  # noqa: E402
 from oml import definition as od  # noqa: E402
 from oml import plane_sections as ps  # noqa: E402
 from oml import sections as sc  # noqa: E402
@@ -75,8 +77,7 @@ def fig_copy_origin(out: Path) -> Path:
     k = 560.0
     ox, oy = 450, 150
 
-    def to(q):
-        return (ox + q[0] * k, oy - q[1] * k)
+    to = Frame(ox, oy, k)
 
     svg.line(to((-0.6, 0)), to((0.6, 0)), "axis")
     svg.line(to((0, -0.15)), to((0, 0.15)), "rule")
@@ -188,25 +189,6 @@ def edit_curve() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return poles[::3], np.array(curve.t), poles
 
 
-def edit_curve_points(poles: np.ndarray, per: int = 12) -> np.ndarray:
-    """Points along the closed cubic Bezier curve the poles describe."""
-    n = len(poles) // 3
-    f = np.linspace(0.0, 1.0, per)[:, None]
-    out = []
-    for k in range(n):
-        p0, p1, p2 = poles[3 * k : 3 * k + 3]
-        p3 = poles[(3 * k + 3) % len(poles)]
-        out.append(
-            (1 - f) ** 3 * p0 + 3 * (1 - f) ** 2 * f * p1 + 3 * (1 - f) * f**2 * p2 + f**3 * p3
-        )
-    return np.vstack(out)
-
-
-def joints(section: sc.Section) -> np.ndarray:
-    """The section's piece joints: where one line or arc ends and the next begins."""
-    return np.array([g.point(0.0) for g in section.segments])
-
-
 def fig_edit_curve_frame(out: Path) -> Path:
     W, H = 900, 420
     svg = Svg(
@@ -220,10 +202,9 @@ def fig_edit_curve_frame(out: Path) -> Path:
     k = 3000.0
     ox, oy = 300, 210
 
-    def to(q):
-        return (ox + q[0] * k, oy - q[1] * k)
+    to = Frame(ox, oy, k)
 
-    svg.path([to(q) for q in edit_curve_points(poles)], "sec", close=True)
+    svg.path([to(q) for q in cubic_chain_points(poles)], "sec", close=True)
     top, bottom = knots[:, 1].max(), knots[:, 1].min()
     z_mid = (top + bottom) / 2
     svg.line(to((-0.075, z_mid)), to((0.075, z_mid)), "rule")
@@ -232,7 +213,11 @@ def fig_edit_curve_frame(out: Path) -> Path:
     quarter = np.isclose(t, np.round(t), atol=1e-12)
     at_joint = [
         bool(
-            np.min(np.linalg.norm(joints(sc.rounded_rectangle(KEYSTONE_SECTION, "s")) - q, axis=1))
+            np.min(
+                np.linalg.norm(
+                    section_joints(sc.rounded_rectangle(KEYSTONE_SECTION, "s")) - q, axis=1
+                )
+            )
             < 1e-6
         )
         for q in knots
@@ -275,8 +260,7 @@ def fig_edit_curve_frame(out: Path) -> Path:
         "Purple: the other knots, four segments to a piece.",
         f"{len(knots)} segments in all.",
     ]
-    for j, line in enumerate(notes):
-        svg.text((585, 90 + 16 * j), line, "lbl")
+    svg.notes((585, 90), notes, "lbl", step=16)
     return svg.save(out, "edit_curve_frame.svg")
 
 
@@ -351,8 +335,7 @@ def fig_check_sampling(out: Path) -> Path:
         "Schematic: grid and counts are the",
         "check's; the five places are not.",
     ]
-    for j, line in enumerate(notes):
-        svg.text((x0 + w + 24, y0 + 10 + 15 * j), line, "lbl")
+    svg.notes((x0 + w + 24, y0 + 10), notes, "lbl", step=15)
     return svg.save(out, "check_sampling.svg")
 
 
@@ -372,8 +355,7 @@ def fig_crease_angle(out: Path) -> Path:
     ox, oy = 250, 150
     gap = CREASE_GAP_M
 
-    def to(q):
-        return (ox + q[0] * k, oy - q[1] * k)
+    to = Frame(ox, oy, k)
 
     solid = np.array([[-0.08, 0.0], [0.0, 0.0], [0.0, 0.04]])
     vsp = solid + [gap, -gap]
@@ -428,8 +410,7 @@ def fig_crease_angle(out: Path) -> Path:
         "Schematic: the gap is drawn far wider than",
         "the tolerance.",
     ]
-    for j, line in enumerate(notes):
-        svg.text((585, 40 + 16 * j), line, "lbl")
+    svg.notes((585, 40), notes, "lbl", step=16)
     return svg.save(out, "crease_angle.svg")
 
 
@@ -444,17 +425,11 @@ FIGURES = (
 
 def draw_all(out: Path = IMG_DIR) -> list[Path]:
     """Write every figure of oml.md sections 4 to 6 into `out`."""
-    out.mkdir(parents=True, exist_ok=True)
-    return [figure(out) for figure in FIGURES]
+    return figure_set.draw(FIGURES, out)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--out", type=Path, default=IMG_DIR, help="directory to write the SVGs to")
-    args = parser.parse_args(argv)
-    for path in draw_all(args.out):
-        print(path)
-    return 0
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
 
 
 if __name__ == "__main__":

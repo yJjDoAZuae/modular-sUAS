@@ -28,7 +28,6 @@ Writes `doc/design/img/oml_loft/*.svg` by default.
 
 from __future__ import annotations
 
-import argparse
 import sys
 from math import comb
 from pathlib import Path
@@ -40,109 +39,12 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 import vsp_loft_replica as rp  # noqa: E402
+from figures import figure_set  # noqa: E402
+from figures.chart import Axes  # noqa: E402
+from figures.frame import Frame  # noqa: E402
+from figures.svg import Svg  # noqa: E402
 
 IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "oml_loft"
-
-CSS = """<style>
-.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
-.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
-.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
-.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
-.join   { stroke:#9fb0ba; stroke-width:.8; }
-.joinh  { stroke:#b8372a; stroke-width:1.6; }
-.joinm  { stroke:#0b6e80; stroke-width:1.6; }
-.tick   { stroke:#b8372a; stroke-width:.9; }
-.tickm  { stroke:#0b6e80; stroke-width:1.4; }
-.axis   { stroke:#9fb0ba; stroke-width:1; }
-.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
-.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
-.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
-.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
-.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
-.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
-.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
-.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
-.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
-.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
-.dot    { fill:#7a5ea8; stroke:none; }
-.dotk   { fill:#101619; stroke:none; }
-text.lbl   { font-family:monospace; font-size:10px; fill:#5d6f79; }
-text.klbl  { font-family:monospace; font-size:10px; fill:#101619; font-weight:600; }
-text.plbl  { font-family:monospace; font-size:10px; fill:#0b6e80; font-weight:600; }
-text.nclbl { font-family:monospace; font-size:10px; fill:#7a5ea8; font-weight:600; }
-text.gclbl { font-family:monospace; font-size:10px; fill:#b8372a; font-weight:600; }
-text.xlbl  { font-family:monospace; font-size:10px; fill:#1c7a54; font-weight:600; }
-text.ttl   { font-family:monospace; font-size:11px; fill:#5d6f79; font-weight:600; }
-@media (prefers-color-scheme: dark) {
-  .sec, .ink { stroke:#dce6ea; }
-  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
-  .sec2, .purple, .poly { stroke:#b39ae0; }
-  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
-  .joinh, .tick, .red { stroke:#ff6f5e; }
-  .joinm, .tickm, .teal { stroke:#45c2d6; }
-  .green  { stroke:#4fd39b; }
-  .band   { fill:#b39ae0; fill-opacity:.14; }
-  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
-  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
-  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
-  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
-  text.ttl { fill:#9fb0ba; }
-}
-</style>"""
-
-
-class Svg:
-    def __init__(self, w, h, title):
-        self.w, self.h, self.title, self.items = w, h, title, []
-
-    def add(self, s):
-        self.items.append(s)
-
-    def path(self, pts, cls, close=False):
-        d = "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in pts) + (" Z" if close else "")
-        self.add(f'<path class="{cls}" d="{d}"/>')
-
-    def line(self, a, b, cls):
-        self.add(
-            f'<line class="{cls}" x1="{a[0]:.2f}" y1="{a[1]:.2f}" x2="{b[0]:.2f}" y2="{b[1]:.2f}"/>'
-        )
-
-    def arrow(self, a, b, color, head=7):
-        a, b = np.asarray(a, float), np.asarray(b, float)
-        d = b - a
-        L = np.linalg.norm(d)
-        if L < 1e-9:
-            return
-        u = d / L
-        n = np.array([-u[1], u[0]])
-        base = b - u * head
-        self.line(a, base + u * 0.5, color)
-        tri = [b, base + n * head * 0.42, base - n * head * 0.42]
-        self.add(
-            '<path class="h{}" d="M{:.2f},{:.2f} L{:.2f},{:.2f} L{:.2f},{:.2f} Z"/>'.format(
-                color, *tri[0], *tri[1], *tri[2]
-            )
-        )
-
-    def text(self, p, s, cls="lbl", anchor="start"):
-        s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        self.add(
-            f'<text class="{cls}" x="{p[0]:.1f}" y="{p[1]:.1f}" text-anchor="{anchor}">{s}</text>'
-        )
-
-    def dot(self, p, cls="dot", r=2.6):
-        self.add(f'<circle class="{cls}" cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="{r:.1f}"/>')
-
-    def save(self, out: Path, name: str) -> Path:
-        body = "\n".join(self.items)
-        s = (
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" role="img" '
-            f'preserveAspectRatio="xMidYMid meet"><title>{self.title}</title>{CSS}\n{body}\n</svg>\n'
-        )
-        out.mkdir(parents=True, exist_ok=True)
-        # The project stores text with Unix endings (.gitattributes); write them on any OS.
-        (out / name).write_text(s, encoding="utf-8", newline="\n")
-        return out / name
 
 
 # ---------------------------------------------------------------- 1. parameter and junctions
@@ -158,10 +60,9 @@ def fig_parameter(out: Path) -> Path:
     par = rp.rounded_rectangle(w, h, r, True)
     jt = rp.reapproximated_junctions(par, 1e-6 * np.hypot(w, h))
     sc = 2400.0  # px per m (2.4 px/mm)
-    cx, cy = 175, 185
+    cx, cy = 195, 185
 
-    def to(p):
-        return (cx + (p[0] - w / 2) * sc, cy - p[1] * sc)
+    to = Frame(cx, cy, sc, x0=w / 2)
 
     ts = np.linspace(0, 4, 1601)
     svg.path([to(par.point(t if t < 4 else 0)) for t in ts], "secf", close=True)
@@ -202,35 +103,28 @@ def fig_parameter(out: Path) -> Path:
     svg.text((cx, H - 10), "red ticks: junctions after re-approximation", "lbl", "middle")
 
     # speed plot over the first quarter
-    x0, x1, y0, y1 = 410, 735, 300, 70
-
-    def tx(t):
-        return x0 + (x1 - x0) * t
-
-    def vy(v):
-        return y0 - (y0 - y1) * v / 120.0
-
-    svg.add(
-        f'<rect class="band" x="{tx(0.4):.1f}" y="{y1:.1f}" width="{tx(0.6) - tx(0.4):.1f}" height="{y0 - y1:.1f}"/>'
-    )
-    svg.line((x0, y0), (x1, y0), "axis")
-    svg.line((x0, y0), (x0, y1), "axis")
+    chart = Axes(svg, (410, 70, 325, 230), (0.0, 1.0), (0.0, 120.0))
+    arc = chart.x(0.4), chart.x(0.6)
+    svg.rect((arc[0], chart.top), arc[1] - arc[0], chart.height, "band")
+    chart.frame()
     tt = np.linspace(0, 1, 2001)
-    sp = [np.linalg.norm(par.derivative(t)) * 1000 for t in tt]
-    svg.path([(tx(t), vy(v)) for t, v in zip(tt, sp, strict=True)], "purple")
+    chart.series(tt, [np.linalg.norm(par.derivative(t)) * 1000 for t in tt], "purple")
     for t in jt:
         if t <= 1.0:
-            svg.line((tx(t), y0), (tx(t), y0 + 7), "tick")
-    for v in (0, 50, 100):
-        svg.line((x0 - 4, vy(v)), (x0, vy(v)), "axis")
-        svg.text((x0 - 7, vy(v) + 3), str(v), "lbl", "end")
-    for t in (0, 0.4, 0.5, 0.6, 1.0):
-        svg.text((tx(t), y0 + 20), f"{t:g}", "lbl", "middle")
-    svg.text((x0 + 4, y1 - 8), "parameter speed |dC/dt| (mm per unit t), first quarter", "ttl")
-    svg.text((tx(0.2), vy(100) - 6), "side: 100", "nclbl", "middle")
-    svg.text((tx(0.5), vy(78.5) - 8), "arc: 78.5", "nclbl", "middle")
-    svg.text((tx(0.8), vy(100) - 6), "side: 100", "nclbl", "middle")
-    svg.text(((x0 + x1) / 2, y0 + 36), "t", "lbl", "middle")
+            svg.line((chart.x(t), chart.bottom), (chart.x(t), chart.bottom + 7), "tick")
+    chart.y_ticks((0, 50, 100))
+    chart.x_ticks((0, 0.4, 0.5, 0.6, 1.0), gap=20)
+    chart.x_title("t", gap=36)
+    svg.text(
+        (chart.left + 4, chart.top - 8),
+        "speed |dC/dt|, mm per unit t, first quarter",
+        "ttl",
+    )
+    for t, v, words, dy in ((0.2, 100, "side: 100", 6), (0.5, 78.5, "arc: 78.5", 8)):
+        x, y = chart.at(t, v)
+        svg.text((x, y - dy), words, "nclbl", "middle")
+    x, y = chart.at(0.8, 100)
+    svg.text((x, y - 6), "side: 100", "nclbl", "middle")
     return svg.save(out, "parameter.svg")
 
 
@@ -244,8 +138,7 @@ def fig_equal_t(out: Path) -> Path:
     sc = 5200.0
     cx, cy = 60, 40
 
-    def to(p):
-        return (cx + p[0] * sc, cy - p[1] * sc)  # centered section coords, quarter t in [0,1]
+    to = Frame(cx, cy, sc)  # centered section coords, quarter t in [0,1]
 
     def sq(t):
         return par.point(t) - np.array([0.05, 0.0])
@@ -274,7 +167,8 @@ def fig_equal_t(out: Path) -> Path:
     svg.text((to(ci(0.0))[0] - 4, to(ci(0.0))[1] - 6), "85 mm circle", "nclbl", "end")
     svg.text((to(sq(0.05))[0] + 8, to(sq(0.05))[1]), "100 mm rounded rectangle", "klbl")
     tx = 480
-    for i, s in enumerate(
+    svg.notes(
+        (tx, 70),
         [
             "Lines join points of equal t,",
             "every 1/40 of the quarter.",
@@ -287,9 +181,8 @@ def fig_equal_t(out: Path) -> Path:
             "the two at equal t, so the corner",
             "is squeezed into the circle's 18°:",
             "the ridge of §1.1.",
-        ]
-    ):
-        svg.text((tx, 70 + 14 * i), s, "lbl")
+        ],
+    )
     svg.text((tx, 52), "one quarter, t from 0 (right) to 1 (bottom)", "ttl")
     return svg.save(out, "equal_t.svg")
 
@@ -306,8 +199,7 @@ def fig_frame(out: Path) -> Path:
     sc = 4400.0
     cx, cy = 250, 215
 
-    def to(p):
-        return (cx + (p[0] - 0.015) * sc, cy - p[1] * sc)
+    to = Frame(cx, cy, sc, x0=0.015)
 
     ts = np.linspace(0, 4, 1601)
     svg.path([to(par.point(t if t < 4 else 0)) for t in ts], "secf", close=True)
@@ -347,8 +239,7 @@ def fig_frame(out: Path) -> Path:
         "10° at t = 1.667 on the tail, where",
         "δ = 30° and θ = −20.4°.",
     ]
-    for i, s in enumerate(lines):
-        svg.text((tx, 150 + 14 * i), s, "lbl")
+    svg.notes((tx, 150), lines)
     return svg.save(out, "frame.svg")
 
 
@@ -374,8 +265,7 @@ def fig_span(out: Path) -> Path:
     sc = 11.0
     ox, oy = 40, 300
 
-    def to(p):
-        return (ox + p[0] * sc, oy - (p[1] - 30.0) * sc)
+    to = Frame(ox, oy, sc, y0=30.0)
 
     s = np.linspace(0, 1, 200)
     curve = [sum(comb(5, i) * (1 - u) ** (5 - i) * u**i * b[i] for i in range(6)) for u in s]
@@ -438,25 +328,12 @@ def fig_sampling(out: Path) -> Path:
         H,
         "how sampling the tangent field and interpolating it makes its magnitude sag between samples",
     )
-    x0, x1, y0, y1 = 70, 600, 230, 50
     tt = np.linspace(0, 4, 801)
-    vmin = 0.965
-
-    def tx(t):
-        return x0 + (x1 - x0) * t / 4
-
-    def vy(v):
-        return y0 - (y0 - y1) * (v - vmin) / (1.002 - vmin)
-
-    svg.line((x0, y0), (x1, y0), "axis")
-    svg.line((x0, y0), (x0, y1), "axis")
-    for v in (0.97, 0.98, 0.99, 1.0):
-        svg.line((x0 - 4, vy(v)), (x0, vy(v)), "axis")
-        svg.text((x0 - 7, vy(v) + 3), f"{v:.2f}", "lbl", "end")
-        svg.line((x0, vy(v)), (x1, vy(v)), "rule")
-    for t in range(5):
-        svg.text((tx(t), y0 + 16), str(t), "lbl", "middle")
-    svg.text(((x0 + x1) / 2, y0 + 32), "t", "lbl", "middle")
+    chart = Axes(svg, (70, 50, 440, 180), (0.0, 4.0), (0.965, 1.002))
+    chart.frame()
+    chart.y_ticks((0.97, 0.98, 0.99, 1.0), "{:.2f}".format, grid=True)
+    chart.x_ticks(range(5), gap=16)
+    chart.x_title("t", gap=32)
     for nk, cls, tcls, name in (
         (4, "red", "gclbl", "point station: 4 samples"),
         (8, "teal", "plbl", "circle: 8 samples"),
@@ -465,13 +342,13 @@ def fig_sampling(out: Path) -> Path:
         vals = np.array([[np.cos(np.pi * k / 2), np.sin(np.pi * k / 2)] for k in kn])
         f = rp.periodic_spline(kn, vals)
         mags = [np.linalg.norm(f(t)) for t in tt]
-        svg.path([(tx(t), vy(m)) for t, m in zip(tt, mags, strict=True)], cls)
+        chart.series(tt, mags, cls)
         for k in kn:
-            svg.dot((tx(k), vy(1.0)), "dotk", 2.2)
-        svg.text((x1 + 10, vy(min(mags)) + 4), f"{name}, min {min(mags):.4f}", tcls)
-    svg.line((x0, vy(1.0)), (x1, vy(1.0)), "green")
-    svg.text((x1 + 10, vy(1.0) - 6), "exact: 1", "xlbl")
-    svg.text((x0, 30), "|D| / (S ℓ) round a station with constant controls", "ttl")
+            svg.dot(chart.at(k, 1.0), "dotk", 2.2)
+        chart.end_label(4.0, min(mags), f"{name}, min {min(mags):.4f}", tcls)
+    chart.level(1.0, "green")
+    chart.end_label(4.0, 1.0, "exact: 1", "xlbl", dy=-6)
+    svg.text((chart.left, 30), "|D| / (S ℓ) round a station with constant controls", "ttl")
     return svg.save(out, "sampling.svg")
 
 
@@ -480,16 +357,11 @@ FIGURES = (fig_parameter, fig_frame, fig_sampling, fig_span, fig_equal_t)
 
 def draw_all(out: Path = IMG_DIR) -> list[Path]:
     """Write every figure of oml.md section 2.4 into `out`."""
-    return [figure(out) for figure in FIGURES]
+    return figure_set.draw(FIGURES, out)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--out", type=Path, default=IMG_DIR, help="directory to write the SVGs to")
-    args = parser.parse_args(argv)
-    for path in draw_all(args.out):
-        print(path)
-    return 0
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
 
 
 if __name__ == "__main__":

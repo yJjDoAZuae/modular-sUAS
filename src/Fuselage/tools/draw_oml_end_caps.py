@@ -15,7 +15,6 @@ Writes `doc/design/img/oml_caps/` by default.
 
 from __future__ import annotations
 
-import argparse
 import sys
 from pathlib import Path
 
@@ -26,14 +25,15 @@ for p in (_HERE, _HERE / "oml_station_study"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-import draw_oml_loft as dl  # noqa: E402
 import point_tip as pt  # noqa: E402
 import vsp_end_cap as ve  # noqa: E402
+from figures import figure_set  # noqa: E402
+from figures.svg import Svg  # noqa: E402
 
 IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "oml_caps"
-dl.CSS = dl.CSS.replace("font-size:10px", "font-size:15px").replace(
-    "font-size:11px", "font-size:16px"
-)
+#: Text sizes (page units): these figures are shown narrower than the page, so their text is
+#: drawn larger than the house default.
+LABEL_PX, TITLE_PX = 15, 16
 LINE = 21
 PANELS = (
     (
@@ -68,7 +68,13 @@ PANELS = (
 
 def fig_profiles(out: Path) -> Path:
     W, H = 1180, 780
-    svg = dl.Svg(W, H, "OpenVSP's end caps in profile, and the pairs each joins")
+    svg = Svg(
+        W,
+        H,
+        "OpenVSP's end caps in profile, and the pairs each joins",
+        label_px=LABEL_PX,
+        title_px=TITLE_PX,
+    )
     s = 3.6  # px per mm
     svg.text(
         (40, 34), "each cap on the slice y = 0, seen from the right (x to the right, z up)", "ttl"
@@ -126,17 +132,21 @@ def fig_profiles(out: Path) -> Path:
         "Dots: pairs of points of the end section, bottom and top, which each cap joins by its profile. Flat and point",
         "caps join them by straight lines in the end plane, x = 0. The end is a 100 mm by 60 mm rounded rectangle.",
     ]
-    for i, t in enumerate(lines):
-        svg.text((40, 700 + LINE * i), t, "lbl")
+    svg.notes((40, 700), lines, "lbl", step=LINE)
     return svg.save(out, "profiles.svg")
 
 
+FIGURES = (fig_profiles,)
+
+
+def draw_all(out: Path = IMG_DIR) -> list[Path]:
+    """Write every figure of oml.md's end caps into `out`."""
+    return figure_set.draw(FIGURES, out)
+
+
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=IMG_DIR)
-    print(fig_profiles(ap.parse_args(argv).out))
-    return 0
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
