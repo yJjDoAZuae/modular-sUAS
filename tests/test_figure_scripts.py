@@ -24,6 +24,19 @@ TOOLS = Path(__file__).resolve().parents[1] / "src" / "Fuselage" / "tools"
 
 #: Each figure script and the files `draw_all` writes.
 SCRIPTS = {
+    "draw_arch_oq": ("reproducibility_sampling.svg", "scad_digits.svg"),
+    "draw_bulkhead_types": (),
+    "draw_bulkhead_web": ("web_sections.svg",),
+    "draw_cowl_oq": (
+        "cached_mesh.svg",
+        "fused_ducts.svg",
+        "inclined_wall.svg",
+        "open_edge.svg",
+        "seed_spacing.svg",
+        "smoother_inside.svg",
+        "wall_checks.svg",
+        "wall_measures.svg",
+    ),
     "draw_oml_approximated": ("corner.svg", "curvature.svg"),
     "draw_oml_construction": (
         "airfoil_construction.svg",
@@ -55,6 +68,25 @@ SCRIPTS = {
         "copy_origin.svg",
         "crease_angle.svg",
         "edit_curve_frame.svg",
+    ),
+    "draw_oml_layout_airfoils": (
+        "four_digit_corner.svg",
+        "karman_trefftz_edge.svg",
+        "six_a_mean_line.svg",
+        "sixteen_series_ends.svg",
+        "table_airfoil.svg",
+        "table_thickness.svg",
+    ),
+    "draw_oml_layout_stations": (
+        "cap_direction.svg",
+        "narrow_corner_angle.svg",
+        "offset_past_radius.svg",
+        "quarter_points_corner.svg",
+        "rounded_span_stations.svg",
+        "spiral_t_layout.svg",
+        "tip_rate_jump.svg",
+        "tip_span_stations.svg",
+        "turned_station_planes.svg",
     ),
     "draw_oml_loft": ("equal_t.svg", "frame.svg", "parameter.svg", "sampling.svg", "span.svg"),
     "draw_oml_point_normal": ("cap_fold.svg", "normals.svg", "tip_sections.svg"),

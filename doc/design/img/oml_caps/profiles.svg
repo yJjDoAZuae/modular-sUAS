@@ -24,9 +24,19 @@
 .face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
 .face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
 .face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
 .dash   { stroke-dasharray:6 4; }
 .thick  { stroke-width:3.2; }
 .thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
 text.lbl   { font-family:monospace; font-size:15px; fill:#5d6f79; }
 text.klbl  { font-family:monospace; font-size:15px; fill:#101619; font-weight:600; }
 text.plbl  { font-family:monospace; font-size:15px; fill:#0b6e80; font-weight:600; }
@@ -38,6 +48,9 @@ text.ttl   { font-family:monospace; font-size:16px; fill:#5d6f79; font-weight:60
   .sec, .ink { stroke:#dce6ea; }
   .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
   .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
   .sec2, .purple, .poly { stroke:#b39ae0; }
   .ghost, .join, .axis, .rule { stroke:#5b6f79; }
   .joinh, .tick, .red { stroke:#ff6f5e; }
@@ -49,6 +62,8 @@ text.ttl   { font-family:monospace; font-size:16px; fill:#5d6f79; font-weight:60
   text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
   text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
   text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
 }
 </style>
 <text class="ttl" x="40.0" y="34.0" text-anchor="start">each cap on the slice y = 0, seen from the right (x to the right, z up)</text>

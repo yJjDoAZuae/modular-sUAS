@@ -1,77 +1,151 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640" viewBox="0 0 900 640" font-family="Arial, Helvetica, sans-serif" font-size="12">
-<rect width="900" height="640" fill="#ffffff"/>
-<text x="20.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">A. Looking along the body: the span's two ends and the added station halfway</text>
-<path d="M310.0,163.0 L309.7,155.7 L308.8,148.5 L307.3,141.4 L305.2,134.4 L302.6,127.7 L299.4,121.1 L295.7,114.9 L291.4,108.9 L286.7,103.4 L281.6,98.3 L276.1,93.6 L270.1,89.3 L263.9,85.6 L257.3,82.4 L250.6,79.8 L243.6,77.7 L236.5,76.2 L229.3,75.3 L222.0,75.0 L178.0,75.0 L170.7,75.3 L163.5,76.2 L156.4,77.7 L149.4,79.8 L142.7,82.4 L136.1,85.6 L129.9,89.3 L123.9,93.6 L118.4,98.3 L113.3,103.4 L108.6,108.9 L104.3,114.9 L100.6,121.1 L97.4,127.7 L94.8,134.4 L92.7,141.4 L91.2,148.5 L90.3,155.7 L90.0,163.0 L90.0,207.0 L90.3,214.3 L91.2,221.5 L92.7,228.6 L94.8,235.6 L97.4,242.3 L100.6,248.9 L104.3,255.1 L108.6,261.1 L113.3,266.6 L118.4,271.7 L123.9,276.4 L129.9,280.7 L136.1,284.4 L142.7,287.6 L149.4,290.2 L156.4,292.3 L163.5,293.8 L170.7,294.7 L178.0,295.0 L222.0,295.0 L229.3,294.7 L236.5,293.8 L243.6,292.3 L250.6,290.2 L257.3,287.6 L263.9,284.4 L270.1,280.7 L276.1,276.4 L281.6,271.7 L286.7,266.6 L291.4,261.1 L295.7,255.1 L299.4,248.9 L302.6,242.3 L305.2,235.6 L307.3,228.6 L308.8,221.5 L309.7,214.3 L310.0,207.0 L310.0,163.0" fill="none" stroke="#777777" stroke-width="1.6"/>
-<path d="M310.0,97.0 L309.9,95.2 L309.7,93.4 L309.3,91.6 L308.8,89.9 L308.1,88.2 L307.3,86.5 L306.4,85.0 L305.4,83.5 L304.2,82.1 L302.9,80.8 L301.5,79.6 L300.0,78.6 L298.5,77.7 L296.8,76.9 L295.1,76.2 L293.4,75.7 L291.6,75.3 L289.8,75.1 L288.0,75.0 L112.0,75.0 L110.2,75.1 L108.4,75.3 L106.6,75.7 L104.9,76.2 L103.2,76.9 L101.5,77.7 L100.0,78.6 L98.5,79.6 L97.1,80.8 L95.8,82.1 L94.6,83.5 L93.6,85.0 L92.7,86.5 L91.9,88.2 L91.2,89.9 L90.7,91.6 L90.3,93.4 L90.1,95.2 L90.0,97.0 L90.0,273.0 L90.1,274.8 L90.3,276.6 L90.7,278.4 L91.2,280.1 L91.9,281.8 L92.7,283.5 L93.6,285.0 L94.6,286.5 L95.8,287.9 L97.1,289.2 L98.5,290.4 L100.0,291.4 L101.5,292.3 L103.2,293.1 L104.9,293.8 L106.6,294.3 L108.4,294.7 L110.2,294.9 L112.0,295.0 L288.0,295.0 L289.8,294.9 L291.6,294.7 L293.4,294.3 L295.1,293.8 L296.8,293.1 L298.5,292.3 L300.0,291.4 L301.5,290.4 L302.9,289.2 L304.2,287.9 L305.4,286.5 L306.4,285.0 L307.3,283.5 L308.1,281.8 L308.8,280.1 L309.3,278.4 L309.7,276.6 L309.9,274.8 L310.0,273.0 L310.0,97.0" fill="none" stroke="#1f3a5f" stroke-width="2.0"/>
-<path d="M310.0,130.0 L309.8,125.5 L309.2,120.9 L308.3,116.5 L307.0,112.1 L305.4,107.9 L303.4,103.8 L301.0,99.9 L298.4,96.2 L295.5,92.7 L292.3,89.5 L288.8,86.6 L285.1,84.0 L281.2,81.6 L277.1,79.6 L272.9,78.0 L268.5,76.7 L264.1,75.8 L259.5,75.2 L255.0,75.0 L145.0,75.0 L140.5,75.2 L135.9,75.8 L131.5,76.7 L127.1,78.0 L122.9,79.6 L118.8,81.6 L114.9,84.0 L111.2,86.6 L107.7,89.5 L104.5,92.7 L101.6,96.2 L99.0,99.9 L96.6,103.8 L94.6,107.9 L93.0,112.1 L91.7,116.5 L90.8,120.9 L90.2,125.5 L90.0,130.0 L90.0,240.0 L90.2,244.5 L90.8,249.1 L91.7,253.5 L93.0,257.9 L94.6,262.1 L96.6,266.2 L99.0,270.1 L101.6,273.8 L104.5,277.3 L107.7,280.5 L111.2,283.4 L114.9,286.0 L118.8,288.4 L122.9,290.4 L127.1,292.0 L131.5,293.3 L135.9,294.2 L140.5,294.8 L145.0,295.0 L255.0,295.0 L259.5,294.8 L264.1,294.2 L268.5,293.3 L272.9,292.0 L277.1,290.4 L281.2,288.4 L285.1,286.0 L288.8,283.4 L292.3,280.5 L295.5,277.3 L298.4,273.8 L301.0,270.1 L303.4,266.2 L305.4,262.1 L307.0,257.9 L308.3,253.5 L309.2,249.1 L309.8,244.5 L310.0,240.0 L310.0,130.0" fill="none" stroke="#c07a00" stroke-width="2.0" stroke-dasharray="5,4"/>
-<circle cx="310.0" cy="185.0" r="4" fill="#b23a48"/>
-<circle cx="200.0" cy="75.0" r="4" fill="#b23a48"/>
-<circle cx="90.0" cy="185.0" r="4" fill="#b23a48"/>
-<circle cx="200.0" cy="295.0" r="4" fill="#b23a48"/>
-<circle cx="284.2" cy="100.8" r="3.2" fill="#777777"/>
-<circle cx="293.9" cy="91.1" r="3.2" fill="#c07a00"/>
-<circle cx="303.6" cy="81.4" r="3.2" fill="#1f3a5f"/>
-<path d="M200.0,185.0 L316.8,68.2" fill="none" stroke="#777777" stroke-width="0.8" stroke-dasharray="5,4"/>
-<text x="335.0" y="70.0" fill="#777777" text-anchor="start">gray: first end, corner radius 40 mm</text>
-<text x="335.0" y="88.0" fill="#1f3a5f" text-anchor="start">blue: last end, corner radius 10 mm</text>
-<text x="335.0" y="106.0" fill="#c07a00" text-anchor="start">orange dashed: an added station, 25 mm</text>
-<text x="335.0" y="124.0" fill="#777777" text-anchor="start">both ends 100 mm square, 50 mm apart</text>
-<text x="335.0" y="150.0" fill="#b23a48" text-anchor="start">red: the side middles, where a rounded</text>
-<text x="335.0" y="168.0" fill="#b23a48" text-anchor="start">rectangle's controls are given; they stay</text>
-<text x="335.0" y="186.0" fill="#b23a48" text-anchor="start">50 mm from the axis all along the span</text>
-<text x="335.0" y="212.0" fill="#000000" text-anchor="start">small dots: where each corner crosses the</text>
-<text x="335.0" y="230.0" fill="#000000" text-anchor="start">diagonal: 54.1, 60.4 and 66.6 mm out</text>
-<text x="20.0" y="335.0" fill="#000000" text-anchor="start" font-weight="bold">B. Along the body: distance from the axis of a side middle and of a corner</text>
-<path d="M80.0,600.0 L520.0,600.0" fill="none" stroke="#e6e6e6" stroke-width="1.0"/>
-<text x="74.0" y="604.0" fill="#777777" text-anchor="end">45</text>
-<path d="M80.0,556.0 L520.0,556.0" fill="none" stroke="#e6e6e6" stroke-width="1.0"/>
-<text x="74.0" y="560.0" fill="#777777" text-anchor="end">50</text>
-<path d="M80.0,512.0 L520.0,512.0" fill="none" stroke="#e6e6e6" stroke-width="1.0"/>
-<text x="74.0" y="516.0" fill="#777777" text-anchor="end">55</text>
-<path d="M80.0,468.0 L520.0,468.0" fill="none" stroke="#e6e6e6" stroke-width="1.0"/>
-<text x="74.0" y="472.0" fill="#777777" text-anchor="end">60</text>
-<path d="M80.0,424.0 L520.0,424.0" fill="none" stroke="#e6e6e6" stroke-width="1.0"/>
-<text x="74.0" y="428.0" fill="#777777" text-anchor="end">65</text>
-<path d="M80.0,380.0 L520.0,380.0" fill="none" stroke="#e6e6e6" stroke-width="1.0"/>
-<text x="74.0" y="384.0" fill="#777777" text-anchor="end">70</text>
-<text x="80.0" y="616.0" fill="#777777" text-anchor="middle">0</text>
-<text x="168.0" y="616.0" fill="#777777" text-anchor="middle">10</text>
-<text x="256.0" y="616.0" fill="#777777" text-anchor="middle">20</text>
-<text x="344.0" y="616.0" fill="#777777" text-anchor="middle">30</text>
-<text x="432.0" y="616.0" fill="#777777" text-anchor="middle">40</text>
-<text x="520.0" y="616.0" fill="#777777" text-anchor="middle">50</text>
-<text x="300.0" y="634.0" fill="#777777" text-anchor="middle">distance along the span, mm</text>
-<path d="M80.0,556.0 L520.0,556.0" fill="none" stroke="#b23a48" stroke-width="2.4"/>
-<text x="97.6" y="572.0" fill="#b23a48" text-anchor="start">side middle: 0° all along</text>
-<path d="M80.0,519.5 L520.0,410.2" fill="none" stroke="#000000" stroke-width="2.4"/>
-<text x="317.6" y="410.8" fill="#000000" text-anchor="start">corner: leans out 14.0°</text>
-<circle cx="300.0" cy="464.9" r="4" fill="#c07a00"/>
-<path d="M230.0,464.9 L370.0,464.9" fill="none" stroke="#c07a00" stroke-width="2.0" stroke-dasharray="5,4"/>
-<text x="374.0" y="468.9" fill="#c07a00" text-anchor="start">what four side values of 0° give</text>
-<text x="374.0" y="482.9" fill="#c07a00" text-anchor="start">the corner at the added station:</text>
-<text x="374.0" y="496.9" fill="#c07a00" text-anchor="start">0°, 14° wrong</text>
-<text x="80.0" y="370.0" fill="#777777" text-anchor="start">(the corner's radius taken to change evenly along the span)</text>
-<text x="600.0" y="335.0" fill="#000000" text-anchor="start" font-weight="bold">C. Six added stations, 50 mm span</text>
-<path d="M620.0,400.0 L860.0,400.0" fill="none" stroke="#777777" stroke-width="1.2"/>
-<path d="M620.0,384.0 L620.0,416.0" fill="none" stroke="#1f3a5f" stroke-width="3"/>
-<path d="M860.0,384.0 L860.0,416.0" fill="none" stroke="#1f3a5f" stroke-width="3"/>
-<path d="M654.3,390.0 L654.3,410.0" fill="none" stroke="#2a7f62" stroke-width="2"/>
-<path d="M688.6,390.0 L688.6,410.0" fill="none" stroke="#2a7f62" stroke-width="2"/>
-<path d="M722.9,390.0 L722.9,410.0" fill="none" stroke="#2a7f62" stroke-width="2"/>
-<path d="M757.1,390.0 L757.1,410.0" fill="none" stroke="#2a7f62" stroke-width="2"/>
-<path d="M791.4,390.0 L791.4,410.0" fill="none" stroke="#2a7f62" stroke-width="2"/>
-<path d="M825.7,390.0 L825.7,410.0" fill="none" stroke="#2a7f62" stroke-width="2"/>
-<text x="620.0" y="376.0" fill="#2a7f62" text-anchor="start">even (alternatives 1, 3)</text>
-<text x="620.0" y="430.0" fill="#2a7f62" text-anchor="start">7.1, 14.3, 21.4, 28.6, 35.7, 42.9 mm</text>
-<path d="M620.0,490.0 L860.0,490.0" fill="none" stroke="#777777" stroke-width="1.2"/>
-<path d="M620.0,474.0 L620.0,506.0" fill="none" stroke="#1f3a5f" stroke-width="3"/>
-<path d="M860.0,474.0 L860.0,506.0" fill="none" stroke="#1f3a5f" stroke-width="3"/>
-<path d="M666.8,480.0 L666.8,500.0" fill="none" stroke="#6a4c93" stroke-width="2"/>
-<path d="M697.4,480.0 L697.4,500.0" fill="none" stroke="#6a4c93" stroke-width="2"/>
-<path d="M726.0,480.0 L726.0,500.0" fill="none" stroke="#6a4c93" stroke-width="2"/>
-<path d="M754.0,480.0 L754.0,500.0" fill="none" stroke="#6a4c93" stroke-width="2"/>
-<path d="M782.6,480.0 L782.6,500.0" fill="none" stroke="#6a4c93" stroke-width="2"/>
-<path d="M813.2,480.0 L813.2,500.0" fill="none" stroke="#6a4c93" stroke-width="2"/>
-<text x="620.0" y="466.0" fill="#6a4c93" text-anchor="start">toward the middle (alternative 2)</text>
-<text x="620.0" y="520.0" fill="#6a4c93" text-anchor="start">9.7, 16.1, 22.1, 27.9, 33.9, 40.3 mm</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 650" role="img" preserveAspectRatio="xMidYMid meet"><title>Added stations on a span between rounded squares</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
+text.lbl   { font-family:monospace; font-size:11px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:11px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:11px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:11px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:11px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:11px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
+}
+</style>
+<text class="klbl" x="20.0" y="26.0" text-anchor="start">A. Looking along the body: the span's two ends and the added station halfway</text>
+<path class="ghost" d="M310.00,163.00 L309.81,157.24 L309.25,151.51 L308.31,145.83 L307.00,140.22 L305.33,134.71 L303.30,129.32 L300.92,124.08 L298.21,119.00 L295.17,114.11 L291.82,109.43 L288.16,104.98 L284.23,100.77 L280.02,96.84 L275.57,93.18 L270.89,89.83 L266.00,86.79 L260.92,84.08 L255.68,81.70 L250.29,79.67 L244.78,78.00 L239.17,76.69 L233.49,75.75 L227.76,75.19 L222.00,75.00 L178.00,75.00 L172.24,75.19 L166.51,75.75 L160.83,76.69 L155.22,78.00 L149.71,79.67 L144.32,81.70 L139.08,84.08 L134.00,86.79 L129.11,89.83 L124.43,93.18 L119.98,96.84 L115.77,100.77 L111.84,104.98 L108.18,109.43 L104.83,114.11 L101.79,119.00 L99.08,124.08 L96.70,129.32 L94.67,134.71 L93.00,140.22 L91.69,145.83 L90.75,151.51 L90.19,157.24 L90.00,163.00 L90.00,207.00 L90.19,212.76 L90.75,218.49 L91.69,224.17 L93.00,229.78 L94.67,235.29 L96.70,240.68 L99.08,245.92 L101.79,251.00 L104.83,255.89 L108.18,260.57 L111.84,265.02 L115.77,269.23 L119.98,273.16 L124.43,276.82 L129.11,280.17 L134.00,283.21 L139.08,285.92 L144.32,288.30 L149.71,290.33 L155.22,292.00 L160.83,293.31 L166.51,294.25 L172.24,294.81 L178.00,295.00 L222.00,295.00 L227.76,294.81 L233.49,294.25 L239.17,293.31 L244.78,292.00 L250.29,290.33 L255.68,288.30 L260.92,285.92 L266.00,283.21 L270.89,280.17 L275.57,276.82 L280.02,273.16 L284.23,269.23 L288.16,265.02 L291.82,260.57 L295.17,255.89 L298.21,251.00 L300.92,245.92 L303.30,240.68 L305.33,235.29 L307.00,229.78 L308.31,224.17 L309.25,218.49 L309.81,212.76 L310.00,207.00 L310.00,163.00"/>
+<path class="ink thick" d="M310.00,97.00 L309.95,95.56 L309.81,94.13 L309.58,92.71 L309.25,91.31 L308.83,89.93 L308.33,88.58 L307.73,87.27 L307.05,86.00 L306.29,84.78 L305.45,83.61 L304.54,82.49 L303.56,81.44 L302.51,80.46 L301.39,79.55 L300.22,78.71 L299.00,77.95 L297.73,77.27 L296.42,76.67 L295.07,76.17 L293.69,75.75 L292.29,75.42 L290.87,75.19 L289.44,75.05 L288.00,75.00 L112.00,75.00 L110.56,75.05 L109.13,75.19 L107.71,75.42 L106.31,75.75 L104.93,76.17 L103.58,76.67 L102.27,77.27 L101.00,77.95 L99.78,78.71 L98.61,79.55 L97.49,80.46 L96.44,81.44 L95.46,82.49 L94.55,83.61 L93.71,84.78 L92.95,86.00 L92.27,87.27 L91.67,88.58 L91.17,89.93 L90.75,91.31 L90.42,92.71 L90.19,94.13 L90.05,95.56 L90.00,97.00 L90.00,273.00 L90.05,274.44 L90.19,275.87 L90.42,277.29 L90.75,278.69 L91.17,280.07 L91.67,281.42 L92.27,282.73 L92.95,284.00 L93.71,285.22 L94.55,286.39 L95.46,287.51 L96.44,288.56 L97.49,289.54 L98.61,290.45 L99.78,291.29 L101.00,292.05 L102.27,292.73 L103.58,293.33 L104.93,293.83 L106.31,294.25 L107.71,294.58 L109.13,294.81 L110.56,294.95 L112.00,295.00 L288.00,295.00 L289.44,294.95 L290.87,294.81 L292.29,294.58 L293.69,294.25 L295.07,293.83 L296.42,293.33 L297.73,292.73 L299.00,292.05 L300.22,291.29 L301.39,290.45 L302.51,289.54 L303.56,288.56 L304.54,287.51 L305.45,286.39 L306.29,285.22 L307.05,284.00 L307.73,282.73 L308.33,281.42 L308.83,280.07 L309.25,278.69 L309.58,277.29 L309.81,275.87 L309.95,274.44 L310.00,273.00 L310.00,97.00"/>
+<path class="purple dash" d="M310.00,130.00 L309.88,126.40 L309.53,122.82 L308.94,119.27 L308.13,115.76 L307.08,112.32 L305.81,108.95 L304.33,105.67 L302.63,102.50 L300.73,99.44 L298.63,96.52 L296.35,93.74 L293.89,91.11 L291.26,88.65 L288.48,86.37 L285.56,84.27 L282.50,82.37 L279.33,80.67 L276.05,79.19 L272.68,77.92 L269.24,76.87 L265.73,76.06 L262.18,75.47 L258.60,75.12 L255.00,75.00 L145.00,75.00 L141.40,75.12 L137.82,75.47 L134.27,76.06 L130.76,76.87 L127.32,77.92 L123.95,79.19 L120.67,80.67 L117.50,82.37 L114.44,84.27 L111.52,86.37 L108.74,88.65 L106.11,91.11 L103.65,93.74 L101.37,96.52 L99.27,99.44 L97.37,102.50 L95.67,105.67 L94.19,108.95 L92.92,112.32 L91.87,115.76 L91.06,119.27 L90.47,122.82 L90.12,126.40 L90.00,130.00 L90.00,240.00 L90.12,243.60 L90.47,247.18 L91.06,250.73 L91.87,254.24 L92.92,257.68 L94.19,261.05 L95.67,264.33 L97.37,267.50 L99.27,270.56 L101.37,273.48 L103.65,276.26 L106.11,278.89 L108.74,281.35 L111.52,283.63 L114.44,285.73 L117.50,287.63 L120.67,289.33 L123.95,290.81 L127.32,292.08 L130.76,293.13 L134.27,293.94 L137.82,294.53 L141.40,294.88 L145.00,295.00 L255.00,295.00 L258.60,294.88 L262.18,294.53 L265.73,293.94 L269.24,293.13 L272.68,292.08 L276.05,290.81 L279.33,289.33 L282.50,287.63 L285.56,285.73 L288.48,283.63 L291.26,281.35 L293.89,278.89 L296.35,276.26 L298.63,273.48 L300.73,270.56 L302.63,267.50 L304.33,264.33 L305.81,261.05 L307.08,257.68 L308.13,254.24 L308.94,250.73 L309.53,247.18 L309.88,243.60 L310.00,240.00 L310.00,130.00"/>
+<circle class="hred" cx="310.00" cy="185.00" r="4.0"/>
+<circle class="hred" cx="200.00" cy="75.00" r="4.0"/>
+<circle class="hred" cx="90.00" cy="185.00" r="4.0"/>
+<circle class="hred" cx="200.00" cy="295.00" r="4.0"/>
+<circle class="dot" cx="284.23" cy="100.77" r="3.2"/>
+<circle class="hpurple" cx="293.89" cy="91.11" r="3.2"/>
+<circle class="dotk" cx="303.56" cy="81.44" r="3.2"/>
+<line class="ghost" x1="200.00" y1="185.00" x2="316.76" y2="68.24"/>
+<text class="lbl" x="335.0" y="70.0" text-anchor="start">gray: first end, corner radius 40 mm</text>
+<text class="klbl" x="335.0" y="88.0" text-anchor="start">black: last end, corner radius 10 mm</text>
+<text class="nclbl" x="335.0" y="106.0" text-anchor="start">purple dashed: an added station, 25 mm</text>
+<text class="lbl" x="335.0" y="124.0" text-anchor="start">both ends 100 mm square, 50 mm apart</text>
+<text class="gclbl" x="335.0" y="150.0" text-anchor="start">red: the side middles, where a rounded</text>
+<text class="gclbl" x="335.0" y="166.0" text-anchor="start">rectangle's controls are given; they stay</text>
+<text class="gclbl" x="335.0" y="182.0" text-anchor="start">50 mm from the axis all along the span</text>
+<text class="klbl" x="335.0" y="208.0" text-anchor="start">small dots: where each corner crosses the</text>
+<text class="klbl" x="335.0" y="224.0" text-anchor="start">diagonal: 54.1, 60.4, 66.6 mm out</text>
+<text class="klbl" x="20.0" y="335.0" text-anchor="start">B. Along the body: distance from the axis of a side middle and of a corner</text>
+<line class="rule" x1="80.00" y1="600.00" x2="520.00" y2="600.00"/>
+<text class="lbl" x="72.0" y="604.4" text-anchor="end">45</text>
+<line class="rule" x1="80.00" y1="560.00" x2="520.00" y2="560.00"/>
+<text class="lbl" x="72.0" y="564.4" text-anchor="end">50</text>
+<line class="rule" x1="80.00" y1="520.00" x2="520.00" y2="520.00"/>
+<text class="lbl" x="72.0" y="524.4" text-anchor="end">55</text>
+<line class="rule" x1="80.00" y1="480.00" x2="520.00" y2="480.00"/>
+<text class="lbl" x="72.0" y="484.4" text-anchor="end">60</text>
+<line class="rule" x1="80.00" y1="440.00" x2="520.00" y2="440.00"/>
+<text class="lbl" x="72.0" y="444.4" text-anchor="end">65</text>
+<line class="rule" x1="80.00" y1="400.00" x2="520.00" y2="400.00"/>
+<text class="lbl" x="72.0" y="404.4" text-anchor="end">70</text>
+<line class="axis" x1="80.00" y1="600.00" x2="80.00" y2="605.00"/>
+<text class="lbl" x="80.0" y="619.0" text-anchor="middle">0</text>
+<line class="axis" x1="168.00" y1="600.00" x2="168.00" y2="605.00"/>
+<text class="lbl" x="168.0" y="619.0" text-anchor="middle">10</text>
+<line class="axis" x1="256.00" y1="600.00" x2="256.00" y2="605.00"/>
+<text class="lbl" x="256.0" y="619.0" text-anchor="middle">20</text>
+<line class="axis" x1="344.00" y1="600.00" x2="344.00" y2="605.00"/>
+<text class="lbl" x="344.0" y="619.0" text-anchor="middle">30</text>
+<line class="axis" x1="432.00" y1="600.00" x2="432.00" y2="605.00"/>
+<text class="lbl" x="432.0" y="619.0" text-anchor="middle">40</text>
+<line class="axis" x1="520.00" y1="600.00" x2="520.00" y2="605.00"/>
+<text class="lbl" x="520.0" y="619.0" text-anchor="middle">50</text>
+<line class="axis" x1="80.00" y1="600.00" x2="520.00" y2="600.00"/>
+<text class="lbl" x="300.0" y="640.0" text-anchor="middle">distance along the span, mm</text>
+<text class="lbl" x="80.0" y="386.0" text-anchor="start">mm from the axis</text>
+<line class="red thick" x1="80.00" y1="560.00" x2="520.00" y2="560.00"/>
+<text class="gclbl" x="97.6" y="572.0" text-anchor="start">side middle: 0° all along</text>
+<line class="ink thick" x1="80.00" y1="526.86" x2="520.00" y2="427.45"/>
+<text class="klbl" x="300.0" y="428.0" text-anchor="start">corner: leans out 14.0°</text>
+<circle class="hpurple" cx="300.00" cy="477.16" r="4.0"/>
+<line class="purple dash" x1="230.00" y1="477.16" x2="370.00" y2="477.16"/>
+<text class="nclbl" x="374.0" y="495.2" text-anchor="start">four side values of 0° give the</text>
+<text class="nclbl" x="374.0" y="509.2" text-anchor="start">corner 0° at the added station:</text>
+<text class="nclbl" x="374.0" y="523.2" text-anchor="start">14° wrong</text>
+<text class="lbl" x="80.0" y="352.0" text-anchor="start">(the corner's radius taken to change evenly along the span)</text>
+<text class="klbl" x="600.0" y="335.0" text-anchor="start">C. Six added stations, 50 mm span</text>
+<line class="axis" x1="620.00" y1="400.00" x2="860.00" y2="400.00"/>
+<line class="ink thick" x1="620.00" y1="384.00" x2="620.00" y2="416.00"/>
+<line class="ink thick" x1="860.00" y1="384.00" x2="860.00" y2="416.00"/>
+<line class="green" x1="654.29" y1="390.00" x2="654.29" y2="410.00"/>
+<line class="green" x1="688.57" y1="390.00" x2="688.57" y2="410.00"/>
+<line class="green" x1="722.86" y1="390.00" x2="722.86" y2="410.00"/>
+<line class="green" x1="757.14" y1="390.00" x2="757.14" y2="410.00"/>
+<line class="green" x1="791.43" y1="390.00" x2="791.43" y2="410.00"/>
+<line class="green" x1="825.71" y1="390.00" x2="825.71" y2="410.00"/>
+<text class="xlbl" x="620.0" y="376.0" text-anchor="start">even (alternatives 1, 3)</text>
+<text class="xlbl" x="620.0" y="430.0" text-anchor="start">7.1, 14.3, 21.4, 28.6, 35.7, 42.9 mm</text>
+<line class="axis" x1="620.00" y1="490.00" x2="860.00" y2="490.00"/>
+<line class="ink thick" x1="620.00" y1="474.00" x2="620.00" y2="506.00"/>
+<line class="ink thick" x1="860.00" y1="474.00" x2="860.00" y2="506.00"/>
+<line class="purple" x1="666.75" y1="480.00" x2="666.75" y2="500.00"/>
+<line class="purple" x1="697.37" y1="480.00" x2="697.37" y2="500.00"/>
+<line class="purple" x1="725.95" y1="480.00" x2="725.95" y2="500.00"/>
+<line class="purple" x1="754.05" y1="480.00" x2="754.05" y2="500.00"/>
+<line class="purple" x1="782.63" y1="480.00" x2="782.63" y2="500.00"/>
+<line class="purple" x1="813.25" y1="480.00" x2="813.25" y2="500.00"/>
+<text class="nclbl" x="620.0" y="466.0" text-anchor="start">toward the middle (alternative 2)</text>
+<text class="nclbl" x="620.0" y="520.0" text-anchor="start">9.7, 16.1, 22.1, 27.9, 33.9, 40.3 mm</text>
 </svg>

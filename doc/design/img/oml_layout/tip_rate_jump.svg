@@ -1,31 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" font-family="Arial, Helvetica, sans-serif" font-size="12">
-<rect width="900" height="480" fill="#ffffff"/>
-<text x="20.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">A. Looking along the body at a tip: the part of D across it</text>
-<path d="M312.9,250.0 L312.8,245.6 L312.7,241.2 L312.5,236.8 L312.2,232.5 L311.9,228.1 L311.4,223.8 L310.9,219.4 L310.3,215.1 L309.6,210.8 L308.9,206.6 L308.1,202.4 L307.2,198.2 L306.2,194.0 L305.1,189.9 L304.0,185.8 L302.8,181.8 L301.5,177.8 L300.2,173.9 L298.7,170.0 L297.2,166.2 L295.7,162.5 L294.1,158.8 L292.4,155.2 L290.6,151.6 L288.8,148.1 L286.9,144.7 L284.9,141.3 L282.9,138.1 L280.9,134.9 L278.7,131.8 L276.6,128.8 L274.3,125.8 L272.0,123.0 L269.7,120.2 L267.3,117.6 L264.9,115.0 L262.4,112.5 L259.9,110.1 L257.3,107.8 L254.7,105.7 L252.0,103.6 L249.4,101.6 L246.6,99.7 L243.9,98.0 L241.1,96.3 L238.3,94.8 L235.4,93.3 L232.6,92.0 L229.7,90.8 L226.8,89.7 L223.9,88.7 L220.9,87.9 L218.0,87.1 L215.0,86.5 L212.0,85.9 L209.0,85.5 L206.0,85.2 L203.0,85.1 L200.0,85.0" fill="none" stroke="#1f3a5f" stroke-width="2.4"/>
-<path d="M312.9,250.0 L312.8,251.5 L312.7,253.0 L312.5,254.6 L312.2,256.1 L311.9,257.6 L311.4,259.1 L310.9,260.6 L310.3,262.1 L309.6,263.6 L308.9,265.1 L308.1,266.5 L307.2,268.0 L306.2,269.4 L305.1,270.9 L304.0,272.3 L302.8,273.7 L301.5,275.1 L300.2,276.4 L298.7,277.8 L297.2,279.1 L295.7,280.4 L294.1,281.7 L292.4,282.9 L290.6,284.2 L288.8,285.4 L286.9,286.6 L284.9,287.7 L282.9,288.9 L280.9,290.0 L278.7,291.1 L276.6,292.1 L274.3,293.1 L272.0,294.1 L269.7,295.1 L267.3,296.0 L264.9,296.9 L262.4,297.8 L259.9,298.6 L257.3,299.4 L254.7,300.1 L252.0,300.8 L249.4,301.5 L246.6,302.2 L243.9,302.8 L241.1,303.4 L238.3,303.9 L235.4,304.4 L232.6,304.9 L229.7,305.3 L226.8,305.7 L223.9,306.0 L220.9,306.3 L218.0,306.6 L215.0,306.8 L212.0,307.0 L209.0,307.1 L206.0,307.2 L203.0,307.3 L200.0,307.3" fill="none" stroke="#c07a00" stroke-width="2.4"/>
-<path d="M87.1,250.0 L87.2,245.6 L87.3,241.2 L87.5,236.8 L87.8,232.5 L88.1,228.1 L88.6,223.8 L89.1,219.4 L89.7,215.1 L90.4,210.8 L91.1,206.6 L91.9,202.4 L92.8,198.2 L93.8,194.0 L94.9,189.9 L96.0,185.8 L97.2,181.8 L98.5,177.8 L99.8,173.9 L101.3,170.0 L102.8,166.2 L104.3,162.5 L105.9,158.8 L107.6,155.2 L109.4,151.6 L111.2,148.1 L113.1,144.7 L115.1,141.3 L117.1,138.1 L119.1,134.9 L121.3,131.8 L123.4,128.8 L125.7,125.8 L128.0,123.0 L130.3,120.2 L132.7,117.6 L135.1,115.0 L137.6,112.5 L140.1,110.1 L142.7,107.8 L145.3,105.7 L148.0,103.6 L150.6,101.6 L153.4,99.7 L156.1,98.0 L158.9,96.3 L161.7,94.8 L164.6,93.3 L167.4,92.0 L170.3,90.8 L173.2,89.7 L176.1,88.7 L179.1,87.9 L182.0,87.1 L185.0,86.5 L188.0,85.9 L191.0,85.5 L194.0,85.2 L197.0,85.1 L200.0,85.0" fill="none" stroke="#1f3a5f" stroke-width="2.4"/>
-<path d="M87.1,250.0 L87.2,251.5 L87.3,253.0 L87.5,254.6 L87.8,256.1 L88.1,257.6 L88.6,259.1 L89.1,260.6 L89.7,262.1 L90.4,263.6 L91.1,265.1 L91.9,266.5 L92.8,268.0 L93.8,269.4 L94.9,270.9 L96.0,272.3 L97.2,273.7 L98.5,275.1 L99.8,276.4 L101.3,277.8 L102.8,279.1 L104.3,280.4 L105.9,281.7 L107.6,282.9 L109.4,284.2 L111.2,285.4 L113.1,286.6 L115.1,287.7 L117.1,288.9 L119.1,290.0 L121.3,291.1 L123.4,292.1 L125.7,293.1 L128.0,294.1 L130.3,295.1 L132.7,296.0 L135.1,296.9 L137.6,297.8 L140.1,298.6 L142.7,299.4 L145.3,300.1 L148.0,300.8 L150.6,301.5 L153.4,302.2 L156.1,302.8 L158.9,303.4 L161.7,303.9 L164.6,304.4 L167.4,304.9 L170.3,305.3 L173.2,305.7 L176.1,306.0 L179.1,306.3 L182.0,306.6 L185.0,306.8 L188.0,307.0 L191.0,307.1 L194.0,307.2 L197.0,307.3 L200.0,307.3" fill="none" stroke="#c07a00" stroke-width="2.4"/>
-<path d="M54.1,250.0 L345.9,250.0" fill="none" stroke="#777777" stroke-width="0.8" stroke-dasharray="5,4"/>
-<path d="M200.0,340.3 L200.0,52.0" fill="none" stroke="#777777" stroke-width="0.8" stroke-dasharray="5,4"/>
-<circle cx="312.9" cy="250.0" r="5" fill="#b23a48"/>
-<text x="208.0" y="79.0" fill="#1f3a5f" text-anchor="start">top: ℓ sin 30° = 30.0 mm</text>
-<text x="208.0" y="325.3" fill="#c07a00" text-anchor="start">bottom: ℓ sin 10° = 10.4 mm</text>
-<text x="30.0" y="360.0" fill="#b23a48" text-anchor="start">Red dot: the right side's middle, 20.5 mm out. Both halves arrive there going</text>
-<text x="30.0" y="376.0" fill="#b23a48" text-anchor="start">straight up, the top half at 30.0 and the bottom half at 10.4 mm per radian</text>
-<text x="30.0" y="392.0" fill="#b23a48" text-anchor="start">of the way around the tip.</text>
-<text x="500.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">B. That jump beside the next station's side</text>
-<text x="500.0" y="50.0" fill="#b23a48" text-anchor="start">red: the jump, 30.0 − 10.4 = 19.6 mm per radian, straight up</text>
-<text x="500.0" y="66.0" fill="#1f3a5f" text-anchor="start">blue: the next station's side at that point</text>
-<text x="500.0" y="82.0" fill="#6a4c93" text-anchor="start">purple: the part of the jump across the side, which creases</text>
-<path d="M590.0,410.0 L590.0,190.0" fill="none" stroke="#1f3a5f" stroke-width="3"/>
-<path d="M590.0,300.0 L590.0,221.7" fill="none" stroke="#b23a48" stroke-width="2"/>
-<path d="M590.0,221.7 L593.5,230.0 L586.5,230.0 Z" fill="#b23a48"/>
-<text x="590.0" y="440.0" fill="#000000" text-anchor="middle">upright: all along the side</text>
-<path d="M751.5,406.3 L808.5,193.7" fill="none" stroke="#1f3a5f" stroke-width="3"/>
-<path d="M780.0,300.0 L780.0,221.7" fill="none" stroke="#b23a48" stroke-width="2"/>
-<path d="M780.0,221.7 L783.5,230.0 L776.5,230.0 Z" fill="#b23a48"/>
-<path d="M780.0,300.0 L760.4,294.8" fill="none" stroke="#6a4c93" stroke-width="2"/>
-<path d="M760.4,294.8 L769.3,293.5 L767.5,300.3 Z" fill="#6a4c93"/>
-<text x="780.0" y="440.0" fill="#000000" text-anchor="middle">rolled 15°: 5.1 mm across it</text>
-<text x="20.0" y="460.0" fill="#777777" text-anchor="start">The tip leaves at 20° on the right and left, 30° on the top and 10° on the bottom, with strength 1 and length scale ℓ = 60 mm.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" role="img" preserveAspectRatio="xMidYMid meet"><title>The rate a tip leaves at, jumping at a side middle</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
+text.lbl   { font-family:monospace; font-size:11px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:11px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:11px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:11px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:11px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:11px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
+}
+</style>
+<text class="klbl" x="20.0" y="26.0" text-anchor="start">A. Looking along the body at a tip: the part of D across it</text>
+<path class="ink thick" d="M312.87,250.00 L312.83,245.61 L312.71,241.22 L312.51,236.84 L312.23,232.46 L311.87,228.10 L311.43,223.75 L310.91,219.43 L310.32,215.12 L309.64,210.84 L308.89,206.59 L308.06,202.37 L307.16,198.18 L306.17,194.03 L305.12,189.91 L303.99,185.84 L302.78,181.82 L301.50,177.84 L300.15,173.92 L298.73,170.05 L297.24,166.24 L295.68,162.48 L294.05,158.79 L292.36,155.16 L290.60,151.60 L288.78,148.11 L286.89,144.69 L284.94,141.35 L282.93,138.08 L280.86,134.89 L278.74,131.78 L276.56,128.76 L274.32,125.83 L272.04,122.98 L269.70,120.22 L267.31,117.55 L264.87,114.98 L262.39,112.50 L259.87,110.12 L257.30,107.84 L254.69,105.66 L252.04,103.59 L249.36,101.61 L246.64,99.75 L243.89,97.98 L241.10,96.33 L238.29,94.78 L235.45,93.35 L232.58,92.03 L229.70,90.81 L226.79,89.71 L223.86,88.73 L220.91,87.86 L217.95,87.10 L214.98,86.46 L212.00,85.93 L209.01,85.53 L206.01,85.23 L203.00,85.06 L200.00,85.00"/>
+<path class="purple thick" d="M312.87,250.00 L312.83,251.53 L312.71,253.05 L312.51,254.57 L312.23,256.09 L311.87,257.61 L311.43,259.11 L310.91,260.62 L310.32,262.11 L309.64,263.60 L308.89,265.08 L308.06,266.54 L307.16,268.00 L306.17,269.44 L305.12,270.87 L303.99,272.28 L302.78,273.68 L301.50,275.06 L300.15,276.42 L298.73,277.77 L297.24,279.09 L295.68,280.40 L294.05,281.68 L292.36,282.94 L290.60,284.17 L288.78,285.39 L286.89,286.57 L284.94,287.74 L282.93,288.87 L280.86,289.98 L278.74,291.06 L276.56,292.11 L274.32,293.13 L272.04,294.11 L269.70,295.07 L267.31,296.00 L264.87,296.89 L262.39,297.75 L259.87,298.58 L257.30,299.37 L254.69,300.13 L252.04,300.85 L249.36,301.53 L246.64,302.18 L243.89,302.79 L241.10,303.37 L238.29,303.91 L235.45,304.40 L232.58,304.86 L229.70,305.28 L226.79,305.67 L223.86,306.01 L220.91,306.31 L217.95,306.57 L214.98,306.80 L212.00,306.98 L209.01,307.12 L206.01,307.22 L203.00,307.28 L200.00,307.30"/>
+<path class="ink thick" d="M87.13,250.00 L87.17,245.61 L87.29,241.22 L87.49,236.84 L87.77,232.46 L88.13,228.10 L88.57,223.75 L89.09,219.43 L89.68,215.12 L90.36,210.84 L91.11,206.59 L91.94,202.37 L92.84,198.18 L93.83,194.03 L94.88,189.91 L96.01,185.84 L97.22,181.82 L98.50,177.84 L99.85,173.92 L101.27,170.05 L102.76,166.24 L104.32,162.48 L105.95,158.79 L107.64,155.16 L109.40,151.60 L111.22,148.11 L113.11,144.69 L115.06,141.35 L117.07,138.08 L119.14,134.89 L121.26,131.78 L123.44,128.76 L125.68,125.83 L127.96,122.98 L130.30,120.22 L132.69,117.55 L135.13,114.98 L137.61,112.50 L140.13,110.12 L142.70,107.84 L145.31,105.66 L147.96,103.59 L150.64,101.61 L153.36,99.75 L156.11,97.98 L158.90,96.33 L161.71,94.78 L164.55,93.35 L167.42,92.03 L170.30,90.81 L173.21,89.71 L176.14,88.73 L179.09,87.86 L182.05,87.10 L185.02,86.46 L188.00,85.93 L190.99,85.53 L193.99,85.23 L197.00,85.06 L200.00,85.00"/>
+<path class="purple thick" d="M87.13,250.00 L87.17,251.53 L87.29,253.05 L87.49,254.57 L87.77,256.09 L88.13,257.61 L88.57,259.11 L89.09,260.62 L89.68,262.11 L90.36,263.60 L91.11,265.08 L91.94,266.54 L92.84,268.00 L93.83,269.44 L94.88,270.87 L96.01,272.28 L97.22,273.68 L98.50,275.06 L99.85,276.42 L101.27,277.77 L102.76,279.09 L104.32,280.40 L105.95,281.68 L107.64,282.94 L109.40,284.17 L111.22,285.39 L113.11,286.57 L115.06,287.74 L117.07,288.87 L119.14,289.98 L121.26,291.06 L123.44,292.11 L125.68,293.13 L127.96,294.11 L130.30,295.07 L132.69,296.00 L135.13,296.89 L137.61,297.75 L140.13,298.58 L142.70,299.37 L145.31,300.13 L147.96,300.85 L150.64,301.53 L153.36,302.18 L156.11,302.79 L158.90,303.37 L161.71,303.91 L164.55,304.40 L167.42,304.86 L170.30,305.28 L173.21,305.67 L176.14,306.01 L179.09,306.31 L182.05,306.57 L185.02,306.80 L188.00,306.98 L190.99,307.12 L193.99,307.22 L197.00,307.28 L200.00,307.30"/>
+<line class="ghost" x1="54.13" y1="250.00" x2="345.87" y2="250.00"/>
+<line class="ghost" x1="200.00" y1="340.30" x2="200.00" y2="52.00"/>
+<circle class="hred" cx="312.87" cy="250.00" r="5.0"/>
+<text class="klbl" x="208.0" y="79.0" text-anchor="start">top: ℓ sin 30° = 30.0 mm</text>
+<text class="nclbl" x="208.0" y="325.3" text-anchor="start">bottom: ℓ sin 10° = 10.4 mm</text>
+<text class="gclbl" x="30.0" y="360.0" text-anchor="start">Red dot: the right side's middle, 20.5 mm out. Both halves</text>
+<text class="gclbl" x="30.0" y="376.0" text-anchor="start">arrive there going straight up, the top half at 30.0 and the</text>
+<text class="gclbl" x="30.0" y="392.0" text-anchor="start">bottom half at 10.4 mm per radian of the way around the tip.</text>
+<text class="klbl" x="500.0" y="26.0" text-anchor="start">B. That jump beside the next station's side</text>
+<text class="gclbl" x="500.0" y="50.0" text-anchor="start">red: the jump, 30.0 − 10.4 = 19.6 mm per radian, up</text>
+<text class="klbl" x="500.0" y="66.0" text-anchor="start">black: the next station's side there</text>
+<text class="nclbl" x="500.0" y="82.0" text-anchor="start">purple: the jump's part across the side,</text>
+<text class="nclbl" x="500.0" y="98.0" text-anchor="start">which creases</text>
+<line class="ink thick" x1="590.00" y1="390.00" x2="590.00" y2="170.00"/>
+<line class="red" x1="590.00" y1="280.00" x2="590.00" y2="210.18"/>
+<path class="hred" d="M590.00,201.68 L593.78,210.68 L586.22,210.68 Z"/>
+<text class="klbl" x="590.0" y="414.0" text-anchor="middle">upright:</text>
+<text class="klbl" x="590.0" y="430.0" text-anchor="middle">all along the side</text>
+<line class="ink thick" x1="751.53" y1="386.25" x2="808.47" y2="173.75"/>
+<line class="red" x1="780.00" y1="280.00" x2="780.00" y2="210.18"/>
+<path class="hred" d="M780.00,201.68 L783.78,210.68 L776.22,210.68 Z"/>
+<line class="purple" x1="780.00" y1="280.00" x2="768.63" y2="276.95"/>
+<path class="hpurple" d="M760.42,274.75 L770.09,273.43 L768.13,280.73 Z"/>
+<text class="klbl" x="780.0" y="414.0" text-anchor="middle">rolled 15°:</text>
+<text class="klbl" x="780.0" y="430.0" text-anchor="middle">5.1 mm across it</text>
+<text class="lbl" x="20.0" y="462.0" text-anchor="start">The tip leaves at 20° on the right and left, 30° on the top and 10° on the bottom, with strength 1 and length scale ℓ = 60 mm.</text>
 </svg>

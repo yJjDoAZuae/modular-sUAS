@@ -13998,7 +13998,7 @@ is ordinary there, and ends in the stated direction.
 
 *A worked example* (panel C). With the center at (−0.1, 0.1) and an edge of 10°, $n$ = 1.944 and
 the power is −0.486, so each tenfold step closer to the edge multiplies the curvature by
-$10^{0.486}$ = 3.07. Over the chord, the curvature of the upper surface is:
+$10^{0.486}$ = 3.06. Over the chord, the curvature of the upper surface is:
 
 | Distance from the edge, over the chord | 10⁻³ | 10⁻⁴ | 10⁻⁵ | 5 × 10⁻⁶ | 10⁻⁶ | 10⁻⁷ |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -15172,8 +15172,12 @@ along the bottom: 82.18 mm in all.
   The right side's straight part takes 15.9/40 of the 0.444 before it, so the corner starts at
   0.176. The bottom's takes 25.9/50 of the 0.556 after it, so the corner ends at 0.713.
 
-A free-form neighbor's point at a given $t$ is therefore joined to places on this section up to
-2.2 mm apart, depending on the rule.
+A free-form neighbor's point at a given $t$ is therefore joined to places on this section that
+differ by rule. At the corner's ends they are 1.4 mm and 2.2 mm apart along the outline. Inside the
+corner they are farther apart, because alternative 2 shares the corner's $t$ by its turn, and a
+transition turns little near its straight end: the largest gap is 6.8 mm, at $t$ = 0.66, where
+alternative 1 has reached 54.0 mm along the quarter and alternative 2 only 47.3 mm, both in the
+second transition.
 
 ![one quarter of a spiral section unrolled, with where t reaches each tenth by length and as a rounded rectangle](img/oml_layout/spiral_t_layout.svg)
 

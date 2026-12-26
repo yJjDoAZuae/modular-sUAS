@@ -23,6 +23,17 @@ X_TITLE_GAP = 40.0
 Y_TITLE_GAP = 14.0
 
 
+_SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def power_label(value: float) -> str:
+    """A tick label for a power of ten on a logarithmic axis, "10⁻⁶"; other values as `g`."""
+    exponent = math.log10(value) if value > 0 else math.nan
+    if math.isfinite(exponent) and abs(exponent - round(exponent)) < 1e-9:
+        return "10" + str(round(exponent)).translate(_SUPERSCRIPT)
+    return f"{value:g}"
+
+
 def nice_step(limit: float, count: float = 2.0) -> float:
     """A round tick spacing -- 1, 2, 2.5 or 5 times a power of ten -- that puts about `count`
     ticks between zero and `limit`."""
@@ -142,18 +153,20 @@ class Axes:
         y_title: str,
         *,
         grid: bool = False,
+        x_fmt: Callable[[float], str] = "{:g}".format,
+        y_fmt: Callable[[float], str] = "{:g}".format,
     ) -> None:
         """The whole frame in the house form. Plain: both axes with ticks. With `grid`: a dotted
         rule across the plot at each y tick and no y axis line, for a logarithmic scale whose
-        decades the reader reads across to."""
+        decades the reader reads across to. `power_label` writes a decade as "10⁻⁶"."""
         if grid:
-            self.y_ticks(y_ticks, grid=True)
-            self.x_ticks(x_ticks)
+            self.y_ticks(y_ticks, y_fmt, grid=True)
+            self.x_ticks(x_ticks, x_fmt)
             self.frame(left=False)
         else:
             self.frame()
-            self.x_ticks(x_ticks)
-            self.y_ticks(y_ticks)
+            self.x_ticks(x_ticks, x_fmt)
+            self.y_ticks(y_ticks, y_fmt)
         self.x_title(x_title)
         self.y_title(y_title)
 
@@ -173,13 +186,9 @@ class Axes:
     def markers(
         self, xs: Sequence[float], ys: Sequence[float], shape: str, cls: str, size: float = 4.0
     ) -> None:
-        """A marker at each point: `shape` is "dot" or "square", `size` its half width."""
+        """A marker at each point; `shape` as `Svg.marker`, `size` its half width."""
         for x, y in zip(xs, ys, strict=True):
-            p = self.at(x, y)
-            if shape == "square":
-                self.svg.square(p, cls, size)
-            else:
-                self.svg.dot(p, cls, size)
+            self.svg.marker(self.at(x, y), shape, cls, size)
 
     def end_label(
         self, x: float, y: float, s: str, cls: str = "klbl", dx: float = 10.0, dy: float = 4.0

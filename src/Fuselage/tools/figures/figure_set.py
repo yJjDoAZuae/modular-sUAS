@@ -10,6 +10,7 @@ written once here rather than in every test file.
 from __future__ import annotations
 
 import argparse
+import tempfile
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
@@ -30,15 +31,35 @@ def main(
     default_out: Path,
     doc: str | None,
     argv: list[str] | None = None,
+    rendered: Callable[[Path, Path], list[Path]] | None = None,
 ) -> int:
-    """The command line of a figure script: write every figure, print each path."""
+    """The command line of a figure script: write every figure, print each path.
+
+    A script whose figures include renders of the real geometry passes `rendered`, which takes
+    the output directory and a work directory for the raw renders. Those figures take minutes
+    and need OpenSCAD and Inkscape, so `--no-renders` skips them; the raw renders go to a local
+    temporary directory unless `--work` names one to keep.
+    """
     parser = argparse.ArgumentParser(description=(doc or "").split("\n")[0])
     parser.add_argument(
         "--out", type=Path, default=default_out, help="directory to write the figures to"
     )
+    if rendered is not None:
+        parser.add_argument(
+            "--no-renders", action="store_true", help="draw only the figures that need no render"
+        )
+        parser.add_argument("--work", type=Path, help="keep the raw renders in this directory")
     args = parser.parse_args(argv)
     for path in draw_all(args.out):
         print(path)
+    if rendered is not None and not args.no_renders:
+        if args.work is not None:
+            paths = rendered(args.out, args.work)
+        else:
+            with tempfile.TemporaryDirectory(prefix="figures-") as work:
+                paths = rendered(args.out, Path(work))
+        for path in paths:
+            print(path)
     return 0
 
 

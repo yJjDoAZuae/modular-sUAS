@@ -495,6 +495,86 @@
    "reason": "a regex over two dash characters; the number is a code point",
    "unit": "none"
   },
+  "draw_arch_oq.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_arch_oq.RUNS": {
+   "reason": "the OQ-ARCH-21 worked example's rows: a sample count, a seed and two dimensionless gap ratios",
+   "unit": "record"
+  },
+  "draw_arch_oq.SEED_STYLE": {
+   "reason": "each seed's color class and marker shape, keyed by the seed",
+   "unit": "none"
+  },
+  "draw_bulkhead_types.CROP": {
+   "reason": "the shown part of each render, in render pixels",
+   "unit": "none"
+  },
+  "draw_bulkhead_types.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_bulkhead_types.SHEET_PX": {
+   "reason": "the raster width in pixels",
+   "unit": "none"
+  },
+  "draw_bulkhead_types.TYPES": {
+   "reason": "each type's render (an OpenSCAD camera in mm and degrees, and -D overrides in the driver's mm) and its labels",
+   "unit": "record"
+  },
+  "draw_bulkhead_types.WHOLE_CAMERA": {
+   "reason": "OpenSCAD's camera at its own interface: a target and distance in mm and a rotation in degrees",
+   "unit": "record"
+  },
+  "draw_bulkhead_web.CORNER_CAMERA": {
+   "reason": "OpenSCAD's camera at its own interface: a target and distance in mm and a rotation in degrees",
+   "unit": "record"
+  },
+  "draw_bulkhead_web.CORNER_PANELS": {
+   "reason": "each panel's labels: a point on the render in render pixels and a place on the panel in page units",
+   "unit": "none"
+  },
+  "draw_bulkhead_web.CORNER_RENDERS": {
+   "reason": "each render's OpenSCAD camera (mm and degrees), picture size in pixels and -D overrides",
+   "unit": "record"
+  },
+  "draw_bulkhead_web.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_bulkhead_web.SECTION_SCALE": {
+   "reason": "page units per millimeter of the drawn section, which is drawn in the OpenSCAD driver's mm",
+   "unit": "none"
+  },
+  "draw_bulkhead_web.SHEET_PX": {
+   "reason": "the raster width in pixels",
+   "unit": "none"
+  },
+  "draw_cowl_oq.CACHED_RUNS": {
+   "reason": "OQ-DES-CW27's two runs: the deflection asked as written in mm, and facet counts",
+   "unit": "record"
+  },
+  "draw_cowl_oq.CREASE_DEG": {
+   "reason": "the crease angle as the document quotes it, converted to radians where it is used",
+   "unit": "deg"
+  },
+  "draw_cowl_oq.DENSER_U4": {
+   "reason": "a station spacing and a wall error, both in mm as the document gives them",
+   "unit": "record"
+  },
+  "draw_cowl_oq.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_cowl_oq.REFIT_TOL_MM": {
+   "reason": "the refit tolerance, drawn on a chart whose axis is in mm because the document's wall quantities are",
+   "unit": "mm"
+  },
+  "draw_cowl_oq.SEED_ROWS": {
+   "reason": "OQ-DES-CW31's table as the document gives it: U, a stretch and an error in mm (the printed wall's unit), and a station count",
+   "unit": "record"
+  },
   "draw_fillet_scope.BUILT_OVER_R2": {
    "reason": "an area divided by r2, so dimensionless",
    "unit": "none"
@@ -734,6 +814,26 @@
   "draw_oml_io.STATION_BAND": {
    "reason": "the band beside each station the check leaves out, as a fraction of the span",
    "unit": "none"
+  },
+  "draw_oml_layout_airfoils.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_layout_airfoils.SIXTEEN_HELD": {
+   "reason": "a share of the chord, as the airfoil's published definition counts x",
+   "unit": "none"
+  },
+  "draw_oml_layout_stations.CAP_CHORD_MM": {
+   "reason": "the worked example's end section height, in mm as OQ-DES-OML90 quotes it",
+   "unit": "mm"
+  },
+  "draw_oml_layout_stations.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_layout_stations.TIP_ROLL_DEG": {
+   "reason": "the roll drawn, in degrees as OQ-DES-OML98 quotes it, converted to radians where it is used",
+   "unit": "deg"
   },
   "draw_oml_loft.IMG_DIR": {
    "reason": "a path; the number the inventory saw is a parent-directory index",
@@ -4178,13 +4278,29 @@
    "allowed": 5,
    "reason": "not yet converted (IP-FC-160). Lower this as the module is converted; it may never rise"
   },
+  "draw_arch_oq": {
+   "allowed": 15,
+   "reason": "page lengths in a declared presentation module -- positions, gaps and marker sizes on the page"
+  },
   "draw_bolt_flange_fillet": {
    "allowed": 20,
    "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
   },
+  "draw_bulkhead_types": {
+   "allowed": 5,
+   "reason": "page lengths in a declared presentation module -- panel sizes, gaps and text offsets"
+  },
+  "draw_bulkhead_web": {
+   "allowed": 26,
+   "reason": "page lengths, and offsets of labels and dimension lines in the drawn section's mm (the OpenSCAD driver's unit), in a declared presentation module"
+  },
   "draw_corner_joint": {
    "allowed": 12,
    "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
+  },
+  "draw_cowl_oq": {
+   "allowed": 58,
+   "reason": "page lengths, and label offsets in the drawn sections' mm, in a declared presentation module"
   },
   "draw_dimension_alternatives": {
    "allowed": 68,
@@ -4221,6 +4337,14 @@
   "draw_oml_io": {
    "allowed": 43,
    "reason": "page coordinates, page scales and label offsets in a declared presentation module, and the schematic's lengths in m"
+  },
+  "draw_oml_layout_airfoils": {
+   "allowed": 76,
+   "reason": "page lengths, and chart ranges and label offsets in chord fractions, in a declared presentation module"
+  },
+  "draw_oml_layout_stations": {
+   "allowed": 29,
+   "reason": "page lengths, and chart ranges and label offsets in the worked examples' mm, in a declared presentation module"
   },
   "draw_oml_loft": {
    "allowed": 38,
@@ -4582,8 +4706,12 @@
   "compare_backends": "external",
   "dimension_alternatives.measure_sections": "external",
   "dimension_placement": "presentation",
+  "draw_arch_oq": "presentation",
   "draw_bolt_flange_fillet": "presentation",
+  "draw_bulkhead_types": "presentation",
+  "draw_bulkhead_web": "presentation",
   "draw_corner_joint": "presentation",
+  "draw_cowl_oq": "presentation",
   "draw_dimension_alternatives": "presentation",
   "draw_fillet_scope": "presentation",
   "draw_flange_chamfer": "presentation",
@@ -4593,6 +4721,8 @@
   "draw_oml_definition": "presentation",
   "draw_oml_end_caps": "presentation",
   "draw_oml_io": "presentation",
+  "draw_oml_layout_airfoils": "presentation",
+  "draw_oml_layout_stations": "presentation",
   "draw_oml_loft": "presentation",
   "draw_oml_point_normal": "presentation",
   "draw_oml_slew": "presentation",
@@ -4609,6 +4739,7 @@
   "figures.figure_set": "presentation",
   "figures.frame": "presentation",
   "figures.geometry": "presentation",
+  "figures.render": "presentation",
   "figures.svg": "presentation",
   "fillet_scope_analysis.measure_clamped_gtw": "external",
   "fillet_scope_analysis.measure_fillet_context": "external",

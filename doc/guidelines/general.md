@@ -734,7 +734,11 @@ to see a construction before reading the paragraph about it.
   `tests/test_figure_scripts.py` lists every such script and fails when a committed figure is
   not what its script draws, so a figure is redrawn and committed with the change that moves it.
   A one-off script in a scratch directory is not a source: its figure cannot be checked or
-  redrawn.
+  redrawn. A figure made from renders of the real geometry uses `render`, which runs OpenSCAD
+  into a local work directory, renders a variant no parameter reaches from a patched copy of
+  `scad/` (never an edit), and rasterizes the labeled page with Inkscape. Those take minutes,
+  so the test does not redraw them; it lays their pages out from stand-in pictures and checks
+  that each patch still applies to the current module.
 - **Caption every figure.** One or two sentences under it: what it shows, the parameter set
   (for example $U = 1$), the units (millimeters for anything on the OpenSCAD path), and which
   parts are measured and which are schematic.

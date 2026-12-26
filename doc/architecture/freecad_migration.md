@@ -3862,9 +3862,10 @@ $$
 $$
 
 The two nearest doubles are 1.79999999999999982236 (written `1.7999999999999998`) and
-1.80000000000000004441 (written `1.8`). The exact product lies 1.1102230246203e-16 above the
-first and 1.1102230246301e-16 below the second, so it rounds down, and the file says
-`flange_thickness = 1.7999999999999998`. Computing the same quantity through meters takes a
+1.80000000000000004441 (written `1.8`). The exact product lies exactly halfway between them,
+$2^{-53} \approx$ 1.1102230246251565e-16 from each. Binary floating point breaks such a tie
+toward the double whose last bit is even, which here is the lower one, so the product rounds
+down and the file says `flange_thickness = 1.7999999999999998`. Computing the same quantity through meters takes a
 different path through the arithmetic and can land one ULP away. Over the whole corpus the
 largest relative change is **2.368e-16, about 1.1 ULP**, and the largest absolute change is
 **2.274e-13 mm**, on `corner.length` at $U$ = 4, where 1200.0 becomes 1200.0000000000002 (the

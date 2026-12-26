@@ -1,62 +1,129 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380" font-family="Arial, Helvetica, sans-serif" font-size="12">
-<rect width="900" height="380" fill="#ffffff"/>
-<text x="20.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">One quarter of a 100 mm × 80 mm spiral section, from the right side's middle (t = 0) to the bottom's (t = 1), unrolled</text>
-<rect x="60.0" y="136" width="150.6" height="28" fill="#1f3a5f" fill-opacity="0.18" stroke="#1f3a5f"/>
-<text x="135.3" y="154.0" fill="#1f3a5f" text-anchor="middle">straight</text>
-<text x="135.3" y="182.0" fill="#777777" text-anchor="middle">15.9 mm</text>
-<rect x="210.6" y="136" width="161.4" height="28" fill="#c07a00" fill-opacity="0.18" stroke="#c07a00"/>
-<text x="291.3" y="154.0" fill="#c07a00" text-anchor="middle">transition</text>
-<text x="291.3" y="182.0" fill="#777777" text-anchor="middle">17.0 mm</text>
-<rect x="372.0" y="136" width="61.2" height="28" fill="#b23a48" fill-opacity="0.18" stroke="#b23a48"/>
-<text x="402.5" y="154.0" fill="#b23a48" text-anchor="middle">arc</text>
-<text x="402.5" y="182.0" fill="#777777" text-anchor="middle">6.4 mm</text>
-<rect x="433.1" y="136" width="161.4" height="28" fill="#c07a00" fill-opacity="0.18" stroke="#c07a00"/>
-<text x="513.8" y="154.0" fill="#c07a00" text-anchor="middle">transition</text>
-<text x="513.8" y="182.0" fill="#777777" text-anchor="middle">17.0 mm</text>
-<rect x="594.5" y="136" width="245.5" height="28" fill="#1f3a5f" fill-opacity="0.18" stroke="#1f3a5f"/>
-<text x="717.2" y="154.0" fill="#1f3a5f" text-anchor="middle">straight</text>
-<text x="717.2" y="182.0" fill="#777777" text-anchor="middle">25.9 mm</text>
-<text x="60.0" y="70.0" fill="#2a7f62" text-anchor="start" font-weight="bold">1. by length</text>
-<line x1="60.0" y1="92.0" x2="60.0" y2="108.0" stroke="#2a7f62" stroke-width="1.6"/>
-<text x="60.0" y="88.0" fill="#2a7f62" text-anchor="middle">0.0</text>
-<line x1="138.0" y1="92.0" x2="138.0" y2="108.0" stroke="#2a7f62" stroke-width="1.6"/>
-<text x="138.0" y="88.0" fill="#2a7f62" text-anchor="middle">0.1</text>
-<line x1="216.0" y1="92.0" x2="216.0" y2="108.0" stroke="#2a7f62" stroke-width="1.6"/>
-<text x="216.0" y="88.0" fill="#2a7f62" text-anchor="middle">0.2</text>
-<line x1="294.0" y1="92.0" x2="294.0" y2="108.0" stroke="#2a7f62" stroke-width="1.6"/>
-<text x="294.0" y="88.0" fill="#2a7f62" text-anchor="middle">0.3</text>
-<line x1="372.0" y1="92.0" x2="372.0" y2="108.0" stroke="#2a7f62" stroke-width="1.6"/>
-<text x="372.0" y="88.0" fill="#2a7f62" text-anchor="middle">0.4</text>
-<line x1="450.0" y1="92.0" x2="450.0" y2="108.0" stroke="#2a7f62" stroke-width="1.6"/>
-<text x="450.0" y="88.0" fill="#2a7f62" text-anchor="middle">0.5</text>
-<line x1="528.0" y1="92.0" x2="528.0" y2="108.0" stroke="#2a7f62" stroke-width="1.6"/>
-<text x="528.0" y="88.0" fill="#2a7f62" text-anchor="middle">0.6</text>
-<line x1="606.0" y1="92.0" x2="606.0" y2="108.0" stroke="#2a7f62" stroke-width="1.6"/>
-<text x="606.0" y="88.0" fill="#2a7f62" text-anchor="middle">0.7</text>
-<line x1="684.0" y1="92.0" x2="684.0" y2="108.0" stroke="#2a7f62" stroke-width="1.6"/>
-<text x="684.0" y="88.0" fill="#2a7f62" text-anchor="middle">0.8</text>
-<line x1="762.0" y1="92.0" x2="762.0" y2="108.0" stroke="#2a7f62" stroke-width="1.6"/>
-<text x="762.0" y="88.0" fill="#2a7f62" text-anchor="middle">0.9</text>
-<line x1="840.0" y1="92.0" x2="840.0" y2="108.0" stroke="#2a7f62" stroke-width="1.6"/>
-<text x="840.0" y="88.0" fill="#2a7f62" text-anchor="middle">1.0</text>
-<line x1="60.0" y1="100.0" x2="840.0" y2="100.0" stroke="#2a7f62" stroke-width="1"/>
-<text x="60.0" y="274.0" fill="#6a4c93" text-anchor="start" font-weight="bold">2. as a rounded rectangle</text>
-<line x1="60.0" y1="222.0" x2="60.0" y2="238.0" stroke="#6a4c93" stroke-width="1.6"/>
-<text x="60.0" y="252.0" fill="#6a4c93" text-anchor="middle">0.0</text>
-<line x1="145.4" y1="222.0" x2="145.4" y2="238.0" stroke="#6a4c93" stroke-width="1.6"/>
-<text x="145.4" y="252.0" fill="#6a4c93" text-anchor="middle">0.1</text>
-<line x1="669.2" y1="222.0" x2="669.2" y2="238.0" stroke="#6a4c93" stroke-width="1.6"/>
-<text x="669.2" y="252.0" fill="#6a4c93" text-anchor="middle">0.8</text>
-<line x1="754.6" y1="222.0" x2="754.6" y2="238.0" stroke="#6a4c93" stroke-width="1.6"/>
-<text x="754.6" y="252.0" fill="#6a4c93" text-anchor="middle">0.9</text>
-<line x1="840.0" y1="222.0" x2="840.0" y2="238.0" stroke="#6a4c93" stroke-width="1.6"/>
-<text x="840.0" y="252.0" fill="#6a4c93" text-anchor="middle">1.0</text>
-<line x1="210.6" y1="218.0" x2="210.6" y2="242.0" stroke="#6a4c93" stroke-width="2.6"/>
-<text x="210.6" y="214.0" fill="#6a4c93" text-anchor="middle">0.176</text>
-<line x1="594.5" y1="218.0" x2="594.5" y2="242.0" stroke="#6a4c93" stroke-width="2.6"/>
-<text x="594.5" y="214.0" fill="#6a4c93" text-anchor="middle">0.713</text>
-<text x="402.5" y="252.0" fill="#6a4c93" text-anchor="middle">the corner shares the rest by its turn</text>
-<line x1="60.0" y1="230.0" x2="840.0" y2="230.0" stroke="#6a4c93" stroke-width="1"/>
-<text x="20.0" y="330.0" fill="#777777" text-anchor="start">Ticks: where t reaches 0.1, 0.2, … By length the corner runs from t = 0.193 to 0.685; as a rounded rectangle, from 0.176 to 0.713, so a neighbor's</text>
-<text x="20.0" y="348.0" fill="#777777" text-anchor="start">point at a given t is joined to places up to 2.2 mm apart along this outline.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 390" role="img" preserveAspectRatio="xMidYMid meet"><title>The parameter on a spiral-cornered section</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
+text.lbl   { font-family:monospace; font-size:11px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:11px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:11px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:11px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:11px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:11px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
+}
+</style>
+<text class="klbl" x="20.0" y="26.0" text-anchor="start">One quarter of a 100 mm × 80 mm spiral section, from the right side's middle (t = 0) to the bottom's (t = 1), unrolled</text>
+<rect class="box" x="60.0" y="136.0" width="150.6" height="28.0"/>
+<text class="klbl" x="135.3" y="154.0" text-anchor="middle">straight</text>
+<text class="lbl" x="135.3" y="182.0" text-anchor="middle">15.9 mm</text>
+<rect class="fpurple" x="210.6" y="136.0" width="161.4" height="28.0"/>
+<text class="nclbl" x="291.3" y="154.0" text-anchor="middle">transition</text>
+<text class="lbl" x="291.3" y="182.0" text-anchor="middle">17.0 mm</text>
+<rect class="boxr" x="372.0" y="136.0" width="61.2" height="28.0"/>
+<text class="gclbl" x="402.5" y="154.0" text-anchor="middle">arc</text>
+<text class="lbl" x="402.5" y="182.0" text-anchor="middle">6.4 mm</text>
+<rect class="fpurple" x="433.1" y="136.0" width="161.4" height="28.0"/>
+<text class="nclbl" x="513.8" y="154.0" text-anchor="middle">transition</text>
+<text class="lbl" x="513.8" y="182.0" text-anchor="middle">17.0 mm</text>
+<rect class="box" x="594.5" y="136.0" width="245.5" height="28.0"/>
+<text class="klbl" x="717.2" y="154.0" text-anchor="middle">straight</text>
+<text class="lbl" x="717.2" y="182.0" text-anchor="middle">25.9 mm</text>
+<text class="xlbl" x="60.0" y="70.0" text-anchor="start">1. by length</text>
+<line class="green" x1="60.00" y1="92.00" x2="60.00" y2="108.00"/>
+<text class="xlbl" x="60.0" y="88.0" text-anchor="middle">0.0</text>
+<line class="green" x1="138.00" y1="92.00" x2="138.00" y2="108.00"/>
+<text class="xlbl" x="138.0" y="88.0" text-anchor="middle">0.1</text>
+<line class="green" x1="216.00" y1="92.00" x2="216.00" y2="108.00"/>
+<text class="xlbl" x="216.0" y="88.0" text-anchor="middle">0.2</text>
+<line class="green" x1="294.00" y1="92.00" x2="294.00" y2="108.00"/>
+<text class="xlbl" x="294.0" y="88.0" text-anchor="middle">0.3</text>
+<line class="green" x1="372.00" y1="92.00" x2="372.00" y2="108.00"/>
+<text class="xlbl" x="372.0" y="88.0" text-anchor="middle">0.4</text>
+<line class="green" x1="450.00" y1="92.00" x2="450.00" y2="108.00"/>
+<text class="xlbl" x="450.0" y="88.0" text-anchor="middle">0.5</text>
+<line class="green" x1="528.00" y1="92.00" x2="528.00" y2="108.00"/>
+<text class="xlbl" x="528.0" y="88.0" text-anchor="middle">0.6</text>
+<line class="green" x1="606.00" y1="92.00" x2="606.00" y2="108.00"/>
+<text class="xlbl" x="606.0" y="88.0" text-anchor="middle">0.7</text>
+<line class="green" x1="684.00" y1="92.00" x2="684.00" y2="108.00"/>
+<text class="xlbl" x="684.0" y="88.0" text-anchor="middle">0.8</text>
+<line class="green" x1="762.00" y1="92.00" x2="762.00" y2="108.00"/>
+<text class="xlbl" x="762.0" y="88.0" text-anchor="middle">0.9</text>
+<line class="green" x1="840.00" y1="92.00" x2="840.00" y2="108.00"/>
+<text class="xlbl" x="840.0" y="88.0" text-anchor="middle">1.0</text>
+<line class="green" x1="60.00" y1="100.00" x2="840.00" y2="100.00"/>
+<text class="nclbl" x="60.0" y="274.0" text-anchor="start">2. as a rounded rectangle</text>
+<line class="purple" x1="60.00" y1="222.00" x2="60.00" y2="238.00"/>
+<text class="nclbl" x="60.0" y="252.0" text-anchor="middle">0.0</text>
+<line class="purple" x1="145.42" y1="222.00" x2="145.42" y2="238.00"/>
+<text class="nclbl" x="145.4" y="252.0" text-anchor="middle">0.1</text>
+<line class="purple" x1="669.16" y1="222.00" x2="669.16" y2="238.00"/>
+<text class="nclbl" x="669.2" y="252.0" text-anchor="middle">0.8</text>
+<line class="purple" x1="754.58" y1="222.00" x2="754.58" y2="238.00"/>
+<text class="nclbl" x="754.6" y="252.0" text-anchor="middle">0.9</text>
+<line class="purple" x1="840.00" y1="222.00" x2="840.00" y2="238.00"/>
+<text class="nclbl" x="840.0" y="252.0" text-anchor="middle">1.0</text>
+<line class="purple thick" x1="210.61" y1="218.00" x2="210.61" y2="242.00"/>
+<text class="nclbl" x="210.6" y="214.0" text-anchor="middle">0.176</text>
+<line class="purple thick" x1="594.47" y1="218.00" x2="594.47" y2="242.00"/>
+<text class="nclbl" x="594.5" y="214.0" text-anchor="middle">0.713</text>
+<text class="nclbl" x="402.5" y="252.0" text-anchor="middle">the corner shares the rest by its turn</text>
+<line class="purple" x1="60.00" y1="230.00" x2="840.00" y2="230.00"/>
+<text class="lbl" x="20.0" y="326.0" text-anchor="start">Ticks: where t reaches 0.1, 0.2, … By length the corner runs from t = 0.193 to 0.685;</text>
+<text class="lbl" x="20.0" y="342.0" text-anchor="start">as a rounded rectangle, from 0.176 to 0.713. So a neighbor's point at a given t is joined to</text>
+<text class="lbl" x="20.0" y="358.0" text-anchor="start">places 1.4 and 2.2 mm apart at the corner's ends, and up to 6.8 mm apart inside it.</text>
 </svg>

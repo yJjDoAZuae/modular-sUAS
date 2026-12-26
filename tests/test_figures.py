@@ -3,18 +3,20 @@
 Every document figure is drawn through these functions, so a fault here is a fault in every
 figure at once. The tests pin the behavior the figure scripts rely on: the page transform's
 direction and inverse, the chart scales, where blocks of text and markers land, that text is
-escaped, that the style sheet's sizes are per figure, and that the committed-copy check sees a
-missing or changed figure.
+escaped, that the style sheet's sizes are per figure, that the committed-copy check sees a
+missing or changed figure, and that the render boundary builds the command lines it should and
+refuses a patch it cannot apply exactly once.
 """
 
 import math
 import re
 import xml.etree.ElementTree as ET
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from figures import figure_set, geometry
+from figures import figure_set, geometry, render
 from figures.chart import Axes, Scale, nice_step
 from figures.frame import Frame, Isometric, Oblique
 from figures.svg import Svg, style_sheet
@@ -66,6 +68,29 @@ def test_runs_break_at_nan():
     svg = Svg(100, 100, "t")
     svg.runs([(0, 0), (1, 1), (math.nan, 0), (2, 2), (3, 3)], "ink")
     assert len(svg.items) == 2
+
+
+def test_markers_of_every_shape_are_centered_and_an_unknown_shape_is_refused():
+    svg = Svg(20, 20, "m")
+    for shape in ("dot", "square", "triangle", "diamond"):
+        svg.marker((10, 10), shape, "dotk")
+    assert len(svg.items) == 4
+    with pytest.raises(ValueError):
+        svg.marker((10, 10), "star", "dotk")
+
+
+def test_image_names_the_xlink_namespace_only_when_used_and_clips_to_its_box(tmp_path):
+    plain = Svg(10, 10, "p")
+    plain.paper()
+    assert "xmlns:xlink" not in plain.markup()
+    pic = Svg(10, 10, "i")
+    pic.image("file:///a.png", (0, 0), 10, 10, clip=((1, 2), 3, 4))
+    root = ET.fromstring(pic.markup())
+    image = root.find(SVG_NS + "image")
+    clip = root.find(SVG_NS + "clipPath")
+    assert image is not None and clip is not None
+    assert image.get("clip-path") == f"url(#{clip.get('id')})"
+    assert image.get("{http://www.w3.org/1999/xlink}href") == "file:///a.png"
 
 
 def test_square_marker_is_centered():
@@ -217,3 +242,62 @@ def test_main_writes_into_out_and_prints_each_path(tmp_path, capsys):
 
     assert figure_set.main(draw_all, tmp_path / "default", "doc", ["--out", str(tmp_path)]) == 0
     assert capsys.readouterr().out.strip() == str(tmp_path / "a.svg")
+
+
+def test_main_runs_rendered_figures_unless_told_not_to(tmp_path, capsys):
+    calls = []
+
+    def rendered(out, work):
+        calls.append(work)
+        return [out / "r.png"]
+
+    args = ["--out", str(tmp_path), "--work", str(tmp_path / "w")]
+    figure_set.main(lambda out: [], tmp_path, "doc", args, rendered=rendered)
+    assert calls == [tmp_path / "w"] and capsys.readouterr().out.strip() == str(tmp_path / "r.png")
+    figure_set.main(lambda out: [], tmp_path, "doc", ["--no-renders"], rendered=rendered)
+    assert len(calls) == 1
+
+
+# ---------------------------------------------------------------- render
+def test_openscad_command_carries_the_view_and_each_define():
+    camera = render.Camera((30, 30, 2), (50, 0, 210), 95)
+    cmd = render.openscad_command(
+        Path("os"), Path("a.scad"), Path("a.png"), camera, (900, 800), {"on": True, "t": 0.5}
+    )
+    assert cmd[0] == "os" and cmd[-1] == "a.scad" and cmd[1:3] == ["-o", "a.png"]
+    assert "--camera=30,30,2,50,0,210,95" in cmd and "--imgsize=900,800" in cmd
+    assert cmd[cmd.index("-D") + 1] == "on=true" and "t=0.5" in cmd
+
+
+@pytest.mark.parametrize(
+    ("value", "text"), [(False, "false"), (3, "3"), (0.8, "0.8"), ('a"b', '"a\\"b"')]
+)
+def test_scad_value_writes_openscad_literals(value, text):
+    assert render.scad_value(value) == text
+
+
+def test_patch_text_refuses_missing_or_repeated_text():
+    assert render.patch_text("a b c", "b", "x") == "a x c"
+    for text in ("a c", "b b"):
+        with pytest.raises(ValueError):
+            render.patch_text(text, "b", "x")
+
+
+def test_patched_copy_leaves_the_source_alone(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "a.scad").write_text("flag = true;", encoding="utf-8")
+    (src / "b.scad").write_text("include <a.scad>", encoding="utf-8")
+    out = render.patched_copy(src, tmp_path / "dst", "a.scad", "true", "false")
+    assert out.read_text(encoding="utf-8") == "flag = false;"
+    assert (src / "a.scad").read_text(encoding="utf-8") == "flag = true;"
+    assert (tmp_path / "dst" / "b.scad").exists()
+
+
+def test_scad_constants_evaluate_arithmetic_and_skip_the_rest():
+    text = (
+        "use <x.scad>\nw = 0.4;\nlayer=0.2;\nt = 4*layer; // a comment\non = true;\n"
+        "//old = 9;\n  nested = 3;\nf = foo(2);\nneg = -w + 1;\n"
+    )
+    c = render.scad_constants(text)
+    assert c == {"w": 0.4, "layer": 0.2, "t": pytest.approx(0.8), "on": True, "neg": 0.6}

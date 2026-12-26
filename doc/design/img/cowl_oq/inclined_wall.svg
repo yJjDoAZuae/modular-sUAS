@@ -1,36 +1,107 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="940" height="440" viewBox="0 0 940 440" font-family="Arial, Helvetica, sans-serif" font-size="12">
-<rect width="940" height="440" fill="#ffffff"/>
-<text x="20.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">A. A vertical cut through the wall: what a section measures</text>
-<path d="M110.0,330.0 L262.5,70.0 L438.4,70.0 L285.9,330.0 Z" fill="#e9eef5" stroke="#1f3a5f" stroke-width="1.8"/>
-<path d="M30.0,120.0 L360.0,120.0" fill="none" stroke="#888888" stroke-width="0.8" stroke-dasharray="4,4"/>
-<path d="M30.0,230.0 L360.0,230.0" fill="none" stroke="#888888" stroke-width="0.8" stroke-dasharray="4,4"/>
-<path d="M30.0,300.0 L360.0,300.0" fill="none" stroke="#888888" stroke-width="0.8" stroke-dasharray="4,4"/>
-<text x="30.0" y="114.0" fill="#888888" text-anchor="start">section planes (horizontal)</text>
-<path d="M168.7,230.0 L344.6,230.0" fill="none" stroke="#6a4c93" stroke-width="1.6"/>
-<path d="M344.6,230.0 L337.2,233.1 L337.2,226.9 Z" fill="#6a4c93"/>
-<text x="374.6" y="234.0" fill="#6a4c93" text-anchor="start">w = 0.58655 mm,</text>
-<text x="374.6" y="250.0" fill="#6a4c93" text-anchor="start">in the plane</text>
-<path d="M233.2,120.0 L364.1,196.8" fill="none" stroke="#b23a48" stroke-width="1.6"/>
-<path d="M364.1,196.8 L356.1,195.7 L359.3,190.4 Z" fill="#b23a48"/>
-<text x="380.1" y="182.8" fill="#b23a48" text-anchor="start">n = 0.50570 mm,</text>
-<text x="380.1" y="198.8" fill="#b23a48" text-anchor="start">along the normal</text>
-<path d="M110.0,330.0 L110.0,230.0" fill="none" stroke="#888888" stroke-width="1" stroke-dasharray="3,3"/>
-<text x="102.0" y="322.0" fill="#888888" text-anchor="end">θ = 30.4°</text>
-<text x="20.0" y="380.0" fill="#000000" text-anchor="start">w = n / cos θ. Against t = 0.6 mm the plane sees a deficit of 0.01345 mm,</text>
-<text x="20.0" y="396.0" fill="#000000" text-anchor="start">the normal one of 0.0943 mm: 7.0 times as much, and 9.4 times WALL_TOL.</text>
-<text x="500.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">B. How the 3-D measure finds n</text>
-<path d="M560.0,330.0 L712.5,70.0 L888.4,70.0 L735.9,330.0 Z" fill="#e9eef5" stroke="#1f3a5f" stroke-width="1.8"/>
-<path d="M612.8,240.0 L822.2,362.8" fill="none" stroke="#b23a48" stroke-width="1.2" stroke-dasharray="5,3"/>
-<circle cx="612.8" cy="240.0" r="4" fill="#1f3a5f" stroke="#1f3a5f" stroke-width="1.5"/>
-<text x="602.8" y="244.0" fill="#1f3a5f" text-anchor="end">p, on the inner surface</text>
-<circle cx="822.2" cy="362.8" r="3.5" fill="#ffffff" stroke="#b23a48" stroke-width="1.5"/>
-<circle cx="717.5" cy="301.4" r="3.5" fill="#b23a48" stroke="#b23a48" stroke-width="1.5"/>
-<circle cx="769.8" cy="332.1" r="3.5" fill="#ffffff" stroke="#b23a48" stroke-width="1.5"/>
-<circle cx="743.7" cy="316.8" r="3.5" fill="#ffffff" stroke="#b23a48" stroke-width="1.5"/>
-<circle cx="730.6" cy="309.1" r="3.5" fill="#b23a48" stroke="#b23a48" stroke-width="1.5"/>
-<circle cx="737.1" cy="312.9" r="3.5" fill="#b23a48" stroke="#b23a48" stroke-width="1.5"/>
-<text x="828.2" y="366.8" fill="#b23a48" text-anchor="start">start: outside</text>
-<text x="500.0" y="380.0" fill="#000000" text-anchor="start">From p it steps along the surface's normal and halves the interval, asking</text>
-<text x="500.0" y="396.0" fill="#000000" text-anchor="start">FreeCAD at each probe whether it is inside the material (filled) or outside</text>
-<text x="500.0" y="412.0" fill="#000000" text-anchor="start">(open), until the exit is found: about fifteen probes, some 2 s a sample.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 470" role="img" preserveAspectRatio="xMidYMid meet"><title>What a section measures through an inclined wall</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
+text.lbl   { font-family:monospace; font-size:11px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:11px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:11px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:11px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:11px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:11px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
+}
+</style>
+<text class="klbl" x="20.0" y="26.0" text-anchor="start">A. A vertical cut through the wall: what a section measures</text>
+<path class="fteal" d="M60.00,330.00 L212.79,70.00 L388.75,70.00 L235.97,330.00 Z"/>
+<path class="ink" d="M60.00,330.00 L212.79,70.00 L388.75,70.00 L235.97,330.00 Z"/>
+<line class="ghost" x1="30.00" y1="120.00" x2="420.00" y2="120.00"/>
+<line class="ghost" x1="30.00" y1="230.00" x2="420.00" y2="230.00"/>
+<line class="ghost" x1="30.00" y1="300.00" x2="420.00" y2="300.00"/>
+<text class="lbl" x="30.0" y="114.0" text-anchor="start">section planes</text>
+<line class="purple" x1="118.76" y1="230.00" x2="288.23" y2="230.00"/>
+<path class="hpurple" d="M294.73,230.00 L287.73,232.94 L287.73,227.06 Z"/>
+<text class="nclbl" x="324.7" y="252.0" text-anchor="start">w = 0.58655 mm,</text>
+<text class="nclbl" x="324.7" y="267.4" text-anchor="start">in the plane</text>
+<line class="red" x1="183.40" y1="120.00" x2="308.60" y2="193.57"/>
+<path class="hred" d="M314.20,196.86 L306.68,195.85 L309.66,190.78 Z"/>
+<text class="gclbl" x="330.2" y="182.9" text-anchor="start">n = 0.50570 mm,</text>
+<text class="gclbl" x="330.2" y="198.3" text-anchor="start">along the normal</text>
+<line class="ghost" x1="60.00" y1="330.00" x2="60.00" y2="230.00"/>
+<text class="lbl" x="70.0" y="296.0" text-anchor="start">θ</text>
+<text class="lbl" x="20.0" y="380.0" text-anchor="start">w = n / cos θ, with θ = 30.4°. Against t = 0.6 mm the</text>
+<text class="lbl" x="20.0" y="396.0" text-anchor="start">plane sees a deficit of 0.01345 mm, the normal one of</text>
+<text class="lbl" x="20.0" y="412.0" text-anchor="start">0.0943 mm: 7.0 times as much, and 9.4 times WALL_TOL.</text>
+<text class="klbl" x="500.0" y="26.0" text-anchor="start">B. How the 3-D measure finds n</text>
+<path class="fteal" d="M560.00,330.00 L712.79,70.00 L888.75,70.00 L735.97,330.00 Z"/>
+<path class="ink" d="M560.00,330.00 L712.79,70.00 L888.75,70.00 L735.97,330.00 Z"/>
+<line class="red dash thin" x1="612.89" y1="240.00" x2="822.16" y2="362.98"/>
+<circle class="dotk" cx="612.89" cy="240.00" r="4.0"/>
+<text class="klbl" x="602.9" y="244.0" text-anchor="end">p</text>
+<circle class="ring red" cx="822.16" cy="362.98" r="3.5"/>
+<circle class="hred" cx="717.53" cy="301.49" r="3.5"/>
+<circle class="ring red" cx="769.85" cy="332.23" r="3.5"/>
+<circle class="ring red" cx="743.69" cy="316.86" r="3.5"/>
+<circle class="hred" cx="730.61" cy="309.18" r="3.5"/>
+<circle class="hred" cx="737.15" cy="313.02" r="3.5"/>
+<text class="gclbl" x="828.2" y="367.0" text-anchor="start">start: outside</text>
+<text class="lbl" x="500.0" y="380.0" text-anchor="start">From p, on the inner surface, it steps along the normal</text>
+<text class="lbl" x="500.0" y="396.0" text-anchor="start">and halves the interval, asking FreeCAD at each probe</text>
+<text class="lbl" x="500.0" y="412.0" text-anchor="start">whether it is inside the material (filled) or outside</text>
+<text class="lbl" x="500.0" y="428.0" text-anchor="start">(open), until the exit is found: about fifteen probes,</text>
+<text class="lbl" x="500.0" y="444.0" text-anchor="start">some 2 s a sample.</text>
 </svg>

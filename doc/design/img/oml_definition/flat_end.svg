@@ -24,9 +24,19 @@
 .face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
 .face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
 .face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
 .dash   { stroke-dasharray:6 4; }
 .thick  { stroke-width:3.2; }
 .thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
 text.lbl   { font-family:monospace; font-size:10px; fill:#5d6f79; }
 text.klbl  { font-family:monospace; font-size:10px; fill:#101619; font-weight:600; }
 text.plbl  { font-family:monospace; font-size:10px; fill:#0b6e80; font-weight:600; }
@@ -38,6 +48,9 @@ text.ttl   { font-family:monospace; font-size:11px; fill:#5d6f79; font-weight:60
   .sec, .ink { stroke:#dce6ea; }
   .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
   .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
   .sec2, .purple, .poly { stroke:#b39ae0; }
   .ghost, .join, .axis, .rule { stroke:#5b6f79; }
   .joinh, .tick, .red { stroke:#ff6f5e; }
@@ -49,6 +62,8 @@ text.ttl   { font-family:monospace; font-size:11px; fill:#5d6f79; font-weight:60
   text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
   text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
   text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
 }
 </style>
 <path class="sec" d="M150.00,105.00 L151.26,105.00 L152.53,105.00 L153.80,105.00 L155.08,105.00 L156.37,105.00 L157.67,105.00 L158.99,105.00 L160.33,105.00 L161.70,105.00 L163.08,105.00 L164.49,105.00 L165.92,105.00 L167.38,105.00 L168.87,105.00 L170.39,105.00 L171.95,105.00 L173.53,105.00 L175.14,105.00 L176.79,105.00 L178.48,105.00 L180.19,105.00 L181.94,105.00 L183.73,105.00 L185.55,105.00 L187.40,105.00 L189.29,105.00 L191.21,105.00 L193.17,105.00 L195.16,105.00 L197.18,105.00 L199.24,105.00 L201.33,105.00 L203.44,105.00 L205.59,105.00 L207.77,105.00 L209.97,105.00 L212.20,105.00 L214.46,105.00 L216.74,105.00 L219.04,105.00 L221.37,105.00 L223.71,105.00 L226.08,105.00 L228.46,105.00 L230.86,105.00 L233.27,105.00 L235.70,105.00 L238.14,105.00 L240.58,105.00 L243.04,105.00 L245.50,105.00 L247.96,105.00 L250.43,105.00 L252.90,105.00 L255.37,105.00 L257.83,105.00 L260.29,105.00 L262.74,105.00 L265.19,105.00 L267.62,105.00 L270.04,105.00 L272.45,105.00 L274.85,105.00 L277.22,105.00 L279.58,105.00 L281.91,105.00 L284.22,105.00 L286.51,105.00 L288.77,105.00 L291.01,105.00 L293.21,105.00 L295.39,105.00 L297.53,105.00 L299.64,105.00 L301.71,105.00 L303.74,105.00 L305.74,105.00 L307.70,105.00 L309.62,105.00 L311.49,105.00 L313.33,105.00 L315.12,105.00 L316.86,105.00 L318.56,105.00 L320.21,105.00 L321.82,105.00 L323.38,105.00 L324.89,105.00 L326.35,105.00 L327.76,105.00 L329.12,105.00 L330.44,105.00 L331.70,105.00 L332.91,105.00 L334.08,105.00 L335.20,105.00 L336.27,105.00 L337.29,105.00 L338.26,105.00 L339.19,105.00 L340.07,105.00 L340.90,105.00 L341.70,105.00 L342.45,105.00 L343.16,105.00 L343.83,105.00 L344.46,105.00 L345.06,105.00 L345.62,105.00 L346.16,105.00 L346.66,105.00 L347.14,105.00 L347.60,105.00 L348.03,105.00 L348.45,105.00 L348.85,105.00 L349.24,105.00 L349.62,105.00 L350.00,105.00"/>

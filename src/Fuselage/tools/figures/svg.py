@@ -15,10 +15,14 @@ classes:
     `poly` (purple, dashed), `axis`, `rule` (gray, dotted), `join`, `joinh`, `joinm`, `tick`,
     `tickm`;
   * modifiers, written after a stroke class (`"red dash"`): `dash`, `thick`, `thin`;
-  * fills: `secf`, `band`, `dot`, `dotk`, the arrowhead fills `h<color>`, and the faces
-    `face1` to `face3` (ink at three strengths, for the sides of a solid);
+  * fills: `secf`, `band`, `dot`, `dotk`, the arrowhead fills `h<color>`, the faces
+    `face1` to `face3` (ink at three strengths, for the sides of a solid), the translucent
+    areas `fred`, `fteal`, `fgreen` and `fpurple`, and the blocks `box` and `boxr`;
+  * `ring`, written with a stroke class (`"ring teal"`), for an open circle;
+  * `paper`, the page's own color, and `frame`, a light border round a picture;
   * text: `lbl` (gray), `klbl` (ink, bold), `plbl` (teal), `nclbl` (purple), `gclbl` (red),
-    `xlbl` (green), `ttl` (a title).
+    `xlbl` (green), `ttl` (a title); `halo`, written after a text class (`"klbl halo"`),
+    outlines the letters in the page color so a label reads over a render.
 
 Text is in ink or gray rather than a series color wherever it can be, and a colored label sits
 beside the mark it names.
@@ -61,9 +65,19 @@ _STYLE = """<style>
 .face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
 .face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
 .face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
 .dash   { stroke-dasharray:6 4; }
 .thick  { stroke-width:3.2; }
 .thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
 text.lbl   { font-family:monospace; font-size:{label}px; fill:#5d6f79; }
 text.klbl  { font-family:monospace; font-size:{label}px; fill:#101619; font-weight:600; }
 text.plbl  { font-family:monospace; font-size:{label}px; fill:#0b6e80; font-weight:600; }
@@ -75,6 +89,9 @@ text.ttl   { font-family:monospace; font-size:{title}px; fill:#5d6f79; font-weig
   .sec, .ink { stroke:#dce6ea; }
   .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
   .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
   .sec2, .purple, .poly { stroke:#b39ae0; }
   .ghost, .join, .axis, .rule { stroke:#5b6f79; }
   .joinh, .tick, .red { stroke:#ff6f5e; }
@@ -86,6 +103,8 @@ text.ttl   { font-family:monospace; font-size:{title}px; fill:#5d6f79; font-weig
   text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
   text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
   text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
 }
 </style>"""
 
@@ -196,9 +215,83 @@ class Svg:
     def dot(self, p: Point, cls: str = "dot", r: float = 2.6) -> None:
         self.add(f'<circle class="{cls}" cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="{r:.1f}"/>')
 
+    def ring(self, p: Point, color: str, r: float = 7.0) -> None:
+        """An open circle round a point, to pick one mark out of several; `color` is a stroke
+        class."""
+        self.dot(p, f"ring {color}", r)
+
+    def block(
+        self,
+        corner: Point,
+        w: float,
+        h: float,
+        title: str,
+        lines: Sequence[str] = (),
+        cls: str = "box",
+        title_cls: str = "klbl",
+    ) -> None:
+        """A box with a title and lines of text centered in it: a stage of a pipeline, a
+        file's contents."""
+        self.add(
+            f'<rect class="{cls}" x="{corner[0]:.1f}" y="{corner[1]:.1f}" width="{w:.1f}" '
+            f'height="{h:.1f}" rx="4"/>'
+        )
+        mid, step = corner[0] + w / 2, 1.4 * self.label_px
+        self.text((mid, corner[1] + 1.6 * self.label_px), title, title_cls, "middle")
+        self.notes((mid, corner[1] + 1.6 * self.label_px + 1.3 * step), lines, anchor="middle")
+
     def square(self, p: Point, cls: str, half: float = 4.0) -> None:
         """A square marker centered on `p`, the second marker shape after `dot`."""
         self.rect((p[0] - half, p[1] - half), 2 * half, 2 * half, cls)
+
+    def marker(self, p: Point, shape: str, cls: str, size: float = 4.0) -> None:
+        """A marker of one of four shapes -- "dot", "square", "triangle", "diamond" -- centered
+        on `p`, `size` its half width. Shape is the second encoding beside color, so a series
+        reads in gray print and to a color-blind reader."""
+        x, y = p[0], p[1]
+        if shape == "dot":
+            self.dot(p, cls, size)
+        elif shape == "square":
+            self.square(p, cls, size)
+        elif shape == "triangle":
+            h = size * 1.15
+            self.polygon(
+                [(x, y - h), (x + size * 1.1, y + h * 0.75), (x - size * 1.1, y + h * 0.75)], cls
+            )
+        elif shape == "diamond":
+            d = size * 1.3
+            self.polygon([(x, y - d), (x + d, y), (x, y + d), (x - d, y)], cls)
+        else:
+            raise ValueError(f"no marker shape {shape!r}")
+
+    def paper(self) -> None:
+        """Fill the page with its own color. A figure rasterized to PNG needs it: an SVG with
+        no background is transparent, and a PNG viewer shows that as black or checkered."""
+        self.add(f'<rect class="paper" width="{self.w}" height="{self.h}"/>')
+
+    def image(
+        self,
+        href: str,
+        corner: Point,
+        w: float,
+        h: float,
+        clip: tuple[Point, float, float] | None = None,
+    ) -> None:
+        """A raster picture `w` by `h` at `corner`, shown only inside `clip` (a corner, width
+        and height) when one is given, to crop a render without editing it."""
+        attrs = ""
+        if clip is not None:
+            cid = f"clip{sum(1 for i in self.items if i.startswith('<clipPath'))}"
+            (cx, cy), cw, ch = clip
+            self.add(
+                f'<clipPath id="{cid}"><rect x="{cx:.1f}" y="{cy:.1f}" width="{cw:.1f}" '
+                f'height="{ch:.1f}"/></clipPath>'
+            )
+            attrs = f' clip-path="url(#{cid})"'
+        self.add(
+            f'<image{attrs} x="{corner[0]:.1f}" y="{corner[1]:.1f}" width="{w:.1f}" '
+            f'height="{h:.1f}" xlink:href="{_escape(href)}"/>'
+        )
 
     def rect(self, corner: Point, w: float, h: float, cls: str) -> None:
         """An axis-aligned rectangle from its top-left `corner`."""
@@ -231,8 +324,11 @@ class Svg:
 
     def markup(self) -> str:
         body = "\n".join(self.items)
+        # Only a page with a picture names the xlink namespace, which `image` needs for
+        # Inkscape 0.92; the rest stay as they were written.
+        xlink = ' xmlns:xlink="http://www.w3.org/1999/xlink"' if "xlink:" in body else ""
         return (
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" role="img" '
+            f'<svg xmlns="http://www.w3.org/2000/svg"{xlink} viewBox="0 0 {self.w} {self.h}" role="img" '
             f'preserveAspectRatio="xMidYMid meet"><title>{_escape(self.title)}</title>'
             f"{style_sheet(self.label_px, self.title_px)}\n{body}\n</svg>\n"
         )

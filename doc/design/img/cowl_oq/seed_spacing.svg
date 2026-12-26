@@ -1,75 +1,142 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="940" height="432" viewBox="0 0 940 432" font-family="Arial, Helvetica, sans-serif" font-size="12">
-<rect width="940" height="432" fill="#ffffff"/>
-<text x="20.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">A. Stations along a nose cowl's stretch, to one scale</text>
-<path d="M30.0,80.0 L78.4,80.0" fill="none" stroke="#888888" stroke-width="2"/>
-<path d="M30.0,68.0 L30.0,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M35.4,68.0 L35.4,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M40.8,68.0 L40.8,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M46.1,68.0 L46.1,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M51.5,68.0 L51.5,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M56.9,68.0 L56.9,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M62.3,68.0 L62.3,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M67.6,68.0 L67.6,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M73.0,68.0 L73.0,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M78.4,68.0 L78.4,92.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<text x="30.0" y="60.0" fill="#1f3a5f" text-anchor="start">U = 0.5: 22 mm, 10 stations, 2.44 mm apart</text>
-<path d="M30.0,160.0 L417.2,160.0" fill="none" stroke="#888888" stroke-width="2"/>
-<path d="M30.0,148.0 L30.0,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M68.7,148.0 L68.7,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M107.4,148.0 L107.4,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M146.2,148.0 L146.2,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M184.9,148.0 L184.9,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M223.6,148.0 L223.6,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M262.3,148.0 L262.3,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M301.0,148.0 L301.0,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M339.8,148.0 L339.8,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M378.5,148.0 L378.5,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<path d="M417.2,148.0 L417.2,172.0" fill="none" stroke="#1f3a5f" stroke-width="1.6"/>
-<text x="30.0" y="140.0" fill="#1f3a5f" text-anchor="start">U = 4.0: 176 mm, 11 stations, 17.60 mm apart</text>
-<text x="20.0" y="220.0" fill="#000000" text-anchor="start">The seed gives any stretch longer than 3 mm the same six</text>
-<text x="20.0" y="236.0" fill="#000000" text-anchor="start">stations, and refinement adds a few. The count stays at 10 or</text>
-<text x="20.0" y="252.0" fill="#000000" text-anchor="start">11 while the stretch grows eightfold, so the spacing between</text>
-<text x="20.0" y="268.0" fill="#000000" text-anchor="start">stations, s = stretch / (stations − 1), grows sevenfold.</text>
-<text x="500.0" y="26.0" fill="#000000" text-anchor="start" font-weight="bold">B. Finished wall error against station spacing</text>
-<path d="M550.0,60.0 L550.0,340.0 L910.0,340.0" fill="none" stroke="#000000" stroke-width="1"/>
-<path d="M550.0,340.0 L550.0,345.0" fill="none" stroke="#000000" stroke-width="1.0"/>
-<text x="550.0" y="360.0" fill="#000000" text-anchor="middle">0</text>
-<path d="M640.0,340.0 L640.0,345.0" fill="none" stroke="#000000" stroke-width="1.0"/>
-<text x="640.0" y="360.0" fill="#000000" text-anchor="middle">5</text>
-<path d="M730.0,340.0 L730.0,345.0" fill="none" stroke="#000000" stroke-width="1.0"/>
-<text x="730.0" y="360.0" fill="#000000" text-anchor="middle">10</text>
-<path d="M820.0,340.0 L820.0,345.0" fill="none" stroke="#000000" stroke-width="1.0"/>
-<text x="820.0" y="360.0" fill="#000000" text-anchor="middle">15</text>
-<path d="M910.0,340.0 L910.0,345.0" fill="none" stroke="#000000" stroke-width="1.0"/>
-<text x="910.0" y="360.0" fill="#000000" text-anchor="middle">20</text>
-<text x="730.0" y="378.0" fill="#000000" text-anchor="middle">spacing between stations s (mm)</text>
-<path d="M545.0,340.0 L550.0,340.0" fill="none" stroke="#000000" stroke-width="1.0"/>
-<text x="542.0" y="344.0" fill="#000000" text-anchor="end">0</text>
-<path d="M545.0,262.2 L550.0,262.2" fill="none" stroke="#000000" stroke-width="1.0"/>
-<text x="542.0" y="266.2" fill="#000000" text-anchor="end">0.005</text>
-<path d="M545.0,184.4 L550.0,184.4" fill="none" stroke="#000000" stroke-width="1.0"/>
-<text x="542.0" y="188.4" fill="#000000" text-anchor="end">0.01</text>
-<path d="M545.0,106.7 L550.0,106.7" fill="none" stroke="#000000" stroke-width="1.0"/>
-<text x="542.0" y="110.7" fill="#000000" text-anchor="end">0.015</text>
-<text x="542.0" y="50.0" fill="#000000" text-anchor="end">error (mm)</text>
-<path d="M550.0,184.4 L910.0,184.4" fill="none" stroke="#b23a48" stroke-width="1.2" stroke-dasharray="6,4"/>
-<text x="556.0" y="178.4" fill="#b23a48" text-anchor="start">WALL_TOL = 0.01 mm</text>
-<path d="M550.0,340.0 L910.0,101.4" fill="none" stroke="#888888" stroke-width="1.2" stroke-dasharray="3,3"/>
-<text x="901.0" y="98.2" fill="#888888" text-anchor="end">7.7 × 10⁻⁴ s</text>
-<circle cx="593.9" cy="310.6" r="4" fill="#1f3a5f"/>
-<text x="599.9" y="324.6" fill="#1f3a5f" text-anchor="start">U 0.5</text>
-<circle cx="638.0" cy="282.4" r="4" fill="#1f3a5f"/>
-<text x="644.0" y="296.4" fill="#1f3a5f" text-anchor="start">1</text>
-<circle cx="708.4" cy="236.4" r="4" fill="#1f3a5f"/>
-<text x="714.4" y="250.4" fill="#1f3a5f" text-anchor="start">2</text>
-<circle cx="814.1" cy="184.9" r="4" fill="#1f3a5f"/>
-<text x="820.1" y="198.9" fill="#1f3a5f" text-anchor="start">3</text>
-<circle cx="866.8" cy="102.0" r="4" fill="#1f3a5f"/>
-<text x="872.8" y="116.0" fill="#1f3a5f" text-anchor="start">4</text>
-<circle cx="776.3" cy="226.0" r="4" fill="#c07a00"/>
-<circle cx="676.7" cy="229.6" r="4" fill="#c07a00"/>
-<text x="751.6" y="268.4" fill="#c07a00" text-anchor="start">U = 4 seeded more densely</text>
-<text x="751.6" y="284.4" fill="#c07a00" text-anchor="start">levels off near 0.0071 mm</text>
-<text x="500.0" y="404.0" fill="#000000" text-anchor="start">Blue: the five sizes as built. Orange: U = 4 with SEED_MAX</text>
-<text x="500.0" y="420.0" fill="#000000" text-anchor="start">raised to 12 and 24, at TAU = 0.05.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 430" role="img" preserveAspectRatio="xMidYMid meet"><title>Station spacing and the finished wall error</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
+text.lbl   { font-family:monospace; font-size:11px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:11px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:11px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:11px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:11px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:11px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
+}
+</style>
+<text class="klbl" x="20.0" y="26.0" text-anchor="start">A. Stations along a nose cowl's stretch, to one scale</text>
+<line class="axis thick" x1="30.00" y1="80.00" x2="78.40" y2="80.00"/>
+<line class="ink" x1="30.00" y1="68.00" x2="30.00" y2="92.00"/>
+<line class="ink" x1="35.38" y1="68.00" x2="35.38" y2="92.00"/>
+<line class="ink" x1="40.76" y1="68.00" x2="40.76" y2="92.00"/>
+<line class="ink" x1="46.13" y1="68.00" x2="46.13" y2="92.00"/>
+<line class="ink" x1="51.51" y1="68.00" x2="51.51" y2="92.00"/>
+<line class="ink" x1="56.89" y1="68.00" x2="56.89" y2="92.00"/>
+<line class="ink" x1="62.27" y1="68.00" x2="62.27" y2="92.00"/>
+<line class="ink" x1="67.64" y1="68.00" x2="67.64" y2="92.00"/>
+<line class="ink" x1="73.02" y1="68.00" x2="73.02" y2="92.00"/>
+<line class="ink" x1="78.40" y1="68.00" x2="78.40" y2="92.00"/>
+<text class="klbl" x="30.0" y="60.0" text-anchor="start">U = 0.5: 22 mm, 10 stations, 2.44 mm apart</text>
+<line class="axis thick" x1="30.00" y1="160.00" x2="417.20" y2="160.00"/>
+<line class="ink" x1="30.00" y1="148.00" x2="30.00" y2="172.00"/>
+<line class="ink" x1="68.72" y1="148.00" x2="68.72" y2="172.00"/>
+<line class="ink" x1="107.44" y1="148.00" x2="107.44" y2="172.00"/>
+<line class="ink" x1="146.16" y1="148.00" x2="146.16" y2="172.00"/>
+<line class="ink" x1="184.88" y1="148.00" x2="184.88" y2="172.00"/>
+<line class="ink" x1="223.60" y1="148.00" x2="223.60" y2="172.00"/>
+<line class="ink" x1="262.32" y1="148.00" x2="262.32" y2="172.00"/>
+<line class="ink" x1="301.04" y1="148.00" x2="301.04" y2="172.00"/>
+<line class="ink" x1="339.76" y1="148.00" x2="339.76" y2="172.00"/>
+<line class="ink" x1="378.48" y1="148.00" x2="378.48" y2="172.00"/>
+<line class="ink" x1="417.20" y1="148.00" x2="417.20" y2="172.00"/>
+<text class="klbl" x="30.0" y="140.0" text-anchor="start">U = 4.0: 176 mm, 11 stations, 17.60 mm apart</text>
+<text class="lbl" x="20.0" y="220.0" text-anchor="start">The seed gives any stretch longer than 3 mm the same six stations,</text>
+<text class="lbl" x="20.0" y="236.0" text-anchor="start">and refinement adds a few. The count stays at 10 or 11 while the</text>
+<text class="lbl" x="20.0" y="252.0" text-anchor="start">stretch grows eightfold, so the spacing between stations,</text>
+<text class="lbl" x="20.0" y="268.0" text-anchor="start">s = stretch / (stations − 1), grows sevenfold.</text>
+<text class="klbl" x="500.0" y="26.0" text-anchor="start">B. Finished wall error against station spacing</text>
+<line class="axis" x1="560.00" y1="340.00" x2="910.00" y2="340.00"/>
+<line class="axis" x1="560.00" y1="340.00" x2="560.00" y2="60.00"/>
+<line class="axis" x1="560.00" y1="340.00" x2="560.00" y2="345.00"/>
+<text class="lbl" x="560.0" y="359.0" text-anchor="middle">0</text>
+<line class="axis" x1="647.50" y1="340.00" x2="647.50" y2="345.00"/>
+<text class="lbl" x="647.5" y="359.0" text-anchor="middle">5</text>
+<line class="axis" x1="735.00" y1="340.00" x2="735.00" y2="345.00"/>
+<text class="lbl" x="735.0" y="359.0" text-anchor="middle">10</text>
+<line class="axis" x1="822.50" y1="340.00" x2="822.50" y2="345.00"/>
+<text class="lbl" x="822.5" y="359.0" text-anchor="middle">15</text>
+<line class="axis" x1="910.00" y1="340.00" x2="910.00" y2="345.00"/>
+<text class="lbl" x="910.0" y="359.0" text-anchor="middle">20</text>
+<line class="axis" x1="555.00" y1="340.00" x2="560.00" y2="340.00"/>
+<text class="lbl" x="552.0" y="344.4" text-anchor="end">0</text>
+<line class="axis" x1="555.00" y1="262.22" x2="560.00" y2="262.22"/>
+<text class="lbl" x="552.0" y="266.6" text-anchor="end">0.005</text>
+<line class="axis" x1="555.00" y1="184.44" x2="560.00" y2="184.44"/>
+<text class="lbl" x="552.0" y="188.8" text-anchor="end">0.01</text>
+<line class="axis" x1="555.00" y1="106.67" x2="560.00" y2="106.67"/>
+<text class="lbl" x="552.0" y="111.1" text-anchor="end">0.015</text>
+<text class="lbl" x="735.0" y="380.0" text-anchor="middle">spacing between stations s (mm)</text>
+<text class="lbl" x="560.0" y="46.0" text-anchor="start">error (mm)</text>
+<line class="red dash" x1="560.00" y1="184.44" x2="910.00" y2="184.44"/>
+<text class="gclbl" x="566.0" y="178.4" text-anchor="start">WALL_TOL = 0.01 mm</text>
+<line class="ghost" x1="560.00" y1="340.00" x2="910.00" y2="101.32"/>
+<text class="lbl" x="901.2" y="132.4" text-anchor="end">7.7 × 10⁻⁴ s</text>
+<circle class="dotk" cx="602.78" cy="310.60" r="4.0"/>
+<text class="klbl" x="608.8" y="324.6" text-anchor="start">U 0.5</text>
+<circle class="dotk" cx="645.56" cy="282.44" r="4.0"/>
+<text class="klbl" x="651.6" y="296.4" text-anchor="start">1</text>
+<circle class="dotk" cx="714.00" cy="236.40" r="4.0"/>
+<text class="klbl" x="720.0" y="250.4" text-anchor="start">2</text>
+<circle class="dotk" cx="816.67" cy="184.91" r="4.0"/>
+<text class="klbl" x="822.7" y="198.9" text-anchor="start">3</text>
+<circle class="dotk" cx="868.00" cy="102.00" r="4.0"/>
+<text class="klbl" x="874.0" y="116.0" text-anchor="start">4</text>
+<rect class="hpurple" x="776.0" y="222.0" width="8.0" height="8.0"/>
+<rect class="hpurple" x="679.2" y="225.6" width="8.0" height="8.0"/>
+<text class="nclbl" x="756.0" y="268.4" text-anchor="start">U = 4 seeded more densely</text>
+<text class="nclbl" x="756.0" y="284.4" text-anchor="start">levels off near 0.0071 mm</text>
+<text class="lbl" x="500.0" y="404.0" text-anchor="start">Dots: the five sizes as built. Squares: U = 4 with SEED_MAX raised</text>
+<text class="lbl" x="500.0" y="420.0" text-anchor="start">to 12 and 24, at TAU = 0.05.</text>
 </svg>
