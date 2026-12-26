@@ -5675,10 +5675,10 @@ place, rather than as an offset refused five steps downstream.
 
 ## 7. Rendered views for the designer — §7
 
-A designer who writes or edits a definition file confirms the result by looking at it
-(UC-OML-6). The render workflow builds the FreeCAD OML from a definition file and writes a fixed
-set of views of it, with one command and no GUI interaction, so that the check is the same every
-time and costs nothing to repeat:
+**Implemented.** A designer who writes or edits a definition file confirms the result by looking at
+it (UC-OML-6). The render workflow builds the FreeCAD OML from a definition file and writes a fixed
+set of views of it, with one command and no interaction, so that the check is the same every time
+and costs nothing to repeat:
 
 ```
 uv run python src/Fuselage/tools/oml_render.py src/Fuselage/oml/nose.toml OUT_DIR --u 1.0
@@ -5689,43 +5689,52 @@ Today's nose renders in about 20 s.
 
 ### 7.1 The views
 
-- **Shaded views of the solid** from the front, side, top and an isometric angle, with the
-  stations drawn on it as section lines and the mirror planes drawn as traces, each labeled.
-- **One section view per station**, the cross-section drawn in its own plane with its width,
-  height and corner radii labeled from the definition file, so that a mistyped value shows as a
-  wrong label beside the shape it produced.
-- **One section view midway along each span**, where the loft rather than the definition sets
-  the shape.
-- **A curvature comb on each section view** and on sections between stations: lines drawn
-  normal to the curve at short spacing, each as long as the curvature there times a stated
-  scale. The scale is one for every view of a run, so that teeth compare across views: the
-  tightest curvature drawn gets a tooth 0.35 of the body's larger half size. A comb shows a curvature step, an overshoot or a flat that should be curved at a
-  glance; it is how the §1.1 ridge was first seen, as one tooth 25 mm long on a comb whose
-  neighbors are 1.5 mm.
+| View | What it shows | What it is for |
+| --- | --- | --- |
+| Shaded views of the solid, from the front, side, top and an isometric angle | The solid, with the stations drawn on it as section lines and the mirror planes drawn as traces, each labeled | The whole shape, and where its stations and mirror planes lie on it |
+| One section view per station | The cross-section in its own plane, with its width, height and corner radii labeled from the definition file | A mistyped value, which shows as a wrong label beside the shape it produced |
+| One section view midway along each span | The loft's section there, where the loft rather than the definition sets the shape | The shape the loft makes between the stations |
+| A curvature comb on every section view | Lines drawn along the outward normal at short spacing, each as long as the curvature there times a stated scale (Figure 64) | A curvature step, an overshoot, or a flat that should be curved, at a glance |
 
-Every view states the file it came from, the `U` it was built at, and the comb scale. A section
+**The comb's scale is one for every view of a run**, so that teeth compare across views: the
+tightest curvature drawn gets a tooth 0.35 of the body's larger half size. The comb is how the §1.1
+ridge was first seen, as one tooth 25 mm long on a comb whose neighbors are 1.5 mm.
+
+![The curvature comb on a rounded rectangle with circular corners, whose teeth jump from nothing to full length where each corner meets a side, and with spiral corners, whose teeth grow and shrink smoothly](img/oml_use/curvature_comb.svg)
+
+*Figure 64. The curvature comb the views draw, on two 100 by 80 mm sections with 15 mm corners,
+computed from `oml/sections.py` with the views' own rule. With circular corners (left) the
+curvature steps from zero on a side to 1/15 mm⁻¹ on a corner, so the teeth jump from nothing to full
+length at every joint. With spiral corners (right) it rises and falls through the transitions, and
+so do the teeth. Both share one scale: the tightest curvature gets 0.35 of the larger half size,
+17.5 mm.*
+
+**Every view states the file it came from, the `U` it was built at, and the comb scale.** A section
 view is drawn looking forward, along −x, so that y runs to the right and z up.
 
 ### 7.2 Where it runs
 
-The workflow runs in `freecadcmd`, the same interpreter that builds the solid, with no GUI
-([OQ-DES-OML6](#open-questions), resolved 2026-11-30). It draws the shaded views with **VTK**,
-rendering offscreen from a tessellation of the solid, with the station section lines and
-mirror-plane traces drawn on the surface; and the section views and curvature combs with
-**Matplotlib**, from the section curves themselves. Both libraries come with FreeCAD's bundled
-Python, so the workflow adds nothing to the project's environment; their versions follow the
-FreeCAD install. VTK needs OpenGL. On a machine without it, the fallback is Matplotlib for every
-view, whose 3-D views have no depth buffer and can show a surface through a nearer one, so they
-are marked as such.
+**The workflow runs in `freecadcmd`, the same interpreter that builds the solid, with no GUI**
+([OQ-DES-OML6](#open-questions), resolved 2026-11-30):
 
-The workflow runs on the FreeCAD OML, never on OpenVSP's surface, because it is the FreeCAD solid
+| Views | Drawn with | From |
+| --- | --- | --- |
+| Shaded views | VTK, rendering offscreen | A tessellation of the solid, with the station section lines and mirror-plane traces drawn on the surface |
+| Section views and curvature combs | Matplotlib | The section curves themselves |
+
+Both libraries come with FreeCAD's bundled Python, so the workflow adds nothing to the project's
+environment; their versions follow the FreeCAD install. VTK needs OpenGL. On a machine without it,
+the fallback is Matplotlib for every view, whose 3-D views have no depth buffer and can show a
+surface through a nearer one, so they are marked as such.
+
+**The workflow runs on the FreeCAD OML, never on OpenVSP's surface**, because it is the FreeCAD solid
 that the parts are built from (§2.2).
 
 ---
 
 ## Parameters
 
-The definition's parameters are OpenVSP's own, read through its API. The cowl's parameters that
+**The definition's parameters are OpenVSP's own, read through its API.** The cowl's parameters that
 place the OML are unchanged.
 
 | Parameter | Source | Unit | Role |
@@ -5743,69 +5752,9 @@ place the OML are unchanged.
 
 ## Integration
 
-The OML solid has replaced `oml_blank.surface` as what `cowl_tree.blank` scales by `U` and
-hands to the cowl construction (IP-OML-18). `oml_solid.from_definition` builds the solid in
-FreeCAD's own interpreter from [`oml/nose.toml`](../../src/Fuselage/oml/nose.toml) or
-[`oml/tail.toml`](../../src/Fuselage/oml/tail.toml): the control net is computed in meters and converted
-to millimeters as it is handed to FreeCAD (§2.5), so the solid is in millimeters at `U` = 1, and
-`cowl_tree.blank` scales it by `U` divided by the sheet's `oml_scale_m_per_mm` and 1000. Every
-part `cowl_tree` builds stands on it, the shells with their wall built as below (decided 2026-12-10,
-[OQ-DES-OML25](#open-questions)). Nothing downstream of the blank changed its interface; what changed is that the
-surface it receives is exact and symmetric by construction. `oml_blank`'s STEP reader remains for
-[`cowl.py`](../../src/Fuselage/freecad/cowl.py), the earlier direct port that
-[`check_cowl_nose_parametric.py`](../../src/Fuselage/freecad/check_cowl_nose_parametric.py) compares the document tree
-against, for `oml_blank`'s own check, and for the studies that compare against the STEP blank.
-
-**The shells' wall on the exact blank.** A shell's wall is each section eroded in its own plane by
-the wall thickness $\eta$ (0.6 mm at `U` = 1; `t` in [cowl.md §6.2](cowl.md#62-the-interior-surface-why-it-is-needed-and-what-it-must-be),
-which defines it). On the exact blank it is built point by point, with no 2-D offset kernel
-(`cowl_interior.eroded_arc_exact`):
-
-1. Points are placed along each edge of the section, 20 per mm and at least 50 per edge, each
-   moved onto its own exterior patch and into the section plane by Newton's method. From these,
-   the points the surface is fitted through are taken evenly by arc length: twice as many as the
-   construction's first fit uses, and at least 400. Each of those is again put on its patch and
-   in the plane. All of them lie on the exact section, so no approximated slice curve enters.
-2. Each point is moved inward by $\eta$ along the section's normal in the plane: the patch's own normal
-   with its component along the body axis removed, then rescaled to unit length.
-3. The interior surface is fitted through the moved points, as for every other section source.
-
-![The wall measured along the normal and in the section plane](img/oml_offset/wall_normal_vs_plane.svg)
-
-The figure shows why the wall is measured in the section plane. A wall 0.6 mm thick along the
-surface normal is $0.6/\cos\theta$ thick in the plane a printer lays each layer in, where $\theta$
-is the angle between the surface and the body axis: 0.733 mm on the tail's flanks, where
-$\theta$ = 35°, and up to 0.815 mm on the nose. The wall is 0.6 mm in the layer plane, which is
-$0.6\cos\theta$ along the normal, 0.49 mm at 35°. Eroding each section in its own plane gives that
-directly; a 3-D offset of the solid would give the other.
-
-The moved points are exactly the eroded section's boundary as long as no point of the section lies
-nearer to a moved point than $\eta$. Three shapes break that: a stretch curving tighter than radius $\eta$,
-whether hollow or convex; a corner; and a neck narrower than $2\eta$. The first, the third and a sharp
-corner make the moved points fold back over each other. A blunt corner turning by an angle a
-leaves the point moved in from one side $\eta(1 - \cos a)$ nearer the other side than the wall. A
-station is refused, naming the cause, if its moved points fold, leave the section, or turn
-between neighbors by enough to thin the wall by more than 0.005 mm (7.4° at $\eta$ = 0.6 mm). There is
-no fallback construction: such a section is refused rather than built with a thin wall. The OML's
-sections are curvature-continuous, so none of today's cowl sections is refused; neighboring
-points turn about 0.6°.
-
-This replaced the earlier construction, which fitted a smoothed cubic to each slice and offset it
-with OpenCASCADE's `makeOffset2D`. That kernel refuses, or runs away on, some section curves
-depending on how they are represented, which stopped the tail shell on the exact blank. The
-earlier construction and its retry ladder were removed by IP-OML-28; [`offset_ladder.py`](../../src/Fuselage/freecad/offset_ladder.py) keeps a
-copy of its refit for the studies behind cowl.md OQ-DES-CW36 and CW37.
-
-![Where each source's inward offset is refused along the tail and nose cells](img/oml_offset/offset_failures.svg)
-
-The figure shows where each construction fails along the tail and nose cells at `U` = 1. Each row
-is one way of making the inward 0.6 mm offset of the sections; a dot is a station offset and a
-cross one refused or stopped, with the distance from the forward end face on a logarithmic scale to
-1 mm and a linear one after it. Every construction that passes a curve to a 2-D offset kernel is
-refused at some stations, most of them within 1 mm of the end face. Eroding point by point (the
-row "alt. 6"), the construction above, is refused at none. The last row is a 3-D offset of the
-solid, which makes the wall 0.6 mm along the normal rather than in the layer plane (previous
-figure) and is not a way of building the wall.
+**The OML solid is what the cowls are cut from.** It has replaced `oml_blank.surface` as what
+`cowl_tree.blank` scales by `U` and hands to the cowl construction. This section says how the solid
+reaches the cowls, and how the shells' wall is built on it.
 
 ```mermaid
 flowchart LR
@@ -5816,13 +5765,119 @@ flowchart LR
     cells --> parts["nose cowl, tail cowl"]
 ```
 
+#### From definition to blank
+
+`oml_solid.from_definition` builds the solid in FreeCAD's own interpreter from
+[`oml/nose.toml`](../../src/Fuselage/oml/nose.toml) or [`oml/tail.toml`](../../src/Fuselage/oml/tail.toml):
+
+| Step | Unit |
+| --- | --- |
+| The control net is computed | m |
+| It is converted as it is handed to FreeCAD (§2.5), so the solid is in millimeters at `U` = 1 | mm |
+| `cowl_tree.blank` scales it by `U` divided by the sheet's `oml_scale_m_per_mm` and 1000 | mm, in the cowl's frame |
+
+Every part `cowl_tree` builds stands on it, the shells with their wall built as below (decided
+2026-12-10, [OQ-DES-OML25](#open-questions)). Nothing downstream of the blank changed its
+interface; what changed is that the surface it receives is exact and symmetric by construction.
+
+`oml_blank`'s STEP reader remains for three users: [`cowl.py`](../../src/Fuselage/freecad/cowl.py), the
+earlier direct port that
+[`check_cowl_nose_parametric.py`](../../src/Fuselage/freecad/check_cowl_nose_parametric.py) compares the
+document tree against; `oml_blank`'s own check; and the studies that compare against the STEP blank.
+
+#### The shells' wall on the exact blank
+
+**A shell's wall is each section eroded in its own plane by the wall thickness $\eta$** (0.6 mm at
+`U` = 1; `t` in [cowl.md §6.2](cowl.md#62-the-interior-surface-why-it-is-needed-and-what-it-must-be),
+which defines it). On the exact blank it is built point by point, with no 2-D offset kernel
+(`cowl_interior.eroded_arc_exact`):
+
+1. **Points on the exact section.** Points are placed along each edge of the section, 20 per mm and
+   at least 50 per edge, each moved onto its own exterior patch and into the section plane by
+   Newton's method. From these, the points the surface is fitted through are taken evenly by arc
+   length: twice as many as the construction's first fit uses, and at least 400. Each of those is
+   again put on its patch and in the plane. All of them lie on the exact section, so no approximated
+   slice curve enters.
+2. **Moved inward.** Each point is moved inward by $\eta$ along the section's normal in the plane: the
+   patch's own normal with its component along the body axis removed, then rescaled to unit length
+   (Figure 66, A).
+3. **Fitted.** The interior surface is fitted through the moved points, as for every other section
+   source.
+
+**The wall is measured in the section plane, not along the surface normal** (Figure 65). A wall
+0.6 mm thick along the surface normal is $0.6/\cos\theta$ thick in the plane a printer lays each
+layer in, where $\theta$ is the angle between the surface and the body axis: 0.733 mm on the tail's
+flanks, where $\theta$ = 35°, and up to 0.815 mm on the nose. The wall is 0.6 mm in the layer plane,
+which is $0.6\cos\theta$ along the normal, 0.49 mm at 35°. Eroding each section in its own plane
+gives that directly; a 3-D offset of the solid would give the other.
+
+![The wall measured along the normal and in the section plane](img/oml_offset/wall_normal_vs_plane.svg)
+
+*Figure 65. One wall, two thicknesses. Measured along the surface normal (teal), a 0.6 mm wall is a
+3-D offset of the solid; measured in the layer plane (red), which the printer lays each layer in, the
+same wall is $0.6/\cos\theta$, where $\theta$ is the surface's angle to the body axis. The decided
+wall is 0.6 mm in the layer plane. The wall is drawn exaggerated.*
+
+#### Where eroding point by point fails, and the station is refused
+
+**The moved points are exactly the eroded section's boundary as long as no point of the section lies
+nearer to a moved point than $\eta$.** Three shapes break that:
+
+| Shape | What happens to the moved points |
+| --- | --- |
+| A stretch curving tighter than radius $\eta$, hollow or convex | They fold back over each other (Figure 66, C). |
+| A neck narrower than $2\eta$ | They fold back over each other. |
+| A corner | A sharp corner folds them. A blunt corner turning by an angle $a$ leaves the point moved in from one side $\eta(1 - \cos a)$ nearer the other side than the wall (Figure 66, B). |
+
+**A station is refused, naming the cause, if its moved points fold, leave the section, or turn
+between neighbors by enough to thin the wall by more than 0.005 mm.** There is no fallback
+construction: such a section is refused rather than built with a thin wall.
+
+*Worked example.* At $\eta$ = 0.6 mm the limit is reached when
+
+$$
+\eta\,(1 - \cos a) = 0.005\ \text{mm} \quad\Rightarrow\quad a = \arccos\!\left(1 - \frac{0.005}{0.6}\right) = 7.4^\circ .
+$$
+
+The OML's sections are curvature-continuous, so none of today's cowl sections is refused;
+neighboring points turn about 0.6°.
+
+![Points of a section moved inward by the wall along its normal; a blunt corner, where the point moved in from one side lies only eta cos a from the other; and a curve tighter than the wall, where the moved points cross its center and fold back](img/oml_use/wall_erosion.svg)
+
+*Figure 66. Eroding point by point. A: each point of the section (black) is moved inward by the wall
+$\eta$ along the section's normal in its plane (purple), and the interior surface is fitted through
+the moved points (teal). B: at a blunt corner turning by $a$, the point moved in from the first side
+lies only $\eta\cos a$ from the second, so the wall there is $\eta(1 - \cos a)$ thin. C: on a stretch
+curving tighter than $\eta$, here of radius $0.5\eta$, the moved points cross the center and fold
+back (red). A schematic, drawn by `draw_oml_use.py`; the wall is far thicker than the section's
+features.*
+
+#### What it replaced
+
+**The earlier construction fitted a smoothed cubic to each slice and offset it with OpenCASCADE's
+`makeOffset2D`.** That kernel refuses, or runs away on, some section curves depending on how they are
+represented, which stopped the tail shell on the exact blank. The earlier construction and its retry
+ladder were removed; [`offset_ladder.py`](../../src/Fuselage/freecad/offset_ladder.py) keeps a copy of its
+refit for the studies behind cowl.md OQ-DES-CW36 and CW37.
+
+![Where each source's inward offset is refused along the tail and nose cells](img/oml_offset/offset_failures.svg)
+
+*Figure 67. Where each construction of the inward 0.6 mm offset fails along the tail and nose cells
+at `U` = 1. Each row is one construction; a dot is a station offset and a cross one refused or
+stopped, with the distance from the forward end face on a logarithmic scale to 1 mm and a linear one
+after it. Every construction that passes a curve to a 2-D offset kernel is refused at some stations,
+most of them within 1 mm of the end face. Eroding point by point (the row "alt. 6"), the construction
+above, is refused at none. The last row is a 3-D offset of the solid, which makes the wall 0.6 mm
+along the normal rather than in the layer plane (Figure 65), and is not a way of building the wall.*
+
 ---
 
 ## Interface
 
 The cowls reach the OML through these two functions. The import and export of §4 and §5 are
-[`oml/vsp_io.py`](../../src/Fuselage/tools/oml/vsp_io.py)'s command line, and the equivalence check of §6 is
-[`oml/equivalence.py`](../../src/Fuselage/tools/oml/equivalence.py).
+[`oml/vsp_io.py`](../../src/Fuselage/tools/oml/vsp_io.py)'s command line, the added stations'
+command is [`oml/added_stations.py`](../../src/Fuselage/tools/oml/added_stations.py)'s (§5), and the
+equivalence check of §6 is [`oml/equivalence.py`](../../src/Fuselage/tools/oml/equivalence.py).
 
 ```python
 # src/Fuselage/freecad/oml_solid.py
@@ -5833,7 +5888,8 @@ def blank(doc, name, oml_name): ...         # that solid as a document object, s
 ```
 
 In `cowl_tree` they replaced `oml_blank.surface(name)`, which reads the STEP export;
-`oml_blank.blank(name, U, scale_m_per_mm, offset_x_m, reversed_)` still serves [`cowl.py`](../../src/Fuselage/freecad/cowl.py).
+`oml_blank.blank(name, U, scale_m_per_mm, offset_x_m, reversed_)` still serves
+[`cowl.py`](../../src/Fuselage/freecad/cowl.py).
 
 ---
 
@@ -5855,7 +5911,7 @@ judged (§6).
 | Exported OpenVSP model | `.vsp3` | UC-OML-2: the OML for OpenVSP analysis and editing |
 | Equivalence report | `.json` | UC-OML-3: the measures of §6 and their verdicts |
 | Definition file | `.toml` | UC-OML-5: the designer's encoding of a shape; written fresh by the import, read by the export and the builder, never rewritten |
-| Rendered views | `.png` | UC-OML-6: the views of §7.1, one file per view |
+| Rendered views | `.png` | UC-OML-6: the views of §7.1, one file per view, listed with their captions in `views.json` |
 
 ---
 
