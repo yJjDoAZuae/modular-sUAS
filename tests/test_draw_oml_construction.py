@@ -21,9 +21,11 @@ def test_draw_all_writes_every_figure_as_well_formed_svg(tmp_path):
     paths = dc.draw_all(tmp_path)
     assert sorted(p.name for p in paths) == [
         "corner_spread.svg",
+        "equal_parameter.svg",
         "fuse_by_halves.svg",
         "pieces.svg",
         "section_types.svg",
+        "spiral_corner.svg",
         "square_at_plane.svg",
     ]
     for path in paths:
@@ -92,3 +94,34 @@ def test_clip_keeps_the_side_asked_for():
     upper = dc._clip(square, True)
     assert upper[:, 1].min() == pytest.approx(0.0)
     assert upper[:, 1].max() == pytest.approx(1.0)
+
+
+def test_spiral_corner_pieces_join_and_reach_the_second_side():
+    shape, first, arc, second, center, vertex, s, kappa = dc.spiral_corner_pieces()
+    assert np.allclose(first[-1], arc[0], atol=1e-9)
+    assert np.allclose(arc[-1], second[0], atol=1e-6)
+    # a 90-degree corner: the mirrored transition ends on the second side, T above the vertex
+    assert np.allclose(second[-1], vertex + [0.0, shape.setback], atol=1e-6)
+    assert abs(shape.setback - 1.6080) < 1e-3
+    assert abs(np.hypot(*(arc - center).T) - 1.0).max() < 1e-12
+    assert abs(kappa[0]) < 1e-9
+    assert abs(kappa.max() - 1.0) < 1e-6
+    assert np.all(np.diff(s) >= -1e-12)
+
+
+def test_blend_matches_the_worked_example_of_oml_loft():
+    # oml_loft.md section 2.1: 47, 73 and 91 1/m with arc-length speed; an edge with thirds
+    peaks = [dc.blend_peak_curvature(w) for w in (0.25, 0.5, 0.75)]
+    assert [round(p) for p in peaks] == [47, 73, 91]
+    assert all(p < 1.0 / dc.BLEND_CORNER_R for p in peaks)
+    # exact tangents at the first joint turn from 101.797 to 108.832 degrees
+    assert dc.blend_edge_angle(0.5) == pytest.approx(7.035, abs=1e-3)
+    assert dc.blend_edge_angle(0.5, 2 / 3) == pytest.approx(7.035, abs=1e-3)
+
+
+def test_blend_quarters_are_continuous_and_meet_at_both_ends():
+    v = np.linspace(0.0, 1.0, 3001)
+    for thirds in (False, True):
+        a, k = dc.blend_quarters(v, thirds)
+        assert np.allclose(a[0], k[0]) and np.allclose(a[-1], k[-1])
+        assert np.abs(np.diff(k, axis=0)).max() < 1e-4

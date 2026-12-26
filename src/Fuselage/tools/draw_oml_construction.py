@@ -14,6 +14,8 @@ figure cannot show a shape the construction does not make:
   * `pieces.svg` (3.3) -- the matched pieces of the nose's span from its circle to its square.
   * `corner_spread.svg` (3.3) -- the quintic smoothstep, and the angle and strength it gives across
     tail station 2's corner.
+  * `spiral_corner.svg` (3.6) -- a 90-degree spiral corner, drawn from `oml.spiral.corner`, beside
+    a plain corner of the same radius, and the curvature along each.
 
 Geometry is in meters until it is placed on the page; labels are in millimeters, the unit a
 reader of the part works in.
@@ -39,6 +41,7 @@ if str(_HERE) not in sys.path:
 from draw_oml_loft import Svg  # noqa: E402
 from oml import definition as od  # noqa: E402
 from oml import sections as sc  # noqa: E402
+from oml import spiral as sp  # noqa: E402
 
 IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "oml_construction"
 
@@ -513,12 +516,273 @@ def fig_corner_spread(out: Path) -> Path:
     return svg.save(out, "corner_spread.svg")
 
 
+# ---------------------------------------------------------------- 3.6, the spiral corner
+SPIRAL_LENGTH_R = 1.132  # the decided transition length, L_t / R
+
+
+def spiral_corner_pieces(turn: float = np.pi / 2, n: int = 60):
+    """A spiral corner in units of R, the first side along +x toward the virtual vertex (T, 0)
+    and the corner turning left: its transition, arc and mirrored transition as point arrays, and
+    their curvature against distance along the corner."""
+
+    shape = sp.corner(SPIRAL_LENGTH_R, turn)
+    tr = shape.transition
+    t = np.linspace(0.0, 1.0, n)
+    first = sp.bezier_eval(tr.poles, t)
+    kappa_t = sp.ph_profile(tr.w, t).kappa
+    s_t = np.array([sp.ph_length(tr.w, x) for x in t])
+    x_end, y_end = tr.end
+    # the arc's center is one R inside the transition's end, normal to its tangent there
+    center = np.array([x_end - np.sin(tr.turn), y_end + np.cos(tr.turn)])
+    a = np.linspace(-np.pi / 2 + tr.turn, -np.pi / 2 + tr.turn + shape.arc_turn, n)
+    arc = center + np.column_stack([np.cos(a), np.sin(a)])
+    vertex = np.array([shape.setback, 0.0])
+    # the second transition is the first reflected in the corner's bisector through the vertex
+    d = np.array([np.cos(np.pi / 2 + turn / 2), np.sin(np.pi / 2 + turn / 2)])
+    mirror = 2.0 * np.outer(d, d) - np.eye(2)
+    second = (first - vertex) @ mirror.T + vertex
+    s_arc = tr.length + shape.arc_turn * np.linspace(0, 1, n)
+    s = np.concatenate([s_t, s_arc, tr.length + shape.arc_turn + (tr.length - s_t[::-1])])
+    kappa = np.concatenate([kappa_t, np.ones(n), kappa_t[::-1]])
+    return shape, first, arc, second[::-1], center, vertex, s, kappa
+
+
+def fig_spiral_corner(out: Path) -> Path:
+    """A 90-degree spiral corner beside a plain one of the same radius, and the curvature along
+    each, in units of the arc radius R."""
+    W, H = 900, 400
+    svg = Svg(
+        W,
+        H,
+        "a 90 degree spiral corner, its setback and pieces, beside a plain corner of the same "
+        "radius, and the curvature along each",
+    )
+    shape, first, arc, second, center, vertex, s, kappa = spiral_corner_pieces()
+    k = 120.0  # px per R
+    ox, oy = 170, 330
+
+    def to(q):
+        return (ox + q[0] * k, oy - q[1] * k)
+
+    T = shape.setback
+    svg.line(to((-0.4, 0)), to((0, 0)), "ink")
+    svg.line(to((T, T)), to((T, T + 0.4)), "ink")
+    svg.line(to((0, 0)), to(vertex), "rule")
+    svg.line(to(vertex), to((T, T)), "rule")
+    svg.path([to(q) for q in first], "teal")
+    svg.path([to(q) for q in arc], "red")
+    svg.path([to(q) for q in second], "teal")
+    # the plain corner of the same radius, dashed
+    a = np.linspace(-np.pi / 2, 0, 40)
+    plain = np.array([T - 1.0, 1.0]) + np.column_stack([np.cos(a), np.sin(a)])
+    svg.path([to(q) for q in plain], "ghost")
+    svg.dot(to(vertex), "dotk")
+    svg.text((to(vertex)[0] + 6, to(vertex)[1] + 14), "virtual vertex", "lbl")
+    svg.dot(to(center))
+    svg.line(to(center), to(arc[len(arc) // 2]), "join")
+    svg.text((to(center)[0] - 6, to(center)[1] + 4), "arc center, on the bisector", "nclbl", "end")
+    # setback dimension under the first side
+    y_dim = -0.22
+    svg.line(to((0, -0.05)), to((0, y_dim - 0.05)), "rule")
+    svg.line(to((T, -0.05)), to((T, y_dim - 0.05)), "rule")
+    svg.arrow(to((T / 2, y_dim)), to((0, y_dim)), "purple", head=5)
+    svg.arrow(to((T / 2, y_dim)), to((T, y_dim)), "purple", head=5)
+    svg.text(
+        (to((T / 2, y_dim))[0], to((T / 2, y_dim))[1] + 14),
+        f"setback T = {T:.3f} R",
+        "nclbl",
+        "middle",
+    )
+    svg.text((to((0.45, 0.2))[0], to((0.45, 0.2))[1]), "transition", "plbl")
+    svg.text((to((1.2, 0.75))[0] - 2, to((1.2, 0.75))[1]), "arc", "gclbl", "end")
+    svg.text((to((T, 0.75))[0] + 8, to((T, 0.75))[1]), "dashed: plain arc, r = R", "lbl")
+    # curvature along the corner, both centered on the corner's middle
+    x0, y0, w, h = 560, 120, 300, 180
+    total = s[-1]
+    plain_len = np.pi / 2
+    span = (-0.5 - total / 2, 0.5 + total / 2)
+
+    def tp(si, ki):
+        return (x0 + w * (si - span[0]) / (span[1] - span[0]), y0 + h * (1.15 - ki) / 1.25)
+
+    svg.line(tp(span[0], 0), tp(span[1], 0), "rule")
+    svg.line(tp(span[0], 1), tp(span[1], 1), "join")
+    svg.text((x0 - 4, tp(0, 1)[1] + 4), "1/R", "lbl", "end")
+    svg.text((x0 - 4, tp(0, 0)[1] + 4), "0", "lbl", "end")
+    sc_ = s - total / 2
+    pts = [tp(span[0], 0.0)] + [tp(a_, b_) for a_, b_ in zip(sc_, kappa, strict=True)]
+    pts += [tp(span[1], 0.0)]
+    svg.path(pts, "teal")
+    plain_pts = [tp(span[0], 0), tp(-plain_len / 2, 0), tp(-plain_len / 2, 1)]
+    plain_pts += [tp(plain_len / 2, 1), tp(plain_len / 2, 0), tp(span[1], 0)]
+    svg.path(plain_pts, "ghost")
+    svg.text((x0, 96), "curvature along the corner", "plbl")
+    svg.text((x0, y0 + h + 18), "distance along the section", "lbl")
+    marks = [
+        (-total / 2, "side"),
+        (-total / 2 + SPIRAL_LENGTH_R, ""),
+        (total / 2 - SPIRAL_LENGTH_R, ""),
+        (total / 2, "side"),
+    ]
+    for si, _ in marks:
+        svg.line(tp(si, -0.06), tp(si, 0.0), "rule")
+    svg.text(
+        (tp(-total / 2 + SPIRAL_LENGTH_R / 2, 0.5)[0] - 10, tp(0, 0.5)[1]), "rising", "plbl", "end"
+    )
+    svg.text((tp(0, 1)[0], tp(0, 1.08)[1]), "arc", "gclbl", "middle")
+    svg.text((tp(total / 2 - SPIRAL_LENGTH_R / 2, 0.5)[0] + 10, tp(0, 0.5)[1]), "falling", "plbl")
+    phi = np.degrees(shape.transition.turn)
+    notes = [
+        f"transition length L_t = {SPIRAL_LENGTH_R} R, turn φ = {phi:.2f}°",
+        f"arc turn 90° − 2φ = {np.degrees(shape.arc_turn):.2f}°, length {shape.arc_turn:.3f} R",
+        "dashed: the plain 90° corner of radius R,",
+        "whose curvature jumps from 0 to 1/R",
+    ]
+    for j, line in enumerate(notes):
+        svg.text((x0, 30 + 13 * j), line, "lbl")
+    return svg.save(out, "spiral_corner.svg")
+
+
+# ---------------------------------------------------------------- 3.7, blending at equal parameter
+BLEND_CIRCLE_R = 0.05  # m, the worked example of oml_loft.md section 2.1
+BLEND_HALF = 0.05  # m, half the 0.1 m square
+BLEND_CORNER_R = 0.01  # m
+
+
+def blend_quarters(v: np.ndarray, thirds: bool) -> tuple[np.ndarray, np.ndarray]:
+    """A quarter circle parameterized by angle, and a quarter of the rounded square parameterized
+    either by arc length or with each of its three pieces given a third of v, each at v in [0, 1]."""
+    a = BLEND_CIRCLE_R * np.column_stack([np.cos(v * np.pi / 2), np.sin(v * np.pi / 2)])
+    side = BLEND_HALF - BLEND_CORNER_R
+    arc = BLEND_CORNER_R * np.pi / 2
+    total = 2 * side + arc
+    if thirds:
+        breaks, lengths = (1 / 3, 2 / 3), (side, arc, side)
+        s = np.where(
+            v < breaks[0],
+            v * 3 * lengths[0],
+            np.where(
+                v < breaks[1],
+                side + (v - breaks[0]) * 3 * arc,
+                side + arc + (v - breaks[1]) * 3 * side,
+            ),
+        )
+    else:
+        s = v * total
+    k = np.empty_like(a)
+    on_first = s <= side
+    on_arc = (s > side) & (s < side + arc)
+    on_last = s >= side + arc
+    k[on_first] = np.column_stack([np.full(on_first.sum(), BLEND_HALF), s[on_first]])
+    ang = (s[on_arc] - side) / BLEND_CORNER_R
+    k[on_arc] = side + BLEND_CORNER_R * np.column_stack([np.cos(ang), np.sin(ang)])
+    k[on_last] = np.column_stack(
+        [side - (s[on_last] - side - arc), np.full(on_last.sum(), BLEND_HALF)]
+    )
+    return a, k
+
+
+def blend_edge_angle(w: float, v_joint: float = 1 / 3, h: float = 1e-7) -> float:
+    """The turn, in degrees, of the blend's tangent across the rectangle's joint at `v_joint`, with
+    its pieces given a third of v each."""
+    v = np.array([v_joint - 2 * h, v_joint - h, v_joint + h, v_joint + 2 * h])
+    a, k = blend_quarters(v, thirds=True)
+    b = (1 - w) * a + w * k
+    t_minus, t_plus = b[1] - b[0], b[3] - b[2]
+    cos = np.dot(t_minus, t_plus) / np.linalg.norm(t_minus) / np.linalg.norm(t_plus)
+    return float(np.degrees(np.arccos(np.clip(cos, -1.0, 1.0))))
+
+
+def blend_peak_curvature(w: float, n: int = 20001) -> float:
+    """The largest curvature, in 1/m, of the blend at weight `w` with the rectangle's speed
+    proportional to arc length, sampled at n points of v."""
+    v = np.linspace(0.0, 1.0, n)
+    a, k = blend_quarters(v, thirds=False)
+    b = (1 - w) * a + w * k
+    d1 = np.gradient(b, v, axis=0)
+    d2 = np.gradient(d1, v, axis=0)
+    cross = d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]
+    kappa = np.abs(cross) / np.linalg.norm(d1, axis=1) ** 3
+    return float(kappa[2:-2].max())
+
+
+def fig_equal_parameter(out: Path) -> Path:
+    """The same circle and rounded square, blended at equal parameter under two parameterizations
+    of the square: one smooth, one with an edge at each of its joints."""
+    W, H = 900, 360
+    svg = Svg(
+        W,
+        H,
+        "a quarter circle and a quarter rounded square blended at equal parameter, smooth when the "
+        "square runs at constant speed and creased when each of its pieces takes a third of v",
+    )
+    k = 4600.0  # px per m
+    rulings = np.linspace(0.0, 1.0, 13)
+    for p, (thirds, title) in enumerate(
+        [
+            (False, "square's speed proportional to arc length"),
+            (True, "each piece of the square a third of v"),
+        ]
+    ):
+        ox, oy = 60 + 450 * p, 300
+
+        def to(q, ox=ox, oy=oy):
+            return (ox + q[0] * k, oy - q[1] * k)
+
+        v = np.linspace(0.0, 1.0, 601)
+        a, sq = blend_quarters(v, thirds)
+        ra, rk = blend_quarters(rulings, thirds)
+        for i in range(len(rulings)):
+            svg.line(to(ra[i]), to(rk[i]), "join")
+        for w in (0.25, 0.75):
+            svg.path([to(q) for q in (1 - w) * a + w * sq], "purple")
+        svg.path([to(q) for q in 0.5 * a + 0.5 * sq], "red")
+        svg.path([to(q) for q in a], "teal")
+        svg.path([to(q) for q in sq], "ink")
+        for i in range(len(rulings)):
+            svg.dot(to(rk[i]), "dotk", 2.0)
+            svg.dot(to(ra[i]), "hteal", 2.0)
+        svg.text((ox, 30), title, "plbl")
+        if thirds:
+            for vj in (1 / 3, 2 / 3):
+                aj, kj = blend_quarters(np.array([vj]), True)
+                q = to(0.5 * aj[0] + 0.5 * kj[0])
+                svg.dot(q, "hred", 4.0)
+            q = to(
+                0.5 * blend_quarters(np.array([1 / 3]), True)[0][0]
+                + 0.5 * blend_quarters(np.array([1 / 3]), True)[1][0]
+            )
+            svg.text(
+                (q[0] + 10, q[1] + 4), f"edge {blend_edge_angle(0.5):.2f}° at w = 1/2", "gclbl"
+            )
+        else:
+            svg.text(
+                (ox, 46),
+                f"peak curvature at w = 1/2: {blend_peak_curvature(0.5):.0f} m⁻¹, below the corner's 100",
+                "lbl",
+            )
+    legend = [
+        ("teal", "circle, radius 50 mm, v by angle"),
+        ("ink", "square 100 mm, corners 10 mm"),
+        ("red", "blend at w = 1/2"),
+        ("purple", "blends at w = 1/4 and 3/4"),
+        ("join", "lines joining equal v"),
+    ]
+    for j, (cls, label) in enumerate(legend):
+        x, y = 60 + 300 * (j % 3), H - 28 + 16 * (j // 3)
+        svg.line((x, y - 4), (x + 22, y - 4), cls)
+        svg.text((x + 28, y), label, "lbl")
+    return svg.save(out, "equal_parameter.svg")
+
+
 FIGURES = (
     fig_section_types,
     fig_square_at_plane,
     fig_fuse_by_halves,
     fig_pieces,
     fig_corner_spread,
+    fig_spiral_corner,
+    fig_equal_parameter,
 )
 
 

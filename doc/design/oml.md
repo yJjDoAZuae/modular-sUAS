@@ -2452,342 +2452,570 @@ circle and keeps the span round.*
 
 ### 3.5 Approximated cross-sections — the superellipse
 
-**Implemented for airfoils** (§3.10, IP-OML-52), **the Cobra** (§3.11, IP-OML-72) **and the superellipse**, at a station and in a body of
-revolution (IP-OML-77). No FreeCAD curve type represents a superellipse exactly, but for a
-few exponents: in general it is not a ratio of polynomials, so no NURBS reproduces it. These
-sections form a second class, **approximated to a stated tolerance**, kept visibly separate from
-the exact types of §3.1:
+No FreeCAD curve type represents a superellipse exactly, except for a few exponents: in general it
+is not a ratio of polynomials, so no NURBS reproduces it. The same is true of some airfoils (§3.10)
+and of the Cobra body (§3.11). These sections form a second class, **approximated to a stated
+tolerance**, kept visibly separate from the exact types of §3.1. All three are implemented, the
+superellipse both at a station and in a body of revolution.
 
-1. **Exponent range.** Every exponent OpenVSP takes is built: 0.2 to 20, separately for the two axes
-   and for the bottom half, and 1 to 10 on its Cobra (§3.11). That follows from the decision of
-   2026-12-18 that every OpenVSP cross-section type is supported (§3.1), and the project owner confirmed
-   it for exponents below 2 on 2026-12-19. n = 2 is an ellipse and is built as one (§3.1). How the curve is
-   built next to the axes, where its curvature may be infinite, is below (decided 2026-12-19,
-   [OQ-DES-OML70](#open-questions)).
-2. **Built in the symmetry cell.** The approximation is built in the section's own symmetry
-   cell, a quadrant, or an octant when the two semi-axes are equal, and mirrored, so it is
-   exactly symmetric. What its end does on an axis follows from the exponent there. Above 1 the
-   superellipse meets the axis square, so the approximation's end is constrained square and the
-   mirrored section is tangent- and curvature-continuous at the plane (§3.2). At 1 it meets the axis
-   at a corner, and below 1 its two branches arrive along the axis, as a cusp; there the end takes the
-   formula's own direction, and the mirrored halves meet at a sharp point. Where the formula's curvature is
-   zero on the axis, as for every exponent above 2, the approximation's is zero there too, a defining feature of the
-   superellipse (project owner, 2026-12-19).
-3. **Fitted against arc length, not the angle.** The usual parameterization,
-   x = a·sgn(cos θ)·|cos θ|^(2/n), has an infinite derivative at the axes for n > 2: the curve
-   is smooth there but the parameter is not. The fit samples the curve by arc length, or by x
-   and y in the two halves of the cell either side of the diagonal, so that the approximation
-   is not distorted where the parameter is singular.
-4. **A tolerance on shape and on curvature.** The approximation is a cubic or quintic B-spline,
-   C2 throughout, with its knots placed by the fit; it must lie within a distance tolerance of
-   the formula and match the formula's curvature, which is known in closed form, within a
-   curvature tolerance (decided 2026-12-16, [OQ-DES-OML58](#open-questions)):
-   - within 0.002 % of the body's size of the formula, a tenth of the equivalence check's limit at a
-     station (§6), so that OpenVSP's own approximation keeps the rest;
-   - curvature within 1 % of the section's largest curvature of the formula's;
-   - the formula's curvature extrema and inflections, no more and no fewer, counted along the curve
-     ignoring any rise or fall smaller than 0.01 % of the largest curvature. Bounds relative to the
-     largest curvature alone let a fit wiggle where the section is flat: over 74 % of a NACA 2412's
-     length the curvature is below 1 % of its largest;
-   - across a step in the formula's curvature, the fit smooths the step, with no extremum the formula
-     lacks there, in place of the second limit.
+A superellipse half is the curve
 
-   The fit takes the fewest poles that pass, since more can add extrema; in practice it is quintic,
-   since no cubic fit of a superellipse passed. For a surface fit, the Cobra, the checks apply to its
-   sections across the body and to its outlines (§3.11, IP-OML-72).
+$$
+\left|\frac{y}{a}\right|^{m} + \left|\frac{z}{b}\right|^{n} = 1,
+$$
 
-   **How the fit is made** ([`oml/approximate.py`](../../src/Fuselage/tools/oml/approximate.py)).
-   The formula is given with its first two derivatives, so the checks use its own curvature. The fit is
-   a quintic, by least squares, holding the formula's point, direction and curvature at the nose,
-   where the two surfaces meet, and its point at the other end. Its knots start at the places where the formula changes; each
-   stretch between two knots that misses a check is halved, and so is any more than four times as long as its
-   neighbor, beside which the fit would ripple. That stops at the first set of knots that passes.
-   With a limit of 200 poles, an airfoil takes 9 to 40 in most cases and up to about 150 where its
-   curvature steps hard near the nose.
+with $a$ half the width, $b$ the half's height, and exponents $m$ and $n$ (§3.1). The exponent $m$
+on $y$ shapes the top and bottom, where the curve crosses the vertical axis; $n$ on $z$ shapes the
+two widest points, where it crosses the horizontal one. An exponent of 2 gives an ellipse, which is
+built exactly (§3.1); larger exponents square the section off, and smaller ones pinch it toward a
+diamond (1) or a star with cusps (below 1).
 
-   **At a step the fit is not drawn to the formula,** beside which any fit of few poles ripples, but to
-   a curve whose curvature goes evenly from one side's to the other's over the widest window that
-   keeps it within half of the distance allowed
-   ([curvature_steps.md §1](../algorithms/curvature_steps.md#1-two-curves-and-one-transition)). Where
-   half is too little it takes nine tenths.
+![a superellipse with the exponent that shapes each axis point, the top for six values of m, and the curvature beside the axis for two of them with and without a cap](img/oml_approximated/superellipse_axis.svg)
 
-   **Next to the axes of a superellipse** (decided 2026-12-19, [OQ-DES-OML70](#open-questions); implemented for the Cobra, IP-OML-72,
-   and for a section, IP-OML-77). The exponent $m$ on $y$ shapes the top and bottom, and $n$ on $z$ the two widest
-   points, in the same way; this describes the top. The formula's curvature there is finite or reaches zero gradually for $m$ of 1/3 or less, 1/2, 1,
-   2, and 3 or more, and the fit follows it to the axis. Otherwise the last stretch is a **cap**, a polynomial that meets the rest of the
-   curve with the same position, direction and curvature. With $y$ the distance from the axis, or for a cusp $d$ the distance
-   down from the tip:
+*Figure 29. A: which exponent shapes which part of the curve. B: the top of the section for six
+values of $m$, with $n = 2$; red marks those that need a cap (below). C and D: the curvature close to
+the axis for two of those, with $m = n$: the formula's and the cap's. Drawn by
+[draw_oml_approximated.py](../../src/Fuselage/tools/draw_oml_approximated.py).*
 
-   | $m$ | Formula's curvature on the axis | Cap | Its length |
-   | --- | --- | --- | --- |
-   | Between 1/3 and 1/2 | Zero, at a cusp | The second derivative of $y(d)$ rises from 0 in two straight lines; $y(0) = 0$ | 0.01 of the half-height |
-   | Between 1/2 and 1 | Infinite, at a cusp | $y = c_1 d + c_2 d^2 + c_3 d^3$; the tip has an angle | The longest within 0.001 % of the size |
-   | Between 1 and 2 | Infinite | $z = c_0 + c_2 y^2 + c_4 y^4$ | The longest within 0.001 % of the size |
-   | Between 2 and 3 | Zero | The second derivative of $z(y)$ rises from 0 in two straight lines; $z(0)$ is the formula's | 0.01 of the half-width |
+#### 1. Every exponent OpenVSP takes is built
 
-   The place where the two straight lines meet, and their height there, follow from the position and direction at the
-   cap's two ends. Inside a cap the distance limit and the count of extrema hold; outside it every limit does. Where the largest curvature is
-   infinite, the curvature is held within 1 % of the formula's own at each point instead. The report gives each cap's
-   length. The knots beside an axis are crowded toward it, each piece at most some four times as long as the one before, without which the fit ripples.
+That is 0.2 to 20, separately for the two axes and for the bottom half, and 1 to 10 on OpenVSP's
+Cobra (§3.11). It follows from the decision of 2026-12-18 that every OpenVSP cross-section type is
+supported (§3.1), and the project owner confirmed it for exponents below 2 on 2026-12-19. How the
+curve is built next to the axes, where its curvature may be infinite, is under item 4 (decided
+2026-12-19, [OQ-DES-OML70](#open-questions)).
 
-   Rounding and smoothness bound the caps near three exponents, so that every exponent is built:
+#### 2. Built in the symmetry cell
 
-   - *Just above 2* the place where the two straight lines meet would run into the axis. It is held at 0.02 of the cap's length or more, leveling off there from an exponent of about
-     2.08. The curvature on the axis is still exactly zero. The height there is up to $3.4 \times 10^{-7}$ of the half-width below the formula's, a sixtieth of the distance limit.
-   - *Between 2.99 and 3* the two lines are nearly one, and rounding would decide where they meet. The place goes evenly to a third of the cap instead.
-   - *Just above 1* the sides are so nearly straight that double precision does not hold their curvature to 1 % of its own value. An error in curvature is judged there over
-     no less than $1.6 \times 10^{-4}$ rad divided by the distance from the axis, the angle through which a side turns that bows by the distance limit.
+The approximation is built in the section's own symmetry cell, a quadrant, or an octant when the two
+semi-axes are equal, and mirrored, so it is exactly symmetric. What its end does on an axis follows
+from the exponent there:
 
-   *At a tip* the cap is also halved until it takes no more than half of the distance limit, which the fixed length of 0.01 alone does not ensure on a thin section.
+| Exponent on that axis | The curve at the axis | The approximation's end |
+| --- | --- | --- |
+| above 1 | meets it square | constrained square, so the mirrored section is tangent- and curvature-continuous at the plane (§3.2) |
+| exactly 1 | meets it at a corner | takes the formula's own direction; the mirrored halves meet at a sharp point |
+| below 1 | its two branches arrive along the axis, as a cusp | takes the formula's own direction; a sharp point |
 
-   **How a section's quarter is fitted** ([`oml/superellipse_fit.py`](../../src/Fuselage/tools/oml/superellipse_fit.py)). Each piece between two knots is a quintic polynomial that has the
-   formula's point, direction and curvature at both ends. Its parameter runs evenly along the length. A piece that misses a check is cut in two, at
-   the geometric mean of its distances from the axis while it is more than three times as far at one end as at the other. Then the curvature's
-   turns are counted, and if they are more or fewer than the formula's the whole is fitted again within a smaller share of the limits.
-   Where the largest curvature is infinite, rises and falls are counted over the formula's own curvature there. A quarter takes 5 to 39 pieces over the exponents measured.
+Where the formula's curvature is zero on the axis, as for every exponent above 2, the
+approximation's is zero there too, a defining feature of the superellipse (project owner,
+2026-12-19).
 
-   The distance limit is in proportion to the section's larger dimension at a station, and to the body's diameter in a body of revolution where that is smaller.
+#### 3. Fitted against arc length, not the angle
 
-   ![a superellipse with the exponent that shapes each axis point, the top for six values of m, and the curvature beside the axis for two of them with and without a cap](img/oml_approximated/superellipse_axis.svg)
+The usual parameterization, $y = a\,\mathrm{sgn}(\cos\theta)\,\lvert\cos\theta\rvert^{2/n}$, has an
+infinite derivative at the axes for $n > 2$: the curve is smooth there but the parameter is not. The
+fit samples the curve by arc length, or by $y$ and $z$ in the two halves of the cell either side of
+the diagonal, so that the approximation is not distorted where the parameter is singular.
 
-   *A: which exponent shapes which part of the curve. B: the top for six values of $m$, with $n = 2$; red marks those that need a
-   cap. C and D: curvature close to the axis for two of those, with $m = n$: the formula's and the cap's.*
-5. **Verified, and reported.** The section is checked against the formula by dense sampling of
-   distance and curvature when it is built, and the equivalence report (§6) lists it as
-   approximated, with the errors achieved and, at each step in the formula's curvature, the step's
-   size and the length the fit smooths it over, which is the length over which the fit's curvature
-   differs from the formula's by more than a quarter of the step.
-6. **Round trip.** The definition file and the export keep the superellipse as its formula's
-   parameters, never as the approximation, so OpenVSP receives its native `SUPER_ELLIPSE`.
+#### 4. A tolerance on shape and on curvature
 
-An airfoil in this class (§3.10) follows items 4 to 6 as written, its definition and export
-keeping the airfoil's own parameters. It has no symmetry cell, and is fitted in s, where
-x = s² along the chord, in which its formula has no singularity at the nose.
+Decided 2026-12-16 ([OQ-DES-OML58](#open-questions)). The approximation is a cubic or quintic
+B-spline, C2 throughout, with its knots placed by the fit. It must pass four checks against the
+formula, whose curvature is known in closed form:
+
+| Check | Limit | Why |
+| --- | --- | --- |
+| distance | within 0.002 % of the body's size | a tenth of the equivalence check's limit at a station (§6), so OpenVSP's own approximation keeps the rest |
+| curvature | within 1 % of the section's largest curvature | |
+| curvature's shape | the formula's curvature extrema and inflections, no more and no fewer, ignoring any rise or fall smaller than 0.01 % of the largest curvature | bounds relative to the largest curvature alone let a fit wiggle where the section is flat: over 74 % of a NACA 2412's length the curvature is below 1 % of its largest |
+| a step in curvature | in place of the curvature limit, the fit smooths the step, with no extremum the formula lacks there | |
+
+The distance limit is in proportion to the section's larger dimension at a station, and to the
+body's diameter in a body of revolution where that is smaller. The fit takes the fewest poles that
+pass, since more can add extrema; in practice it is quintic, since no cubic fit of a superellipse
+passed. For a surface fit, the Cobra, the checks apply to its sections across the body and to its
+outlines (§3.11).
+
+![the NACA 2412's curvature stepping at maximum camber beside a C2 fit, and a superellipse's curvature from its axis](img/oml_approximated/curvature.svg)
+
+*Figure 30. The curvature checks on two sections. Left: the NACA 2412's upper-surface curvature
+near x = 0.4 of the chord, where the formula steps, and a C2 cubic B-spline of 24 poles fitted to
+the surface, which smooths the step, as intended. Right: a superellipse's curvature from where it
+crosses its axis, for $n$ = 2.5 and 4, zero at the axis, which the fit must keep. Drawn by
+[draw_oml_approximated.py](../../src/Fuselage/tools/draw_oml_approximated.py).*
+
+**How an airfoil or Cobra fit is made**
+([`oml/approximate.py`](../../src/Fuselage/tools/oml/approximate.py)). The formula is given with its
+first two derivatives, so the checks use its own curvature. The fit is a quintic, by least squares,
+holding the formula's point, direction and curvature at the nose, where the two surfaces meet, and
+its point at the other end. Its knots start at the places where the formula changes. Each stretch
+between two knots that misses a check is halved, and so is any stretch more than four times as long
+as its neighbor, beside which the fit would ripple. That stops at the first set of knots that
+passes. With a limit of 200 poles, an airfoil takes 9 to 40 in most cases, and up to about 150 where
+its curvature steps hard near the nose.
+
+**At a step, the fit is drawn not to the formula** (beside which any fit of few poles ripples) **but
+to a smoothed curve**, whose curvature goes evenly from one side's value to the other's over the
+widest window that keeps it within half of the distance allowed
+([curvature_steps.md §1](../algorithms/curvature_steps.md#1-two-curves-and-one-transition)). Where
+half is too little, it takes nine tenths.
+
+**How a superellipse's quarter is fitted**
+([`oml/superellipse_fit.py`](../../src/Fuselage/tools/oml/superellipse_fit.py)). Each piece between
+two knots is a quintic polynomial that has the formula's point, direction and curvature at both
+ends, its parameter running evenly along the length. A piece that misses a check is cut in two, at
+the geometric mean of its distances from the axis while it is more than three times as far at one
+end as at the other. Then the curvature's turns are counted, and if they are more or fewer than the
+formula's, the whole is fitted again within a smaller share of the limits. Where the largest
+curvature is infinite, rises and falls are counted over the formula's own curvature there. A
+quarter takes 5 to 39 pieces over the exponents measured.
+
+#### Next to the axes of a superellipse: caps
+
+Decided 2026-12-19 ([OQ-DES-OML70](#open-questions)); implemented for the Cobra and for a section.
+This describes the top, shaped by $m$; the widest points, shaped by $n$, are treated the same way.
+The formula's curvature at the axis is finite, or reaches zero gradually, for $m$ of 1/3 or less,
+1/2, 1, 2, and 3 or more, and the fit follows it right to the axis. For the other exponents the last
+stretch is a **cap**: a polynomial that meets the rest of the curve with the same position, direction
+and curvature. With $y$ the distance from the axis, or for a cusp $d$ the distance down from the tip:
+
+| $m$ | Formula's curvature on the axis | Cap | Its length |
+| --- | --- | --- | --- |
+| between 1/3 and 1/2 | zero, at a cusp | the second derivative of $y(d)$ rises from 0 in two straight lines; $y(0) = 0$ | 0.01 of the half-height |
+| between 1/2 and 1 | infinite, at a cusp | $y = c_1 d + c_2 d^2 + c_3 d^3$; the tip has an angle | the longest within 0.001 % of the size |
+| between 1 and 2 | infinite | $z = c_0 + c_2 y^2 + c_4 y^4$ | the longest within 0.001 % of the size |
+| between 2 and 3 | zero | the second derivative of $z(y)$ rises from 0 in two straight lines; $z(0)$ is the formula's | 0.01 of the half-width |
+
+The place where the two straight lines meet, and their height there, follow from the position and
+direction at the cap's two ends. Inside a cap the distance limit and the count of extrema hold;
+outside it every limit does. Where the largest curvature is infinite, the curvature is held within
+1 % of the formula's own at each point instead. The report gives each cap's length. The knots beside
+an axis are crowded toward it, each piece at most about four times as long as the one before,
+without which the fit ripples. Panels C and D of Figure 29 show two caps.
+
+**Near three exponents, rounding and smoothness bound the caps**, so that every exponent is built:
+
+- *Just above 2*, the place where the two straight lines meet would run into the axis. It is held at
+  0.02 of the cap's length or more, leveling off there from an exponent of about 2.08. The curvature
+  on the axis is still exactly zero. The height there is up to $3.4 \times 10^{-7}$ of the half-width
+  below the formula's, a sixtieth of the distance limit.
+- *Between 2.99 and 3*, the two lines are nearly one, and rounding would decide where they meet. The
+  place goes evenly to a third of the cap instead.
+- *Just above 1*, the sides are so nearly straight that double precision does not hold their
+  curvature to 1 % of its own value. An error in curvature is judged there over no less than
+  $1.6 \times 10^{-4}$ rad divided by the distance from the axis: the angle through which a side
+  turns when it bows by the distance limit.
+
+*At a tip*, the cap is also halved until it takes no more than half of the distance limit, which the
+fixed length of 0.01 alone does not ensure on a thin section.
+
+#### 5. Verified, and reported
+
+The section is checked against the formula by dense sampling of distance and curvature when it is
+built. The equivalence report (§6) lists it as approximated, with the errors achieved and, at each
+step in the formula's curvature, the step's size and the length the fit smooths it over: the length
+over which the fit's curvature differs from the formula's by more than a quarter of the step.
+
+#### 6. Round trip
+
+The definition file and the export keep the superellipse as its formula's parameters, never as the
+approximation, so OpenVSP receives its native `SUPER_ELLIPSE`.
+
+**Airfoils in this class** (§3.10) follow items 4 to 6 as written, their definition and export
+keeping the airfoil's own parameters. An airfoil has no symmetry cell, and is fitted in $s$, where
+$x = s^2$ along the chord, a parameter in which its formula has no singularity at the nose.
 
 ### 3.6 The spiral-transition rounded rectangle
 
-**Implemented** (IP-OML-9, IP-OML-10, IP-OML-20). A cross-section type of this project's own,
-for fuselages that need flat or flat-wrap sides with corners whose curvature is controlled, to
-reduce flow separation in crossflow. A rounded rectangle's corner jumps from zero curvature on
-the side to 1/R on the arc; this type ramps it.
+This is a cross-section type of this project's own, and it is implemented. It is for fuselages
+that need flat or flat-wrap sides with corners whose curvature is controlled, which reduces flow
+separation in crossflow. On an ordinary rounded rectangle, the curvature jumps at each corner:
+it is zero on the straight side and 1/R at once on the arc, where R (m) is the arc's radius.
+This type ramps the curvature up instead. Figure 31 shows one corner of each kind.
 
-**The decided profile.** Going around a corner, the curvature across the section is:
+![a 90 degree spiral corner, with its transition, arc, mirrored transition, setback and arc center, beside the plain arc of the same radius, and the curvature along each against distance](img/oml_construction/spiral_corner.svg)
 
-1. **zero** along the straight side;
-2. **rising** through a transition of finite length, smoothly and **monotonically**, from zero
-   to exactly 1/R;
-3. **constant at 1/R** along a circular arc;
-4. **falling** monotonically back to zero through a mirrored transition;
-5. **zero** along the next straight side.
+*Figure 31. Left: a 90° spiral corner at the decided transition length, $L_t$ = 1.132 R, drawn
+from the construction's own code. A **transition** (teal) leaves the side with zero curvature and
+turns φ = 32.65°. The **arc** (red) of radius R turns the remaining 24.69°. A mirrored transition
+then meets the next side. The **virtual vertex** is where the lines of the two sides meet. The
+**setback** T is the distance from the vertex back along a side to where the transition starts.
+The arc's center lies on the corner's bisector. Dashed: the plain arc of the same radius R, which
+starts much closer to the vertex. Right: curvature against distance along the section. The spiral
+corner's curvature rises steadily to 1/R, holds there along the arc, and falls back. The plain
+corner's (dashed) jumps from 0 to 1/R and back.*
 
-Curvature is continuous at every joint (G2), never exceeds 1/R, and never falls back within a
-transition. A linear ramp is not required: any smooth monotone ramp of finite length meets the
-need. A corner too shallow to leave room for an arc is the one exception to items 2 and 3: it has
-no arc, and its transitions meet at a curvature below 1/R (see the corner's parameters, below).
+#### The decided profile
 
-**The corner's parameters** (decided 2026-12-02, [OQ-DES-OML7](#open-questions)). Each corner is
-written as two lengths:
+Going around a corner, the curvature across the section follows five stages:
 
-- the arc radius R (m), refused below the floor R_min that the flow allows;
-- the transition length $L_t$ (m), each transition's path length along the section.
+| Stage | Piece | Curvature |
+| --- | --- | --- |
+| 1 | straight side | zero |
+| 2 | transition, of finite length | rises smoothly and **monotonically** from zero to exactly 1/R |
+| 3 | circular arc | constant at 1/R |
+| 4 | mirrored transition | falls monotonically back to zero |
+| 5 | next straight side | zero |
 
-Each transition is one fixed curve, the same at every corner of every station that shares R and
-$L_t$. It leaves the side with zero curvature, ends at curvature 1/R, and has path length $L_t$.
-Its turn φ (rad) follows from its shape (below). The arc takes the rest of the corner's turn Θ (rad): it turns
-Θ − 2φ, with length (Θ − 2φ)R. So the transitions' length stays the same as Θ changes between
-the corners of a keystoned or skewed section and from station to station, and only the arcs change.
+Curvature is continuous at every joint (G2, meaning the curve, its tangent and its curvature all
+match there). It never exceeds 1/R, and never falls back within a transition. "Monotonically"
+means only that the ramp never reverses. It need not be linear: any smooth monotone ramp of
+finite length meets the need. A corner too shallow to leave room for an arc is the one exception
+to stages 2 and 3. It has no arc, and its transitions meet at a curvature below 1/R (see
+[A corner with no room for an arc](#a-corner-with-no-room-for-an-arc), below).
 
-The setback T (m) is the distance from the corner's virtual vertex, where the lines of its two
-sides meet, back along a side to where the transition starts. Here it is an output of Θ, not a
-written value. Take a frame with x along the side from where the transition starts and y toward
-the inside of the corner, and let the transition end at $(X, Y)$ (m). The arc's center is then at
-$x = X - R\sin\phi$, a distance $Y + R\cos\phi$ from the side's line. It lies on the corner's
-bisector, so the vertex is a further $(Y + R\cos\phi)\tan(\Theta/2)$ along the side:
+#### The corner's parameters
+
+Each corner is written as two lengths (decided 2026-12-02, [OQ-DES-OML7](#open-questions)):
+
+| Parameter | Unit | Meaning | Check |
+| --- | --- | --- | --- |
+| R | m | the arc's radius | refused below the floor R_min that the flow allows |
+| $L_t$ | m | each transition's path length along the section | — |
+
+Each transition is one fixed curve. It is the same at every corner of every station that shares R
+and $L_t$. It leaves the side with zero curvature, ends at curvature 1/R, and has path length
+$L_t$. Its turn φ (rad) follows from its shape (see
+[The transition's form](#the-transitions-form-a-pythagorean-hodograph-quintic), below). The arc
+takes the rest of the corner's turn Θ (rad), the angle between the directions of the two sides.
+The arc turns Θ − 2φ, and its length is (Θ − 2φ)R.
+
+So only the arcs change when Θ changes, whether between the corners of a keystoned or skewed
+section or from station to station. The transitions' length stays the same.
+
+#### The setback, worked out
+
+The setback T (m) is an output of Θ, not a written value. To find it, take a frame with x along
+the side, starting where the transition starts, and y toward the inside of the corner. Let the
+transition end at the point $(X, Y)$ (m), where its tangent has turned φ. Then:
+
+1. The arc starts at $(X, Y)$ and is tangent to the transition there. Its center is a distance R
+   along the inward normal, at $x = X - R\sin\phi$, a height $Y + R\cos\phi$ above the side's line.
+2. By symmetry, the center lies on the corner's bisector. The bisector meets the side's line at the
+   vertex at an angle of $(\pi - \Theta)/2$. So the vertex lies a further
+   $(Y + R\cos\phi)\tan(\Theta/2)$ along the side, beyond the center's foot.
+
+Adding the two distances gives
 
 $$
 T(\Theta) = X - R\sin\phi + \left(Y + R\cos\phi\right)\tan\frac{\Theta}{2},
 \qquad \Theta \ge 2\phi .
 $$
 
-A plain arc ($X = Y = \phi = 0$) gives $R\tan(\Theta/2)$, as it must. T is checked against the
-setback limit T_max (m), set by how far the structure lets the corner reach into the flat side,
-and a corner over it is refused, naming the corner, its T and T_max. T grows with Θ, so a
-section's sharpest corner is the one that can fail the check. For example, the decided transition
-at $L_t$ = 1.132 R (below) turns φ = 32.65° and ends at $X$ = 1.096 R, $Y$ = 0.210 R:
+A plain arc has no transition ($X = Y = \phi = 0$), and the formula gives $R\tan(\Theta/2)$, as
+it must.
 
-| Corner turn Θ | Setback T | Arc length | Transition length |
+T is checked against the setback limit T_max (m), which is set by how far the structure lets the
+corner reach into the flat side. A corner over the limit is refused, and the error names the
+corner, its T and T_max. T grows with Θ, so a section's sharpest corner is the one that can fail
+the check.
+
+**Example.** The decided transition at $L_t$ = 1.132 R turns φ = 32.65° and ends at
+$X$ = 1.096 R, $Y$ = 0.210 R. For the 90° corner of Figure 31:
+
+$$
+T = 1.096R - R\sin 32.65^\circ + (0.210R + R\cos 32.65^\circ)\tan 45^\circ
+  = 1.096R - 0.539R + 1.052R \approx 1.608R .
+$$
+
+On a corner of radius 10 mm, the transition therefore starts 16.08 mm from the vertex, against
+10 mm for a plain arc. Three corner turns compare as follows:
+
+| Corner turn Θ | Setback T | Arc length (Θ − 2φ)R | Transition length |
 | --- | --- | --- | --- |
-| 65.31° | 1.230 R | 0 | 1.132 R |
+| 65.31° (= 2φ) | 1.230 R | 0 | 1.132 R |
 | 90° | 1.608 R | 0.431 R | 1.132 R |
 | 120° | 2.378 R | 0.955 R | 1.132 R |
 
-**A corner with no room for an arc.** Where Θ < 2φ, each transition keeps its length $L_t$ and
-turns Θ/2. Its end curvature then falls below 1/R, and the two transitions meet on the bisector
-with no arc between them. Such a corner is gentler than the written radius, never tighter, so the
-floor R_min cannot be broken by it, and the transition length stays the same at every turn.
+#### A corner with no room for an arc
 
-**The transition's form: a Pythagorean-hodograph quintic** (decided 2026-12-06,
-[OQ-DES-OML14](#open-questions)). Each transition is a planar Pythagorean-hodograph (PH) quintic.
-In the frame above, written as complex numbers, its derivative is $w(t)^2$, with $w$ a quadratic
-whose Bernstein coefficients are $w_0$, $w_1$ and $w_2$ ($\mathrm{m}^{1/2}$). Its speed $\lvert w \rvert^2$
-is then a polynomial, so its unit normal is rational and the lengthwise field (§3.3) is exact on it,
-whatever the angle and curvature written; a cubic's unit normal is not rational, which is why the
-cubic decided 2026-12-02 was replaced. The transition leaves the side along it with zero curvature
-when $w_0$ and $w_1$ are real, reaches the arc's tangent when $w_2 = \rho\,e^{i\phi/2}$, and reaches
-curvature exactly 1/R when
+Where Θ < 2φ, there is no room left for an arc. Each transition then keeps its length $L_t$ but
+turns only Θ/2. Its end curvature falls below 1/R, and the two transitions meet on the bisector,
+with no arc between them. The setback reduces to $X + Y\tan(\Theta/2)$.
 
-$$
-w_1 = \frac{\rho^3}{4R\sin(\phi/2)}
-$$
+Such a corner is gentler than its written radius, never tighter. So it cannot break the floor
+R_min, and the transition length is still the same at every turn.
 
-([oml_loft.md §3.3](../algorithms/oml_loft.md#33-a-transition-whose-unit-normal-is-rational)). Of
-ρ, φ and $w_0$, the path length $L_t$ fixes one, and two remain free, as many as the cubic had. The
-whole transition scales with R, so they are computed once per $L_t/R$ and tabulated. They give the
-gentlest steepest ramp: the least peak dκ/ds along the transition for its length, with curvature
-rising monotonically and never above 1/R (decided 2026-12-06, [OQ-DES-OML13](#open-questions);
-measured in §3.8, "A spiral transition's shape"). φ is an output of the rule, and with it the arc's
-length (Θ − 2φ)R and the turn 2φ below which a corner has no arc. A corner with no arc takes the
-same objective with its turn fixed at Θ/2 and its end curvature free below 1/R.
+#### The transition's form: a Pythagorean-hodograph quintic
 
-**Exact in FreeCAD.** Every piece has an exact form: the sides are lines, the arcs are circles,
-and each transition is a polynomial curve of degree 5. Over its speed, of degree 4, the transition
-with its field is rational of degree 9. Transitions of this form with monotone curvature were found
-at every transition length measured, 0.25 R to 2 R (2026-12-06), as the literature on PH quintic
-spirals leads one to expect.
+Each transition is a planar Pythagorean-hodograph (PH) quintic (decided 2026-12-06,
+[OQ-DES-OML14](#open-questions)). The terms:
 
-**Approximated in OpenVSP.** The export writes the section as a cubic `EDIT_CURVE` (§3.1). OpenVSP
-needs no exactness, since its analysis tools use a discretized surface; only the FreeCAD solid
-does. Its sides are exact there. No polynomial curve has constant nonzero curvature, so each arc is
-approximated by cubic segments, with an error that falls quickly with their number: on a 90° arc
-of radius R, measured 2026-11-29, one cubic varies in curvature by −2.1 % to +0.8 % of 1/R, two by
-−0.14 % to +0.05 %, four by −0.01 % to +0.003 %, and eight by under 0.001 %. A quintic is not a
-cubic either, so each transition is approximated the same way: at $L_t$ = 1.132 R, measured
-2026-12-06 with cubics through the quintic's points and tangents at equal steps of its parameter,
-two per transition are within 2.82 × 10⁻⁴ R and 0.81 % of 1/R in curvature, four within
-2.1 × 10⁻⁵ R and 0.16 %. The equivalence report (§6) states the arcs and transitions as
-approximated, with their curvature error. Writing the curve into OpenVSP without it moving needs
-its symmetry flags (`AllSym`, `TBSym`, `RLSym`) off and segment boundaries at its fixed quarter
-points; otherwise OpenVSP inserts points of its own and moves the curve, by up to 0.2 % of the
-section width in the test.
+| Term | Meaning |
+| --- | --- |
+| hodograph | a curve's derivative with respect to its parameter $t \in [0, 1]$ |
+| Pythagorean hodograph | a hodograph whose length (the curve's speed) is a polynomial in $t$ |
+| quintic | a polynomial curve of degree 5 |
+| Bernstein coefficients | the coefficients of a polynomial written in the Bernstein (Bézier) basis |
 
-**Lost on a round trip through OpenVSP.** The exported `EDIT_CURVE` evaluates to the same curve
-in OpenVSP, but a plain `.vsp3` does not say it was this type: imported without a record of its
-parameters, it comes back as a generic `EDIT_CURVE`. And editing it in OpenVSP is limited:
-changing the section's width or height there scales its control points and stretches the corners,
-and dragging a point can break the curvature continuity. The shape is therefore edited in the
-definition file, and OpenVSP receives it for analysis.
+In the frame above, write points as complex numbers $x + iy$. The transition's derivative is then
+$w(t)^2$, where $w$ is a quadratic with Bernstein coefficients $w_0$, $w_1$ and $w_2$
+($\mathrm{m}^{1/2}$). Its speed is $\lvert w \rvert^2$, a polynomial, so its unit normal is a ratio
+of polynomials. That makes the lengthwise field of §3.3 exact on it, whatever angle and strength
+are written. A cubic's unit normal is not a ratio of polynomials, which is why the cubic decided
+2026-12-02 was replaced.
 
-**Split for OpenVSP** (decided 2026-12-06, [OQ-DES-OML13](#open-questions)). The export splits
-each arc and each transition into the fewest cubics that meet [OQ-DES-OML3](#open-questions)'s
-tolerance, the distance at the stations, 0.02 % of the body's size (§6), at equal steps of its own
-parameter (IP-OML-16). A straight half side is one cubic, which holds it exactly. An arc's cubics
-are the standard cubic arc, and the distance from each to the circle is found exactly, at the
-extremes of a polynomial; a transition's are the cubic Hermite interpolant of its ends, and the
-distance is taken both ways, each point's nearest distance found exactly as a polynomial's least
-value and the farthest point along the piece found on a grid of 33 and refined by golden section.
-On the 0.1 m test section, with its 10 mm corners, that is one cubic per transition, 7.7 × 10⁻⁶ m
-from it, and one per arc. The tolerance bounds distance only: one cubic per transition departs
-from its curvature by 2.04 % of 1/R, where the interim two per transition held 0.80 %.
+Three conditions place the transition:
+
+| Condition | Requirement |
+| --- | --- |
+| leaves the side along it, with zero curvature | $w_0$ and $w_1$ real |
+| ends on the arc's tangent, turned φ | $w_2 = \rho\,e^{i\phi/2}$, with $\rho$ ($\mathrm{m}^{1/2}$) its magnitude |
+| ends at curvature exactly 1/R | $w_1 = \dfrac{\rho^3}{4R\sin(\phi/2)}$ |
+
+The derivation is in
+[oml_loft.md §3.3](../algorithms/oml_loft.md#33-a-transition-whose-unit-normal-is-rational).
+
+That leaves ρ, φ and $w_0$. The path length $L_t$ fixes one of them, and two remain free, as many
+as the cubic had. The whole transition scales with R, so they are computed once per value of
+$L_t/R$ and tabulated.
+
+The two free values are chosen to give the gentlest steepest ramp. That is the least peak dκ/ds
+(the rate at which curvature κ changes with distance s) along the transition for its length, with
+curvature rising monotonically and never above 1/R (decided 2026-12-06,
+[OQ-DES-OML13](#open-questions); measured in §3.8, "A spiral transition's shape"). φ is an output
+of this rule. So are the arc's length (Θ − 2φ)R and the turn 2φ below which a corner has no arc.
+A corner with no arc uses the same objective, with its turn fixed at Θ/2 and its end curvature
+free below 1/R.
+
+#### Exact in FreeCAD
+
+Every piece has an exact form:
+
+| Piece | FreeCAD form |
+| --- | --- |
+| side | line |
+| arc | circle |
+| transition | polynomial curve of degree 5 |
+| transition with its lengthwise field (§3.3) | rational curve of degree 9: the degree-5 curve over its speed, of degree 4 |
+
+Transitions of this form with monotone curvature were found at every transition length measured,
+0.25 R to 2 R (2026-12-06). The literature on PH quintic spirals leads one to expect that.
+
+#### Approximated in OpenVSP
+
+The export writes the section as a cubic `EDIT_CURVE` (§3.1). OpenVSP needs no exactness, since
+its analysis tools use a discretized surface; only the FreeCAD solid does. The sides are exact in
+OpenVSP. No polynomial curve has constant nonzero curvature, though, so each arc is approximated
+by cubic segments. The error falls quickly with their number. On a 90° arc of radius R, measured
+2026-11-29:
+
+| Cubics per 90° arc | Curvature error, as a share of 1/R |
+| --- | --- |
+| 1 | −2.1 % to +0.8 % |
+| 2 | −0.14 % to +0.05 % |
+| 4 | −0.01 % to +0.003 % |
+| 8 | under 0.001 % |
+
+A quintic is not a cubic either, so each transition is approximated the same way. At
+$L_t$ = 1.132 R, measured 2026-12-06 with cubics through the quintic's points and tangents at
+equal steps of its parameter:
+
+| Cubics per transition | Distance from the quintic | Curvature error, as a share of 1/R |
+| --- | --- | --- |
+| 2 | within 2.82 × 10⁻⁴ R | 0.81 % |
+| 4 | within 2.1 × 10⁻⁵ R | 0.16 % |
+
+The equivalence report (§6) states the arcs and transitions as approximated, with their curvature
+error.
+
+OpenVSP only keeps the curve where it was written under two conditions:
+
+- its symmetry flags (`AllSym`, `TBSym`, `RLSym`) are off;
+- segment boundaries fall at its fixed quarter points.
+
+Otherwise OpenVSP inserts points of its own and moves the curve, by up to 0.2 % of the section
+width in the test.
+
+#### Split for OpenVSP
+
+The export splits each arc and each transition into the fewest cubics that meet
+[OQ-DES-OML3](#open-questions)'s tolerance (decided 2026-12-06,
+[OQ-DES-OML13](#open-questions)). That tolerance is the distance at the stations: 0.02 % of the
+body's size (§6). The splits fall at equal steps of each piece's own parameter.
+
+| Piece | Cubics | How the distance is found |
+| --- | --- | --- |
+| straight half side | one, which holds it exactly | — |
+| arc | the standard cubic arc | exactly, at the extremes of a polynomial |
+| transition | the cubic Hermite interpolant of its ends (matching its end points and tangents) | both ways: each point's nearest distance exactly, as a polynomial's least value; the farthest point along the piece on a grid of 33, refined by golden-section search |
+
+On the 0.1 m test section, with its 10 mm corners, that gives one cubic per transition, at most
+7.7 × 10⁻⁶ m from it, and one per arc. The tolerance bounds distance only. One cubic per transition
+departs from its curvature by 2.04 % of 1/R, where the interim two per transition held 0.80 %.
+
+#### Lost on a round trip through OpenVSP
+
+The exported `EDIT_CURVE` evaluates to the same curve in OpenVSP. But a plain `.vsp3` does not
+record that the section was this type. Imported without a record of its parameters, it comes back
+as a generic `EDIT_CURVE`.
+
+Editing it in OpenVSP is limited too. Changing the section's width or height there scales its
+control points and stretches the corners, and dragging a point can break the curvature
+continuity. The shape is therefore edited in the definition file, and OpenVSP receives it for
+analysis.
 
 ### 3.7 The mathematics of the loft
 
-**Implemented** (IP-OML-11). The derivations are in [oml_loft.md](../algorithms/oml_loft.md); this
-section states the results the construction relies on, in the order the construction uses them.
-Lengths are in m and curvature in m⁻¹, as there.
+This section states the mathematical results the construction relies on, in the order the
+construction uses them. The derivations are in [oml_loft.md](../algorithms/oml_loft.md), and each
+result below links to its section there. Lengths are in m and curvature in m⁻¹, as there.
 
-**A lofted surface joins points of equal parameter.** A surface skinned through cross-sections
-$\mathbf{C}_i(v)$, with lengthwise Hermite data at each (tangent fields $\mathbf{D}_i(v)$ and, for
-curvature continuity, second-derivative fields $\mathbf{E}_i(v)$), has every section between two
-cross-sections of the form
+The terms used throughout:
+
+| Term | Meaning |
+| --- | --- |
+| cross-section, station | a closed curve across the body at one position along it (§2.3) |
+| section parameter $v$ | the parameter that runs around a cross-section, from 0 to 1 |
+| lengthwise parameter $u$ | the parameter that runs along the body, between two cross-sections |
+| parameter speed | how fast a curve's point moves per unit of its parameter, $\lvert \mathbf{C}'(v) \rvert$ (m) |
+| blend | a curve between two cross-sections, made as a weighted sum of them |
+| sharp edge | a place where a section's tangent turns through a finite angle at one point |
+
+#### A lofted surface joins points of equal parameter
+
+Take a surface skinned through cross-sections $\mathbf{C}_i(v)$. Each cross-section carries
+lengthwise Hermite data: tangent fields $\mathbf{D}_i(v)$ and, for curvature continuity,
+second-derivative fields $\mathbf{E}_i(v)$. Every section between two cross-sections then has
+the form
 
 $$
 \mathbf{S}(u, \cdot) = \sum_k \alpha_k(u)\,\mathbf{F}_k(\cdot),
 \qquad \mathbf{F}_k \in \{\mathbf{C}_e, \mathbf{D}_e, \mathbf{E}_e\},
 $$
 
-a combination, with coefficients depending only on the lengthwise parameter $u$, of curves
-evaluated at the **same** section parameter $v$. Which point of one cross-section is joined to
-which point of the next is therefore set by how each cross-section is parameterized, not by its
-shape ([oml_loft.md §1.1](../algorithms/oml_loft.md#11-a-skinned-surfaces-sections-are-linear-combinations-of-the-cross-sections)).
+where $e$ runs over the span's two end cross-sections. That is a combination of curves, all
+evaluated at the **same** section parameter $v$, with coefficients $\alpha_k$ that depend only on
+the lengthwise parameter $u$
+([oml_loft.md §1.1](../algorithms/oml_loft.md#11-a-skinned-surfaces-sections-are-linear-combinations-of-the-cross-sections)).
+
+So which point of one cross-section is joined to which point of the next is set by how each
+cross-section is parameterized, not by its shape. Figure 32 shows the lines that join equal $v$.
 OpenVSP's loft and any tensor-product B-spline surface share this property.
 
-**Mismatched parameterizations add curvature.** For the simplest such section, a blend
-$\mathbf{B} = (1 - w)\mathbf{A} + w\mathbf{K}$ of two curves whose parameter speeds are $a$ and
-$b$ and whose tangents at equal parameter differ by an angle $\varphi$, the curvature is
+![a quarter circle and a quarter rounded square blended at equal parameter, smooth when the square runs at constant speed and creased when each of its pieces takes a third of v](img/oml_construction/equal_parameter.svg)
+
+*Figure 32. The same two cross-sections blended under two parameterizations of the square. Each is
+a quarter: the circle (teal) has radius 50 mm and is parameterized by angle, and the square (black)
+is 100 mm across with 10 mm corners. Gray lines join points of equal $v$, and the blends at weights
+$w$ = 1/4, 1/2 (red) and 3/4 lie along them. Left: the square's parameter speed is constant, so
+its points are spread evenly by length. Every blend is smooth, and the blend at $w$ = 1/2 bends no
+tighter than 73 m⁻¹, below the corner's 100 m⁻¹. Right: each of the square's three pieces (half
+side, corner, half side) takes a third of $v$, so its speed steps at the joints. Every blend has a
+sharp edge at each joint (red dots): 7.04° at $w$ = 1/2.*
+
+#### Mismatched parameterizations add curvature
+
+The simplest such section is a blend of two curves $\mathbf{A}(v)$ and $\mathbf{K}(v)$ with weight
+$w$:
+
+$$
+\mathbf{B} = (1 - w)\,\mathbf{A} + w\,\mathbf{K} .
+$$
+
+Its curvature is
 
 $$
 \kappa_B = \frac{\Big\lvert G + w(1-w)\,(a\,b' - b\,a')\sin\varphi \Big\rvert}
- {\big\lvert (1 - w)\,a\,\hat{\mathbf{T}}_A + w\,b\,\hat{\mathbf{T}}_K \big\rvert^{3}},
+ {\big\lvert (1 - w)\,a\,\hat{\mathbf{T}}_A + w\,b\,\hat{\mathbf{T}}_K \big\rvert^{3}}
 $$
 
-where $G$ is built from the two curves' own curvatures and the second term from their
-parameterizations alone ([oml_loft.md §2.1](../algorithms/oml_loft.md#21-a-blend-of-two-curves)).
-That second term is curvature neither cross-section contains. It needs both misaligned tangents
-and speeds changing at different rates, and it peaks midway between cross-sections. Where one
-curve's speed steps at a joint, the section has a sharp edge of angle $\gamma$ with
+([oml_loft.md §2.1](../algorithms/oml_loft.md#21-a-blend-of-two-curves)), with these symbols:
+
+| Symbol | Meaning |
+| --- | --- |
+| $a$, $b$ (m) | the parameter speeds of $\mathbf{A}$ and $\mathbf{K}$ at $v$ |
+| $a'$, $b'$ (m) | their rates of change with $v$ |
+| $\hat{\mathbf{T}}_A$, $\hat{\mathbf{T}}_K$ | the two curves' unit tangents at $v$ |
+| $\varphi$ (rad) | the angle between those tangents |
+| $G$ | a term built from the two curves' own curvatures |
+
+The second term in the numerator comes from the parameterizations alone. It is curvature that
+neither cross-section contains. It needs both tangents misaligned ($\sin\varphi \ne 0$) and speeds
+changing at different rates ($a\,b' \ne b\,a'$). Because of the factor $w(1-w)$, it vanishes at
+both cross-sections and peaks midway between them.
+
+**A step in speed makes a sharp edge.** Where one curve's speed steps at a joint, from $b_-$ to
+$b_+$, the section turns through an edge of angle $\gamma$:
 
 $$
 \sin\gamma = \frac{w(1-w)\,a\,(b_+ - b_-)\,\lvert\sin\varphi\rvert}
- {\lvert \mathbf{B}'_- \rvert\,\lvert \mathbf{B}'_+ \rvert}.
+ {\lvert \mathbf{B}'_- \rvert\,\lvert \mathbf{B}'_+ \rvert},
 $$
 
-This accounts for the §1.1 ridge's measured form, where an evenly parameterized circle is joined
-to a rounded rectangle whose corner-to-side junction is packed into a few spans: the ridge runs
-along the junction's parameter line, vanishes at both cross-sections and is largest between them,
-as the $w(1-w)$ factor requires. Measured 2026-11-30, OpenVSP's 100 mm rounded rectangle runs at
-1.045 of its mean parameter speed on its sides and 0.82 to 0.84 on its corners, changing sharply at
-the junctions, while the 85 mm circle varies smoothly within 0.978 to 1.054
-(§3.8): the speed change and the misaligned tangent the formula
-needs are both present at the ridge. In a worked
-example, a 50 mm circle blended with a 100 mm rounded rectangle of 10 mm corners stays below the
-corner's curvature at every blend weight when the rectangle's speed is constant, and has a sharp
-edge (7.03° at the midway weight) when each of its segments is given an equal share of the
-parameter. With constant speeds and aligned tangents the blend never exceeds the sharper
-cross-section:
+where $\mathbf{B}'_-$ and $\mathbf{B}'_+$ are the blend's derivatives just before and just after
+the joint.
+
+**With constant speeds and aligned tangents, the blend never exceeds the sharper cross-section.**
+With $\kappa_{\max}$ the larger of the two curves' curvatures:
 
 $$
-\kappa_B \le \kappa_{\max}\,\frac{(1-w)\,a^2 + w\,b^2}{\big((1-w)\,a + w\,b\big)^2 \cos^2(\varphi/2)},
+\kappa_B \le \kappa_{\max}\,\frac{(1-w)\,a^2 + w\,b^2}{\big((1-w)\,a + w\,b\big)^2 \cos^2(\varphi/2)} .
 $$
 
-whose factor is 1 for $a = b$ and $\varphi = 0$.
+The factor is 1 for $a = b$ and $\varphi = 0$, and above 1 otherwise.
 
-**What the exact construction must therefore do.** Four things, each derived in the algorithm
-document:
+**Worked example.** This is the example of Figure 32. The blend's largest curvature, at three
+weights:
+
+| Square's parameterization | $w$ = 1/4 | $w$ = 1/2 | $w$ = 3/4 |
+| --- | --- | --- | --- |
+| speed proportional to arc length | 47 m⁻¹ | 73 m⁻¹ | 91 m⁻¹ |
+| each of its three pieces a third of $v$ | sharp edge | sharp edge, $\gamma$ = 7.04° | sharp edge |
+
+At the first joint, with $w$ = 1/2, the blend's tangent turns from 101.80° to 108.83°. That is the
+7.04° the formula for $\gamma$ gives.
+
+**This explains the nose's ridge (§1.1).** There, an evenly parameterized circle is joined to a
+rounded rectangle whose corner-to-side junction is packed into a few spans. The ridge runs along
+the junction's line of constant $v$. It vanishes at both cross-sections and is largest between
+them, as the factor $w(1-w)$ requires. Both of the formula's conditions are present at the ridge.
+Measured 2026-11-30 (§3.8):
+
+| Cross-section | Parameter speed, as a share of its mean |
+| --- | --- |
+| OpenVSP's 100 mm rounded rectangle | 1.045 on its sides, 0.82 to 0.84 on its corners, changing sharply at the junctions |
+| the 85 mm circle | varies smoothly within 0.978 to 1.054 |
+
+At the junction, the rectangle's speed changes while the circle's tangent points elsewhere.
+
+#### What the exact construction must therefore do
+
+Four things follow, each derived in the algorithm document.
 
 1. **Build arcs exactly.** A circular arc is a rational quadratic, exact for weights
-   $(1, \cos(\theta/2), 1)$ on a turn $\theta$. Its speed cannot be constant (a quarter circle's
-   varies by a factor of 0.854 from end to middle)
+   $(1, \cos(\theta/2), 1)$ on a turn $\theta$. Its speed cannot be constant: a quarter circle's
+   varies by a factor of 0.854 from its ends to its middle
    ([oml_loft.md §3.1](../algorithms/oml_loft.md#31-a-circular-arc-as-a-rational-quadratic)).
-2. **Make each station's speed continuous at its joints.** Each corner keeps its own form, and each
-   half side is composed with a monotone polynomial whose end slopes bring it to the corner's speed
-   at a corner joint and to the geometric mean of the two half sides' speeds at a side midpoint.
-   That keeps it exact, since a rational curve composed with a polynomial is rational, and keeps
-   the corners, where the controls' field changes, at their own degree
+2. **Make each station's speed continuous at its joints.** Each corner keeps its own form. Each
+   half side is composed with a monotone polynomial whose end slopes bring its speed to:
+   - the corner's speed, at a corner joint;
+   - the geometric mean of the two half sides' speeds, at a side's midpoint.
+
+   That keeps the half side exact, since a rational curve composed with a polynomial is rational.
+   It also keeps the corners, where the controls' field changes, at their own degree
    ([oml_loft.md §3.2](../algorithms/oml_loft.md#32-making-a-stations-parameter-speed-continuous-at-its-joints)).
-   With every station's speed continuous, $b_+ = b_-$ at every joint and no blend gets an edge.
+   With every station's speed continuous, $b_+ = b_-$ at every joint, and no blend gets an edge.
 3. **Put corresponding features at equal parameter.** The two stations of a span are divided into
-   the same pieces, each given the same parameter interval on both, and a circle into arcs in its
-   neighbor's proportions, so that $\varphi$ stays small wherever curvature changes and no piece
-   has zero length
+   the same pieces, and each piece is given the same interval of $v$ on both. A circle is cut into
+   arcs in its neighbor's proportions. So $\varphi$ stays small wherever curvature changes, and no
+   piece has zero length
    ([oml_loft.md §4.1](../algorithms/oml_loft.md#41-common-degree-common-knots-corresponding-features)).
-   This is the mathematical form of the decided loft (§3.3).
+   This is the mathematical form of the decided loft (§3.3, Figure 22).
 4. **Blend the two stations' pieces exactly.** Within a span, each piece's patch is the span's
-   lengthwise Hermite combination of the two stations' pieces and their derivative fields, written
-   over the product of the two stations' weights so that every section is exactly that
-   combination ([oml_loft.md §4.2](../algorithms/oml_loft.md#42-the-surface-through-compatible-cross-sections)).
+   lengthwise Hermite combination of the two stations' pieces and their derivative fields. It is
+   written over the product of the two stations' weights, so that every section is exactly that
+   combination
+   ([oml_loft.md §4.2](../algorithms/oml_loft.md#42-the-surface-through-compatible-cross-sections)).
    One span is built at a time, since a station is parameterized differently in each of its spans.
 
-**Mirror planes.** A section meeting a mirror plane with unit normal $\mathbf{n}$ is continued by
-its reflection $\mathbf{M} = \mathbf{I} - 2\mathbf{n}\mathbf{n}^{\mathsf{T}}$ with continuous
-tangent if and only if its tangent there is along $\mathbf{n}$, and then its curvature is
-continuous too, with no further condition (§3.2). For a B-spline section this is a linear
-condition on its first two control points, $\mathbf{P}_1 - \mathbf{P}_0 \parallel \mathbf{n}$
+#### Mirror planes
+
+A section that meets a mirror plane with unit normal $\mathbf{n}$ is continued by its reflection,
+$\mathbf{M} = \mathbf{I} - 2\mathbf{n}\mathbf{n}^{\mathsf{T}}$. The continuation has a continuous
+tangent if and only if the section's tangent there is along $\mathbf{n}$. Its curvature is then
+continuous too, with no further condition (§3.2, Figure 18). For a B-spline section with control
+points $\mathbf{P}_0, \mathbf{P}_1, \ldots$, this is a linear condition on the first two:
+$\mathbf{P}_1 - \mathbf{P}_0 \parallel \mathbf{n}$
 ([oml_loft.md §5.1](../algorithms/oml_loft.md#51-meeting-a-mirror-plane-square)).
 
-**The bound that matters downstream.** The cowl's wall of thickness $\eta$ is an inward offset of
-this surface, which exists only where every section's convex curvature is below $1/\eta$, 1667 m⁻¹
-for the 0.6 mm wall. A sharp edge violates that at every thickness, and a ridge like §1.1's or §1.2's
-violates it wherever its radius falls below $\eta$.
+#### The bound that matters downstream
+
+The cowl's wall, of thickness $\eta$, is an inward offset of this surface. That offset exists only
+where every section's convex curvature is below $1/\eta$: 1667 m⁻¹ for the 0.6 mm wall. A sharp
+edge violates that at every thickness. A ridge like those of §1.1 or §1.2 violates it wherever its
+radius falls below $\eta$.
 
 ### 3.8 Why the loft is laid out this way: what was measured
 

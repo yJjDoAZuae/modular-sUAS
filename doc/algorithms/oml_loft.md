@@ -210,12 +210,12 @@ quarter of a 0.1 m × 0.1 m rounded rectangle with 0.01 m corners, whose corner 
 | Rectangle's parameterization | $w = 0.25$ | $w = 0.5$ | $w = 0.75$ |
 | --- | --- | --- | --- |
 | Proportional to arc length | 47 m⁻¹ | 73 m⁻¹ | 91 m⁻¹ |
-| Each of its three segments given one third of $v$ | sharp edge | sharp edge, $\gamma$ = 7.03° | sharp edge |
+| Each of its three segments given one third of $v$ | sharp edge | sharp edge, $\gamma$ = 7.04° | sharp edge |
 | Its corner given 10 % of $v$ | sharp edge | sharp edge | sharp edge |
 
 With arc-length speed, the blend stays below the corner's 100 m⁻¹, as the bound requires. With a
 speed that steps at the segment joints, the blend has an edge at each joint; at $w = 1/2$ at the
-first joint, the formula above gives $\gamma$ = 7.03°, equal to the direct computation. A
+first joint, the formula above gives $\gamma$ = 7.04°, equal to the direct computation. A
 parameterization whose speed changes continuously but steeply produces the smooth form of the same
 defect: a narrow ridge of high curvature where the speed changes, peaking between the
 cross-sections.
