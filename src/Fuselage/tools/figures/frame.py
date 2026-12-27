@@ -33,6 +33,24 @@ class Frame:
     x0: float = 0.0
     y0: float = 0.0
 
+    @classmethod
+    def fitted(
+        cls,
+        window: tuple[float, float, float, float],
+        width: float,
+        left: float = 0.0,
+        top: float = 0.0,
+    ) -> Frame:
+        """The frame that shows the model `window` = (x0, y0, x1, y1) `width` page units wide,
+        its top-left corner at page (`left`, `top`); one scale for both axes, so a drawing of
+        geometry is never stretched. Its page height is `height(window)`."""
+        x0, _, x1, y1 = window
+        return cls(left, top, width / (x1 - x0), x0, y1)
+
+    def height(self, window: tuple[float, float, float, float]) -> float:
+        """The page height of a model window at this frame's scale."""
+        return (window[3] - window[1]) * self.scale
+
     def __call__(self, x: float | Point, y: float | None = None) -> tuple[float, float]:
         if y is None:
             p = np.asarray(x, dtype=float)

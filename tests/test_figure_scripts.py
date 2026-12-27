@@ -8,7 +8,9 @@ parametrized test now covers them all, and `test_every_figure_script_is_listed` 
 script join it.
 
 The figures' content is checked by eye when they change, against the document; the per-script
-test files check the values the captions quote.
+test files check the values the captions quote. What a reviewer's eye misses at a glance --
+labels piled on one another, or cut by the edge of their view -- is checked here on every
+figure (`figures.labels`), since an earlier set shipped unreadable that way.
 """
 
 import importlib
@@ -17,7 +19,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
-from figures import figure_set
+from figures import figure_set, labels
 
 SVG_NS = "{http://www.w3.org/2000/svg}"
 TOOLS = Path(__file__).resolve().parents[1] / "src" / "Fuselage" / "tools"
@@ -25,6 +27,17 @@ TOOLS = Path(__file__).resolve().parents[1] / "src" / "Fuselage" / "tools"
 #: Each figure script and the files `draw_all` writes.
 SCRIPTS = {
     "draw_arch_oq": ("reproducibility_sampling.svg", "scad_digits.svg"),
+    "draw_bolt_flange_fillet": (
+        "concurrency.svg",
+        "concurrency_fixed.svg",
+        "construction_near.svg",
+        "construction_nominal.svg",
+        "context_bulkhead.svg",
+        "context_octant.svg",
+        "residue_detail.svg",
+        "scan.svg",
+        "terms.svg",
+    ),
     "draw_bulkhead_types": (),
     "draw_bulkhead_web": ("web_sections.svg",),
     "draw_cowl_oq": (
@@ -37,6 +50,8 @@ SCRIPTS = {
         "wall_checks.svg",
         "wall_measures.svg",
     ),
+    "draw_fillet_scope": ("bulkhead.svg", "greeble_buried.svg", "outer_corner.svg"),
+    "draw_flange_chamfer": ("rounded_corner.svg", "section.svg", "where.svg"),
     "draw_flat_offset": ("bore_branch.svg", "panel_branch.svg"),
     "draw_oml_approximated": (
         "corner.svg",
@@ -119,6 +134,17 @@ SCRIPTS = {
     "draw_register_rows": ("row2_greeble_socket.svg", "row5_bulkhead_face.svg"),
 }
 
+#: Figures whose labels were found colliding or cut when the label check was added
+#: (2026-12-27), drawn before it and not yet fixed. Every other figure must pass it.
+LABEL_EXEMPT = {
+    ("draw_oml_approximated", "corner.svg"),
+    ("draw_oml_approximated", "curvature.svg"),
+    ("draw_oml_approximated", "kind_change.svg"),
+    ("draw_oml_loft", "equal_t.svg"),
+    ("draw_oml_stations", "layouts.svg"),
+    ("draw_oml_use", "wall_erosion.svg"),
+}
+
 
 @pytest.mark.parametrize("name", sorted(SCRIPTS))
 def test_script_writes_its_figures_and_the_committed_copies_match(name, tmp_path):
@@ -130,6 +156,10 @@ def test_script_writes_its_figures_and_the_committed_copies_match(name, tmp_path
             root = ET.parse(path).getroot()
             assert root.tag == SVG_NS + "svg"
             assert root.find(SVG_NS + "title") is not None
+            if (name, path.name) not in LABEL_EXEMPT:
+                text = path.read_text(encoding="utf-8")
+                assert not labels.overlaps(text), f"{path.name}: labels overlap"
+                assert not labels.off_frame(text), f"{path.name}: labels cut off"
     stale = figure_set.stale(lambda _out: paths, module.IMG_DIR, tmp_path)
     assert not stale, f"stale or missing in {module.IMG_DIR.name}: {stale}; run {name}.py"
 

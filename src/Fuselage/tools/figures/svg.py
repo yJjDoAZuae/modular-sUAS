@@ -30,7 +30,9 @@ beside the mark it names.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+import math
+from collections.abc import Iterable, Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -155,13 +157,35 @@ class Svg:
         """A closed outline; give it a fill class such as `secf` or `face1` to shade it."""
         self.path(pts, cls, close=True)
 
-    def region(self, outlines: Iterable[Iterable[Point]], cls: str) -> None:
+    def region(self, outlines: Iterable[Iterable[Point]], cls: str, holes: bool = False) -> None:
         """One filled region made of several closed outlines, as a single path. A translucent
         fill is painted once over the whole region, so outlines that overlap -- the abutting
-        runs of a rasterized area -- do not show darker where they meet."""
+        runs of a rasterized area -- do not show darker where they meet. With `holes`, the
+        even-odd rule applies instead: an outline inside another is a hole, as the inner wires
+        of a section's face are."""
         d = " ".join("M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in pts) + " Z" for pts in outlines)
         if d:
-            self.add(f'<path class="{cls}" d="{d}"/>')
+            rule = ' fill-rule="evenodd"' if holes else ""
+            self.add(f'<path class="{cls}"{rule} d="{d}"/>')
+
+    def filled(self, pts: Iterable[Point], fill: str, stroke: str) -> None:
+        """A closed shape with a translucent fill and its outline: `fill` a fill class
+        (`fpurple`), `stroke` a stroke class (`"purple"`), so the area reads and so does its edge."""
+        pts = list(pts)
+        self.polygon(pts, fill)
+        self.path(pts, stroke, close=True)
+
+    def legend(
+        self, origin: Point, rows: Iterable[tuple[str, str, str]], step: float | None = None
+    ) -> None:
+        """A swatch and caption per row, `(fill class, stroke class, caption)`, one under another
+        from `origin`. For the hole a drawing leaves, where labels on the parts would crowd."""
+        step = 1.7 * self.label_px if step is None else step
+        w, h = 2.0 * self.label_px, 1.1 * self.label_px
+        for i, (fill, stroke, caption) in enumerate(rows):
+            x, y = origin[0], origin[1] + i * step
+            self.filled([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], fill, stroke)
+            self.text((x + w + 0.7 * self.label_px, y + h - 1), caption)
 
     def runs(self, pts: Iterable[Point], cls: str) -> None:
         """A polyline broken wherever a point is NaN, as a plotted series with gaps is."""
@@ -223,6 +247,46 @@ class Svg:
         for i, s in enumerate(lines, start=1):
             self.text((origin[0], origin[1] + step * (i - 1)), s, cls, anchor)
         return origin[1] + step * i
+
+    def callout(
+        self,
+        target: Point,
+        origin: Point,
+        lines: Iterable[str],
+        cls: str = "lbl",
+        anchor: str = "end",
+        leader: str = "rule",
+    ) -> float:
+        """Lines of text at `origin` with a leader line from `target` to the first line's near
+        end, for a label that would sit on the geometry if placed beside its feature.
+
+        The leader stops one label size short of the text on the anchored side, so it never
+        runs into the letters; returns the y below the last line, as `notes` does.
+        """
+        side = {"end": 1.0, "start": -1.0}.get(anchor, 0.0)
+        end = (origin[0] + side * 0.4 * self.label_px, origin[1] - 0.35 * self.label_px)
+        self.line(target, end, leader)
+        return self.notes(origin, lines, cls, anchor=anchor)
+
+    def column(
+        self,
+        x: float,
+        items: Iterable[tuple[Point, Sequence[str], str]],
+        anchor: str = "start",
+        leader: str = "rule",
+    ) -> float:
+        """Callouts `(target, lines, class)` stacked in one column at page `x`, beside a view
+        too crowded to label inside.
+
+        Each label sits level with its target unless the one above pushes it down, and they are
+        placed in the order of their targets' heights, so no two leaders cross. Returns the y
+        below the last label.
+        """
+        free = -math.inf
+        for target, lines, cls in sorted(items, key=lambda item: item[0][1]):
+            y = max(target[1] + 0.35 * self.label_px, free)
+            free = self.callout(target, (x, y), lines, cls, anchor, leader) + 0.4 * self.label_px
+        return free
 
     def dot(self, p: Point, cls: str = "dot", r: float = 2.6) -> None:
         self.add(f'<circle class="{cls}" cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="{r:.1f}"/>')
@@ -308,6 +372,22 @@ class Svg:
             f'<image{attrs} x="{corner[0]:.1f}" y="{corner[1]:.1f}" width="{w:.1f}" '
             f'height="{h:.1f}" xlink:href="{_escape(href)}"/>'
         )
+
+    @contextmanager
+    def clip(self, corner: Point, w: float, h: float) -> Iterator[None]:
+        """Draw inside the box `w` by `h` at `corner` only, for the calls made in the `with`
+        block: a view of geometry larger than its window, such as a circle round a hole, is cut
+        at the window's edge rather than drawn across the labels and the page."""
+        cid = f"clip{sum(1 for i in self.items if i.startswith('<clipPath'))}"
+        self.add(
+            f'<clipPath id="{cid}"><rect x="{corner[0]:.1f}" y="{corner[1]:.1f}" '
+            f'width="{w:.1f}" height="{h:.1f}"/></clipPath>'
+        )
+        self.add(f'<g clip-path="url(#{cid})">')
+        try:
+            yield
+        finally:
+            self.add("</g>")
 
     def rect(self, corner: Point, w: float, h: float, cls: str) -> None:
         """An axis-aligned rectangle from its top-left `corner`."""

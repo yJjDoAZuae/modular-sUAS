@@ -728,12 +728,16 @@ to see a construction before reading the paragraph about it.
 - **Draw with the figure library, from a tracked script.** A computed figure comes from a script
   `src/Fuselage/tools/draw_<topic>.py` built on the library in `src/Fuselage/tools/figures/`:
   `svg` for the page and the house style (light and dark), `frame` to place model coordinates,
-  `chart` for plots, `geometry` for sampling shapes, `data` for reading `doc/data/` files,
-  `vsp` and `bodies` for OpenVSP sections and small OML bodies, and `figure_set` for the
-  script's `draw_all` and command line. A script keeps only its data and where its labels go; a drawing
-  helper that a second figure needs goes into the library, not into a copy.
+  `chart` for plots, `geometry` for sampling shapes, `plan` for a plan view of a part's
+  outlines on a sized page, `data` for reading `doc/data/` files, `vsp` and `bodies` for
+  OpenVSP sections and small OML bodies, `labels` for finding labels that collide or are cut
+  off, and `figure_set` for the script's `draw_all` and command line. A script keeps only its
+  data and where its labels go; a drawing helper that a second figure needs goes into the
+  library, not into a copy. A label that would sit on the geometry goes beside it on a leader
+  (`Svg.callout`, or `Svg.column` for a stack of them).
   `tests/test_figure_scripts.py` lists every such script and fails when a committed figure is
-  not what its script draws, so a figure is redrawn and committed with the change that moves it.
+  not what its script draws, or when its labels overlap or run off their view, so a figure is
+  redrawn and committed with the change that moves it.
   A one-off script in a scratch directory is not a source: its figure cannot be checked or
   redrawn. A figure made from renders of the real geometry uses `render`, which runs OpenSCAD
   into a local work directory, renders a variant no parameter reaches from a patched copy of

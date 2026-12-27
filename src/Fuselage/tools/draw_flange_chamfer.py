@@ -4,319 +4,280 @@ OQ-ARCH-13 asks whether the flange chamfer belongs in the same piece of work as 
 four rounded corners. A reader cannot judge that without seeing what the feature is and where it
 sits, so both are drawn, traced from the assembled part rather than sketched.
 
-    where       the whole bulkhead in plan, with the chamfer's run marked on it and the
-                cutting plane of the next figure shown
-    section     the flange sawn through square, with the chamfer picked out in the profile
-    rounded     one of the four rounded corners, and the two surfaces it has to touch
+    where           the whole bulkhead in plan, with the chamfer's run marked on it and the
+                    cutting plane of the next figure shown
+    section         the flange sawn through square, with the chamfer picked out in the profile
+    rounded_corner  one of the four rounded corners, and the two surfaces it has to touch
 
 The first two read a snapshot written by `chamfer_analysis/measure_chamfer_context.py`; re-run
 that if the bulkhead moves, or these will keep showing the old shape while still looking
 authoritative. The third is drawn from the parameter derivation, which is right for it: that
-feature's position *is* arithmetic.
+feature's position *is* arithmetic. Millimeters throughout, the OpenSCAD path's unit, in which
+the snapshot records the built solid.
 
-    uv run python src/Fuselage/tools/draw_flange_chamfer.py
+    uv run python src/Fuselage/tools/draw_flange_chamfer.py [--out DIR]
 
-writes SVGs into doc/architecture/img/flange_chamfer/.
-
-Every figure is checked for overlapping labels before it is written, and the run exits non-zero
-if any are found. An earlier version of these drawings shipped with its text piled on top of
-itself: a viewBox check does not catch that, because labels can sit well inside the frame and
-still be unreadable.
+writes SVGs into doc/architecture/img/flange_chamfer/. The tests check every figure for
+labels that overlap or run off the page (`figures.labels`): an earlier version of these
+drawings shipped with its text piled on top of itself.
 """
-import argparse
+
+from __future__ import annotations
+
 import json
 import math
-import os
-import re
 import sys
+from pathlib import Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
 
 import fuselage_variants as fv  # noqa: E402
-from draw_bolt_flange_fillet import (  # noqa: E402
-    View, circle, dot, hdim, line, poly, svg, txt, vdim, xml_safe)
+from figures import figure_set, plan  # noqa: E402
 
-DOC_DIR = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'doc', 'architecture'))
-IMG_SUBDIR = os.path.join('img', 'flange_chamfer')
-SNAPSHOT = os.path.join(HERE, 'chamfer_analysis', 'context_U1.0_end_bolt_3_16in.json')
+IMG_DIR = _HERE.parents[2] / "doc" / "architecture" / "img" / "flange_chamfer"
+SNAPSHOT = _HERE / "chamfer_analysis" / "context_U1.0_end_bolt_3_16in.json"
+#: The variant the snapshot was measured on, which the rounded-corner figure also draws.
+VARIANT = (1.0, "end_bolt", "3/16in")
 SQ2 = math.sqrt(2.0)
 
-# 10px monospace: advance per character, and how far glyphs reach above and below the
-# baseline. Only used to find labels that collide, so approximate is fine.
-CH_W, ASCENT, DESCENT = 6.0, 8.0, 2.5
+
+def load_snapshot(path: Path = SNAPSHOT) -> dict:
+    """The measured snapshot written by `chamfer_analysis/measure_chamfer_context.py`."""
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-TOKEN = re.compile(r'<g\b[^>]*>|</g>|<text\b[^>]*>[^<]*</text>')
-TRANSLATE = re.compile(r'translate\(\s*(-?[\d.]+)[\s,]+(-?[\d.]+)\s*\)')
-CLIP_DEF = re.compile(
-    r'<clipPath\s+id="([^"]+)"\s*>\s*<rect\b([^>]*)/>', re.S)
-CLIP_USE = re.compile(r'clip-path="url\(#([^)]+)\)"')
-BIG = 1e9
-
-
-def _clip_rects(svg_text):
-    """id -> (x, y, w, h) for every clipPath the drawing defines."""
-    out = {}
-    for m in CLIP_DEF.finditer(svg_text):
-        attrs = {}
-        for a in ('x', 'y', 'width', 'height'):
-            v = re.search(r'\b%s="(-?[\d.]+)"' % a, m.group(2))
-            attrs[a] = float(v.group(1)) if v else 0.0
-        out[m.group(1)] = (attrs['x'], attrs['y'], attrs['width'], attrs['height'])
-    return out
-
-
-def label_boxes(svg_text):
-    """Every label's box and the region it may occupy, as (x0, y0, x1, y1, text, clip).
-
-    Two things a naive read of the `<text>` elements gets wrong, and both have shipped an
-    unreadable figure at least once.
-
-    A multi-panel figure puts each panel in a `<g transform="translate(...)">`, so two panels
-    can carry the same label at the same local coordinates and still be drawn far apart. Read
-    naively that looks like every panel colliding with every other -- a false alarm loud
-    enough to train the reader to ignore the check.
-
-    A panel is also usually clipped to its own rectangle, so a label can sit well inside the
-    drawing and still be cut in half by the edge of the panel it belongs to. `clip` is the
-    region actually available to that label, which is every enclosing clipPath intersected;
-    checking against the viewBox alone misses this entirely.
-    """
-    clips = _clip_rects(svg_text)
-    out = []
-    stack = [(0.0, 0.0, (-BIG, -BIG, BIG, BIG))]
-    for m in TOKEN.finditer(svg_text):
-        tag = m.group(0)
-        if tag == '</g>':
-            if len(stack) > 1:
-                stack.pop()
-            continue
-        if tag.startswith('<g'):
-            ox, oy, clip = stack[-1]
-            t = TRANSLATE.search(tag)
-            if t:
-                ox, oy = ox + float(t.group(1)), oy + float(t.group(2))
-            u = CLIP_USE.search(tag)
-            if u and u.group(1) in clips:
-                cx, cy, cw, ch = clips[u.group(1)]
-                clip = (max(clip[0], cx + ox), max(clip[1], cy + oy),
-                        min(clip[2], cx + ox + cw), min(clip[3], cy + oy + ch))
-            stack.append((ox, oy, clip))
-            continue
-        a = re.search(r'\bx="(-?[\d.]+)"', tag)
-        c = re.search(r'\by="(-?[\d.]+)"', tag)
-        s = tag[tag.index('>') + 1:tag.rindex('<')]
-        if not (a and c and s.strip()):
-            continue
-        ox, oy, clip = stack[-1]
-        x, y = float(a.group(1)) + ox, float(c.group(1)) + oy
-        am = re.search(r'text-anchor="(\w+)"', tag)
-        anchor = am.group(1) if am else 'start'
-        w = len(s) * CH_W
-        x0 = x if anchor == 'start' else (x - w / 2 if anchor == 'middle' else x - w)
-        out.append((x0, y - ASCENT, x0 + w, y + DESCENT, s, clip))
-    return out
-
-
-def overlaps(svg_text):
-    """Pairs of labels whose boxes intersect."""
-    boxes = label_boxes(svg_text)
-    bad = []
-    for i in range(len(boxes)):
-        for j in range(i + 1, len(boxes)):
-            a, b = boxes[i], boxes[j]
-            if a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]:
-                bad.append((a[4], b[4]))
-    return bad
-
-
-def off_frame(svg_text):
-    """Labels cut off in the rendered figure -- by the drawing's edge or by their own panel."""
-    m = re.search(r'viewBox="[\d.]+ [\d.]+ ([\d.]+) ([\d.]+)"', svg_text)
-    if not m:
-        return []
-    w, h = float(m.group(1)), float(m.group(2))
-    bad = []
-    for x0, y0, x1, y1, s, clip in label_boxes(svg_text):
-        lo_x, lo_y = max(0.0, clip[0]), max(0.0, clip[1])
-        hi_x, hi_y = min(w, clip[2]), min(h, clip[3])
-        if x0 < lo_x or y0 < lo_y or x1 > hi_x or y1 > hi_y:
-            bad.append(s)
-    return bad
-
-
-def geometry(U=1.0, type_name='end_bolt', panel_name='3/16in'):
+def geometry(U: float = VARIANT[0], type_name: str = VARIANT[1], panel_name: str = VARIANT[2]):
+    """The quantities the rounded corner is placed from, by the real parameter derivation."""
     printer = fv.null_printer_settings()
-    for params in fv.flatten_param_space(fv.read_all_param_axes(
-            fv.axes('panel_variants.csv', 'bulkhead_type_variants.csv',
-                    'bulkhead_size_variants.csv'))):
-        if (params['U'] != U or params['bulkhead_type_name'] != type_name
-                or params['panel_name'] != panel_name):
+    axes = fv.axes("panel_variants.csv", "bulkhead_type_variants.csv", "bulkhead_size_variants.csv")
+    for params in fv.flatten_param_space(fv.read_all_param_axes(axes)):
+        if (
+            params["U"] != U
+            or params["bulkhead_type_name"] != type_name
+            or params["panel_name"] != panel_name
+        ):
             continue
         dp = fv.derived_parameters(U, 1.0, params, printer, True)
-        return dict(plate=dp.plate.thickness, wall=dp.bulkhead_flange.thickness,
-                    bevel=dp.bulkhead_flange.chamfer,
-                    radius=dp.bulkhead_flange.fillet_radius,
-                    bolt_offset=dp.bolt.offset,
-                    boss=dp.bolt.radius + dp.bolt.thickness)
-    raise SystemExit('no such variant: U=%s %s %s' % (U, type_name, panel_name))
+        return {
+            "wall": dp.bulkhead_flange.thickness,
+            "radius": dp.bulkhead_flange.fillet_radius,
+            "bolt_offset": dp.bolt.offset,
+            "boss": dp.bolt.radius + dp.bolt.thickness,
+        }
+    raise ValueError(f"no such variant: U={U} {type_name} {panel_name}")
 
 
-def bbox(wires):
-    xs = [p[0] for w in wires for p in w]
-    ys = [p[1] for w in wires for p in w]
-    return min(xs), min(ys), max(xs), max(ys)
+def rounded_corner(g: dict) -> dict:
+    """Where the rounded corner sits: tangent to the bolt boss and to one face of the wall.
 
-
-def fig_where(ctx, cid):
-    """The whole bulkhead in plan, with the chamfer's run marked and the saw cut shown."""
-    x0, y0, x1, y1 = bbox(ctx['plan'])
-    pad = (x1 - x0) * 0.17
-    v = View(x0 - pad, y0 - pad * 0.85, x1 + pad, y1 + pad * 1.15, px=440)
-    b = ['<path class="fbody" fill-rule="evenodd" d="%s"/>'
-         % ' '.join(v.wire(w) for w in ctx['plan'])]
-
-    for w in ctx['run']:
-        b.append(poly(v, w, 'fquad'))
-    rx0, ry0, rx1, ry1 = bbox(ctx['run'])
-    b.append(txt(v, (rx0 + rx1) / 2, ry1, 'the chamfer follows the inside of the flange',
-                 dy=-10, anchor='middle'))
-    b.append(txt(v, (rx0 + rx1) / 2, ry1, 'right around the part, and turns in to the bolt',
-                 dy=2, anchor='middle'))
-    # the turn toward the bolt is the part of the run a reader is least likely to expect,
-    # so it is marked rather than left to be inferred from the shaded L
-    bolt = ctx['params']['corner_offset'] + ctx['params']['bolt_c']
-    b.append(dot(v, bolt, bolt, 3.0, '#1c7a54'))
-    b.append(txt(v, bolt, ry0, 'to the bolt', dx=-9, dy=13, anchor='end'))
-
-    xc = ctx['section_x']
-    b.append(line(v, xc, y0 - pad * 0.6, xc, y1 + pad * 0.55, 'ray'))
-    b.append(txt(v, xc, y0 - pad * 0.6, 'sawn through here, for the next figure', dy=-6,
-                 anchor='middle'))
-    b.append(txt(v, x0 - pad * 0.95, y1 + pad * 0.95,
-                 'the whole bulkhead from above, %.0f mm across' % (x1 - x0)))
-    return svg(v, ''.join(b), cid, 'where the flange chamfer runs on the bulkhead')
-
-
-def fig_section(ctx, cid):
-    """The flange sawn through square, with the chamfer picked out."""
-    P = ctx['params']
-    wires = [w for w in ctx['section'] if max(p[0] for p in w) > 0]
-    x0, y0, x1, y1 = bbox(wires)
-    v = View(x0 - (x1 - x0) * 1.30, y0 - (y1 - y0) * 0.30,
-             x1 + (x1 - x0) * 0.30, y1 + (y1 - y0) * 0.34, px=440)
-    b = []
-
-    for w in wires:
-        b.append(poly(v, w, 'fbody'))
-    for w in ctx['piece']:
-        b.append(poly(v, w, 'fquad'))
-
-    face, plate = x1, P['plate_thickness']
-    bev, wall = P['flange_chamfer'], P['flange_thickness']
-    top, inner = plate + bev, face - P['flange_thickness']
-    b.append(line(v, inner - bev, plate, inner, top, 'ray'))
-
-    b.append(txt(v, x0, plate, 'the plate, %.1f mm thick' % plate, dx=2, dy=14))
-    b.append(txt(v, face, y1, 'the flange, %.1f mm thick,' % wall, dx=-4, dy=-16,
-                 anchor='end'))
-    b.append(txt(v, face, y1, 'standing %.0f mm up' % (y1 - y0), dx=-4, dy=-5, anchor='end'))
-    b.append(txt(v, inner - bev, top, 'the chamfer fills this inside corner,', dx=-8, dy=-14,
-                 anchor='end'))
-    b.append(txt(v, inner - bev, top, 'at 45&#176;, %.1f mm each way' % bev, dx=-8, dy=-3,
-                 anchor='end'))
-
-    b.append(vdim(v, 0, top, x0 - (x1 - x0) * 0.30, '%.1f mm up' % top, dx=-10))
-    b.append(hdim(v, inner - bev, face, y0 - (y1 - y0) * 0.16, '%.1f mm in' % (wall + bev)))
-    for x, y in ((inner, top), (inner - bev, plate)):
-        b.append(dot(v, x, y, 2.6, '#7a5ea8'))
-    return svg(v, ''.join(b), cid, 'the flange sawn through, with the chamfer picked out')
-
-
-def fig_rounded(g, cid):
-    """One rounded corner, and the two surfaces it has to touch."""
-    r, boss, wall = g['radius'], g['boss'], g['wall']
-    bolt = -g['bolt_offset']
+    The wall runs along the diagonal through the bolt center, `wall` thick, and the corner of
+    radius `r` touches the boss (radius `boss`) and the wall face half a wall out. Its center is
+    then `r + boss` from the bolt and `r + wall / 2` from the diagonal, which fixes it.
+    """
+    r, boss, wall = g["radius"], g["boss"], g["wall"]
+    bolt = -g["bolt_offset"]
     a = r + wall / 2
-    tan = math.sqrt((r + boss) ** 2 - a ** 2)
-    cx, cy = bolt + (tan - a) / SQ2, bolt + (tan + a) / SQ2
-
-    pad = boss + 2 * r + 3.4
-    v = View(bolt - pad, bolt - pad * 0.68, bolt + pad, bolt + pad * 1.12, px=440)
-    b = []
-
-    off = wall / 2 / SQ2
-    reach = pad * 0.90
-    for s in (-1, 1):
-        b.append(line(v, bolt + s * off - reach / SQ2, bolt - s * off - reach / SQ2,
-                      bolt + s * off + reach / SQ2, bolt - s * off + reach / SQ2, 'edge'))
-    b.append(txt(v, bolt - off - reach / SQ2 * 0.74, bolt + off + reach / SQ2 * 0.74,
-                 'a wall %.1f mm thick' % wall, dy=-8, anchor='middle'))
-
-    b.append(circle(v, bolt, bolt, boss, 'ring'))
-    b.append(txt(v, bolt, bolt - boss, 'the raised boss around a bolt hole', dy=17,
-                 anchor='middle'))
-    b.append(dot(v, bolt, bolt, 2.6, '#1c7a54'))
-
-    b.append(circle(v, cx, cy, r, 'fquad'))
-    b.append(dot(v, cx, cy, 2.8, '#7a5ea8'))
-    b.append(txt(v, cx, cy + r, 'a rounded corner, radius %.1f mm' % r, dy=-9,
-                 anchor='middle'))
-
+    along = math.sqrt((r + boss) ** 2 - a**2)
+    cx, cy = bolt + (along - a) / SQ2, bolt + (along + a) / SQ2
     k = r + boss
-    tx, ty = bolt + (cx - bolt) * boss / k, bolt + (cy - bolt) * boss / k
-    b.append(dot(v, tx, ty, 3.2, '#b8372a'))
-    wx, wy = cx + r / SQ2, cy - r / SQ2
-    b.append(dot(v, wx, wy, 3.2, '#b8372a'))
-    b.append(txt(v, wx, wy, 'it must touch both;', dx=10, dy=6))
-    b.append(txt(v, wx, wy, 'that is what fixes it', dx=10, dy=17))
-    return svg(v, ''.join(b), cid, 'a rounded corner and the two surfaces it touches')
+    return {
+        "bolt": bolt,
+        "center": (cx, cy),
+        "on_boss": (bolt + (cx - bolt) * boss / k, bolt + (cy - bolt) * boss / k),
+        "on_wall": (cx + r / SQ2, cy - r / SQ2),
+    }
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('--doc-dir', default=DOC_DIR)
-    ap.add_argument('--snapshot', default=SNAPSHOT)
-    args = ap.parse_args(argv)
-
-    out = os.path.join(args.doc_dir, IMG_SUBDIR)
-    os.makedirs(out, exist_ok=True)
-
-    figs = {'rounded_corner': fig_rounded(geometry(), 'rc')}
-    if os.path.exists(args.snapshot):
-        with open(args.snapshot) as f:
-            ctx = json.load(f)
-        figs['where'] = fig_where(ctx, 'wh')
-        figs['section'] = fig_section(ctx, 'sc')
-    else:
-        print('no measured snapshot at %s -- the two context figures are skipped.'
-              % args.snapshot)
-        print('  freecadcmd src/Fuselage/tools/chamfer_analysis/measure_chamfer_context.py \\')
-        print('      --pass params.json %s' % args.snapshot)
-
-    bad = 0
-    for name, body in sorted(figs.items()):
-        clash, cut = overlaps(body), off_frame(body)
-        if clash or cut:
-            bad += 1
-        if clash:
-            print('%s: %d overlapping label pair(s)' % (name, len(clash)))
-            for a, c in clash[:4]:
-                print('    %-46r overlaps %r' % (a[:44], c[:44]))
-        for s in cut:
-            print('%s: label runs outside the drawing -- %r' % (name, s[:52]))
-        inner = body[body.index('<svg'):body.rindex('</svg>') + 6]
-        inner = inner.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
-        path = os.path.join(out, name + '.svg')
-        with open(path, 'w', encoding='utf-8', newline='\n') as f:
-            f.write(xml_safe(inner) + '\n')
-        print('wrote %s' % os.path.relpath(path, args.doc_dir))
-    if bad:
-        print('\n%d figure(s) have unreadable labels -- fix before publishing' % bad)
-        return 1
-    return 0
+def _variant() -> str:
+    U, type_name, panel_name = VARIANT
+    return f"U={U:g} {type_name} {panel_name}"
 
 
-if __name__ == '__main__':
+def fig_where(out: Path) -> Path:
+    """The whole bulkhead in plan, with the chamfer's run marked and the saw cut shown."""
+    ctx = load_snapshot()
+    x0, y0, x1, y1 = plan.bbox(p for w in ctx["plan"] for p in w)
+    pad = (x1 - x0) * 0.08
+    window = (x0 - pad, y0 - pad, x1 + pad, y1 + pad * 2.4)
+    svg, to = plan.sheet(
+        window,
+        440,
+        "where the flange chamfer runs on the bulkhead",
+        (f"where the flange chamfer runs, {_variant()}",),
+        ("the whole bulkhead from above",),
+        (40.0, 40.0),
+    )
+    outline = [to.all(w) for w in ctx["plan"]]
+    svg.region(outline, "face2", holes=True)
+    svg.region(outline, "ink thin", holes=True)
+    for w in ctx["run"]:
+        svg.filled(to.all(w), "fpurple", "purple")
+    # The turn toward the bolt is the part of the run a reader is least likely to expect, so it
+    # is marked rather than left to be inferred from the shaded L.
+    prm = ctx["params"]
+    bolt = prm["corner_offset"] + prm["bolt_c"]
+    svg.dot(to(bolt, bolt), "hgreen", 3.0)
+    xc = ctx["section_x"]
+    svg.line(to(xc, y0 - pad * 0.5), to(xc, y1 + pad * 0.6), "red dash")
+    svg.text((to(xc, 0)[0], to(0, y0 - pad * 0.5)[1] + 13), "sawn through here,", "gclbl", "middle")
+    svg.text(
+        (to(xc, 0)[0], to(0, y0 - pad * 0.5)[1] + 26), "for the next figure", "gclbl", "middle"
+    )
+    rx0, ry0, rx1, ry1 = plan.bbox(p for w in ctx["run"] for p in w)
+    run_top = to(rx0 + (rx1 - rx0) * 0.3, ry1)
+    svg.callout(
+        run_top,
+        (to(x0, 0)[0] + 30, to(0, y1 + pad * 1.6)[1]),
+        (
+            "the chamfer follows the inside of the flange",
+            "right around the part, and turns in to the bolt",
+        ),
+        "nclbl",
+        "start",
+    )
+    svg.callout(
+        to(bolt, bolt),
+        (to(xc, 0)[0] + 10, to(bolt, bolt)[1] + 40),
+        ("to the bolt",),
+        "xlbl",
+        "start",
+    )
+    svg.offset_dimension(
+        to(x0, y0),
+        to(x1, y0),
+        f"{x1 - x0:.0f} mm across",
+        -pad * 0.4 * to.scale,
+        "red thin",
+        "gclbl",
+    )
+    return svg.save(out, "where.svg")
+
+
+def fig_section(out: Path) -> Path:
+    """The flange sawn through square, with the chamfer picked out."""
+    ctx = load_snapshot()
+    prm = ctx["params"]
+    wires = [w for w in ctx["section"] if max(p[0] for p in w) > 0]
+    x0, y0, x1, y1 = plan.bbox(p for w in wires for p in w)
+    w, h = x1 - x0, y1 - y0
+    window = (x0 - w * 0.45, y0 - h * 0.22, x1 + w * 0.25, y1 + h * 0.08)
+    svg, to = plan.sheet(
+        window,
+        300,
+        "the flange sawn through, with the chamfer picked out",
+        (f"the flange sawn through square, {_variant()}",),
+        (),
+        (200.0, 60.0),
+    )
+    for wire in wires:
+        svg.filled(to.all(wire), "face2", "ink thin")
+    for wire in ctx["piece"]:
+        svg.filled(to.all(wire), "fpurple", "purple")
+    face, plate = x1, prm["plate_thickness"]
+    bev, wall = prm["flange_chamfer"], prm["flange_thickness"]
+    top, inner = plate + bev, face - wall
+    svg.line(to(inner - bev, plate), to(inner, top), "red")
+    for p in ((inner, top), (inner - bev, plate)):
+        svg.dot(to(*p), "hpurple", 2.6)
+    left = to(x0, 0)[0] - 12
+    svg.callout(
+        to(x0 + (inner - bev - x0) * 0.4, plate * 0.5),
+        (left, to(0, plate * 0.5)[1] + 4),
+        (f"the plate, {plate:.1f} mm thick",),
+        "lbl",
+    )
+    svg.callout(
+        to(face - wall * 0.5, y1 - h * 0.15),
+        (left, to(0, y1 - h * 0.15)[1] + 4),
+        (f"the flange, {wall:.1f} mm thick,", f"standing {h:.0f} mm up"),
+        "lbl",
+    )
+    svg.callout(
+        to(inner - bev * 0.35, plate + bev * 0.4),
+        (left, to(0, top + h * 0.22)[1]),
+        ("the chamfer fills this inside corner,", f"at 45°, {bev:.1f} mm each way"),
+        "nclbl",
+    )
+    svg.offset_dimension(to(face, top), to(face, y0), f"{top:.1f} mm up", 24, "red thin", "gclbl")
+    svg.offset_dimension(
+        to(face, y0), to(inner - bev, y0), f"{wall + bev:.1f} mm in", 22, "red thin", "gclbl"
+    )
+    return svg.save(out, "section.svg")
+
+
+def fig_rounded_corner(out: Path) -> Path:
+    """One rounded corner, and the two surfaces it has to touch."""
+    g = geometry()
+    c = rounded_corner(g)
+    r, boss, wall, bolt = g["radius"], g["boss"], g["wall"], c["bolt"]
+    cx, cy = c["center"]
+    pad = boss + 2 * r + 3.4
+    window = (bolt - pad, bolt - pad * 0.68, bolt + pad, bolt + pad * 1.12)
+    svg, to = plan.sheet(
+        window,
+        380,
+        "a rounded corner and the two surfaces it touches",
+        (f"a rounded corner and what fixes it, {_variant()}",),
+        ("its center is the one point that is r from both surfaces",),
+        (40.0, 230.0),
+    )
+    off = wall / 2 / SQ2
+    reach = pad * 1.2
+    with plan.view(svg, to, window):
+        for s in (-1, 1):
+            svg.line(
+                to(bolt + s * off - reach / SQ2, bolt - s * off - reach / SQ2),
+                to(bolt + s * off + reach / SQ2, bolt - s * off + reach / SQ2),
+                "teal",
+            )
+        svg.path(plan.circle(to, (bolt, bolt), boss), "green", close=True)
+        svg.filled(plan.circle(to, (cx, cy), r), "fpurple", "purple")
+    svg.dot(to(bolt, bolt), "hgreen", 2.6)
+    svg.dot(to(cx, cy), "hpurple", 2.8)
+    for p in (c["on_boss"], c["on_wall"]):
+        svg.dot(to(*p), "hred", 3.2)
+    right = to(window[2], 0)[0] + 12
+    svg.callout(
+        to(cx + r * 0.5, cy + r * 0.5),
+        (right, to(0, cy + r)[1]),
+        (f"a rounded corner, radius {r:.1f} mm",),
+        "nclbl",
+        "start",
+    )
+    svg.callout(
+        to(*c["on_wall"]),
+        (right, to(*c["on_wall"])[1] + 18),
+        ("it must touch both;", "that is what fixes it"),
+        "gclbl",
+        "start",
+    )
+    boss_at = to(bolt + boss * math.cos(-0.6), bolt + boss * math.sin(-0.6))
+    below = svg.callout(
+        boss_at,
+        (right, boss_at[1] + 20),
+        ("the raised boss", "around a bolt hole"),
+        "xlbl",
+        "start",
+    )
+    # The last label in the column, under the boss's, with its leader to the outer wall face.
+    wall_at = to(bolt + off - pad * 0.5 / SQ2, bolt - off - pad * 0.5 / SQ2)
+    svg.callout(wall_at, (right, below + 12), (f"a wall {wall:.1f} mm thick",), "plbl", "start")
+    return svg.save(out, "rounded_corner.svg")
+
+
+FIGURES = (fig_where, fig_section, fig_rounded_corner)
+
+
+def draw_all(out: Path = IMG_DIR) -> list[Path]:
+    """Write every figure of OQ-ARCH-13 into `out`."""
+    return figure_set.draw(FIGURES, out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
+
+
+if __name__ == "__main__":
     sys.exit(main())

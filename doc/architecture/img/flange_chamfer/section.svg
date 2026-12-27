@@ -1,50 +1,97 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="sheet" viewBox="0 0 440 396" role="img"
-preserveAspectRatio="xMidYMid meet"><title>the flange sawn through, with the chamfer picked out</title><style>
-.fbody   { fill:rgba(16,22,25,.14); stroke:#101619; stroke-width:1.3; }
-.fquad   { fill:rgba(122,94,168,.22); stroke:#7a5ea8; stroke-width:1.6; }
-.fplate  { fill:rgba(16,22,25,.10); stroke:#101619; stroke-width:1; }
-.fstand  { fill:rgba(11,110,128,.16); stroke:#0b6e80; stroke-width:1; }
-.zoom    { fill:none; stroke:#b8372a; stroke-width:1.6; stroke-dasharray:5 3; }
-.fsliver { fill:#b8372a; stroke:#b8372a; stroke-width:.8; }
-.tool    { fill:none; stroke:#0b6e80; stroke-width:1.1; stroke-dasharray:7 4; }
-.relief  { fill:rgba(11,110,128,.10); stroke:#0b6e80; stroke-width:1.2; }
-.ring    { fill:none; stroke:#1c7a54; stroke-width:1.6; }
-.rule    { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
-.ray     { stroke:#b8372a; stroke-width:1.8; }
-.edge    { stroke:#0b6e80; stroke-width:1.8; }
-.axis    { stroke:#9fb0ba; stroke-width:1; }
-.bar     { fill:rgba(122,94,168,.55); stroke:#7a5ea8; stroke-width:.8; }
-.barbad  { fill:rgba(184,55,42,.65); stroke:#b8372a; stroke-width:.8; }
-.band    { fill:rgba(184,55,42,.10); stroke:none; }
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560.0 368.73109243697485" role="img" preserveAspectRatio="xMidYMid meet"><title>the flange sawn through, with the chamfer picked out</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
 text.lbl   { font-family:monospace; font-size:10px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:10px; fill:#101619; font-weight:600; }
 text.plbl  { font-family:monospace; font-size:10px; fill:#0b6e80; font-weight:600; }
 text.nclbl { font-family:monospace; font-size:10px; fill:#7a5ea8; font-weight:600; }
 text.gclbl { font-family:monospace; font-size:10px; fill:#b8372a; font-weight:600; }
 text.xlbl  { font-family:monospace; font-size:10px; fill:#1c7a54; font-weight:600; }
 text.ttl   { font-family:monospace; font-size:11px; fill:#5d6f79; font-weight:600; }
-.dim line  { stroke:#b8372a; stroke-width:1.1; }
-.dim text  { font-family:monospace; font-size:10px; fill:#b8372a; font-weight:600; }
-.faint line { stroke:#5d6f79; stroke-width:1; }
-.faint text { fill:#5d6f79; font-weight:400; }
 @media (prefers-color-scheme: dark) {
-  .fbody   { fill:rgba(220,230,234,.13); stroke:#dce6ea; }
-  .fquad   { fill:rgba(179,154,224,.24); stroke:#b39ae0; }
-  .fplate  { fill:rgba(220,230,234,.10); stroke:#dce6ea; }
-  .fstand  { fill:rgba(69,194,214,.16); stroke:#45c2d6; }
-  .zoom    { stroke:#ff6f5e; }
-  .fsliver { fill:#ff6f5e; stroke:#ff6f5e; }
-  .tool, .relief { stroke:#45c2d6; }
-  .relief  { fill:rgba(69,194,214,.12); }
-  .ring    { stroke:#4fd39b; }
-  .rule, .axis { stroke:#5b6f79; }
-  .ray     { stroke:#ff6f5e; }
-  .edge    { stroke:#45c2d6; }
-  .bar     { fill:rgba(179,154,224,.55); stroke:#b39ae0; }
-  .barbad  { fill:rgba(255,111,94,.65); stroke:#ff6f5e; }
-  .band    { fill:rgba(255,111,94,.12); }
-  text.lbl { fill:#8ea3ad; } text.plbl { fill:#45c2d6; } text.nclbl { fill:#b39ae0; }
-  text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; } text.ttl { fill:#8ea3ad; }
-  .dim line { stroke:#ff6f5e; } .dim text { fill:#ff6f5e; }
-  .faint line { stroke:#8ea3ad; } .faint text { fill:#8ea3ad; }
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
 }
-</style><defs><clipPath id="sc"><rect x="0" y="0" width="440" height="396"/></clipPath></defs><g clip-path="url(#sc)"><path class="fbody" d="M220.0000 323.9560 L389.2308 323.9560 L389.2308 82.1978 L340.8791 82.1978 L340.8791 251.4286 L300.5861 291.7216 L220.0000 291.7216 L220.0000 323.9560 Z"/><path class="fquad" d="M340.8791 251.4286 L300.5861 291.7216 L300.5861 323.9560 L389.2308 323.9560 L389.2308 251.4286 L340.8791 251.4286 Z"/><line class="ray" x1="300.586" y1="291.722" x2="340.879" y2="251.429"/><text class="lbl" x="222.00" y="305.72" text-anchor="start">the plate, 0.8 mm thick</text><text class="lbl" x="385.23" y="66.20" text-anchor="end">the flange, 1.2 mm thick,</text><text class="lbl" x="385.23" y="77.20" text-anchor="end">standing 6 mm up</text><text class="lbl" x="292.59" y="237.43" text-anchor="end">the chamfer fills this inside corner,</text><text class="lbl" x="292.59" y="248.43" text-anchor="end">at 45&#176;, 1.0 mm each way</text><g class="dim"><line x1="169.23" y1="323.96" x2="169.23" y2="251.43"/><line x1="165.23" y1="323.96" x2="173.23" y2="323.96"/><line x1="165.23" y1="251.43" x2="173.23" y2="251.43"/><text x="159.23" y="291.69">1.8 mm up</text></g><g class="dim"><line x1="300.59" y1="362.64" x2="389.23" y2="362.64"/><line x1="300.59" y1="358.64" x2="300.59" y2="366.64"/><line x1="389.23" y1="358.64" x2="389.23" y2="366.64"/><text x="344.91" y="353.64" text-anchor="middle">2.2 mm in</text></g><circle cx="340.879" cy="251.429" r="2.6" fill="#7a5ea8"/><circle cx="300.586" cy="291.722" r="2.6" fill="#7a5ea8"/></g></svg>
+</style>
+<text class="ttl" x="8.0" y="16.0" text-anchor="start">the flange sawn through square, U=1 end_bolt 3/16in</text>
+<path class="face2" d="M279.41,301.27 L455.88,301.27 L455.88,49.17 L405.46,49.17 L405.46,225.64 L363.45,267.66 L279.41,267.66 L279.41,301.27 Z"/>
+<path class="ink thin" d="M279.41,301.27 L455.88,301.27 L455.88,49.17 L405.46,49.17 L405.46,225.64 L363.45,267.66 L279.41,267.66 L279.41,301.27 Z"/>
+<path class="fpurple" d="M405.46,225.64 L363.45,267.66 L363.45,301.27 L455.88,301.27 L455.88,225.64 L405.46,225.64 Z"/>
+<path class="purple" d="M405.46,225.64 L363.45,267.66 L363.45,301.27 L455.88,301.27 L455.88,225.64 L405.46,225.64 Z"/>
+<line class="red" x1="363.45" y1="267.66" x2="405.46" y2="225.64"/>
+<circle class="hpurple" cx="405.46" cy="225.64" r="2.6"/>
+<circle class="hpurple" cx="363.45" cy="267.66" r="2.6"/>
+<line class="rule" x1="313.03" y1="284.46" x2="271.41" y2="284.96"/>
+<text class="lbl" x="267.4" y="288.5" text-anchor="end">the plate, 0.8 mm thick</text>
+<line class="rule" x1="430.67" y1="86.98" x2="271.41" y2="87.48"/>
+<text class="lbl" x="267.4" y="91.0" text-anchor="end">the flange, 1.2 mm thick,</text>
+<text class="lbl" x="267.4" y="105.0" text-anchor="end">standing 6 mm up</text>
+<line class="rule" x1="390.76" y1="250.85" x2="271.41" y2="166.68"/>
+<text class="nclbl" x="267.4" y="170.2" text-anchor="end">the chamfer fills this inside corner,</text>
+<text class="nclbl" x="267.4" y="184.2" text-anchor="end">at 45°, 1.0 mm each way</text>
+<line class="rule" x1="457.88" y1="225.64" x2="483.88" y2="225.64"/>
+<line class="rule" x1="457.88" y1="301.27" x2="483.88" y2="301.27"/>
+<line class="red thin" x1="479.88" y1="225.64" x2="479.88" y2="301.27"/>
+<line class="red thin" x1="474.88" y1="225.64" x2="484.88" y2="225.64"/>
+<line class="red thin" x1="474.88" y1="301.27" x2="484.88" y2="301.27"/>
+<text class="gclbl" x="487.9" y="267.5" text-anchor="start">1.8 mm up</text>
+<line class="rule" x1="455.88" y1="303.27" x2="455.88" y2="327.27"/>
+<line class="rule" x1="363.45" y1="303.27" x2="363.45" y2="327.27"/>
+<line class="red thin" x1="455.88" y1="323.27" x2="363.45" y2="323.27"/>
+<line class="red thin" x1="455.88" y1="318.27" x2="455.88" y2="328.27"/>
+<line class="red thin" x1="363.45" y1="318.27" x2="363.45" y2="328.27"/>
+<text class="gclbl" x="409.7" y="335.3" text-anchor="middle">2.2 mm in</text>
+</svg>

@@ -16,7 +16,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from figures import data, figure_set, geometry, render
+from figures import data, figure_set, geometry, labels, plan, render
 from figures.chart import Axes, Scale, nice_step
 from figures.frame import Frame, Isometric, Oblique
 from figures.svg import Svg, style_sheet
@@ -116,6 +116,125 @@ def test_offset_dimension_stands_off_to_the_left_of_travel_with_extension_lines(
     # Travelling right to left, the left of travel is down the page: the line is at y = 70.
     assert 'x1="60.00" y1="70.00" x2="20.00" y2="70.00"' in svg.items[2]
     assert ">40</text>" in svg.items[-1]
+
+
+def test_region_with_holes_fills_by_the_even_odd_rule():
+    svg = Svg(10, 10, "r")
+    svg.region([[(0, 0), (4, 0), (4, 4)], [(1, 1), (2, 1), (2, 2)]], "face1", holes=True)
+    assert 'fill-rule="evenodd"' in svg.items[0]
+    svg.region([[(0, 0), (4, 0), (4, 4)]], "face1")
+    assert "evenodd" not in svg.items[1]
+
+
+def test_filled_draws_the_fill_under_its_outline():
+    svg = Svg(10, 10, "f")
+    svg.filled([(0, 0), (1, 0), (1, 1)], "fpurple", "purple")
+    assert 'class="fpurple"' in svg.items[0] and 'class="purple"' in svg.items[1]
+
+
+def test_legend_puts_a_swatch_and_caption_per_row():
+    svg = Svg(100, 100, "l")
+    svg.legend((10, 10), [("fred", "red", "one"), ("fteal", "teal", "two")])
+    assert sum(">one</text>" in i or ">two</text>" in i for i in svg.items) == 2
+    assert sum('class="fred"' in i or 'class="fteal"' in i for i in svg.items) == 2
+
+
+def test_clip_wraps_what_is_drawn_inside_it_and_nothing_after():
+    svg = Svg(100, 100, "c")
+    with svg.clip((10, 20), 30, 40):
+        svg.line((0, 0), (100, 100), "ink")
+    svg.text((5, 5), "outside")
+    assert svg.items[0].startswith("<clipPath") and 'width="30.0"' in svg.items[0]
+    assert svg.items[1].startswith("<g clip-path=") and svg.items[3] == "</g>"
+    assert "outside" in svg.items[4]
+    with svg.clip((0, 0), 1, 1):
+        pass
+    assert 'id="clip1"' in svg.items[5]
+
+
+def test_callout_leads_from_the_target_to_short_of_the_text():
+    svg = Svg(200, 100, "c")
+    below = svg.callout((150, 50), (100, 20), ("first", "second"), "lbl", "end")
+    line = svg.items[0]
+    assert 'x1="150.00" y1="50.00"' in line
+    # The leader stops short of the text's anchored end, on the near side.
+    assert 'x2="104.00"' in line
+    assert 'text-anchor="end"' in svg.items[1] and ">second</text>" in svg.items[2]
+    assert below == pytest.approx(20 + 2 * 14)
+
+
+def test_column_stacks_labels_in_the_order_of_their_targets_without_overlap():
+    svg = Svg(300, 300, "c")
+    svg.column(200, [((50, 100), ("low",), "lbl"), ((50, 98), ("high",), "lbl")])
+    texts = [i for i in svg.items if i.startswith("<text")]
+    assert ">high</text>" in texts[0] and ">low</text>" in texts[1]
+    ys = [float(re.search(r' y="([\d.]+)"', t).group(1)) for t in texts]
+    assert ys[0] == pytest.approx(101.5)
+    assert ys[1] - ys[0] >= 14
+
+
+def _page(body: str, w: float = 100, h: float = 100) -> str:
+    return f'<svg viewBox="0 0 {w} {h}">{style_sheet()}{body}</svg>'
+
+
+def test_labels_estimate_a_monospace_box_from_the_anchor():
+    found = labels.labels(_page('<text class="lbl" x="50" y="20" text-anchor="end">abcd</text>'))
+    assert len(found) == 1
+    x0, y0, x1, y1 = found[0].box
+    assert (x0, x1) == pytest.approx((50 - 4 * 6.0, 50))
+    assert (y0, y1) == pytest.approx((12.0, 22.5))
+
+
+def test_overlapping_labels_are_reported_and_translated_panels_are_not():
+    clash = '<text x="10" y="20">aaaa</text><text x="14" y="22">bbbb</text>'
+    assert labels.overlaps(_page(clash)) == [("aaaa", "bbbb")]
+    apart = (
+        '<g transform="translate(0 0)"><text x="10" y="20">aaaa</text></g>'
+        '<g transform="translate(0 50)"><text x="10" y="20">aaaa</text></g>'
+    )
+    assert labels.overlaps(_page(apart)) == []
+
+
+def test_labels_cut_by_the_page_or_by_their_clip_are_reported():
+    assert labels.off_frame(_page('<text x="80" y="20">too long a label</text>')) == [
+        "too long a label"
+    ]
+    clipped = (
+        '<clipPath id="k"><rect x="0" y="0" width="30" height="30"/></clipPath>'
+        '<g clip-path="url(#k)"><text x="5" y="20">cut by the clip</text></g>'
+        '<text x="5" y="60">free</text>'
+    )
+    assert labels.off_frame(_page(clipped)) == ["cut by the clip"]
+
+
+def test_frame_fitted_shows_its_window_at_the_width_asked():
+    window = (-2.0, 1.0, 2.0, 3.0)
+    to = Frame.fitted(window, 200, left=10, top=20)
+    assert to(-2.0, 3.0) == pytest.approx((10, 20))
+    assert to(2.0, 1.0) == pytest.approx((210, 120))
+    assert to.height(window) == pytest.approx(100)
+
+
+def test_plan_sheet_sizes_the_page_round_its_view():
+    svg, to = plan.sheet((0, 0, 10, 5), 200, "t", ("head", "second"), ("foot",), (30, 40))
+    assert svg.w == pytest.approx(270)
+    assert to(0, 5) == pytest.approx((30, plan.HEAD_TOP + 2 * plan.LINE_STEP))
+    assert svg.h == pytest.approx(to.oy + 100 + plan.FOOT_GAP + plan.LINE_STEP)
+    assert any(">foot</text>" in i for i in svg.items)
+
+
+def test_plan_outlines_and_bbox():
+    to = Frame(0, 0, 1, 0, 0)
+    assert plan.bbox([(1, 5), (-2, 3), (4, -1)]) == (-2, -1, 4, 5)
+    pts = plan.circle(to, (0, 0), 2.0, n=8)
+    assert len(pts) == 8
+    assert all(math.hypot(*p) == pytest.approx(2.0) for p in pts)
+    assert plan.rect(to, 0, 0, 1, 2) == [(0, 0), (1, 0), (1, -2), (0, -2)]
+
+
+def test_octant_copy_swaps_before_it_mirrors():
+    assert plan.octant_copy([(1.0, 2.0)], 10.0, True, -1.0, 1.0) == [(12.0, -11.0)]
+    assert plan.octant_copy([(1.0, 2.0)], 10.0, False, 1.0, -1.0) == [(-11.0, 12.0)]
 
 
 def test_square_marker_is_centered():

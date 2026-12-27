@@ -8,11 +8,14 @@ the font size of one script's figures depended on which other scripts the same p
 loaded. Here each piece exists once:
 
   * `svg` -- the page: the house style sheet (light and dark), lines, paths, arrows, text, dots,
-    markers, boxes and blocks of notes.
+    markers, boxes, blocks of notes, legends, clipped views, and labels on leaders.
   * `frame` -- placing model coordinates on the page: a scaled plane frame and an oblique
     projection for a three-dimensional sketch.
   * `chart` -- an x-y plot area with linear, logarithmic or log-then-linear axes, ticks, grid
     lines and series.
+  * `plan` -- a plan view of a part's outlines: the page sized round its window, the clipped
+    view, circles and rectangles, and one octant's copy into the whole part's frame.
+  * `labels` -- finding labels that collide or are cut off by their view, in a written figure.
   * `geometry` -- sampling the shapes figures draw: Bezier spans and chains (with their
     tangents, curvature, length and splitting), section outlines, rounded rectangles and
     corners, offsets and normals.

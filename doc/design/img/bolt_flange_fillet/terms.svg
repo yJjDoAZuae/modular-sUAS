@@ -1,75 +1,112 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="sheet" viewBox="0 0 714 407" role="img"
-preserveAspectRatio="xMidYMid meet"><title>the block, the wedge, the quad and the fillet</title><style>
-.fbody   { fill:rgba(16,22,25,.14); stroke:#101619; stroke-width:1.3; }
-.fquad   { fill:rgba(122,94,168,.22); stroke:#7a5ea8; stroke-width:1.6; }
-.fplate  { fill:rgba(16,22,25,.10); stroke:#101619; stroke-width:1; }
-.fstand  { fill:rgba(11,110,128,.16); stroke:#0b6e80; stroke-width:1; }
-.zoom    { fill:none; stroke:#b8372a; stroke-width:1.6; stroke-dasharray:5 3; }
-.fsliver { fill:#b8372a; stroke:#b8372a; stroke-width:.8; }
-.tool    { fill:none; stroke:#0b6e80; stroke-width:1.1; stroke-dasharray:7 4; }
-.relief  { fill:rgba(11,110,128,.10); stroke:#0b6e80; stroke-width:1.2; }
-.ring    { fill:none; stroke:#1c7a54; stroke-width:1.6; }
-.rule    { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
-.ray     { stroke:#b8372a; stroke-width:1.8; }
-.edge    { stroke:#0b6e80; stroke-width:1.8; }
-.axis    { stroke:#9fb0ba; stroke-width:1; }
-.bar     { fill:rgba(122,94,168,.55); stroke:#7a5ea8; stroke-width:.8; }
-.barbad  { fill:rgba(184,55,42,.65); stroke:#b8372a; stroke-width:.8; }
-.band    { fill:rgba(184,55,42,.10); stroke:none; }
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020.0 435.1309330675661" role="img" preserveAspectRatio="xMidYMid meet"><title>the block, the wedge, the quad and the fillet</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
 text.lbl   { font-family:monospace; font-size:10px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:10px; fill:#101619; font-weight:600; }
 text.plbl  { font-family:monospace; font-size:10px; fill:#0b6e80; font-weight:600; }
 text.nclbl { font-family:monospace; font-size:10px; fill:#7a5ea8; font-weight:600; }
 text.gclbl { font-family:monospace; font-size:10px; fill:#b8372a; font-weight:600; }
 text.xlbl  { font-family:monospace; font-size:10px; fill:#1c7a54; font-weight:600; }
 text.ttl   { font-family:monospace; font-size:11px; fill:#5d6f79; font-weight:600; }
-.dim line  { stroke:#b8372a; stroke-width:1.1; }
-.dim text  { font-family:monospace; font-size:10px; fill:#b8372a; font-weight:600; }
-.faint line { stroke:#5d6f79; stroke-width:1; }
-.faint text { fill:#5d6f79; font-weight:400; }
 @media (prefers-color-scheme: dark) {
-  .fbody   { fill:rgba(220,230,234,.13); stroke:#dce6ea; }
-  .fquad   { fill:rgba(179,154,224,.24); stroke:#b39ae0; }
-  .fplate  { fill:rgba(220,230,234,.10); stroke:#dce6ea; }
-  .fstand  { fill:rgba(69,194,214,.16); stroke:#45c2d6; }
-  .zoom    { stroke:#ff6f5e; }
-  .fsliver { fill:#ff6f5e; stroke:#ff6f5e; }
-  .tool, .relief { stroke:#45c2d6; }
-  .relief  { fill:rgba(69,194,214,.12); }
-  .ring    { stroke:#4fd39b; }
-  .rule, .axis { stroke:#5b6f79; }
-  .ray     { stroke:#ff6f5e; }
-  .edge    { stroke:#45c2d6; }
-  .bar     { fill:rgba(179,154,224,.55); stroke:#b39ae0; }
-  .barbad  { fill:rgba(255,111,94,.65); stroke:#ff6f5e; }
-  .band    { fill:rgba(255,111,94,.12); }
-  text.lbl { fill:#8ea3ad; } text.plbl { fill:#45c2d6; } text.nclbl { fill:#b39ae0; }
-  text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; } text.ttl { fill:#8ea3ad; }
-  .dim line { stroke:#ff6f5e; } .dim text { fill:#ff6f5e; }
-  .faint line { stroke:#8ea3ad; } .faint text { fill:#8ea3ad; }
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
 }
-</style><defs><clipPath id="tm"><rect x="0" y="0" width="714" height="407"/></clipPath></defs><g clip-path="url(#tm)"><g transform="translate(0.0 46.0)"><path class="fstand" d="M28.9157 306.2153 L121.0843 306.2153 L121.0843 69.3976 L28.9157 69.3976 Z"/>
-<g class="dim"><line x1="28.92" y1="60.36" x2="121.08" y2="60.36"/><line x1="28.92" y1="56.36" x2="28.92" y2="64.36"/><line x1="121.08" y1="56.36" x2="121.08" y2="64.36"/><text x="75.00" y="51.36" text-anchor="middle">5.100</text></g>
-<g class="dim"><line x1="130.12" y1="306.22" x2="130.12" y2="69.40"/><line x1="126.12" y1="306.22" x2="134.12" y2="306.22"/><line x1="126.12" y1="69.40" x2="134.12" y2="69.40"/><text x="138.12" y="191.81">13.104</text></g>
-<text class="plbl" x="30.92" y="301.22" text-anchor="start">the block</text>
-<text class="lbl" x="0" y="351">1. BffBlock, the covering box</text></g>
-<g transform="translate(184.0 46.0)"><path class="tool" d="M28.9157 306.2153 L121.0843 306.2153 L121.0843 69.3976 L28.9157 69.3976 Z"/>
-<path class="fquad" d="M48.7952 69.3976 L121.0843 69.3976 L121.0843 306.2153 L28.9157 306.2153 Z"/>
-<path class="fsliver" d="M28.9157 306.2153 L28.9157 69.3976 L48.7952 69.3976 Z"/>
-<line class="ray" x1="28.916" y1="306.215" x2="48.795" y2="69.398"/>
-<text class="gclbl" x="45.80" y="62.40" text-anchor="end">the wedge</text>
-<text class="nclbl" x="118.08" y="187.81" text-anchor="end">the quad</text>
-<text class="lbl" x="0" y="351">2. minus the ray half-plane</text></g>
-<g transform="translate(368.0 46.0)"><path class="fquad" d="M48.7952 69.3976 L121.0843 69.3976 L121.0843 306.2153 L28.9157 306.2153 Z"/>
-<path class="fsliver" d="M48.7952 69.3976 L84.9398 69.3976 L84.9183 70.6432 L84.8539 71.8874 L84.7467 73.1286 L84.5967 74.3654 L84.4043 75.5963 L84.1695 76.8198 L83.8927 78.0345 L83.5742 79.2389 L83.2144 80.4316 L82.8137 81.6113 L82.3725 82.7764 L81.8915 83.9256 L81.3712 85.0576 L80.8121 86.1709 L80.2151 87.2643 L79.5807 88.3366 L78.9097 89.3863 L78.2029 90.4122 L77.4612 91.4132 L76.6855 92.3880 L75.8766 93.3356 L75.0355 94.2547 L74.1633 95.1442 L73.2609 96.0032 L72.3295 96.8305 L71.3701 97.6253 L70.3839 98.3865 L69.3720 99.1133 L68.3357 99.8048 L67.2762 100.4602 L66.1947 101.0786 L65.0926 101.6594 L63.9710 102.2019 L62.8315 102.7054 L61.6753 103.1694 L60.5038 103.5932 L59.3183 103.9764 L58.1204 104.3185 L56.9114 104.6191 L55.6927 104.8779 L54.4659 105.0946 L53.2323 105.2688 L51.9934 105.4004 L50.7508 105.4892 L49.5058 105.5352 L48.2599 105.5382 L47.0148 105.4983 L45.7717 105.4155 Z"/>
-<path class="tool" fill="none" d="M42.7482 141.4334 L43.7419 141.5099 L44.7367 141.5727 L45.7322 141.6218 L46.7282 141.6572 L47.7247 141.6788 L48.7214 141.6867 L49.7181 141.6809 L50.7146 141.6613 L51.7107 141.6279 L52.7063 141.5809 L53.7012 141.5201 L54.6951 141.4456 L55.6879 141.3574 L56.6794 141.2555 L57.6694 141.1400 L58.6577 141.0108 L59.6441 140.8680 L60.6285 140.7117 L61.6106 140.5417 L62.5902 140.3583 L63.5673 140.1613 L64.5415 139.9509 L65.5128 139.7271 L66.4809 139.4899 L67.4456 139.2394 L68.4068 138.9757 L69.3642 138.6987 L70.3177 138.4085 L71.2672 138.1052 L72.2123 137.7888 L73.1530 137.4595 L74.0891 137.1172 L75.0204 136.7620 L75.9467 136.3940 L76.8678 136.0133 L77.7836 135.6199 L78.6939 135.2139 L79.5985 134.7954 L80.4972 134.3645 L81.3899 133.9213 L82.2764 133.4657 L83.1566 132.9980 L84.0302 132.5182 L84.8971 132.0264 L85.7572 131.5227 L86.6102 131.0072 L87.4561 130.4800 L88.2946 129.9411 L89.1256 129.3908 L89.9489 128.8290 L90.7644 128.2560 L91.5719 127.6717 L92.3713 127.0764 L93.1624 126.4701 L93.9450 125.8530 L94.7191 125.2251 L95.4845 124.5866 L96.2410 123.9377 L96.9884 123.2783 L97.7267 122.6087 L98.4557 121.9291 L99.1753 121.2394 L99.8852 120.5398 L100.5855 119.8306 L101.2759 119.1117 L101.9564 118.3834 L102.6267 117.6458 L103.2868 116.8990 L103.9365 116.1432 L104.5758 115.3785 L105.2045 114.6051 L105.8224 113.8230 L106.4295 113.0325 L107.0256 112.2338 L107.6107 111.4268 L108.1846 110.6119 L108.7472 109.7892 L109.2984 108.9588 L109.8381 108.1208 L110.3662 107.2755 L110.8825 106.4230 L111.3871 105.5635 L111.8798 104.6970 L112.3605 103.8239 L112.8291 102.9442 L113.2855 102.0582 L113.7297 101.1659 L114.1616 100.2676 L114.5810 99.3635 L114.9879 98.4536 L115.3822 97.5382 L115.7638 96.6175 L116.1328 95.6916 L116.4889 94.7606 L116.8321 93.8249 L117.1625 92.8845 L117.4798 91.9397 L117.7841 90.9906 L118.0752 90.0373 L118.3532 89.0802 L118.6180 88.1193 L118.8694 87.1548 L119.1076 86.1870 L119.3324 85.2160 L119.5438 84.2419 L119.7417 83.2651 L119.9262 82.2856 L120.0971 81.3037 L120.2545 80.3195 L120.3983 79.3332 L120.5285 78.3450 L120.6450 77.3551 L120.7479 76.3638 L120.8371 75.3711 L120.9126 74.3772 L120.9744 73.3824 L121.0225 72.3869 L121.0569 71.3908 L121.0775 70.3943 L121.0843 69.3976"/>
-<circle cx="48.795" cy="69.398" r="2.4" fill="#7a5ea8"/>
-<text class="gclbl" x="52.80" y="118.54" text-anchor="start">the relief cut</text>
-<text class="plbl" x="52.80" y="154.69" text-anchor="start">relief_r_low 2.00</text>
-<text class="plbl" x="52.80" y="166.69" text-anchor="start">then 4.00 up the chamfer</text>
-<text class="nclbl" x="45.80" y="63.40" text-anchor="end">fillet center</text>
-<text class="lbl" x="0" y="351">3. minus the relief stack</text></g>
-<g transform="translate(552.0 46.0)"><path class="fquad" d="M45.7717 105.4159 L28.9157 306.2153 L121.0843 306.2153 L121.0843 69.3978 L84.9398 69.3978 L81.7030 84.3472 L72.5729 96.6183 L59.1867 104.0171 L45.7717 105.4159 Z"/>
-<text class="nclbl" x="118.08" y="187.81" text-anchor="end">the fillet</text>
-<text class="lbl" x="0" y="351">4. the result, as built</text></g>
-<text class="ttl" x="0" y="14">the four nouns &#8212; U=2.0 end_anchor 0mm, after the fix</text>
-<text class="lbl" x="0" y="28">plan view, one scale for both axes; dimensions in mm</text></g></svg>
+</style>
+<text class="ttl" x="8.0" y="16.0" text-anchor="start">the four nouns, U=2 end_anchor 0mm, after the fix</text>
+<text class="lbl" x="8.0" y="31.0" text-anchor="start">plan view, one scale for both axes; dimensions in mm</text>
+<text class="lbl" x="20.0" y="417.1" text-anchor="start">1. BffBlock, the covering box</text>
+<path class="fteal" d="M58.92,366.22 L151.08,366.22 L151.08,129.40 L58.92,129.40 Z"/>
+<path class="teal thin" d="M58.92,366.22 L151.08,366.22 L151.08,129.40 L58.92,129.40 Z"/>
+<line class="rule" x1="58.92" y1="127.40" x2="58.92" y2="115.40"/>
+<line class="rule" x1="151.08" y1="127.40" x2="151.08" y2="115.40"/>
+<line class="red thin" x1="58.92" y1="119.40" x2="151.08" y2="119.40"/>
+<line class="red thin" x1="58.92" y1="124.40" x2="58.92" y2="114.40"/>
+<line class="red thin" x1="151.08" y1="124.40" x2="151.08" y2="114.40"/>
+<text class="gclbl" x="105.0" y="115.4" text-anchor="middle">5.100</text>
+<line class="rule" x1="153.08" y1="129.40" x2="165.08" y2="129.40"/>
+<line class="rule" x1="153.08" y1="366.22" x2="165.08" y2="366.22"/>
+<line class="red thin" x1="161.08" y1="129.40" x2="161.08" y2="366.22"/>
+<line class="red thin" x1="156.08" y1="129.40" x2="166.08" y2="129.40"/>
+<line class="red thin" x1="156.08" y1="366.22" x2="166.08" y2="366.22"/>
+<text class="gclbl" x="169.1" y="251.8" text-anchor="start">13.104</text>
+<text class="plbl" x="61.9" y="361.2" text-anchor="start">the block</text>
+<text class="lbl" x="280.0" y="417.1" text-anchor="start">2. minus the ray half-plane</text>
+<path class="teal dash" d="M318.92,366.22 L411.08,366.22 L411.08,129.40 L318.92,129.40 Z"/>
+<path class="fpurple" d="M338.80,129.40 L411.08,129.40 L411.08,366.22 L318.92,366.22 Z"/>
+<path class="purple" d="M338.80,129.40 L411.08,129.40 L411.08,366.22 L318.92,366.22 Z"/>
+<path class="hred" d="M318.92,366.22 L318.92,129.40 L338.80,129.40 Z"/>
+<line class="red" x1="318.92" y1="366.22" x2="338.80" y2="129.40"/>
+<text class="gclbl" x="335.8" y="122.4" text-anchor="end">the wedge</text>
+<text class="nclbl" x="407.1" y="247.8" text-anchor="end">the quad</text>
+<text class="lbl" x="540.0" y="417.1" text-anchor="start">3. minus the relief stack</text>
+<path class="fpurple" d="M598.80,129.40 L671.08,129.40 L671.08,366.22 L578.92,366.22 Z"/>
+<path class="purple" d="M598.80,129.40 L671.08,129.40 L671.08,366.22 L578.92,366.22 Z"/>
+<path class="hred" d="M598.80,129.40 L634.94,129.40 L634.92,130.64 L634.85,131.89 L634.75,133.13 L634.60,134.37 L634.40,135.60 L634.17,136.82 L633.89,138.03 L633.57,139.24 L633.21,140.43 L632.81,141.61 L632.37,142.78 L631.89,143.93 L631.37,145.06 L630.81,146.17 L630.22,147.26 L629.58,148.34 L628.91,149.39 L628.20,150.41 L627.46,151.41 L626.69,152.39 L625.88,153.34 L625.04,154.25 L624.16,155.14 L623.26,156.00 L622.33,156.83 L621.37,157.63 L620.38,158.39 L619.37,159.11 L618.34,159.80 L617.28,160.46 L616.19,161.08 L615.09,161.66 L613.97,162.20 L612.83,162.71 L611.68,163.17 L610.50,163.59 L609.32,163.98 L608.12,164.32 L606.91,164.62 L605.69,164.88 L604.47,165.09 L603.23,165.27 L601.99,165.40 L600.75,165.49 L599.51,165.54 L598.26,165.54 L597.01,165.50 L595.77,165.42 Z"/>
+<path class="teal dash" d="M592.75,201.43 L594.74,201.57 L596.73,201.66 L598.72,201.69 L600.71,201.66 L602.71,201.58 L604.70,201.45 L606.68,201.26 L608.66,201.01 L610.63,200.71 L612.59,200.36 L614.54,199.95 L616.48,199.49 L618.41,198.98 L620.32,198.41 L622.21,197.79 L624.09,197.12 L625.95,196.39 L627.78,195.62 L629.60,194.80 L631.39,193.92 L633.16,193.00 L634.90,192.03 L636.61,191.01 L638.29,189.94 L639.95,188.83 L641.57,187.67 L643.16,186.47 L644.72,185.23 L646.24,183.94 L647.73,182.61 L649.18,181.24 L650.59,179.83 L651.96,178.38 L653.29,176.90 L654.58,175.38 L655.82,173.82 L657.03,172.23 L658.18,170.61 L659.30,168.96 L660.37,167.28 L661.39,165.56 L662.36,163.82 L663.29,162.06 L664.16,160.27 L664.99,158.45 L665.76,156.62 L666.49,154.76 L667.16,152.88 L667.78,150.99 L668.35,149.08 L668.87,147.15 L669.33,145.22 L669.74,143.27 L670.10,141.30 L670.40,139.33 L670.65,137.36 L670.84,135.37 L670.97,133.38 L671.06,131.39 L671.08,129.40"/>
+<circle class="hpurple" cx="598.80" cy="129.40" r="2.4"/>
+<text class="nclbl" x="595.8" y="123.4" text-anchor="end">fillet center</text>
+<line class="rule" x1="611.45" y1="142.05" x2="679.08" y2="142.55"/>
+<text class="gclbl" x="683.1" y="146.0" text-anchor="start">the relief cut</text>
+<line class="rule" x1="647.73" y1="182.61" x2="679.08" y2="203.11"/>
+<text class="plbl" x="683.1" y="206.6" text-anchor="start">relief_r_low 2.00,</text>
+<text class="plbl" x="683.1" y="220.6" text-anchor="start">then 4.00 up</text>
+<text class="plbl" x="683.1" y="234.6" text-anchor="start">the chamfer</text>
+<text class="lbl" x="800.0" y="417.1" text-anchor="start">4. the result, as built</text>
+<path class="fpurple" d="M855.77,165.42 L838.92,366.22 L931.08,366.22 L931.08,129.40 L894.94,129.40 L891.70,144.35 L882.57,156.62 L869.19,164.02 L855.77,165.42 Z"/>
+<path class="purple" d="M855.77,165.42 L838.92,366.22 L931.08,366.22 L931.08,129.40 L894.94,129.40 L891.70,144.35 L882.57,156.62 L869.19,164.02 L855.77,165.42 Z"/>
+<text class="nclbl" x="927.1" y="247.8" text-anchor="end">the fillet</text>
+</svg>

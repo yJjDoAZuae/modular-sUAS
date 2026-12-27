@@ -507,6 +507,22 @@
    "reason": "each seed's color class and marker shape, keyed by the seed",
    "unit": "none"
   },
+  "draw_bolt_flange_fillet.EXAGGERATION": {
+   "reason": "a ratio: how many times the true angle the residue figure draws it",
+   "unit": "none"
+  },
+  "draw_bolt_flange_fillet.FOLD_BACK_MM": {
+   "reason": "a measured edge length of the OpenSCAD path's solid, quoted in its millimeters",
+   "unit": "mm"
+  },
+  "draw_bolt_flange_fillet.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_bolt_flange_fillet.UNSTABLE_MM": {
+   "reason": "the band of bbf_dx the scan shades, in the derivation's millimeters",
+   "unit": "mm"
+  },
   "draw_bulkhead_types.CROP": {
    "reason": "the shown part of each render, in render pixels",
    "unit": "none"
@@ -583,17 +599,25 @@
    "reason": "an area divided by r2, so dimensionless",
    "unit": "none"
   },
+  "draw_fillet_scope.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
   "draw_fillet_scope.SHARE": {
-   "reason": "rows are a fillet's area share per label -- all three members are areas over the same r2, so each is dimensionless",
+   "reason": "rows are counts of variants, a unit size U, and net volumes in the OpenSCAD path's cubic millimeters, restated from sweep_fillet_share.py",
    "unit": "record"
   },
-  "draw_flange_chamfer.BIG": {
-   "reason": "a sentinel standing in for \"no bound\", large enough that no page coordinate reaches it",
+  "draw_flange_chamfer.IMG_DIR": {
+   "reason": "a path, not a quantity",
    "unit": "none"
   },
   "draw_flange_chamfer.SQ2": {
    "reason": "root two",
    "unit": "none"
+  },
+  "draw_flange_chamfer.VARIANT": {
+   "reason": "a unit size U and the type and panel names of the variant drawn",
+   "unit": "record"
   },
   "draw_flat_offset.ARC_POINTS": {
    "reason": "a count of points along an arc",
@@ -1277,6 +1301,46 @@
   },
   "figures.chart.Y_TITLE_GAP": {
    "reason": "page units: from the plot's top to the y axis title",
+   "unit": "none"
+  },
+  "figures.labels.ADVANCE": {
+   "reason": "a fraction of the font size",
+   "unit": "none"
+  },
+  "figures.labels.ASCENT": {
+   "reason": "a fraction of the font size",
+   "unit": "none"
+  },
+  "figures.labels.DESCENT": {
+   "reason": "a fraction of the font size",
+   "unit": "none"
+  },
+  "figures.labels.UNBOUNDED": {
+   "reason": "a sentinel standing in for \"no clip\", larger than any page coordinate",
+   "unit": "none"
+  },
+  "figures.plan.CIRCLE_POINTS": {
+   "reason": "a count of points round a circle",
+   "unit": "none"
+  },
+  "figures.plan.FOOT_GAP": {
+   "reason": "page units: the gap between the view and its notes",
+   "unit": "none"
+  },
+  "figures.plan.HEAD_TOP": {
+   "reason": "page units: the heading's first baseline",
+   "unit": "none"
+  },
+  "figures.plan.LINE_STEP": {
+   "reason": "page units: the step between heading and note lines",
+   "unit": "none"
+  },
+  "figures.plan.MARGIN": {
+   "reason": "page units: the default side margins",
+   "unit": "none"
+  },
+  "figures.plan.TITLE_BASELINE": {
+   "reason": "page units: the title's baseline",
    "unit": "none"
   },
   "figures.svg.EXTENSION_GAP": {
@@ -4427,8 +4491,8 @@
    "reason": "page lengths in a declared presentation module -- positions, gaps and marker sizes on the page"
   },
   "draw_bolt_flange_fillet": {
-   "allowed": 20,
-   "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
+   "allowed": 32,
+   "reason": "page lengths and label offsets in a declared presentation module, and model windows and offsets in the derivation's millimeters"
   },
   "draw_bulkhead_types": {
    "allowed": 5,
@@ -4451,12 +4515,12 @@
    "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
   },
   "draw_fillet_scope": {
-   "allowed": 2,
-   "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
+   "allowed": 10,
+   "reason": "page lengths and label offsets in a declared presentation module, and model windows in the snapshot's millimeters"
   },
   "draw_flange_chamfer": {
-   "allowed": 8,
-   "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
+   "allowed": 13,
+   "reason": "page lengths and label offsets in a declared presentation module, and model windows in the snapshot's millimeters"
   },
   "draw_flat_offset": {
    "allowed": 5,
@@ -4551,8 +4615,8 @@
    "reason": "the default sample counts and the straight-angle constants of the samplers, in a declared presentation module"
   },
   "figures.svg": {
-   "allowed": 1,
-   "reason": "page lengths in the figure library -- default marker sizes, the arrowhead's proportions and the dimension line's tick and gap"
+   "allowed": 6,
+   "reason": "page lengths in the figure library -- default marker sizes, the arrowhead's proportions, the dimension line's tick and gap, the legend swatch and the callout leader's stand-off"
   },
   "fillets": {
    "allowed": 2,
@@ -4898,6 +4962,8 @@
   "figures.figure_set": "presentation",
   "figures.frame": "presentation",
   "figures.geometry": "presentation",
+  "figures.labels": "presentation",
+  "figures.plan": "presentation",
   "figures.render": "presentation",
   "figures.svg": "presentation",
   "fillet_scope_analysis.measure_clamped_gtw": "external",
