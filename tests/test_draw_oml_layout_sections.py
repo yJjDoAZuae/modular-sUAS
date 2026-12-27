@@ -110,3 +110,13 @@ def test_free_form_quarter_labels(alternative, labels):
 def test_polygon_length_to_refuses_a_point_off_the_outline():
     with pytest.raises(ValueError, match="not on the outline"):
         ds.Polygon(ds.QUARTER_KNOTS_MM).length_to((0.0, 0.0))
+
+
+def test_sharp_point_sides_meet_where_their_profiles_cross():
+    """Alternative 5's corner at 15 mm along the span: each side's profile read there."""
+    assert ds.nu_at_mm(ds.SHARP_TOP_DEG, 15.0) == pytest.approx(48.72, abs=0.005)
+    assert ds.nu_at_mm(ds.SHARP_SIDE_DEG, 15.0) == pytest.approx(48.35, abs=0.005)
+    for deg in (ds.SHARP_TOP_DEG, ds.SHARP_SIDE_DEG):
+        prof = ds.side_profile_mm(deg)
+        assert prof[0] == pytest.approx([0.0, 50.0])
+        assert prof[-1] == pytest.approx([50.0, 40.0])

@@ -137,6 +137,7 @@ SCRIPTS = {
         "partly_set_export.svg",
         "partly_set_spans.svg",
         "revolved_off_axis.svg",
+        "sharp_to_round.svg",
     ),
     "draw_oml_layout_stations": (
         "cap_direction.svg",

@@ -951,8 +951,20 @@
    "reason": "OQ-DES-OML79's measured distances, in mm as the document gives them",
    "unit": "record"
   },
+  "draw_oml_layout_spans.HALF_ARC_WEIGHT": {
+   "reason": "a rational quadratic's middle weight, cos of half its 45 degree arc",
+   "unit": "none"
+  },
   "draw_oml_layout_spans.IMG_DIR": {
    "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_layout_spans.SOFTEN_AT": {
+   "reason": "the fractions of the span at which the figure draws the section",
+   "unit": "none"
+  },
+  "draw_oml_layout_spans.SOFTEN_HOLD": {
+   "reason": "the fraction of the span over which alternative 3 keeps the corner square",
    "unit": "none"
   },
   "draw_oml_layout_spans.SPREAD_CIRCLE_M": {
@@ -4583,7 +4595,7 @@
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' units, in a declared presentation module"
   },
   "draw_oml_layout_spans": {
-   "allowed": 27,
+   "allowed": 42,
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' mm, in a declared presentation module"
   },
   "draw_oml_layout_stations": {

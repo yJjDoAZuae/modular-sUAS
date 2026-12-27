@@ -5991,6 +5991,7 @@ judged (§6).
 | OQ-DES-OML101 | How is a Cobra built where its section exponent passes from 2 to above it, and the curvature on the axes drops to zero? | Blocking IP-OML-113 |
 | OQ-DES-OML102 | How is a Cobra built where its section exponent leaves 1, and its sharp corners become rounded ones? | Blocking IP-OML-114 |
 | OQ-DES-OML103 | How is a section lofted where an inward angle moves its points farther than the radius of its tightest curve, so that the surface would fold over itself? | Blocking IP-OML-117 |
+| OQ-DES-OML104 | Along a span from a square corner to a round one, where does the corner become smooth: at once, only at the round station, or at a place the designer sets? | Not blocking |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -12087,10 +12088,11 @@ along the two normals can always both be met, since the two normals point in dif
 The parts along the body must be equal.
 
 *Why the parts along the body must agree.* That comes from how the loft builds the surface, not
-from the shape. Each span is one surface whose control points are carried from station to station
-by the same lengthwise curves, all with the same lengthwise parameter $u$ (§3.3 item 8). The two
-sides at a corner are neighboring columns of that one control net, and the corner edge is the line
-between them, so both sides reach each point of the edge at the same $u$. That point has one place
+from the shape. Every control point of a span is carried from station to station by a lengthwise
+curve, all with the same lengthwise parameter $u$ ([§2.4 item 8](#8-the-surface-is-built-control-point-by-control-point),
+which the FreeCAD loft follows patch by patch). The two sides at a corner are neighboring patches,
+and the corner edge is the one lengthwise curve they share, so both sides reach each point of the
+edge at the same $u$. That point has one place
 along the body, and the part of $\mathbf{E}$ along the body is what sets how that place moves with
 $u$. The shape does not need it: the two sides, each built exactly as its controls set it, still
 meet along a curve, and a solid only needs its two faces to share that curve, however each face is
@@ -12231,8 +12233,10 @@ panel C shows each alternative on the worked example. The measured moves are in 
    in general. OpenCASCADE holds it as a fitted B-spline of degree 5 to 7 with 18 to 26 poles and a
    declared tolerance of 0.005 mm, while the faces stay exact. That is a fit of exact geometry, at
    the edges only. The span also stops being one surface around the body: each side becomes its
-   own face, trimmed at the corner, where OpenVSP's surface and §3.3 item 8 are one control net.
-   *Prerequisites.* Spans with such corners built side by side instead of as one control net:
+   own face, trimmed at the corner, where today every patch meets its neighbor along a shared
+   lengthwise curve, as OpenVSP's surface does.
+   *Prerequisites.* Spans with such corners built side by side instead of on shared lengthwise
+   curves:
    each side's surface extended past the corner (exact, since its patch is a polynomial in its
    parameter around the body and extends by evaluating it past its ends), the solid made from the
    sides' half-spaces or by trimming each face at the meeting curve, and the export and the
@@ -12243,7 +12247,7 @@ panel C shows each alternative on the worked example. The measured moves are in 
 Alternative 1, with alternative 5 as the choice if a fitted edge is acceptable. Alternative 1
 moves the sides least of the alternatives that keep every edge exact, by hundredths of a millimeter
 in nearly every case and by 0.14 mm on the harshest blank body. It works at every angle and with
-blank controls, keeps the span one control net, and treats the part along the body as the speeds
+blank controls, keeps every patch on lengthwise curves shared with its neighbors, and treats the part along the body as the speeds
 are treated: the joined sides share the mean. Alternative 5 is the more faithful geometry, moving
 no side at all, and differs from alternative 1's corner by only 0.010 to 0.078 mm. It is not
 recommended only because its edges are fitted by the kernel rather than exact, which every other
@@ -15907,6 +15911,165 @@ it does not see the fold on four bodies that only just fold, so it covers 24. Al
 
 *2026-12-20.* Four of the sections, at 0°, 10° and 20°, were built in FreeCAD 1.1.3 and cut by seven boxes ([oml103_folded_cuts.csv](../data/oml103_folded_cuts.csv)). `isValid` passed all twelve. FreeCAD's fuller check, `check(True)`,
 reported a surface crossing itself on each of the eight that fold and on none of the other four. The alternatives have not been tried on the slewed tip, where the directions and not a radius are the cause.
+
+### OQ-DES-OML104 — Where a corner that is square at one station and round at the next becomes smooth — OPEN
+
+**Problem**
+
+*Square and round corners.* A station is a cross-section of the body at a set place along it. A
+`rounded_rectangle` section has a corner radius $r$ (m). With $r = 0$ its corners are *square*: the
+outline turns through 90° at a point, the corner point $C$. With $r > 0$ each corner is a quarter
+circle joined smoothly to the two sides at its *tangent points*. Between two stations the surface is
+lofted: every cross-section in between is found from the two stations' sections.
+
+*What the loft does now.* The loft joins the two stations point by point. Each point of one
+station's outline is joined to the point at the same place on the other's outline, and the section
+at a fraction $s$ of the way along the span ($s$ = 0 at the first station, 1 at the second) is a
+weighted mean of the two:
+
+$$
+\mathbf{P}(s, v) = \bigl(1 - g(s)\bigr)\,\mathbf{A}(v) + g(s)\,\mathbf{B}(v),
+\qquad g(s) = 10s^3 - 15s^4 + 6s^5 ,
+$$
+
+where $\mathbf{A}(v)$ and $\mathbf{B}(v)$ are the two stations' outlines, $v$ runs along the
+outline, and $g$ is the loft's spread from 0 to 1 along the span. That is the case where every
+control leaves along the body; angles and curvatures add terms of the same form. A square corner is
+the corner piece shrunk to its point: $\mathbf{A}(v) = C$ for every $v$ in the corner. The round
+corner is $\mathbf{B}(v) = Q + r(\cos\varphi, \sin\varphi)$, with $Q$ its center and φ running
+through 90°. So the corner of the section at $s$ is
+
+$$
+\mathbf{P}(s, v) = \bigl(1 - g\bigr)\,C + g\,Q + g\,r\,(\cos\varphi, \sin\varphi) ,
+$$
+
+a quarter circle of radius $g(s)\,r$. The corner is square only at the square station. Everywhere
+else it is round, with a radius that grows from zero. OpenVSP's loft also joins points at the same
+place on the two outlines (§3.7).
+
+*Why this is a question.* A designer may want something else, and the definition offers no way to
+ask for it. There are three places the corner could become smooth:
+
+- at once, leaving the square station, as now;
+- only at the round station, the edge staying sharp but less so along the span;
+- at a place in between, the corner staying square up to it and rounding after it.
+
+A designer can get something like the third today by adding a station with square corners at that
+place. But a station fixes the whole section there, not only the corner, so its sides and controls
+must be set to match what the span would have built. Nothing reaches the second.
+
+*Worked example.* A 100 mm square with square corners, 60 mm from the same square with 15 mm
+corners, every control along the body, so that the sides stay flat and parallel. The corner's
+radius as the loft builds it now:
+
+| Distance from the square station | 15 mm ($s$ = 0.25) | 30 mm ($s$ = 0.5) | 45 mm ($s$ = 0.75) |
+| --- | --- | --- | --- |
+| $g(s)$ | 0.104 | 0.5 | 0.896 |
+| Corner radius, $g(s) \times$ 15 mm | 1.55 mm | 7.50 mm | 13.45 mm |
+
+By 15 mm along, a quarter of the way, the corner is already a 1.55 mm round.
+
+![a square corner becoming round along a span: the corner of the section at five places under each alternative, the corner radius, and the turn at the corner](img/oml_layout/sharp_to_round.svg)
+
+*What is affected.* Every span between a station with square corners (a `rounded_rectangle` of
+radius 0, or a polygon vertex) and one whose corner there is round. Spans whose corners are square
+at both stations, or round at both, are not affected. Neither are today's nose and tail, which have
+no square corners. Where the round station's sides lean, the crease of
+[OQ-DES-OML94](#open-questions) comes on top of this question. Both are measured here with parallel
+sides.
+
+**Alternatives**
+
+1. **At once, as now.** The corner rounds from the square station on, its radius $g(s)\,r$ growing
+   from zero.
+   *Benefits.* Nothing changes. Every edge is exact. It is what the loft builds and the export
+   writes today, with no field that OpenVSP lacks.
+   *Drawbacks.* A designer cannot keep the corner sharp beyond the square station except by adding
+   stations, which fix more than the corner.
+   *Prerequisites.* None.
+2. **A crease fading to the round station.** At the square station the corner piece is the last
+   $r$ of each side, two straight pieces meeting at $C$. At the round station it is the two halves
+   of the arc, meeting at its middle $M$. Each half is blended with the loft's spread, as in the
+   equation above, so the two halves meet along a crease from $C$ to $M$. In the section, the crease
+   turns through 90° at the square station and through nothing at the round one:
+
+   | Distance from the square station | 0 | 15 mm | 30 mm | 45 mm | 54 mm | 60 mm |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | Turn at the crease | 90° | 82.8° | 49.4° | 10.3° | 0.8° | 0° |
+
+   The turn is the angle between the two halves' tangents where they meet. Each tangent is the
+   spread of the two stations' tangents there, $(1 - g)\,\mathbf{a} + g\,\mathbf{b}$, with
+   $\mathbf{a}$ along the side and $\mathbf{b}$ along the arc at $M$.
+   *Benefits.* The edge stays sharp the whole way and softens steadily. Each half is an exact
+   rational surface of degree 2 around the corner and 5 along the span. The sides are not moved:
+   in the example they are the same flat faces at every place.
+   *Drawbacks.* The corner moves from today's by up to 0.88 mm in the example, at mid-span. OpenVSP
+   cannot hold a crease that fades, so the export could only approximate it with added free-form
+   stations, and that error has not been measured.
+   *Prerequisites.* A definition field to ask for it. The export's added free-form stations able to
+   carry a sharp point.
+3. **Square to a set place, then round.** A new field on the span gives, for each corner, the
+   fraction $f$ of the span over which the corner stays square. The corner's blend uses
+   $g\bigl((s - f)/(1 - f)\bigr)$ for $s > f$, and is square for $s \le f$. So the corner rounds over
+   the rest of the span as alternative 1 rounds over the whole. With $f$ = 0.5 in the example, the
+   corner is square for 30 mm and 7.50 mm round at 45 mm.
+   *Benefits.* The place is the designer's to set. With $f$ = 0 it is alternative 1. The blend's
+   first and second derivatives are zero where it starts, so the surface is curvature continuous
+   across that place. It is exact: a knot at $f$ in the corner's lengthwise B-spline, or a separate
+   face. In the example it is the same surface as adding a square station at $f$ (alternative 4),
+   so it can be written to OpenVSP that way.
+   *Drawbacks.* The corner moves from today's by up to 3.1 mm in the example, at the place the
+   rounding starts. A field that OpenVSP does not have, held in the export as an added station. That
+   the added station reproduces it exactly where the sides taper has not been measured.
+   *Prerequisites.* The definition field (the schema, [oml_definition.md](../schemas/oml_definition.md)).
+   The export writing it as an added square-cornered station.
+4. **Stations added by hand.** No new field. A designer who wants the corner square to a place adds
+   a station with square corners there.
+   *Benefits.* Nothing new to build. OpenVSP holds it as it is.
+   *Drawbacks.* The added station fixes the whole section and its controls there, so the designer
+   must set them to keep the sides as the span would have built them. In the example that is easy,
+   since the sides are flat. Where the sides taper or bend it is not. A crease fading to the round
+   station (alternative 2) cannot be reached at all.
+   *Prerequisites.* None.
+5. **The designer chooses, per corner.** The definition offers alternatives 1, 2 and 3 for each
+   corner of a span whose corner is square at one end and round at the other, with 1 as the default.
+   *Benefits.* Each of the three places named above is available where it is wanted. An unchanged
+   definition, or one read from OpenVSP, builds exactly as now.
+   *Drawbacks.* Everything alternatives 2 and 3 need, and the export's approximation of
+   alternative 2.
+   *Prerequisites.* Those of alternatives 2 and 3.
+
+**Recommendation**
+
+Alternative 5. Where the corner becomes smooth is a choice about the shape of the body, as rounding
+a corner is, so it belongs with the designer rather than with the construction. Each of the three
+forms is exactly buildable in FreeCAD, and keeping alternative 1 as the default leaves every
+existing definition and every body read from OpenVSP as it is. If only one new form is wanted,
+alternative 3 is the cheaper: OpenVSP can hold it as an added station, which alternative 2 cannot.
+
+**Evidence**
+
+*2026-12-27.* The worked example built three ways in FreeCAD 1.1.3
+([oml104_solids.csv](../data/oml104_solids.csv)). A quarter of the body was built from exact
+rational Bézier faces, closed with planar sides, end faces and the two planes of symmetry. Each of
+the three is one valid closed solid, its corner faces of degree 2 around the corner and 5 along the
+span. Alternative 4 is the same surface as alternative 3 here, since the sides are flat.
+
+The section was then measured at places along the span
+([oml104_sharp_to_round.csv](../data/oml104_sharp_to_round.csv)). The corner's departure from
+alternative 1's is the largest distance between the two corners in the section, over the stretch
+from the side's tangent point round to the top's:
+
+| Distance from the square station | Alternative 1: radius | Alternative 2: turn at the crease | 2: from alternative 1 | Alternative 3: radius | 3: from alternative 1 |
+| --- | --- | --- | --- | --- | --- |
+| 6 mm | 0.13 mm | 89.4° | 0.04 mm | 0 | 0.05 mm |
+| 15 mm | 1.55 mm | 82.8° | 0.39 mm | 0 | 0.64 mm |
+| 30 mm | 7.50 mm | 49.4° | 0.88 mm | 0 | 3.11 mm |
+| 45 mm | 13.45 mm | 10.3° | 0.28 mm | 7.50 mm | 2.46 mm |
+| 54 mm | 14.87 mm | 0.8° | 0.02 mm | 14.13 mm | 0.31 mm |
+
+The loft's own section of this span was read at 15, 30 and 45 mm. Its corner radius matches
+alternative 1's formula within 0.0001 mm, so alternative 1 is what is built now.
 
 ## Test Strategy
 

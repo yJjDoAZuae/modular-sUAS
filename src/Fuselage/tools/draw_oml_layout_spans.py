@@ -11,6 +11,8 @@
     sides, and the directions the loft finds for its blank right side.
   * `revolved_off_axis.svg` (OQ-DES-OML80) -- revolved halves that end off the axis or dip
     across it, and a ring too small for its section, with the volumes each way.
+  * `sharp_to_round.svg` (OQ-DES-OML104) -- a span from a square corner to a round one: the
+    corner along the span under each alternative, its radius, and the turn at the corner.
 
 OML76, OML77 and OML79 draw what `oml.loft` builds for bodies made through the definition
 reader; OML78 and OML80's first two panels are schematic, as their captions say. Lengths are
@@ -573,12 +575,180 @@ def fig_revolved_off_axis(out: Path) -> Path:
     return svg.save(out, "revolved_off_axis.svg")
 
 
+# ---------------------------------------------------------------- OML104
+#: The span: a 100 mm square with square corners, then the same square with 15 mm corners, 60 mm
+#: on, every control along the axis, so the sides stay flat and parallel (m).
+SOFTEN_WIDTH_M, SOFTEN_CORNER_M, SOFTEN_SPAN_M = 0.1, 0.015, 0.06
+#: Alternative 3's corner stays sharp over this fraction of the span, then rounds.
+SOFTEN_HOLD = 0.5
+#: The places along the span that the figure draws (fractions of the span).
+SOFTEN_AT = (0.0, 0.25, 0.5, 0.75, 1.0)
+
+
+def soften_body() -> od.Segment:
+    """The span as the definition reader takes it: what `oml.loft` builds is alternative 1."""
+    return bodies.body(
+        bodies.rounded_rectangle(SOFTEN_WIDTH_M, SOFTEN_WIDTH_M, 0.0),
+        bodies.rounded_rectangle(SOFTEN_WIDTH_M, SOFTEN_WIDTH_M, SOFTEN_CORNER_M),
+        spacing_m=SOFTEN_SPAN_M,
+    )
+
+
+def lofted_quadrant_mm(s: float) -> np.ndarray:
+    """The section the loft builds at fraction s of the span, the quadrant toward +y and +z
+    (y, z in mm), ordered from the right side round to the top."""
+    patches = loft.span_patches(soften_body(), 0)
+    pts = np.array([loft.patch_point(q, s, u) for q in patches for u in np.linspace(0, 1, 121)])
+    yz = pts[:, 1:] * 1000
+    yz = yz[(yz[:, 0] > -1e-9) & (yz[:, 1] > -1e-9)]
+    order = np.argsort(np.arctan2(yz[:, 1], yz[:, 0]))
+    return yz[order]
+
+
+def _rational_quadratic(poles: np.ndarray, middle_weight: float, n: int = 61) -> np.ndarray:
+    v = np.linspace(0, 1, n)[:, None]
+    b = np.hstack([(1 - v) ** 2, 2 * v * (1 - v) * middle_weight, v**2])
+    return (b @ poles) / b.sum(1, keepdims=True)
+
+
+def _crease_pieces_mm() -> tuple[tuple[np.ndarray, ...], tuple[np.ndarray, ...]]:
+    """Alternative 2's two corner pieces at each station, as rational quadratics' poles (mm).
+    At the square station each piece is the last corner radius of a side, ending at the
+    corner C; at the round station each is half the corner arc, ending at its middle M."""
+    h, r = SOFTEN_WIDTH_M * 500, SOFTEN_CORNER_M * 1000
+    c, t_side, t_top = np.array([h, h]), np.array([h, h - r]), np.array([h - r, h])
+    m = np.array([h - r, h - r]) + r * np.array([1.0, 1.0]) / math.sqrt(2)
+    k = r * math.tan(math.radians(22.5))
+    square = (np.array([t_side, (t_side + c) / 2, c]), np.array([c, (c + t_top) / 2, t_top]))
+    round_ = (np.array([t_side, [h, h - r + k], m]), np.array([m, [h - r + k, h], t_top]))
+    return square, round_
+
+
+#: The middle weight of a rational quadratic that draws a 45 degree arc exactly.
+HALF_ARC_WEIGHT = math.cos(math.radians(22.5))
+
+
+def crease_quadrant_mm(s: float) -> np.ndarray:
+    """Alternative 2's section at fraction s: the sides as at both stations, and the two corner
+    pieces blended point by point with the loft's quintic spread."""
+    g = smoothstep(s)
+    square, round_ = _crease_pieces_mm()
+    h = SOFTEN_WIDTH_M * 500
+    pieces = [(1 - g) * _rational_quadratic(a, HALF_ARC_WEIGHT)
+              + g * _rational_quadratic(b, HALF_ARC_WEIGHT) for a, b in zip(square, round_, strict=True)]  # fmt: skip
+    return np.vstack([[[h, 0.0]], pieces[0], pieces[1], [[0.0, h]]])
+
+
+def crease_angle_deg(s: float) -> float:
+    """Alternative 2's crease at fraction s: the turn between the two pieces' tangents where
+    they meet, in the section."""
+    g = smoothstep(s)
+    square, round_ = _crease_pieces_mm()
+
+    def end_tangent(poles: np.ndarray, at_end: bool) -> np.ndarray:
+        # a rational quadratic with end weights 1 leaves its ends at 2 w (P1 - P0)
+        return 2 * HALF_ARC_WEIGHT * ((poles[2] - poles[1]) if at_end else (poles[1] - poles[0]))
+
+    a = (1 - g) * end_tangent(square[0], True) + g * end_tangent(round_[0], True)
+    b = (1 - g) * end_tangent(square[1], False) + g * end_tangent(round_[1], False)
+    cos = float(a @ b) / float(np.linalg.norm(a) * np.linalg.norm(b))
+    return math.degrees(math.acos(min(1.0, max(-1.0, cos))))
+
+
+def held_fraction(s: float) -> float:
+    """Alternative 3: where along today's rounding the section at s is. Sharp up to the hold,
+    then the whole rounding over the rest of the span."""
+    return 0.0 if s <= SOFTEN_HOLD else (s - SOFTEN_HOLD) / (1 - SOFTEN_HOLD)
+
+
+def corner_radius_mm(s: float) -> float:
+    """Alternative 1's corner radius at fraction s: the loft blends the point C with the arc,
+    (1 - g) C + g arc(v), which is an arc of radius g r."""
+    return smoothstep(s) * SOFTEN_CORNER_M * 1000
+
+
+def fig_sharp_to_round(out: Path) -> Path:
+    svg = _page(900, 820, "Where a corner that is square at one station and round at the next "
+                "becomes smooth")  # fmt: skip
+    span_mm, r_mm = SOFTEN_SPAN_M * 1000, SOFTEN_CORNER_M * 1000
+    svg.notes((20, 26), (f"A. The corner of the section at five places along the span: a "
+                         f"{SOFTEN_WIDTH_M * 1000:g} mm square with square corners,",
+                         f"then the same square with {r_mm:g} mm corners, {span_mm:g} mm on"),
+              "klbl", step=16)  # fmt: skip
+    styles = ("ink thick", "teal", "purple", "red", "ink thick dash")
+    views = (
+        ("1. Rounds at once (today's loft)", lofted_quadrant_mm),
+        ("2. Crease fades to the round station", crease_quadrant_mm),
+        (f"3. Sharp for {SOFTEN_HOLD * span_mm:g} mm, then rounds",
+         lambda s: lofted_quadrant_mm(held_fraction(s))),
+    )  # fmt: skip
+    for i, (name, section) in enumerate(views):
+        left = 70 + 285 * i
+        ax = Axes(svg, (left, 96, 220, 220), (30.0, 52.0), (30.0, 52.0))
+        ax.frame()
+        ax.x_ticks((30, 40, 50))
+        ax.y_ticks((30, 40, 50))
+        svg.text((left, 82), name, "klbl")
+        with svg.clip((left, 96), 220, 220):
+            for s, cls in zip(SOFTEN_AT, styles, strict=True):
+                yz = section(s)
+                ax.series(yz[:, 0], yz[:, 1], cls)
+    svg.text((70 + 110, 354), "y, across toward the side (mm)", "lbl", "middle")
+    svg.text((70 + 285 * 2 + 110, 354), "x = 15 and 30 mm lie on the square", "lbl", "middle")
+    svg.text((20, 86), "z (mm)", "lbl")
+    x0 = 70.0
+    for s, cls in zip(SOFTEN_AT, styles, strict=True):
+        label = f"x = {s * span_mm:g} mm"
+        if s == 0.0:
+            label += " (square station)"
+        elif s == 1.0:
+            label += " (round station)"
+        svg.line((x0, 382), (x0 + 24, 382), cls)
+        svg.text((x0 + 30, 386), label, "lbl")
+        x0 += 60 + 7.0 * len(label)
+
+    svg.text((20, 418), "B. How the corner changes along the span", "klbl")
+    xs = np.linspace(0.0, 1.0, 241)
+    rad = Axes(svg, (70, 470, 330, 180), (0.0, span_mm), (0.0, 16.0))
+    rad.axes((0, 15, 30, 45, 60), (0, 5, 10, 15), "x, along the span (mm)",
+             "corner radius (mm)")  # fmt: skip
+    rad.series(xs * span_mm, [corner_radius_mm(s) for s in xs], "ink thick")
+    rad.series(xs * span_mm, [corner_radius_mm(held_fraction(s)) for s in xs], "ink thin")
+    rad.end_label(span_mm * 0.42, corner_radius_mm(0.42), "1", "klbl", -14, -4)
+    rad.end_label(span_mm * 0.75, corner_radius_mm(held_fraction(0.75)), "3", "klbl", 8, 10)
+    svg.text((rad.left + 8, rad.top + 14), "2 has no radius: its corner is a crease", "lbl")
+
+    ang = Axes(svg, (520, 470, 330, 180), (0.0, span_mm), (0.0, 100.0))
+    ang.axes((0, 15, 30, 45, 60), (0, 30, 60, 90), "x, along the span (mm)",
+             "turn of the section at the corner (°)")  # fmt: skip
+    ang.series([0.0, 0.0, span_mm], [90.0, 0.0, 0.0], "ink thick")
+    ang.series(xs * span_mm, [crease_angle_deg(s) for s in xs], "ink thick dash")
+    hold = SOFTEN_HOLD * span_mm
+    ang.series([0.0, hold, hold, span_mm], [90.0, 90.0, 0.0, 0.0], "ink thin")
+    ang.end_label(2.0, 45.0, "1", "klbl", 4, 4)
+    ang.end_label(0.62 * span_mm, crease_angle_deg(0.62), "2", "klbl", 6, -4)
+    ang.end_label(hold, 70.0, "3", "klbl", 6, 4)
+    svg.notes(
+        (20, 738),
+        ("In B the numbers name the alternatives. 1 is what the loft builds now: the corner is "
+         "an arc whose radius grows",
+         "from zero, so it is smooth everywhere but at the square station. 2 keeps a crease "
+         "whose turn shrinks to nothing",
+         f"at the round station. 3 keeps the corner square for {hold:g} mm, then rounds it over "
+         "the rest of the span as 1 does",
+         "over the whole. The sides are flat and parallel in all three."),
+        step=16,
+    )  # fmt: skip
+    return svg.save(out, "sharp_to_round.svg")
+
+
 FIGURES = (
     fig_crease_along_span,
     fig_circle_spread,
     fig_partly_set_spans,
     fig_partly_set_export,
     fig_revolved_off_axis,
+    fig_sharp_to_round,
 )
 
 

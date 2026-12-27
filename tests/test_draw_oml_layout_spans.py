@@ -68,3 +68,29 @@ def test_ring_volumes():
     sweep = 2 * math.pi * area * beyond
     assert sweep == pytest.approx(10_367, abs=0.5)
     assert ds.RING_BUILT_MM3 - signed == pytest.approx(sweep, abs=1)
+
+
+@pytest.mark.parametrize(("s", "radius_mm"), [(0.25, 1.553), (0.5, 7.5), (0.75, 13.447)])
+def test_sharp_to_round_loft_rounds_at_once(s, radius_mm):
+    """The loft blends the square corner's point with the round corner's arc, so the corner is an
+    arc of radius g(s) r: measured on the section the loft builds, by how far it cuts in along
+    the diagonal, r (sqrt 2 - 1)."""
+    yz = ds.lofted_quadrant_mm(s)
+    half = ds.SOFTEN_WIDTH_M * 500
+    cut = half * math.sqrt(2) - max(yz.sum(1)) / math.sqrt(2)
+    assert cut / (math.sqrt(2) - 1) == pytest.approx(radius_mm, abs=0.002)
+    assert ds.corner_radius_mm(s) == pytest.approx(radius_mm, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    ("s", "turn_deg"), [(0.0, 90.0), (0.25, 82.75), (0.5, 49.45), (0.75, 10.25), (1.0, 0.0)]
+)
+def test_sharp_to_round_crease_fades(s, turn_deg):
+    assert ds.crease_angle_deg(s) == pytest.approx(turn_deg, abs=0.005)
+
+
+def test_sharp_to_round_hold_keeps_the_corner_square_then_rounds():
+    assert ds.held_fraction(0.3) == 0.0
+    assert ds.held_fraction(ds.SOFTEN_HOLD) == 0.0
+    assert ds.held_fraction(0.75) == pytest.approx(0.5)
+    assert ds.held_fraction(1.0) == pytest.approx(1.0)

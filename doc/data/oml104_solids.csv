@@ -1,0 +1,7 @@
+# A span from a square corner to a round one, built three ways, measured 2026-12-27 for oml.md OQ-DES-OML104.
+# A quarter of a 100 mm square body with square corners, 60 mm from the same square with 15 mm corners, every control along the axis (flat, parallel sides). Alternative 1: the corner rounds at once (what oml.loft builds); 2: a crease fading to the round station; 3: square for 30 mm, then rounding as 1 over the rest.
+# Each built in FreeCAD 1.1.3 from exact rational Bezier faces, closed with planar sides, caps and symmetry planes. kind: the alternative. corner_degree_around and _along: the corner faces' degrees.
+kind,valid,closed,volume_mm3,faces,corner_degree_around,corner_degree_along
+1,True,True,148864.979,7,2,5
+2,True,True,148575.128,8,2,5
+3,True,True,149432.490,7,2,5

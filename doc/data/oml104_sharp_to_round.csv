@@ -1,0 +1,11 @@
+# A span from a square corner to a round one, built three ways, measured 2026-12-27 for oml.md OQ-DES-OML104.
+# A quarter of a 100 mm square body with square corners, 60 mm from the same square with 15 mm corners, every control along the axis (flat, parallel sides). Alternative 1: the corner rounds at once (what oml.loft builds); 2: a crease fading to the round station; 3: square for 30 mm, then rounding as 1 over the rest.
+# u: the fraction of the span from the square station. radius_mm: the corner arc's radius in the section; crease_deg: the turn between alternative 2's two pieces where they meet in the section; from_alt1_mm: the largest distance between that alternative's corner and alternative 1's in the section, over the stretch from the side's 35 mm point round to the top's.
+u,alt1_radius_mm,alt2_crease_deg,alt3_radius_mm,alt2_from_alt1_mm,alt3_from_alt1_mm
+0.0,0.000,90.00,0.000,0.000,0.000
+0.1,0.128,89.42,0.000,0.037,0.053
+0.25,1.553,82.75,0.000,0.390,0.643
+0.5,7.500,49.45,0.000,0.884,3.107
+0.75,13.447,10.25,7.500,0.278,2.463
+0.9,14.872,0.84,14.131,0.024,0.307
+1.0,15.000,0.00,15.000,0.000,0.000
