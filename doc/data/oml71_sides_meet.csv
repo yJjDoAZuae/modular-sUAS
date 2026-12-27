@@ -1,0 +1,11 @@
+# Alternative 5 of oml.md OQ-DES-OML71, measured 2026-12-27: each side exactly as its controls set it, the corner edge where the two sides meet.
+# The span of oml71_sharp_point_curvature.csv (100 mm square to 80 mm square 50 mm on, square corners, strengths scaled to equal speeds). Each side is built in FreeCAD 1.1.3 as an exact Bezier face (its quintic profile swept along its edge) extended past the corner; the solid is the common of the four sides' half-spaces, so OpenCASCADE finds each corner edge. edge_tolerance_mm: the tolerance OpenCASCADE gives the edge. edge_from_meeting_curve_mm: the largest distance, at 201 points, of the edge from the true meeting curve (each side's profile read at the same place along the body). alt1_corner_from_meeting_curve_mm: how far alternative 1's shared corner curve lies from it.
+case,curvature_K,alternative,top_move_mm,side_move_mm,solid_valid,closed,faces,edge_tolerance_mm,edge_from_meeting_curve_mm,alt1_corner_from_meeting_curve_mm,edge_curve
+top -2.0 sides -5.0,0.5,5 sides meet,0,0,True,True,6,5.00e-03,3.66e-05,0.0097,BSplineCurve degree 5 poles 26
+top -2.0 sides -5.0,1.0,5 sides meet,0,0,True,True,6,5.00e-03,4.80e-05,0.0200,BSplineCurve degree 5 poles 22
+top -3.0 sides -15.0,0.5,5 sides meet,0,0,True,True,6,5.00e-03,1.19e-05,0.0300,BSplineCurve degree 5 poles 18
+top -3.0 sides -15.0,1.0,5 sides meet,0,0,True,True,6,5.00e-03,1.44e-05,0.0629,BSplineCurve degree 7 poles 26
+top 0.0 sides -5.0,0.5,5 sides meet,0,0,True,True,6,5.00e-03,1.84e-05,0.0170,BSplineCurve degree 5 poles 26
+top 0.0 sides -5.0,1.0,5 sides meet,0,0,True,True,6,5.00e-03,1.17e-05,0.0350,BSplineCurve degree 5 poles 26
+top 5.0 sides -5.0,0.5,5 sides meet,0,0,True,True,6,5.00e-03,3.19e-05,0.0384,BSplineCurve degree 5 poles 26
+top 5.0 sides -5.0,1.0,5 sides meet,0,0,True,True,6,5.00e-03,2.23e-05,0.0781,BSplineCurve degree 5 poles 26

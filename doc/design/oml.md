@@ -5959,7 +5959,7 @@ judged (§6).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML71 | Where two sides meet at a square corner and their second derivatives, set or found for blank controls, have different parts along the body, what one second derivative does the corner's edge take? | Blocking IP-OML-73, IP-OML-105 |
+| OQ-DES-OML71 | Where two sides meet at a square corner and their second derivatives, set or found for blank controls, have different parts along the body, what one second derivative does the corner's edge take, or is the edge where the two sides as set meet? | Blocking IP-OML-73, IP-OML-105 |
 | OQ-DES-OML72 | Are OpenVSP's general fuselage, file and pilot-view sections held as types of their own or as the free-form types that are the same curves? | Blocking IP-OML-74 |
 | OQ-DES-OML73 | Is a rounded joint between two curved segments the arc of its radius tangent to both, or OpenVSP's pair of cubics? | Blocking IP-OML-75 |
 | OQ-DES-OML75 | With what tip is a section that has a cusp lofted: the cusp as drawn, one opened slightly, or one cut off? | Blocking IP-OML-79 |
@@ -12084,7 +12084,17 @@ surface there when its part along the body and its part along that side's normal
 own (the derivation is in
 [oml_loft.md §4.5](../algorithms/oml_loft.md#45-a-direction-shared-at-a-sharp-point)). The parts
 along the two normals can always both be met, since the two normals point in different directions.
-The parts along the body must simply be equal.
+The parts along the body must be equal.
+
+*Why the parts along the body must agree.* That comes from how the loft builds the surface, not
+from the shape. Each span is one surface whose control points are carried from station to station
+by the same lengthwise curves, all with the same lengthwise parameter $u$ (§3.3 item 8). The two
+sides at a corner are neighboring columns of that one control net, and the corner edge is the line
+between them, so both sides reach each point of the edge at the same $u$. That point has one place
+along the body, and the part of $\mathbf{E}$ along the body is what sets how that place moves with
+$u$. The shape does not need it: the two sides, each built exactly as its controls set it, still
+meet along a curve, and a solid only needs its two faces to share that curve, however each face is
+parameterized. Alternative 5 builds the corner that way.
 
 For $\mathbf{D}$ that is settled (§3.3, OQ-DES-OML59). Each side joined to another through a sharp
 point has its strength scaled so that its speed along the body, $\ell S\cos\theta$, is the mean of
@@ -12096,7 +12106,7 @@ Where two joined sides leave at different angles and have a curvature, their par
 along the body, $-\ell K\sin\theta$, differ, and no one $\mathbf{E}$ fits both sides as they are
 set.
 
-![a square corner seen along the body; each side's lengthwise curve side-on, with its first and second derivatives; and the part of the second derivative along the body under each alternative](img/oml_layout/sharp_point_second_derivative.svg)
+![a square corner seen along the body; each side's lengthwise curve side-on, with its first and second derivatives; the part of the second derivative along the body under each alternative; and alternative 5's corner, where the two sides' profiles cross](img/oml_layout/sharp_point_second_derivative.svg)
 
 *Worked example.* A span from a 100 mm square to an 80 mm square 50 mm further on, both with square
 corners. ℓ = 50.99 mm: the 50 mm span combined with the 10 mm change in half width. The top and
@@ -12146,6 +12156,10 @@ IP-OML-64 showed have the same conflict, and far more often. The alternatives ar
 
 *Re-posed 2026-12-21: rewritten to stand alone, with the mathematics, a worked example and a figure.
 The question, the alternatives and the measurements are unchanged.*
+
+*Re-posed 2026-12-27: alternative 5 added, the corner as the curve where the two sides as set meet,
+which the question had missed; the Problem now says that equal parts along the body are required by
+the loft's construction, not by the shape.*
 
 **Alternatives**
 
@@ -12201,14 +12215,41 @@ panel C shows each alternative on the worked example. The measured moves are in 
    it would leave sections of types the project supports (decided 2026-12-18) unbuildable with
    controls OpenVSP accepts.
    *Prerequisites.* None.
+5. **The sides meet where they are.** No shared $\mathbf{E}$ is made. Each side is built exactly as
+   its controls set it (with the strengths scaled to equal speeds, as decided), and the corner edge
+   is the curve where the two sides' surfaces meet. On a flat-wrap side, at each place $x$ along
+   the body the corner lies at the top's height $\nu_{\mathrm{top}}(x)$ and the side's width
+   $\nu_{\mathrm{side}}(x)$, each read from that side's own profile (the figure, panel D). The
+   edge leaves the station along the shared $\mathbf{D}$ already decided, since that is the line
+   where the two sides' planes meet, and its curvature follows from both sides' curvatures.
+   *Benefits.* No side moves at all, in any case: every side is exactly what its controls set. It
+   works at every angle, including a side at 0°, and with blank controls. In FreeCAD each of the
+   eight spans measured built as one valid closed solid, and the edge OpenCASCADE found lies within
+   0.00005 mm of the true meeting curve.
+   *Drawbacks.* The edge is not exact. Matching the two sides' places along the body means
+   inverting one side's profile, a polynomial of degree 5, so the meeting curve is not a NURBS curve
+   in general. OpenCASCADE holds it as a fitted B-spline of degree 5 to 7 with 18 to 26 poles and a
+   declared tolerance of 0.005 mm, while the faces stay exact. That is a fit of exact geometry, at
+   the edges only. The span also stops being one surface around the body: each side becomes its
+   own face, trimmed at the corner, where OpenVSP's surface and §3.3 item 8 are one control net.
+   *Prerequisites.* Spans with such corners built side by side instead of as one control net:
+   each side's surface extended past the corner (exact, since its patch is a polynomial in its
+   parameter around the body and extends by evaluating it past its ends), the solid made from the
+   sides' half-spaces or by trimming each face at the meeting curve, and the export and the
+   equivalence check taught to take faces trimmed that way.
 
 **Recommendation**
 
-Alternative 1. It moves the sides least in nearly every case measured, by hundredths of a
-millimeter, and by 0.14 mm on the harshest blank body. It works at every angle and with blank
-controls. It treats the part along the body as the speeds are treated: the joined sides share the
-mean. Alternative 3 moves sides that need no change, alternative 2 moves them by millimeters and
-cannot handle a side at 0°, and alternative 4 leaves bodies that OpenVSP builds unbuildable.
+Alternative 1, with alternative 5 as the choice if a fitted edge is acceptable. Alternative 1
+moves the sides least of the alternatives that keep every edge exact, by hundredths of a millimeter
+in nearly every case and by 0.14 mm on the harshest blank body. It works at every angle and with
+blank controls, keeps the span one control net, and treats the part along the body as the speeds
+are treated: the joined sides share the mean. Alternative 5 is the more faithful geometry, moving
+no side at all, and differs from alternative 1's corner by only 0.010 to 0.078 mm. It is not
+recommended only because its edges are fitted by the kernel rather than exact, which every other
+surface of the OML avoids. Alternative 3 moves sides that need no change, alternative 2 moves them
+by millimeters and cannot handle a side at 0°, and alternative 4 leaves bodies that OpenVSP builds
+unbuildable.
 
 **Evidence**
 
@@ -12242,6 +12283,30 @@ move of the top and of the sides, mm:
 | The same with $K = 0.3$ | 0.018, 0.015 | 1.76, 0.015 | 0.048, 0.031 |
 | The same with the curvature blank (curvature not required continuous) | 0.011, 0.011 | 1.21, 0.011 | 0.052, 0.033 |
 | The middle's top set at −20°, spans 40 and 90 mm | 0.12, 0.14 | cannot | 0.43, 0.25 |
+
+Under alternative 5 every side of these bodies keeps the profile its solve finds, so each move is
+zero by construction; their solids were not built.
+
+*2026-12-27.* Alternative 5 on the eight spans of the first table
+([oml71_sides_meet.csv](../data/oml71_sides_meet.csv)). Each side was built in FreeCAD as an exact
+Bézier face, its quintic profile swept along its edge and extended past the corner, and the solid
+as the common of the four sides' half-spaces, so that OpenCASCADE found each corner edge. The edge
+was then compared at 201 points with the true meeting curve, each side's profile read at the same
+place along the body.
+
+| Top angle, side angle, $K$ | Valid closed solid | Edge from the meeting curve, mm | Edge as held | Alternative 1's corner from the meeting curve, mm |
+| --- | --- | --- | --- | --- |
+| −2°, −5°, 0.5 | yes | 0.000037 | degree 5, 26 poles | 0.010 |
+| −2°, −5°, 1 | yes | 0.000048 | degree 5, 22 poles | 0.020 |
+| −3°, −15°, 0.5 | yes | 0.000012 | degree 5, 18 poles | 0.030 |
+| −3°, −15°, 1 | yes | 0.000014 | degree 7, 26 poles | 0.063 |
+| 0°, −5°, 0.5 | yes | 0.000018 | degree 5, 26 poles | 0.017 |
+| 0°, −5°, 1 | yes | 0.000012 | degree 5, 26 poles | 0.035 |
+| +5°, −5°, 0.5 | yes | 0.000032 | degree 5, 26 poles | 0.038 |
+| +5°, −5°, 1 | yes | 0.000022 | degree 5, 26 poles | 0.078 |
+
+No side moved. OpenCASCADE declared a tolerance of 0.005 mm on every edge, a hundred times what the
+fitted edges actually reach.
 
 ### OQ-DES-OML72 — Which definition types hold OpenVSP's general fuselage, file and pilot-view sections — OPEN
 

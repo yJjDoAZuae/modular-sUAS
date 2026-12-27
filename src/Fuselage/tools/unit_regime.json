@@ -935,6 +935,10 @@
    "reason": "OQ-DES-OML73's section as OpenVSP settings: m and degrees",
    "unit": "record"
   },
+  "draw_oml_layout_sections.SHARP_AT_MM": {
+   "reason": "where along the worked example's span panel D reads the two sides' profiles",
+   "unit": "mm"
+  },
   "draw_oml_layout_spans.ANGLE_DRAWN": {
    "reason": "how many times their size panel B's angles are drawn",
    "unit": "none"
@@ -4575,7 +4579,7 @@
    "reason": "page lengths, and chart ranges and label offsets in chord fractions, in a declared presentation module"
   },
   "draw_oml_layout_sections": {
-   "allowed": 58,
+   "allowed": 74,
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' units, in a declared presentation module"
   },
   "draw_oml_layout_spans": {

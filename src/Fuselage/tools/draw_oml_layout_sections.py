@@ -2,7 +2,8 @@
 
   * `sharp_point_second_derivative.svg` (OQ-DES-OML71) -- a square corner, each side's
     lengthwise curve side-on with its first and second derivatives, and the part of the second
-    derivative along the body under each alternative.
+    derivative along the body under each alternative; and alternative 5's corner, where the two
+    sides' profiles cross.
   * `general_section_types.svg` (OQ-DES-OML72) -- OpenVSP's general fuselage, file and
     pilot-view sections, sampled from OpenVSP.
   * `rounded_joint.svg` (OQ-DES-OML73) -- OpenVSP's round of a joint between two curved
@@ -63,6 +64,8 @@ def _page(w: float, h: float, title: str) -> Svg:
 #: leave at -2 deg, the sides at -5 deg, and every side has curvature strength K = 0.5.
 SHARP_SPAN_MM, SHARP_HALF_CHANGE_MM = 50.0, 10.0
 SHARP_TOP_DEG, SHARP_SIDE_DEG, SHARP_K = -2.0, -5.0, 0.5
+#: Where along the span panel D reads the two profiles (mm from the 100 mm station).
+SHARP_AT_MM = 15.0
 
 
 def sharp_length_mm() -> float:
@@ -90,8 +93,41 @@ def tipped_deg(theta_deg: float) -> float:
     return math.degrees(math.atan2(mean_along_mm(), e_normal_mm(theta_deg)))
 
 
+def _hermite5(s: np.ndarray) -> np.ndarray:
+    """The quintic Hermite basis: start point, start D, start E, end E, end D, end point."""
+    return np.array([
+        1 - 10 * s**3 + 15 * s**4 - 6 * s**5, s - 6 * s**3 + 8 * s**4 - 3 * s**5,
+        0.5 * (s**2 - 3 * s**3 + 3 * s**4 - s**5), 0.5 * (s**3 - 2 * s**4 + s**5),
+        -4 * s**3 + 7 * s**4 - 3 * s**5, 10 * s**3 - 15 * s**4 + 6 * s**5,
+    ])  # fmt: skip
+
+
+def side_profile_mm(theta_deg: float, count: int = 201) -> np.ndarray:
+    """A side's profile (x, nu) in the plane of x and its normal: the quintic Hermite of the
+    worked example's span, the same controls at both stations, its strength scaled so that the
+    joined sides' speeds along the body are their mean (OQ-DES-OML59) and its E as set. Rows run
+    from the 100 mm station to the 80 mm one."""
+    ell = sharp_length_mm()
+    speeds = [math.cos(math.radians(d)) for d in (SHARP_TOP_DEG, SHARP_SIDE_DEG)]
+    th = math.radians(theta_deg)
+    d = ell * (sum(speeds) / 2 / math.cos(th)) * np.array([math.cos(th), math.sin(th)])
+    e = ell * SHARP_K * np.array([-math.sin(th), math.cos(th)])
+    start = np.array([0.0, 50.0])
+    end = np.array([SHARP_SPAN_MM, 50.0 - SHARP_HALF_CHANGE_MM])
+    h = _hermite5(np.linspace(0.0, 1.0, count))
+    return (np.outer(h[0], start) + np.outer(h[1] + h[4], d) + np.outer(h[2] + h[3], e)
+            + np.outer(h[5], end))  # fmt: skip
+
+
+def nu_at_mm(theta_deg: float, x_mm: float) -> float:
+    """Where a side is, across the body, at the place x along it: its profile read at x, which
+    is what alternative 5 gives the corner."""
+    prof = side_profile_mm(theta_deg, 4001)
+    return float(np.interp(x_mm, prof[:, 0], prof[:, 1]))
+
+
 def fig_sharp_point_second_derivative(out: Path) -> Path:
-    svg = _page(900, 870, "The second derivative at a sharp point")
+    svg = _page(900, 1300, "The second derivative at a sharp point")
     svg.text((20, 26), "A. A station with square corners, seen looking along the body", "klbl")
     x0, y0, a = 60.0, 80.0, 140.0
     svg.path([(x0, y0), (x0 + a, y0), (x0 + a, y0 + a), (x0, y0 + a)], "ink thick", close=True)
@@ -173,6 +209,7 @@ def fig_sharp_point_second_derivative(out: Path) -> Path:
          f"K of the top ×{mean / top:.2f}, of the side ×{mean / side:.2f}"),
         ("3. No part along x", (0.0, 0.0), "each side's part along its normal kept"),
         ("4. Refused", None, "the station is refused, naming it and the two sides: no body is built"),
+        ("5. Sides meet", (top, side), "each side as set, with no shared E: the edge is where the sides meet (D)"),
     )  # fmt: skip
     for i, (name, parts, note) in enumerate(rows):
         y = 631 + 42 * i
@@ -191,11 +228,53 @@ def fig_sharp_point_second_derivative(out: Path) -> Path:
             svg.text((scale.x(t), y - 10), f"top {t:.3f}", "plbl", "middle")
             svg.dot((scale.x(s), y), "hred", 6)
             svg.text((scale.x(s), y - 10), f"side {s:.3f}", "gclbl", "middle")
-    y = 631 + 42 * 5 - 12
+            if note:
+                svg.text((scale.x(0), y + 18), note, "lbl")
+    y = 631 + 42 * len(rows) - 12
     for v in (0, 0.5, 1, 1.5, 2, 2.5):
         svg.line((scale.x(v), y - 4), (scale.x(v), y + 4), "axis")
         svg.text((scale.x(v), y + 18), f"{v:g}", "lbl", "middle")
     svg.text((scale.x(2.5) + 26, y + 18), "mm", "lbl")
+
+    svg.text((20, 916), "D. Alternative 5: each side keeps its own profile, and the corner is "
+             "where the two sides cross", "klbl")  # fmt: skip
+    at = SHARP_AT_MM
+    plot = Axes(svg, (90, 966, 380, 190), (0.0, SHARP_SPAN_MM), (39.0, 51.0))
+    plot.axes((0, 10, 20, 30, 40, 50), (40, 42, 44, 46, 48, 50),
+              "x, along the body (mm)", "ν, across the body from the axis (mm)")  # fmt: skip
+    plot.line((at, 39.0), (at, 51.0), "ghost")
+    nt, ns = nu_at_mm(SHARP_TOP_DEG, at), nu_at_mm(SHARP_SIDE_DEG, at)
+    for deg, cls, text, name, nu, label_nu in (
+        (SHARP_TOP_DEG, "teal", "plbl", "top", nt, 50.4),
+        (SHARP_SIDE_DEG, "red", "gclbl", "side", ns, 48.9),
+    ):  # fmt: skip
+        prof = side_profile_mm(deg)
+        plot.series(prof[:, 0], prof[:, 1], f"{cls} thick")
+        svg.dot(plot.at(at, nu), f"h{cls}", 5)
+        svg.callout(plot.at(at, nu), plot.at(27.0, label_nu),
+                    (f"{name}, θ = {deg:g}°: {nu:.2f} mm",), text,
+                    anchor="start")  # fmt: skip
+
+    lo, hi = 47.4, 49.6
+    sec = Axes(svg, (610, 966, 190, 190), (lo, hi), (lo, hi))
+    sec.axes((47.5, 48.5, 49.5), (47.5, 48.5, 49.5), "across, toward the side (mm)",
+             f"up, toward the top (mm), at x = {at:g} mm")  # fmt: skip
+    sec.line((lo, nt), (ns, nt), "teal thick")
+    sec.line((ns, lo), (ns, nt), "red thick")
+    sec.line((ns, nt), (hi, nt), "teal dash thin")
+    sec.line((ns, nt), (ns, hi), "red dash thin")
+    svg.dot(sec.at(ns, nt), "dotk", 4)
+    svg.text((sec.x(ns) + 8, sec.y(nt) - 8), "corner", "klbl")
+    svg.notes(
+        (20, 1222),
+        ("Left: the top's and the side's profiles, each as its own controls set it. Right: the "
+         "section at x = 15 mm, near its corner:",
+         "the top is the teal line at the top's height, the side the red line at the side's "
+         "width, and the corner is where they cross.",
+         "Alternatives 1 to 3 instead make the edge one lengthwise curve that both sides share, "
+         "which needs one part of E along x."),
+        step=16,
+    )  # fmt: skip
     return svg.save(out, "sharp_point_second_derivative.svg")
 
 
