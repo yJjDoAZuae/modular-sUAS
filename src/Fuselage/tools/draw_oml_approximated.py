@@ -376,7 +376,7 @@ def fig_kind_change(out: Path) -> Path:
     # A: curvature beside the top at 2 and just above it.
     svg.text((20, 26), "A. Curvature beside the top, exponent at or near 2", "klbl")
     reach = 0.02
-    chart = Axes(svg, (80, 60, 380, 190), (0.0, reach), (0.0, 1.2))
+    chart = Axes(svg, (80, 66, 380, 184), (0.0, reach), (0.0, 1.2))
     chart.axes(
         (0, 0.005, 0.01, 0.015, 0.02),
         (0.0, 1.0),
@@ -399,7 +399,7 @@ def fig_kind_change(out: Path) -> Path:
     # B: the top at 1 and just above it.
     svg.text((520, 26), "B. The top at an exponent of 1 and just above it", "klbl")
     r = 1e-4
-    chart = Axes(svg, (600, 60, 340, 190), (-r, r), (-r, 0.0))
+    chart = Axes(svg, (600, 66, 340, 184), (-r, r), (-r, 0.0))
     in_r = "{:g}".format  # ticks read in units of r, the axes' titles say so
     chart.axes(
         (-r, 0.0, r),

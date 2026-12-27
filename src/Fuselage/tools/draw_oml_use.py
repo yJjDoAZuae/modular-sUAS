@@ -213,7 +213,7 @@ def fig_wall_erosion(out: Path) -> Path:
     svg.text((ox - 110, 40), "C: curving tighter than η", "klbl")
     svg.text((ox - 110, 58), "the moved points cross the", "lbl")
     svg.text((ox - 110, 74), "center and fold back (red)", "lbl")
-    svg.text((tc((r, r))[0] + 14, tc((r, r))[1] - 4), f"radius {r:g} η", "lbl")
+    svg.text((W - 8, tc((r, r))[1] - 4), f"radius {r:g} η", "lbl", "end")
     limit_deg = math.degrees(refusal_turn_rad())
     svg.text(
         (40, H - 30),

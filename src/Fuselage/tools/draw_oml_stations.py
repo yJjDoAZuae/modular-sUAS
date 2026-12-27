@@ -275,9 +275,15 @@ def fig_layouts(out: Path) -> Path:
                 (p[0], p[1] + 3.5), f"{abs(math.degrees(seg.turn_rad)):.1f}°", "nclbl", "middle"
             )
         svg.text((cx, 26), title, "ttl", "middle")
+    # Two lines: on one the key runs past both edges of the page.
     svg.text(
-        (W / 2, H - 14),
-        "black: the section's joints · purple: the circle's, each arc's turn on the right half "
+        (W / 2, H - 22),
+        "black: the section's joints · purple: the circle's, each arc's turn on the right half",
+        "lbl",
+        "middle",
+    )
+    svg.text(
+        (W / 2, H - 8),
         "(the left mirrors it) · teal: quarter points, fixed · red: joints that move",
         "lbl",
         "middle",

@@ -85,36 +85,36 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <text class="klbl" x="20.0" y="300.0" text-anchor="start">C. Each surface's curvature, per chord, against the distance from the trailing edge over the chord</text>
 <rect class="fgreen" x="90.0" y="330.0" width="625.7" height="250.0"/>
 <line class="rule" x1="90.00" y1="580.00" x2="820.00" y2="580.00"/>
-<text class="lbl" x="82.0" y="584.4" text-anchor="end">10⁻¹</text>
+<text class="lbl" x="81.2" y="584.4" text-anchor="end">10⁻¹</text>
 <line class="rule" x1="90.00" y1="530.00" x2="820.00" y2="530.00"/>
-<text class="lbl" x="82.0" y="534.4" text-anchor="end">10⁰</text>
+<text class="lbl" x="81.2" y="534.4" text-anchor="end">10⁰</text>
 <line class="rule" x1="90.00" y1="480.00" x2="820.00" y2="480.00"/>
-<text class="lbl" x="82.0" y="484.4" text-anchor="end">10¹</text>
+<text class="lbl" x="81.2" y="484.4" text-anchor="end">10¹</text>
 <line class="rule" x1="90.00" y1="430.00" x2="820.00" y2="430.00"/>
-<text class="lbl" x="82.0" y="434.4" text-anchor="end">10²</text>
+<text class="lbl" x="81.2" y="434.4" text-anchor="end">10²</text>
 <line class="rule" x1="90.00" y1="380.00" x2="820.00" y2="380.00"/>
-<text class="lbl" x="82.0" y="384.4" text-anchor="end">10³</text>
+<text class="lbl" x="81.2" y="384.4" text-anchor="end">10³</text>
 <line class="rule" x1="90.00" y1="330.00" x2="820.00" y2="330.00"/>
-<text class="lbl" x="82.0" y="334.4" text-anchor="end">10⁴</text>
+<text class="lbl" x="81.2" y="334.4" text-anchor="end">10⁴</text>
 <line class="axis" x1="90.00" y1="580.00" x2="90.00" y2="585.00"/>
-<text class="lbl" x="90.0" y="599.0" text-anchor="middle">10⁻⁹</text>
+<text class="lbl" x="90.0" y="600.9" text-anchor="middle">10⁻⁹</text>
 <line class="axis" x1="194.29" y1="580.00" x2="194.29" y2="585.00"/>
-<text class="lbl" x="194.3" y="599.0" text-anchor="middle">10⁻⁸</text>
+<text class="lbl" x="194.3" y="600.9" text-anchor="middle">10⁻⁸</text>
 <line class="axis" x1="298.57" y1="580.00" x2="298.57" y2="585.00"/>
-<text class="lbl" x="298.6" y="599.0" text-anchor="middle">10⁻⁷</text>
+<text class="lbl" x="298.6" y="600.9" text-anchor="middle">10⁻⁷</text>
 <line class="axis" x1="402.86" y1="580.00" x2="402.86" y2="585.00"/>
-<text class="lbl" x="402.9" y="599.0" text-anchor="middle">10⁻⁶</text>
+<text class="lbl" x="402.9" y="600.9" text-anchor="middle">10⁻⁶</text>
 <line class="axis" x1="507.14" y1="580.00" x2="507.14" y2="585.00"/>
-<text class="lbl" x="507.1" y="599.0" text-anchor="middle">10⁻⁵</text>
+<text class="lbl" x="507.1" y="600.9" text-anchor="middle">10⁻⁵</text>
 <line class="axis" x1="611.43" y1="580.00" x2="611.43" y2="585.00"/>
-<text class="lbl" x="611.4" y="599.0" text-anchor="middle">10⁻⁴</text>
+<text class="lbl" x="611.4" y="600.9" text-anchor="middle">10⁻⁴</text>
 <line class="axis" x1="715.71" y1="580.00" x2="715.71" y2="585.00"/>
-<text class="lbl" x="715.7" y="599.0" text-anchor="middle">10⁻³</text>
+<text class="lbl" x="715.7" y="600.9" text-anchor="middle">10⁻³</text>
 <line class="axis" x1="820.00" y1="580.00" x2="820.00" y2="585.00"/>
-<text class="lbl" x="820.0" y="599.0" text-anchor="middle">10⁻²</text>
+<text class="lbl" x="820.0" y="600.9" text-anchor="middle">10⁻²</text>
 <line class="axis" x1="90.00" y1="580.00" x2="820.00" y2="580.00"/>
-<text class="lbl" x="455.0" y="620.0" text-anchor="middle">distance from the trailing edge over the chord; black the upper surface, purple the lower</text>
-<text class="lbl" x="90.0" y="316.0" text-anchor="start">per chord</text>
+<text class="lbl" x="455.0" y="624.0" text-anchor="middle">distance from the trailing edge over the chord; black the upper surface, purple the lower</text>
+<text class="lbl" x="90.0" y="314.6" text-anchor="start">per chord</text>
 <path class="ink thick" d="M90.00,354.47 L102.37,357.36 L114.75,360.24 L127.12,363.12 L139.49,366.00 L151.86,368.88 L164.24,371.77 L176.61,374.65 L188.98,377.53 L201.36,380.41 L213.73,383.30 L226.10,386.18 L238.47,389.06 L250.85,391.95 L263.22,394.83 L275.59,397.72 L287.97,400.60 L300.34,403.49 L312.71,406.37 L325.08,409.26 L337.46,412.15 L349.83,415.04 L362.20,417.93 L374.58,420.82 L386.95,423.71 L399.32,426.60 L411.69,429.50 L424.07,432.39 L436.44,435.29 L448.81,438.20 L461.19,441.10 L473.56,444.01 L485.93,446.92 L498.31,449.84 L510.68,452.76 L523.05,455.69 L535.42,458.62 L547.80,461.57 L560.17,464.52 L572.54,467.48 L584.92,470.45 L597.29,473.44 L609.66,476.44 L622.03,479.46 L634.41,482.50 L646.78,485.57 L659.15,488.67 L671.53,491.80 L683.90,494.96 L696.27,498.18 L708.64,501.45 L721.02,504.79 L733.39,508.20 L745.76,511.72 L758.14,515.35 L770.51,519.12 L782.88,523.08 L795.25,527.28 L807.63,531.79 L820.00,536.71"/>
 <path class="purple thick" d="M90.00,354.47 L102.37,357.35 L114.75,360.23 L127.12,363.11 L139.49,365.99 L151.86,368.87 L164.24,371.76 L176.61,374.64 L188.98,377.52 L201.36,380.40 L213.73,383.28 L226.10,386.16 L238.47,389.04 L250.85,391.92 L263.22,394.80 L275.59,397.68 L287.97,400.56 L300.34,403.44 L312.71,406.32 L325.08,409.20 L337.46,412.08 L349.83,414.96 L362.20,417.84 L374.58,420.72 L386.95,423.59 L399.32,426.47 L411.69,429.35 L424.07,432.22 L436.44,435.10 L448.81,437.97 L461.19,440.85 L473.56,443.72 L485.93,446.59 L498.31,449.46 L510.68,452.33 L523.05,455.19 L535.42,458.06 L547.80,460.92 L560.17,463.78 L572.54,466.63 L584.92,469.49 L597.29,472.33 L609.66,475.18 L622.03,478.02 L634.41,480.85 L646.78,483.68 L659.15,486.50 L671.53,489.31 L683.90,492.11 L696.27,494.90 L708.64,497.68 L721.02,500.45 L733.39,503.21 L745.76,505.96 L758.14,508.68 L770.51,511.40 L782.88,514.10 L795.25,516.78 L807.63,519.45 L820.00,522.10"/>
 <line class="red dash" x1="90.00" y1="444.67" x2="820.00" y2="444.67"/>

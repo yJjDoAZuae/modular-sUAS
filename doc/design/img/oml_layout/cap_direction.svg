@@ -99,22 +99,22 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <text class="klbl" x="20.0" y="400.0" text-anchor="start">B. How far the cap's depth moves for each degree of error in t̂</text>
 <text class="lbl" x="20.0" y="420.0" text-anchor="start">depth = (c/2) tan(α/2), with α the angle between t̂ and the line across the end: 90° on a straight end</text>
 <line class="rule" x1="110.00" y1="510.00" x2="820.00" y2="510.00"/>
-<text class="lbl" x="102.0" y="514.4" text-anchor="end">0.5</text>
+<text class="lbl" x="101.2" y="514.4" text-anchor="end">0.5</text>
 <line class="rule" x1="110.00" y1="490.00" x2="820.00" y2="490.00"/>
-<text class="lbl" x="102.0" y="494.4" text-anchor="end">0.6</text>
+<text class="lbl" x="101.2" y="494.4" text-anchor="end">0.6</text>
 <line class="rule" x1="110.00" y1="470.00" x2="820.00" y2="470.00"/>
-<text class="lbl" x="102.0" y="474.4" text-anchor="end">0.7</text>
+<text class="lbl" x="101.2" y="474.4" text-anchor="end">0.7</text>
 <line class="axis" x1="110.00" y1="530.00" x2="110.00" y2="535.00"/>
-<text class="lbl" x="110.0" y="549.0" text-anchor="middle">60</text>
+<text class="lbl" x="110.0" y="550.9" text-anchor="middle">60</text>
 <line class="axis" x1="346.67" y1="530.00" x2="346.67" y2="535.00"/>
-<text class="lbl" x="346.7" y="549.0" text-anchor="middle">70</text>
+<text class="lbl" x="346.7" y="550.9" text-anchor="middle">70</text>
 <line class="axis" x1="583.33" y1="530.00" x2="583.33" y2="535.00"/>
-<text class="lbl" x="583.3" y="549.0" text-anchor="middle">80</text>
+<text class="lbl" x="583.3" y="550.9" text-anchor="middle">80</text>
 <line class="axis" x1="820.00" y1="530.00" x2="820.00" y2="535.00"/>
-<text class="lbl" x="820.0" y="549.0" text-anchor="middle">90</text>
+<text class="lbl" x="820.0" y="550.9" text-anchor="middle">90</text>
 <line class="axis" x1="110.00" y1="530.00" x2="820.00" y2="530.00"/>
-<text class="lbl" x="465.0" y="570.0" text-anchor="middle">α, degrees</text>
-<text class="lbl" x="110.0" y="446.0" text-anchor="start">mm per degree</text>
+<text class="lbl" x="465.0" y="574.0" text-anchor="middle">α, degrees</text>
+<text class="lbl" x="110.0" y="444.6" text-anchor="start">mm per degree</text>
 <path class="ink thick" d="M110.00,516.92 L122.03,516.44 L134.07,515.95 L146.10,515.45 L158.14,514.95 L170.17,514.44 L182.20,513.92 L194.24,513.39 L206.27,512.86 L218.31,512.31 L230.34,511.76 L242.37,511.20 L254.41,510.63 L266.44,510.05 L278.47,509.46 L290.51,508.87 L302.54,508.26 L314.58,507.65 L326.61,507.02 L338.64,506.39 L350.68,505.74 L362.71,505.09 L374.75,504.42 L386.78,503.75 L398.81,503.06 L410.85,502.36 L422.88,501.65 L434.92,500.93 L446.95,500.20 L458.98,499.46 L471.02,498.70 L483.05,497.93 L495.08,497.15 L507.12,496.36 L519.15,495.56 L531.19,494.74 L543.22,493.91 L555.25,493.06 L567.29,492.20 L579.32,491.33 L591.36,490.44 L603.39,489.54 L615.42,488.62 L627.46,487.68 L639.49,486.73 L651.53,485.77 L663.56,484.79 L675.59,483.79 L687.63,482.77 L699.66,481.74 L711.69,480.69 L723.73,479.62 L735.76,478.54 L747.80,477.43 L759.83,476.30 L771.86,475.16 L783.90,473.99 L795.93,472.81 L807.97,471.60 L820.00,470.37"/>
 <circle class="hred" cx="346.67" cy="505.96" r="4.0"/>
 <text class="gclbl" x="340.7" y="498.0" text-anchor="end">0.52 mm per degree</text>

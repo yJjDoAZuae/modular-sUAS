@@ -160,17 +160,6 @@ SCRIPTS = {
     "draw_register_rows": ("row2_greeble_socket.svg", "row5_bulkhead_face.svg"),
 }
 
-#: Figures whose labels were found colliding or cut when the label check was added
-#: (2026-12-27), drawn before it and not yet fixed. Every other figure must pass it.
-LABEL_EXEMPT = {
-    ("draw_oml_approximated", "corner.svg"),
-    ("draw_oml_approximated", "curvature.svg"),
-    ("draw_oml_approximated", "kind_change.svg"),
-    ("draw_oml_loft", "equal_t.svg"),
-    ("draw_oml_stations", "layouts.svg"),
-    ("draw_oml_use", "wall_erosion.svg"),
-}
-
 
 @pytest.mark.parametrize("name", sorted(SCRIPTS))
 def test_script_writes_its_figures_and_the_committed_copies_match(name, tmp_path):
@@ -182,10 +171,9 @@ def test_script_writes_its_figures_and_the_committed_copies_match(name, tmp_path
             root = ET.parse(path).getroot()
             assert root.tag == SVG_NS + "svg"
             assert root.find(SVG_NS + "title") is not None
-            if (name, path.name) not in LABEL_EXEMPT:
-                text = path.read_text(encoding="utf-8")
-                assert not labels.overlaps(text), f"{path.name}: labels overlap"
-                assert not labels.off_frame(text), f"{path.name}: labels cut off"
+            text = path.read_text(encoding="utf-8")
+            assert not labels.overlaps(text), f"{path.name}: labels overlap"
+            assert not labels.off_frame(text), f"{path.name}: labels cut off"
     stale = figure_set.stale(lambda _out: paths, module.IMG_DIR, tmp_path)
     assert not stale, f"stale or missing in {module.IMG_DIR.name}: {stale}; run {name}.py"
 

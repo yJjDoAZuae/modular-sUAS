@@ -145,11 +145,11 @@ text.ttl   { font-family:monospace; font-size:15px; fill:#5d6f79; font-weight:60
 <line class="red" x1="1163.64" y1="186.00" x2="1163.64" y2="130.00"/>
 <line class="axis" x1="800.00" y1="186.00" x2="1300.00" y2="186.00"/>
 <line class="axis" x1="800.00" y1="186.00" x2="800.00" y2="191.00"/>
-<text class="lbl" x="800.0" y="205.0" text-anchor="middle">6.0e-07</text>
+<text class="lbl" x="800.0" y="210.7" text-anchor="middle">6.0e-07</text>
 <line class="axis" x1="981.82" y1="186.00" x2="981.82" y2="191.00"/>
-<text class="lbl" x="981.8" y="205.0" text-anchor="middle">8.0e-07</text>
+<text class="lbl" x="981.8" y="210.7" text-anchor="middle">8.0e-07</text>
 <line class="axis" x1="1163.64" y1="186.00" x2="1163.64" y2="191.00"/>
-<text class="lbl" x="1163.6" y="205.0" text-anchor="middle">1.0e-06</text>
+<text class="lbl" x="1163.6" y="210.7" text-anchor="middle">1.0e-06</text>
 <text class="klbl" x="800.0" y="118.0" text-anchor="start">mean-gap ratio, limit 1.0e-6</text>
 <text class="gclbl" x="1169.6" y="146.0" text-anchor="start">fails</text>
 <text class="xlbl" x="1157.6" y="146.0" text-anchor="end">passes</text>
@@ -163,15 +163,15 @@ text.ttl   { font-family:monospace; font-size:15px; fill:#5d6f79; font-weight:60
 <line class="red" x1="911.11" y1="326.00" x2="911.11" y2="270.00"/>
 <line class="axis" x1="800.00" y1="326.00" x2="1300.00" y2="326.00"/>
 <line class="axis" x1="800.00" y1="326.00" x2="800.00" y2="331.00"/>
-<text class="lbl" x="800.0" y="345.0" text-anchor="middle">4.9e-05</text>
+<text class="lbl" x="800.0" y="350.7" text-anchor="middle">4.9e-05</text>
 <line class="axis" x1="911.11" y1="326.00" x2="911.11" y2="331.00"/>
-<text class="lbl" x="911.1" y="345.0" text-anchor="middle">5.0e-05</text>
+<text class="lbl" x="911.1" y="350.7" text-anchor="middle">5.0e-05</text>
 <line class="axis" x1="1022.22" y1="326.00" x2="1022.22" y2="331.00"/>
-<text class="lbl" x="1022.2" y="345.0" text-anchor="middle">5.1e-05</text>
+<text class="lbl" x="1022.2" y="350.7" text-anchor="middle">5.1e-05</text>
 <line class="axis" x1="1133.33" y1="326.00" x2="1133.33" y2="331.00"/>
-<text class="lbl" x="1133.3" y="345.0" text-anchor="middle">5.2e-05</text>
+<text class="lbl" x="1133.3" y="350.7" text-anchor="middle">5.2e-05</text>
 <line class="axis" x1="1244.44" y1="326.00" x2="1244.44" y2="331.00"/>
-<text class="lbl" x="1244.4" y="345.0" text-anchor="middle">5.3e-05</text>
+<text class="lbl" x="1244.4" y="350.7" text-anchor="middle">5.3e-05</text>
 <text class="klbl" x="800.0" y="258.0" text-anchor="start">largest-gap ratio, limit 5.0e-5</text>
 <text class="gclbl" x="917.1" y="286.0" text-anchor="start">fails</text>
 <text class="xlbl" x="905.1" y="286.0" text-anchor="end">passes</text>

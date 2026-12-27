@@ -183,7 +183,7 @@ def fig_equal_t(out: Path) -> Path:
             "the ridge of §1.1.",
         ],
     )
-    svg.text((tx, 52), "one quarter, t from 0 (right) to 1 (bottom)", "ttl")
+    svg.text((W - 8, 52), "one quarter, t from 0 (right) to 1 (bottom)", "ttl", "end")
     return svg.save(out, "equal_t.svg")
 
 

@@ -116,19 +116,19 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <text class="gclbl" x="430.0" y="560.0" text-anchor="start">Red rings: where the arc of radius r touches the curves.</text>
 <text class="klbl" x="20.0" y="590.0" text-anchor="start">C. Curvature × r along the round, from one cut to the other (1 is a circle of radius r)</text>
 <line class="axis" x1="75.00" y1="840.00" x2="80.00" y2="840.00"/>
-<text class="lbl" x="72.0" y="844.4" text-anchor="end">0.0</text>
+<text class="lbl" x="71.2" y="844.4" text-anchor="end">0.0</text>
 <line class="axis" x1="75.00" y1="803.33" x2="80.00" y2="803.33"/>
-<text class="lbl" x="72.0" y="807.7" text-anchor="end">0.2</text>
+<text class="lbl" x="71.2" y="807.7" text-anchor="end">0.2</text>
 <line class="axis" x1="75.00" y1="766.67" x2="80.00" y2="766.67"/>
-<text class="lbl" x="72.0" y="771.1" text-anchor="end">0.4</text>
+<text class="lbl" x="71.2" y="771.1" text-anchor="end">0.4</text>
 <line class="axis" x1="75.00" y1="730.00" x2="80.00" y2="730.00"/>
-<text class="lbl" x="72.0" y="734.4" text-anchor="end">0.6</text>
+<text class="lbl" x="71.2" y="734.4" text-anchor="end">0.6</text>
 <line class="axis" x1="75.00" y1="693.33" x2="80.00" y2="693.33"/>
-<text class="lbl" x="72.0" y="697.7" text-anchor="end">0.8</text>
+<text class="lbl" x="71.2" y="697.7" text-anchor="end">0.8</text>
 <line class="axis" x1="75.00" y1="656.67" x2="80.00" y2="656.67"/>
-<text class="lbl" x="72.0" y="661.1" text-anchor="end">1.0</text>
+<text class="lbl" x="71.2" y="661.1" text-anchor="end">1.0</text>
 <line class="axis" x1="75.00" y1="620.00" x2="80.00" y2="620.00"/>
-<text class="lbl" x="72.0" y="624.4" text-anchor="end">1.2</text>
+<text class="lbl" x="71.2" y="624.4" text-anchor="end">1.2</text>
 <line class="rule" x1="80.00" y1="803.33" x2="860.00" y2="803.33"/>
 <line class="rule" x1="80.00" y1="766.67" x2="860.00" y2="766.67"/>
 <line class="rule" x1="80.00" y1="730.00" x2="860.00" y2="730.00"/>

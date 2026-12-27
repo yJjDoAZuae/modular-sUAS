@@ -206,17 +206,17 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <text class="gclbl" x="40.0" y="428.0" text-anchor="start">whose sides are parallel, the same lines carry no crease.</text>
 <text class="klbl" x="20.0" y="480.0" text-anchor="start">B. The largest crease at any joint, along the body, from the loft as built</text>
 <line class="rule" x1="110.00" y1="820.00" x2="820.00" y2="820.00"/>
-<text class="lbl" x="102.0" y="824.4" text-anchor="end">0°</text>
+<text class="lbl" x="101.2" y="824.4" text-anchor="end">0°</text>
 <line class="rule" x1="110.00" y1="760.00" x2="820.00" y2="760.00"/>
-<text class="lbl" x="102.0" y="764.4" text-anchor="end">1°</text>
+<text class="lbl" x="101.2" y="764.4" text-anchor="end">1°</text>
 <line class="rule" x1="110.00" y1="700.00" x2="820.00" y2="700.00"/>
-<text class="lbl" x="102.0" y="704.4" text-anchor="end">2°</text>
+<text class="lbl" x="101.2" y="704.4" text-anchor="end">2°</text>
 <line class="rule" x1="110.00" y1="640.00" x2="820.00" y2="640.00"/>
-<text class="lbl" x="102.0" y="644.4" text-anchor="end">3°</text>
+<text class="lbl" x="101.2" y="644.4" text-anchor="end">3°</text>
 <line class="rule" x1="110.00" y1="580.00" x2="820.00" y2="580.00"/>
-<text class="lbl" x="102.0" y="584.4" text-anchor="end">4°</text>
+<text class="lbl" x="101.2" y="584.4" text-anchor="end">4°</text>
 <line class="rule" x1="110.00" y1="520.00" x2="820.00" y2="520.00"/>
-<text class="lbl" x="102.0" y="524.4" text-anchor="end">5°</text>
+<text class="lbl" x="101.2" y="524.4" text-anchor="end">5°</text>
 <line class="ghost" x1="110.00" y1="820.00" x2="110.00" y2="520.00"/>
 <text class="lbl" x="110.0" y="836.0" text-anchor="middle">circle</text>
 <text class="lbl" x="110.0" y="850.0" text-anchor="middle">0 mm</text>

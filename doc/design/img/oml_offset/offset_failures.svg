@@ -77,21 +77,21 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <line class="rule" x1="672.42" y1="196.00" x2="672.42" y2="70.00"/>
 <line class="rule" x1="755.00" y1="196.00" x2="755.00" y2="70.00"/>
 <line class="axis" x1="210.00" y1="196.00" x2="210.00" y2="201.00"/>
-<text class="lbl" x="210.0" y="215.0" text-anchor="middle">0.001</text>
+<text class="lbl" x="210.0" y="216.9" text-anchor="middle">0.001</text>
 <line class="axis" x1="282.67" y1="196.00" x2="282.67" y2="201.00"/>
-<text class="lbl" x="282.7" y="215.0" text-anchor="middle">0.01</text>
+<text class="lbl" x="282.7" y="216.9" text-anchor="middle">0.01</text>
 <line class="axis" x1="355.33" y1="196.00" x2="355.33" y2="201.00"/>
-<text class="lbl" x="355.3" y="215.0" text-anchor="middle">0.1</text>
+<text class="lbl" x="355.3" y="216.9" text-anchor="middle">0.1</text>
 <line class="axis" x1="428.00" y1="196.00" x2="428.00" y2="201.00"/>
-<text class="lbl" x="428.0" y="215.0" text-anchor="middle">1</text>
+<text class="lbl" x="428.0" y="216.9" text-anchor="middle">1</text>
 <line class="axis" x1="507.27" y1="196.00" x2="507.27" y2="201.00"/>
-<text class="lbl" x="507.3" y="215.0" text-anchor="middle">25</text>
+<text class="lbl" x="507.3" y="216.9" text-anchor="middle">25</text>
 <line class="axis" x1="589.85" y1="196.00" x2="589.85" y2="201.00"/>
-<text class="lbl" x="589.8" y="215.0" text-anchor="middle">50</text>
+<text class="lbl" x="589.8" y="216.9" text-anchor="middle">50</text>
 <line class="axis" x1="672.42" y1="196.00" x2="672.42" y2="201.00"/>
-<text class="lbl" x="672.4" y="215.0" text-anchor="middle">75</text>
+<text class="lbl" x="672.4" y="216.9" text-anchor="middle">75</text>
 <line class="axis" x1="755.00" y1="196.00" x2="755.00" y2="201.00"/>
-<text class="lbl" x="755.0" y="215.0" text-anchor="middle">100</text>
+<text class="lbl" x="755.0" y="216.9" text-anchor="middle">100</text>
 <text class="lbl" x="482.5" y="232.0" text-anchor="middle">distance from the forward end face, mm (log scale to 1 mm, then linear)</text>
 <text class="lbl" x="16.0" y="82.0" text-anchor="start">today's slice, as sliced</text>
 <line class="axis" x1="210.00" y1="78.00" x2="755.00" y2="78.00"/>
@@ -1597,21 +1597,21 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <line class="rule" x1="648.53" y1="420.00" x2="648.53" y2="294.00"/>
 <line class="rule" x1="755.00" y1="420.00" x2="755.00" y2="294.00"/>
 <line class="axis" x1="210.00" y1="420.00" x2="210.00" y2="425.00"/>
-<text class="lbl" x="210.0" y="439.0" text-anchor="middle">0.001</text>
+<text class="lbl" x="210.0" y="440.9" text-anchor="middle">0.001</text>
 <line class="axis" x1="282.67" y1="420.00" x2="282.67" y2="425.00"/>
-<text class="lbl" x="282.7" y="439.0" text-anchor="middle">0.01</text>
+<text class="lbl" x="282.7" y="440.9" text-anchor="middle">0.01</text>
 <line class="axis" x1="355.33" y1="420.00" x2="355.33" y2="425.00"/>
-<text class="lbl" x="355.3" y="439.0" text-anchor="middle">0.1</text>
+<text class="lbl" x="355.3" y="440.9" text-anchor="middle">0.1</text>
 <line class="axis" x1="428.00" y1="420.00" x2="428.00" y2="425.00"/>
-<text class="lbl" x="428.0" y="439.0" text-anchor="middle">1</text>
+<text class="lbl" x="428.0" y="440.9" text-anchor="middle">1</text>
 <line class="axis" x1="496.44" y1="420.00" x2="496.44" y2="425.00"/>
-<text class="lbl" x="496.4" y="439.0" text-anchor="middle">10</text>
+<text class="lbl" x="496.4" y="440.9" text-anchor="middle">10</text>
 <line class="axis" x1="572.49" y1="420.00" x2="572.49" y2="425.00"/>
-<text class="lbl" x="572.5" y="439.0" text-anchor="middle">20</text>
+<text class="lbl" x="572.5" y="440.9" text-anchor="middle">20</text>
 <line class="axis" x1="648.53" y1="420.00" x2="648.53" y2="425.00"/>
-<text class="lbl" x="648.5" y="439.0" text-anchor="middle">30</text>
+<text class="lbl" x="648.5" y="440.9" text-anchor="middle">30</text>
 <line class="axis" x1="755.00" y1="420.00" x2="755.00" y2="425.00"/>
-<text class="lbl" x="755.0" y="439.0" text-anchor="middle">44</text>
+<text class="lbl" x="755.0" y="440.9" text-anchor="middle">44</text>
 <text class="lbl" x="482.5" y="456.0" text-anchor="middle">distance from the forward end face, mm (log scale to 1 mm, then linear)</text>
 <text class="lbl" x="16.0" y="306.0" text-anchor="start">today's slice, as sliced</text>
 <line class="axis" x1="210.00" y1="302.00" x2="755.00" y2="302.00"/>

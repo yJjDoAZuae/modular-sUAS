@@ -127,5 +127,5 @@ text.ttl   { font-family:monospace; font-size:11px; fill:#5d6f79; font-weight:60
 <text class="lbl" x="480.0" y="182.0" text-anchor="start">the two at equal t, so the corner</text>
 <text class="lbl" x="480.0" y="196.0" text-anchor="start">is squeezed into the circle's 18°:</text>
 <text class="lbl" x="480.0" y="210.0" text-anchor="start">the ridge of §1.1.</text>
-<text class="ttl" x="480.0" y="52.0" text-anchor="start">one quarter, t from 0 (right) to 1 (bottom)</text>
+<text class="ttl" x="752.0" y="52.0" text-anchor="end">one quarter, t from 0 (right) to 1 (bottom)</text>
 </svg>

@@ -156,5 +156,6 @@ text.ttl   { font-family:monospace; font-size:11px; fill:#5d6f79; font-weight:60
 <text class="nclbl" x="663.2" y="152.1" text-anchor="middle">13.6°</text>
 <text class="nclbl" x="677.7" y="191.1" text-anchor="middle">47.2°</text>
 <text class="ttl" x="615.0" y="26.0" text-anchor="middle">100 x 80 mm trapezoid (keystone 0.3), 10 mm corners</text>
-<text class="lbl" x="410.0" y="406.0" text-anchor="middle">black: the section's joints · purple: the circle's, each arc's turn on the right half (the left mirrors it) · teal: quarter points, fixed · red: joints that move</text>
+<text class="lbl" x="410.0" y="398.0" text-anchor="middle">black: the section's joints · purple: the circle's, each arc's turn on the right half</text>
+<text class="lbl" x="410.0" y="412.0" text-anchor="middle">(the left mirrors it) · teal: quarter points, fixed · red: joints that move</text>
 </svg>

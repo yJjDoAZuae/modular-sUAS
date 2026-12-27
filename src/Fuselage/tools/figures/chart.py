@@ -15,12 +15,15 @@ from dataclasses import dataclass
 
 from figures.svg import Svg
 
-#: Page lengths: a tick mark, and the gaps from an axis to its tick labels and its title.
+#: A tick mark's length, in page units.
 TICK = 5.0
-X_LABEL_GAP = 19.0
-Y_LABEL_GAP = 8.0
-X_TITLE_GAP = 40.0
-Y_TITLE_GAP = 14.0
+#: The gaps from an axis to its tick labels and its title, in label sizes: a page set in
+#: larger labels needs proportionally more room, or the first x tick label and the lowest y
+#: tick label collide at the corner. At the default size they are 19, 8, 40 and 14 page units.
+X_LABEL_GAP = 1.9
+Y_LABEL_GAP = 0.8
+X_TITLE_GAP = 4.0
+Y_TITLE_GAP = 1.4
 
 
 _SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
@@ -131,10 +134,12 @@ class Axes:
         self,
         ticks: Iterable[float],
         fmt: Callable[[float], str] = "{:g}".format,
-        gap: float = X_LABEL_GAP,
+        gap: float | None = None,
         labeled: bool = True,
     ) -> None:
-        """Tick marks below the x axis, each labeled underneath unless `labeled` is False."""
+        """Tick marks below the x axis, each labeled underneath unless `labeled` is False;
+        `gap` defaults to X_LABEL_GAP label sizes."""
+        gap = X_LABEL_GAP * self.svg.label_px if gap is None else gap
         for t in ticks:
             px = self.x(t)
             self.svg.line((px, self.bottom), (px, self.bottom + TICK), "axis")
@@ -145,12 +150,14 @@ class Axes:
         self,
         ticks: Iterable[float],
         fmt: Callable[[float], str] = "{:g}".format,
-        gap: float = Y_LABEL_GAP,
+        gap: float | None = None,
         grid: bool = False,
         grid_cls: str = "rule",
     ) -> None:
         """Tick marks left of the y axis, labeled to their left; with `grid`, a line across the
-        plot at each (dotted, unless `grid_cls` says otherwise) instead of a tick mark."""
+        plot at each (dotted, unless `grid_cls` says otherwise) instead of a tick mark; `gap`
+        defaults to Y_LABEL_GAP label sizes."""
+        gap = Y_LABEL_GAP * self.svg.label_px if gap is None else gap
         for t in ticks:
             py = self.y(t)
             if grid:
@@ -164,11 +171,15 @@ class Axes:
         for t in ticks:
             self.svg.line((self.x(t), self.bottom), (self.x(t), self.top), cls)
 
-    def x_title(self, s: str, gap: float = X_TITLE_GAP) -> None:
+    def x_title(self, s: str, gap: float | None = None) -> None:
+        """The x axis's name, centered under it, X_TITLE_GAP label sizes down by default."""
+        gap = X_TITLE_GAP * self.svg.label_px if gap is None else gap
         self.svg.text((self.left + self.width / 2, self.bottom + gap), s, "lbl", "middle")
 
-    def y_title(self, s: str, gap: float = Y_TITLE_GAP) -> None:
-        """The y axis's name, above its top end, read horizontally."""
+    def y_title(self, s: str, gap: float | None = None) -> None:
+        """The y axis's name, above its top end, read horizontally, Y_TITLE_GAP label sizes up
+        by default."""
+        gap = Y_TITLE_GAP * self.svg.label_px if gap is None else gap
         self.svg.text((self.left, self.top - gap), s, "lbl")
 
     def axes(

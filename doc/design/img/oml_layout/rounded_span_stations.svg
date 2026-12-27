@@ -89,32 +89,32 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <text class="klbl" x="335.0" y="224.0" text-anchor="start">diagonal: 54.1, 60.4, 66.6 mm out</text>
 <text class="klbl" x="20.0" y="335.0" text-anchor="start">B. Along the body: distance from the axis of a side middle and of a corner</text>
 <line class="rule" x1="80.00" y1="600.00" x2="520.00" y2="600.00"/>
-<text class="lbl" x="72.0" y="604.4" text-anchor="end">45</text>
+<text class="lbl" x="71.2" y="604.4" text-anchor="end">45</text>
 <line class="rule" x1="80.00" y1="560.00" x2="520.00" y2="560.00"/>
-<text class="lbl" x="72.0" y="564.4" text-anchor="end">50</text>
+<text class="lbl" x="71.2" y="564.4" text-anchor="end">50</text>
 <line class="rule" x1="80.00" y1="520.00" x2="520.00" y2="520.00"/>
-<text class="lbl" x="72.0" y="524.4" text-anchor="end">55</text>
+<text class="lbl" x="71.2" y="524.4" text-anchor="end">55</text>
 <line class="rule" x1="80.00" y1="480.00" x2="520.00" y2="480.00"/>
-<text class="lbl" x="72.0" y="484.4" text-anchor="end">60</text>
+<text class="lbl" x="71.2" y="484.4" text-anchor="end">60</text>
 <line class="rule" x1="80.00" y1="440.00" x2="520.00" y2="440.00"/>
-<text class="lbl" x="72.0" y="444.4" text-anchor="end">65</text>
+<text class="lbl" x="71.2" y="444.4" text-anchor="end">65</text>
 <line class="rule" x1="80.00" y1="400.00" x2="520.00" y2="400.00"/>
-<text class="lbl" x="72.0" y="404.4" text-anchor="end">70</text>
+<text class="lbl" x="71.2" y="404.4" text-anchor="end">70</text>
 <line class="axis" x1="80.00" y1="600.00" x2="80.00" y2="605.00"/>
-<text class="lbl" x="80.0" y="619.0" text-anchor="middle">0</text>
+<text class="lbl" x="80.0" y="620.9" text-anchor="middle">0</text>
 <line class="axis" x1="168.00" y1="600.00" x2="168.00" y2="605.00"/>
-<text class="lbl" x="168.0" y="619.0" text-anchor="middle">10</text>
+<text class="lbl" x="168.0" y="620.9" text-anchor="middle">10</text>
 <line class="axis" x1="256.00" y1="600.00" x2="256.00" y2="605.00"/>
-<text class="lbl" x="256.0" y="619.0" text-anchor="middle">20</text>
+<text class="lbl" x="256.0" y="620.9" text-anchor="middle">20</text>
 <line class="axis" x1="344.00" y1="600.00" x2="344.00" y2="605.00"/>
-<text class="lbl" x="344.0" y="619.0" text-anchor="middle">30</text>
+<text class="lbl" x="344.0" y="620.9" text-anchor="middle">30</text>
 <line class="axis" x1="432.00" y1="600.00" x2="432.00" y2="605.00"/>
-<text class="lbl" x="432.0" y="619.0" text-anchor="middle">40</text>
+<text class="lbl" x="432.0" y="620.9" text-anchor="middle">40</text>
 <line class="axis" x1="520.00" y1="600.00" x2="520.00" y2="605.00"/>
-<text class="lbl" x="520.0" y="619.0" text-anchor="middle">50</text>
+<text class="lbl" x="520.0" y="620.9" text-anchor="middle">50</text>
 <line class="axis" x1="80.00" y1="600.00" x2="520.00" y2="600.00"/>
-<text class="lbl" x="300.0" y="640.0" text-anchor="middle">distance along the span, mm</text>
-<text class="lbl" x="80.0" y="386.0" text-anchor="start">mm from the axis</text>
+<text class="lbl" x="300.0" y="644.0" text-anchor="middle">distance along the span, mm</text>
+<text class="lbl" x="80.0" y="384.6" text-anchor="start">mm from the axis</text>
 <line class="red thick" x1="80.00" y1="560.00" x2="520.00" y2="560.00"/>
 <text class="gclbl" x="97.6" y="572.0" text-anchor="start">side middle: 0° all along</text>
 <line class="ink thick" x1="80.00" y1="526.86" x2="520.00" y2="427.45"/>

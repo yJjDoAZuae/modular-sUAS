@@ -100,25 +100,25 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <line class="axis" x1="560.00" y1="340.00" x2="910.00" y2="340.00"/>
 <line class="axis" x1="560.00" y1="340.00" x2="560.00" y2="60.00"/>
 <line class="axis" x1="560.00" y1="340.00" x2="560.00" y2="345.00"/>
-<text class="lbl" x="560.0" y="359.0" text-anchor="middle">0</text>
+<text class="lbl" x="560.0" y="360.9" text-anchor="middle">0</text>
 <line class="axis" x1="647.50" y1="340.00" x2="647.50" y2="345.00"/>
-<text class="lbl" x="647.5" y="359.0" text-anchor="middle">5</text>
+<text class="lbl" x="647.5" y="360.9" text-anchor="middle">5</text>
 <line class="axis" x1="735.00" y1="340.00" x2="735.00" y2="345.00"/>
-<text class="lbl" x="735.0" y="359.0" text-anchor="middle">10</text>
+<text class="lbl" x="735.0" y="360.9" text-anchor="middle">10</text>
 <line class="axis" x1="822.50" y1="340.00" x2="822.50" y2="345.00"/>
-<text class="lbl" x="822.5" y="359.0" text-anchor="middle">15</text>
+<text class="lbl" x="822.5" y="360.9" text-anchor="middle">15</text>
 <line class="axis" x1="910.00" y1="340.00" x2="910.00" y2="345.00"/>
-<text class="lbl" x="910.0" y="359.0" text-anchor="middle">20</text>
+<text class="lbl" x="910.0" y="360.9" text-anchor="middle">20</text>
 <line class="axis" x1="555.00" y1="340.00" x2="560.00" y2="340.00"/>
-<text class="lbl" x="552.0" y="344.4" text-anchor="end">0</text>
+<text class="lbl" x="551.2" y="344.4" text-anchor="end">0</text>
 <line class="axis" x1="555.00" y1="262.22" x2="560.00" y2="262.22"/>
-<text class="lbl" x="552.0" y="266.6" text-anchor="end">0.005</text>
+<text class="lbl" x="551.2" y="266.6" text-anchor="end">0.005</text>
 <line class="axis" x1="555.00" y1="184.44" x2="560.00" y2="184.44"/>
-<text class="lbl" x="552.0" y="188.8" text-anchor="end">0.01</text>
+<text class="lbl" x="551.2" y="188.8" text-anchor="end">0.01</text>
 <line class="axis" x1="555.00" y1="106.67" x2="560.00" y2="106.67"/>
-<text class="lbl" x="552.0" y="111.1" text-anchor="end">0.015</text>
-<text class="lbl" x="735.0" y="380.0" text-anchor="middle">spacing between stations s (mm)</text>
-<text class="lbl" x="560.0" y="46.0" text-anchor="start">error (mm)</text>
+<text class="lbl" x="551.2" y="111.1" text-anchor="end">0.015</text>
+<text class="lbl" x="735.0" y="384.0" text-anchor="middle">spacing between stations s (mm)</text>
+<text class="lbl" x="560.0" y="44.6" text-anchor="start">error (mm)</text>
 <line class="red dash" x1="560.00" y1="184.44" x2="910.00" y2="184.44"/>
 <text class="gclbl" x="566.0" y="178.4" text-anchor="start">WALL_TOL = 0.01 mm</text>
 <line class="ghost" x1="560.00" y1="340.00" x2="910.00" y2="101.32"/>

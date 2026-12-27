@@ -1304,19 +1304,19 @@
    "unit": "none"
   },
   "figures.chart.X_LABEL_GAP": {
-   "reason": "page units: from the x axis to its tick labels",
+   "reason": "label sizes: from the x axis to its tick labels",
    "unit": "none"
   },
   "figures.chart.X_TITLE_GAP": {
-   "reason": "page units: from the x axis to its title",
+   "reason": "label sizes: from the x axis to its title",
    "unit": "none"
   },
   "figures.chart.Y_LABEL_GAP": {
-   "reason": "page units: from the y axis to its tick labels",
+   "reason": "label sizes: from the y axis to its tick labels",
    "unit": "none"
   },
   "figures.chart.Y_TITLE_GAP": {
-   "reason": "page units: from the plot's top to the y axis title",
+   "reason": "label sizes: from the plot's top to the y axis title",
    "unit": "none"
   },
   "figures.labels.ADVANCE": {

@@ -102,29 +102,29 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <text class="klbl" x="420.0" y="26.0" text-anchor="start">B. The fraction g of the way from the right side's values</text>
 <text class="klbl" x="420.0" y="42.0" text-anchor="start">to the bottom's, around the circle's quarter</text>
 <line class="rule" x1="460.00" y1="400.00" x2="870.00" y2="400.00"/>
-<text class="lbl" x="452.0" y="404.4" text-anchor="end">0</text>
+<text class="lbl" x="451.2" y="404.4" text-anchor="end">0</text>
 <line class="rule" x1="460.00" y1="322.50" x2="870.00" y2="322.50"/>
-<text class="lbl" x="452.0" y="326.9" text-anchor="end">0.25</text>
+<text class="lbl" x="451.2" y="326.9" text-anchor="end">0.25</text>
 <line class="rule" x1="460.00" y1="245.00" x2="870.00" y2="245.00"/>
-<text class="lbl" x="452.0" y="249.4" text-anchor="end">0.5</text>
+<text class="lbl" x="451.2" y="249.4" text-anchor="end">0.5</text>
 <line class="rule" x1="460.00" y1="167.50" x2="870.00" y2="167.50"/>
-<text class="lbl" x="452.0" y="171.9" text-anchor="end">0.75</text>
+<text class="lbl" x="451.2" y="171.9" text-anchor="end">0.75</text>
 <line class="rule" x1="460.00" y1="90.00" x2="870.00" y2="90.00"/>
-<text class="lbl" x="452.0" y="94.4" text-anchor="end">1</text>
+<text class="lbl" x="451.2" y="94.4" text-anchor="end">1</text>
 <line class="axis" x1="460.00" y1="400.00" x2="460.00" y2="405.00"/>
-<text class="lbl" x="460.0" y="419.0" text-anchor="middle">0°</text>
+<text class="lbl" x="460.0" y="420.9" text-anchor="middle">0°</text>
 <line class="axis" x1="528.33" y1="400.00" x2="528.33" y2="405.00"/>
-<text class="lbl" x="528.3" y="419.0" text-anchor="middle">15°</text>
+<text class="lbl" x="528.3" y="420.9" text-anchor="middle">15°</text>
 <line class="axis" x1="596.67" y1="400.00" x2="596.67" y2="405.00"/>
-<text class="lbl" x="596.7" y="419.0" text-anchor="middle">30°</text>
+<text class="lbl" x="596.7" y="420.9" text-anchor="middle">30°</text>
 <line class="axis" x1="665.00" y1="400.00" x2="665.00" y2="405.00"/>
-<text class="lbl" x="665.0" y="419.0" text-anchor="middle">45°</text>
+<text class="lbl" x="665.0" y="420.9" text-anchor="middle">45°</text>
 <line class="axis" x1="733.33" y1="400.00" x2="733.33" y2="405.00"/>
-<text class="lbl" x="733.3" y="419.0" text-anchor="middle">60°</text>
+<text class="lbl" x="733.3" y="420.9" text-anchor="middle">60°</text>
 <line class="axis" x1="801.67" y1="400.00" x2="801.67" y2="405.00"/>
-<text class="lbl" x="801.7" y="419.0" text-anchor="middle">75°</text>
+<text class="lbl" x="801.7" y="420.9" text-anchor="middle">75°</text>
 <line class="axis" x1="870.00" y1="400.00" x2="870.00" y2="405.00"/>
-<text class="lbl" x="870.0" y="419.0" text-anchor="middle">90°</text>
+<text class="lbl" x="870.0" y="420.9" text-anchor="middle">90°</text>
 <text class="lbl" x="665.0" y="434.0" text-anchor="middle">angle around the circle from the right side's middle</text>
 <line class="red dash thin" x1="631.35" y1="400.00" x2="631.35" y2="90.00"/>
 <line class="red dash thin" x1="698.65" y1="400.00" x2="698.65" y2="90.00"/>
