@@ -84,7 +84,6 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <line class="red" x1="80.00" y1="154.00" x2="80.00" y2="120.00"/>
 <line class="red" x1="85.00" y1="154.00" x2="75.00" y2="154.00"/>
 <line class="red" x1="85.00" y1="120.00" x2="75.00" y2="120.00"/>
-<text class="lbl" x="72.0" y="141.4" text-anchor="end"></text>
 <text class="gclbl" x="88.0" y="141.0" text-anchor="start">t = 0.6 mm</text>
 <text class="lbl" x="20.0" y="330.0" text-anchor="start">Shaded: the finished wall, bounded outside by the notched exterior</text>
 <text class="lbl" x="20.0" y="345.4" text-anchor="start">(black). Away from a notch the OML and the notched exterior coincide,</text>

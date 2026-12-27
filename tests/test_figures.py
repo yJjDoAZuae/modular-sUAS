@@ -232,6 +232,32 @@ def test_plan_outlines_and_bbox():
     assert plan.rect(to, 0, 0, 1, 2) == [(0, 0), (1, 0), (1, -2), (0, -2)]
 
 
+def test_plan_sheet_legend_sits_under_the_view_and_grows_the_page():
+    rows = [("fred", "red", "one"), ("fteal", "teal", "two")]
+    plain, _ = plan.sheet((0, 0, 10, 5), 200, "t", (), ("foot",))
+    keyed, to = plan.sheet((0, 0, 10, 5), 200, "t", (), ("foot",), legend=rows)
+    assert keyed.h == pytest.approx(plain.h + 2 * plan.LEGEND_STEP)
+    caption = next(i for i in keyed.items if ">one</text>" in i)
+    assert float(re.search(r' y="([\d.]+)"', caption).group(1)) > to.oy + 100
+
+
+def test_annotate_puts_each_label_on_its_targets_side():
+    svg, to = plan.sheet((0, 0, 10, 10), 100, "t", (), margin=(80, 80))
+    plan.annotate(
+        svg, to, (0, 0, 10, 10), [(to(1, 5), ("west",), "lbl"), (to(9, 5), ("east",), "lbl")]
+    )
+    west = next(i for i in svg.items if ">west</text>" in i)
+    east = next(i for i in svg.items if ">east</text>" in i)
+    assert 'text-anchor="end"' in west and f'x="{80 - plan.LABEL_GAP:.1f}"' in west
+    assert 'text-anchor="start"' in east and f'x="{180 + plan.LABEL_GAP:.1f}"' in east
+
+
+def test_dimension_without_a_label_draws_no_text():
+    svg = Svg(100, 100, "d")
+    svg.dimension((10, 50), (60, 50), "", "red thin")
+    assert not any(i.startswith("<text") for i in svg.items)
+
+
 def test_octant_copy_swaps_before_it_mirrors():
     assert plan.octant_copy([(1.0, 2.0)], 10.0, True, -1.0, 1.0) == [(12.0, -11.0)]
     assert plan.octant_copy([(1.0, 2.0)], 10.0, False, 1.0, -1.0) == [(-11.0, 12.0)]

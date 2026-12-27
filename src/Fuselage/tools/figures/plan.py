@@ -21,6 +21,8 @@ from .svg import Svg
 
 #: A model-space rectangle, (x0, y0, x1, y1).
 Window = tuple[float, float, float, float]
+#: A label on a leader: its target in page units, its lines, and its text class.
+Callout = tuple[Sequence[float], Sequence[str], str]
 
 #: The heading's first baseline, the step between heading and note lines, and the gap between
 #: the view and its notes, all in page units.
@@ -33,6 +35,10 @@ TITLE_BASELINE = 16.0
 MARGIN = (110.0, 110.0)
 #: Points round a full circle.
 CIRCLE_POINTS = 180
+#: The step between legend rows, and the gap between a view and a column of labels beside
+#: it, in page units.
+LEGEND_STEP = 17.0
+LABEL_GAP = 14.0
 
 
 def bbox(pts: Iterable[Sequence[float]]) -> Window:
@@ -48,20 +54,43 @@ def sheet(
     head: Sequence[str],
     foot: Sequence[str] = (),
     margin: tuple[float, float] = MARGIN,
+    legend: Sequence[tuple[str, str, str]] = (),
 ) -> tuple[Svg, Frame]:
     """A page for one plan view of `window`: `head` lines above (the first is the heading),
-    the view `width` page units wide between the side margins, and `foot` lines of notes
-    under it. Returns the page and the frame that places the window on it."""
+    the view `width` page units wide between the side margins, then a `legend` of
+    `(fill class, stroke class, caption)` rows and `foot` lines of notes under it. Returns the
+    page and the frame that places the window on it."""
     left, right = margin
     top = HEAD_TOP + LINE_STEP * len(head)
     to = Frame.fitted(window, width, left, top)
     view_h = to.height(window)
-    svg = Svg(left + width + right, top + view_h + FOOT_GAP + LINE_STEP * len(foot), title)
+    key_h = LEGEND_STEP * len(legend)
+    svg = Svg(left + width + right, top + view_h + FOOT_GAP + key_h + LINE_STEP * len(foot), title)
     if head:
         svg.text((8, TITLE_BASELINE), head[0], "ttl")
         svg.notes((8, TITLE_BASELINE + LINE_STEP), head[1:], step=LINE_STEP)
-    svg.notes((8, top + view_h + FOOT_GAP + 10), foot, step=LINE_STEP)
+    if legend:
+        svg.legend((left, top + view_h + FOOT_GAP), legend, step=LEGEND_STEP)
+    svg.notes((8, top + view_h + FOOT_GAP + key_h + 10), foot, step=LINE_STEP)
     return svg, to
+
+
+def annotate(
+    svg: Svg,
+    to: Frame,
+    window: Window,
+    items: Iterable[Callout],
+    gap: float = LABEL_GAP,
+) -> None:
+    """Label a view too crowded to label inside: each `(target, lines, class)` goes in a column
+    on its target's side of the view, on a leader, so no leader crosses the drawing to reach
+    the far margin. Give `target` in page units."""
+    x0, _, x1, _ = window
+    left, right = to.ox, to.ox + to.length(x1 - x0)
+    middle = (left + right) / 2
+    items = list(items)
+    svg.column(left - gap, [i for i in items if i[0][0] < middle], "end")
+    svg.column(right + gap, [i for i in items if i[0][0] >= middle], "start")
 
 
 def view(svg: Svg, to: Frame, window: Window) -> AbstractContextManager[None]:

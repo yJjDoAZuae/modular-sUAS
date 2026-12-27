@@ -90,7 +90,6 @@ text.ttl   { font-family:monospace; font-size:11px; fill:#5d6f79; font-weight:60
 <line class="red thin" x1="405.00" y1="386.00" x2="395.00" y2="386.00"/>
 <line class="red thin" x1="405.00" y1="381.00" x2="405.00" y2="391.00"/>
 <line class="red thin" x1="395.00" y1="381.00" x2="395.00" y2="391.00"/>
-<text class="gclbl" x="400.0" y="398.0" text-anchor="middle"></text>
 <line class="rule" x1="400.00" y1="386.00" x2="565.00" y2="386.50"/>
 <text class="gclbl" x="569.0" y="390.0" text-anchor="start">bbf_dx 0.200</text>
 </svg>

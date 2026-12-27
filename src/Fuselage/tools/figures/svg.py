@@ -407,13 +407,16 @@ class Svg:
         gap: float = 8.0,
     ) -> None:
         """A dimension line from `a` to `b` with end ticks across it and `label` beside its
-        middle, `gap` to the left of travel."""
+        middle, `gap` to the left of travel. An empty `label` draws none, for a dimension
+        labeled from a column beside a crowded view."""
         a, b = np.asarray(a, float), np.asarray(b, float)
         u = (b - a) / max(np.linalg.norm(b - a), 1e-9)
         n = np.array([u[1], -u[0]])
         self.line(a, b, cls)
         for p in (a, b):
             self.line(p - n * tick, p + n * tick, cls)
+        if not label:
+            return
         mid = (a + b) / 2 + n * gap
         anchor = "middle" if abs(u[0]) > abs(u[1]) else ("end" if n[0] < 0 else "start")
         self.text((mid[0], mid[1] + 0.4 * self.label_px), label, text_cls, anchor)

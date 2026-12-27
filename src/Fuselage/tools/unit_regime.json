@@ -567,6 +567,22 @@
    "reason": "the raster width in pixels",
    "unit": "none"
   },
+  "draw_corner_joint.ARC_POINTS": {
+   "reason": "a count of points along the mold line's arc",
+   "unit": "none"
+  },
+  "draw_corner_joint.DOC_PATH": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_corner_joint.MARGIN": {
+   "reason": "page units: the label columns' margins either side of a view",
+   "unit": "none"
+  },
+  "draw_corner_joint.VIEW_PX": {
+   "reason": "page units: the width of each view",
+   "unit": "none"
+  },
   "draw_cowl_oq.CACHED_RUNS": {
    "reason": "OQ-DES-CW27's two runs: the deflection asked as written in mm, and facet counts",
    "unit": "record"
@@ -1329,6 +1345,14 @@
   },
   "figures.plan.HEAD_TOP": {
    "reason": "page units: the heading's first baseline",
+   "unit": "none"
+  },
+  "figures.plan.LABEL_GAP": {
+   "reason": "page units: the gap between a view and a column of labels beside it",
+   "unit": "none"
+  },
+  "figures.plan.LEGEND_STEP": {
+   "reason": "page units: the step between legend rows",
    "unit": "none"
   },
   "figures.plan.LINE_STEP": {
@@ -4503,8 +4527,8 @@
    "reason": "page lengths, and offsets of labels and dimension lines in the drawn section's mm (the OpenSCAD driver's unit), in a declared presentation module"
   },
   "draw_corner_joint": {
-   "allowed": 12,
-   "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
+   "allowed": 8,
+   "reason": "page lengths and label offsets in a declared presentation module, and model windows in the snapshot's millimeters"
   },
   "draw_cowl_oq": {
    "allowed": 58,

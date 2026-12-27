@@ -734,7 +734,8 @@ to see a construction before reading the paragraph about it.
   off, and `figure_set` for the script's `draw_all` and command line. A script keeps only its
   data and where its labels go; a drawing helper that a second figure needs goes into the
   library, not into a copy. A label that would sit on the geometry goes beside it on a leader
-  (`Svg.callout`, or `Svg.column` for a stack of them).
+  (`Svg.callout`; `Svg.column` for a stack of them; `plan.annotate` for columns either
+  side of a plan view).
   `tests/test_figure_scripts.py` lists every such script and fails when a committed figure is
   not what its script draws, or when its labels overlap or run off their view, so a figure is
   redrawn and committed with the change that moves it.

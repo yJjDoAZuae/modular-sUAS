@@ -5,196 +5,66 @@ are traced from geometry FreeCAD actually built -- `joint_analysis/measure_corne
 sections the corner and the bulkhead at the same height in the same frame and writes what it
 finds to `joint_analysis/case_*.json`. Nothing here evaluates the design equations, which is
 the point: an equation and the solid it is supposed to produce disagreeing is exactly the
-class of defect this was built to find, and it found one (OQ-DES-B13).
+class of defect this was built to find, and it found one (OQ-DES-B13). Millimeters
+throughout, the OpenSCAD path's unit, in which the snapshots record the built solids.
 
-    uv run python src/Fuselage/tools/draw_corner_joint.py             # markdown + SVGs
-    uv run python src/Fuselage/tools/draw_corner_joint.py --html o.html --template t.html
+    uv run python src/Fuselage/tools/draw_corner_joint.py [--out DIR]
+
+writes the SVGs into doc/design/img/corner_joint/ (or DIR) and the document beside them; the
+tests check that the committed document is the one this writes.
 
 **Regenerate the measured data first if the geometry moved.** The JSON under
 `joint_analysis/` is a snapshot of built solids, not a live query, so a change to the corner
 or the bulkhead leaves these drawings showing the old shape while still looking
 authoritative.
 """
-import argparse
+
+from __future__ import annotations
+
 import json
 import math
-import os
 import sys
+from collections.abc import Sequence
+from pathlib import Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(HERE, 'joint_analysis')
-DOC_DIR = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'doc', 'design'))
-IMG_SUBDIR = 'img/corner_joint'
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
 
-# The stroke and fill vocabulary the drawing functions emit class names against, inlined
-# into every standalone SVG: an `.svg` referenced from a markdown file has no page around
-# it to inherit from. The HTML build gets the same rules from its own stylesheet.
-#
-# Both themes, because a drawing that is only legible on white is half a drawing.
-SVG_CSS = """
-.fbody   { fill:rgba(16,22,25,.14); stroke:#101619; stroke-width:1.3; }
-.fcorner { fill:rgba(122,94,168,.22); stroke:#7a5ea8; stroke-width:1.3; }
-.fpanel  { fill:rgba(28,122,84,.14); stroke:#1c7a54; stroke-width:1.2; }
-.tool    { fill:none; stroke:#0b6e80; stroke-width:1.1; stroke-dasharray:7 4; }
-.oml     { fill:none; stroke:#1c7a54; stroke-width:2; }
-.nominal { stroke:#9fb0ba; stroke-width:1.1; stroke-dasharray:9 3 2 3; }
-.rule    { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
-.rule2   { stroke:#7a5ea8; stroke-width:1.2; stroke-dasharray:3 4; }
-.toolrule{ stroke:#0b6e80; stroke-width:1.4; stroke-dasharray:2 3; }
-.wasline { fill:none; stroke:#b8372a; stroke-width:1.8; stroke-dasharray:6 3; }
-.xarc    { fill:#1c7a54; stroke:none; }
-.gclr    { fill:none; stroke:#b8372a; stroke-width:2.2; }
-.diagline{ stroke:#7a5ea8; stroke-width:2.4; opacity:.75; }
-text.gclbl { font-family:monospace; font-size:10px; fill:#b8372a; font-weight:600; }
-text.nclbl { font-family:monospace; font-size:10px; fill:#7a5ea8; font-weight:600; }
-text.plbl  { font-family:monospace; font-size:10px; fill:#0b6e80; font-weight:600; }
-text.lbl   { font-family:monospace; font-size:10px; fill:#5d6f79; }
-text.xlbl  { font-family:monospace; font-size:10px; fill:#1c7a54; font-weight:600; }
-.dim line  { stroke:#b8372a; stroke-width:1.1; }
-.dim text  { font-family:monospace; font-size:10px; fill:#b8372a; font-weight:600; }
-.faint line { stroke:#5d6f79; stroke-width:1; }
-.faint text { fill:#5d6f79; font-weight:400; }
-@media (prefers-color-scheme: dark) {
-  .fbody   { fill:rgba(220,230,234,.13); stroke:#dce6ea; }
-  .fcorner { fill:rgba(179,154,224,.24); stroke:#b39ae0; }
-  .fpanel  { fill:rgba(79,211,155,.14); stroke:#4fd39b; }
-  .tool, .toolrule { stroke:#45c2d6; }
-  .oml { stroke:#4fd39b; } .xarc { fill:#4fd39b; }
-  .nominal, .rule { stroke:#5b6f79; }
-  .rule2, .diagline { stroke:#b39ae0; }
-  .wasline, .gclr { stroke:#ff6f5e; }
-  text.gclbl { fill:#ff6f5e; } text.nclbl { fill:#b39ae0; }
-  text.plbl { fill:#45c2d6; } text.lbl { fill:#8ea3ad; } text.xlbl { fill:#4fd39b; }
-  .dim line { stroke:#ff6f5e; } .dim text { fill:#ff6f5e; }
-  .faint line { stroke:#8ea3ad; } .faint text { fill:#8ea3ad; }
-}
-"""
+from doc_check import slug  # noqa: E402
+from figures import figure_set, plan  # noqa: E402
+from figures.frame import Frame  # noqa: E402
+from figures.svg import Svg  # noqa: E402
 
-VIEW_TITLES = ('the joint in section', 'the junction as built',
-               'flat face, close up', 'diagonal face, close up')
+DATA_DIR = _HERE / "joint_analysis"
+CASES = DATA_DIR / "cases.json"
+DOC_PATH = _HERE.parents[2] / "doc" / "design" / "corner_bulkhead_joint.md"
+IMG_DIR = DOC_PATH.parent / "img" / "corner_joint"
+#: The images' path as the document links them.
+IMG_LINK = "img/corner_joint"
+VIEW_TITLES = (
+    "the joint in section",
+    "the junction as built",
+    "flat face, close up",
+    "diagonal face, close up",
+)
+#: The view's width and the label columns' margins either side, in page units.
+VIEW_PX = 380.0
+MARGIN = (200.0, 200.0)
+#: Points along the mold line's arc.
+ARC_POINTS = 240
 
 
-class View:
-    def __init__(self, x0, y0, x1, y1, px=430):
-        self.x0, self.y0, self.x1, self.y1 = x0, y0, x1, y1
-        self.px = px
-        self.k = px / (x1 - x0)
-        self.py = (y1 - y0) * self.k
-
-    def p(self, x, y):
-        return ((x - self.x0) * self.k, (self.y1 - y) * self.k)
-
-    def wire(self, pts):
-        out = []
-        for i, (x, y) in enumerate(pts):
-            a = self.p(x, y)
-            out.append('%s%.3f %.3f' % ('M' if i == 0 else 'L', a[0], a[1]))
-        return ' '.join(out) + ' Z'
+# --------------------------------------------------------------------------- the joint
 
 
-def fill(v, faces, cls):
-    """Each face is [outer, hole...]; even-odd renders the holes."""
-    out = []
-    for f in faces:
-        d = ' '.join(v.wire(w) for w in f)
-        out.append('<path class="%s" fill-rule="evenodd" d="%s"/>' % (cls, d))
-    return '\n'.join(out)
-
-
-def outline(v, faces, cls):
-    return '\n'.join('<path class="%s" d="%s"/>' % (cls, v.wire(w))
-                     for f in faces for w in f)
-
-
-def line(v, x1, y1, x2, y2, cls):
-    a, b = v.p(x1, y1), v.p(x2, y2)
-    return ('<line class="%s" x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f"/>'
-            % (cls, a[0], a[1], b[0], b[1]))
-
-
-def txt(v, x, y, s, cls='lbl', dx=0, dy=0, anchor='start'):
-    a = v.p(x, y)
-    return ('<text class="%s" x="%.2f" y="%.2f" text-anchor="%s">%s</text>'
-            % (cls, a[0] + dx, a[1] + dy, anchor, s))
-
-
-def hdim(v, x1, x2, y, label, cls='dim', up=-9):
-    """A horizontal dimension between two x values, with ticks and a label."""
-    a, b = v.p(x1, y), v.p(x2, y)
-    mid = (a[0] + b[0]) / 2
-    return ('<g class="%s"><line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f"/>'
-            '<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f"/>'
-            '<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f"/>'
-            '<text x="%.2f" y="%.2f" text-anchor="middle">%s</text></g>'
-            % (cls, a[0], a[1], b[0], b[1], a[0], a[1] - 4, a[0], a[1] + 4,
-               b[0], b[1] - 4, b[0], b[1] + 4, mid, a[1] + up, label))
-
-
-def vdim(v, y1, y2, x, label, cls='dim', dx=8):
-    a, b = v.p(x, y1), v.p(x, y2)
-    mid = (a[1] + b[1]) / 2
-    return ('<g class="%s"><line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f"/>'
-            '<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f"/>'
-            '<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f"/>'
-            '<text x="%.2f" y="%.2f">%s</text></g>'
-            % (cls, a[0], a[1], b[0], b[1], a[0] - 4, a[1], a[0] + 4, a[1],
-               b[0] - 4, b[1], b[0] + 4, b[1], a[0] + dx, mid + 4, label))
-
-
-def ndim(v, x1, y1, x2, y2, label, cls='dim', off=10):
-    """A dimension between two arbitrary points, with ticks square to the run. For a face at
-    45 degrees, measuring horizontally would read the offset times sqrt(2) rather than the
-    clearance, so an angled face needs its dimension drawn along its own normal."""
-    a, b = v.p(x1, y1), v.p(x2, y2)
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    L = (dx * dx + dy * dy) ** 0.5 or 1.0
-    ux, uy = dx / L, dy / L
-    px, py = -uy, ux                      # unit perpendicular, for the end ticks
-    tick = 5.0
-    mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-    return ('<g class="%s"><line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f"/>'
-            '<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f"/>'
-            '<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f"/>'
-            '<text x="%.2f" y="%.2f" text-anchor="middle">%s</text></g>'
-            % (cls, a[0], a[1], b[0], b[1],
-               a[0] - px * tick, a[1] - py * tick, a[0] + px * tick, a[1] + py * tick,
-               b[0] - px * tick, b[1] - py * tick, b[0] + px * tick, b[1] + py * tick,
-               mid[0] + px * off, mid[1] + py * off, label))
-
-
-def dot(v, x, y, r, cls):
-    a = v.p(x, y)
-    return '<circle class="%s" cx="%.2f" cy="%.2f" r="%.1f"/>' % (cls, a[0], a[1], r)
-
-
-def mold(v, cr, cls='oml'):
-    pts = []
-    for i in range(241):
-        y = v.y0 + (v.y1 - v.y0) * i / 240
-        if abs(y) >= cr:
-            continue
-        pts.append((-math.sqrt(cr * cr - y * y), y))
-    if len(pts) < 2:
-        return ''
-    d = ' '.join('%s%.3f %.3f' % ('M' if i == 0 else 'L', *v.p(x, y))
-                 for i, (x, y) in enumerate(pts))
-    return '<path class="%s" d="%s"/>' % (cls, d)
-
-
-def svg(v, body, cid):
-    return ('<div class="scroller"><svg class="sheet" viewBox="0 0 %.0f %.0f" role="img"\n'
-            'preserveAspectRatio="xMidYMid meet">'
-            '<defs><clipPath id="%s"><rect x="0" y="0" width="%.0f" height="%.0f"/>'
-            '</clipPath></defs><g clip-path="url(#%s)">%s</g></svg></div>'
-            % (v.px, v.py, cid, v.px, v.py, cid, body))
-
-
-def crossing(D):
-    cr, r = D['params']['corner_radius'], D['flange_r']
+def crossing(D: dict) -> float:
+    """Where the mold line meets the flange face, as an x in the corner-local frame."""
+    cr, r = D["params"]["corner_radius"], D["flange_r"]
     return -math.sqrt(max(cr * cr - r * r, 0.0))
 
 
-def panel(D):
+def panel(D: dict) -> dict:
     """The panel envelope. There is no panel solid anywhere in the project, so where the panel
     sits inside the corner's rebate is a design statement, not something the geometry fixes.
 
@@ -207,352 +77,405 @@ def panel(D):
     An earlier version of this drawing rested the panel on the flange face and put its outer
     surface one panel_tolerance BELOW the mold line. That was an assumption, and it was wrong:
     the skin finishes flush, and the tolerance is the gap underneath it."""
-    p = D['params']
-    inner = D['flange_r'] + p['panel_tolerance']
-    return {'edge': -p['panel_offset'],
-            'pocket_end': -p['panel_offset'] + p['panel_tolerance'],
-            'seat': D['flange_r'],
-            'inner': inner, 'outer': inner + p['panel_thickness']}
+    p = D["params"]
+    inner = D["flange_r"] + p["panel_tolerance"]
+    return {
+        "edge": -p["panel_offset"],
+        "pocket_end": -p["panel_offset"] + p["panel_tolerance"],
+        "seat": D["flange_r"],
+        "inner": inner,
+        "outer": inner + p["panel_thickness"],
+    }
 
 
-def corner_edge(D):
+def corner_edge(D: dict) -> float:
     """Where the corner's material actually ends along the flange face -- whichever of the
     circle and the rectangular extension reaches further out, never past the mask at flat_x.
     Checked against the built corner on cases A, D, E and B."""
-    return max(D['flat_x'], min(crossing(D), D['rect_edge']))
+    return max(D["flat_x"], min(crossing(D), D["rect_edge"]))
 
 
-def binds(D):
+def binds(D: dict) -> str:
     """Which of the corner's three features is outermost at the flange face."""
     ce = corner_edge(D)
-    if abs(ce - D['flat_x']) < 1e-9:
-        return 'mask, at flat_x'
-    if abs(ce - D['rect_edge']) < 1e-9:
-        return 'rectangular extension'
-    return 'circle'
+    if abs(ce - D["flat_x"]) < 1e-9:
+        return "mask, at flat_x"
+    if abs(ce - D["rect_edge"]) < 1e-9:
+        return "rectangular extension"
+    return "circle"
 
 
-def greeble_r(D):
-    p = D['params']
-    return (p['longeron_radius'] + p['longeron_tolerance']
-            + p['greeble_thickness'] + p['greeble_tolerance'])
+def greeble_r(D: dict) -> float:
+    p = D["params"]
+    return (
+        p["longeron_radius"]
+        + p["longeron_tolerance"]
+        + p["greeble_thickness"]
+        + p["greeble_tolerance"]
+    )
 
 
-def flats(D):
+def flats(D: dict) -> tuple[float, float]:
     """flat_offset and flat_y, the corner's diagonal face."""
-    p = D['params']
-    t_long = p['longeron_radius'] + p['longeron_tolerance'] + p['extrusion_width']
-    t_panel = (p['panel_overlap'] + p['panel_offset']) - D['flange_r']
+    p = D["params"]
+    t_long = p["longeron_radius"] + p["longeron_tolerance"] + p["extrusion_width"]
+    t_panel = (p["panel_overlap"] + p["panel_offset"]) - D["flange_r"]
     fo = -max(t_long, t_panel)
-    return fo, fo - D['flat_x']
+    return fo, fo - D["flat_x"]
 
 
-def joint_view(D, cid):
-    cr, fr = D['params']['corner_radius'], D['flange_r']
-    fx, re_ = D['flat_x'], D['rect_edge']
+def load_cases(path: Path = CASES) -> list[tuple[dict, str, str, str, str]]:
+    """Each case's snapshot with its tag, title, subtitle and note, from the case index."""
+    index = json.loads(path.read_text(encoding="utf-8"))
+    return [
+        (json.loads((path.parent / f).read_text(encoding="utf-8")), tag, title, sub, note)
+        for f, tag, title, sub, note in index
+    ]
+
+
+# --------------------------------------------------------------------------- drawing
+
+
+def _legend(D: dict, *keys: str) -> list[tuple[str, str, str]]:
+    t = D.get("test_tol", 0.0)
+    rows = {
+        "corner": ("fpurple", "purple", f"the corner, its faces pulled back by {t:.3f}"),
+        "as_built": ("paper", "red dash", "the corner as built at 0, outline"),
+        "bulkhead": ("face2", "ink thin", "the bulkhead, cut at 0"),
+        "panel": ("fgreen", "green thin", "the panel envelope (no panel solid exists)"),
+        "mold": ("paper", "green", "the mold line, at corner_radius"),
+        "tool": ("paper", "teal dash", "the outline of the tool that cuts the bulkhead"),
+    }
+    return [rows[k] for k in keys]
+
+
+def _panel_key(pn: dict) -> tuple[str, ...]:
+    """The panel's legend row, for a case that has a panel."""
+    return ("panel",) if pn["outer"] > pn["inner"] else ()
+
+
+def _faces(svg: Svg, to: Frame, faces: list, fill: str, stroke: str) -> None:
+    """Faces, each `[outer, hole, ...]`, filled with their holes left open."""
+    for f in faces:
+        outline = [to.all(w) for w in f]
+        svg.region(outline, fill, holes=True)
+        svg.region(outline, stroke, holes=True)
+
+
+def _outline(svg: Svg, to: Frame, faces: list, cls: str) -> None:
+    for f in faces:
+        for w in f:
+            svg.path(to.all(w), cls, close=True)
+
+
+def _mold(svg: Svg, to: Frame, window: plan.Window, cr: float) -> None:
+    """The mold line, the circle of radius `corner_radius`, over the window's height."""
+    _, y0, _, y1 = window
+    ys = [y0 + (y1 - y0) * i / ARC_POINTS for i in range(ARC_POINTS + 1)]
+    pts = [(-math.sqrt(cr * cr - y * y), y) for y in ys if abs(y) < cr]
+    if len(pts) > 1:
+        svg.path(to.all(pts), "green")
+
+
+def _mid(a: Sequence[float], b: Sequence[float]) -> tuple[float, float]:
+    return (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+
+
+def _common(svg: Svg, to: Frame, window: plan.Window, D: dict, body: str) -> None:
+    """What every close view draws first: the corner at the test value, its outline as built
+    at 0 over it, and the bulkhead (`body`, the section as built)."""
+    _faces(svg, to, D.get("corner_fixed", D["corner"]), "fpurple", "purple")
+    _faces(svg, to, D[body], "face2", "ink thin")
+    _outline(svg, to, D["corner"], "red dash")
+
+
+def joint_view(D: dict, title: str) -> Svg:
+    """The joint in section: corner, bulkhead, panel envelope and mold line, every clearance
+    marked."""
+    p = D["params"]
+    cr, fr = p["corner_radius"], D["flange_r"]
+    fx, re_ = D["flat_x"], D["rect_edge"]
     pn = panel(D)
     fo, fy = flats(D)
-    fxt = D.get('flat_x_t', fx)
-    fot = D.get('flat_offset_t', fo)
-    t = D.get('test_tol', 0.0)
-    v = View(min(fx, crossing(D)) - 1.5, -1.5, cr * 1.08, cr * 1.08)
-    b = [
-        # every view on the plate is at the test value; the corner as built at 0 is the
-        # dashed outline underneath it
-        fill(v, D.get('corner_fixed', D['corner']), 'fcorner'),
-        outline(v, D['corner'], 'wasline'),
-        fill(v, D['built'], 'fbody'),
-        ('<path class="fpanel" d="%s"/>' % v.wire(
-            [(v.x0 - 1, pn['inner']), (pn['edge'], pn['inner']),
-             (pn['edge'], pn['outer']), (v.x0 - 1, pn['outer'])])
-         ) if pn['outer'] > pn['inner'] else '',
-        # the gap UNDER the panel, between the flange face and the panel's inner surface
-        vdim(v, pn['seat'], pn['inner'], pn['edge'] - (cr - fr) * .8,
-             'panel_tol %.3f, panel stands off' % D['params']['panel_tolerance']),
-        # at the rebate wall it describes, not floating in the corner's solid
-        hdim(v, pn['edge'], pn['pocket_end'], pn['outer'], 'panel_tol %.3f lateral'
-             % D['params']['panel_tolerance'], up=-7),
-        txt(v, v.x0 + .4, (pn['inner'] + pn['outer']) / 2, 'panel', 'plbl', dy=4),
-        mold(v, cr),
-        line(v, v.x0, fr, v.x1, fr, 'nominal'),
-        line(v, fx, v.y0, fx, v.y1, 'rule'),
-        line(v, re_, v.y0, re_, v.y1, 'rule2'),
-        txt(v, v.x0 + .2, fr, 'flange face', 'lbl', dy=-5),
-        txt(v, fx, v.y0, 'flat_x', 'lbl', dx=-4, dy=-6, anchor='end'),
-        txt(v, re_, v.y0, 'rect_edge', 'lbl', dx=5, dy=-6),
-        # the only clearance in this joint, and the face that has none -- both measured
-        dot(v, 0, greeble_r(D), 4.5, 'gclr'),
-        txt(v, 0, greeble_r(D), 'greeble clearance %.3f' % D['params']['greeble_tolerance'],
-            'gclbl', dx=9, dy=-4),
-        txt(v, (fx + fo) / 2, fy / 2, 'diagonal face, clear by %.3f' % t,
-            'nclbl', dx=-6, dy=15, anchor='end'),
-        line(v, fx, fy, fo, 0.0, 'diagline'),
-        line(v, fxt, fot - fxt, fot, 0.0, 'toolrule'),
-        txt(v, fx, v.y1 - (v.y1 - v.y0) * .05,
-            'corner_tolerance %.3f test value; sweep is 0' % t, 'gclbl', dx=6),
-    ]
+    fxt, fot = D.get("flat_x_t", fx), D.get("flat_offset_t", fo)
+    t = D.get("test_tol", 0.0)
     xc = crossing(D)
-    if v.x0 < xc < v.x1:
-        b += ['<circle class="xarc" cx="%.2f" cy="%.2f" r="4.5"/>' % v.p(xc, fr),
-              txt(v, xc, fr, 'mold line meets it', 'xlbl', dy=-11, anchor='middle')]
-    return svg(v, '\n'.join(b), cid)
+    window = (min(fx, xc) - 1.5, -1.5, cr * 1.08, cr * 1.08)
+    x0, y0, x1, y1 = window
+    svg, to = plan.sheet(
+        window,
+        VIEW_PX,
+        title,
+        (),
+        (f"corner_tolerance {t:.3f} mm is a test value, to make it visible; the sweep uses 0",),
+        MARGIN,
+        _legend(D, "corner", "as_built", "bulkhead", *_panel_key(pn), "mold"),
+    )
+    has_panel = pn["outer"] > pn["inner"]
+    with plan.view(svg, to, window):
+        _common(svg, to, window, D, "built")
+        if has_panel:
+            svg.filled(
+                plan.rect(to, x0 - 1, pn["inner"], pn["edge"], pn["outer"]), "fgreen", "green thin"
+            )
+        _mold(svg, to, window, cr)
+        svg.line(to(x0, fr), to(x1, fr), "ghost dash")
+        svg.line(to(fx, y0), to(fx, y1), "rule")
+        svg.line(to(re_, y0), to(re_, y1), "purple thin dash")
+        svg.line(to(fx, fy), to(fo, 0.0), "purple thick")
+        svg.line(to(fxt, fot - fxt), to(fot, 0.0), "teal thin dash")
+    gr = to(0, greeble_r(D))
+    svg.ring(gr, "red", 4.5)
+    items: list[plan.Callout] = [
+        (to(x1 - (x1 - x0) * 0.02, fr), ("flange face",), "lbl"),
+        (to(fx, y0 + (y1 - y0) * 0.04), ("flat_x",), "lbl"),
+        (to(re_, y0 + (y1 - y0) * 0.08), ("rect_edge",), "nclbl"),
+        (gr, (f"greeble clearance {p['greeble_tolerance']:.3f}",), "gclbl"),
+        (to(*_mid((fx, fy), (fo, 0.0))), (f"diagonal face, clear by {t:.3f}",), "nclbl"),
+    ]
+    if has_panel:
+        pt = p["panel_tolerance"]
+        items += [
+            (to((x0 + pn["edge"]) / 2, (pn["inner"] + pn["outer"]) / 2), ("panel",), "plbl"),
+            (
+                to(pn["edge"], (pn["seat"] + pn["inner"]) / 2),
+                ("panel stands off by", f"panel_tolerance {pt:.3f}"),
+                "lbl",
+            ),
+            (
+                to((pn["edge"] + pn["pocket_end"]) / 2, pn["outer"]),
+                ("rebate ends", f"panel_tolerance {pt:.3f}", "past the panel's edge"),
+                "lbl",
+            ),
+        ]
+    if x0 < xc < x1:
+        svg.dot(to(xc, fr), "hgreen", 4.5)
+        items.append((to(xc, fr), ("the mold line meets", "the flange face"), "xlbl"))
+    plan.annotate(svg, to, window, items)
+    return svg
 
 
-def junction(D, cid, which):
-    """which = 'built' or 'fixed'."""
-    cr, fr = D['params']['corner_radius'], D['flange_r']
-    fx, re_ = D['flat_x'], D['rect_edge']
-    x0 = D['built_x0'] if which == 'built' else D['new_x0']
-    rr = D['built_r'] if which == 'built' else D['new_r']
+def junction(D: dict, title: str) -> Svg:
+    """The junction as built, at the scale of the step in the interface."""
+    p = D["params"]
+    cr, fr = p["corner_radius"], D["flange_r"]
+    fx, re_ = D["flat_x"], D["rect_edge"]
+    fxt = D.get("flat_x_t", fx)
+    tx0, rr = D["built_x0"], D["built_r"]
     ce = corner_edge(D)
     pn = panel(D)
     # Size the window so the mold line is actually in it. The arc can sit half a millimeter
     # below the flange face at this x, which a window scaled to the 0.01 mm step cannot reach,
     # so take the arc's depth over the x span and grow the window to match.
     w = 0.42
-    lo = min(fx, x0) - w * .22
+    lo = min(fx, tx0) - w * 0.22
+    y0 = y1 = fr
     for _ in range(2):
         arc_lo = math.sqrt(max(cr * cr - lo * lo, 0.0)) if abs(lo) < cr else fr
         y0 = min(arc_lo, fr) - 0.05
         y1 = fr + 0.12
         w = max(0.42, y1 - y0)
-        lo = min(fx, x0) - w * .22
-    v = View(lo, y0, lo + w, y1)
-    b = [
-        # at the test value, like every other view on the plate
-        fill(v, D.get('corner_fixed', D['corner']), 'fcorner'),
-        outline(v, D['corner'], 'wasline'),
-        fill(v, D[which], 'fbody'),
-        # the panel's edge is far inboard of this window, so the panel covers all of it
-        ('<path class="fpanel" d="%s"/>' % v.wire(
-            [(v.x0 - 1, pn['inner']), (v.x1 + 1, pn['inner']),
-             (v.x1 + 1, v.y1 + 1), (v.x0 - 1, v.y1 + 1)])
-         ) if pn['outer'] > pn['inner'] else '',
-        txt(v, v.x0 + (v.x1-v.x0)*.02, fr + (v.y1 - fr) * .5, 'panel sits here', 'plbl'),
-        outline(v, D['tool_' + which], 'tool'),
-        mold(v, cr),
-        line(v, v.x0, fr, v.x1, fr, 'nominal'),
-        line(v, fx, v.y0, fx, v.y1, 'rule'),
-        line(v, re_, v.y0, re_, v.y1, 'rule2'),
-        line(v, x0, v.y0, x0, v.y1, 'toolrule'),
-        txt(v, fx, v.y0, 'flat_x', 'lbl', dx=-3, dy=-5, anchor='end'),
-        txt(v, re_, v.y0, 'rect_edge', 'lbl', dx=4, dy=-5),
-        line(v, D.get('flat_x_t', fx), v.y0, D.get('flat_x_t', fx), v.y1, 'toolrule'),
-        hdim(v, fx, D.get('flat_x_t', fx), fr - (fr - v.y0) * .30,
-             'corner_tolerance %.3f' % D.get('test_tol', 0.0)),
-        hdim(v, fx, re_, fr + (v.y1 - fr) * .72,
-             'panel_tolerance %.3f' % D['params']['panel_tolerance'], cls='dim faint'),
-        (hdim(v, fx, ce, fr + (v.y1 - fr) * .38, 'step %.4f' % (ce - fx))
-         if which == 'built' else
-         txt(v, fx, fr + (v.y1 - fr) * .38, 'no step: corner reaches flat_x',
-             'xlbl', dx=6)),
+        lo = min(fx, tx0) - w * 0.22
+    window = (lo, y0, lo + w, y1)
+    x1 = lo + w
+    svg, to = plan.sheet(
+        window,
+        VIEW_PX,
+        title,
+        (),
+        (),
+        MARGIN,
+        _legend(D, "corner", "as_built", "bulkhead", *_panel_key(pn), "tool", "mold"),
+    )
+    has_panel = pn["outer"] > pn["inner"]
+    with plan.view(svg, to, window):
+        _common(svg, to, window, D, "built")
+        # The panel's edge is far inboard of this window, so the panel covers all of it.
+        if has_panel:
+            svg.filled(plan.rect(to, lo - 1, pn["inner"], x1 + 1, y1 + 1), "fgreen", "green thin")
+        _outline(svg, to, D["tool_built"], "teal dash")
+        _mold(svg, to, window, cr)
+        svg.line(to(lo, fr), to(x1, fr), "ghost dash")
+        svg.line(to(fx, y0), to(fx, y1), "rule")
+        svg.line(to(re_, y0), to(re_, y1), "purple thin dash")
+        svg.line(to(tx0, y0), to(tx0, y1), "teal thin dash")
+        svg.line(to(fxt, y0), to(fxt, y1), "teal thin dash")
+    # Each dimension is drawn unlabeled at its own height and labeled from the columns.
+    d_tol = (to(fx, fr - (fr - y0) * 0.30), to(fxt, fr - (fr - y0) * 0.30))
+    d_panel = (to(fx, fr + (y1 - fr) * 0.72), to(re_, fr + (y1 - fr) * 0.72))
+    d_eps = (to(fx + (x1 - fx) * 0.45, fr), to(fx + (x1 - fx) * 0.45, rr))
+    svg.dimension(*d_tol, "", "red thin")
+    svg.dimension(*d_panel, "", "ghost")
+    svg.dimension(*d_eps, "", "red thin")
+    items: list[plan.Callout] = [
+        (_mid(*d_tol), (f"corner_tolerance {D.get('test_tol', 0.0):.3f}",), "gclbl"),
+        (_mid(*d_panel), (f"panel_tolerance {p['panel_tolerance']:.3f}",), "lbl"),
+        (_mid(*d_eps), (f"eps {p['eps']:.3f}",), "gclbl"),
+        (to(x1 - (x1 - lo) * 0.03, fr), ("flange face",), "lbl"),
+        (to(fx, y0 + (y1 - y0) * 0.04), ("flat_x",), "lbl"),
+        (to(re_, y0 + (y1 - y0) * 0.08), ("rect_edge",), "nclbl"),
     ]
-    if which == 'built':
-        b += [vdim(v, fr, rr, fx + (v.x1 - fx) * .45, 'eps %.3f' % D['params']['eps']),
-              txt(v, v.x1 - .004, fr, 'flange face', 'lbl', dy=-5, anchor='end')]
+    step_y = fr + (y1 - fr) * 0.38
+    if ce - fx > 1e-9:
+        d_step = (to(fx, step_y), to(ce, step_y))
+        svg.dimension(*d_step, "", "red thin")
+        items.append((_mid(*d_step), (f"step {ce - fx:.4f}",), "gclbl"))
     else:
-        b += [txt(v, v.x1 - .004, fr, 'flange face = clean_r, no eps', 'lbl', dy=-5, anchor='end'),
-              txt(v, x0, v.y1, 'clean_x0 = flat_x, unchanged', 'xlbl', dx=4, dy=13)]
-    return svg(v, '\n'.join(b), cid)
+        items.append((to(fx, step_y), ("no step: the corner", "reaches flat_x"), "xlbl"))
+    if has_panel:
+        items.append(
+            (
+                to(lo + (x1 - lo) * 0.05, (fr + y1) / 2 + (y1 - fr) * 0.2),
+                ("the panel sits here",),
+                "plbl",
+            )
+        )
+    plan.annotate(svg, to, window, items)
+    return svg
 
 
-def tol_view(D, cid):
-    """The corner pulled back by corner_tolerance on both mating faces, against the bulkhead
-    which is cut at zero. The gap between them IS the tolerance, carried once."""
-    cr, fr = D['params']['corner_radius'], D['flange_r']
-    fx, fxt = D['flat_x'], D['flat_x_t']
-    t = D['test_tol']
+def tol_view(D: dict, title: str) -> Svg:
+    """The corner pulled back by corner_tolerance on its flat face, against the bulkhead cut
+    at zero. The gap between them IS the tolerance, carried once."""
+    cr, fr = D["params"]["corner_radius"], D["flange_r"]
+    fx, fxt, t = D["flat_x"], D["flat_x_t"], D["test_tol"]
     w = max(14.0 * t, 0.30)
-    v = View(fx - w * .30, fr - w * .62, fx - w * .30 + w, fr + w * .38)
-    b = [
-        fill(v, D['corner_fixed'], 'fcorner'),
-        fill(v, D['built'], 'fbody'),
-        outline(v, D['corner'], 'wasline'),
-        mold(v, cr),
-        line(v, v.x0, fr, v.x1, fr, 'nominal'),
-        line(v, fx, v.y0, fx, v.y1, 'rule'),
-        line(v, fxt, v.y0, fxt, v.y1, 'toolrule'),
-        txt(v, fx, v.y0, 'flat_x nominal', 'lbl', dx=-3, dy=-5, anchor='end'),
-        txt(v, fxt, v.y1, 'corner face', 'xlbl', dx=4, dy=13),
-        hdim(v, fx, fxt, fr - w * .22, 'corner_tolerance %.3f' % t),
-        txt(v, v.x0 + w * .02, fr + w * .18, 'bulkhead, cut at 0', 'plbl'),
-    ]
-    return svg(v, '\n'.join(b), cid)
+    window = (fx - w * 0.30, fr - w * 0.62, fx - w * 0.30 + w, fr + w * 0.38)
+    x0, y0, x1, y1 = window
+    svg, to = plan.sheet(
+        window, VIEW_PX, title, (), (), MARGIN, _legend(D, "corner", "as_built", "bulkhead", "mold")
+    )
+    with plan.view(svg, to, window):
+        _common(svg, to, window, D, "built")
+        _mold(svg, to, window, cr)
+        svg.line(to(x0, fr), to(x1, fr), "ghost dash")
+        svg.line(to(fx, y0), to(fx, y1), "rule")
+        svg.line(to(fxt, y0), to(fxt, y1), "teal thin dash")
+    d_tol = (to(fx, fr - w * 0.22), to(fxt, fr - w * 0.22))
+    svg.dimension(*d_tol, "", "red thin")
+    plan.annotate(
+        svg,
+        to,
+        window,
+        [
+            (_mid(*d_tol), (f"corner_tolerance {t:.3f}",), "gclbl"),
+            (to(fx, y0 + w * 0.04), ("flat_x, nominal",), "lbl"),
+            (to(fxt, y1 - w * 0.04), ("the corner's face",), "nclbl"),
+            (to(x0 + w * 0.1, fr - w * 0.45), ("the bulkhead, cut at 0",), "klbl"),
+        ],
+    )
+    return svg
 
 
-def tol_zoom(D, cid):
+def _no_gap(title: str, text: str) -> Svg:
+    svg = Svg(430, 200, title)
+    svg.text((215, 100), text, "lbl", "middle")
+    return svg
+
+
+def tol_zoom(D: dict, title: str) -> Svg:
     """The same clearance on the DIAGONAL face, zoomed so 0.05 mm is legible. This is the face
     that carries no clearance today and the reason OQ-DES-C5 was raised."""
-    fo, fot, t = D['flat_offset'], D['flat_offset_t'], D['test_tol']
+    fo, fot, t = D["flat_offset"], D["flat_offset_t"], D["test_tol"]
     if t <= 0:
-        return ('<div class="scroller"><svg class="sheet" viewBox="0 0 430 200" role="img">'
-                '<text class="lbl" x="215" y="100" text-anchor="middle">'
-                'corner_tolerance is 0 &mdash; no gap</text></svg></div>')
+        return _no_gap(title, "corner_tolerance is 0 — no gap")
     # Mid-point of the face SEGMENT, from (flat_x, flat_y) to (flat_offset, 0). Not
     # (flat_offset/2, flat_offset/2): that is on the same infinite line but inside the longeron
     # bore, where neither part has material and the view showed nothing.
-    fx, fy = D['flat_x'], D['flat_offset'] - D['flat_x']
+    fx, fy = D["flat_x"], D["flat_offset"] - D["flat_x"]
     mx, my = (fx + fo) / 2.0, fy / 2.0
     w = max(10.0 * t, 0.25)
-    v = View(mx - w / 2, my - w / 2, mx + w / 2, my + w / 2)
-    b = [
-        fill(v, D['corner_fixed'], 'fcorner'),
-        fill(v, D['built'], 'fbody'),
-        outline(v, D['corner'], 'wasline'),
-        line(v, v.x0, fo - v.x0, v.x1, fo - v.x1, 'rule'),
-        line(v, v.x0, fot - v.x0, v.x1, fot - v.x1, 'toolrule'),
-        txt(v, mx, fo - mx, 'diagonal, nominal', 'lbl', dx=-4, dy=-6, anchor='end'),
-        txt(v, mx, fot - mx, 'corner face', 'xlbl', dx=6, dy=12),
-        # square to the face: from the nominal diagonal along (1,1)/sqrt(2) by t, which lands
-        # on x + y = flat_offset + t*sqrt(2) -- the shifted face
-        ndim(v, mx, my, mx + t / 2 ** 0.5, my + t / 2 ** 0.5,
-             'corner_tolerance %.3f' % t),
-    ]
-    return svg(v, '\n'.join(b), cid)
+    window = (mx - w / 2, my - w / 2, mx + w / 2, my + w / 2)
+    x0, _, x1, _ = window
+    svg, to = plan.sheet(
+        window, VIEW_PX, title, (), (), MARGIN, _legend(D, "corner", "as_built", "bulkhead")
+    )
+    with plan.view(svg, to, window):
+        _common(svg, to, window, D, "built")
+        svg.line(to(x0, fo - x0), to(x1, fo - x1), "rule")
+        svg.line(to(x0, fot - x0), to(x1, fot - x1), "teal thin dash")
+    # Square to the face: from the nominal diagonal along (1, 1)/sqrt(2) by t, which lands on
+    # x + y = flat_offset + t sqrt(2) -- the shifted face.
+    s = t / math.sqrt(2)
+    d_tol = (to(mx, my), to(mx + s, my + s))
+    svg.dimension(*d_tol, "", "red thin")
+    along = w * 0.3
+    plan.annotate(
+        svg,
+        to,
+        window,
+        [
+            (_mid(*d_tol), (f"corner_tolerance {t:.3f},", "square to the face"), "gclbl"),
+            (to(mx - along, fo - mx + along), ("the diagonal, nominal",), "lbl"),
+            (to(mx + along, fot - mx - along), ("the corner's face",), "nclbl"),
+        ],
+    )
+    return svg
 
 
-def gain_view(D, cid):
-    """Scaled to the change itself, not to the junction: the corner as built against the
-    corner with the extension reaching flat_x. On case 3 the difference is 0.0105 mm, which
-    is 2% of the junction window and invisible there."""
-    cr, fr = D['params']['corner_radius'], D['flange_r']
-    fx = D['flat_x']
-    step = corner_edge(D) - fx
-    if step <= 1e-9 or 'corner_fixed' not in D:
-        return ('<div class="scroller"><svg class="sheet" viewBox="0 0 430 200" role="img">'
-                '<text class="lbl" x="215" y="100" text-anchor="middle">'
-                'nothing gained &mdash; the corner already reached flat_x</text></svg></div>')
-    w = max(6.0 * step, 0.03)
-    v = View(fx - w * .18, fr - w * .72, fx - w * .18 + w, fr + w * .28)
-    b = [
-        fill(v, D['corner_fixed'], 'fcorner'),
-        outline(v, D['corner'], 'wasline'),
-        line(v, v.x0, fr, v.x1, fr, 'nominal'),
-        line(v, fx, v.y0, fx, v.y1, 'rule'),
-        txt(v, fx, v.y0, 'flat_x', 'lbl', dx=-3, dy=-5, anchor='end'),
-        txt(v, v.x1 - w * .01, fr, 'flange face', 'lbl', dy=-5, anchor='end'),
-        hdim(v, fx, corner_edge(D), fr - w * .30, 'gained %.4f' % step),
-    ]
-    return svg(v, '\n'.join(b), cid)
+VIEWS = (joint_view, junction, tol_view, tol_zoom)
 
 
-def plate(D, tag, title, sub, note):
-    p = D['params']
-    xc = crossing(D)
-    return '''<figure class="plate" id="case-%s">
-  <div class="plate-head">
-    <span class="casenum">CASE %s</span>
-    <span class="id">%s</span><span class="scale">%s</span></div>
-  <div class="views3">
-    <div><div class="vlbl">%s.1 &nbsp; the joint, tol 0.05</div>%s</div>
-    <div><div class="vlbl">%s.2 &nbsp; junction, tol 0.05</div>%s</div>
-    <div><div class="vlbl">%s.3 &nbsp; flat face, close up</div>%s</div>
-    <div><div class="vlbl">%s.4 &nbsp; diagonal face, close up</div>%s</div>
-  </div>
-  <figcaption class="capt">%s</figcaption>
-  <div class="scroller"><table class="mini"><tbody>
-    <tr><th>flange face</th><td class="num">%.4f</td>
-        <th>corner_radius</th><td class="num">%.3f</td>
-        <th>panel_thickness</th><td class="num">%.4f</td></tr>
-    <tr><th>flat_x</th><td class="num">%.4f</td>
-        <th>rect_edge</th><td class="num">%.4f</td>
-        <th>mold line crossing</th><td class="num">%.4f</td></tr>
-    <tr><th>corner's edge at flange face</th><td class="num">%.4f</td>
-        <th>step in the interface</th><td class="num">%.4f</td>
-        <th>which feature binds</th><td>%s</td></tr>
-    <tr><th>corner volume change</th><td class="num">%+.4f mm&sup3;</td>
-        <th>bulkhead volume change</th><td class="num">%+.4f mm&sup3;</td>
-        <th>one solid, valid</th><td class="num">%s</td></tr>
-  </tbody></table></div>
-</figure>''' % (tag, tag, title, sub,
-                tag, joint_view(D, 'jv' + tag),
-                tag, junction(D, 'jb' + tag, 'built'),
-                tag, tol_view(D, 'tv' + tag),
-                tag, tol_zoom(D, 'gz' + tag), note,
-                D['flange_r'], p['corner_radius'], p['panel_thickness'],
-                D['flat_x'], D['rect_edge'], xc,
-                corner_edge(D), corner_edge(D) - D['flat_x'], binds(D),
-                D.get('cvol_fixed',0) - D.get('cvol_built',0), D['vol_fixed'] - D['vol_built'],
-                'yes' if D['ok'] else 'NO')
+def draw_all(out: Path = IMG_DIR) -> list[Path]:
+    """Write the four views of every case into `out`."""
+    paths = []
+    for D, tag, *_ in load_cases():
+        for n, (view, vtitle) in enumerate(zip(VIEWS, VIEW_TITLES, strict=True), start=1):
+            svg = view(D, f"Case {tag} view {n} — {vtitle}")
+            paths.append(svg.save(out, f"case{tag}.{n}.svg"))
+    return paths
 
 
-def _strip_wrapper(fragment):
-    """The bare <svg>...</svg> out of the scroller div `svg()` wraps it in."""
-    i = fragment.index('<svg')
-    j = fragment.rindex('</svg>') + len('</svg>')
-    return fragment[i:j]
+# --------------------------------------------------------------------------- the document
 
 
-def _with_css(svg_text, title):
-    """Inject the stylesheet and an accessible title into a standalone SVG."""
-    head = svg_text[:svg_text.index('>') + 1]
-    rest = svg_text[len(head):]
-    head = head.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
-    return ('%s<title>%s</title><style>%s</style>%s'
-            % (head, title, SVG_CSS, rest))
-
-
-def write_markdown(cases, doc_dir, img_subdir):
-    """The document and its 24 drawings, as files the repo can hold."""
-    img_dir = os.path.join(doc_dir, *img_subdir.split('/'))
-    os.makedirs(img_dir, exist_ok=True)
-
-    out = [MD_HEAD]
-    toc = []
-    body = []
-    for path, tag, title, sub, note in cases:
-        D = json.load(open(path, encoding='utf-8'))
-        p = D['params']
-        toc.append('- [Case %s — %s](#case-%s)' % (tag, title, tag))
-        body.append('\n## Case %s — %s\n' % (tag, title))
-        body.append('*%s*\n' % sub.replace('&middot;', '·')
-                    .replace('&minus;', '−').replace('&sup3;', '³'))
-        body.append('%s\n' % _entities(note))
-
-        views = (joint_view(D, 'jv' + tag), junction(D, 'jb' + tag, 'built'),
-                 tol_view(D, 'tv' + tag), tol_zoom(D, 'gz' + tag))
-        for n, (frag, vtitle) in enumerate(zip(views, VIEW_TITLES), start=1):
-            name = 'case%s.%d.svg' % (tag, n)
-            svg_text = _with_css(_strip_wrapper(frag),
-                                 'Case %s view %d — %s' % (tag, n, vtitle))
-            with open(os.path.join(img_dir, name), 'w', encoding='utf-8',
-                      newline='\n') as f:
-                f.write(svg_text + '\n')
-            body.append('**%s.%d — %s**\n' % (tag, n, vtitle))
-            body.append('![Case %s, %s](%s/%s)\n' % (tag, vtitle, img_subdir, name))
-
-        xc = crossing(D)
-        body.append('''| | mm | | mm | | mm |
-| --- | ---: | --- | ---: | --- | ---: |
-| flange face | %.4f | corner_radius | %.3f | panel_thickness | %.4f |
-| flat_x | %.4f | rect_edge | %.4f | mold line crossing | %.4f |
-| corner's edge at flange face | %.4f | step in the interface | %.4f | which feature binds | %s |
-| corner volume change | %+.4f | bulkhead volume change | %+.4f | one solid, valid | %s |
-''' % (D['flange_r'], p['corner_radius'], p['panel_thickness'],
-       D['flat_x'], D['rect_edge'], xc,
-       corner_edge(D), corner_edge(D) - D['flat_x'], binds(D),
-       D.get('cvol_fixed', 0) - D.get('cvol_built', 0),
-       D['vol_fixed'] - D['vol_built'], 'yes' if D['ok'] else 'NO'))
-
-    out.append('\n'.join(toc) + '\n')
-    out.extend(body)
-    out.append(MD_TAIL)
-
-    md_path = os.path.join(doc_dir, 'corner_bulkhead_joint.md')
-    with open(md_path, 'w', encoding='utf-8', newline='\n') as f:
-        f.write('\n'.join(out))
-    return md_path, img_dir, len(cases) * 4
-
-
-def _entities(s):
-    for a, b in (('&middot;', '·'), ('&minus;', '−'), ('&sup3;', '³'),
-                 ('&mdash;', '—'), ('&deg;', '°'), ('&half;', '½'),
-                 ('<code>', '`'), ('</code>', '`')):
+def _entities(s: str) -> str:
+    for a, b in (
+        ("&middot;", "·"),
+        ("&minus;", "−"),
+        ("&sup3;", "³"),
+        ("&mdash;", "—"),
+        ("&deg;", "°"),
+        ("&half;", "½"),
+        ("<code>", "`"),
+        ("</code>", "`"),
+    ):
         s = s.replace(a, b)
     return s
 
 
-MD_HEAD = '''# The corner/bulkhead joint
+def document() -> str:
+    """The text of `corner_bulkhead_joint.md`: the fixed head and tail round one section per
+    case, with its views and its measured table."""
+    toc, body = [], []
+    for D, tag, title, sub, note in load_cases():
+        p = D["params"]
+        heading = f"Case {tag} — {title}"
+        toc.append(f"- [{heading}](#{slug(heading)})")
+        body.append(f"\n## {heading}\n")
+        body.append(f"*{_entities(sub)}*\n")
+        body.append(f"{_entities(note)}\n")
+        for n, vtitle in enumerate(VIEW_TITLES, start=1):
+            body.append(f"**{tag}.{n} — {vtitle}**\n")
+            body.append(f"![Case {tag}, {vtitle}]({IMG_LINK}/case{tag}.{n}.svg)\n")
+        ce = corner_edge(D)
+        body.append(
+            "| | mm | | mm | | mm |\n"
+            "| --- | ---: | --- | ---: | --- | ---: |\n"
+            f"| flange face | {D['flange_r']:.4f} | corner_radius | {p['corner_radius']:.3f} "
+            f"| panel_thickness | {p['panel_thickness']:.4f} |\n"
+            f"| flat_x | {D['flat_x']:.4f} | rect_edge | {D['rect_edge']:.4f} "
+            f"| mold line crossing | {crossing(D):.4f} |\n"
+            f"| corner's edge at flange face | {ce:.4f} | step in the interface "
+            f"| {ce - D['flat_x']:.4f} | which feature binds | {binds(D)} |\n"
+            f"| corner volume change | {D.get('cvol_fixed', 0) - D.get('cvol_built', 0):+.4f} "
+            f"| bulkhead volume change | {D['vol_fixed'] - D['vol_built']:+.4f} "
+            f"| one solid, valid | {'yes' if D['ok'] else 'NO'} |\n"
+        )
+    return "\n".join([MD_HEAD, "\n".join(toc) + "\n", *body, MD_TAIL])
+
+
+MD_HEAD = """# The corner/bulkhead joint
 
 **Drawn from the built solids, not from the equations.** Each view is traced from geometry
 FreeCAD produced, sectioned at mid-bulkhead height in the corner-local frame by
@@ -590,9 +513,9 @@ In `n.4` the clearance is measured perpendicular to the 45° face, which is why 
 carries a `sqrt(2)` on `flat_offset` and not on `flat_x`: dimension both the same way and
 they get different gaps.
 
-'''
+"""
 
-MD_TAIL = '''
+MD_TAIL = """
 ## Regenerating this
 
 The measured data under
@@ -608,36 +531,15 @@ uv run python src/Fuselage/tools/draw_corner_joint.py
 
 - [corner.md](corner.md) — OQ-DES-C5, the clearance these drawings dimension.
 - [bulkhead.md](bulkhead.md) — OQ-DES-B13, the defect they found.
-'''
+"""
 
 
-def main(argv):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('--cases', default=os.path.join(DATA_DIR, 'cases.json'))
-    ap.add_argument('--doc-dir', default=DOC_DIR)
-    ap.add_argument('--html', help='also write the single-page HTML build here')
-    ap.add_argument('--template', help='HTML template, required with --html')
-    args = ap.parse_args([a for a in argv if not a.endswith('.py')])
-
-    index = json.load(open(args.cases, encoding='utf-8'))
-    cases = [(os.path.join(os.path.dirname(os.path.abspath(args.cases)), f),
-              t, ttl, sub, note) for f, t, ttl, sub, note in index]
-
-    md, img_dir, n = write_markdown(cases, args.doc_dir, IMG_SUBDIR)
-    print('wrote %s' % md)
-    print('wrote %d SVG(s) -> %s' % (n, img_dir))
-
-    if args.html:
-        if not args.template:
-            ap.error('--html needs --template')
-        plates = '\n'.join(plate(json.load(open(f, encoding='utf-8')), t, ttl, sub, note)
-                           for f, t, ttl, sub, note in cases)
-        tpl = open(args.template, encoding='utf-8').read()
-        open(args.html, 'w', encoding='utf-8', newline='').write(
-            tpl.replace('<!--PLATES-->', plates))
-        print('wrote %s' % args.html)
-    return 0
+def main(argv: list[str] | None = None) -> int:
+    rc = figure_set.main(draw_all, IMG_DIR, __doc__, argv)
+    DOC_PATH.write_bytes(document().encode())
+    print(DOC_PATH)
+    return rc
 
 
-if __name__ == '__main__':
-    sys.exit(main(sys.argv[1:]))
+if __name__ == "__main__":
+    sys.exit(main())
