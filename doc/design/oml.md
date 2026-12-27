@@ -5853,7 +5853,8 @@ gives that directly; a 3-D offset of the solid would give the other.
 *Figure 67. One wall, two thicknesses. Measured along the surface normal (teal), a 0.6 mm wall is a
 3-D offset of the solid; measured in the layer plane (red), which the printer lays each layer in, the
 same wall is $0.6/\cos\theta$, where $\theta$ is the surface's angle to the body axis. The decided
-wall is 0.6 mm in the layer plane. The wall is drawn exaggerated.*
+wall is 0.6 mm in the layer plane. The wall is drawn exaggerated. Drawn by
+[draw_oml_offset.py](../../src/Fuselage/tools/draw_oml_offset.py).*
 
 #### Where eroding point by point fails, and the station is refused
 
@@ -5905,7 +5906,9 @@ stopped, with the distance from the forward end face on a logarithmic scale to 1
 after it. Every construction that passes a curve to a 2-D offset kernel is refused at some stations,
 most of them within 1 mm of the end face. Eroding point by point (the row "alt. 6"), the construction
 above, is refused at none. The last row is a 3-D offset of the solid, which makes the wall 0.6 mm
-along the normal rather than in the layer plane (Figure 67), and is not a way of building the wall.*
+along the normal rather than in the layer plane (Figure 67), and is not a way of building the wall.
+Drawn by [draw_oml_offset.py](../../src/Fuselage/tools/draw_oml_offset.py) from the measurement files
+`doc/data/oml25_*.csv`.*
 
 ---
 

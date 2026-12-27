@@ -37,7 +37,12 @@ SCRIPTS = {
         "wall_checks.svg",
         "wall_measures.svg",
     ),
-    "draw_oml_approximated": ("corner.svg", "curvature.svg"),
+    "draw_oml_approximated": (
+        "corner.svg",
+        "curvature.svg",
+        "kind_change.svg",
+        "superellipse_axis.svg",
+    ),
     "draw_oml_construction": (
         "airfoil_construction.svg",
         "corner_spread.svg",
@@ -103,6 +108,7 @@ SCRIPTS = {
         "turned_station_planes.svg",
     ),
     "draw_oml_loft": ("equal_t.svg", "frame.svg", "parameter.svg", "sampling.svg", "span.svg"),
+    "draw_oml_offset": ("offset_failures.svg", "wall_normal_vs_plane.svg"),
     "draw_oml_point_normal": ("cap_fold.svg", "normals.svg", "tip_sections.svg"),
     "draw_oml_slew": ("curves.svg", "frame.svg", "unset.svg"),
     "draw_oml_spiral_pieces": ("corners.svg", "curvature.svg", "rules.svg", "two_spirals.svg"),

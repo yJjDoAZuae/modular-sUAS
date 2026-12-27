@@ -16,7 +16,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from figures import figure_set, geometry, render
+from figures import data, figure_set, geometry, render
 from figures.chart import Axes, Scale, nice_step
 from figures.frame import Frame, Isometric, Oblique
 from figures.svg import Svg, style_sheet
@@ -75,6 +75,11 @@ def test_markers_of_every_shape_are_centered_and_an_unknown_shape_is_refused():
     for shape in ("dot", "square", "triangle", "diamond"):
         svg.marker((10, 10), shape, "dotk")
     assert len(svg.items) == 4
+    svg.marker((10, 10), "cross", "red", 3)  # two strokes through the center
+    assert svg.items[4:] == [
+        '<line class="red" x1="7.00" y1="7.00" x2="13.00" y2="13.00"/>',
+        '<line class="red" x1="13.00" y1="7.00" x2="7.00" y2="13.00"/>',
+    ]
     with pytest.raises(ValueError):
         svg.marker((10, 10), "star", "dotk")
 
@@ -140,6 +145,24 @@ def test_isometric_axes_are_at_thirty_degrees():
 def test_scale_is_linear_or_logarithmic():
     assert Scale(0, 10, 100, 200)(5) == 150
     assert Scale(1, 100, 0, 100, log=True)(10) == pytest.approx(50)
+
+
+def test_split_scale_is_logarithmic_to_the_split_then_linear():
+    scale = Scale(0.001, 100, 0, 1000, split=1.0, split_share=0.4)
+    assert scale(0.001) == pytest.approx(0)
+    assert scale(0.01) == pytest.approx(400 / 3)
+    assert scale(1.0) == pytest.approx(400)
+    assert scale(50.5) == pytest.approx(700)
+    assert scale(100) == pytest.approx(1000)
+    assert scale(0.0) == pytest.approx(0)  # no place on a log axis: drawn at its low end
+    chart = Axes(Svg(10, 10, "t"), (0, 0, 1000, 10), (0.001, 100), (0, 1), x_split=(1.0, 0.4))
+    assert chart.x(1.0) == pytest.approx(400)
+
+
+def test_data_rows_skip_the_comment_lines(tmp_path):
+    f = tmp_path / "m.csv"
+    f.write_text("# measured today\n# by hand\na,b\n1,x\n2,y\n", encoding="utf-8")
+    assert data.rows(f) == [{"a": "1", "b": "x"}, {"a": "2", "b": "y"}]
 
 
 def test_axes_put_y_up_and_the_box_where_asked():

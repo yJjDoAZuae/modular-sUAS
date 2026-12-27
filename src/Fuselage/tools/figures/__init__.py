@@ -11,9 +11,16 @@ loaded. Here each piece exists once:
     markers, boxes and blocks of notes.
   * `frame` -- placing model coordinates on the page: a scaled plane frame and an oblique
     projection for a three-dimensional sketch.
-  * `chart` -- an x-y plot area with linear or logarithmic axes, ticks, grid lines and series.
-  * `geometry` -- sampling the shapes figures draw: Bezier spans and chains, section outlines,
-    rounded rectangles and corners, offsets and normals.
+  * `chart` -- an x-y plot area with linear, logarithmic or log-then-linear axes, ticks, grid
+    lines and series.
+  * `geometry` -- sampling the shapes figures draw: Bezier spans and chains (with their
+    tangents, curvature, length and splitting), section outlines, rounded rectangles and
+    corners, offsets and normals.
+  * `data` -- reading the commented measurement files under `doc/data/`.
+  * `vsp` -- a cross-section as OpenVSP draws it, for figures that set the two side by side.
+  * `bodies` -- small OML bodies built through the definition reader, for figures of the loft.
+  * `render` -- renders of the real geometry: OpenSCAD into a local work directory, patched
+    copies of `scad/`, and Inkscape for the labeled page.
   * `figure_set` -- a script's `draw_all` and command line, and the check that the committed
     images are the ones the script draws.
 

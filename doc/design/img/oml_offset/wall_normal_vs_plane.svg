@@ -1,17 +1,94 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 635" role="img" preserveAspectRatio="xMidYMid meet"><title>the wall thickness along the surface normal against the thickness in the section plane</title><style>
-.axis { stroke:#9fb0ba; stroke-width:1.2; }
-.grid { stroke:#9fb0ba; stroke-width:.8; stroke-dasharray:3 4; }
-.ok   { fill:#0b6e80; fill-opacity:.55; stroke:none; }
-.bad  { stroke:#b8372a; stroke-width:2.4; fill:none; }
-.ink  { stroke:#101619; stroke-width:2; fill:none; }
-.wall { fill:#101619; fill-opacity:.10; stroke:none; }
-.teal { stroke:#0b6e80; stroke-width:2.2; fill:none; }
-.red  { stroke:#b8372a; stroke-width:2.2; fill:none; }
-.dash { stroke:#9fb0ba; stroke-width:1.4; stroke-dasharray:5 4; fill:none; }
-.hteal{ fill:#0b6e80; } .hred{ fill:#b8372a; }
-text { font-family:Helvetica, Arial, sans-serif; fill:#101619; }
-.t  { font-size:18px; }
-.s  { font-size:17px; }
-.h  { font-size:20px; font-weight:bold; }
-.cr { fill:#b8372a; } .ct { fill:#0b6e80; }
-</style><rect x="0" y="0" width="960" height="635" fill="#ffffff"/><text class="h" x="20" y="34">One wall, two thicknesses: 0.6 mm along the normal is 0.6 / cos θ in the layer plane</text><polygon class="wall" points="260.0,440.0 478.0,128.7 605.7,218.2 387.8,529.5"/><line class="ink" x1="260.0" y1="440.0" x2="478.0" y2="128.7"/><line class="ink" x1="387.8" y1="529.5" x2="605.7" y2="218.2"/><line class="dash" x1="260.0" y1="440.0" x2="260.0" y2="290.0"/><text class="s" x="250.0" y="436.0" transform="rotate(-90 250.0 436.0)">body axis direction</text><path stroke="#101619" stroke-width="1.6" fill="none" d="M260.0 360.0 A80 80 0 0 1 305.9 374.5"/><text class="t" x="292.0" y="345.0">θ</text><line class="dash" x1="224.7" y1="276.2" x2="685.2" y2="276.2"/><text class="s" x="224.7" y="266.2">layer (section) plane</text><line class="teal" x1="374.7" y1="276.2" x2="502.5" y2="365.6"/><line class="red" x1="374.7" y1="276.2" x2="565.2" y2="276.2"/><circle class="hteal" cx="502.5" cy="365.6" r="4"/><circle class="hred" cx="565.2" cy="276.2" r="4"/><text class="t cr" x="617.2" y="232.2">0.6 / cos θ in the layer plane</text><text class="s" x="617.2" y="256.2">tail flanks (θ = 35°): 0.733 mm; nose: to 0.815 mm</text><text class="t ct" x="522.5" y="393.6">0.6 mm along the normal: a 3-D offset</text><text class="t" x="328.0" y="134.7">outer surface</text><text class="t" x="409.8" y="523.5">inner surface</text><text class="s" x="20" y="590">The decided wall (cowl.md §6.2) is 0.6 mm in the layer plane, so it is 0.6 · cos θ along the normal: 0.49 mm at 35°.</text><text class="s" x="20" y="615">The wall is exaggerated: drawn at 260 px per mm.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" role="img" preserveAspectRatio="xMidYMid meet"><title>the wall thickness along the surface normal against the thickness in the section plane</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
+text.lbl   { font-family:monospace; font-size:11px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:11px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:11px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:11px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:11px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:11px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
+}
+</style>
+<text class="ttl" x="16.0" y="24.0" text-anchor="start">One wall, two thicknesses: 0.6 mm along the normal is 0.6 / cos θ in the layer plane</text>
+<path class="face2" d="M190.00,320.00 L356.34,82.45 L444.81,144.39 L278.47,381.95 Z"/>
+<line class="ink" x1="190.00" y1="320.00" x2="356.34" y2="82.45"/>
+<line class="ink" x1="278.47" y1="381.95" x2="444.81" y2="144.39"/>
+<line class="ghost" x1="190.00" y1="320.00" x2="190.00" y2="190.00"/>
+<text class="lbl" x="178.0" y="250.0" text-anchor="end">body axis</text>
+<path class="ink thin" d="M190.00,256.00 L191.70,256.02 L193.40,256.09 L195.09,256.20 L196.79,256.36 L198.47,256.56 L200.16,256.81 L201.83,257.10 L203.50,257.44 L205.15,257.82 L206.80,258.24 L208.43,258.71 L210.05,259.22 L211.66,259.78 L213.25,260.37 L214.83,261.01 L216.39,261.69 L217.92,262.41 L219.44,263.18 L220.94,263.98 L222.42,264.82 L223.87,265.70 L225.30,266.62 L226.71,267.57"/>
+<text class="klbl" x="211.1" y="247.7" text-anchor="middle">θ</text>
+<line class="ghost" x1="111.77" y1="188.94" x2="429.62" y2="188.94"/>
+<text class="lbl" x="111.8" y="180.9" text-anchor="start">layer (section) plane</text>
+<line class="teal" x1="281.77" y1="188.94" x2="370.24" y2="250.88"/>
+<line class="red" x1="281.77" y1="188.94" x2="413.62" y2="188.94"/>
+<circle class="hteal" cx="370.24" cy="250.88" r="3.5"/>
+<circle class="hred" cx="413.62" cy="188.94" r="3.5"/>
+<text class="gclbl" x="468.8" y="180.9" text-anchor="start">0.6 / cos θ in the layer plane</text>
+<text class="lbl" x="468.8" y="206.9" text-anchor="start">measured on the 3-D offset:</text>
+<text class="lbl" x="468.8" y="222.3" text-anchor="start">tail, flanks at 35°: up to 0.733 mm</text>
+<text class="lbl" x="468.8" y="237.7" text-anchor="start">nose: up to 0.815 mm</text>
+<text class="plbl" x="386.2" y="272.9" text-anchor="start">0.6 mm along the normal:</text>
+<text class="plbl" x="386.2" y="288.3" text-anchor="start">a 3-D offset</text>
+<text class="klbl" x="344.3" y="86.4" text-anchor="end">outer surface</text>
+<text class="klbl" x="292.5" y="385.9" text-anchor="start">inner surface</text>
+<text class="lbl" x="16.0" y="424.0" text-anchor="start">The decided wall (cowl.md §6.2) is 0.6 mm in the layer plane, so along the</text>
+<text class="lbl" x="16.0" y="439.4" text-anchor="start">normal it is 0.6 · cos θ: 0.49 mm at 35°.</text>
+<text class="lbl" x="16.0" y="454.8" text-anchor="start">The wall is exaggerated: drawn at 180 page units per mm.</text>
+</svg>

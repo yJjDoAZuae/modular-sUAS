@@ -728,8 +728,9 @@ to see a construction before reading the paragraph about it.
 - **Draw with the figure library, from a tracked script.** A computed figure comes from a script
   `src/Fuselage/tools/draw_<topic>.py` built on the library in `src/Fuselage/tools/figures/`:
   `svg` for the page and the house style (light and dark), `frame` to place model coordinates,
-  `chart` for plots, `geometry` for sampling shapes, and `figure_set` for the script's
-  `draw_all` and command line. A script keeps only its data and where its labels go; a drawing
+  `chart` for plots, `geometry` for sampling shapes, `data` for reading `doc/data/` files,
+  `vsp` and `bodies` for OpenVSP sections and small OML bodies, and `figure_set` for the
+  script's `draw_all` and command line. A script keeps only its data and where its labels go; a drawing
   helper that a second figure needs goes into the library, not into a copy.
   `tests/test_figure_scripts.py` lists every such script and fails when a committed figure is
   not what its script draws, so a figure is redrawn and committed with the change that moves it.

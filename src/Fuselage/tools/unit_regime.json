@@ -603,6 +603,10 @@
    "reason": "a page distance standing in for \"off the sheet\" in a schematic figure",
    "unit": "mm"
   },
+  "draw_oml_approximated.CAP_PANELS": {
+   "reason": "a superellipse exponent with the distance and curvature shown, both over the half-width",
+   "unit": "record"
+  },
   "draw_oml_approximated.FIT_POLES": {
    "reason": "a count of poles",
    "unit": "none"
@@ -611,8 +615,24 @@
    "reason": "a path, not a quantity",
    "unit": "none"
   },
+  "draw_oml_approximated.NEAR_ELLIPSE": {
+   "reason": "superellipse exponents, dimensionless",
+   "unit": "none"
+  },
+  "draw_oml_approximated.NEAR_STRAIGHT": {
+   "reason": "a superellipse exponent, dimensionless",
+   "unit": "none"
+  },
+  "draw_oml_approximated.SHAPE_POWERS": {
+   "reason": "superellipse exponents, dimensionless",
+   "unit": "none"
+  },
   "draw_oml_approximated.THICKNESS_COEFFS": {
    "reason": "the NACA four-digit thickness polynomial's coefficients, thickness over chord (Abbott and von Doenhoff)",
+   "unit": "none"
+  },
+  "draw_oml_approximated.TOP_POWERS": {
+   "reason": "superellipse exponents, dimensionless",
    "unit": "none"
   },
   "draw_oml_construction.AIRFOIL_CHORD_M": {
@@ -894,6 +914,30 @@
   "draw_oml_loft.IMG_DIR": {
    "reason": "a path; the number the inventory saw is a parent-directory index",
    "unit": "none"
+  },
+  "draw_oml_offset.CELL_MM": {
+   "reason": "each cowl cell's length at U = 1, in mm as the measurement files record distances",
+   "unit": "mm"
+  },
+  "draw_oml_offset.CELL_TICKS": {
+   "reason": "distance ticks along each cell, in the measurement files' mm",
+   "unit": "mm"
+  },
+  "draw_oml_offset.DATA_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_offset.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_offset.LEAN_RAD": {
+   "reason": "the tail flanks' lean to the body axis, drawn in the edge-on figure",
+   "unit": "rad"
+  },
+  "draw_oml_offset.WALL_MM": {
+   "reason": "the decided cowl wall, in mm as cowl.md section 6.2 and the measurement files give it",
+   "unit": "mm"
   },
   "draw_oml_point_normal.IMG_DIR": {
    "reason": "a path, not a quantity",
@@ -4387,7 +4431,7 @@
    "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
   },
   "draw_oml_approximated": {
-   "allowed": 50,
+   "allowed": 75,
    "reason": "page coordinates, label positions and plotted ranges in a declared presentation module, in the drawing's own normalized units"
   },
   "draw_oml_construction": {
@@ -4425,6 +4469,10 @@
   "draw_oml_loft": {
    "allowed": 38,
    "reason": "page lengths and plotted values in a declared presentation module -- a stroke width, a label offset, an axis tick. The geometry it draws stays in meters until it is placed on the page"
+  },
+  "draw_oml_offset": {
+   "allowed": 9,
+   "reason": "page lengths and marker sizes in a declared presentation module; the distances it plots are read from the measurement files in mm"
   },
   "draw_oml_point_normal": {
    "allowed": 8,
@@ -4802,6 +4850,7 @@
   "draw_oml_layout_spans": "presentation",
   "draw_oml_layout_stations": "presentation",
   "draw_oml_loft": "presentation",
+  "draw_oml_offset": "presentation",
   "draw_oml_point_normal": "presentation",
   "draw_oml_slew": "presentation",
   "draw_oml_spiral_pieces": "presentation",

@@ -245,9 +245,10 @@ class Svg:
         self.rect((p[0] - half, p[1] - half), 2 * half, 2 * half, cls)
 
     def marker(self, p: Point, shape: str, cls: str, size: float = 4.0) -> None:
-        """A marker of one of four shapes -- "dot", "square", "triangle", "diamond" -- centered
-        on `p`, `size` its half width. Shape is the second encoding beside color, so a series
-        reads in gray print and to a color-blind reader."""
+        """A marker of one of five shapes -- "dot", "square", "triangle", "diamond", "cross" --
+        centered on `p`, `size` its half width. Shape is the second encoding beside color, so a
+        series reads in gray print and to a color-blind reader. A cross is two strokes, so give
+        it a stroke class ("red"), where the others take a fill class."""
         x, y = p[0], p[1]
         if shape == "dot":
             self.dot(p, cls, size)
@@ -261,6 +262,9 @@ class Svg:
         elif shape == "diamond":
             d = size * 1.3
             self.polygon([(x, y - d), (x + d, y), (x, y + d), (x - d, y)], cls)
+        elif shape == "cross":
+            self.line((x - size, y - size), (x + size, y + size), cls)
+            self.line((x + size, y - size), (x - size, y + size), cls)
         else:
             raise ValueError(f"no marker shape {shape!r}")
 

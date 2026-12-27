@@ -47,20 +47,40 @@ def nice_step(limit: float, count: float = 2.0) -> float:
 
 @dataclass(frozen=True)
 class Scale:
-    """One axis: model range `lo` to `hi` onto page range `p0` to `p1`, optionally log10."""
+    """One axis: model range `lo` to `hi` onto page range `p0` to `p1`, optionally log10.
+
+    With `split`, the axis is logarithmic from `lo` to `split` over the first `split_share` of
+    the page range and linear from `split` to `hi` over the rest. That shows what happens close
+    to an end face and along the whole length on one axis. Values at or below zero are drawn at
+    `lo`, since a logarithmic axis has no place for them.
+    """
 
     lo: float
     hi: float
     p0: float
     p1: float
     log: bool = False
+    split: float | None = None
+    split_share: float = 0.5
 
     def __call__(self, v: float) -> float:
-        if self.log:
-            f = (math.log10(v) - math.log10(self.lo)) / (math.log10(self.hi) - math.log10(self.lo))
+        if self.split is not None:
+            v = max(v, self.lo)
+            if v < self.split:
+                f = self.split_share * _log_fraction(v, self.lo, self.split)
+            else:
+                f = self.split_share + (1 - self.split_share) * (v - self.split) / (
+                    self.hi - self.split
+                )
+        elif self.log:
+            f = _log_fraction(v, self.lo, self.hi)
         else:
             f = (v - self.lo) / (self.hi - self.lo)
         return self.p0 + f * (self.p1 - self.p0)
+
+
+def _log_fraction(v: float, lo: float, hi: float) -> float:
+    return (math.log10(v) - math.log10(lo)) / (math.log10(hi) - math.log10(lo))
 
 
 class Axes:
@@ -76,10 +96,16 @@ class Axes:
         *,
         x_log: bool = False,
         y_log: bool = False,
+        x_split: tuple[float, float] | None = None,
     ) -> None:
+        """`x_split` = (value, share) makes the x axis logarithmic up to `value`, over that
+        share of the width, and linear after it (`Scale`)."""
         self.svg = svg
         self.left, self.top, self.width, self.height = box
-        self.x = Scale(x_range[0], x_range[1], self.left, self.left + self.width, x_log)
+        split, share = x_split if x_split is not None else (None, 0.5)
+        self.x = Scale(
+            x_range[0], x_range[1], self.left, self.left + self.width, x_log, split, share
+        )
         self.y = Scale(y_range[0], y_range[1], self.top + self.height, self.top, y_log)
 
     @property
@@ -171,7 +197,7 @@ class Axes:
         self.y_title(y_title)
 
     # ------------------------------------------------------------------ data
-    def series(self, xs: Sequence[float], ys: Sequence[float], cls: str) -> None:
+    def series(self, xs: Iterable[float], ys: Iterable[float], cls: str) -> None:
         """A line through the points, broken at any NaN y."""
         self.svg.runs([self.at(x, y) for x, y in zip(xs, ys, strict=True)], cls)
 
