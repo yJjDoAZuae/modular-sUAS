@@ -595,13 +595,29 @@
    "reason": "root two",
    "unit": "none"
   },
+  "draw_flat_offset.ARC_POINTS": {
+   "reason": "a count of points along an arc",
+   "unit": "none"
+  },
   "draw_flat_offset.CASES": {
-   "reason": "rows are a label and the page coordinates of one case, all millimeters on paper",
+   "reason": "rows are a file name, a title, a subtitle and the corner's parameters, in the OpenSCAD definition's millimeters",
    "unit": "record"
   },
   "draw_flat_offset.FAR": {
    "reason": "a page distance standing in for \"off the sheet\" in a schematic figure",
    "unit": "mm"
+  },
+  "draw_flat_offset.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_flat_offset.MARGIN_MM": {
+   "reason": "the margin drawn round each panel's geometry, in the corner definition's millimeters",
+   "unit": "mm"
+  },
+  "draw_flat_offset.PANEL_PX": {
+   "reason": "page units: the width of a panel's model range",
+   "unit": "none"
   },
   "draw_oml_approximated.CAP_PANELS": {
    "reason": "a superellipse exponent with the distance and curvature shown, both over the half-width",
@@ -1073,6 +1089,14 @@
    "reason": "the wall thickness, drawn on a chart whose axis is in mm because section 1.2's table is",
    "unit": "mm"
   },
+  "draw_register_rows.ARC_POINTS": {
+   "reason": "a count of points along an arc",
+   "unit": "none"
+  },
+  "draw_register_rows.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
   "draw_register_rows.P": {
    "reason": "the parameter sheet's own row values, which a Spreadsheet evaluates in millimeters -- the same exemption `cowl.PARAMS_TAIL` carries",
    "unit": "record"
@@ -1253,6 +1277,14 @@
   },
   "figures.chart.Y_TITLE_GAP": {
    "reason": "page units: from the plot's top to the y axis title",
+   "unit": "none"
+  },
+  "figures.svg.EXTENSION_GAP": {
+   "reason": "page units: the gap an extension line leaves at the part",
+   "unit": "none"
+  },
+  "figures.svg.EXTENSION_PAST": {
+   "reason": "page units: how far an extension line runs past its dimension line",
    "unit": "none"
   },
   "figures.svg.LABEL_PX": {
@@ -4427,8 +4459,8 @@
    "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
   },
   "draw_flat_offset": {
-   "allowed": 9,
-   "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
+   "allowed": 5,
+   "reason": "page lengths and label offsets in a declared presentation module, and model offsets in the corner definition's millimeters"
   },
   "draw_oml_approximated": {
    "allowed": 75,
@@ -4499,8 +4531,8 @@
    "reason": "label offsets in a declared presentation module, and section 1's tabulated values in mm, the unit the charts' axes read in"
   },
   "draw_register_rows": {
-   "allowed": 24,
-   "reason": "page lengths in a declared presentation module -- a stroke width, a block size, a margin. Millimeters and points are the reader of a printed part's own units, so this is a cap on new ones rather than a conversion backlog (IP-FC-167 made this module visible to the sweep for the first time)"
+   "allowed": 22,
+   "reason": "page lengths and label offsets in a declared presentation module, and model positions in the definition's millimeters"
   },
   "draw_sheet_alternatives": {
    "allowed": 3,

@@ -13393,7 +13393,7 @@ measurements are unchanged.*
    *Drawbacks.* OpenVSP's surface shows the part left out, so the two differ: a section pressed 10 mm
    below its center line loses more than half of the volume OpenVSP sweeps.
    *Prerequisites.* None.
-3. **Everything the meridian sweeps** (green and orange). The meridian is cut where it crosses the
+3. **Everything the meridian sweeps** (green and purple). The meridian is cut where it crosses the
    axis, each part sweeps its own solid with its radius taken as positive, an end off the axis is
    closed by a flat disc, and the solids are fused. Parts that touch only at a point on the axis stay
    separate solids, as bodies that do not meet do (OQ-DES-OML63).

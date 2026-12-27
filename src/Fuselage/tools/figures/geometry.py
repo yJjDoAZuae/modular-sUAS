@@ -9,7 +9,7 @@ so a figure shows what the construction evaluates -- and plain arrays otherwise.
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from math import comb
 from typing import Protocol
 
@@ -144,3 +144,45 @@ def offset(pts: np.ndarray, distance: float, closed: bool = False) -> np.ndarray
     """The polyline moved `distance` along its left normals: a drawn offset, not an exact one,
     for showing where a wall's other face lies."""
     return np.asarray(pts, float) + distance * unit_normals(pts, closed)
+
+
+def point_in_polygon(x: float, y: float, polygon: Sequence[Sequence[float]]) -> bool:
+    """Whether (x, y) is inside a closed polygon, by the even-odd rule: a ray to the right
+    crosses its edges an odd number of times."""
+    inside = False
+    for i in range(len(polygon)):
+        x1, y1 = polygon[i]
+        x2, y2 = polygon[(i + 1) % len(polygon)]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            inside = not inside
+    return inside
+
+
+def raster_runs(
+    inside: Callable[[float, float], bool],
+    x_range: tuple[float, float],
+    y_range: tuple[float, float],
+    rows: int,
+    cols: int,
+) -> list[tuple[float, float, float, float]]:
+    """The area where `inside(x, y)` holds, as horizontal runs (x_start, x_end, y_low, y_high):
+    a `rows` by `cols` grid sampled at cell centers, each row's consecutive inside cells merged.
+
+    A figure that fills a solid this way draws the solid's own boolean definition, so it cannot
+    disagree with it the way an outline traced by hand can.
+    """
+    (x0, x1), (y0, y1) = x_range, y_range
+    dx, dy = (x1 - x0) / cols, (y1 - y0) / rows
+    runs = []
+    for j in range(rows):
+        ya = y0 + j * dy
+        yc = ya + dy / 2
+        start = None
+        for i in range(cols + 1):
+            on = i < cols and inside(x0 + (i + 0.5) * dx, yc)
+            if on and start is None:
+                start = x0 + i * dx
+            elif not on and start is not None:
+                runs.append((start, x0 + i * dx, ya, ya + dy))
+                start = None
+    return runs

@@ -38,6 +38,10 @@ import numpy as np
 #: The default text sizes, in page units: labels, and titles.
 LABEL_PX = 10
 TITLE_PX = 11
+#: A drafting dimension's extension lines: the gap they leave at the part, and how far they run
+#: past the dimension line, in page units.
+EXTENSION_GAP = 2.0
+EXTENSION_PAST = 4.0
 
 _STYLE = """<style>
 .sec    { fill:none; stroke:#101619; stroke-width:1.6; }
@@ -150,6 +154,14 @@ class Svg:
     def polygon(self, pts: Iterable[Point], cls: str) -> None:
         """A closed outline; give it a fill class such as `secf` or `face1` to shade it."""
         self.path(pts, cls, close=True)
+
+    def region(self, outlines: Iterable[Iterable[Point]], cls: str) -> None:
+        """One filled region made of several closed outlines, as a single path. A translucent
+        fill is painted once over the whole region, so outlines that overlap -- the abutting
+        runs of a rasterized area -- do not show darker where they meet."""
+        d = " ".join("M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in pts) + " Z" for pts in outlines)
+        if d:
+            self.add(f'<path class="{cls}" d="{d}"/>')
 
     def runs(self, pts: Iterable[Point], cls: str) -> None:
         """A polyline broken wherever a point is NaN, as a plotted series with gaps is."""
@@ -325,6 +337,27 @@ class Svg:
         mid = (a + b) / 2 + n * gap
         anchor = "middle" if abs(u[0]) > abs(u[1]) else ("end" if n[0] < 0 else "start")
         self.text((mid[0], mid[1] + 0.4 * self.label_px), label, text_cls, anchor)
+
+    def offset_dimension(
+        self,
+        a: Point,
+        b: Point,
+        label: str,
+        offset: float,
+        cls: str = "axis",
+        text_cls: str = "lbl",
+        extension_cls: str = "rule",
+        gap: float = 8.0,
+    ) -> None:
+        """A drafting dimension of the distance from `a` to `b`: an extension line from each out
+        to a dimension line `offset` page units to the left of travel, and the label beyond it.
+        Give the points in the order that puts the left of travel away from the part."""
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        u = (b - a) / max(np.linalg.norm(b - a), 1e-9)
+        n = np.array([u[1], -u[0]])
+        for p in (a, b):
+            self.line(p + n * EXTENSION_GAP, p + n * (offset + EXTENSION_PAST), extension_cls)
+        self.dimension(a + n * offset, b + n * offset, label, cls, text_cls, gap=gap)
 
     def markup(self) -> str:
         body = "\n".join(self.items)

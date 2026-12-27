@@ -27,179 +27,204 @@ rows 1 and 4 do not already name -- which is the finding, not an omission.
 **Diagrams of the definition, not tracings of a built solid**, like `draw_flat_offset.py` and
 unlike `draw_corner_joint.py`. Values are at 1U with a 3/16 in panel.
 
-    uv run python src/Fuselage/tools/draw_register_rows.py
+A term the register already names is drawn thin and gray; a term it omits is drawn heavy and
+red, so the figure answers "what would this row gain" at a glance rather than by reading labels.
 
-Writes `doc/design/img/register_rows/*.svg`. Millimeters throughout.
+    uv run python src/Fuselage/tools/draw_register_rows.py [--out DIR]
+
+Writes `doc/design/img/register_rows/` by default. Millimeters throughout: these draw the OpenSCAD
+definition, which is in millimeters.
 """
+
+from __future__ import annotations
+
 import math
-import os
 import sys
+from pathlib import Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-if HERE not in sys.path:
-    sys.path.insert(0, HERE)
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
 
-from draw_flat_offset import SVG_CSS, View, arc, dot, hdim, line, txt, vdim
+from figures import figure_set  # noqa: E402
+from figures.frame import Frame  # noqa: E402
+from figures.geometry import arc_points  # noqa: E402
+from figures.svg import Svg  # noqa: E402
 
-DOC_DIR = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'doc', 'design'))
-IMG_DIR = os.path.join(DOC_DIR, 'img', 'register_rows')
+IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "register_rows"
+LABEL_PX, TITLE_PX = 10.5, 12.5
 
-# One extra rule on top of the shared vocabulary: a term the register already names is drawn
-# solid, a term it omits is drawn heavier and in the accent, so the figure answers "what would
-# this row gain" at a glance rather than by reading the labels.
-EXTRA_CSS = """
-.named   { stroke:#5d6f79; stroke-width:1.2; }
-.omitted { stroke:#b8372a; stroke-width:2.4; }
-text.omit { font-family:monospace; font-size:10.5px; fill:#b8372a; font-weight:700; }
-text.name { font-family:monospace; font-size:10.5px; fill:#5d6f79; }
-text.dimt { font-family:monospace; font-size:10.5px; fill:#b8372a; font-weight:600; }
-.ring    { fill:none; stroke:#5d6f79; stroke-width:1; stroke-dasharray:3 3; }
-.fcorner { fill:#7a5ea8; fill-opacity:.22; stroke:#7a5ea8; stroke-width:1.3; }
-.fpanel  { fill:#1c7a54; fill-opacity:.14; stroke:#1c7a54; stroke-width:1.2; }
-.fbore   { fill:#ffffff; stroke:#0b6e80; stroke-width:1.2; }
-@media (prefers-color-scheme: dark) {
-  .named { stroke:#8ea3ad; } .omitted { stroke:#ff6f5e; }
-  text.omit { fill:#ff6f5e; } text.name { fill:#8ea3ad; }
-  .ring { stroke:#8ea3ad; }
-  .fcorner { fill:#b39ae0; fill-opacity:.24; stroke:#b39ae0; }
-  .fpanel  { fill:#4fd39b; fill-opacity:.14; stroke:#4fd39b; }
-  .fbore   { fill:#101619; stroke:#45c2d6; }
-}
-"""
-
-P = dict(longeron_radius=2.0, longeron_tolerance=0.05, greeble_thickness=1.2,
-         greeble_tolerance=0.05, unit_width=100.0, corner_radius=10.0,
-         panel_thickness=4.7625, panel_tolerance=0.1, panel_overlap=4.7625,
-         panel_offset=2.5)
+#: The parameters at 1U with a 3/16 in panel, mm.
+P = dict(
+    longeron_radius=2.0,
+    longeron_tolerance=0.05,
+    greeble_thickness=1.2,
+    greeble_tolerance=0.05,
+    unit_width=100.0,
+    corner_radius=10.0,
+    panel_thickness=4.7625,
+    panel_tolerance=0.1,
+    panel_overlap=4.7625,
+    panel_offset=2.5,
+)
+#: Points along each quarter arc.
+ARC_POINTS = 90
 
 
-def wrap(v, body, head, pad_l=104, pad_t=58, pad_r=58, pad_b=42):
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.0f %.0f" '
-            'width="%.0f" height="%.0f"><style>%s%s</style>%s'
-            '<g transform="translate(%d,%d)">%s</g></svg>'
-            % (v.px + pad_l + pad_r, v.py + pad_t + pad_b,
-               v.px + pad_l + pad_r, v.py + pad_t + pad_b,
-               SVG_CSS, EXTRA_CSS, head, pad_l, pad_t, ''.join(body)))
+def socket_radii() -> tuple[float, float, float, float]:
+    """Row 2's four radii, each the last plus one term: the rod, the bore, the post, the socket."""
+    r1 = P["longeron_radius"]
+    r2 = r1 + P["longeron_tolerance"]
+    r3 = r2 + P["greeble_thickness"]
+    return r1, r2, r3, r3 + P["greeble_tolerance"]
 
 
-def heading(title, sub):
-    return ('<text class="ttl" x="10" y="20">%s</text>'
-            '<text class="lbl" x="10" y="37">%s</text>') % (title, sub)
+def bulkhead_face() -> dict[str, float]:
+    """Row 5's datums: the mold line, the panel's inner face, the bulkhead's outer face, and the
+    exposed span that `corner_radius` sets."""
+    half = P["unit_width"] / 2.0
+    pocket = P["panel_thickness"] + P["panel_tolerance"]
+    return dict(
+        half=half,
+        pocket=pocket,
+        face=half - pocket,
+        inner=half - P["panel_thickness"],
+        arc_center=half - P["corner_radius"],
+        span=half - (P["corner_radius"] + P["panel_offset"]) - P["panel_overlap"],
+    )
 
 
-def row2():
+def _heading(svg: Svg, title: str, sub: str) -> None:
+    svg.text((10, 20), title, "ttl")
+    svg.text((10, 37), sub, "lbl")
+
+
+def _quarter(r: float) -> list[tuple[float, float]]:
+    """A quarter disc of radius `r` about the origin, as a closed outline."""
+    return [(0.0, 0.0), *map(tuple, arc_points((0, 0), r, 0, math.pi / 2, ARC_POINTS))]
+
+
+def fig_row2(out: Path) -> Path:
     """The socket the corner is bored to, as four radial terms."""
-    r1 = P['longeron_radius']
-    r2 = r1 + P['longeron_tolerance']
-    r3 = r2 + P['greeble_thickness']
-    r4 = r3 + P['greeble_tolerance']
+    r1, r2, r3, r4 = socket_radii()
+    svg = Svg(
+        600,
+        560,
+        "row 2: the greeble socket radius as the sum of four radial terms",
+        label_px=LABEL_PX,
+        title_px=TITLE_PX,
+    )
+    _heading(
+        svg,
+        "Row 2: greeble post → corner socket",
+        "the socket radius the register states: the sum of four radial terms",
+    )
+    to = Frame(180, 58, 380 / 4.8, -0.4, 4.4)
+    # The radii as quarter discs, largest first so the smaller draw over it.
+    svg.polygon(to.all(_quarter(r4)), "fpurple")
+    svg.path(to.all(arc_points((0, 0), r4, 0, math.pi / 2, ARC_POINTS)), "purple")
+    svg.polygon(to.all(_quarter(r3)), "fgreen")
+    svg.path(to.all(arc_points((0, 0), r3, 0, math.pi / 2, ARC_POINTS)), "green thin")
+    svg.polygon(to.all(_quarter(r2)), "paper")
+    svg.path(to.all(arc_points((0, 0), r2, 0, math.pi / 2, ARC_POINTS)), "teal thin")
+    svg.path(to.all(arc_points((0, 0), r1, 0, math.pi / 2, ARC_POINTS)), "ghost")
+    svg.line(to(0, 0), to(4.3, 0), "axis")
+    svg.line(to(0, 0), to(0, 4.3), "axis")
 
-    v = View(-0.4, -0.4, 4.4, 4.4, px=380)
-    b = []
+    # The stack-up along the x axis, each term below the last.
+    terms = (
+        (0.0, r1, f"longeron_radius {P['longeron_radius']:.2f}"),
+        (r1, r2, f"longeron_tolerance {P['longeron_tolerance']:.2f}"),
+        (r2, r3, f"greeble_thickness {P['greeble_thickness']:.2f}"),
+        (r3, r4, f"greeble_tolerance {P['greeble_tolerance']:.2f}"),
+    )
+    for i, (a, b, label) in enumerate(terms):
+        svg.offset_dimension(to(b, 0), to(a, 0), label, 30 + 24 * i, "red thin", "gclbl")
 
-    # the four radii as quarter arcs, largest first so the smaller draw over it
-    b.append('<path class="fcorner" d="%s"/>' % v.path(
-        [(0, 0)] + [(r4 * math.cos(math.radians(90.0 * i / 90)),
-                     r4 * math.sin(math.radians(90.0 * i / 90))) for i in range(91)]))
-    b.append('<path class="fpanel" d="%s"/>' % v.path(
-        [(0, 0)] + [(r3 * math.cos(math.radians(90.0 * i / 90)),
-                     r3 * math.sin(math.radians(90.0 * i / 90))) for i in range(91)]))
-    b.append('<path class="fbore" d="%s"/>' % v.path(
-        [(0, 0)] + [(r2 * math.cos(math.radians(90.0 * i / 90)),
-                     r2 * math.sin(math.radians(90.0 * i / 90))) for i in range(91)]))
-    b.append(arc(v, 0, 0, r1, 0, 90, 'ring'))
-
-    b.append(line(v, 0, 0, 4.3, 0, 'axis'))
-    b.append(line(v, 0, 0, 0, 4.3, 'axis'))
-
-    # the stack-up along the x axis
-    for r in (r1, r2, r3, r4):
-        b.append(line(v, r, 0, r, -0.32, 'ext'))
-    b.append(hdim(v, 0, r1, 0, 'longeron_radius 2.00', up=30))
-    b.append(hdim(v, r1, r2, 0, 'longeron_tolerance 0.05', up=52))
-    b.append(hdim(v, r2, r3, 0, 'greeble_thickness 1.20', up=74))
-    b.append(hdim(v, r3, r4, 0, 'greeble_tolerance 0.05', up=96))
-
-    # labels stand left of the axis, level with the radius each names, clear of the arcs
-    b.append(txt(v, 0, r4, 'socket radius %.4f' % r4, 'omit', dx=-8, dy=-6, anchor='end'))
-    b.append(txt(v, 0, r3, 'post, nominal %.2f' % r3, 'plbl', dx=-8, dy=12, anchor='end'))
-    b.append(txt(v, 0, r2, 'bore %.2f' % r2, 'lbl', dx=-8, dy=4, anchor='end'))
-
-    head = heading(
-        'Row 2 &#8212; greeble post &#8594; corner socket',
-        'the socket radius the register states: the sum of four radial terms')
-    return wrap(v, b, head, pad_l=180, pad_b=126)
+    # Labels stand left of the axis, level with the radius each names, clear of the arcs.
+    x = to(0, 0)[0] - 8
+    svg.text((x, to(0, r4)[1] - 6), f"socket radius {r4:.4f}", "gclbl", "end")
+    svg.text((x, to(0, r3)[1] + 12), f"post, nominal {r3:.2f}", "plbl", "end")
+    svg.text((x, to(0, r2)[1] + 4), f"bore {r2:.2f}", "lbl", "end")
+    return svg.save(out, "row2_greeble_socket.svg")
 
 
-def row5():
+def fig_row5(out: Path) -> Path:
     """The bulkhead's outer face, set back from the flat mold line by the panel pocket."""
-    half = P['unit_width'] / 2.0
-    pocket = P['panel_thickness'] + P['panel_tolerance']
-    face = half - pocket
-    inner = half - P['panel_thickness']
-    cx = half - P['corner_radius']
-    span = half - (P['corner_radius'] + P['panel_offset']) - P['panel_overlap']
+    d = bulkhead_face()
+    half, face, inner, cx, span = d["half"], d["face"], d["inner"], d["arc_center"], d["span"]
+    r = P["corner_radius"]
+    svg = Svg(
+        1000,
+        300,
+        "row 5: the bulkhead outer face against the flat mold line",
+        label_px=LABEL_PX,
+        title_px=TITLE_PX,
+    )
+    _heading(
+        svg,
+        "Row 5: panel → bulkhead flange",
+        "position uses unit_width, not corner_radius; the span uses corner_radius",
+    )
+    to = Frame(104, 58, 840 / 87.0, -2.0, 54.0)
+    # The panel, lying with its outer face ON the mold line, and the bulkhead below its face.
+    panel = [(0, half), (cx + 2.0, half), (cx + 2.0, inner), (0, inner)]
+    svg.polygon(to.all(panel), "fgreen")
+    svg.path(to.all(panel), "green thin", close=True)
+    body = [(0, face), (span, face), (span, 37.0), (0, 37.0)]
+    svg.polygon(to.all(body), "fpurple")
+    svg.path(to.all(body), "purple thin", close=True)
 
-    v = View(-2.0, 36.0, 85.0, 54.0, px=840)
-    b = []
+    # The mold line: flat, then the corner arc.
+    svg.line(to(-1.5, half), to(cx, half), "green thick")
+    svg.path(to.all(arc_points((cx, cx), r, 0, math.pi / 2, ARC_POINTS)), "green thick")
+    svg.dot(to(cx, half), "hred", 2.6)
 
-    # the panel, lying with its outer face ON the mold line
-    b.append('<path class="fpanel" d="%s"/>' % v.path(
-        [(0, half), (cx + 2.0, half), (cx + 2.0, inner), (0, inner)]))
+    # The datums: the face the register omits heavy and red, the one it names thin and gray.
+    svg.line(to(-1.5, face), to(58.0, face), "red thick")
+    svg.line(to(-1.5, inner), to(cx, inner), "axis")
+    svg.line(to(0, 36.5), to(0, 53.0), "axis")
+    svg.text((to(0, 0)[0] + 4, to(0, 36.5)[1] + 12), "fuselage centerline", "lbl")
 
-    # the bulkhead body below its outer face
-    b.append('<path class="fcorner" d="%s"/>' % v.path(
-        [(0, face), (span, face), (span, 37.0), (0, 37.0)]))
+    # The depths stand in their own columns right of the arc, so no label crosses another; the
+    # 0.10 mm tolerance is too thin to dimension and is labeled with a leader.
+    svg.offset_dimension(
+        to(53.0, half), to(53.0, face), f"pocket {d['pocket']:.4f}", 0, "red thin", "gclbl"
+    )
+    svg.offset_dimension(
+        to(66.0, half),
+        to(66.0, inner),
+        f"panel_thickness {P['panel_thickness']:.4f}",
+        0,
+        "red thin",
+        "gclbl",
+    )
+    svg.line(to(cx + 2.0, half), to(66.0, half), "rule")
+    svg.line(to(cx + 2.0, inner), to(66.0, inner), "rule")
+    svg.line(to(56.0, face), to(57.5, 43.9), "rule")
+    svg.text(to(57.5, 43.6), "panel_tolerance 0.10: outer face to panel", "gclbl")
+    svg.offset_dimension(
+        to(span, face), to(0, face), f"exposed span {span:.4f} (half)", 34, "red thin", "gclbl"
+    )
 
-    # the mold line: flat, then the corner arc
-    b.append(line(v, -1.5, half, cx, half, 'oml'))
-    b.append(arc(v, cx, cx, P['corner_radius'], 0, 90, 'oml'))
-    b.append(dot(v, cx, half, 2.6))
-
-    # datums
-    b.append(line(v, -1.5, face, 58.0, face, 'omitted'))
-    b.append(line(v, -1.5, inner, cx, inner, 'named'))
-    b.append(line(v, 0, 36.5, 0, 53.0, 'axis'))
-    b.append(txt(v, 0, 36.5, 'fuselage centerline', 'lbl', dx=4, dy=12))
-
-    # the three depths stand in their own columns right of the arc, so no label crosses
-    # another; the 0.10 mm tolerance is too thin to dimension and is labeled with a leader
-    b.append(line(v, cx + 2.0, half, 66.0, half, 'ext'))
-    b.append(line(v, cx + 2.0, inner, 66.0, inner, 'ext'))
-    b.append(vdim(v, face, half, 53.0, 'pocket %.4f' % pocket, dx=0))
-    b.append(vdim(v, inner, half, 66.0, 'panel_thickness 4.7625', dx=0))
-    b.append(line(v, 56.0, face, 57.5, 43.9, 'ext'))
-    b.append(txt(v, 57.5, 43.6, 'panel_tolerance 0.10: outer face to panel', 'dimt'))
-    b.append(hdim(v, 0, span, face, 'exposed span %.4f (half)' % span, up=34))
-
-    b.append(txt(v, 0, half, 'mold line at unit_width/2 = 50', 'omit', dx=6, dy=-9))
-    b.append(txt(v, 8, face, 'bulkhead outer face %.4f' % face, 'omit', dx=0, dy=-7))
-    b.append(txt(v, cx + P['corner_radius'] + 1.0, 38.4,
-                 'corner_radius 10: sets the span, not this face', 'name'))
-    b.append(txt(v, cx, half, 'tangent: the arc starts here', 'lbl', dx=6, dy=-9))
-
-    head = heading(
-        'Row 5 &#8212; panel &#8594; bulkhead flange',
-        'position uses unit_width, not corner_radius; the span uses corner_radius')
-    return wrap(v, b, head, pad_b=76)
-
-
-def main():
-    if not os.path.isdir(IMG_DIR):
-        os.makedirs(IMG_DIR)
-    for name, fn in (('row2_greeble_socket', row2), ('row5_bulkhead_face', row5)):
-        path = os.path.join(IMG_DIR, name + '.svg')
-        with open(path, 'w', encoding='utf-8', newline='\n') as handle:
-            handle.write(fn())
-        print('%-22s -> %s' % (name, os.path.relpath(path, DOC_DIR)))
-
-    r4 = (P['longeron_radius'] + P['longeron_tolerance']
-          + P['greeble_thickness'] + P['greeble_tolerance'])
-    face = P['unit_width'] / 2.0 - P['panel_thickness'] - P['panel_tolerance']
-    print('row 2 socket radius %.4f  (documented 3.3000)' % r4)
-    print('row 5 outer face    %.4f  (documented 45.1375)' % face)
-    return 0
+    svg.text((to(0, 0)[0] + 6, to(0, half)[1] - 9), "mold line at unit_width/2 = 50", "gclbl")
+    svg.text((to(8, 0)[0], to(0, face)[1] - 7), f"bulkhead outer face {face:.4f}", "gclbl")
+    svg.text(to(cx + r + 1.0, 38.4), "corner_radius 10: sets the span, not this face", "lbl")
+    svg.text((to(cx, 0)[0] + 6, to(0, half)[1] - 9), "tangent: the arc starts here", "lbl")
+    return svg.save(out, "row5_bulkhead_face.svg")
 
 
-if __name__ == '__main__':
+FIGURES = (fig_row2, fig_row5)
+
+
+def draw_all(out: Path = IMG_DIR) -> list[Path]:
+    """Write both rows' figures into `out`."""
+    return figure_set.draw(FIGURES, out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    return figure_set.main(draw_all, IMG_DIR, __doc__, argv)
+
+
+if __name__ == "__main__":
     sys.exit(main())

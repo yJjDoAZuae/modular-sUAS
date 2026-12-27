@@ -98,6 +98,26 @@ def test_image_names_the_xlink_namespace_only_when_used_and_clips_to_its_box(tmp
     assert image.get("{http://www.w3.org/1999/xlink}href") == "file:///a.png"
 
 
+def test_region_is_one_path_of_closed_outlines():
+    svg = Svg(10, 10, "r")
+    svg.region([[(0, 0), (1, 0), (1, 1)], [(2, 2), (3, 2), (3, 3)]], "fpurple")
+    assert len(svg.items) == 1
+    assert svg.items[0].count("M") == 2 and svg.items[0].count("Z") == 2
+    svg.region([], "fpurple")  # nothing to fill: nothing drawn
+    assert len(svg.items) == 1
+
+
+def test_offset_dimension_stands_off_to_the_left_of_travel_with_extension_lines():
+    svg = Svg(100, 100, "d")
+    svg.offset_dimension((60, 50), (20, 50), "40", 20, "red thin", "gclbl")
+    lines = [i for i in svg.items if i.startswith("<line")]
+    # Two extension lines, the dimension line, and its two end ticks.
+    assert len(lines) == 5
+    # Travelling right to left, the left of travel is down the page: the line is at y = 70.
+    assert 'x1="60.00" y1="70.00" x2="20.00" y2="70.00"' in svg.items[2]
+    assert ">40</text>" in svg.items[-1]
+
+
 def test_square_marker_is_centered():
     svg = Svg(100, 100, "t")
     svg.square((10, 20), "dotk", half=4)
@@ -139,6 +159,21 @@ def test_isometric_axes_are_at_thirty_degrees():
     x, y = to(1, 0, 0)
     assert math.degrees(math.atan2(y, x)) == pytest.approx(30.0)
     assert to(0, 0, 1) == pytest.approx((0.0, -1.0))
+
+
+def test_point_in_polygon_by_the_even_odd_rule():
+    square = [(0, 0), (2, 0), (2, 2), (0, 2)]
+    assert geometry.point_in_polygon(1, 1, square)
+    assert not geometry.point_in_polygon(3, 1, square)
+    assert not geometry.point_in_polygon(1, -0.5, square)
+
+
+def test_raster_runs_cover_a_disc_by_its_area():
+    runs = geometry.raster_runs(lambda x, y: x * x + y * y <= 1, (-1, 1), (-1, 1), 200, 200)
+    area = sum((x1 - x0) * (y1 - y0) for x0, x1, y0, y1 in runs)
+    assert area == pytest.approx(math.pi, rel=0.01)
+    assert len(runs) == 200  # one run per row: a disc has no gaps across a row
+    assert all(-1 <= x0 < x1 <= 1 for x0, x1, _, _ in runs)
 
 
 # ---------------------------------------------------------------- chart

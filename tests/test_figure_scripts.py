@@ -37,6 +37,7 @@ SCRIPTS = {
         "wall_checks.svg",
         "wall_measures.svg",
     ),
+    "draw_flat_offset": ("bore_branch.svg", "panel_branch.svg"),
     "draw_oml_approximated": (
         "corner.svg",
         "curvature.svg",
@@ -115,6 +116,7 @@ SCRIPTS = {
     "draw_oml_stations": ("circle_span_departure.svg", "circle_two_sides.svg", "layouts.svg"),
     "draw_oml_use": ("curvature_comb.svg", "wall_erosion.svg"),
     "draw_oml_why": ("nose_ridge.svg", "tail_radii.svg"),
+    "draw_register_rows": ("row2_greeble_socket.svg", "row5_bulkhead_face.svg"),
 }
 
 
