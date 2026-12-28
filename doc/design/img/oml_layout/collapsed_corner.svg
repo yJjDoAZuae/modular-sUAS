@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1050" role="img" preserveAspectRatio="xMidYMid meet"><title>A corner patch that collapses at a square corner</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
+text.lbl   { font-family:monospace; font-size:11px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:11px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:11px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:11px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:11px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:11px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
+}
+</style>
+<text class="klbl" x="20.0" y="26.0" text-anchor="start">A. A square corner at one station facing a rounded one at the next, seen looking along the body</text>
+<path class="ink thick" d="M260.00,275.00 L260.00,55.00 L40.00,55.00 L40.00,275.00 Z"/>
+<path class="ink dash" d="M216.00,77.00 L218.16,77.11 L220.29,77.42 L222.39,77.95 L224.42,78.67 L226.37,79.60 L228.22,80.71 L229.96,81.99 L231.56,83.44 L233.01,85.04 L234.29,86.78 L235.40,88.63 L236.33,90.58 L237.05,92.61 L237.58,94.71 L237.89,96.84 L238.00,99.00 L238.00,231.00 L237.89,233.16 L237.58,235.29 L237.05,237.39 L236.33,239.42 L235.40,241.37 L234.29,243.22 L233.01,244.96 L231.56,246.56 L229.96,248.01 L228.22,249.29 L226.37,250.40 L224.42,251.33 L222.39,252.05 L220.29,252.58 L218.16,252.89 L216.00,253.00 L84.00,253.00 L81.84,252.89 L79.71,252.58 L77.61,252.05 L75.58,251.33 L73.63,250.40 L71.78,249.29 L70.04,248.01 L68.44,246.56 L66.99,244.96 L65.71,243.22 L64.60,241.37 L63.67,239.42 L62.95,237.39 L62.42,235.29 L62.11,233.16 L62.00,231.00 L62.00,99.00 L62.11,96.84 L62.42,94.71 L62.95,92.61 L63.67,90.58 L64.60,88.63 L65.71,86.78 L66.99,85.04 L68.44,83.44 L70.04,81.99 L71.78,80.71 L73.63,79.60 L75.58,78.67 L77.61,77.95 L79.71,77.42 L81.84,77.11 L84.00,77.00 Z"/>
+<path class="face1" d="M260.00,55.00 L216.00,77.00 L216.00,77.00 L218.16,77.11 L220.29,77.42 L222.39,77.95 L224.42,78.67 L226.37,79.60 L228.22,80.71 L229.96,81.99 L231.56,83.44 L233.01,85.04 L234.29,86.78 L235.40,88.63 L236.33,90.58 L237.05,92.61 L237.58,94.71 L237.89,96.84 L238.00,99.00 L238.00,99.00 Z"/>
+<line class="ink thin" x1="260.00" y1="55.00" x2="216.00" y2="77.00"/>
+<line class="ink thin" x1="260.00" y1="55.00" x2="238.00" y2="99.00"/>
+<circle class="dotk" cx="260.00" cy="55.00" r="4.0"/>
+<text class="klbl" x="268.0" y="49.0" text-anchor="start">C</text>
+<text class="plbl" x="150.0" y="49.0" text-anchor="middle">top</text>
+<text class="gclbl" x="268.0" y="165.0" text-anchor="start">side</text>
+<text class="lbl" x="400.0" y="70.0" text-anchor="start">Solid: a 100 mm square with square corners. Dashed: the next station, an</text>
+<text class="lbl" x="400.0" y="87.0" text-anchor="start">80 mm square with corners of 10 mm, 50 mm further on. Shaded: the corner</text>
+<text class="lbl" x="400.0" y="104.0" text-anchor="start">patch, the surface between the top and the side over the span. At the</text>
+<text class="lbl" x="400.0" y="121.0" text-anchor="start">square station it collapses to the point C: every one of its lengthwise</text>
+<text class="lbl" x="400.0" y="138.0" text-anchor="start">curves starts at C. Its two edges are the top's and the side's own</text>
+<text class="lbl" x="400.0" y="155.0" text-anchor="start">lengthwise curves at the corner, so the top and the side never meet along</text>
+<text class="lbl" x="400.0" y="172.0" text-anchor="start">the span. All the patch's curves leave C with one first derivative D,</text>
+<text class="lbl" x="400.0" y="189.0" text-anchor="start">shared by both sides (decided). Today they share one second derivative E</text>
+<text class="lbl" x="400.0" y="206.0" text-anchor="start">too, which needs both sides' parts of E along the body to be equal.</text>
+<text class="klbl" x="20.0" y="330.0" text-anchor="start">B. What the patch's curves take at C, across the patch from the top's edge to the side's (worked example, mm)</text>
+<line class="axis" x1="90.00" y1="542.00" x2="390.00" y2="542.00"/>
+<line class="axis" x1="90.00" y1="542.00" x2="90.00" y2="372.00"/>
+<line class="axis" x1="90.00" y1="542.00" x2="90.00" y2="547.00"/>
+<text class="lbl" x="90.0" y="562.9" text-anchor="middle">0</text>
+<line class="axis" x1="240.00" y1="542.00" x2="240.00" y2="547.00"/>
+<text class="lbl" x="240.0" y="562.9" text-anchor="middle">0.5</text>
+<line class="axis" x1="390.00" y1="542.00" x2="390.00" y2="547.00"/>
+<text class="lbl" x="390.0" y="562.9" text-anchor="middle">1</text>
+<line class="axis" x1="85.00" y1="523.11" x2="90.00" y2="523.11"/>
+<text class="lbl" x="81.2" y="527.5" text-anchor="end">0.8</text>
+<line class="axis" x1="85.00" y1="485.33" x2="90.00" y2="485.33"/>
+<text class="lbl" x="81.2" y="489.7" text-anchor="end">1.2</text>
+<line class="axis" x1="85.00" y1="447.56" x2="90.00" y2="447.56"/>
+<text class="lbl" x="81.2" y="452.0" text-anchor="end">1.6</text>
+<line class="axis" x1="85.00" y1="409.78" x2="90.00" y2="409.78"/>
+<text class="lbl" x="81.2" y="414.2" text-anchor="end">2</text>
+<line class="axis" x1="85.00" y1="372.00" x2="90.00" y2="372.00"/>
+<text class="lbl" x="81.2" y="376.4" text-anchor="end">2.4</text>
+<text class="lbl" x="240.0" y="586.0" text-anchor="middle">across the patch, f</text>
+<text class="lbl" x="90.0" y="356.6" text-anchor="start">part of E along the body (mm)</text>
+<path class="teal thick" d="M90.00,514.63 L93.00,514.63 L96.00,514.62 L99.00,514.60 L102.00,514.56 L105.00,514.49 L108.00,514.39 L111.00,514.25 L114.00,514.06 L117.00,513.84 L120.00,513.56 L123.00,513.22 L126.00,512.83 L129.00,512.38 L132.00,511.86 L135.00,511.28 L138.00,510.64 L141.00,509.92 L144.00,509.13 L147.00,508.28 L150.00,507.35 L153.00,506.34 L156.00,505.27 L159.00,504.12 L162.00,502.90 L165.00,501.61 L168.00,500.25 L171.00,498.81 L174.00,497.31 L177.00,495.75 L180.00,494.11 L183.00,492.42 L186.00,490.66 L189.00,488.84 L192.00,486.97 L195.00,485.04 L198.00,483.06 L201.00,481.04 L204.00,478.96 L207.00,476.85 L210.00,474.69 L213.00,472.50 L216.00,470.27 L219.00,468.02 L222.00,465.74 L225.00,463.44 L228.00,461.12 L231.00,458.78 L234.00,456.43 L237.00,454.08 L240.00,451.72 L243.00,449.36 L246.00,447.01 L249.00,444.66 L252.00,442.32 L255.00,440.00 L258.00,437.70 L261.00,435.42 L264.00,433.17 L267.00,430.94 L270.00,428.75 L273.00,426.59 L276.00,424.48 L279.00,422.40 L282.00,420.38 L285.00,418.40 L288.00,416.47 L291.00,414.60 L294.00,412.78 L297.00,411.02 L300.00,409.33 L303.00,407.69 L306.00,406.13 L309.00,404.63 L312.00,403.19 L315.00,401.83 L318.00,400.54 L321.00,399.32 L324.00,398.17 L327.00,397.10 L330.00,396.09 L333.00,395.16 L336.00,394.31 L339.00,393.52 L342.00,392.80 L345.00,392.16 L348.00,391.58 L351.00,391.06 L354.00,390.61 L357.00,390.22 L360.00,389.88 L363.00,389.60 L366.00,389.38 L369.00,389.19 L372.00,389.05 L375.00,388.95 L378.00,388.88 L381.00,388.84 L384.00,388.82 L387.00,388.81 L390.00,388.81"/>
+<text class="plbl" x="310.0" y="427.3" text-anchor="start">1 and 2: spread</text>
+<path class="red thick" d="M90.00,451.72 L93.00,451.72 L96.00,451.72 L99.00,451.72 L102.00,451.72 L105.00,451.72 L108.00,451.72 L111.00,451.72 L114.00,451.72 L117.00,451.72 L120.00,451.72 L123.00,451.72 L126.00,451.72 L129.00,451.72 L132.00,451.72 L135.00,451.72 L138.00,451.72 L141.00,451.72 L144.00,451.72 L147.00,451.72 L150.00,451.72 L153.00,451.72 L156.00,451.72 L159.00,451.72 L162.00,451.72 L165.00,451.72 L168.00,451.72 L171.00,451.72 L174.00,451.72 L177.00,451.72 L180.00,451.72 L183.00,451.72 L186.00,451.72 L189.00,451.72 L192.00,451.72 L195.00,451.72 L198.00,451.72 L201.00,451.72 L204.00,451.72 L207.00,451.72 L210.00,451.72 L213.00,451.72 L216.00,451.72 L219.00,451.72 L222.00,451.72 L225.00,451.72 L228.00,451.72 L231.00,451.72 L234.00,451.72 L237.00,451.72 L240.00,451.72 L243.00,451.72 L246.00,451.72 L249.00,451.72 L252.00,451.72 L255.00,451.72 L258.00,451.72 L261.00,451.72 L264.00,451.72 L267.00,451.72 L270.00,451.72 L273.00,451.72 L276.00,451.72 L279.00,451.72 L282.00,451.72 L285.00,451.72 L288.00,451.72 L291.00,451.72 L294.00,451.72 L297.00,451.72 L300.00,451.72 L303.00,451.72 L306.00,451.72 L309.00,451.72 L312.00,451.72 L315.00,451.72 L318.00,451.72 L321.00,451.72 L324.00,451.72 L327.00,451.72 L330.00,451.72 L333.00,451.72 L336.00,451.72 L339.00,451.72 L342.00,451.72 L345.00,451.72 L348.00,451.72 L351.00,451.72 L354.00,451.72 L357.00,451.72 L360.00,451.72 L363.00,451.72 L366.00,451.72 L369.00,451.72 L372.00,451.72 L375.00,451.72 L378.00,451.72 L381.00,451.72 L384.00,451.72 L387.00,451.72 L390.00,451.72"/>
+<text class="gclbl" x="126.0" y="441.7" text-anchor="start">3: the mean</text>
+<circle class="dotk" cx="90.00" cy="514.63" r="3.5"/>
+<text class="klbl" x="98.0" y="530.6" text-anchor="start">the top's own: 0.890</text>
+<circle class="dotk" cx="390.00" cy="388.81" r="3.5"/>
+<text class="klbl" x="382.0" y="378.8" text-anchor="end">the side's own: 2.222</text>
+<line class="axis" x1="530.00" y1="542.00" x2="830.00" y2="542.00"/>
+<line class="axis" x1="530.00" y1="542.00" x2="530.00" y2="372.00"/>
+<line class="axis" x1="530.00" y1="542.00" x2="530.00" y2="547.00"/>
+<text class="lbl" x="530.0" y="562.9" text-anchor="middle">0</text>
+<line class="axis" x1="680.00" y1="542.00" x2="680.00" y2="547.00"/>
+<text class="lbl" x="680.0" y="562.9" text-anchor="middle">0.5</text>
+<line class="axis" x1="830.00" y1="542.00" x2="830.00" y2="547.00"/>
+<text class="lbl" x="830.0" y="562.9" text-anchor="middle">1</text>
+<line class="axis" x1="525.00" y1="542.00" x2="530.00" y2="542.00"/>
+<text class="lbl" x="521.2" y="546.4" text-anchor="end">10</text>
+<line class="axis" x1="525.00" y1="485.33" x2="530.00" y2="485.33"/>
+<text class="lbl" x="521.2" y="489.7" text-anchor="end">20</text>
+<line class="axis" x1="525.00" y1="428.67" x2="530.00" y2="428.67"/>
+<text class="lbl" x="521.2" y="433.1" text-anchor="end">30</text>
+<line class="axis" x1="525.00" y1="372.00" x2="530.00" y2="372.00"/>
+<text class="lbl" x="521.2" y="376.4" text-anchor="end">40</text>
+<text class="lbl" x="680.0" y="586.0" text-anchor="middle">across the patch, f</text>
+<text class="lbl" x="530.0" y="356.6" text-anchor="start">part of E in the station's plane, length (mm)</text>
+<path class="teal thick" d="M530.00,454.28 L533.00,454.28 L536.00,454.29 L539.00,454.32 L542.00,454.37 L545.00,454.45 L548.00,454.57 L551.00,454.73 L554.00,454.93 L557.00,455.20 L560.00,455.51 L563.00,455.89 L566.00,456.33 L569.00,456.84 L572.00,457.42 L575.00,458.07 L578.00,458.79 L581.00,459.59 L584.00,460.45 L587.00,461.39 L590.00,462.39 L593.00,463.46 L596.00,464.60 L599.00,465.80 L602.00,467.06 L605.00,468.37 L608.00,469.74 L611.00,471.14 L614.00,472.59 L617.00,474.07 L620.00,475.57 L623.00,477.09 L626.00,478.62 L629.00,480.15 L632.00,481.67 L635.00,483.17 L638.00,484.64 L641.00,486.07 L644.00,487.46 L647.00,488.78 L650.00,490.04 L653.00,491.22 L656.00,492.30 L659.00,493.29 L662.00,494.16 L665.00,494.92 L668.00,495.56 L671.00,496.06 L674.00,496.42 L677.00,496.65 L680.00,496.73 L683.00,496.68 L686.00,496.47 L689.00,496.13 L692.00,495.65 L695.00,495.04 L698.00,494.31 L701.00,493.45 L704.00,492.49 L707.00,491.42 L710.00,490.26 L713.00,489.03 L716.00,487.72 L719.00,486.35 L722.00,484.93 L725.00,483.47 L728.00,481.98 L731.00,480.48 L734.00,478.96 L737.00,477.44 L740.00,475.94 L743.00,474.44 L746.00,472.97 L749.00,471.54 L752.00,470.14 L755.00,468.78 L758.00,467.47 L761.00,466.22 L764.00,465.02 L767.00,463.89 L770.00,462.82 L773.00,461.82 L776.00,460.89 L779.00,460.03 L782.00,459.24 L785.00,458.52 L788.00,457.87 L791.00,457.30 L794.00,456.79 L797.00,456.35 L800.00,455.97 L803.00,455.65 L806.00,455.39 L809.00,455.19 L812.00,455.03 L815.00,454.91 L818.00,454.83 L821.00,454.78 L824.00,454.76 L827.00,454.75 L830.00,454.74"/>
+<text class="plbl" x="545.0" y="525.0" text-anchor="start">1: spread from each side's own</text>
+<path class="purple thick" d="M530.00,394.80 L533.00,394.80 L536.00,394.80 L539.00,394.80 L542.00,394.80 L545.00,394.80 L548.00,394.80 L551.00,394.80 L554.00,394.80 L557.00,394.80 L560.00,394.80 L563.00,394.80 L566.00,394.80 L569.00,394.80 L572.00,394.80 L575.00,394.80 L578.00,394.80 L581.00,394.80 L584.00,394.80 L587.00,394.80 L590.00,394.80 L593.00,394.80 L596.00,394.80 L599.00,394.80 L602.00,394.80 L605.00,394.80 L608.00,394.80 L611.00,394.80 L614.00,394.80 L617.00,394.80 L620.00,394.80 L623.00,394.80 L626.00,394.80 L629.00,394.80 L632.00,394.80 L635.00,394.80 L638.00,394.80 L641.00,394.80 L644.00,394.80 L647.00,394.80 L650.00,394.80 L653.00,394.80 L656.00,394.80 L659.00,394.80 L662.00,394.80 L665.00,394.80 L668.00,394.80 L671.00,394.80 L674.00,394.80 L677.00,394.80 L680.00,394.80 L683.00,394.80 L686.00,394.80 L689.00,394.80 L692.00,394.80 L695.00,394.80 L698.00,394.80 L701.00,394.80 L704.00,394.80 L707.00,394.80 L710.00,394.80 L713.00,394.80 L716.00,394.80 L719.00,394.80 L722.00,394.80 L725.00,394.80 L728.00,394.80 L731.00,394.80 L734.00,394.80 L737.00,394.80 L740.00,394.80 L743.00,394.80 L746.00,394.80 L749.00,394.80 L752.00,394.80 L755.00,394.80 L758.00,394.80 L761.00,394.80 L764.00,394.80 L767.00,394.80 L770.00,394.80 L773.00,394.80 L776.00,394.80 L779.00,394.80 L782.00,394.80 L785.00,394.80 L788.00,394.80 L791.00,394.80 L794.00,394.80 L797.00,394.80 L800.00,394.80 L803.00,394.80 L806.00,394.80 L809.00,394.80 L812.00,394.80 L815.00,394.80 L818.00,394.80 L821.00,394.80 L824.00,394.80 L827.00,394.80 L830.00,394.80"/>
+<text class="nclbl" x="545.0" y="389.0" text-anchor="start">2 and 3: one shared</text>
+<text class="klbl" x="20.0" y="616.0" text-anchor="start">C. The patch cut 1 mm along the body from C, with every curvature −0.5 (micrometers from C)</text>
+<line class="axis" x1="90.00" y1="914.00" x2="390.00" y2="914.00"/>
+<line class="axis" x1="90.00" y1="914.00" x2="90.00" y2="684.00"/>
+<line class="axis" x1="90.00" y1="914.00" x2="90.00" y2="919.00"/>
+<text class="lbl" x="90.0" y="934.9" text-anchor="middle">-96</text>
+<line class="axis" x1="210.00" y1="914.00" x2="210.00" y2="919.00"/>
+<text class="lbl" x="210.0" y="934.9" text-anchor="middle">-92</text>
+<line class="axis" x1="330.00" y1="914.00" x2="330.00" y2="919.00"/>
+<text class="lbl" x="330.0" y="934.9" text-anchor="middle">-88</text>
+<line class="axis" x1="85.00" y1="914.00" x2="90.00" y2="914.00"/>
+<text class="lbl" x="81.2" y="918.4" text-anchor="end">-44</text>
+<line class="axis" x1="85.00" y1="822.00" x2="90.00" y2="822.00"/>
+<text class="lbl" x="81.2" y="826.4" text-anchor="end">-40</text>
+<line class="axis" x1="85.00" y1="730.00" x2="90.00" y2="730.00"/>
+<text class="lbl" x="81.2" y="734.4" text-anchor="end">-36</text>
+<text class="lbl" x="240.0" y="958.0" text-anchor="middle">y, toward the side</text>
+<text class="lbl" x="90.0" y="668.6" text-anchor="start">z, toward the top</text>
+<text class="klbl" x="90.0" y="642.0" text-anchor="start">Alternative 1: the outline crosses itself</text>
+<line class="teal thick" x1="90.00" y1="828.16" x2="190.23" y2="828.16"/>
+<line class="teal dash thin" x1="190.23" y1="828.16" x2="390.00" y2="828.16"/>
+<line class="red thick" x1="190.23" y1="914.00" x2="190.23" y2="828.16"/>
+<line class="red dash thin" x1="190.23" y1="828.16" x2="190.23" y2="684.00"/>
+<path class="purple thick" d="M306.39,828.16 L306.60,828.16 L306.78,828.16 L306.96,828.16 L307.14,828.14 L307.29,828.14 L307.44,828.12 L307.59,828.10 L307.74,828.07 L307.86,828.03 L307.98,827.98 L308.07,827.91 L308.13,827.84 L308.19,827.75 L308.22,827.66 L308.25,827.52 L308.25,827.40 L308.22,827.24 L308.16,827.08 L308.07,826.90 L307.98,826.69 L307.86,826.46 L307.68,826.21 L307.50,825.96 L307.29,825.66 L307.05,825.36 L306.78,825.04 L306.48,824.67 L306.15,824.30 L305.79,823.91 L305.40,823.50 L304.98,823.06 L304.50,822.60 L304.02,822.11 L303.51,821.61 L302.97,821.08 L302.37,820.53 L301.77,819.95 L301.14,819.36 L300.45,818.73 L299.76,818.09 L299.04,817.42 L298.26,816.73 L297.48,816.02 L296.64,815.31 L295.80,814.55 L294.90,813.77 L294.00,812.98 L293.07,812.18 L292.11,811.35 L291.12,810.50 L290.10,809.63 L289.05,808.73 L287.97,807.83 L286.89,806.91 L285.75,805.97 L284.61,805.03 L283.44,804.06 L282.27,803.07 L281.07,802.06 L279.84,801.05 L278.58,800.04 L277.32,799.00 L276.03,797.94 L274.74,796.88 L273.42,795.80 L272.07,794.72 L270.72,793.64 L269.37,792.54 L267.99,791.43 L266.61,790.31 L265.23,789.20 L263.82,788.07 L262.38,786.95 L260.97,785.82 L259.53,784.67 L258.09,783.54 L256.65,782.39 L255.21,781.27 L253.77,780.12 L252.30,778.97 L250.86,777.84 L249.39,776.71 L247.95,775.56 L246.51,774.44 L245.04,773.31 L243.60,772.21 L242.16,771.08 L240.72,769.97 L239.31,768.89 L237.87,767.79 L236.46,766.71 L235.05,765.65 L233.67,764.59 L232.29,763.53 L230.91,762.50 L229.56,761.49 L228.21,760.47 L226.89,759.46 L225.57,758.50 L224.28,757.53 L222.99,756.57 L221.73,755.64 L220.47,754.72 L219.27,753.83 L218.04,752.93 L216.87,752.08 L215.70,751.23 L214.56,750.40 L213.45,749.62 L212.34,748.84 L211.29,748.05 L210.24,747.32 L209.22,746.61 L208.23,745.92 L207.24,745.25 L206.31,744.58 L205.38,743.96 L204.51,743.36 L203.64,742.79 L202.80,742.24 L201.99,741.68 L201.21,741.18 L200.46,740.69 L199.74,740.24 L199.05,739.82 L198.39,739.41 L197.76,739.02 L197.13,738.65 L196.56,738.33 L196.02,738.00 L195.48,737.73 L195.00,737.45 L194.55,737.22 L194.10,736.99 L193.68,736.81 L193.29,736.62 L192.96,736.49 L192.63,736.35 L192.30,736.26 L192.03,736.16 L191.79,736.10 L191.55,736.05 L191.34,736.03 L191.16,736.03 L190.98,736.03 L190.83,736.07 L190.71,736.12 L190.59,736.16 L190.50,736.23 L190.44,736.32 L190.38,736.44 L190.32,736.53 L190.29,736.67 L190.26,736.79 L190.23,736.92 L190.23,737.08 L190.23,737.22 L190.23,737.38 L190.23,737.54 L190.23,737.71"/>
+<circle class="dotk" cx="306.39" cy="828.16" r="3.0"/>
+<circle class="dotk" cx="190.23" cy="737.71" r="3.0"/>
+<text class="plbl" x="102.0" y="822.2" text-anchor="start">the top</text>
+<text class="gclbl" x="195.2" y="902.0" text-anchor="start">the side</text>
+<text class="lbl" x="102.0" y="878.0" text-anchor="start">inside</text>
+<text class="lbl" x="102.0" y="896.0" text-anchor="start">the body</text>
+<line class="axis" x1="530.00" y1="914.00" x2="830.00" y2="914.00"/>
+<line class="axis" x1="530.00" y1="914.00" x2="530.00" y2="684.00"/>
+<line class="axis" x1="530.00" y1="914.00" x2="530.00" y2="919.00"/>
+<text class="lbl" x="530.0" y="934.9" text-anchor="middle">-96</text>
+<line class="axis" x1="650.00" y1="914.00" x2="650.00" y2="919.00"/>
+<text class="lbl" x="650.0" y="934.9" text-anchor="middle">-92</text>
+<line class="axis" x1="770.00" y1="914.00" x2="770.00" y2="919.00"/>
+<text class="lbl" x="770.0" y="934.9" text-anchor="middle">-88</text>
+<line class="axis" x1="525.00" y1="914.00" x2="530.00" y2="914.00"/>
+<text class="lbl" x="521.2" y="918.4" text-anchor="end">-44</text>
+<line class="axis" x1="525.00" y1="822.00" x2="530.00" y2="822.00"/>
+<text class="lbl" x="521.2" y="826.4" text-anchor="end">-40</text>
+<line class="axis" x1="525.00" y1="730.00" x2="530.00" y2="730.00"/>
+<text class="lbl" x="521.2" y="734.4" text-anchor="end">-36</text>
+<text class="lbl" x="680.0" y="958.0" text-anchor="middle">y, toward the side</text>
+<text class="lbl" x="530.0" y="668.6" text-anchor="start">z, toward the top</text>
+<text class="klbl" x="530.0" y="642.0" text-anchor="start">Alternative 2: the patch joins the two sides</text>
+<line class="teal thick" x1="530.00" y1="828.16" x2="630.23" y2="828.16"/>
+<line class="teal dash thin" x1="630.23" y1="828.16" x2="830.00" y2="828.16"/>
+<line class="red thick" x1="630.23" y1="914.00" x2="630.23" y2="828.16"/>
+<line class="red dash thin" x1="630.23" y1="828.16" x2="630.23" y2="684.00"/>
+<path class="purple thick" d="M607.67,828.16 L607.85,828.16 L608.03,828.16 L608.24,828.16 L608.42,828.16 L608.60,828.16 L608.78,828.19 L608.99,828.19 L609.17,828.19 L609.35,828.21 L609.56,828.21 L609.74,828.23 L609.92,828.23 L610.13,828.26 L610.31,828.28 L610.52,828.30 L610.70,828.30 L610.88,828.32 L611.09,828.35 L611.27,828.37 L611.48,828.39 L611.66,828.42 L611.87,828.44 L612.05,828.49 L612.26,828.51 L612.44,828.53 L612.65,828.56 L612.83,828.60 L613.04,828.62 L613.22,828.67 L613.43,828.69 L613.61,828.74 L613.82,828.78 L614.00,828.81 L614.21,828.85 L614.39,828.90 L614.60,828.95 L614.78,828.99 L614.99,829.04 L615.20,829.08 L615.38,829.13 L615.59,829.18 L615.77,829.24 L615.98,829.29 L616.16,829.34 L616.37,829.41 L616.55,829.45 L616.76,829.52 L616.94,829.57 L617.15,829.64 L617.33,829.71 L617.54,829.77 L617.72,829.84 L617.93,829.91 L618.11,829.98 L618.32,830.05 L618.50,830.12 L618.68,830.19 L618.89,830.26 L619.07,830.35 L619.28,830.42 L619.46,830.51 L619.64,830.58 L619.85,830.67 L620.03,830.76 L620.21,830.83 L620.39,830.92 L620.60,831.02 L620.78,831.11 L620.96,831.20 L621.14,831.29 L621.32,831.41 L621.50,831.50 L621.68,831.59 L621.86,831.71 L622.04,831.80 L622.22,831.91 L622.40,832.01 L622.58,832.12 L622.76,832.24 L622.94,832.35 L623.09,832.44 L623.27,832.56 L623.45,832.67 L623.60,832.81 L623.78,832.92 L623.93,833.04 L624.11,833.15 L624.26,833.29 L624.44,833.41 L624.59,833.55 L624.74,833.66 L624.89,833.80 L625.04,833.94 L625.22,834.05 L625.37,834.19 L625.49,834.33 L625.64,834.47 L625.79,834.60 L625.94,834.74 L626.09,834.88 L626.21,835.02 L626.36,835.18 L626.48,835.32 L626.63,835.46 L626.75,835.62 L626.87,835.75 L627.02,835.89 L627.14,836.05 L627.26,836.21 L627.38,836.35 L627.50,836.51 L627.59,836.65 L627.71,836.81 L627.83,836.97 L627.92,837.13 L628.04,837.29 L628.13,837.43 L628.25,837.59 L628.34,837.76 L628.43,837.92 L628.52,838.08 L628.61,838.24 L628.70,838.40 L628.79,838.56 L628.88,838.72 L628.94,838.90 L629.03,839.07 L629.09,839.23 L629.18,839.39 L629.24,839.55 L629.30,839.71 L629.39,839.87 L629.45,840.06 L629.51,840.22 L629.57,840.38 L629.60,840.54 L629.66,840.70 L629.72,840.88 L629.75,841.04 L629.81,841.21 L629.84,841.37 L629.90,841.53 L629.93,841.69 L629.96,841.87 L629.99,842.03 L630.02,842.19 L630.05,842.35 L630.08,842.52 L630.11,842.68 L630.11,842.84 L630.14,843.00 L630.17,843.16 L630.17,843.32 L630.20,843.48 L630.20,843.64 L630.20,843.80 L630.20,843.96 L630.23,844.13 L630.23,844.29 L630.23,844.45"/>
+<circle class="dotk" cx="607.67" cy="828.16" r="3.0"/>
+<circle class="dotk" cx="630.23" cy="844.45" r="3.0"/>
+<text class="plbl" x="542.0" y="822.2" text-anchor="start">the top</text>
+<text class="gclbl" x="635.2" y="902.0" text-anchor="start">the side</text>
+<text class="lbl" x="542.0" y="878.0" text-anchor="start">inside</text>
+<text class="lbl" x="542.0" y="896.0" text-anchor="start">the body</text>
+<text class="lbl" x="20.0" y="985.0" text-anchor="start">Solid lines: the top and the side as set, where the outline runs; dashed: their lines</text>
+<text class="lbl" x="20.0" y="1001.0" text-anchor="start">carried past the corner. Purple: the patch's section, its ends (dots) on the top and on</text>
+<text class="lbl" x="20.0" y="1017.0" text-anchor="start">the side. Under alternative 1 the patch's ends lie past the other side's line, so the</text>
+<text class="lbl" x="20.0" y="1033.0" text-anchor="start">outline crosses itself; under alternative 2 the patch rounds the corner inside it.</text>
+</svg>

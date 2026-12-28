@@ -125,6 +125,7 @@ SCRIPTS = {
         "table_thickness.svg",
     ),
     "draw_oml_layout_sections": (
+        "collapsed_corner.svg",
         "cusp_tips.svg",
         "direct_corner_edge.svg",
         "free_form_quarters.svg",

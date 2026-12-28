@@ -77,10 +77,10 @@ flowchart LR
 
 | Area | Plan items | Open questions |
 | --- | --- | --- |
-| Corners and creases: a square corner whose sides' second derivatives along the body differ; a rounded joint between curves; creases at curvature jumps, slews, square corners and tips; a side the corners use up; an inward angle that would fold the surface | IP-OML-73, IP-OML-75, IP-OML-80, IP-OML-103, IP-OML-104, IP-OML-108, IP-OML-111, IP-OML-117 | OQ-DES-OML71, 73, 76, 93, 94, 98, 100, 103 |
+| Corners and creases: a square corner facing a rounded one whose sides' second derivatives along the body differ; a rounded joint between curves; creases at curvature jumps, slews, square corners and tips; a side the corners use up; an inward angle that would fold the surface | IP-OML-121, IP-OML-75, IP-OML-80, IP-OML-103, IP-OML-104, IP-OML-108, IP-OML-111, IP-OML-117 | OQ-DES-OML106, 73, 76, 93, 94, 98, 100, 103 |
 | Section types: OpenVSP's general fuselage, file and pilot-view sections; a cusp; a revolved outline off or across the axis; free-form quarters labeled by length; a spiral corner beside a free-form station | IP-OML-74, IP-OML-79, IP-OML-85, IP-OML-91, IP-OML-107 | OQ-DES-OML72, 75, 80, 87, 97 |
 | Airfoils: the 6A-series mean line, the table airfoils, the cambered 16-series, sharp-cornered cambered 4-digit sections, the Kármán–Trefftz trailing edge | IP-OML-86, IP-OML-50, IP-OML-88, IP-OML-89, IP-OML-90 | OQ-DES-OML81, 82, 83, 84, 85, 86 |
-| Loft controls left blank or partly set, and the controls around a section without corners | IP-OML-81, IP-OML-82, IP-OML-83, IP-OML-105 | OQ-DES-OML71, 77, 78, 79, 95 |
+| Loft controls left blank or partly set, and the controls around a section without corners | IP-OML-81, IP-OML-82, IP-OML-83, IP-OML-105 | OQ-DES-OML77, 78, 79, 95 |
 | End caps without creases where the body leaves at an angle | IP-OML-106 | OQ-DES-OML96 |
 | The export: a span of rounded rectangles, a span closing to a point, a cap on an angled end, a slew past a corner, a stack or turned station | IP-OML-92 to IP-OML-96 | OQ-DES-OML88 to 92 |
 | The equivalence check beside a corner narrowing to a square one | IP-OML-110 | OQ-DES-OML99 |
@@ -2094,12 +2094,14 @@ that lie in both sides' surfaces:
   side's own $\ell S\sin\theta$ (on a square with the same controls on both sides, that vector runs
   along the corner's diagonal);
 - $\mathbf{E}$ is found the same way from $\ell K$, where the sides' parts of $\mathbf{E}$ along the
-  body agree (where they differ, see [OQ-DES-OML71](#open-questions)).
+  body agree and both sides are flat wraps; elsewhere no $\mathbf{E}$ is shared, each side is built
+  as set, and the corner is where the sides meet (below, "Where two sides meet at a sharp point").
 
 A set angle fixes only the part of $\mathbf{D}$ along the side's own normal, which is how steeply
-the side leaves the station, so each side keeps its angle and curvature. The part each side gains
-along its own direction is spread along the side linearly in its parameter, from its value at one end
-to its value at the other, and is zero at a smooth end; on a cubic segment the side's direction is
+the side leaves the station, so each side keeps its angle and curvature. On a span built on the
+shared curve, the part each side gains along its own direction is spread along the side linearly in
+its parameter, from its value at one end to its value at the other, and is zero at a smooth end; on
+a cubic segment the side's direction is
 the derivative over the quintic speed that stands in for the normal (above). Where the two stations'
 sides are parallel, that part only slides the lengthwise lines along the side, so the side's surface
 does not move and the flat wraps of §3.4 item 6 are kept; the corner edge is where the two sides
@@ -2148,10 +2150,11 @@ by itself, after the run is solved, so a square corner changes nothing at the ru
   [OQ-DES-OML75](#open-questions);
 - a square corner that a mirror plane crosses, as the diagonal plane crosses a square's corners,
   which cannot meet the plane square (§3.4 item 3), naming the plane as well;
-- square corners whose two sides' second derivatives along the body differ, naming the station and
-  the sides, while [OQ-DES-OML71](#open-questions) is open. That is the case where set sides have a
-  curvature and different angles, and nearly every run where a station sets some sides and leaves
-  others blank.
+- a square corner facing a rounded one at the next station, whose two sides' second derivatives
+  along the body differ at the square corner, naming the station and the sides, until
+  [OQ-DES-OML106](#open-questions) is decided. Square corners at both stations whose sides' second
+  derivatives differ are built side by side (below); until IP-OML-73 builds that, the loft refuses
+  them too.
 
 At a free-form station, whose controls are the same all the way around, a `polygon` vertex and a
 sharp spline point take the shared direction from the same controls on both sides, so neither its
@@ -2175,6 +2178,187 @@ cuts it wrongly without a message. So before a body goes to FreeCAD, each patch 
 sections across it, and one whose outline runs backward is refused, naming the two stations. One
 that is straight there is not refused: it covers the same line twice and folds nothing. How such a
 body is built instead is [OQ-DES-OML103](#open-questions).
+
+#### Where two sides meet at a sharp point, each is built as set and the corner is where they meet
+
+Decided 2026-12-28 ([OQ-DES-OML71](#open-questions)). **Not yet implemented** (IP-OML-73); the
+loft still refuses the case below where the sides' second derivatives along the body differ.
+
+**Why one shared curve does not always serve.** The rule above makes the corner edge one lengthwise
+curve that both sides share. A lengthwise curve has one second derivative $\mathbf{E}$ at the
+station, but each side's $\mathbf{E}$, $\ell K(\cos\theta\,\hat{\mathbf{n}} -
+\sin\theta\,\hat{\mathbf{x}})$, is square to its own first derivative, so it is tipped off the
+side's normal $\hat{\mathbf{n}}$ by the side's angle θ and has a part along the body:
+
+$$
+\mathbf{E}\cdot\hat{\mathbf{x}} = -\ell K\sin\theta .
+$$
+
+Where the two sides leave at different angles with a curvature, or where their solves find
+different second derivatives for blank controls, the two parts differ, and no one curve fits both
+sides as set (Figure 26a, panel B). The part along the body only sets where along the body each
+point of the curve lies as the loft's parameter $u$ runs, so the shape does not need the parts to
+agree: the two sides, each built exactly as set, still meet along a curve. A solid only needs its
+two faces to share that curve, however each face is parameterized. The shared curve also moves a
+side that is not a flat wrap: the part it adds along the side, which only slides a flat wrap's
+lengthwise curves along it, moves any other side's surface.
+
+**The rule.** At a sharp point whose two sides meet along the span, sharp at both stations, of any
+section type, convex or concave:
+
+1. **Each side is built exactly as its controls set it**, or as its solves find it for blank
+   controls, with the strengths scaled to equal speeds as above. Nothing is added along it.
+2. **The corner edge is the curve where the two sides' surfaces meet.** It leaves the station along
+   the shared $\mathbf{D}$ of the rule above, since that is the line where the two sides' tangent
+   planes meet, and its curvature follows from both sides' curvatures (below).
+3. **Where the shared lengthwise curve is already that curve, it is kept**: where both sides are
+   flat wraps and their parts of $\mathbf{E}$ along the body agree, within $10^{-12}\,\ell$, at both
+   stations. There the shared curve lies on both sides as set
+   ([oml_loft.md §4.5](../algorithms/oml_loft.md#45-a-direction-shared-at-a-sharp-point)), and
+   it is exact. That covers every span built today.
+4. **Everywhere else the span is built side by side**, as follows.
+
+**Building a span side by side.**
+
+1. Each side's patch is built from its own lengthwise curves and extended past each corner by
+   evaluating its polynomial around the section past its ends, which is exact.
+2. At $n$ places along the span, $x_i = x_0 + L\,i/(n-1)$ for $i = 0, \dots, n-1$, where $x_0$ is
+   the first station's place and $L$ the span's length, the corner point is solved by Newton's
+   method. Side A's surface is $\mathbf{S}_A(u, \sigma)$ and side B's $\mathbf{S}_B(u, \sigma)$,
+   with $u$ the loft's parameter along the body and σ each side's parameter around it. The four
+   unknowns $(u_A, \sigma_A, u_B, \sigma_B)$ solve four equations:
+   $$
+   \mathbf{S}_A(u_A, \sigma_A) = \mathbf{S}_B(u_B, \sigma_B), \qquad
+   \mathbf{S}_A(u_A, \sigma_A)\cdot\hat{\mathbf{x}} = x_i ,
+   $$
+   converged to $10^{-14}$ in the parameters, each solve starting from the last. At the two
+   stations the point is the sections' own sharp point.
+3. The corner edge is the B-spline interpolating the $n$ points at the parameters $i/(n-1)$.
+   Starting from $n = 101$, $n$ is doubled until the edge lies within the kernel's tolerance,
+   $10^{-7}$ m (0.0001 mm), of both faces. That tolerance is the one an exact shared edge is held at.
+   An edge's distance from a face is measured as OpenCASCADE's validity check measures it: the
+   largest distance, at 201 points, between the edge's curve and the face's surface along the
+   face's curve for the edge, at the same parameter.
+4. Each side's face is its exact patch bounded by its two corner edges and its edges at the
+   stations, which are the sections' own curves.
+5. The faces are sewn into the solid with the neighboring spans' faces and the end faces. No
+   general fuse is used.
+
+The corner edge is a fitted curve, the one fit in the construction: where two exact patches meet
+there is in general no exact NURBS curve, since matching the two sides' places along the body
+means inverting a polynomial of degree 5. The faces themselves stay exact. Left to OpenCASCADE's
+general fuse instead, the same edge is held to 0.005 mm, fifty times the kernel's tolerance, and
+FreeCAD's full check flags corners in it.
+
+**On flat-wrap sides, the corner is read from the two profiles.** A flat-wrap side is one profile
+$(x(u), \nu(u))$ swept along the side's straight line, ν (m) being the distance across the body
+along the side's normal. At each place $x$, side X lies on the line of its section where
+$\mathbf{p}\cdot\hat{\mathbf{n}}_X = \nu_X(x)$, with $\nu_X(x)$ read from its own profile, and the
+corner $\mathbf{p}(x)$ in the section's plane is where the two lines cross. With
+$c = \hat{\mathbf{n}}_A\cdot\hat{\mathbf{n}}_B$, the same solve as §4.5 of oml_loft.md gives
+
+$$
+\mathbf{p}(x) = \frac{\nu_A - c\,\nu_B}{1 - c^2}\,\hat{\mathbf{n}}_A
++ \frac{\nu_B - c\,\nu_A}{1 - c^2}\,\hat{\mathbf{n}}_B ,
+$$
+
+and its derivatives by $x$ follow from the profiles' derivatives by $x$, term by term. At the station,
+where $a$ is the common speed along the body
+([oml_loft.md §4.6](../algorithms/oml_loft.md#46-the-corner-where-two-sides-meet) derives it),
+
+$$
+\frac{d\nu_X}{dx} = \tan\theta_X, \qquad
+\frac{d^2\nu_X}{dx^2} = \frac{\ell K_X}{a^2\cos\theta_X} .
+$$
+
+The corner's first derivative by $x$ therefore has the part $\tan\theta_X$ along each side's normal,
+the shared $\mathbf{D}$ divided by $a$, and its second derivative has the part
+$\ell K_X/(a^2\cos\theta_X)$ along each side's normal: each side's own bend, with no part along the
+body to reconcile.
+
+![a square corner seen along the body; each side's lengthwise curve side-on, with its first and second derivatives; and the corner, where the two sides' profiles cross](img/oml_layout/sharp_point_second_derivative.svg)
+
+*Figure 26a. A. A station with square corners and the sharp point C. B. Each side's lengthwise
+curve side-on: its second derivative $\mathbf{E}$ leans along the body by an amount that grows with
+the side's angle. C. The worked example: each side's profile as set, and the section 15 mm along,
+where the corner lies at the top's height and the side's width.*
+
+**Worked example.** A span from a 100 mm square to an 80 mm square 50 mm further on, with square
+corners, the top and bottom leaving at θ = −2°, the sides at −5°, and every side with $K$ = 0.5 and
+strength 1. Then $\ell$ = 50.99 mm, the 50 mm span combined with the 10 mm change in half width.
+
+- The speeds along the body, $\ell\cos\theta$, are 50.96 and 50.80 mm; both become their mean,
+  $a$ = 50.88 mm.
+- The parts of $\mathbf{E}$ along the body, $-\ell K\sin\theta$, are 0.890 mm for the top and
+  2.222 mm for the side, so no one lengthwise curve serves both.
+- At the corner the top bends at $\ell K/(a^2\cos\theta)$ = 0.009855 per mm and the side at
+  0.009887 per mm. The corner is square, so $c = 0$, and its second derivative by $x$ is
+  $0.009855\,\hat{\mathbf{n}}_\mathrm{top} + 0.009887\,\hat{\mathbf{n}}_\mathrm{side}$ per mm.
+- 15 mm along, the top's profile is 48.72 mm from the axis and the side's 48.35 mm, so the corner is
+  at 48.35 mm across and 48.72 mm up (Figure 26a, panel C).
+
+![a corner edge built directly: the corner solved at places along the body, each side's patch bounded by the curve through those points, and the edge's deviation against the number of points](img/oml_layout/direct_corner_edge.svg)
+
+*Figure 26b. A. The corner at one place along the body, where the two sides, each extended, cross.
+B. The corner edge through the solved points, bounding each side's exact patch. C. How far the edge
+lies from both faces against $n$, measured on the spans below, against the general fuse's edges.*
+
+**Bounds.**
+
+- *Sensitivity.* Let τ (rad) be the angle through which the outline turns at the point, which is the
+  angle between the two sides' normals: 90° at a square corner, 10° at a chine whose faces meet at
+  170°, 160° at a 20° point. Moving either side by δ moves the corner by $\delta/\sin\tau$ along the
+  other (Figure 26c, panel B): 5.8 times at a 170° chine's station, and up to about 6, 12 and 24
+  times along the corners of the 170°, 175° and 177.5° chines measured, where the turn narrows along
+  the span. That is where
+  the sides as set meet, not an error of the construction, but there the corner follows small
+  changes in the controls closely.
+- *A panel used up.* Where a panel between two sharp points narrows along the span until its two
+  corners cross, the sides as set do not make a solid. Before building, the loft measures the panel's
+  width between its corners at the $n$ places and refuses the span where any is not positive, naming
+  the station and the side. Unchecked, FreeCAD builds a solid with the wrong faces and no message: 9
+  instead of 7 at a 177.5° chine. This is the sharp-point form of the fold of
+  [OQ-DES-OML103](#open-questions).
+- *A corner patch that collapses at one station.* Where a square corner faces a rounded one at the
+  next station, the two sides do not meet along the span: a corner patch lies between them,
+  collapsed to the point at the square station. Where their second derivatives along the body
+  differ there it is still refused, naming the station and the sides, until
+  [OQ-DES-OML106](#open-questions) is decided.
+- *The solid's faces.* A span built side by side is no longer one surface around the body: each side
+  is its own face, trimmed at its corners. The equivalence check's sampling and the export's added
+  stations must take faces so trimmed (IP-OML-120).
+- *Volume.* FreeCAD's `Shape.Volume` misreads solids with trimmed faces (IP-OML-27): by up to 41 mm³
+  on the general fuse's solids. On solids built side by side it agreed with the integral of their
+  plane sections to 0.001 mm³ on 12 of 13 spans; a volume that matters is taken from plane sections.
+
+![the shapes the construction was measured on, and why a corner between nearly parallel faces moves by δ / sin τ when one face moves by δ](img/oml_layout/sharp_point_stress.svg)
+
+*Figure 26c. A. The shapes measured, the first station solid and the second dashed. B. Where two
+faces meet at a turn τ, moving one by δ moves the corner by $\delta/\sin\tau$.*
+
+**How it was verified.** On 26 spans chosen to break it ([oml71_stress.csv](../data/oml71_stress.csv)):
+square spans with steep, opposite and bulging controls, a high narrow rectangle, a trapezoid, a
+wedge, an octagon, chines of 160° to 177.5°, sides that turn along the span, a square turned 20°,
+biconvex sections with 19° and 30° points, four spans of blank-control bodies, and three with no
+curvature at all.
+
+- No side moved and no curvature changed, on any span. A shared corner curve instead moved sides by
+  up to 1.04 mm and changed a curvature set by up to 19.5 %, even on spans with no curvature, where
+  the part it adds along a turning side moved it 0.63 mm.
+- In FreeCAD 1.1.3, built side by side on the 13 spans also given shells ([Integration](#integration)), a
+  valley and an L section among them, every solid was valid and clean under FreeCAD's full check,
+  with every edge within the kernel's tolerance. The deviation was 2.3 × 10⁻⁵ mm at $n$ = 101, 3.0 ×
+  10⁻⁸ mm at 201 and 2.1 × 10⁻⁹ mm at 401 ([oml71_edge_tolerance.csv](../data/oml71_edge_tolerance.csv)).
+  The solid took 9 s to build at $n$ = 201, against 7 s for the general fuse.
+- At the 177.5° chine, whose roof is used up, the construction stopped with an error, and the check
+  above refuses the span first.
+- Every shell built under OQ-DES-OML105's wall, inside these solids, balanced plane by plane to
+  10⁻¹² mm² ([oml105_shell_solids.csv](../data/oml105_shell_solids.csv),
+  [oml105_boolean_balance.csv](../data/oml105_boolean_balance.csv)).
+- OpenVSP builds such a corner its own way, turning each side toward the corner's bisector: on six
+  rectangular spans its corner lay 0.49 to 6.2 mm from this one
+  ([oml71_openvsp_corner.csv](../data/oml71_openvsp_corner.csv)). A shared corner curve lay as far
+  from it, so the export's added stations close that gap as for any difference (§5).
 
 #### A span touching a free-form station is laid out in OpenVSP's parameter t
 
@@ -4891,11 +5075,11 @@ Three notes on the columns:
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Leaves straight, beside a rounded station or a circle | built; [OQ-DES-OML100](#open-questions) where the corners use up a side at one station only | built; [OQ-DES-OML94](#open-questions) where sides lean | built | built | built; creases accepted (below) | built | built; OQ-DES-OML100 as rounded |
 | Beside a free-form station | built; creases accepted | built | built | [OQ-DES-OML97](#open-questions) | built | built; creases accepted | built |
-| Angle or curvature | built; [OQ-DES-OML76](#open-questions) | built; [OQ-DES-OML71](#open-questions) with a curvature and unequal angles | built | built | built; OQ-DES-OML76 at a jump in curvature | built | built |
+| Angle or curvature | built; [OQ-DES-OML76](#open-questions) | built; side by side with a curvature and unequal angles, not yet implemented (IP-OML-73); [OQ-DES-OML106](#open-questions) beside a rounded corner | built | built | built; OQ-DES-OML76 at a jump in curvature | built | built |
 | Slew | built; [OQ-DES-OML93](#open-questions) | built | built | built | built; OQ-DES-OML93 at a jump in curvature | built | built; OQ-DES-OML93 at a jump in curvature |
-| Four sides set differently | built | built; OQ-DES-OML71 | built | built | [OQ-DES-OML95](#open-questions) | built; [OQ-DES-OML98](#open-questions) | OQ-DES-OML95 |
+| Four sides set differently | built | built; side by side where needed, not yet implemented (IP-OML-73); OQ-DES-OML106 beside a rounded corner | built | built | [OQ-DES-OML95](#open-questions) | built; [OQ-DES-OML98](#open-questions) | OQ-DES-OML95 |
 | Controls blank | built | built | built; [OQ-DES-OML77](#open-questions) | built, to FreeCAD's degree limit | built; OQ-DES-OML95 where the sides are found different | built; OQ-DES-OML77 | built; OQ-DES-OML95 where the sides are found different |
-| Some sides blank | built; [OQ-DES-OML78](#open-questions) | OQ-DES-OML71 | built; OQ-DES-OML77 | built; OQ-DES-OML78 | OQ-DES-OML95 | built; OQ-DES-OML77 | OQ-DES-OML95 |
+| Some sides blank | built; [OQ-DES-OML78](#open-questions) | side by side, not yet implemented (IP-OML-73); OQ-DES-OML106 beside a rounded corner | built; OQ-DES-OML77 | built; OQ-DES-OML78 | OQ-DES-OML95 | built; OQ-DES-OML77 | OQ-DES-OML95 |
 | Cusp | has none | has none | has none | has none | [OQ-DES-OML75](#open-questions) | has none | OQ-DES-OML75 |
 | Mirror plane | built; refused unless symmetric about the plane | refused where a plane crosses a corner | built | built | built; refused unless symmetric | built; refused where its sides are not symmetric | as free-form |
 | Moved, turned, or in a stack | built | built | built | built | built | built; OQ-DES-OML98 beside a rolled station | as straight |
@@ -6062,7 +6246,6 @@ judged (§6).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML71 | Where two sides meet at a sharp point and their second derivatives, set or found for blank controls, have different parts along the body, what one second derivative does the corner's edge take, or is the edge where the two sides as set meet? | Blocking IP-OML-73, IP-OML-105 |
 | OQ-DES-OML72 | Are OpenVSP's general fuselage, file and pilot-view sections held as types of their own or as the free-form types that are the same curves? | Blocking IP-OML-74 |
 | OQ-DES-OML73 | Is a rounded joint between two curved segments the arc of its radius tangent to both, or OpenVSP's pair of cubics? | Blocking IP-OML-75 |
 | OQ-DES-OML75 | With what tip is a section that has a cusp lofted: the cusp as drawn, one opened slightly, or one cut off? | Blocking IP-OML-79 |
@@ -6095,6 +6278,7 @@ judged (§6).
 | OQ-DES-OML102 | How is a Cobra built where its section exponent leaves 1, and its sharp corners become rounded ones? | Blocking IP-OML-114 |
 | OQ-DES-OML103 | How is a section lofted where an inward angle moves its points farther than the radius of its tightest curve, so that the surface would fold over itself? | Blocking IP-OML-117 |
 | OQ-DES-OML104 | Along a span from a square corner to a round one, where does the corner become smooth: at once, only at the round station, or at a place the designer sets? | Not blocking |
+| OQ-DES-OML106 | How does a corner patch collapsed at a square corner, facing a round one at the next station, take second derivatives whose parts along the body differ between its two sides? | Blocking IP-OML-121 |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -12134,150 +12318,18 @@ project owner's own requirement: it is a defining feature of the superellipse.
   [oml70_superellipse_below_two.csv](../data/oml70_superellipse_below_two.csv) and
   [oml70_superellipse_range.csv](../data/oml70_superellipse_range.csv), without.
 
-### OQ-DES-OML71 — How the two sides at a sharp point share a second derivative whose parts along the body differ — OPEN
+### OQ-DES-OML71 — How the two sides at a sharp point share a second derivative whose parts along the body differ — RESOLVED 2026-12-28
 
 **Problem**
 
-*What the loft builds.* The OML is lofted through stations: cross-sections, each lying in a plane
-across the body, at set places along it. Between two stations the surface is made of lengthwise
-curves, each running from a point of one station's outline to the matching point of the next. How a
-lengthwise curve leaves a station is set by two vectors there:
-
-- the first derivative $\mathbf{D}$ (m), the direction and speed with which the curve leaves the
-  station;
-- the second derivative $\mathbf{E}$ (m), how fast $\mathbf{D}$ changes as the curve goes on. The
-  part of $\mathbf{E}$ at right angles to $\mathbf{D}$ bends the curve. The part along $\mathbf{D}$
-  only speeds the curve up or slows it down, and so changes where along the body each of its points
-  lies.
-
-Both come from the controls the designer sets on each side of the station, as in OpenVSP:
-
-- the angle θ (rad) at which the side leaves the station, measured from the body's direction,
-  positive outward, so a body that narrows leaves its station at a negative angle;
-- the strength $S$, a dimensionless multiple of the station's length scale ℓ that sets the speed;
-- the curvature $K$, a dimensionless multiple of ℓ that sets how much the curve bends.
-
-ℓ (m) is the station's length scale: the length of the shorter of its two spans, counting both how
-far the station's center moves and the larger change in its half width or half height (§2.4).
-
-Let $\hat{\mathbf{x}}$ be the unit vector along the body and $\hat{\mathbf{n}}$ the side's outward
-normal: the unit vector in the station's plane at right angles to the outline, pointing out of the
-body. Then
-
-$$
-\mathbf{D} = \ell S\,(\cos\theta\,\hat{\mathbf{x}} + \sin\theta\,\hat{\mathbf{n}}), \qquad
-\mathbf{E} = \ell K\,(\cos\theta\,\hat{\mathbf{n}} - \sin\theta\,\hat{\mathbf{x}}).
-$$
-
-$\mathbf{E}$ is at right angles to $\mathbf{D}$, so it bends the curve and leaves its speed alone.
-Since $\mathbf{D}$ is tipped from $\hat{\mathbf{x}}$ by θ, $\mathbf{E}$ is tipped from
-$\hat{\mathbf{n}}$ by the same θ, and so it has a part along the body:
-
-$$
-\mathbf{E}\cdot\hat{\mathbf{x}} = -\ell K \sin\theta .
-$$
-
-It is zero only where the side leaves straight (θ = 0) or has no curvature ($K = 0$), and it grows
-with the angle (figure, panel B).
-
-*Sharp points.* A sharp point is where a section's outline turns abruptly, such as a rectangle's
-square corner, the point C in panel A. The lengthwise curve that starts at C is the edge where the
-two sides meet. It belongs to both sides, so it can have only one $\mathbf{D}$ and one $\mathbf{E}$,
-and each must lie in both sides' surfaces as they leave the station. A vector lies in a side's
-surface there when its part along the body and its part along that side's normal are the side's
-own (the derivation is in
-[oml_loft.md §4.5](../algorithms/oml_loft.md#45-a-direction-shared-at-a-sharp-point)). The parts
-along the two normals can always both be met, since the two normals point in different directions.
-The parts along the body must be equal.
-
-*Why the parts along the body must agree.* That comes from how the loft builds the surface, not
-from the shape. Every control point of a span is carried from station to station by a lengthwise
-curve, all with the same lengthwise parameter $u$ ([§2.4 item 8](#8-the-surface-is-built-control-point-by-control-point),
-which the FreeCAD loft follows patch by patch). The two sides at a corner are neighboring patches,
-and the corner edge is the one lengthwise curve they share, so both sides reach each point of the
-edge at the same $u$. That point has one place
-along the body, and the part of $\mathbf{E}$ along the body is what sets how that place moves with
-$u$. The shape does not need it: the two sides, each built exactly as its controls set it, still
-meet along a curve, and a solid only needs its two faces to share that curve, however each face is
-parameterized. Alternative 5 builds the corner that way.
-
-For $\mathbf{D}$ that is settled (§3.3, OQ-DES-OML59). Each side joined to another through a sharp
-point has its strength scaled so that its speed along the body, $\ell S\cos\theta$, is the mean of
-the joined sides' speeds. The direction of $\mathbf{D}$, and so the angle, is unchanged.
-
-For $\mathbf{E}$ nothing is decided. The design says $\mathbf{E}$ "is found the same way", but
-oml_loft.md §4.5 takes $\mathbf{E}$ as lying along the normal alone, which is true only at θ = 0.
-Where two joined sides leave at different angles and have a curvature, their parts of $\mathbf{E}$
-along the body, $-\ell K\sin\theta$, differ, and no one $\mathbf{E}$ fits both sides as they are
-set.
-
-![a square corner seen along the body; each side's lengthwise curve side-on, with its first and second derivatives; the part of the second derivative along the body under each alternative; and alternative 5's corner, where the two sides' profiles cross](img/oml_layout/sharp_point_second_derivative.svg)
-
-*Worked example.* A span from a 100 mm square to an 80 mm square 50 mm further on, both with square
-corners. ℓ = 50.99 mm: the 50 mm span combined with the 10 mm change in half width. The top and
-bottom leave at θ = −2°, the two sides at θ = −5°, and every side has $K$ = 0.5. At each corner:
-
-| | Top, θ = −2° | Side, θ = −5° |
-| --- | --- | --- |
-| Part of $\mathbf{E}$ along the normal, $\ell K\cos\theta$ | 25.48 mm | 25.40 mm |
-| Part of $\mathbf{E}$ along the body, $-\ell K\sin\theta$ | 0.890 mm | 2.222 mm |
-
-The corner's curve can have only one part along the body, so at least one side must give up the
-value its controls set.
-
-*Where it happens.* There are two ways to reach it:
-
-1. *Set controls.* A section with a square corner whose sides leave at different angles with a
-   curvature set, as in the example. A section whose sides have no curvature, or the same angle and
-   curvature, has equal parts and is built today.
-2. *Blank controls.* A control the designer leaves blank is found by the loft. It solves, side by
-   side, for the smoothest lengthwise curves through the run of stations that share it. Where the
-   top and the sides are set differently anywhere in the run, their solves find different second
-   derivatives. Their parts along the body then differ at every square corner of the run, even with
-   no curvature set anywhere. Example: three squares with square corners, the middle one with its
-   top and bottom set to leave at −5° and everything else blank. Only a run whose sides are all set
-   alike, or one like a straight taper whose second derivatives are all zero, avoids it. Below,
-   $-\ell K\sin\theta$ stands for a found $\mathbf{E}$'s part along the body.
-
-Today only a rounded rectangle's square corners reach it, because free-form, wedge and smooth
-sections whose sides are set differently are refused until
-[OQ-DES-OML95](#open-questions) is decided. Once they are not, every sharp point of every section
-type reaches it: a polygon's vertices, a wedge's or a biconvex section's points, an airfoil's sharp
-trailing edge, a chine. Those points are not square. Let τ (rad) be the angle through which the
-outline turns at the point, which is also the angle between the two sides' normals: 90° at a square
-corner, 45° at a regular octagon's vertex, 10° at a chine whose two faces meet at 170°, and 160° at
-a wedge's 20° point. Where τ is small or near 180°, the two sides are nearly parallel, and where they
-meet becomes sensitive to either side (figure below, panel B). The question has to be answered for
-all of these, not only for the square corner.
-
-*What the loft does now.* It refuses both cases, naming the station and the two sides. So a
-square-cornered rounded rectangle, or a polygon, cannot take a curvature with different angles on
-its sides. Nor, in nearly every run, can it have controls set on some sides and blank on others.
-OpenVSP builds both. Sections without sharp points are not affected, and neither are sharp points
-whose sides' parts already agree.
-
-*Why a rule must hold along the whole side.* A side that is straight and stays parallel between its
-two stations should be a flat wrap: a surface swept by one profile, the side's shape in the plane of
-$\hat{\mathbf{x}}$ and its normal, along the side's straight line (§3.4 item 6). That holds only if
-every lengthwise curve along the side has the same parts along $\hat{\mathbf{x}}$ and along the
-normal. So whatever is changed at the corner is applied to the side's whole length, as the strength
-scaling is. The change moves the side's profile.
-
-*How the alternatives are compared.* Each alternative is judged on what it does to the shape and on
-whether the result can be built and used, over every kind of sharp point:
-
-- *move*: the largest distance of any side, under the alternative, from that side as its controls
-  set it;
-- *curvature change*: how much the curvature with which each side leaves its stations,
-  $|\mathbf{D}\times\mathbf{E}|/|\mathbf{D}|^3$, departs from the curvature set or found;
-- *folds*: whether any lengthwise curve runs backward or any face turns inside out;
-- *solid*: whether FreeCAD builds a valid closed solid that passes its full check, and how each
-  corner edge is held, exactly or as a fitted curve;
-- *corner*: how far the corner edge lies from the curve where the two sides as set meet;
-- *sensitivity*: how far the corner moves when either side changes, which grows as $1/\sin\tau$;
-- *limit*: where the construction stops working as the sides become nearly parallel;
-- *offset*: what becomes of the corner edge when the solid is offset inward to make a skin;
-- *export*: how far the result lies from OpenVSP's surface built from the same controls.
+At a sharp point of a section the corner edge was one lengthwise curve shared by the two sides, so it
+could take only one second derivative $\mathbf{E}$ at the station. Each side's $\mathbf{E}$ has a part
+along the body, $-\ell K\sin\theta$, and where the sides leave at different angles with a curvature,
+or where blank controls' solves differ, the two parts differ: 0.890 and 2.222 mm in the worked example
+of a 100 mm square tapering to 80 mm with the top at −2°, the sides at −5° and $K$ = 0.5. The loft
+refused every such station, which left square-cornered bodies that OpenVSP builds unbuildable, and
+nearly every run that sets some sides and leaves others blank; once differing controls are admitted on
+other section types, every polygon, wedge, chine and sharp trailing edge reaches it.
 
 *Posed 2026-12-18, found building IP-OML-63.*
 
@@ -12299,447 +12351,75 @@ recommendation are rewritten from the wider measurements.*
 
 **Alternatives**
 
-In each alternative, $m$ sides of the station are joined to one another through sharp points: four
-on a rectangle with four square corners. $e_X = -\ell K_X\sin\theta_X$ is side X's part of
-$\mathbf{E}$ along the body as set or found, and $\bar e$ is the mean of the $m$ values. The figure's
-panel C shows each alternative on the worked example. The measured moves are in the Evidence.
-
-1. **The mean part along the body.** Each joined side's $\mathbf{E}$ takes $\bar e$ as its part
-   along the body and keeps its own part along its normal:
-   $$
-   \mathbf{E}_X = \bar e\,\hat{\mathbf{x}} + \ell K_X\cos\theta_X\,\hat{\mathbf{n}}_X .
-   $$
-   In the example both parts become 1.556 mm. The top's $\mathbf{E}$ tips from 2.00° to 3.49° off
-   its normal, and the side's from 5.00° to 3.51°. How much each curve bends changes by 0.09 % on the
-   top and 0.23 % on the side. What changes is mainly the part along $\mathbf{D}$, +0.67 mm on the
-   top and −0.66 mm on the side, which shifts where along the body the curve's points lie.
-   *Benefits.* Of the alternatives that share one corner curve, it moves the sides least on most
-   shapes: 0.007 mm in the example, under 0.06 mm on gentle square spans, 0.02 to 0.08 mm at the
-   trapezoid's, the wedge's, the octagon's and the 170° chine's points, and at most 0.05 mm on the
-   blank bodies of 2026-12-28. Every corner edge is exact, a lengthwise curve shared by its two
-   sides, and every solid built was valid and passed FreeCAD's full check, up to the 175° chine. It
-   works at every angle, including a side at 0°, and with blank controls. It treats the part along
-   the body as the speeds are already treated: the joined sides share their mean.
-   *Drawbacks.* Each side's $\mathbf{E}$ is no longer at right angles to its $\mathbf{D}$, so the
-   curve leaves the station speeding up or slowing down where its controls set neither. On harder
-   shapes the moves and changes grow:
-   - sides move by 0.27 mm on a steep taper, 0.31 mm at a 160° chine, 0.68 mm on a twisted span,
-     0.90 mm where the sides turn sharply along the span, and 1.04 mm on a biconvex section with
-     19° points;
-   - the curvature with which a side leaves its station changes by up to 19.5 % of what is set, and
-     by 53 % of what a blank control's solve finds;
-   - the corner edge lies away from where the two sides as set meet: up to 0.55 mm on square
-     spans, 1.2 mm at a 160° chine, 4.1 mm at a 175° chine and 4.3 mm at the biconvex section's 19°
-     points;
-   - a side that needed no change moves too, because the mean changes every joined side: on a span
-     where only the top differs, the bottom moves 0.04 mm.
-
-   Its exact edge exists only on the outer surface. Offset the solid inward to make a skin and the
-   two inner faces no longer share any curve, so the inner corner edge is fitted by the kernel as
-   alternative 5's is. Where the two sides are so nearly parallel that a panel between two sharp
-   points is used up along the span, its faces fold over, and FreeCAD's `isValid` still passes.
-   *Prerequisites.* None.
-2. **Each curvature scaled.** Each joined side's curvature is scaled, $K'_X = K_X\,\bar e / e_X$, so
-   that its part along the body becomes $\bar e$. The direction of its $\mathbf{E}$ is kept, as the
-   strength scaling keeps the direction of $\mathbf{D}$. In the example the top's $K$ is multiplied
-   by 1.75 and the sides' by 0.70: the top bends 75 % more than set and the sides 30 % less.
-   *Benefits.* The same form as the rule for the strengths. Each $\mathbf{E}$ stays at right angles
-   to its $\mathbf{D}$.
-   *Drawbacks.* The largest moves, because a part along the body that is small (small $\sin\theta$)
-   must be scaled by a large factor: 0.4 to 5.3 mm on the spans of 2026-12-28, and 20 to 25 mm on
-   blank bodies. The curvature set changes by 17 % to 335 %, and a found curvature by up to 39
-   times. At a 175° chine it turns a roof face inside out. It cannot be done where one side leaves
-   at 0° and another does not, since a part of zero cannot be scaled to a mean that is not. With
-   blank controls that is common: 4 of the 6 bodies of 2026-12-18 and two of the four blank spans
-   of 2026-12-28.
-   *Prerequisites.* None.
-3. **No part along the body.** Each joined side's $\mathbf{E}$ keeps only its part along its normal,
-   as oml_loft.md §4.5 now models it:
-   $$
-   \mathbf{E}_X = \ell K_X\cos\theta_X\,\hat{\mathbf{n}}_X .
-   $$
-   In the example both parts along the body become 0. The bend changes by −0.12 % on the top and
-   −0.76 % on the side, and the parts along $\mathbf{D}$ become −0.89 mm and −2.21 mm.
-   *Benefits.* Matches the algorithm document as written, and leaves a side at 0° as it is.
-   *Drawbacks.* It moves every side whose angle is not zero, even where the joined sides' parts
-   already agreed and nothing needed to change: 0.02 to 0.08 mm on gentle square spans and up to
-   0.43 mm with blank controls. On steep sides the part it removes is large, so it moves them
-   0.58 mm on a steep taper, 1.3 mm where the sides turn sharply and 2.1 mm on the harshest span,
-   and changes the curvature set by up to 75 %. It shares alternative 1's other drawbacks: the
-   corner is a compromise between the sides, its exact edge does not survive an inward offset,
-   and it folds where a panel is used up.
-   *Prerequisites.* None.
-4. **Refused.** A station whose joined sides' parts along the body differ is refused, naming the
-   station and the sides, as the loft does now.
-   *Benefits.* No side ever departs from what its controls set.
-   *Drawbacks.* A square-cornered section cannot take a curvature with different angles on its sides.
-   Nor, in nearly every run, can it have some sides set and others blank. OpenVSP builds both, and
-   it would leave sections of types the project supports (decided 2026-12-18) unbuildable with
-   controls OpenVSP accepts. Once OQ-DES-OML95 admits differing controls on other section types, it
-   would refuse most polygons, wedges, chines and sharp-edged airfoils whose sides are set
-   differently.
-   *Prerequisites.* None.
-5. **The sides meet where they are.** No shared $\mathbf{E}$ is made. Each side is built exactly as
-   its controls set it (with the strengths scaled to equal speeds, as decided), and the corner edge
-   is the curve where the two sides' surfaces meet. On a flat-wrap side, at each place $x$ along
-   the body the corner lies at the top's height $\nu_{\mathrm{top}}(x)$ and the side's width
-   $\nu_{\mathrm{side}}(x)$, each read from that side's own profile (the figure, panel D). The
-   edge leaves the station along the shared $\mathbf{D}$ already decided, since that is the line
-   where the two sides' planes meet, and its curvature follows from both sides' curvatures.
-   *Benefits.* No side moves and no curvature changes, on any span measured: every side is exactly
-   what its controls set or its solve finds. That includes the moves alternatives 1 to 3 make even
-   with no curvature at all, where a side's direction turns along the span or the side is curved.
-   There, the shared corner curve's first derivative adds a part along each side, which moves the
-   side by 0.09 mm, 0.63 mm and 0.03 mm on the three such spans measured; here nothing is added. It
-   works at every angle, including a side at 0°, and with blank controls. In FreeCAD each of the 25
-   spans built was one valid closed solid, including the biconvex sections, whose sides are exact
-   rational patches; the one built past the limit below has the wrong faces. Every other corner
-   edge OpenCASCADE found lies within 0.00015 mm of the meeting curve computed independently. Where a panel between two sharp points is used up, the failure is plain: the
-   panel's two corners cross, which the loft can measure before it builds anything.
-   *Drawbacks.* The edge is not exact. Matching the two sides' places along the body means
-   inverting one side's profile, a polynomial of degree 5, so the meeting curve is not a NURBS curve
-   in general. Any construction holds it as a fitted curve, while the faces stay exact: a fit of
-   exact geometry, at the edges only. Left to OpenCASCADE's general fuse, it is a B-spline of degree
-   5 to 8 with 18 to 71 poles and a declared tolerance of 0.005 mm; built directly through corner
-   points solved exactly (the prerequisites), it lies within 2 × 10⁻⁹ mm of both faces with 401 points,
-   and the kernel's own tolerance of 0.0001 mm holds it. Further:
-   - on the chine bodies and the L section, FreeCAD's full check flags some of the general fuse's
-     fitted edges as having a corner (GeomAbs_C0), at knots where its fitted pieces meet with kinks
-     of 0.006° to 0.009°; FreeCAD's shape fixing does not remove them. Edges built directly have no
-     such corner, on any span;
-   - where the two sides are nearly parallel, the edge follows any change in either side by
-     $1/\sin\tau$ times as much: about 6 times at a 170° chine, 12 times at 175° and 24 times at
-     177.5°. That is where the sides as set really meet, not an error of the construction, but it
-     makes the edge sensitive to small changes in the controls there;
-   - past the limit where a panel is used up, FreeCAD does not refuse: at a 177.5° chine it built
-     a solid of 9 faces instead of 7, a different shape, with nothing to say so. The loft must check
-     first;
-   - the general fuse declares a tolerance of 0.005 mm on the edges it fits, fifty times
-     alternative 1's 0.0001 mm, though they reach 0.00024 mm at most. It does not make booleans lose
-     volume (Evidence, 2026-12-28, the edges' tolerance), but every later operation on the solid
-     inherits it. The direct construction removes it;
-   - FreeCAD's `Shape.Volume` misreads the general fuse's solids, by up to 41 mm³ against their
-     plane-section integral, as it misreads other trimmed faces (IP-OML-27). On solids built
-     directly it agrees with that integral to 0.001 mm³ on 12 of 13 spans, and to 0.3 mm³ on the
-     span whose curvatures change fastest, where the integral itself is least sure.
-
-   The span also stops being one surface around the body: each side becomes its own face, trimmed
-   at the corner, where today every patch meets its neighbor along a shared lengthwise curve, as
-   OpenVSP's surface does.
-   *Prerequisites.* Spans with such corners built side by side instead of on shared lengthwise
-   curves:
-   each side's surface extended past the corner (exact, since its patch is a polynomial in its
-   parameter around the body and extends by evaluating it past its ends), the solid made from the
-   sides' half-spaces or by trimming each face at the meeting curve, and the export and the
-   equivalence check taught to take faces trimmed that way. The common of half-spaces serves only
-   convex points: at a concave point it cuts the notch away, so the general construction is to split
-   the extended faces against one another and keep the pieces within each side's extent, which was
-   measured valid on a valley and an L section. A better construction, measured on 13 spans, needs
-   neither: each corner edge built directly, a curve interpolated through the meeting curve's points, each found exactly by Newton's
-   method at a place along the body, with points added until the edge lies within the kernel's
-   tolerance of both faces (201 points reached 3 × 10⁻⁸ mm on every span); each side's exact patch
-   bounded by its two corner edges and its straight station edges; and the faces sewn with the end
-   faces. That needs no general fuse, takes concave points as convex, and leaves no flagged corners
-   and no tolerance above alternative 1's. A check before building that refuses a panel whose
-   corners cross, naming the station and the side.
+1. **The mean part along the body.** Every joined side's $\mathbf{E}$ takes the mean part along the
+   body and keeps its own part along its normal. Exact shared corner edges and valid solids up to a
+   175° chine, but sides move by up to 1.04 mm, a curvature set changes by up to 19.5 %, and the
+   corner lies up to 4.3 mm from where the sides as set meet; a used-up panel folds silently.
+2. **Each curvature scaled.** Each side's $K$ scaled so its part along the body becomes the mean.
+   Keeps $\mathbf{E}$ square to $\mathbf{D}$, but moves sides by 0.4 to 25 mm, cannot handle a side
+   at 0°, and turned a face inside out at a 175° chine.
+3. **No part along the body.** Each $\mathbf{E}$ along its normal alone, as the algorithm document
+   then modeled it. Moves every side whose angle is not zero, up to 2.1 mm, and changes steep
+   curvatures by up to 75 %.
+4. **Refused**, as the loft did. Nothing moves, but bodies OpenVSP builds stay unbuildable.
+5. **The sides meet where they are.** Each side built exactly as set, and the corner edge the curve
+   where the two sides meet. Nothing moves on any span, and failure is visible: a used-up panel's
+   corners cross, which can be checked before building. The edge is a fitted curve; left to
+   OpenCASCADE's general fuse it is held to 0.005 mm with flagged corners, while built directly through
+   exactly solved points it lies within 2 × 10⁻⁹ mm of both faces and the solid is clean.
 
 **Recommendation**
 
-Alternative 5. This changes the recommendation of 2026-12-27, which was alternative 1 and rested on
-square corners with gentle controls, where every alternative is close. Over the wider range of
-shapes the alternatives part:
+Alternative 5, with its corner edges built directly: it is the only alternative that leaves every side
+as set on every shape, and the only exactness alternative 1 gains is on the outer edge alone, at the
+price of departures that grow on the shapes that need the most care.
 
-- *Faithfulness.* Alternative 5 leaves every side exactly as set, on every shape. Alternative 1's
-  departures grow on exactly the shapes that need the most care: up to 1 mm of move, 19.5 % change
-  in a curvature set and 53 % in one found, and a corner up to 4.3 mm from where the sides as set
-  meet, at sharp points and shallow chines. They also reach sides that needed no change, and turning
-  or curved sides even with no curvature at all.
-- *Exactness.* Alternative 1's only advantage is an exact corner edge, and it holds only on the bare
-  outer surface. A printed part needs a skin, and the skin's inner corner edge is fitted by the
-  kernel under every alternative. Alternative 5's faces stay exact; only its edges, the
-  intersections of exact faces, are fitted, within 2 × 10⁻⁹ mm when built directly.
-- *Failure.* Both stop working at the same shallow corners, because the limit comes from the sides
-  as set, not from the alternative. Alternative 1 fails silently, with folded faces that pass
-  `isValid`; alternative 5 fails visibly, with corners that cross, which the loft can check before
-  it builds.
-- *Export.* The choice does not decide how close the result is to OpenVSP: OpenVSP builds the
-  corner its own way, 0.5 to 6 mm from both alternatives, while the two lie within 0.55 mm of each
-  other. The export's added stations deal with that gap under either alternative.
+**Decision**
 
-One caveat comes with the recommendation. The corner edges must be built directly through the
-meeting curve's exact points, not left to OpenCASCADE's general fuse, whose fitted edges carry
-flagged corners and a declared tolerance of 0.005 mm. Built directly, on 13 spans, every solid was
-clean under FreeCAD's full check, at the kernel's tolerance of 0.0001 mm (Evidence, 2026-12-28, the
-edges' tolerance). At shallow chines the edge follows a change in either side by $1/\sin\tau$, 6 to
-24 times as much in the chines measured. That sensitivity belongs to the shape the designer set. Alternative 1 does
-not remove it but hides it: its corner lies off where the sides meet by roughly its own moves times
-that factor, 4.1 mm at the 175° chine.
+Alternative 5, the sides meet where they are, as recommended. At a sharp point whose two sides meet
+along the span, each side is built exactly as its controls set it or its solves find it, with the
+strengths scaled to equal speeds as decided under OQ-DES-OML59 and nothing added along it, and the
+corner edge is the curve where the two sides meet. Where both sides are flat wraps and their parts
+along the body agree, the shared lengthwise curve is that curve and is kept, exact; everywhere else
+the span is built side by side, each corner edge interpolated through corner points solved exactly by
+Newton's method until it lies within the kernel's tolerance of both faces, each side's exact patch
+bounded by its corner edges, and the faces sewn. A panel whose corners cross is refused before
+building, naming the station and the side.
 
-Alternative 3 moves sides that need no change and changes steep curvatures by up to 75 %.
-Alternative 2 moves sides by millimeters, cannot handle a side at 0°, and turns a face inside out at
-a 175° chine. Alternative 4 leaves bodies that OpenVSP builds unbuildable.
+**Rationale**
 
-**Evidence**
+The user closed the question as recommended. Inferred from the recommendation: it is the only
+alternative faithful to the controls on every shape measured, it fails visibly where the shape as set
+cannot be built, and built directly its edges are held as closely as an exact edge.
 
-*2026-12-18.* The worked example's span and three harsher ones, built with each alternative
-([oml71_sharp_point_curvature.csv](../data/oml71_sharp_point_curvature.csv)). The strengths are
-already scaled to equal speeds, and each side is a flat wrap, so its surface is one profile swept
-along it. Each cell gives the largest move of the top's profile and of the sides', in mm:
+**Caveats**
 
-| Top angle, side angle, $K$ | 1: mean | 2: scaled | 3: none along the body |
-| --- | --- | --- | --- |
-| −2°, −5°, 0.5 | 0.007, 0.006 | 0.57, 0.23 | 0.009, 0.020 |
-| −2°, −5°, 1 | 0.014, 0.013 | 1.14, 0.47 | 0.019, 0.042 |
-| −3°, −15°, 0.5 | 0.026, 0.013 | 1.52, 0.32 | 0.013, 0.033 |
-| −3°, −15°, 1 | 0.053, 0.031 | 3.04, 0.63 | 0.027, 0.077 |
-| 0°, −5°, 0.5 | 0.012, 0.010 | cannot | 0, 0.020 |
-| 0°, −5°, 1 | 0.025, 0.021 | cannot | 0, 0.042 |
-| +5°, −5°, 0.5 | 0.029, 0.020 | 0.69, 0.78 | 0.029, 0.020 |
-| +5°, −5°, 1 | 0.059, 0.042 | 1.38, 1.56 | 0.059, 0.042 |
+- Where the sides are nearly parallel the corner follows a change in either side by $1/\sin\tau$, 24
+  times at a 177.5° chine. That belongs to the shape as set.
+- A corner patch that collapses at a square corner facing a rounded one is not a corner where the
+  sides meet; how it takes differing second derivatives was found while closing this question and
+  filed as [OQ-DES-OML106](#open-questions). It stays refused meanwhile.
+- The equivalence check and the export's added stations must take faces trimmed at their corners
+  (IP-OML-120).
+- On three spans the plane sections of the solids built directly read 0.1 to 0.36 mm³ from the volume
+  solved from the surfaces, while `Shape.Volume` agrees with it; that was not traced. It does not touch
+  the shells, which balance plane by plane.
 
-*2026-12-18.* Bodies with blank controls: squares with square corners, 50 mm apart unless stated,
-the top and bottom of one station set and everything else blank, measured the same way
-([oml71_blank_sides.csv](../data/oml71_blank_sides.csv)). Under each alternative that could be
-built, no cross-section crossed itself, and neighboring patches met within 10⁻¹² mm. Largest
-move of the top and of the sides, mm:
+**Where it is recorded**
 
-| Body | 1: mean | 2: scaled | 3: none along the body |
-| --- | --- | --- | --- |
-| Two squares, the first's top set at −5° | 0.005, 0.005 | cannot | 0.010, 0 |
-| Three, a rounded one first with its top set at −5° | 0.0001, 0.0001 | cannot | 0.0002, 0 |
-| Three, the middle's top set at −5° | 0.015, 0.015 | cannot | 0.047, 0.031 |
-| The same with $K = 0.3$ | 0.018, 0.015 | 1.76, 0.015 | 0.048, 0.031 |
-| The same with the curvature blank (curvature not required continuous) | 0.011, 0.011 | 1.21, 0.011 | 0.052, 0.033 |
-| The middle's top set at −20°, spans 40 and 90 mm | 0.12, 0.14 | cannot | 0.43, 0.25 |
-
-Under alternative 5 every side of these bodies keeps the profile its solve finds, so each move is
-zero by construction; their solids were not built.
-
-*2026-12-27.* Alternative 5 on the eight spans of the first table
-([oml71_sides_meet.csv](../data/oml71_sides_meet.csv)). Each side was built in FreeCAD as an exact
-Bézier face, its quintic profile swept along its edge and extended past the corner, and the solid
-as the common of the four sides' half-spaces, so that OpenCASCADE found each corner edge. The edge
-was then compared at 201 points with the true meeting curve, each side's profile read at the same
-place along the body.
-
-| Top angle, side angle, $K$ | Valid closed solid | Edge from the meeting curve, mm | Edge as held | Alternative 1's corner from the meeting curve, mm |
-| --- | --- | --- | --- | --- |
-| −2°, −5°, 0.5 | yes | 0.000037 | degree 5, 26 poles | 0.010 |
-| −2°, −5°, 1 | yes | 0.000048 | degree 5, 22 poles | 0.020 |
-| −3°, −15°, 0.5 | yes | 0.000012 | degree 5, 18 poles | 0.030 |
-| −3°, −15°, 1 | yes | 0.000014 | degree 7, 26 poles | 0.063 |
-| 0°, −5°, 0.5 | yes | 0.000018 | degree 5, 26 poles | 0.017 |
-| 0°, −5°, 1 | yes | 0.000012 | degree 5, 26 poles | 0.035 |
-| +5°, −5°, 0.5 | yes | 0.000032 | degree 5, 26 poles | 0.038 |
-| +5°, −5°, 1 | yes | 0.000022 | degree 5, 26 poles | 0.078 |
-
-No side moved. OpenCASCADE declared a tolerance of 0.005 mm on every edge, a hundred times what the
-fitted edges actually reach.
-
-*2026-12-28.* Every alternative on 26 spans chosen to break it, not only on gentle square corners
-([oml71_stress.csv](../data/oml71_stress.csv)). The shapes are drawn in panel A below:
-- square spans with steep, opposite and bulging controls;
-- a high, narrow rectangle;
-- a span where one side alone differs;
-- a trapezoid with 60° and 120° corners, a wedge with a 20° point, and a regular octagon;
-- chines (a five-sided "house" whose roof panels meet at a ridge) of 170°, 160°, 175° and 177.5°;
-- a square whose sides turn along the span into a trapezoid, gently and harshly;
-- a square turned 20° about the body;
-- biconvex sections with 30° and 19° points, whose sides are circular arcs;
-- four spans of blank-control bodies, with the derivatives the loft's own solves find;
-- three spans with no curvature set at all.
-
-Each side's lengthwise curves were built from its own controls, quintic as the loft builds them,
-with the strengths already scaled to equal speeds. Alternatives 1 to 3 then change each side's
-part of $\mathbf{E}$ along the body and share each corner curve, as the loft does. Alternative 5
-leaves every side as set and finds the curve where the sides meet, by solving at each place along
-the body for the point both sides reach.
-
-![the shapes of the stress study; why a corner between nearly parallel faces moves by δ / sin τ when one face moves by δ; and an inward offset of a sharp corner, whose inner edge is always where the offset faces meet](img/oml_layout/sharp_point_stress.svg)
-
-Largest move of any side, largest change in a curvature at a station, and, for alternative 1, how
-far its corner lies from where the sides as set meet (mm and %). Alternative 5 moves nothing and
-changes no curvature on every span. "Gain" is $1/\sin\tau$ along the corner, the factor by which a
-change in either side moves alternative 5's edge. Selected spans:
-
-| Span | Move 1 / 2 / 3, mm | Curvature change 1 / 2 / 3, % | 1's corner from the meeting, mm | Gain |
-| --- | --- | --- | --- | --- |
-| Worked example | 0.007 / 0.57 / 0.020 | 0.2 / 75 / 0.8 | 0.010 | 1.00 |
-| Steep: square 100 to 40 over 30 mm, −20° and −55° | 0.27 / 0.73 / 0.58 | 19.5 / 70 / 67 | 0.55 | 1.23 |
-| Opposite curvatures, +10° and −25° | 0.18 / 1.87 / 0.27 | 5.3 / 72 / 18 | 0.21 | 1.01 |
-| A side at 0°: bulge, high aspect | 0.04, 0.19 / cannot / 0.08, 0.37 | 12.5 / — / 25 | 0.04, 0.24 | 1.00 |
-| Trapezoid, 60° and 120° | 0.075 / 5.33 / 0.075 | 3.9 / 335 / 11.7 | 0.094 | 1.18 |
-| Wedge, 20° point | 0.016 / 1.79 / 0.033 | 2.0 / 110 / 4.3 | 0.049 | 2.93 |
-| Octagon | 0.043 / 3.80 / 0.064 | 1.8 / 248 / 4.3 | 0.094 | 1.46 |
-| Chine 170° | 0.020 / 2.34 / 0.042 | 0.7 / 150 / 1.9 | 0.20 | 5.92 |
-| Chine 160° | 0.31 / 3.55 / 0.23 | 9.7 / 83 / 11.7 | 1.17 | 3.07 |
-| Chine 175° | 0.27 / 3.38 (folds) / 0.22 | 5.6 / 83 / 6.7 | 4.08 | 12.0 |
-| Sides turn, harsh: −15° and −40°, $K$ = 2 | 0.90 / 2.35 / 1.33 | 12.3 / 74 / 41 | 0.96 | 1.11 |
-| The same with no curvature | 0.63 / 0.63 / 0.63 | 0 / 0 / 0 | 0.66 | 1.07 |
-| Twist, 20° | 0.68 / 2.12 / 0.75 | 2.2 / 98 / 6.7 | 0.79 | 1.04 |
-| Biconvex, 19° points | 1.04 / 5.27 / 0.93 | 12.6 / 71 / 18 | 4.29 | 3.25 |
-| Extreme: 100 to 60 over 20 mm, +40° $K$ 4 and −60° $K$ −4 | 0.36 / 0.40 / 2.08 | 9.7 / 17 / 75 | 0.95 | 1.38 |
-| Blank bodies, four spans | ≤ 0.047 / 20 to 25 or cannot / ≤ 0.063 | 10 to 53 / 3900 / 6 to 11 | ≤ 0.058 | 1.01 |
-
-No lengthwise curve ran backward under any alternative: the slowest ran along the body at 0.35 of
-the length scale, on the extreme span. Short of the shallow-corner limit below, only alternative 2
-turned a face inside out, at the 175° chine. At the 177.5° chine, past the limit, alternatives 1 to
-3 all did.
-
-*Solids.* Alternatives 1 and 5 were built in FreeCAD 1.1.3 on every span but one, the 30° biconvex
-section with no curvature, and alternative 5 alone on the biconvex sections
-([oml71_stress_solids.csv](../data/oml71_stress_solids.csv)). Every side was an exact Bézier patch,
-rational on the biconvex sections. Under alternative 1 the faces were sewn along the shared corner
-curves. Under alternative 5 each side was extended 150 mm past its corners (25° of arc on the
-biconvex sections), and the solid was the common of the sides' half-spaces and the slab between the
-stations. Every solid was valid and closed. FreeCAD's full check, with its boolean self-check, found:
-- under alternative 1, nothing up to the 175° chine, and at the 177.5° chine its folded faces
-  (SelfIntersect), though `isValid` passed;
-- under alternative 5, corners (GeomAbs_C0) in fitted edges of the four chine bodies, at knots
-  where fitted pieces meet with kinks of 0.006° to 0.009°, on ordinary wall corners as well as the
-  ridge. Fixing the shape did not remove them.
-
-Alternative 5's corner edges were B-splines of degree 5 to 8 with 18 to 71 poles, within 0.00015 mm
-of the meeting curve computed independently.
-
-*Offsets.* Nine of the solids under each alternative were offset 2 mm inward, as a skin's inner
-surface is, with the offset faces intersected. Every offset was valid, and every inner corner edge,
-under both alternatives, was a fitted B-spline of degree 6 to 8. Alternative 1's shared curve keeps
-the outer edge exact; the inner one is fitted as alternative 5's is (panel C).
-
-*OpenVSP.* The six rectangular spans built in OpenVSP 3.50.5 from the same controls, as rounded
-rectangles of zero radius, and compared at equal places along the body
-([oml71_openvsp_corner.csv](../data/oml71_openvsp_corner.csv)). OpenVSP turns each side's direction
-from its normal toward the corner's bisector, and gives the corner the mean angle and the mean part
-of $\mathbf{E}$ along the body. So its sides are not flat wraps, unlike the design's (decided):
-
-| Span | 1's corner from OpenVSP's, mm | 5's corner from OpenVSP's, mm | Top's middle from OpenVSP's, mm | 1's corner from 5's, mm |
-| --- | --- | --- | --- | --- |
-| Worked example | 0.48 | 0.49 | 0.003 | 0.010 |
-| Steep | 4.37 | 4.55 | 1.16 | 0.55 |
-| Opposite curvatures | 6.10 | 6.20 | 0.18 | 0.21 |
-| Bulge | 2.68 | 2.68 | 0.48 | 0.04 |
-| High aspect | 3.89 | 4.11 | 0.15 | 0.24 |
-| One side differs | 1.91 | 1.97 | 0.11 | 0.26 |
-
-Both alternatives lie about equally far from OpenVSP's corner, so the export's gap to OpenVSP does
-not decide between them.
-
-*Where the shallow corner fails.* The chine body with its ridge turning by τ = 10°, 5°, 2.5° and
-1.25°, its two roof panels leaving at angles Δθ = 2° to 25° apart about −2.5°, with curvature 0 and
-2 on the roof ([oml71_shallow_ridge.csv](../data/oml71_shallow_ridge.csv)). Each cell gives, with
-no curvature, the least cosine of a roof face's normal against its outward normal when the corner
-curve is shared (alternatives 1 to 3, since the first derivative they share is the decided one;
-below zero the face is turned inside out), and the narrowest a roof panel becomes under
-alternative 5 (below zero its corners cross):
-
-| τ \ Δθ | 2° | 5° | 10° | 25° |
-| --- | --- | --- | --- | --- |
-| 10° | 0.97, 39.9 mm | 0.97, 38.2 mm | 0.96, 34.8 mm | 0.92, 23.6 mm |
-| 5° | 0.98, 38.8 mm | 0.97, 34.7 mm | 0.96, 27.3 mm | 0.93, 5.0 mm |
-| 2.5° | 0.98, 36.1 mm | 0.97, 27.3 mm | 0.96, 12.6 mm | **−1.0, −32 mm** |
-| 1.25° | 0.98, 30.3 mm | 0.97, 12.6 mm | **−1.0, −17 mm** | **−1.0, −107 mm** |
-
-With curvature 2 the failures fall in the same three cells. The two constructions fail together,
-because the decided shared first derivative must lie in both faces. Its part along each side,
-$(s_b - s_a\cos\tau)/\sin\tau$ for the two sides' slopes $s_a$ and $s_b$ across the body, reaches
-about 505 mm at τ = 2.5°, and moves the corner across the whole panel. Under alternative 5 the
-corners of the used-up panel cross. Where the loft does not check first, FreeCAD builds a solid with
-the wrong faces: 9 instead of 7 at the 177.5° chine. That failure is the sharp-point form of the
-fold of [OQ-DES-OML103](#open-questions), where it is recorded too.
-
-*2026-12-28.* The shell's inside, under alternatives 1 and 5
-([oml105_sharp_point_wall.csv](../data/oml105_sharp_point_wall.csv),
-[oml105_shell_solids.csv](../data/oml105_shell_solids.csv),
-[oml105_boolean_balance.csv](../data/oml105_boolean_balance.csv)). The decided wall, each section
-eroded in its own plane, refuses every sharp point under both alternatives; that is filed as
-[OQ-DES-OML105](#open-questions), which measures a construction for it. Built that way on 15 spans,
-among them a valley and an L section with concave points, at walls of 0.6 and 2.4 mm:
-
-- The wall came out the same under both: exactly the wall at every section, with each inner corner
-  as far from the other alternative's as the outer corners are.
-- Every shell was valid under both, short of the 175° and 177.5° chines, where a roof panel is
-  nearly or wholly used up. At 177.5° alternative 5's check refused the station; alternative 1's
-  folded outer solid gave a shell built wrong, without a message.
-- Alternative 5's shells carried its outer solid's flagged corners and no new fault.
-- Alternative 5's shell volumes, read by FreeCAD's `Shape.Volume`, missed outer − inner by up to
-  0.89 mm³ (8 × 10⁻⁵ of the shell), against 10⁻¹⁰ mm³ under alternative 1. This was first put down to
-  the 0.005 mm tolerance on the fitted edges; the next entry shows it is a misreading by
-  `Shape.Volume`, and that the boolean loses nothing.
-- For alternative 5's outer solid at concave points, the common of half-spaces does not serve; the
-  extended faces split against one another, with the pieces within each side's extent kept, built
-  valid solids.
-
-*2026-12-28.* The edges' tolerance: how alternative 5's corner edges can be held as closely as
-alternative 1's ([oml71_edge_tolerance.csv](../data/oml71_edge_tolerance.csv)). Alternative 5's
-corner is where two exact faces meet, a curve with no exact NURBS form, so every construction holds
-it as a fitted curve. What can be chosen is who fits it and how closely. Four constructions of the
-outer solid were built in FreeCAD on the 14 shell spans, among them the chines, a valley and an L
-section, each followed by its shell at a 0.6 mm wall:
-
-- *General fuse*, as before: each side's face extended past its corners, the faces split against
-  one another by OpenCASCADE's general fuse, and the pieces within each side's extent kept.
-- *General fuse, tolerance reset*: the same solid, with each edge's declared tolerance set to twice
-  the deviation measured on it.
-- *Direct, n points* (panels A and B below): at n places along the body, the corner point found
-  exactly by Newton's method where both sides pass through it; each corner edge a curve
-  interpolated through those points; each side's exact patch bounded by its two corner edges and
-  its straight station edges; and the faces sewn with the end faces. No general fuse.
-- *Parameter curves* (the L section only): each corner drawn in each patch's own parameters through
-  the same points, the 3-D curve left to FreeCAD.
-
-An edge's *deviation* is measured as OpenCASCADE's validity check measures it: the largest distance
-between its 3-D curve and each face's surface along that face's curve for it, at the same
-parameter, at 201 points per edge. An edge is sound only if its deviation is within its declared
-tolerance.
-
-![alternative 5's corner edge built directly: the corner solved at places along the body, each side's patch bounded by the curve through those points, and the edge's deviation against the number of points](img/oml_layout/direct_corner_edge.svg)
-
-| Construction | Solids clean under FreeCAD's full check, of 13 | Largest declared tolerance | Largest deviation | Edges flagged as having a corner |
-| --- | --- | --- | --- | --- |
-| General fuse | 9 | 0.005 mm | 0.00024 mm | on the 160°, 170° and 175° chines and the L section |
-| General fuse, tolerance reset | 9 | 0.00049 mm | 0.00024 mm | the same |
-| Direct, 101 points | 13 | 0.0001 mm | 2.3 × 10⁻⁵ mm | none |
-| Direct, 201 points | 13 | 0.0001 mm | 3.0 × 10⁻⁸ mm | none |
-| Direct, 401 points | 13 | 0.0001 mm | 2.1 × 10⁻⁹ mm | none |
-| Parameter curves, 26 or 101 points (L section) | 0 of 1 | 0.00035 mm | 0.00036 mm, over its tolerance | none |
-
-The 177.5° chine, whose roof is used up, is the 14th span: the general fuse built a solid that fails
-`isValid`, and the direct construction stopped with an error when the faces were put together
-(`TopoDS_UnCompatibleShapes`), since the roof's two corners cross. Neither gave a wrong solid without
-a message; the check before building refuses it first.
-
-What the measurements show:
-
-- *The declared 0.005 mm is the general fuse's, not the geometry's.* Its edges reach 0.00024 mm at
-  most. Resetting the tolerance to twice that keeps every solid valid, but leaves the flagged corners,
-  which are in the fitted curves themselves.
-- *The direct construction holds the edge as closely as wished.* 101 points put every span within the
-  kernel's tolerance of 0.0001 mm, at which alternative 1's exact edges are held too; 201 points put
-  it below 10⁻⁷ mm. Its interpolated curves have no flagged corners, so the full check is clean on
-  every span, concave ones included, and no general fuse is needed. The outer solid took about 9 s
-  to build with 201 points and 17 s with 401, against the general fuse's 7 s, on average.
-- *The parameter curves alone are not enough.* FreeCAD fits the 3-D curve along each one itself, to
-  its own looser tolerance, and the deviation stays near 0.0003 mm however many points are used.
-- *The booleans lose nothing, under any construction.* The volume lost in the shell's boolean,
-  recorded above as 0.89 mm³ on the L section, is FreeCAD's `Shape.Volume` misreading the general
-  fuse's solid: it read the outer solid 14.7 mm³ over the integral of its plane sections, which
-  agrees with the sections solved from the surfaces in numpy to 0.02 mm³. Taken plane by plane,
-  outer − inner − shell is below 10⁻¹² mm² at every plane of every valid shell, under every
-  construction, the tolerance reset included, except on the one span whose inner solid crosses the
-  outer (the last item). On the general fuse's solids `Shape.Volume` was off by up to 41 mm³. On the
-  direct solids it was off by at most 0.04 mm³ with 101 points and 0.001 mm³ with 401, on every span
-  but the one whose curvatures change fastest, where every construction read 0.3 mm³ off and the
-  12-plane integral itself is least sure. This is the misreading IP-OML-27 found on other trimmed faces.
-- *Not traced.* On three spans (the trapezoid, the wedge and the turning sides) the plane sections
-  of the direct solids read their volume 0.1 to 0.36 mm³ away from the solved sections', while
-  `Shape.Volume` agrees with the solved sections. It does not touch the shells' balance, which is
-  taken plane by plane.
-- *One shell's inner solid crosses the outer.* On the span whose curvatures change fastest, the inner
-  solid lofted through 11 eroded sections lies 142 mm³ outside the outer between the sections, under
-  every construction of alternative 5's outer solid; under alternative 1 it stays 0.05 mm inside.
-  That is the loft's departure from the erosion between its sections, which the decided refinement
-  of the inner surface addresses, not the corner edge.
+- The construction, its mathematics, figures, worked example, bounds and how it was verified: §3.3,
+  "Where two sides meet at a sharp point, each is built as set and the corner is where they meet";
+  the rule it amends, "A sharp point takes one direction its two sides share"; and
+  [oml_loft.md §4.5](../algorithms/oml_loft.md#45-a-direction-shared-at-a-sharp-point).
+- The work to build it: IP-OML-73 and IP-OML-120 in [the plan](../implementation/oml.md).
+- The measurements: [oml71_sharp_point_curvature.csv](../data/oml71_sharp_point_curvature.csv) and
+  [oml71_blank_sides.csv](../data/oml71_blank_sides.csv) (the moves on gentle and blank spans),
+  [oml71_sides_meet.csv](../data/oml71_sides_meet.csv) (alternative 5's first solids),
+  [oml71_stress.csv](../data/oml71_stress.csv) and
+  [oml71_stress_solids.csv](../data/oml71_stress_solids.csv) (the 26 spans and their solids),
+  [oml71_shallow_ridge.csv](../data/oml71_shallow_ridge.csv) (where a shallow corner fails),
+  [oml71_openvsp_corner.csv](../data/oml71_openvsp_corner.csv) (against OpenVSP) and
+  [oml71_edge_tolerance.csv](../data/oml71_edge_tolerance.csv) (the edges' tolerance).
 
 ### OQ-DES-OML72 — Which definition types hold OpenVSP's general fuselage, file and pilot-view sections — OPEN
 
@@ -15520,7 +15200,7 @@ a flat panel. The question, the alternatives and the measurements are unchanged.
    rounded rectangle it agrees with the decided one that each straight side has one value.
    *Drawbacks.* Further from OpenVSP, 0.67 to 1.69 mm, so an export needs more added stations. Where a section turns sharply the change is abrupt: one body
    bent to a radius of 0.7 mm between its stations, against 13 mm by alternative 1. On an airfoil nearly all the change falls at the nose.
-   *Prerequisites.* A polygon's panels then have different curvatures at a vertex, so OQ-DES-OML71.
+   *Prerequisites.* A polygon's panels then have different curvatures at a vertex, which §3.3 builds side by side (decided under OQ-DES-OML71; IP-OML-73).
 3. **Refused.** The four sides must agree on such a section.
    *Benefits.* Nothing to decide.
    *Drawbacks.* OpenVSP allows it, and blank controls beside a tapering neighbor could not be built.
@@ -16348,8 +16028,9 @@ When the panels leave at angles Δθ apart, the corner where they meet moves sid
 in proportion to the difference in the panels' slopes divided by $\sin\tau$. Where it moves farther than the panel is wide, the panel
 is used up: at τ = 2.5° with Δθ = 25°, and at τ = 1.25° with Δθ = 10° or 25°, on a section 80 mm
 wide over a 50 mm span. Built with one corner curve shared by the two panels, the roof faces turn
-inside out, and the solid passes `isValid`. Built with each panel as set (OQ-DES-OML71's alternative
-5), the panel's corners cross, and FreeCAD builds a solid of 9 faces instead of 7 without a message.
+inside out, and the solid passes `isValid`. Built with each panel as set, as §3.3 now builds such
+corners (decided under OQ-DES-OML71), the panel's corners cross, and FreeCAD builds a solid of 9
+faces instead of 7 without a message; the loft refuses such a span before building.
 Here, as on the slewed tip, the directions and not a radius are the cause, so a decision here needs
 to cover a panel between two sharp points as well as a tight curve.
 
@@ -16582,8 +16263,177 @@ OQ-DES-OML25's decision to build the wall without a 2-D offset kernel.
 - The work to build it: [IP-OML-119](../implementation/oml.md).
 - The measurements: [oml105_sharp_point_wall.csv](../data/oml105_sharp_point_wall.csv) (the 2-D
   erosion of 28 spans) and [oml105_shell_solids.csv](../data/oml105_shell_solids.csv) (the FreeCAD
-  shells). What alternative 5 of OQ-DES-OML71 does to booleans on the shell is recorded under that
-  question, with [oml105_boolean_balance.csv](../data/oml105_boolean_balance.csv).
+  shells). What the outer construction decided under OQ-DES-OML71 does to booleans on the shell is
+  recorded in §3.3, "Where two sides meet at a sharp point", with
+  [oml105_boolean_balance.csv](../data/oml105_boolean_balance.csv).
+
+### OQ-DES-OML106 — How a corner patch collapsed at a square corner takes second derivatives whose parts along the body differ — OPEN
+
+**Problem**
+
+*The corner patch.* A station is a cross-section of the body at a set place along it, and the
+surface between two stations is lofted from them. A `rounded_rectangle` section with corner radius
+zero has *square* corners: the outline turns through 90° at a point $C$. Where the next station has a
+round corner in the same place, the surface between the top and the side is a *corner patch*. At the
+round station it is the quarter circle; at the square station it shrinks to the point $C$, so every
+one of its *lengthwise curves* (the curves running along the body, one for each place $f$ across the
+patch, $f$ = 0 at the top's edge and 1 at the side's) starts at $C$. Its two edges are the top's and
+the side's own lengthwise curves at the corner, so the top and the side never meet along the span.
+
+*What the curves take at $C$.* Each lengthwise curve leaves a station with a first derivative
+$\mathbf{D}$ along the body (its direction and speed) and a second derivative $\mathbf{E}$ (how it
+bends), set by the side's angle θ, strength $S$ and curvature $K$ and the span's length ℓ. On a
+side whose outward normal in the station's plane is $\hat{\mathbf{n}}$, with $\hat{\mathbf{x}}$ along
+the body
+([oml_loft.md §4.5](../algorithms/oml_loft.md#45-a-direction-shared-at-a-sharp-point)),
+
+$$
+\mathbf{E} = e\,\hat{\mathbf{x}} + k\,\hat{\mathbf{n}}, \qquad e = -\ell K \sin\theta,
+\qquad k = \ell K \cos\theta .
+$$
+
+$e$ is the *part along the body* and $k\,\hat{\mathbf{n}}$ the *part in the station's plane*. The
+decided rule at a sharp point (OQ-DES-OML59) gives all the patch's curves one $\mathbf{D}$, shared
+by both sides, and one $\mathbf{E}$: its part in the plane is the vector whose component along each
+side's normal is that side's own $k$, and its part along the body must be both sides' $e$. That is
+possible only where the top's $e$ and the side's agree. They differ wherever the sides' angles or
+curvatures differ, and the loft refuses the span. OQ-DES-OML71 decided that sides which meet along
+the span are built as set and meet where they meet; a collapsed patch's sides do not meet, so that
+decision does not reach it.
+
+*Worked example.* A 100 mm square with square corners, 50 mm from an 80 mm square with 10 mm
+corners; the top and bottom leave at θ = −2°, the sides at −5°, every curvature $K$ = 0.5, the
+strengths made equal as decided, ℓ = 50.99 mm:
+
+| | Top | Side |
+| --- | --- | --- |
+| part along the body, $e$ | 0.890 mm | 2.222 mm |
+| part in the plane, $k$ | 25.48 mm | 25.40 mm |
+
+The parts along the body differ by 1.33 mm, so the span is refused today. Had the angles been equal
+(−5° on all four sides), both would be 2.222 mm and the span is built.
+
+*Why the choice shapes the patch near $C$.* A curve at $f$, a short way $s$ along the span, is
+
+$$
+\mathbf{S}(s, f) = C + s\,\mathbf{D} + \tfrac{1}{2}s^2\,\mathbf{E}(f) + O(s^3),
+\qquad
+\frac{\partial \mathbf{S}}{\partial f} = \tfrac{1}{2}s^2\,\mathbf{E}'(f) + O(s^3),
+$$
+
+since $\mathbf{D}$ is the same for every $f$. Near $C$ the patch's width across is therefore set by
+how $\mathbf{E}$ changes across it. If $\mathbf{E}$'s part in the plane changes with $f$, its
+direction decides which way the patch faces near $C$: with $k > 0$ it runs from the top's normal to
+the side's, outside the corner, the right way round; with $k < 0$ it runs the other way and the patch
+is inside out next to $C$. If the part in the plane is the same for every $f$, as today, the width
+comes from the $O(s^3)$ terms, which the round station's arc sets, and the patch faces the right way
+whatever the sign of $k$.
+
+![a corner patch collapsed at a square corner: the span seen along the body, the parts of E across the patch under each alternative, and the patch cut 1 mm from the point under alternatives 1 and 2](img/oml_layout/collapsed_corner.svg)
+
+*What is affected.* Every span from a square corner (a `rounded_rectangle` of radius zero, or a
+sharp point the layout pairs with a round corner) to a round corner at the next station, where the
+two sides' parts of $\mathbf{E}$ along the body differ: set angles that differ with a curvature that
+is not zero, curvatures that differ, or blank controls whose solves find different second
+derivatives. With every curvature zero both parts are zero and the span is built today. Spans whose
+corners are square at both stations are built side by side (OQ-DES-OML71). Today's nose and tail
+have no square corners. Until this is decided such spans are refused, naming the station and the
+sides.
+
+*Posed 2026-12-28, found closing OQ-DES-OML71.*
+
+**Alternatives**
+
+1. **The whole $\mathbf{E}$ spread across the patch.** Each curve takes
+   $\mathbf{E}(f) = (1-g)\,\mathbf{E}_\mathrm{top} + g\,\mathbf{E}_\mathrm{side}$ with
+   $g = 10f^3 - 15f^4 + 6f^5$, the corner spread's quintic (§3.3), in the patch's own parameter $f$;
+   the edges take each side's own $\mathbf{E}$, so the sides are built exactly as set. In the
+   worked example the part in the plane shrinks from 25.48 mm at the edges to 17.99 mm mid-patch,
+   since the two normals are square to each other.
+   *Benefits.* The sides are exactly as set. Each edge's curvature at $C$ is its own side's, 9.76 m⁻¹
+   in the worked example, against 13.8 m⁻¹ for a shared $\mathbf{E}$. Exact rational patches, as
+   today.
+   *Drawbacks.* Wherever the patch is not the shared construction it differs from today's: by
+   0.305 mm, and 135 mm³ of volume, on the span with equal angles that today builds. With negative
+   curvature the patch is inside out next to $C$ (the loft's fold check fails, cosine −0.996 between
+   the patch's normal and the sides' to 3 mm from $C$), and the outline crosses itself, by 23 µm at
+   3 mm. The solid checker flags its collapsed faces on five of the seven spans measured.
+   *Prerequisites.* IP-OML-73, which separates collapsed corner patches from sides that meet.
+2. **Only the part along the body spread.** Each curve takes $e(f) = (1-g)\,e_\mathrm{top} +
+   g\,e_\mathrm{side}$ along the body; the part in the plane stays the one shared vector, as today.
+   *Benefits.* The sides are exactly as set. Where the parts agree it is today's construction, so
+   spans built now do not change. No span folded; the patch faced the right way in every case
+   (cosine at least 0.467), and its section never reaches past the sides near $C$ by more than
+   0.9 µm. The solid checker flags only the reversed span (as it does all three alternatives) and
+   the harshest span's baseline, which today's construction also fails.
+   *Drawbacks.* Each curve's curvature at $C$ is the shared vector's, √2 times a side's at a square
+   corner (13.8 m⁻¹ against 9.76 m⁻¹ in the worked example), as today. The patch lies up to
+   1.17 mm from alternative 1's on the harshest span.
+   *Prerequisites.* IP-OML-73.
+3. **The parts along the body made equal, by the mean.** Every side joined at a sharp point takes,
+   along its whole length, a curvature that makes its $e$ the mean of the joined sides', as the
+   sides' speeds are already made equal; then today's construction applies unchanged.
+   *Benefits.* One construction everywhere, today's. The patch faces the right way in every case.
+   *Drawbacks.* The sides move from as set: 0.0035 mm in the worked example, 0.026 mm at −3°/−15°,
+   0.068 mm at −15°/−40° and 0.112 mm at +10°/−25°, and the loft must report each curvature it
+   changed. The solid checker flags it on three of the seven spans.
+   *Prerequisites.* None beyond the curvature scaling and its report; not measured on blank controls.
+4. **Refused, as now.** The span is refused, naming the station and the sides.
+   *Benefits.* Nothing changes.
+   *Drawbacks.* No square corner may face a round one unless every curvature is zero or the
+   sides' angles and curvatures make their parts along the body agree, which a designer cannot see
+   from the definition.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 2. It builds the sides exactly as set, is today's construction wherever the parts already
+agree, and is the only alternative that neither folds, nor moves a side, nor reaches past the sides
+near $C$, on any span measured. Two things remain untraced and apply to every alternative. The solid
+checker flags collapsed faces on the reversed span, though no plane section of the patch from
+0.01 mm to 30 mm crosses itself. And where the sides' angles have opposite signs, every alternative's
+patch stands proud of the sides far from $C$ (Evidence), which today's rounded corners also do.
+
+**Evidence**
+
+*2026-12-28.* Ten spans were built under each alternative and today's construction with the loft's
+own code, the patch's construction replaced for the study. Each runs from a 100 mm square with
+square corners to an 80 mm square with 10 mm corners, 50 mm on, or the reverse. Seven have parts
+along the body that differ (the worked example; −3°/−15° with $K$ = 1; −15°/−40° with $K$ = 2; the
+worked example reversed; with $K$ = −0.5; and +10°/−25° with $K$ = 1). Three are baselines with
+equal angles, which today builds. Measured: the gaps between patches (at most 2 × 10⁻¹⁷ m
+everywhere); each side's distance from as set; the patch's distance from alternative 1's; the
+loft's fold check and the cosine between the patch's normal and the sides' near $C$; the curvature
+of the patch's curves at $C$; the patch's section, 0.01 to 30 mm from $C$, against the sides' lines;
+and the solid in FreeCAD 1.1.3, its validity and the boolean checker's self-intersection test on the
+collapsed faces.
+
+| | Alt. 1 | Alt. 2 | Alt. 3 |
+| --- | --- | --- | --- |
+| largest side move from as set | 0 | 0 | 0.112 mm |
+| largest distance from alternative 1's patch | 0 | 1.17 mm | 1.15 mm |
+| spans that fold or face inside out | 1 (negative curvature) | 0 | 0 |
+| curvature at $C$, worked example | 6.9 to 9.8 m⁻¹ | 13.8 m⁻¹ | 13.8 m⁻¹ |
+| section past a side within 3 mm of $C$ | 23 µm (negative curvature) | 0.9 µm | 3 µm (+10°/−25°) |
+| spans whose collapsed faces the checker flags, of 7 | 5 | 1 (reversed) | 3 |
+
+Every solid was valid, with 14 faces. On the baselines all three alternatives and today's
+construction agree, except alternative 1 by 0.3 to 0.96 mm; the checker flags the −40°/−40° baseline
+under today's construction as well, so that flag is a limit of today's collapsed patches, not of
+this choice. Plane sections of every flagged patch, 0.01 to 30 mm from $C$, did not cross
+themselves, so what the checker finds is not traced. On the +10°/−25° span every alternative's
+section rises past the top's line far from $C$, by 0.45 mm (1), 0.70 mm (2) and 0.63 mm (3) at
+30 mm. The patch leaves the top at the top's own slope, so this is a bump, not a crease. It comes from
+the corner spread: near the top's edge the patch's curves take the top's outward angle along normals
+that lean toward the side, while the side moves inward. Today's construction does the same between
+two round corners, by 1.76 mm at 10 mm on a span from a 2 mm corner to a 10 mm one at the same
+angles, and not at all with equal radii or equal angles.
+
+Not measured: the blank body (a round station, a square one with its top and bottom set at −5°, and
+an 80 mm square, everything else blank), whose solve in the study's build failed on a radius-zero
+arc; alternative 3 on blank controls, which was not built. The data:
+[oml106_collapsed_corner.csv](../data/oml106_collapsed_corner.csv) (every span and alternative) and
+[oml106_fold_section.csv](../data/oml106_fold_section.csv) (the 1 mm sections in the figure).
 
 ## Test Strategy
 
@@ -16974,7 +16824,7 @@ OQ-DES-OML25's decision to build the wall without a 2-D offset kernel.
 | `test_oml_loft_blank_span_running_backward_refused` | A solved span whose surface runs backward | Refused, naming the span |
 | `test_oml_loft_square_corner_beside_blank_side_closes` | A 100 mm square to an 80 mm square, square corners, the top and bottom of both at −5° and the sides blank | The sides meet at each corner all along the span; no section crosses itself; the blank sides' scaling reported |
 | `test_oml_loft_square_corner_in_blank_run_no_fold` | Blank runs whose middle station has square corners and others rounded ones | No gap at a corner and no section crossing itself |
-| `test_oml_loft_square_corner_found_second_derivatives_differ_refused` | Three squares with square corners, the middle one's top and bottom set, the rest blank | Refused, naming the station, the sides and OQ-DES-OML71 |
+| `test_oml_loft_square_corner_found_second_derivatives_differ_builds` | Three squares with square corners, the middle one's top and bottom set, the rest blank (not yet implemented, IP-OML-73) | Builds side by side: every side within 10⁻⁹ m of the profile its solve finds, and every corner edge within 10⁻⁷ m of both faces |
 | `test_oml_loft_square_taper_blank_is_a_frustum`, `test_oml_solid_square_taper_blank` | A 100 mm square to an 80 mm square, square corners, every control blank | An exact frustum; one valid closed solid of 813,333.3 mm³ |
 | `test_oml_solid_blank_controls_valid` | Bodies with each kind of blank station, built in FreeCAD | Each one valid closed solid |
 | `test_oml_solid_round_run_with_blank_controls` | A round run with blank controls, open and capped | One valid closed solid of the lofted body's volume |
@@ -17006,7 +16856,12 @@ OQ-DES-OML25's decision to build the wall without a 2-D offset kernel.
 | `test_oml_loft_square_to_rounded_corner_no_fold` | A 100 mm square with square corners to an 80 mm square with 10 mm corners, θ = −5° and −10° | One valid closed solid each, no section across the body crossing itself |
 | `test_oml_loft_square_corner_equal_speeds` | The same square span with the top and bottom at −2° and the sides at −5° | Builds, with strengths 0.9984 and 1.0016 used and each change reported naming the station and the side; the sides within 0.003 mm of the surface with the strengths as set ([oml59_sharp_point_cases.csv](../data/oml59_sharp_point_cases.csv)) |
 | `test_oml_loft_square_corner_on_mirror_plane_refused` | A square station with square corners under the diagonal plane | Refused, naming the station and the plane |
-| `test_oml_loft_square_corner_differing_second_derivatives_refused` | The square span with the top and bottom at −2°, the sides at −5° and every curvature 0.5 | Refused, naming the station and the two sides and OQ-DES-OML71 |
+| `test_oml_loft_square_corner_differing_second_derivatives_builds` | The square span with the top and bottom at −2°, the sides at −5° and every curvature 0.5, built in FreeCAD (not yet implemented, IP-OML-73) | One valid closed solid, clean under FreeCAD's full check; every side within 10⁻⁹ m of its profile as set; every corner edge within 10⁻⁷ m of both faces; 15 mm along, the corner 48.35 mm across and 48.72 mm up, within 10⁻⁶ m |
+| `test_oml_loft_sharp_point_turning_sides_not_moved` | A 100 mm square to a trapezoid whose sides turn along the span, no curvature set (the turning-sides span of [oml71_stress.csv](../data/oml71_stress.csv); not yet implemented, IP-OML-73) | Built side by side; every side within 10⁻⁹ m of its surface as set, where a shared corner curve moved it 0.63 mm |
+| `test_oml_loft_concave_sharp_point_sides_meet` | An L-shaped polygon station to a smaller one, the panels beside the concave point set differently (not yet implemented, IP-OML-73) | One valid closed solid, clean under FreeCAD's full check; the concave corner edge within 10⁻⁷ m of both faces |
+| `test_oml_loft_panel_corners_cross_refused` | A 200 × 4 mm rectangle to a 160 × 3 mm one 50 mm on, square corners, the top and bottom leaving both stations at −30° with curvature 0.5, whose profiles cross between the stations (not yet implemented, IP-OML-73) | Refused before anything is built, naming the station and the side |
+| `test_oml_loft_square_corner_facing_rounded_differing_refused` | A 100 mm square with square corners to an 80 mm one with corners of 10 mm, the top and bottom at −2°, the sides at −5° and every curvature 0.5 (the message not yet implemented, IP-OML-73) | Refused, naming the station, the sides and OQ-DES-OML106 |
+| `test_oml_equivalence_side_by_side_span_samples_within_faces` | The square span with the top and bottom at −2°, the sides at −5° and every curvature 0.5, exported with its added stations and checked (not yet implemented, IP-OML-120) | Every sample of the solid lies within its face's corner edges; every added station's section closes at its corners within 10⁻⁷ m; every verdict given |
 | `test_oml_loft_cusp_refused` | A `bezier_spline` station with a cusp, a point whose handles lie on one line on the same side, and a set angle | Refused, naming the station and the point |
 | `test_oml_loft_sides_the_corners_use_up` | A 100 mm × 80 mm section with 40 mm corners, joined to a circle and to one like itself | Eight patches, none narrower than 5 mm, meeting without a crease; the middles of the right and left sides are where the corners meet |
 | `test_oml_loft_side_at_one_station_only_refused` | The same section joined to a rounded rectangle with straight sides, in either order | Refused, naming the side and OQ-DES-OML100 |

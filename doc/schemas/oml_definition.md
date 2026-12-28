@@ -650,7 +650,8 @@ index if the name is the problem) and the field. Beyond the per-field constraint
 The loft refuses a `rounded_rectangle` corner of radius zero that a mirror plane crosses, naming the
 station and the plane, since a square corner cannot meet the plane square
 ([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)). It builds other square
-corners, except where the two sides' second derivatives along the body differ ([OQ-DES-OML71](../design/oml.md#open-questions)).
+corners, except where the two sides' second derivatives along the body differ: those are to be built side by
+side (oml.md §3.3, IP-OML-73), and beside a rounded corner they wait on [OQ-DES-OML106](../design/oml.md#open-questions).
 
 `read()` enforces the `tessellation` and `points_along` constraints above, naming the file, the
 station and the field (oml.md plan IP-OML-30).

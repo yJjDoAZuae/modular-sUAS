@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1000" role="img" preserveAspectRatio="xMidYMid meet"><title>The alternatives at sharp points over a range of shapes</title><style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720" role="img" preserveAspectRatio="xMidYMid meet"><title>Sharp points over a range of shapes</title><style>
 .sec    { fill:none; stroke:#101619; stroke-width:1.6; }
 .sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
 .secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
@@ -115,22 +115,6 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <text class="lbl" x="20.0" y="610.0" text-anchor="start">τ: the angle between the two faces' normals, which is how far the outline turns at the corner: 90° at a square corner,</text>
 <text class="lbl" x="20.0" y="627.0" text-anchor="start">10° at a 170° ridge, and 160° at a 20° point. Where two faces meet, moving either face by δ moves their meeting line</text>
 <text class="lbl" x="20.0" y="644.0" text-anchor="start">by δ / sin τ along the other face: by δ at a square corner, by 5.8 δ at the 170° ridge and by 2.9 δ at the 20° point.</text>
-<text class="lbl" x="20.0" y="661.0" text-anchor="start">So at a shallow or a sharp corner, alternative 5's edge follows a change in either side's controls further, and</text>
-<text class="lbl" x="20.0" y="678.0" text-anchor="start">alternative 1's shared corner lies further from where the two sides, as set, would meet.</text>
-<text class="klbl" x="20.0" y="726.0" text-anchor="start">C. An inward offset of a sharp corner, as a skin of thickness t has: the offset faces meet along their intersection</text>
-<path class="ink thick" d="M80.00,784.00 L270.00,784.00 L270.00,974.00"/>
-<path class="teal thick" d="M80.00,810.00 L244.00,810.00 L244.00,974.00"/>
-<circle class="dotk" cx="270.00" cy="784.00" r="4.0"/>
-<text class="klbl" x="278.0" y="780.0" text-anchor="start">outer corner</text>
-<circle class="hteal" cx="244.00" cy="810.00" r="4.0"/>
-<text class="plbl" x="236.0" y="828.0" text-anchor="end">inner corner</text>
-<line class="ink thin" x1="120.00" y1="784.00" x2="120.00" y2="810.00"/>
-<text class="klbl" x="126.0" y="802.0" text-anchor="start">t</text>
-<text class="lbl" x="330.0" y="794.0" text-anchor="start">Seen looking along the body. Each inner face is its outer face moved inward by t,</text>
-<text class="lbl" x="330.0" y="811.0" text-anchor="start">square to itself. At a sharp corner the two inner faces no longer share any curve,</text>
-<text class="lbl" x="330.0" y="828.0" text-anchor="start">so the inner corner edge is always the curve where they meet, found by the kernel</text>
-<text class="lbl" x="330.0" y="845.0" text-anchor="start">and held as a fitted B-spline, under every alternative. Alternative 1's shared</text>
-<text class="lbl" x="330.0" y="862.0" text-anchor="start">lengthwise curve makes only the outer edge exact; its inner edge is fitted as</text>
-<text class="lbl" x="330.0" y="879.0" text-anchor="start">alternative 5's is. Measured in FreeCAD on nine of the spans, offset 2 mm inward:</text>
-<text class="lbl" x="330.0" y="896.0" text-anchor="start">every inner corner edge, under both, was a B-spline of degree 6 to 8.</text>
+<text class="lbl" x="20.0" y="661.0" text-anchor="start">So at a shallow or a sharp corner, the corner edge follows a change in either side's controls further. That is</text>
+<text class="lbl" x="20.0" y="678.0" text-anchor="start">where the two sides as set meet, not an error of the construction.</text>
 </svg>

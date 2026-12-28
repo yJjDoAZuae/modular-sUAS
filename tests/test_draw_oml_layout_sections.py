@@ -1,6 +1,6 @@
 """The values the section-type figures compute, against the numbers `oml.md` quotes beside them.
 
-Each open question's worked example quotes the numbers its figure draws; these tests pin the
+Each worked example quotes the numbers its figure draws; these tests pin the
 figure's computation to them. OML72's figure samples OpenVSP and is covered by
 `test_figure_scripts`; its own construction (the general section's handles) is checked here.
 """
@@ -21,13 +21,17 @@ def test_sharp_point_parts_of_e():
     assert ds.e_along_mm(ds.SHARP_SIDE_DEG) == pytest.approx(2.222, abs=5e-4)
 
 
-def test_sharp_point_alternatives_on_the_example():
-    mean = ds.mean_along_mm()
-    assert mean == pytest.approx(1.556, abs=5e-4)
-    assert ds.tipped_deg(ds.SHARP_TOP_DEG) == pytest.approx(3.49, abs=0.005)
-    assert ds.tipped_deg(ds.SHARP_SIDE_DEG) == pytest.approx(3.51, abs=0.005)
-    assert mean / ds.e_along_mm(ds.SHARP_TOP_DEG) == pytest.approx(1.75, abs=0.005)
-    assert mean / ds.e_along_mm(ds.SHARP_SIDE_DEG) == pytest.approx(0.70, abs=0.005)
+def test_sharp_point_profile_bend_is_its_second_derivative_by_x():
+    """The worked example of §3.3's corner: each side's profile bends, by x, as l K / (a^2 cos
+    theta), and the corner takes both sides' values along their own normals."""
+    assert ds.station_speed_mm() == pytest.approx(50.88, abs=0.005)
+    assert ds.profile_bend_per_mm(ds.SHARP_TOP_DEG) == pytest.approx(0.009855, abs=5e-7)
+    assert ds.profile_bend_per_mm(ds.SHARP_SIDE_DEG) == pytest.approx(0.009887, abs=5e-7)
+    for deg in (ds.SHARP_TOP_DEG, ds.SHARP_SIDE_DEG):
+        near = ds.side_profile_mm(deg, 100001)[:400]
+        fit = np.polyfit(near[:, 0], near[:, 1], 4)
+        assert 2 * fit[-3] == pytest.approx(ds.profile_bend_per_mm(deg), rel=1e-6)
+        assert fit[-2] == pytest.approx(math.tan(math.radians(deg)), rel=1e-8)
 
 
 def test_general_section_handles_meet_the_widest_point_at_the_angles_set():
@@ -172,3 +176,29 @@ def test_direct_corner_edge_deviations_read_from_the_data():
     assert fuse_tol == pytest.approx(0.005)
     assert fuse_dev < fuse_tol / 10
     assert l_section[-1][1] == pytest.approx(1.79e-11, rel=0.01)
+
+
+def test_collapsed_corner_parts_of_e_across_the_patch():
+    """OQ-DES-OML106's alternatives: 1 and 2 run the part along the body from the top's own to the
+    side's own, 3 holds their mean; 1 spreads the in-plane part from each side's own (shortest in
+    the middle, where the two square normals mix), 2 and 3 hold the one in both sides' surfaces."""
+    top, side = ds.e_along_mm(ds.SHARP_TOP_DEG), ds.e_along_mm(ds.SHARP_SIDE_DEG)
+    for alt in (1, 2):
+        assert ds.collapsed_e_along_mm(alt, 0.0) == pytest.approx(top)
+        assert ds.collapsed_e_along_mm(alt, 1.0) == pytest.approx(side)
+    assert ds.collapsed_e_along_mm(3, 0.3) == pytest.approx(1.556, abs=5e-4)
+    assert ds.collapsed_e_plane_mm(1, 0.0) == pytest.approx(25.48, abs=0.005)
+    assert ds.collapsed_e_plane_mm(1, 0.5) == pytest.approx(17.99, abs=0.01)
+    for alt in (2, 3):
+        assert ds.collapsed_e_plane_mm(alt, 0.5) == pytest.approx(35.98, abs=0.01)
+    assert ds.smoothstep(0.5) == pytest.approx(0.5)
+
+
+def test_collapsed_corner_section_read_from_the_data():
+    """Alternative 1's section ends past the other side's line (the outline crosses itself);
+    alternative 2's ends lie on the two sides as set."""
+    recs = ds.fold_section(ds.data.rows(ds.DATA_DIR / "oml106_fold_section.csv"))
+    top_z, side_y = recs["top line"][0][1], recs["side line"][0][0]
+    a1, a2 = recs["A1"], recs["A2"]
+    assert a1[0][0] > side_y + 1 and a1[-1][1] > top_z + 1
+    assert a2[0][0] <= side_y + 0.01 and a2[-1][1] <= top_z + 0.01

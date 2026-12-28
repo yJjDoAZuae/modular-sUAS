@@ -1,0 +1,54 @@
+# OQ-DES-OML106: corner patches collapsed at a square corner, built under each alternative over a
+# range of spans. Every span runs from a 100 mm square station with square corners to an 80 mm one with
+# 10 mm corners, 50 mm on (or the reverse); the case names give the top/side angles in degrees and the
+# curvature K. alternative: T, today's construction (refused where the sides' parts of E along the body
+# differ); A1, the whole second derivative spread across the patch; A2, only its part along the body
+# spread; A3, every joined side's part along the body set to the mean. gap_m: largest gap between
+# neighbouring patches. side_move_mm: largest distance of a side from as set; corner_from_a1_mm: largest
+# distance of the corner patch from A1's. folds: the loft's fold check; apex_min_cos: least cosine
+# between the patch's normal and the sides' near the point (s >= 1e-3), negative where inside out.
+# curv_min/max_per_m: curvature of the patch's lengthwise curves at the point, across the patch.
+# fc_*: the solid built by freecadcmd (BRepCheck valid, face count, BOP self-intersection check of the
+# collapsed faces, which faces it flags). past_*mm_um: how far the patch's section reaches past either
+# side's line at that distance along the body from the point, micrometers (0 to 1e-10: none).
+case,alternative,refused,gap_m,side_move_mm,corner_from_a1_mm,folds,apex_min_cos,curv_min_per_m,curv_max_per_m,fc_valid,fc_faces,fc_check,fc_flagged,past_0.01mm_um,past_0.1mm_um,past_1mm_um,past_3mm_um,past_10mm_um,past_20mm_um,past_30mm_um
+"worked: square to rounded, -2/-5, K 0.5",T,yes,,,,,,,,,,,,,,,,,,
+"worked: square to rounded, -2/-5, K 0.5",A1,no,6.9e-18,0.0000,0.000,False,0.726,6.91,9.76,True,14,clean,,0,0,0,0,0,0,0
+"worked: square to rounded, -2/-5, K 0.5",A2,no,6.9e-18,0.0000,0.309,False,0.722,13.75,13.80,True,14,clean,,0,0,0,0,0,0,0
+"worked: square to rounded, -2/-5, K 0.5",A3,no,6.9e-18,0.0035,0.307,False,0.722,13.78,13.78,True,14,clean,,0,0,0,0,0,0,0
+"steep: -3/-15, K 1",T,yes,,,,,,,,,,,,,,,,,,
+"steep: -3/-15, K 1",A1,no,6.9e-18,0.0000,0.000,False,0.718,13.47,18.92,True,14,clean,,0,0,0,0,0,0,0
+"steep: -3/-15, K 1",A2,no,6.9e-18,0.0000,0.594,False,0.597,25.87,26.72,True,14,clean,,1.22e-05,0.000412,0,0,0,0,0
+"steep: -3/-15, K 1",A3,no,7.8e-18,0.0260,0.579,False,0.703,26.29,26.29,True,14,clean,,0,0,0,0,0,0,0
+"harsh: -15/-40, K 2",T,yes,,,,,,,,,,,,,,,,,,
+"harsh: -15/-40, K 2",A1,no,9.8e-18,0.0000,0.000,False,0.604,22.49,29.45,True,14,SelfIntersect,1:corner 4:corner 7:corner 10:corner,0,0,0,0,0,0,0
+"harsh: -15/-40, K 2",A2,no,6.9e-18,0.0000,1.165,False,0.467,34.27,40.55,True,14,clean,,0.000294,0.0242,0.856,0,0,0,0
+"harsh: -15/-40, K 2",A3,no,6.9e-18,0.0681,1.151,False,0.557,37.35,37.35,True,14,SelfIntersect,1:corner 4:corner 7:corner 10:corner,0,0,0,0,0,0,0
+"reversed: rounded to square, -2/-5, K 0.5",T,yes,,,,,,,,,,,,,,,,,,
+"reversed: rounded to square, -2/-5, K 0.5",A1,no,2e-17,0.0000,0.000,False,0.710,6.91,9.76,True,14,SelfIntersect,4:corner 10:corner,0,0,0,0,0,0,0
+"reversed: rounded to square, -2/-5, K 0.5",A2,no,1.6e-17,0.0000,0.311,False,0.706,13.75,13.80,True,14,SelfIntersect,1:corner 4:corner 7:corner 10:corner,0,0,0,0,0,0,0
+"reversed: rounded to square, -2/-5, K 0.5",A3,no,1.6e-17,0.0038,0.311,False,0.706,13.78,13.78,True,14,SelfIntersect,1:corner 7:corner,0,0,0,0,0,0,0
+"parts agree: -5/-5, K 0.5",T,no,6.9e-18,0.0000,0.305,False,0.724,13.71,13.71,True,14,clean,,0,0,0,0,0,0,0
+"parts agree: -5/-5, K 0.5",A1,no,6.9e-18,0.0000,0.000,False,0.729,6.91,9.73,True,14,clean,,0,0,0,0,0,0,0
+"parts agree: -5/-5, K 0.5",A2,no,6.9e-18,0.0000,0.305,False,0.724,13.71,13.71,True,14,clean,,0,0,0,0,0,0,0
+"parts agree: -5/-5, K 0.5",A3,no,6.9e-18,0.0000,0.305,False,0.724,13.71,13.71,True,14,clean,,0,0,0,0,0,0,0
+"negative curvature: -2/-5, K -0.5",T,yes,,,,,,,,,,,,,,,,,,
+"negative curvature: -2/-5, K -0.5",A1,no,6.9e-18,0.0000,0.000,True,-0.996,6.91,9.76,True,14,SelfIntersect,1:corner 4:corner 7:corner 10:corner,0.000625,0.0483,4.01,22.7,0,0,0
+"negative curvature: -2/-5, K -0.5",A2,no,6.9e-18,0.0000,0.378,False,0.705,13.75,13.80,True,14,clean,,1.76e-06,0,0,0,0,0,0
+"negative curvature: -2/-5, K -0.5",A3,no,6.9e-18,0.0038,0.385,False,0.705,13.78,13.78,True,14,clean,,0,0,0,0,0,0,0
+"opposite angles: +10/-25, K 1",T,yes,,,,,,,,,,,,,,,,,,
+"opposite angles: +10/-25, K 1",A1,no,6.9e-18,0.0000,0.000,False,0.600,11.96,17.57,True,14,SelfIntersect,1:corner 7:corner,0,0,0,0,0,227,454
+"opposite angles: +10/-25, K 1",A2,no,6.9e-18,0.0000,0.628,False,0.533,22.76,24.51,True,14,clean,,0,0,0,0.0413,92.6,601,700
+"opposite angles: +10/-25, K 1",A3,no,6.9e-18,0.1123,0.564,False,0.500,23.53,23.53,True,14,SelfIntersect,1:corner 4:corner 7:corner 10:corner,0,0.000123,0.115,2.82,87,488,626
+"baseline reversed: rounded to square, -5/-5, K 0.5",T,no,1.6e-17,0.0000,0.310,False,0.711,13.71,13.71,True,14,clean,,0,0,0,0,0,0,0
+"baseline reversed: rounded to square, -5/-5, K 0.5",A1,no,1.6e-17,0.0000,0.000,False,0.716,6.91,9.73,True,14,clean,,0,0,0,0,0,0,0
+"baseline reversed: rounded to square, -5/-5, K 0.5",A2,no,1.6e-17,0.0000,0.310,False,0.711,13.71,13.71,True,14,clean,,0,0,0,0,0,0,0
+"baseline reversed: rounded to square, -5/-5, K 0.5",A3,no,1.6e-17,0.0000,0.310,False,0.711,13.71,13.71,True,14,clean,,0,0,0,0,0,0,0
+"baseline harsh: -40/-40, K 2",T,no,1.4e-17,0.0000,0.955,False,0.551,33.02,33.02,True,14,SelfIntersect,1:corner 4:corner 7:corner 10:corner,0,0,0,0,0,0,0
+"baseline harsh: -40/-40, K 2",A1,no,1.6e-17,0.0000,0.000,False,0.586,23.33,27.76,True,14,SelfIntersect,1:corner 4:corner 7:corner 10:corner,0,0,0,0,0,0,0
+"baseline harsh: -40/-40, K 2",A2,no,1.4e-17,0.0000,0.955,False,0.551,33.02,33.02,True,14,SelfIntersect,1:corner 4:corner 7:corner 10:corner,0,0,0,0,0,0,0
+"baseline harsh: -40/-40, K 2",A3,no,1.4e-17,0.0000,0.955,False,0.551,33.02,33.02,True,14,SelfIntersect,1:corner 4:corner 7:corner 10:corner,0,0,0,0,0,0,0
+"baseline opposite: -25/-25, K 1",T,no,6.9e-18,0.0000,0.565,False,0.656,21.68,21.68,True,14,clean,,0,0,0,0,0,0,0
+"baseline opposite: -25/-25, K 1",A1,no,1e-17,0.0000,0.000,False,0.681,12.77,16.64,True,14,clean,,0,0,0,0,0,0,0
+"baseline opposite: -25/-25, K 1",A2,no,6.9e-18,0.0000,0.565,False,0.656,21.68,21.68,True,14,clean,,0,0,0,0,0,0,0
+"baseline opposite: -25/-25, K 1",A3,no,6.9e-18,0.0000,0.565,False,0.656,21.68,21.68,True,14,clean,,0,0,0,0,0,0,0

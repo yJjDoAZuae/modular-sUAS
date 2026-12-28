@@ -899,6 +899,14 @@
    "reason": "a share of the chord, as the airfoil's published definition counts x",
    "unit": "none"
   },
+  "draw_oml_layout_sections.COLLAPSED_CUT_MM": {
+   "reason": "where OQ-DES-OML106's figure cuts the corner patch, in mm as the document gives it",
+   "unit": "mm"
+  },
+  "draw_oml_layout_sections.COLLAPSED_HALF_MM": {
+   "reason": "OQ-DES-OML106's worked example: two half widths and a corner radius, in mm as the document gives them",
+   "unit": "record"
+  },
   "draw_oml_layout_sections.DATA_DIR": {
    "reason": "a path, not a quantity",
    "unit": "none"
@@ -906,6 +914,10 @@
   "draw_oml_layout_sections.ELI_HANDLE": {
    "reason": "Code-Eli's handle factor for each half of its round",
    "unit": "none"
+  },
+  "draw_oml_layout_sections.FOLD_WINDOW_UM": {
+   "reason": "the plot window of OQ-DES-OML106's 1 mm sections, (y, z) ranges in micrometers as the figure draws them",
+   "unit": "record"
   },
   "draw_oml_layout_sections.GENERAL_DEFAULT": {
    "reason": "OpenVSP GeneralFuseXSec settings: width and height in m, angles in degrees as OpenVSP's parameters take them, strengths",
@@ -4607,7 +4619,7 @@
    "reason": "page lengths, and chart ranges and label offsets in chord fractions, in a declared presentation module"
   },
   "draw_oml_layout_sections": {
-   "allowed": 101,
+   "allowed": 118,
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' units, in a declared presentation module"
   },
   "draw_oml_layout_spans": {

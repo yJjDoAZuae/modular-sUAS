@@ -1066,9 +1066,12 @@ $$
 where $a_X = \ell S_X\cos\theta_X\cos\phi_X$ (m) is the speed along the body, $s_X = \ell S_X\sin\theta_X$
 (m) the part along the normal, $w_X = \ell S_X\cos\theta_X\sin\phi_X$ (m) the part a slew adds along
 the side, $\ell$ (m) the station's length scale, $S_X$ the strength, $\theta_X$ the angle and
-$\phi_X$ the slew (rad). The second derivative is $\mathbf{E}_X = k_X\,\hat{\mathbf{n}}_X$ with
-$k_X = \ell K_X$ (m). Find one $\mathbf{D}$ and one $\mathbf{E}$ that both sides can take at
-$\mathbf{C}$ without changing how either side leaves the station.
+$\phi_X$ the slew (rad). Without a slew, the second derivative is
+$\mathbf{E}_X = e_X\,\hat{\mathbf{x}} + k_X\,\hat{\mathbf{n}}_X$ with $e_X = -\ell K_X\sin\theta_X$
+and $k_X = \ell K_X\cos\theta_X$ (m), $K_X$ the curvature: a curvature bends the curve square to
+$\mathbf{D}_X$, so $\mathbf{E}_X$ is tipped off the normal by the side's angle. Find one
+$\mathbf{D}$ and one $\mathbf{E}$ that both sides can take at $\mathbf{C}$ without changing how
+either side leaves the station.
 
 #### Derivation
 
@@ -1103,9 +1106,11 @@ $$
 \alpha = \frac{s_A - c\,s_B}{1 - c^2}, \qquad \beta = \frac{s_B - c\,s_A}{1 - c^2}.
 $$
 
-The same equations with $k_A$, $k_B$ in place of $s_A$, $s_B$ give $\mathbf{E}$'s part
-$\mathbf{q}$, whose part along each normal is that side's $k_X$. The parts each side gains along its
-own tangent are
+The same argument for $\mathbf{E}$ needs $e_A = e_B = e$, and then
+$\mathbf{E} = e\,\hat{\mathbf{x}} + \mathbf{q}$, where the same equations with $k_A$, $k_B$ in place
+of $s_A$, $s_B$ give $\mathbf{q}$, whose part along each normal is that side's $k_X$. Where
+$e_A \ne e_B$ no one $\mathbf{E}$ lies in both sides' surfaces; the sides then meet along the curve
+of §4.6 instead. The parts each side gains along its own tangent are
 
 $$
 \tau_X = \mathbf{p}\cdot\hat{\mathbf{t}}_X - w_X, \qquad \kappa_X = \mathbf{q}\cdot\hat{\mathbf{t}}_X .
@@ -1155,7 +1160,7 @@ $$
 \mathbf{D} = \bar a\,\hat{\mathbf{x}} + \frac{s_A - c\,s_B}{1 - c^2}\,\hat{\mathbf{n}}_A
 + \frac{s_B - c\,s_A}{1 - c^2}\,\hat{\mathbf{n}}_B ,
 \qquad
-\mathbf{E} = \frac{k_A - c\,k_B}{1 - c^2}\,\hat{\mathbf{n}}_A
+\mathbf{E} = e\,\hat{\mathbf{x}} + \frac{k_A - c\,k_B}{1 - c^2}\,\hat{\mathbf{n}}_A
 + \frac{k_B - c\,k_A}{1 - c^2}\,\hat{\mathbf{n}}_B ,
 $$
 
@@ -1185,6 +1190,146 @@ unchanged along it.
   the end positions, and τ moves the side's surface; the side is then no flat wrap in any case.
 - Scaling strengths changes a side's profile, by a fraction of $\ell$ that grows with how far the
   sides' $\cos\theta\cos\phi$ differ: 0.022 mm at $\ell$ = 50 mm for angles of 3° and 15°.
+- One $\mathbf{E}$ needs $e_A = e_B$. With $\ell$ = 50.99 mm, $K$ = 0.5 and angles of −2° and −5°,
+  $e_A$ = 0.890 mm and $e_B$ = 2.222 mm, so no curve shared by both sides fits both (§4.6).
+
+### 4.6 The corner where two sides meet
+
+Where two sides leave a sharp point as set, the curve along which their surfaces meet, how it is
+found, and its derivatives at the station.
+
+#### Problem Statement
+
+Two sides A and B of a lofted span meet at a sharp point $\mathbf{C}$ of each station's section.
+Each side is a surface $\mathbf{S}_X(u, \sigma)$, $X \in \{A, B\}$, built from its own lengthwise
+curves: $u \in [0, 1]$ runs along the span and σ around the side, each a polynomial in $u$ of degree
+5 (the quintic Hermite curve through the two stations' points, first derivatives $\mathbf{D}$ and
+second derivatives $\mathbf{E}$). $\hat{\mathbf{x}}$ is the unit vector along the body, $x$ (m) the
+place along it, $x_0$ and $x_1 = x_0 + L$ the stations' places, and $L$ (m) the span's length. Find
+the corner curve $\mathbf{K}(x)$, $x_0 \le x \le x_1$: the point that lies on both surfaces at each
+place $x$. For sides that are flat wraps, find it in closed form, with its first and second
+derivatives by $x$ at the station.
+
+A side is a flat wrap when it is straight at both stations and parallel between them with the same
+controls all along it. It is then one profile $(x(u), \nu(u))$ swept along the side's straight line,
+ν (m) being the distance across the body along the side's outward unit normal $\hat{\mathbf{n}}_X$,
+which lies in the section's plane. At the station the profile leaves with $x' = a$, the common
+speed along the body (m), $\nu' = s_X = a\tan\theta_X$, $x'' = e_X = -\ell K_X\sin\theta_X$ and
+$\nu'' = k_X = \ell K_X\cos\theta_X$, primes being derivatives by $u$, $\theta_X$ (rad) the side's
+angle, $K_X$ its curvature and $\ell$ (m) the station's length scale. φ (rad) is the angle between the
+two normals, $c = \hat{\mathbf{n}}_A\cdot\hat{\mathbf{n}}_B = \cos\varphi$.
+
+#### Derivation
+
+**In general.** At a place $x_i$ the unknowns are the two sides' parameters
+$\mathbf{v} = (u_A, \sigma_A, u_B, \sigma_B)$, and the conditions are four: the two points coincide,
+three equations, and lie at $x_i$, one more,
+
+$$
+\mathbf{F}(\mathbf{v}) =
+\begin{pmatrix}
+\mathbf{S}_A(u_A, \sigma_A) - \mathbf{S}_B(u_B, \sigma_B) \\
+\mathbf{S}_A(u_A, \sigma_A)\cdot\hat{\mathbf{x}} - x_i
+\end{pmatrix} = \mathbf{0}.
+$$
+
+Newton's method steps $\mathbf{v} \leftarrow \mathbf{v} - \mathbf{J}^{-1}\mathbf{F}$ with the Jacobian
+
+$$
+\mathbf{J} =
+\begin{pmatrix}
+\partial_u\mathbf{S}_A & \partial_\sigma\mathbf{S}_A & -\partial_u\mathbf{S}_B & -\partial_\sigma\mathbf{S}_B \\
+\partial_u\mathbf{S}_A\cdot\hat{\mathbf{x}} & \partial_\sigma\mathbf{S}_A\cdot\hat{\mathbf{x}} & 0 & 0
+\end{pmatrix}.
+$$
+
+Its first three rows have rank 3 exactly when the two tangent planes are distinct, that is when the
+surfaces cross rather than touch; the last row is independent of them exactly when the meeting line
+of the two tangent planes is not in the plane $x = x_i$. Under both conditions $\mathbf{J}$ is
+invertible and the iteration converges quadratically from a start near the root, such as the root
+at the neighboring place.
+
+**On flat wraps.** At the place $x$, side X's points in the section's plane are those $\mathbf{p}$
+(measured from the sections' common reference) with $\mathbf{p}\cdot\hat{\mathbf{n}}_X = \nu_X(x)$,
+where $\nu_X(x)$ is the profile read at the parameter $u$ where $x(u) = x$. The corner solves both:
+
+$$
+\mathbf{p}\cdot\hat{\mathbf{n}}_A = \nu_A(x), \qquad \mathbf{p}\cdot\hat{\mathbf{n}}_B = \nu_B(x).
+$$
+
+With $\mathbf{p} = \alpha\,\hat{\mathbf{n}}_A + \beta\,\hat{\mathbf{n}}_B$ this is §4.5's system,
+
+$$
+\mathbf{p}(x) = \frac{\nu_A(x) - c\,\nu_B(x)}{1 - c^2}\,\hat{\mathbf{n}}_A
++ \frac{\nu_B(x) - c\,\nu_A(x)}{1 - c^2}\,\hat{\mathbf{n}}_B ,
+$$
+
+linear in the two profiles, so each derivative of $\mathbf{p}$ by $x$ is the same combination of the
+profiles' derivatives by $x$. Along a profile, by the chain rule,
+
+$$
+\frac{d\nu}{dx} = \frac{\nu'}{x'}, \qquad
+\frac{d^2\nu}{dx^2} = \frac{d}{du}\!\left(\frac{\nu'}{x'}\right)\frac{1}{x'}
+= \frac{\nu''x' - \nu'x''}{x'^3}.
+$$
+
+At the station, substituting $x' = a$, $\nu' = a\tan\theta$, $x'' = -\ell K\sin\theta$ and
+$\nu'' = \ell K\cos\theta$:
+
+$$
+\frac{d\nu}{dx} = \tan\theta, \qquad
+\frac{d^2\nu}{dx^2} = \frac{\ell K\cos\theta\cdot a + a\tan\theta\cdot\ell K\sin\theta}{a^3}
+= \frac{\ell K}{a^2}\left(\cos\theta + \frac{\sin^2\theta}{\cos\theta}\right)
+= \frac{\ell K}{a^2\cos\theta}.
+$$
+
+The corner's first derivative by $x$ thus has the part $\tan\theta_X = s_X/a$ along each normal: it is
+§4.5's shared $\mathbf{D}$ divided by $a$, so the corner leaves the station along that direction. Its
+second derivative has the part $\ell K_X/(a^2\cos\theta_X)$ along each normal, whatever $e_A$ and
+$e_B$ are.
+
+**Why the curve is not a NURBS curve in general.** $\nu_X(x) = \nu_X(u_X(x))$, where $u_X(x)$
+inverts the quintic $x_X(u)$. The inverse of a polynomial of degree 5 is not rational in general, so
+neither is $\mathbf{p}(x)$, and no reparameterization makes both sides' readings polynomial at once
+unless $x_A(u) = x_B(u)$ for all $u$. That is the case $e_A = e_B$ (with the speeds already equal),
+where the shared lengthwise curve of §4.5 is the corner.
+
+#### Parameterization
+
+$$
+\mathbf{K}(x) = x\,\hat{\mathbf{x}} + \mathbf{p}(x), \qquad
+\left.\frac{d\mathbf{K}}{dx}\right|_{x_0} = \hat{\mathbf{x}} + \frac{\tan\theta_A - c\tan\theta_B}{1 - c^2}\,\hat{\mathbf{n}}_A
++ \frac{\tan\theta_B - c\tan\theta_A}{1 - c^2}\,\hat{\mathbf{n}}_B ,
+$$
+
+$$
+\left.\frac{d^2\mathbf{K}}{dx^2}\right|_{x_0} = \frac{b_A - c\,b_B}{1 - c^2}\,\hat{\mathbf{n}}_A
++ \frac{b_B - c\,b_A}{1 - c^2}\,\hat{\mathbf{n}}_B ,
+\qquad b_X = \frac{\ell K_X}{a^2\cos\theta_X} .
+$$
+
+**Example.** A 100 mm square tapering to an 80 mm one over 50 mm, $\ell$ = 50.99 mm, the top at
+$\theta$ = −2° and the side at −5°, $K$ = 0.5, strengths 1: $a$ = 50.88 mm, $b_\mathrm{top}$ =
+0.009855 mm⁻¹ and $b_\mathrm{side}$ = 0.009887 mm⁻¹, and with $c = 0$ the corner's second derivative
+by $x$ is $0.009855\,\hat{\mathbf{n}}_\mathrm{top} + 0.009887\,\hat{\mathbf{n}}_\mathrm{side}$ mm⁻¹.
+
+#### Bounds and Degenerate Cases
+
+- *Sensitivity.* Moving side B by δ (m) along its normal changes $\nu_B$ by δ and moves the corner by
+  $\delta\,(\hat{\mathbf{n}}_B - c\,\hat{\mathbf{n}}_A)/(1 - c^2)$, of length
+  $\delta\sqrt{1 - c^2}/(1 - c^2) = \delta/\sin\varphi$. It is δ at φ = 90°, 5.8 δ at φ = 10° and 22.9 δ
+  at φ = 2.5°, and unbounded as φ → 0 or φ → π, where the sides are parallel and the solve fails.
+- *A side used up.* A side between two sharp points, its corners $\mathbf{K}_1(x)$ and
+  $\mathbf{K}_2(x)$, has width $(\mathbf{K}_2(x) - \mathbf{K}_1(x))\cdot\hat{\mathbf{t}}$ along its
+  tangent $\hat{\mathbf{t}}$. Where that is not positive the corners have crossed and the sides do not
+  bound a solid.
+- *Newton's method* needs the two surfaces to cross, $\sin\varphi > 0$ at the corner, and the corner
+  curve not to lie in a plane $x$ = constant, which holds while every lengthwise curve runs forward,
+  $x'(u) > 0$.
+- *A fitted curve.* A B-spline interpolating the corner at $n$ places equally spaced in $x$, at the
+  parameters $(x_i - x_0)/L$, converges to $\mathbf{K}$ as $n$ grows: in the spans measured with
+  quintic sides its distance from both surfaces fell from 2.3 × 10⁻⁸ m at $n$ = 101 to 2.1 × 10⁻¹² m at
+  $n$ = 401.
 
 ---
 

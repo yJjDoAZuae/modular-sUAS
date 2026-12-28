@@ -401,10 +401,10 @@ the cowls quietly excluded.
       radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
       authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). Decided 2026-12-18: every
       OpenVSP cross-section type is supported at a station, replacing the deferral of the
-      superellipse. The questions still open, OQ-DES-OML71 to OQ-DES-OML103 except OQ-DES-OML74, are listed in
+      superellipse. The questions still open, OQ-DES-OML72 to OQ-DES-OML104 except OQ-DES-OML74, and OQ-DES-OML106, are listed in
       [oml.md](design/oml.md#open-questions) with what each blocks: the section types not yet built
       (72, 73, 75), details of the loft beside square corners, rectangles and partly set stations
-      (71, 76 to 78), the airfoils and bodies of revolution at their limits (80 to 87), and what an
+      (76 to 78, 104, 106), the airfoils and bodies of revolution at their limits (80 to 87), and what an
       export writes where OpenVSP cannot hold the definition as it stands (79, 88 to 92),
       creases and spirals that the check of every combination found (93 to 98), what the check asks of direction at a narrowing
       corner (99), a side the corners use up (100), and a Cobra whose section exponent passes 2 or leaves 1 (101, 102).
@@ -420,8 +420,11 @@ the cowls quietly excluded.
       separate solids (IP-OML-68, done); every segment is placed by a location and a rotation,
       optionally relative to a parent segment, so that an airframe can be assembled from placed
       pieces (IP-OML-69, done); and a round run of circles takes every end cap (IP-OML-66, done).
+      Two were decided 2026-12-28: where two sides meet at a sharp point, each is built as its
+      controls set it and the corner is where they meet (OQ-DES-OML71; IP-OML-73, to do), and a
+      shell's wall at a sharp point is each side eroded on its own (OQ-DES-OML105; IP-OML-119, to do).
 
-      **Delivered for today's shapes, 83 of 118 items:** the definition file and its schema, a list
+      **Delivered for today's shapes, 84 of 121 items:** the definition file and its schema, a list
       of segments each holding its copies; the import and export of today's model with its
       analysis tessellation, carrying each segment as a component and its copies as OpenVSP's
       symmetry flags; the FreeCAD solid, every segment with its copies fused into one (the views

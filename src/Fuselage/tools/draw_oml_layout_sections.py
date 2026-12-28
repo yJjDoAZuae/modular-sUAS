@@ -1,16 +1,17 @@
-"""The section-type figures of `doc/design/oml.md`'s open questions on layout.
+"""The section-type figures of `doc/design/oml.md`'s layout of sharp points and open questions.
 
-  * `sharp_point_second_derivative.svg` (OQ-DES-OML71) -- a square corner, each side's
-    lengthwise curve side-on with its first and second derivatives, and the part of the second
-    derivative along the body under each alternative; and alternative 5's corner, where the two
-    sides' profiles cross.
-  * `sharp_point_stress.svg` (OQ-DES-OML71) -- the shapes of the stress study, why a shallow or
-    sharp corner magnifies a change in either face, and why an inward offset of a sharp corner is
-    an intersection under every alternative.
-  * `direct_corner_edge.svg` (OQ-DES-OML71) -- alternative 5's corner edge built directly: the
-    corner solved exactly at places along the body, each side's patch bounded by the curve
-    through those points, and how far the edge lies from both faces against the number of points,
-    from `doc/data/oml71_edge_tolerance.csv`.
+  * `sharp_point_second_derivative.svg` (§3.3, decided under OQ-DES-OML71) -- a square corner,
+    each side's lengthwise curve side-on with its first and second derivatives, and the corner
+    where the two sides' profiles cross.
+  * `sharp_point_stress.svg` (§3.3) -- the shapes the construction was measured on, and why a
+    shallow or sharp corner magnifies a change in either face.
+  * `direct_corner_edge.svg` (§3.3) -- a corner edge built directly: the corner solved exactly at
+    places along the body, each side's patch bounded by the curve through those points, and how
+    far the edge lies from both faces against the number of points, from
+    `doc/data/oml71_edge_tolerance.csv`.
+  * `collapsed_corner.svg` (OQ-DES-OML106) -- a corner patch collapsed at a square corner facing a
+    rounded one: what its curves take at the point under each alternative, and its section near the
+    point, from `doc/data/oml106_fold_section.csv`.
   * `general_section_types.svg` (OQ-DES-OML72) -- OpenVSP's general fuselage, file and
     pilot-view sections, sampled from OpenVSP.
   * `rounded_joint.svg` (OQ-DES-OML73) -- OpenVSP's round of a joint between two curved
@@ -72,7 +73,7 @@ def _page(w: float, h: float, title: str) -> Svg:
 #: leave at -2 deg, the sides at -5 deg, and every side has curvature strength K = 0.5.
 SHARP_SPAN_MM, SHARP_HALF_CHANGE_MM = 50.0, 10.0
 SHARP_TOP_DEG, SHARP_SIDE_DEG, SHARP_K = -2.0, -5.0, 0.5
-#: Where along the span panel D reads the two profiles (mm from the 100 mm station).
+#: Where along the span panel C reads the two profiles (mm from the 100 mm station).
 SHARP_AT_MM = 15.0
 
 
@@ -89,16 +90,6 @@ def e_along_mm(theta_deg: float, k: float = SHARP_K) -> float:
 def e_normal_mm(theta_deg: float, k: float = SHARP_K) -> float:
     """The part of E along the side's normal: l K cos(theta)."""
     return sharp_length_mm() * k * math.cos(math.radians(theta_deg))
-
-
-def mean_along_mm() -> float:
-    """Alternative 1's shared part: the mean over the four joined sides, two at each angle."""
-    return (e_along_mm(SHARP_TOP_DEG) + e_along_mm(SHARP_SIDE_DEG)) / 2
-
-
-def tipped_deg(theta_deg: float) -> float:
-    """How far E is tipped off the normal once its part along the body is the mean."""
-    return math.degrees(math.atan2(mean_along_mm(), e_normal_mm(theta_deg)))
 
 
 def _hermite5(s: np.ndarray) -> np.ndarray:
@@ -128,14 +119,28 @@ def side_profile_mm(theta_deg: float, count: int = 201) -> np.ndarray:
 
 
 def nu_at_mm(theta_deg: float, x_mm: float) -> float:
-    """Where a side is, across the body, at the place x along it: its profile read at x, which
-    is what alternative 5 gives the corner."""
+    """Where a side is, across the body, at the place x along it: its profile read at x. The
+    corner lies at the top's height and the side's width read so."""
     prof = side_profile_mm(theta_deg, 4001)
     return float(np.interp(x_mm, prof[:, 0], prof[:, 1]))
 
 
+def station_speed_mm() -> float:
+    """The joined sides' common speed along the body, the mean of l S cos(theta) with S = 1."""
+    speeds = [math.cos(math.radians(d)) for d in (SHARP_TOP_DEG, SHARP_SIDE_DEG)]
+    return sharp_length_mm() * sum(speeds) / 2
+
+
+def profile_bend_per_mm(theta_deg: float, k: float = SHARP_K) -> float:
+    """How fast a side's slope across the body changes along it as it leaves the station,
+    d2 nu / dx2 = l K / (a^2 cos theta): its profile's second derivative by x, from D and E. At a
+    square corner it is also the corner's, along that side's normal."""
+    a = station_speed_mm()
+    return sharp_length_mm() * k / (a * a * math.cos(math.radians(theta_deg)))
+
+
 def fig_sharp_point_second_derivative(out: Path) -> Path:
-    svg = _page(900, 1300, "The second derivative at a sharp point")
+    svg = _page(900, 980, "The second derivative at a sharp point")
     svg.text((20, 26), "A. A station with square corners, seen looking along the body", "klbl")
     x0, y0, a = 60.0, 80.0, 140.0
     svg.path([(x0, y0), (x0 + a, y0), (x0 + a, y0 + a), (x0, y0 + a)], "ink thick", close=True)
@@ -205,49 +210,10 @@ def fig_sharp_point_second_derivative(out: Path) -> Path:
         step=16,
     )  # fmt: skip
 
-    top, side, mean = e_along_mm(SHARP_TOP_DEG), e_along_mm(SHARP_SIDE_DEG), mean_along_mm()
-    svg.text((20, 596), f"C. The part of E along x at C, in mm, for the worked example (top "
-             f"{SHARP_TOP_DEG:g}°, sides {SHARP_SIDE_DEG:g}°, K = {SHARP_K:g}, ℓ = "
-             f"{sharp_length_mm():.2f} mm)", "klbl")  # fmt: skip
-    scale = Axes(svg, (200, 620, 620, 210), (0.0, 2.5), (0.0, 1.0))
-    rows = (
-        ("As set (no shared E)", (top, side), ""),
-        ("1. Mean part along x", (mean, mean), "each side's part along its normal kept"),
-        ("2. Each curvature scaled", (mean, mean),
-         f"K of the top ×{mean / top:.2f}, of the side ×{mean / side:.2f}"),
-        ("3. No part along x", (0.0, 0.0), "each side's part along its normal kept"),
-        ("4. Refused", None, "the station is refused, naming it and the two sides: no body is built"),
-        ("5. Sides meet", (top, side), "each side as set, with no shared E: the edge is where the sides meet (D)"),
-    )  # fmt: skip
-    for i, (name, parts, note) in enumerate(rows):
-        y = 631 + 42 * i
-        svg.text((20, y + 4), name, "klbl" if i == 0 else "lbl")
-        if parts is None:
-            svg.text((scale.x(0), y + 4), note, "lbl")
-            continue
-        svg.line((scale.x(0), y), (scale.x(2.5), y), "axis")
-        t, s = parts
-        if t == s:
-            svg.dot((scale.x(t), y), "hpurple", 6)
-            svg.text((scale.x(t) + 10, y - 8), f"{t:.3f} for both", "nclbl")
-            svg.text((scale.x(t) + 10, y + 16), note, "lbl")
-        else:
-            svg.dot((scale.x(t), y), "hteal", 6)
-            svg.text((scale.x(t), y - 10), f"top {t:.3f}", "plbl", "middle")
-            svg.dot((scale.x(s), y), "hred", 6)
-            svg.text((scale.x(s), y - 10), f"side {s:.3f}", "gclbl", "middle")
-            if note:
-                svg.text((scale.x(0), y + 18), note, "lbl")
-    y = 631 + 42 * len(rows) - 12
-    for v in (0, 0.5, 1, 1.5, 2, 2.5):
-        svg.line((scale.x(v), y - 4), (scale.x(v), y + 4), "axis")
-        svg.text((scale.x(v), y + 18), f"{v:g}", "lbl", "middle")
-    svg.text((scale.x(2.5) + 26, y + 18), "mm", "lbl")
-
-    svg.text((20, 916), "D. Alternative 5: each side keeps its own profile, and the corner is "
-             "where the two sides cross", "klbl")  # fmt: skip
+    svg.text((20, 596), "C. Each side keeps its own profile, and the corner is where the two "
+             "sides cross", "klbl")  # fmt: skip
     at = SHARP_AT_MM
-    plot = Axes(svg, (90, 966, 380, 190), (0.0, SHARP_SPAN_MM), (39.0, 51.0))
+    plot = Axes(svg, (90, 646, 380, 190), (0.0, SHARP_SPAN_MM), (39.0, 51.0))
     plot.axes((0, 10, 20, 30, 40, 50), (40, 42, 44, 46, 48, 50),
               "x, along the body (mm)", "ν, across the body from the axis (mm)")  # fmt: skip
     plot.line((at, 39.0), (at, 51.0), "ghost")
@@ -264,7 +230,7 @@ def fig_sharp_point_second_derivative(out: Path) -> Path:
                     anchor="start")  # fmt: skip
 
     lo, hi = 47.4, 49.6
-    sec = Axes(svg, (610, 966, 190, 190), (lo, hi), (lo, hi))
+    sec = Axes(svg, (610, 646, 190, 190), (lo, hi), (lo, hi))
     sec.axes((47.5, 48.5, 49.5), (47.5, 48.5, 49.5), "across, toward the side (mm)",
              f"up, toward the top (mm), at x = {at:g} mm")  # fmt: skip
     sec.line((lo, nt), (ns, nt), "teal thick")
@@ -274,13 +240,13 @@ def fig_sharp_point_second_derivative(out: Path) -> Path:
     svg.dot(sec.at(ns, nt), "dotk", 4)
     svg.text((sec.x(ns) + 8, sec.y(nt) - 8), "corner", "klbl")
     svg.notes(
-        (20, 1222),
+        (20, 902),
         ("Left: the top's and the side's profiles, each as its own controls set it. Right: the "
          "section at x = 15 mm, near its corner:",
          "the top is the teal line at the top's height, the side the red line at the side's "
          "width, and the corner is where they cross.",
-         "Alternatives 1 to 3 instead make the edge one lengthwise curve that both sides share, "
-         "which needs one part of E along x."),
+         "One lengthwise curve shared by both sides could have only one part of E along x; the "
+         "sides as set have two, so the edge is not one."),
         step=16,
     )  # fmt: skip
     return svg.save(out, "sharp_point_second_derivative.svg")
@@ -343,7 +309,7 @@ def meeting_shift(delta: float, turn_deg: float) -> float:
 
 
 def fig_sharp_point_stress(out: Path) -> Path:
-    svg = _page(900, 1000, "The alternatives at sharp points over a range of shapes")
+    svg = _page(900, 720, "Sharp points over a range of shapes")
     svg.text((20, 26), "A. The shapes studied, seen looking along the body: the first station "
              "solid, the second dashed (mm, not to one scale)", "klbl")  # fmt: skip
     for k, (name, first, second) in enumerate(stress_outlines()):
@@ -392,35 +358,12 @@ def fig_sharp_point_stress(out: Path) -> Path:
          "by δ moves their meeting line",
          f"by δ / sin τ along the other face: by δ at a square corner, by {meeting_shift(1, 10):.1f} "
          f"δ at the 170° ridge and by {meeting_shift(1, 160):.1f} δ at the 20° point.",
-         "So at a shallow or a sharp corner, alternative 5's edge follows a change in either side's "
-         "controls further, and",
-         "alternative 1's shared corner lies further from where the two sides, as set, would "
-         "meet."),
+         "So at a shallow or a sharp corner, the corner edge follows a change in either side's "
+         "controls further. That is",
+         "where the two sides as set meet, not an error of the construction."),
         step=17,
     )  # fmt: skip
 
-    svg.text((20, 726), "C. An inward offset of a sharp corner, as a skin of thickness t has: "
-             "the offset faces meet along their intersection", "klbl")  # fmt: skip
-    px, py, side, th = 80.0, 784.0, 190.0, 26.0
-    svg.path([(px, py), (px + side, py), (px + side, py + side)], "ink thick")
-    svg.path([(px, py + th), (px + side - th, py + th), (px + side - th, py + side)], "teal thick")
-    svg.dot((px + side, py), "dotk", 4)
-    svg.text((px + side + 8, py - 4), "outer corner", "klbl")
-    svg.dot((px + side - th, py + th), "hteal", 4)
-    svg.text((px + side - th - 8, py + th + 18), "inner corner", "plbl", "end")
-    svg.line((px + 40, py), (px + 40, py + th), "ink thin")
-    svg.text((px + 46, py + th - 8), "t", "klbl")
-    svg.notes(
-        (330, 794),
-        ("Seen looking along the body. Each inner face is its outer face moved inward by t,",
-         "square to itself. At a sharp corner the two inner faces no longer share any curve,",
-         "so the inner corner edge is always the curve where they meet, found by the kernel",
-         "and held as a fitted B-spline, under every alternative. Alternative 1's shared",
-         "lengthwise curve makes only the outer edge exact; its inner edge is fitted as",
-         "alternative 5's is. Measured in FreeCAD on nine of the spans, offset 2 mm inward:",
-         "every inner corner edge, under both, was a B-spline of degree 6 to 8."),
-        step=17,
-    )  # fmt: skip
     return svg.save(out, "sharp_point_stress.svg")
 
 
@@ -450,7 +393,7 @@ def edge_deviations(
 
 
 def fig_direct_corner_edge(out: Path) -> Path:
-    svg = _page(900, 800, "alternative 5's corner edge built directly through exact points")
+    svg = _page(900, 800, "A corner edge built directly through exact points")
 
     svg.text((20, 26), "A. Looking along the body at one place x: where the corner is", "klbl")
     c = (230.0, 130.0)
@@ -528,12 +471,171 @@ def fig_direct_corner_edge(out: Path) -> Path:
         svg.text((chart.right + 8, chart.y(y) + dy), name, lcls)
     svg.notes(
         (20, 770),
-        ("The kernel's tolerance, 0.0001 mm, is what alternative 1's exact edges are held at. Below it "
-         "the edge is held at it too,",
+        ("The kernel's tolerance, 0.0001 mm, is what an exact edge shared by two faces is held at. "
+         "Below it the edge is held at it too,",
          "and FreeCAD's full check is clean. The deviation falls fastest from 100 to 200 points."),
         step=16,
     )  # fmt: skip
     return svg.save(out, "direct_corner_edge.svg")
+
+
+# ---------------------------------------------------------------- OML106
+#: Where OQ-DES-OML106's section is cut: 1 mm along the body from the sharp point.
+COLLAPSED_CUT_MM = 1.0
+#: Its worked example: the square station's half width, the round station's, and its corner radius.
+COLLAPSED_HALF_MM = (50.0, 40.0, 10.0)
+#: The window of its section plots, (y, z) ranges in micrometers from the point.
+FOLD_WINDOW_UM = ((-96.0, -86.0), (-44.0, -34.0))
+
+
+def smoothstep(f: float) -> float:
+    """The corner spread's quintic, 0 at 0 and 1 at 1 with no slope or bend at either end."""
+    return f * f * f * (10.0 - 15.0 * f + 6.0 * f * f)
+
+
+def collapsed_e_along_mm(alternative: int, f: float) -> float:
+    """The part along the body of the second derivative that the corner patch's curve at `f`
+    takes at the sharp point, under OQ-DES-OML106's alternative 1, 2 or 3, for the worked example;
+    f runs across the patch from the top's edge (0) to the side's (1)."""
+    top, side = e_along_mm(SHARP_TOP_DEG), e_along_mm(SHARP_SIDE_DEG)
+    if alternative == 3:
+        return (top + side) / 2
+    return top + (side - top) * smoothstep(f)
+
+
+def collapsed_e_plane_mm(alternative: int, f: float) -> float:
+    """The length of the part in the station's plane of that second derivative at a square corner,
+    whose two normals are square to each other: spread from each side's own under alternative 1,
+    the one in both sides' surfaces under 2 and 3."""
+    top, side = e_normal_mm(SHARP_TOP_DEG), e_normal_mm(SHARP_SIDE_DEG)
+    if alternative == 1:
+        s = smoothstep(f)
+        return math.hypot((1 - s) * top, s * side)
+    return math.hypot(top, side)
+
+
+def fold_section(recs: list[dict[str, str]]) -> dict[str, list[tuple[float, float]]]:
+    """From oml106_fold_section.csv: each alternative's section (y, z) in micrometers from the
+    point, and the top's and the side's lines as one-value lists under their names."""
+    out: dict[str, list[tuple[float, float]]] = {}
+    for r in recs:
+        y = 1000 * float(r["y_mm"]) if r["y_mm"] else math.nan
+        z = 1000 * float(r["z_mm"]) if r["z_mm"] else math.nan
+        out.setdefault(r["alternative"], []).append((y, z))
+    return out
+
+
+def fig_collapsed_corner(out: Path) -> Path:
+    svg = _page(900, 1050, "A corner patch that collapses at a square corner")
+
+    svg.text((20, 26), "A. A square corner at one station facing a rounded one at the next, seen "
+             "looking along the body", "klbl")  # fmt: skip
+    k = 2.2  # page units per mm
+    cx, cy = 150.0, 165.0
+
+    def page(y: float, z: float) -> tuple[float, float]:
+        return (cx + k * y, cy - k * z)
+
+    h, rh, r = COLLAPSED_HALF_MM
+    c = rh - r  # the round corner's center, on the diagonal
+    svg.path([page(a * h, b * h) for a, b in ((1, -1), (1, 1), (-1, 1), (-1, -1))], "ink thick",
+             close=True)  # fmt: skip
+    quarter = math.pi / 2
+    rounded = [
+        p
+        for a, b, start in ((1, 1, quarter), (1, -1, 0.0), (-1, -1, -quarter), (-1, 1, 2 * quarter))
+        for p in arc_points((a * c, b * c), r, start, start - quarter, 16)
+    ]
+    svg.path([page(*p) for p in rounded], "ink dash", close=True)
+    arc = arc_points((c, c), r, quarter, 0.0, 16)
+    svg.polygon([page(*p) for p in [(h, h), (c, rh), *map(tuple, arc), (rh, c)]], "face1")
+    for edge in ((c, rh), (rh, c)):
+        svg.line(page(h, h), page(*edge), "ink thin")
+    corner = page(h, h)
+    svg.dot(corner, "dotk", 4)
+    svg.text((corner[0] + 8, corner[1] - 6), "C", "klbl")
+    svg.text((page(0.0, h)[0], corner[1] - 6), "top", "plbl", "middle")
+    svg.text((corner[0] + 8, page(h, 0.0)[1]), "side", "gclbl")
+    svg.notes(
+        (400, 70),
+        ("Solid: a 100 mm square with square corners. Dashed: the next station, an",
+         "80 mm square with corners of 10 mm, 50 mm further on. Shaded: the corner",
+         "patch, the surface between the top and the side over the span. At the",
+         "square station it collapses to the point C: every one of its lengthwise",
+         "curves starts at C. Its two edges are the top's and the side's own",
+         "lengthwise curves at the corner, so the top and the side never meet along",
+         "the span. All the patch's curves leave C with one first derivative D,",
+         "shared by both sides (decided). Today they share one second derivative E",
+         "too, which needs both sides' parts of E along the body to be equal."),
+        step=17,
+    )  # fmt: skip
+
+    svg.text((20, 330), "B. What the patch's curves take at C, across the patch from the top's "
+             "edge to the side's (worked example, mm)", "klbl")  # fmt: skip
+    fs = np.linspace(0.0, 1.0, 101)
+    styles = {1: ("teal", "plbl"), 2: ("purple", "nclbl"), 3: ("red", "gclbl")}
+    left = Axes(svg, (90, 372, 300, 170), (0.0, 1.0), (0.6, 2.4))
+    left.axes((0, 0.5, 1), (0.8, 1.2, 1.6, 2.0, 2.4), "across the patch, f",
+              "part of E along the body (mm)")  # fmt: skip
+    for alt, label, at_f, dx, dy in (
+        (1, "1 and 2: spread", 0.7, 10, 18),
+        (3, "3: the mean", 0.12, 0, -10),
+    ):
+        cls, lcls = styles[alt]
+        left.series(fs, [collapsed_e_along_mm(alt, f) for f in fs], f"{cls} thick")
+        svg.text((left.x(at_f) + dx, left.y(collapsed_e_along_mm(alt, at_f)) + dy), label, lcls)
+    for f, name in ((0.0, "the top's own"), (1.0, "the side's own")):
+        v = collapsed_e_along_mm(1, f)
+        svg.dot(left.at(f, v), "dotk", 3.5)
+        svg.text((left.x(f) + (8 if f == 0 else -8), left.y(v) + (16 if f == 0 else -10)),
+                 f"{name}: {v:.3f}", "klbl", "start" if f == 0 else "end")  # fmt: skip
+    right = Axes(svg, (530, 372, 300, 170), (0.0, 1.0), (10.0, 40.0))
+    right.axes((0, 0.5, 1), (10, 20, 30, 40), "across the patch, f",
+               "part of E in the station's plane, length (mm)")  # fmt: skip
+    for alt, label, at in (
+        (1, "1: spread from each side's own", 13.0),
+        (2, "2 and 3: one shared", 37.0),
+    ):
+        cls, lcls = styles[alt]
+        right.series(fs, [collapsed_e_plane_mm(alt, f) for f in fs], f"{cls} thick")
+        svg.text((right.x(0.05), right.y(at)), label, lcls)
+
+    recs = fold_section(data.rows(DATA_DIR / "oml106_fold_section.csv"))
+    top_z, side_y = recs["top line"][0][1], recs["side line"][0][0]
+    svg.text((20, 616), f"C. The patch cut {COLLAPSED_CUT_MM:g} mm along the body from C, with "
+             "every curvature −0.5 (micrometers from C)", "klbl")  # fmt: skip
+    for k_alt, (name, title) in enumerate(
+        (("A1", "Alternative 1: the outline crosses itself"),
+         ("A2", "Alternative 2: the patch joins the two sides"))
+    ):  # fmt: skip
+        ox = 90 + 440 * k_alt
+        (y0, y1), (z0, z1) = FOLD_WINDOW_UM
+        plot = Axes(svg, (ox, 684, 300, 230), (y0, y1), (z0, z1))
+        plot.axes(np.arange(y0, y1, 4), np.arange(z0, z1, 4), "y, toward the side",
+                  "z, toward the top")  # fmt: skip
+        svg.text((ox, 642), title, "klbl")
+        plot.line((y0, top_z), (side_y, top_z), "teal thick")
+        plot.line((side_y, top_z), (y1, top_z), "teal dash thin")
+        plot.line((side_y, z0), (side_y, top_z), "red thick")
+        plot.line((side_y, top_z), (side_y, z1), "red dash thin")
+        pts = recs[name]
+        plot.series([p[0] for p in pts], [p[1] for p in pts], "purple thick")
+        for y, z in (pts[0], pts[-1]):
+            svg.dot(plot.at(y, z), "dotk", 3)
+        left_x, bottom_y = plot.x(y0) + 12, plot.y(z0)
+        svg.text((left_x, plot.y(top_z) - 6), "the top", "plbl")
+        svg.text((plot.x(side_y) + 5, bottom_y - 12), "the side", "gclbl")
+        svg.text((left_x, bottom_y - 36), "inside", "lbl")
+        svg.text((left_x, bottom_y - 18), "the body", "lbl")
+    svg.notes(
+        (20, 985),
+        ("Solid lines: the top and the side as set, where the outline runs; dashed: their lines",
+         "carried past the corner. Purple: the patch's section, its ends (dots) on the top and on",
+         "the side. Under alternative 1 the patch's ends lie past the other side's line, so the",
+         "outline crosses itself; under alternative 2 the patch rounds the corner inside it."),
+        step=16,
+    )  # fmt: skip
+    return svg.save(out, "collapsed_corner.svg")
 
 
 # ---------------------------------------------------------------- OML72, OML73
@@ -1142,6 +1244,7 @@ def fig_free_form_quarters(out: Path) -> Path:
 FIGURES = (
     fig_sharp_point_second_derivative,
     fig_sharp_point_stress,
+    fig_collapsed_corner,
     fig_direct_corner_edge,
     fig_general_section_types,
     fig_rounded_joint,
