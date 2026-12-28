@@ -157,3 +157,18 @@ def test_sharp_point_meeting_shift_is_delta_over_sine():
     assert ds.meeting_shift(2.0, ds.STRESS_TURN_DEG) == pytest.approx(
         2 / math.sin(math.radians(15))
     )
+
+
+def test_direct_corner_edge_deviations_read_from_the_data():
+    """The figure's series are the measured edge deviations: the direct construction falls below
+    the kernel's 0.0001 mm tolerance by 101 points on every span, the general fuse does not reach
+    its declared 0.005 mm, and the L section's 401-point edge is the closest measured."""
+    recs = ds.data.rows(ds.DATA_DIR / "oml71_edge_tolerance.csv")
+    l_section, worst, fuse_dev, fuse_tol = ds.edge_deviations(recs)
+    assert [n for n, _ in l_section] == [26, 101, 201, 401]
+    assert [n for n, _ in worst] == [101, 201, 401]
+    assert all(d < 1e-4 for _, d in worst)
+    assert l_section[0][1] > 1e-4  # 26 points are too few
+    assert fuse_tol == pytest.approx(0.005)
+    assert fuse_dev < fuse_tol / 10
+    assert l_section[-1][1] == pytest.approx(1.79e-11, rel=0.01)

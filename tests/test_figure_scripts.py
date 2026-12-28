@@ -126,6 +126,7 @@ SCRIPTS = {
     ),
     "draw_oml_layout_sections": (
         "cusp_tips.svg",
+        "direct_corner_edge.svg",
         "free_form_quarters.svg",
         "general_section_types.svg",
         "rounded_joint.svg",

@@ -899,6 +899,10 @@
    "reason": "a share of the chord, as the airfoil's published definition counts x",
    "unit": "none"
   },
+  "draw_oml_layout_sections.DATA_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
   "draw_oml_layout_sections.ELI_HANDLE": {
    "reason": "Code-Eli's handle factor for each half of its round",
    "unit": "none"
@@ -4603,7 +4607,7 @@
    "reason": "page lengths, and chart ranges and label offsets in chord fractions, in a declared presentation module"
   },
   "draw_oml_layout_sections": {
-   "allowed": 74,
+   "allowed": 101,
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' units, in a declared presentation module"
   },
   "draw_oml_layout_spans": {
@@ -4639,7 +4643,7 @@
    "reason": "page geometry, view directions and camera placement in a declared presentation module; the bodies it draws come from the study modules in meters and leave this module in millimeters only in the FreeCAD scene"
   },
   "draw_oml_use": {
-   "allowed": 14,
+   "allowed": 22,
    "reason": "page coordinates, page scales and label offsets in a declared presentation module"
   },
   "draw_oml_why": {

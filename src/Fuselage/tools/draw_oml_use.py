@@ -234,7 +234,8 @@ def fig_wall_erosion(out: Path) -> Path:
 
 # ---------------------------------------------------------------- OML105, the wall at a sharp point
 #: The figure's convex point and concave point: the angle inside the section at each.
-WALL_CONVEX_DEG, WALL_CONCAVE_DEG = 70.0, 250.0
+WALL_CONVEX_DEG = 70.0
+WALL_CONCAVE_DEG = 250.0
 
 
 def miter_depth(wall_m: float, inside_rad: float) -> float:

@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 800" role="img" preserveAspectRatio="xMidYMid meet"><title>alternative 5's corner edge built directly through exact points</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
+text.lbl   { font-family:monospace; font-size:11px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:11px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:11px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:11px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:11px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:11px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
+}
+</style>
+<text class="klbl" x="20.0" y="26.0" text-anchor="start">A. Looking along the body at one place x: where the corner is</text>
+<line class="ink thick" x1="50.00" y1="130.00" x2="230.00" y2="130.00"/>
+<line class="ink dash" x1="230.00" y1="130.00" x2="400.00" y2="130.00"/>
+<text class="klbl" x="60.0" y="120.0" text-anchor="start">side 1</text>
+<text class="lbl" x="300.0" y="120.0" text-anchor="start">side 1 extended</text>
+<line class="teal thick" x1="230.00" y1="130.00" x2="288.29" y2="223.29"/>
+<line class="teal dash" x1="230.00" y1="130.00" x2="177.01" y2="45.20"/>
+<text class="plbl" x="293.0" y="214.8" text-anchor="start">side 2</text>
+<text class="lbl" x="185.0" y="49.2" text-anchor="start">side 2 extended</text>
+<circle class="dotk" cx="230.00" cy="130.00" r="5.0"/>
+<text class="klbl" x="218.0" y="152.0" text-anchor="end">the corner at x</text>
+<text class="lbl" x="20.0" y="262.0" text-anchor="start">Each side's patch is exact, and extends past the</text>
+<text class="lbl" x="20.0" y="278.0" text-anchor="start">corner by evaluating its polynomial further. At each</text>
+<text class="lbl" x="20.0" y="294.0" text-anchor="start">of n places x along the body, Newton's method finds</text>
+<text class="lbl" x="20.0" y="310.0" text-anchor="start">the point both sides pass through, to 10⁻¹⁴ in</text>
+<text class="lbl" x="20.0" y="326.0" text-anchor="start">their parameters.</text>
+<text class="klbl" x="470.0" y="26.0" text-anchor="start">B. Seen from outside: the corner along the body</text>
+<path class="face1" d="M500.00,160.00 L509.00,161.49 L518.00,162.97 L527.00,164.42 L536.00,165.83 L545.00,167.20 L554.00,168.50 L563.00,169.73 L572.00,170.88 L581.00,171.94 L590.00,172.88 L599.00,173.72 L608.00,174.43 L617.00,175.02 L626.00,175.47 L635.00,175.77 L644.00,175.93 L653.00,175.93 L662.00,175.78 L671.00,175.47 L680.00,175.00 L689.00,174.37 L698.00,173.58 L707.00,172.63 L716.00,171.53 L725.00,170.27 L734.00,168.87 L743.00,167.32 L752.00,165.63 L761.00,163.82 L770.00,161.88 L779.00,159.84 L788.00,157.68 L797.00,155.43 L806.00,153.10 L815.00,150.70 L824.00,148.23 L833.00,145.72 L842.00,143.17 L851.00,140.59 L860.00,138.00 L860.00,62.00 L500.00,72.00 Z"/>
+<path class="face2" d="M500.00,160.00 L509.00,161.49 L518.00,162.97 L527.00,164.42 L536.00,165.83 L545.00,167.20 L554.00,168.50 L563.00,169.73 L572.00,170.88 L581.00,171.94 L590.00,172.88 L599.00,173.72 L608.00,174.43 L617.00,175.02 L626.00,175.47 L635.00,175.77 L644.00,175.93 L653.00,175.93 L662.00,175.78 L671.00,175.47 L680.00,175.00 L689.00,174.37 L698.00,173.58 L707.00,172.63 L716.00,171.53 L725.00,170.27 L734.00,168.87 L743.00,167.32 L752.00,165.63 L761.00,163.82 L770.00,161.88 L779.00,159.84 L788.00,157.68 L797.00,155.43 L806.00,153.10 L815.00,150.70 L824.00,148.23 L833.00,145.72 L842.00,143.17 L851.00,140.59 L860.00,138.00 L860.00,250.00 L500.00,256.00 Z"/>
+<path class="ink dash" d="M500.00,194.00 L509.00,195.49 L518.00,196.97 L527.00,198.42 L536.00,199.83 L545.00,201.20 L554.00,202.50 L563.00,203.73 L572.00,204.88 L581.00,205.94 L590.00,206.88 L599.00,207.72 L608.00,208.43 L617.00,209.02 L626.00,209.47 L635.00,209.77 L644.00,209.93 L653.00,209.93 L662.00,209.78 L671.00,209.47 L680.00,209.00 L689.00,208.37 L698.00,207.58 L707.00,206.63 L716.00,205.53 L725.00,204.27 L734.00,202.87 L743.00,201.32 L752.00,199.63 L761.00,197.82 L770.00,195.88 L779.00,193.84 L788.00,191.68 L797.00,189.43 L806.00,187.10 L815.00,184.70 L824.00,182.23 L833.00,179.72 L842.00,177.17 L851.00,174.59 L860.00,172.00"/>
+<path class="teal thick" d="M500.00,160.00 L509.00,161.49 L518.00,162.97 L527.00,164.42 L536.00,165.83 L545.00,167.20 L554.00,168.50 L563.00,169.73 L572.00,170.88 L581.00,171.94 L590.00,172.88 L599.00,173.72 L608.00,174.43 L617.00,175.02 L626.00,175.47 L635.00,175.77 L644.00,175.93 L653.00,175.93 L662.00,175.78 L671.00,175.47 L680.00,175.00 L689.00,174.37 L698.00,173.58 L707.00,172.63 L716.00,171.53 L725.00,170.27 L734.00,168.87 L743.00,167.32 L752.00,165.63 L761.00,163.82 L770.00,161.88 L779.00,159.84 L788.00,157.68 L797.00,155.43 L806.00,153.10 L815.00,150.70 L824.00,148.23 L833.00,145.72 L842.00,143.17 L851.00,140.59 L860.00,138.00"/>
+<circle class="dotk" cx="500.00" cy="160.00" r="3.2"/>
+<circle class="dotk" cx="536.00" cy="165.83" r="3.2"/>
+<circle class="dotk" cx="572.00" cy="170.88" r="3.2"/>
+<circle class="dotk" cx="608.00" cy="174.43" r="3.2"/>
+<circle class="dotk" cx="644.00" cy="175.93" r="3.2"/>
+<circle class="dotk" cx="680.00" cy="175.00" r="3.2"/>
+<circle class="dotk" cx="716.00" cy="171.53" r="3.2"/>
+<circle class="dotk" cx="752.00" cy="165.63" r="3.2"/>
+<circle class="dotk" cx="788.00" cy="157.68" r="3.2"/>
+<circle class="dotk" cx="824.00" cy="148.23" r="3.2"/>
+<circle class="dotk" cx="860.00" cy="138.00" r="3.2"/>
+<line class="ink thin" x1="500.00" y1="56.00" x2="500.00" y2="262.00"/>
+<text class="lbl" x="500.0" y="50.0" text-anchor="start">station</text>
+<line class="ink thin" x1="860.00" y1="56.00" x2="860.00" y2="262.00"/>
+<text class="lbl" x="860.0" y="50.0" text-anchor="end">next station</text>
+<text class="klbl" x="680.0" y="100.0" text-anchor="middle">side 1: its exact patch, bounded by the edge</text>
+<text class="klbl" x="680.0" y="236.0" text-anchor="middle">side 2: its exact patch, bounded by the edge</text>
+<text class="lbl" x="470.0" y="290.0" text-anchor="start">The corner edge (teal) is a curve through the n</text>
+<text class="lbl" x="470.0" y="306.0" text-anchor="start">corner points (dots). Each side keeps its exact patch,</text>
+<text class="lbl" x="470.0" y="322.0" text-anchor="start">bounded by the edge at each corner and by its straight</text>
+<text class="lbl" x="470.0" y="338.0" text-anchor="start">sides at the stations; the faces are sewn with the</text>
+<text class="lbl" x="470.0" y="354.0" text-anchor="start">end faces. Dashed: side 1's patch extended past the</text>
+<text class="lbl" x="470.0" y="370.0" text-anchor="start">corner, not kept. No general fuse is needed.</text>
+<text class="klbl" x="20.0" y="420.0" text-anchor="start">C. How far the edge lies from both faces, against the number of points along each corner (mm)</text>
+<line class="rule" x1="90.00" y1="702.00" x2="510.00" y2="702.00"/>
+<text class="lbl" x="81.2" y="706.4" text-anchor="end">10⁻¹²</text>
+<line class="rule" x1="90.00" y1="658.36" x2="510.00" y2="658.36"/>
+<text class="lbl" x="81.2" y="662.8" text-anchor="end">10⁻¹⁰</text>
+<line class="rule" x1="90.00" y1="614.73" x2="510.00" y2="614.73"/>
+<text class="lbl" x="81.2" y="619.1" text-anchor="end">10⁻⁸</text>
+<line class="rule" x1="90.00" y1="571.09" x2="510.00" y2="571.09"/>
+<text class="lbl" x="81.2" y="575.5" text-anchor="end">10⁻⁶</text>
+<line class="rule" x1="90.00" y1="527.45" x2="510.00" y2="527.45"/>
+<text class="lbl" x="81.2" y="531.9" text-anchor="end">10⁻⁴</text>
+<line class="rule" x1="90.00" y1="483.82" x2="510.00" y2="483.82"/>
+<text class="lbl" x="81.2" y="488.2" text-anchor="end">10⁻²</text>
+<line class="axis" x1="119.12" y1="702.00" x2="119.12" y2="707.00"/>
+<text class="lbl" x="119.1" y="722.9" text-anchor="middle">25</text>
+<line class="axis" x1="209.56" y1="702.00" x2="209.56" y2="707.00"/>
+<text class="lbl" x="209.6" y="722.9" text-anchor="middle">50</text>
+<line class="axis" x1="300.00" y1="702.00" x2="300.00" y2="707.00"/>
+<text class="lbl" x="300.0" y="722.9" text-anchor="middle">100</text>
+<line class="axis" x1="390.44" y1="702.00" x2="390.44" y2="707.00"/>
+<text class="lbl" x="390.4" y="722.9" text-anchor="middle">200</text>
+<line class="axis" x1="480.88" y1="702.00" x2="480.88" y2="707.00"/>
+<text class="lbl" x="480.9" y="722.9" text-anchor="middle">400</text>
+<line class="axis" x1="90.00" y1="702.00" x2="510.00" y2="702.00"/>
+<text class="lbl" x="300.0" y="746.0" text-anchor="middle">points along each corner</text>
+<text class="lbl" x="90.0" y="446.6" text-anchor="start">mm</text>
+<path class="teal" d="M124.23,516.42 L301.30,568.49 L391.09,647.45 L481.21,674.66"/>
+<circle class="hteal" cx="124.23" cy="516.42" r="4.0"/>
+<circle class="hteal" cx="301.30" cy="568.49" r="4.0"/>
+<circle class="hteal" cx="391.09" cy="647.45" r="4.0"/>
+<circle class="hteal" cx="481.21" cy="674.66" r="4.0"/>
+<text class="plbl" x="491.2" y="678.7" text-anchor="start">L section</text>
+<path class="purple" d="M301.30,541.38 L391.09,604.20 L481.21,629.59"/>
+<rect class="hpurple" x="297.3" y="537.4" width="8.0" height="8.0"/>
+<rect class="hpurple" x="387.1" y="600.2" width="8.0" height="8.0"/>
+<rect class="hpurple" x="477.2" y="625.6" width="8.0" height="8.0"/>
+<text class="nclbl" x="491.2" y="633.6" text-anchor="start">worst of every span</text>
+<line class="red dash" x1="90.00" y1="490.39" x2="510.00" y2="490.39"/>
+<text class="gclbl" x="518.0" y="494.4" text-anchor="start">general fuse, declared: 0.005</text>
+<line class="red" x1="90.00" y1="519.05" x2="510.00" y2="519.05"/>
+<text class="gclbl" x="518.0" y="515.1" text-anchor="start">general fuse, reached: 0.00024</text>
+<line class="ink dash" x1="90.00" y1="527.45" x2="510.00" y2="527.45"/>
+<text class="klbl" x="518.0" y="539.5" text-anchor="start">kernel tolerance: 0.0001</text>
+<text class="lbl" x="20.0" y="770.0" text-anchor="start">The kernel's tolerance, 0.0001 mm, is what alternative 1's exact edges are held at. Below it the edge is held at it too,</text>
+<text class="lbl" x="20.0" y="786.0" text-anchor="start">and FreeCAD's full check is clean. The deviation falls fastest from 100 to 200 points.</text>
+</svg>

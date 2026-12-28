@@ -7,6 +7,10 @@
   * `sharp_point_stress.svg` (OQ-DES-OML71) -- the shapes of the stress study, why a shallow or
     sharp corner magnifies a change in either face, and why an inward offset of a sharp corner is
     an intersection under every alternative.
+  * `direct_corner_edge.svg` (OQ-DES-OML71) -- alternative 5's corner edge built directly: the
+    corner solved exactly at places along the body, each side's patch bounded by the curve
+    through those points, and how far the edge lies from both faces against the number of points,
+    from `doc/data/oml71_edge_tolerance.csv`.
   * `general_section_types.svg` (OQ-DES-OML72) -- OpenVSP's general fuselage, file and
     pilot-view sections, sampled from OpenVSP.
   * `rounded_joint.svg` (OQ-DES-OML73) -- OpenVSP's round of a joint between two curved
@@ -39,8 +43,8 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 import numpy as np  # noqa: E402
-from figures import figure_set, vsp  # noqa: E402
-from figures.chart import Axes  # noqa: E402
+from figures import data, figure_set, vsp  # noqa: E402
+from figures.chart import Axes, power_label  # noqa: E402
 from figures.frame import Frame  # noqa: E402
 from figures.geometry import (  # noqa: E402
     arc_points,
@@ -53,6 +57,7 @@ from figures.geometry import (  # noqa: E402
 from figures.svg import Svg  # noqa: E402
 
 IMG_DIR = _HERE.parents[2] / "doc" / "design" / "img" / "oml_layout"
+DATA_DIR = _HERE.parents[2] / "doc" / "data"
 
 #: Text sizes (page units) for these figures, shown about 900 units wide.
 LABEL_PX, TITLE_PX = 11, 12
@@ -417,6 +422,118 @@ def fig_sharp_point_stress(out: Path) -> Path:
         step=17,
     )  # fmt: skip
     return svg.save(out, "sharp_point_stress.svg")
+
+
+def edge_deviations(
+    recs: list[dict[str, str]],
+) -> tuple[list[tuple[int, float]], list[tuple[int, float]], float, float]:
+    """From oml71_edge_tolerance.csv: the L section's edge deviation (mm) for each point count of
+    the direct construction, the worst over every span built for each count, and the general
+    fuse's largest deviation and largest declared tolerance (mm)."""
+    ok = [r for r in recs if not r["failed"]]
+    counts: dict[int, list[tuple[str, float]]] = {}
+    for r in ok:
+        word, _, rest = r["method"].partition(" ")
+        if word == "curve3d" and rest.isdigit():
+            counts.setdefault(int(rest), []).append((r["case"], float(r["max_deviation_mm"])))
+    l_section = sorted(
+        (n, d) for n, rs in counts.items() for c, d in rs if c.startswith("L section")
+    )
+    worst = sorted((n, max(d for _, d in rs)) for n, rs in counts.items() if len(rs) > 1)
+    fuse = [r for r in ok if r["method"] == "fuse"]
+    return (
+        l_section,
+        worst,
+        max(float(r["max_deviation_mm"]) for r in fuse),
+        max(float(r["max_edge_tol_mm"]) for r in fuse),
+    )
+
+
+def fig_direct_corner_edge(out: Path) -> Path:
+    svg = _page(900, 800, "alternative 5's corner edge built directly through exact points")
+
+    svg.text((20, 26), "A. Looking along the body at one place x: where the corner is", "klbl")
+    c = (230.0, 130.0)
+    t = math.radians(58.0)
+    d2 = (math.cos(t), math.sin(t))
+    svg.line((50, c[1]), c, "ink thick")
+    svg.line(c, (400, c[1]), "ink dash")
+    svg.text((60, c[1] - 10), "side 1", "klbl")
+    svg.text((300, c[1] - 10), "side 1 extended", "lbl")
+    svg.line(c, (c[0] + 110 * d2[0], c[1] + 110 * d2[1]), "teal thick")
+    svg.line(c, (c[0] - 100 * d2[0], c[1] - 100 * d2[1]), "teal dash")
+    svg.text((c[0] + 100 * d2[0] + 10, c[1] + 100 * d2[1]), "side 2", "plbl")
+    svg.text((c[0] - 100 * d2[0] + 8, c[1] - 100 * d2[1] + 4), "side 2 extended", "lbl")
+    svg.dot(c, "dotk", 5)
+    svg.text((c[0] - 12, c[1] + 22), "the corner at x", "klbl", "end")
+    svg.notes(
+        (20, 262),
+        ("Each side's patch is exact, and extends past the",
+         "corner by evaluating its polynomial further. At each",
+         "of n places x along the body, Newton's method finds",
+         "the point both sides pass through, to 10⁻¹⁴ in",
+         "their parameters."),
+        step=16,
+    )  # fmt: skip
+
+    svg.text((470, 26), "B. Seen from outside: the corner along the body", "klbl")
+    x0, x1 = 500.0, 860.0
+    ts = np.linspace(0.0, 1.0, 41)
+    edge = [(x0 + (x1 - x0) * u, 160.0 - 22.0 * u + 26.0 * math.sin(math.pi * u)) for u in ts]
+    svg.polygon([*edge, (x1, 62.0), (x0, 72.0)], "face1")
+    svg.polygon([*edge, (x1, 250.0), (x0, 256.0)], "face2")
+    svg.path([(x, y + 34.0) for x, y in edge], "ink dash")
+    svg.path(edge, "teal thick")
+    for u in np.linspace(0.0, 1.0, 11):
+        svg.dot((x0 + (x1 - x0) * u, 160.0 - 22.0 * u + 26.0 * math.sin(math.pi * u)), "dotk", 3.2)
+    for x, name, anchor in ((x0, "station", "start"), (x1, "next station", "end")):
+        svg.line((x, 56.0), (x, 262.0), "ink thin")
+        svg.text((x, 50.0), name, "lbl", anchor)
+    svg.text((680, 100), "side 1: its exact patch, bounded by the edge", "klbl", "middle")
+    svg.text((680, 236), "side 2: its exact patch, bounded by the edge", "klbl", "middle")
+    svg.notes(
+        (470, 290),
+        ("The corner edge (teal) is a curve through the n",
+         "corner points (dots). Each side keeps its exact patch,",
+         "bounded by the edge at each corner and by its straight",
+         "sides at the stations; the faces are sewn with the",
+         "end faces. Dashed: side 1's patch extended past the",
+         "corner, not kept. No general fuse is needed."),
+        step=16,
+    )  # fmt: skip
+
+    l_section, worst, fuse_dev, fuse_tol = edge_deviations(
+        data.rows(DATA_DIR / "oml71_edge_tolerance.csv")
+    )
+    svg.text((20, 420), "C. How far the edge lies from both faces, against the number of points "
+             "along each corner (mm)", "klbl")  # fmt: skip
+    chart = Axes(svg, (90, 462, 420, 240), (20.0, 500.0), (1e-12, 1e-1), x_log=True, y_log=True)
+    decades = [10.0**k for k in range(-12, 0, 2)]
+    chart.axes((25, 50, 100, 200, 400), decades, "points along each corner", "mm", grid=True,
+               y_fmt=power_label)  # fmt: skip
+    for series, line, mark, shape, name in (
+        (l_section, "teal", "hteal", "dot", "L section"),
+        (worst, "purple", "hpurple", "square", "worst of every span"),
+    ):
+        xs, ys = [n for n, _ in series], [dv for _, dv in series]
+        chart.series(xs, ys, line)
+        chart.markers(xs, ys, shape, mark)
+        chart.end_label(xs[-1], ys[-1], name, "plbl" if line == "teal" else "nclbl")
+    for y, cls, name, lcls, dy in (
+        (fuse_tol, "red dash", f"general fuse, declared: {fuse_tol:g}", "gclbl", 4),
+        (fuse_dev, "red", f"general fuse, reached: {fuse_dev:.2g}", "gclbl", -4),
+        (1e-4, "ink dash", "kernel tolerance: 0.0001", "klbl", 12),
+    ):
+        chart.level(y, cls)
+        svg.text((chart.right + 8, chart.y(y) + dy), name, lcls)
+    svg.notes(
+        (20, 770),
+        ("The kernel's tolerance, 0.0001 mm, is what alternative 1's exact edges are held at. Below it "
+         "the edge is held at it too,",
+         "and FreeCAD's full check is clean. The deviation falls fastest from 100 to 200 points."),
+        step=16,
+    )  # fmt: skip
+    return svg.save(out, "direct_corner_edge.svg")
 
 
 # ---------------------------------------------------------------- OML72, OML73
@@ -1025,6 +1142,7 @@ def fig_free_form_quarters(out: Path) -> Path:
 FIGURES = (
     fig_sharp_point_second_derivative,
     fig_sharp_point_stress,
+    fig_direct_corner_edge,
     fig_general_section_types,
     fig_rounded_joint,
     fig_cusp_tips,

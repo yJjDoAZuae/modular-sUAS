@@ -1,0 +1,104 @@
+# OQ-DES-OML71, alternative 5: how far its corner edges' tolerance can be brought down. Measured 2026-12-28
+# in FreeCAD 1.1.3 (OpenCASCADE 7.8.1). Constructions of the outer solid (method): alt1, alternative 1 for
+# reference; fuse, the sides' extended faces split by generalFuse and the pieces within each side kept;
+# reset, fuse with each edge's tolerance set to twice its measured deviation; curve3d N, each corner edge a
+# curve interpolated through N corner points solved exactly by Newton's method, each side's exact patch
+# bounded by its edges, sewn with the end faces; pcurve N, each corner drawn in each patch's parameters
+# through N such points (L section only, no shell). max_deviation_mm: largest distance between an edge's
+# 3-D curve and each face's surface along that face's parameter curve, at the same parameter, 201 samples
+# per edge. outer_kernel_mm3: FreeCAD's Shape.Volume; outer_slices_mm3: 12-point Gauss-Legendre over plane
+# section areas; exact_alt5_by_sections_mm3: the same rule over sections solved from alternative 5's
+# surfaces in numpy (blank for alt1, whose surfaces differ). Shell: the outer solid less an inner solid
+# lofted through 11 sections eroded by 0.6 mm; balances are outer - inner - shell, by Shape.Volume
+# (kernel), by plane sections (slice) and the largest at any one of the 12 planes (mm2).
+case,method,failed,outer_valid,outer_check,faces,max_edge_tol_mm,max_deviation_mm,edges_over_tol,outer_kernel_mm3,outer_slices_mm3,exact_alt5_by_sections_mm3,shell_valid,shell_check,shell_tol_mm,kernel_balance_mm3,slice_balance_mm3,worst_plane_balance_mm2,shell_kernel_mm3,shell_slices_mm3,seconds
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",alt1,,True,clean,6,0.0001,6.01927e-14,0,164147,164147,,True,clean,0.0001,3.72694e-11,2.5411e-12,0,5125.21,5125.02,9.2
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",fuse,,True,clean,6,0.005,0.000158028,0,163788,163788,163788,True,clean,0.005,-3.38813e-12,2.5411e-12,0,5119.53,5118.63,13.1
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",reset,,True,clean,6,0.000316056,0.000158028,0,163788,163788,163788,True,clean,0.000316056,-3.38813e-12,-2.5411e-12,0,5119.53,5118.63,7.8
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",curve3d 101,,True,clean,6,0.0001,2.8692e-06,0,163788,163788,163788,True,clean,0.0001,3.38813e-11,5.2516e-11,0,5119.54,5118.63,12.6
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",curve3d 201,,True,clean,6,0.0001,9.52656e-10,0,163788,163788,163788,True,clean,0.0001,6.77626e-12,2.71051e-11,4.33681e-13,5119.54,5118.63,15.2
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",curve3d 401,,True,clean,6,0.0001,6.21705e-11,0,163788,163788,163788,True,clean,0.0001,-2.03288e-11,1.60936e-11,0,5119.54,5118.63,22.1
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",alt1,,True,clean,6,0.0001,3.1798e-14,0,319325,319325,,True,clean,0.0001,1.0842e-10,-4.40457e-11,8.67362e-13,10206,10205.9,17.3
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",fuse,,True,clean,6,0.005,0.000109359,0,319270,319270,319270,True,clean,0.005,6.77626e-11,0,8.67362e-13,10204.7,10204.4,19.3
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",reset,,True,clean,6,0.000218718,0.000109359,0,319270,319270,319270,True,clean,0.000218718,6.77626e-11,0,8.67362e-13,10204.7,10204.4,13.7
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",curve3d 101,,True,clean,6,0.0001,1.00991e-06,0,319270,319270,319270,True,clean,0.0001,1.0842e-10,0,8.67362e-13,10204.7,10204.5,18.1
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",curve3d 201,,True,clean,6,0.0001,5.06692e-10,0,319270,319270,319270,True,clean,0.0001,1.6263e-10,4.57398e-11,8.67362e-13,10204.7,10204.5,20.7
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",curve3d 401,,True,clean,6,0.0001,2.98202e-11,0,319270,319270,319270,True,clean,0.0001,1.0842e-10,-5.42101e-11,8.67362e-13,10204.7,10204.5,27.9
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",alt1,,True,clean,5,0.0001,3.6017e-14,0,72568.4,72568.4,,True,clean,0.0001,2.50722e-10,-5.92923e-12,0,6318.55,6318.95,7
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",fuse,,True,clean,5,0.005,0.000161365,0,72548.5,72548.5,72548.5,True,clean,0.005,3.20852e-05,-6.77626e-12,0,6317.59,6317.94,10.9
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",reset,,True,clean,5,0.00032273,0.000161365,0,72548.5,72548.5,72548.5,True,clean,0.00032273,3.20852e-05,-1.01644e-11,0,6317.59,6317.94,6.8
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",curve3d 101,,True,clean,5,0.0001,6.92473e-07,0,72548.5,72548.3,72548.5,True,clean,0.0001,-8.11017e-08,0,0,6317.59,6317.77,10
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",curve3d 201,,True,clean,5,0.0001,7.05961e-10,0,72548.5,72548.3,72548.5,True,clean,0.0001,1.89735e-10,1.01644e-11,0,6317.59,6317.77,12.6
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",curve3d 401,,True,clean,5,0.0001,4.60368e-11,0,72548.5,72548.3,72548.5,True,clean,0.0001,-5.31937e-10,-4.23516e-12,0,6317.59,6317.77,17.6
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",alt1,,True,clean,7,0.0001,8.65014e-14,0,265654,265654,,True,clean,0.0001,9.48677e-11,4.23516e-11,1.73472e-12,8779.33,8779.01,15.1
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",fuse,,True,faults: GeomAbs_C0,7,0.005,0.000108279,0,265669,265648,265648,True,faults: GeomAbs_C0,0.005,-0.0135039,3.21873e-11,8.67362e-13,8799.84,8778.93,20
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",reset,,True,faults: GeomAbs_C0,7,0.000216557,0.000108279,0,265669,265648,265648,True,faults: GeomAbs_C0,0.000216557,-0.0135039,4.23516e-11,8.67362e-13,8799.84,8778.93,13.3
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",curve3d 101,,True,clean,7,0.0001,1.06489e-06,0,265648,265648,265648,True,clean,0.0001,1.70762e-09,-6.43745e-11,8.67362e-13,8779.25,8778.92,18.1
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",curve3d 201,,True,clean,7,0.0001,8.43026e-10,0,265648,265648,265648,True,clean,0.0001,-1.73472e-09,7.45389e-11,8.67362e-13,8779.25,8778.92,26.1
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",curve3d 401,,True,clean,7,0.0001,5.00683e-11,0,265648,265648,265648,True,clean,0.0001,2.71051e-11,4.23516e-11,8.67362e-13,8779.25,8778.92,34
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",alt1,,True,clean,7,0.0001,1.0722e-13,0,278064,278064,,True,clean,0.0001,-4.74338e-11,-2.5411e-11,8.67362e-13,8830.39,8828.8,18
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",fuse,,True,faults: GeomAbs_C0,7,0.005,0.000120373,0,277719,277755,277755,True,faults: GeomAbs_C0,0.005,-0.00703355,7.96211e-11,8.67362e-13,8788.81,8823.28,21
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",reset,,True,faults: GeomAbs_C0,7,0.000240745,0.000120373,0,277719,277755,277755,True,faults: GeomAbs_C0,0.000240745,-0.00703355,6.94567e-11,8.67362e-13,8788.81,8823.28,14.2
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",curve3d 101,,True,clean,7,0.0001,1.43994e-06,0,277755,277755,277755,True,clean,0.0001,-9.51049e-08,2.20229e-11,8.67362e-13,8825.23,8823.28,19.3
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",curve3d 201,,True,clean,7,0.0001,2.12384e-09,0,277755,277755,277755,True,clean,0.0001,-1.38032e-08,1.10114e-10,8.67362e-13,8825.23,8823.28,23.7
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",curve3d 401,,True,clean,7,0.0001,1.27621e-10,0,277755,277755,277755,True,clean,0.0001,-4.13352e-10,7.45389e-11,8.67362e-13,8825.23,8823.28,31.7
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",alt1,,True,clean,7,0.0001,6.76676e-13,0,263517,263517,,False,"check failed, no fault named",0.0373876,-331.892,1340.25,242.976,8176.41,13500.2,15.9
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",fuse,,True,faults: GeomAbs_C0,7,0.005,0.000118042,0,263182,263223,263223,False,"check failed, no fault named",0.0616998,-115.546,994.695,142.262,7956.96,14059.7,18.5
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",reset,,True,faults: GeomAbs_C0,7,0.000236084,0.000118042,0,263182,263223,263223,False,"check failed, no fault named",0.0616998,-115.546,994.695,142.262,7956.96,14059.7,11.7
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",curve3d 101,,True,clean,7,0.0001,1.17765e-06,0,263223,263223,263223,False,"check failed, no fault named",0.0616998,-184.911,994.7,142.264,8067.35,14059.7,17.4
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",curve3d 201,,True,clean,7,0.0001,6.4193e-09,0,263223,263223,263223,False,"check failed, no fault named",0.0616998,-184.913,994.7,142.264,8067.35,14059.7,21.3
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",curve3d 401,,True,clean,7,0.0001,3.90497e-10,0,263223,263223,263223,False,"check failed, no fault named",0.0616998,-184.913,994.7,142.264,8067.35,14059.7,29.7
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",alt1,,True,clean,10,0.0001,5.0307e-14,0,299574,299574,,True,clean,0.0001,1.38913e-10,5.59042e-11,8.67362e-13,8377.34,8377.24,29.9
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",fuse,,True,clean,10,0.005,7.42689e-05,0,299529,299529,299529,True,clean,0.005,9.82558e-11,3.55754e-11,8.67362e-13,8376.57,8376.31,36.4
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",reset,,True,clean,10,0.000148538,7.42689e-05,0,299529,299529,299529,True,clean,0.000148538,9.82558e-11,-6.77626e-12,8.67362e-13,8376.57,8376.31,25.2
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",curve3d 101,,True,clean,10,0.0001,1.24564e-06,0,299529,299529,299529,True,clean,0.0001,1.6263e-10,2.03288e-11,8.67362e-13,8376.59,8376.31,32.9
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",curve3d 201,,True,clean,10,0.0001,3.89108e-10,0,299529,299529,299529,True,clean,0.0001,1.0842e-10,6.94567e-11,8.67362e-13,8376.59,8376.31,39.9
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",curve3d 401,,True,clean,10,0.0001,2.29714e-11,0,299529,299529,299529,True,clean,0.0001,1.72795e-10,3.89635e-11,8.67362e-13,8376.59,8376.31,52.9
+"sides turn, harsh: the same; top -15, sides -40, K 2",alt1,,True,clean,6,0.0001,4.60274e-14,0,393161,393161,,True,clean,0.0001,1.35525e-11,6.94567e-11,8.67362e-13,10584.6,10582.2,12.5
+"sides turn, harsh: the same; top -15, sides -40, K 2",fuse,,True,clean,6,0.005,0.000242761,0,392410,392410,392410,True,clean,0.005,1.35525e-11,2.20229e-11,0,10584.9,10581.5,13.6
+"sides turn, harsh: the same; top -15, sides -40, K 2",reset,,True,clean,6,0.000485523,0.000242761,0,392410,392410,392410,True,clean,0.000485523,1.35525e-11,2.03288e-11,0,10584.9,10581.5,8.2
+"sides turn, harsh: the same; top -15, sides -40, K 2",curve3d 101,,True,clean,6,0.0001,6.16232e-06,0,392410,392411,392410,True,clean,0.0001,-9.48677e-11,-3.89635e-11,0,10584.9,10581.8,12.1
+"sides turn, harsh: the same; top -15, sides -40, K 2",curve3d 201,,True,clean,6,0.0001,4.48805e-09,0,392410,392411,392410,True,clean,0.0001,-4.06576e-11,-6.94567e-11,0,10584.9,10581.8,16
+"sides turn, harsh: the same; top -15, sides -40, K 2",curve3d 401,,True,clean,6,0.0001,2.61242e-10,0,392410,392411,392410,True,clean,0.0001,-4.06576e-11,8.13152e-11,0,10584.9,10581.8,21.8
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",alt1,,True,clean,6,0.0001,9.83758e-14,0,416629,416629,,True,clean,0.0001,-3.82181e-09,5.42101e-11,0,10866.3,10864.2,14.1
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",fuse,,True,clean,6,0.005,0.000169753,0,416567,416567,416567,True,clean,0.005,-3.82181e-09,-2.20229e-11,8.67362e-13,10865.3,10863,16.2
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",reset,,True,clean,6,0.000339506,0.000169753,0,416567,416567,416567,True,clean,0.000339506,-3.82181e-09,-1.18585e-11,8.67362e-13,10865.3,10863,9.9
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",curve3d 101,,True,clean,6,0.0001,3.88267e-06,0,416567,416567,416567,True,clean,0.0001,-3.78116e-09,1.32137e-10,8.67362e-13,10865.3,10863,14
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",curve3d 201,,True,clean,6,0.0001,9.29886e-10,0,416567,416567,416567,True,clean,0.0001,-3.72694e-09,-1.01644e-11,8.67362e-13,10865.3,10863,17.4
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",curve3d 401,,True,clean,6,0.0001,5.49621e-11,0,416567,416567,416567,True,clean,0.0001,-3.78116e-09,2.87991e-11,8.67362e-13,10865.3,10863,24.8
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",alt1,,True,clean,6,0.0001,1.02803e-13,0,121205,121206,,True,clean,0.005,-2.87292,1.84602e-05,9.08621e-06,3597.41,3597.41,8.8
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",fuse,,True,clean,6,0.005,9.38386e-05,0,121754,121754,121754,True,clean,0.005,-113.211,244.411,228.551,3777.3,3426.66,14.3
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",reset,,True,clean,6,0.000187677,9.38386e-05,0,121754,121754,121754,True,clean,0.005,-113.211,244.411,228.551,3777.3,3426.66,8.9
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",curve3d 101,,True,clean,6,0.0001,2.30014e-05,0,121754,121754,121754,True,clean,0.005,-113.209,244.411,228.551,3777.3,3426.66,13
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",curve3d 201,,True,clean,6,0.0001,3.03878e-08,0,121754,121754,121754,True,clean,0.005,-113.209,244.411,228.551,3777.3,3426.66,16.1
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",curve3d 401,,True,clean,6,0.0001,2.08424e-09,0,121754,121754,121754,True,clean,0.005,-113.21,244.411,228.551,3777.3,3426.66,22.4
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",alt1,,True,clean,6,0.0001,2.5258e-14,0,250087,250087,,True,clean,0.0001,-4.06576e-11,9.65618e-11,0,6519.24,6519.16,7.1
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",fuse,,True,clean,6,0.005,8.96986e-05,0,250108,250108,250108,True,clean,0.005,-2.71051e-11,2.6258e-11,0,6519.34,6519.33,12.6
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",reset,,True,clean,6,0.000179397,8.96986e-05,0,250108,250108,250108,True,clean,0.000179397,-2.71051e-11,1.52466e-11,0,6519.34,6519.33,7.3
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",curve3d 101,,True,clean,6,0.0001,1.8146e-07,0,250108,250108,250108,True,clean,0.0001,-6.09864e-11,6.60686e-11,0,6519.32,6519.33,11.6
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",curve3d 201,,True,clean,6,0.0001,8.47666e-11,0,250108,250108,250108,True,clean,0.0001,2.71051e-11,1.27055e-11,0,6519.32,6519.33,15.6
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",curve3d 401,,True,clean,6,0.0001,5.62798e-12,0,250108,250108,250108,True,clean,0.0001,-6.09864e-11,5.92923e-12,0,6519.32,6519.33,20.7
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",alt1,,True,clean,7,0.0001,3.55342e-14,0,238856,238856,,True,clean,0.0001,-1.21973e-10,1.69407e-12,8.67362e-13,8821.74,8821.67,14.5
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",fuse,,True,clean,9,0.005,0.000182404,0,238852,238852,238852,True,clean,0.005,-4.30756e-05,1.69407e-11,8.67362e-13,8822.27,8822,18.8
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",reset,,True,clean,9,0.000364808,0.000182404,0,238852,238852,238852,True,clean,0.000364808,-4.30756e-05,1.52466e-11,8.67362e-13,8822.27,8822,12.5
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",curve3d 101,,True,clean,7,0.0001,1.06489e-06,0,238852,238852,238852,True,clean,0.0001,2.70231e-07,3.04932e-11,8.67362e-13,8822.25,8822,17.1
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",curve3d 201,,True,clean,7,0.0001,4.34766e-10,0,238852,238852,238852,True,clean,0.0001,-1.39591e-09,1.69407e-11,8.67362e-13,8822.25,8822,20.7
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",curve3d 401,,True,clean,7,0.0001,2.54628e-11,0,238852,238852,238852,True,clean,0.0001,1.94479e-09,-3.38813e-12,8.67362e-13,8822.25,8822,30.1
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",alt1,,True,clean,8,0.0001,3.73671e-14,0,320864,320864,,True,clean,0.0001,-8.13152e-11,-5.2516e-11,8.67362e-13,10930.7,10930.6,10.7
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",fuse,,True,faults: GeomAbs_C0,10,0.005,0.000158012,0,320859,320844,320844,True,faults: GeomAbs_C0,0.005,0.894342,-3.21873e-11,8.67362e-13,10944.3,10930.4,19.4
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",reset,,True,faults: GeomAbs_C0,10,0.000316024,0.000158012,0,320859,320844,320844,True,faults: GeomAbs_C0,0.000316024,0.894342,-4.06576e-11,8.67362e-13,10944.3,10930.4,10.8
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",curve3d 101,,True,clean,8,0.0001,1.31585e-06,0,320844,320844,320844,True,clean,0.0001,-7.58942e-08,-3.72694e-11,8.67362e-13,10930.5,10930.4,16.1
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",curve3d 201,,True,clean,8,0.0001,3.16238e-10,0,320844,320844,320844,True,clean,0.0001,6.39679e-09,-1.06726e-10,8.67362e-13,10930.5,10930.4,21.9
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",curve3d 401,,True,clean,8,0.0001,1.79085e-11,0,320844,320844,320844,True,clean,0.0001,-6.77626e-10,-5.42101e-11,8.67362e-13,10930.5,10930.4,31.2
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",alt1,,True,faults: SelfIntersect,7,0.0001,9.79153e-13,0,259732,172361,,True,faults: SelfIntersect,0.0803132,122.835,96653.1,11157.3,3140.72,762.792,17.9
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",fuse,side 2 used up at 0.20 of the span,False,"check failed, no fault named",13,0.005,0.000118042,0,263272,259696,259310,,,,,,,,,8.6
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",reset,side 2 used up at 0.20 of the span,False,"check failed, no fault named",13,0.000236084,0.000118042,0,263272,259696,259310,,,,,,,,,1.6
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",curve3d 101,class TopoDS_UnCompatibleShapes TopoDS_Builder::Add,,,,,,,,,,,,,,,,,,3.6
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",curve3d 201,class TopoDS_UnCompatibleShapes TopoDS_Builder::Add,,,,,,,,,,,,,,,,,,7
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",curve3d 401,class TopoDS_UnCompatibleShapes TopoDS_Builder::Add,,,,,,,,,,,,,,,,,,13.9
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",pcurve 26,,True,faults: InvalidCurveOnSurface,8,0.000214044,0.000235602,6,320844,320844,320844,,,,,,,,,1.7
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",pcurve 26 reset,,True,clean,8,0.000471204,0.000235602,0,320844,320844,320844,,,,,,,,,1.7
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",pcurve 101,,True,faults: InvalidCurveOnSurface,8,0.00035179,0.000361622,6,320844,320844,320844,,,,,,,,,4.8
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",pcurve 101 reset,,True,clean,8,0.000723245,0.000361622,0,320844,320844,320844,,,,,,,,,4.8
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",curve3d 26,,True,faults: InvalidCurveOnSurface,8,0.000277632,0.000320328,6,320844,320844,320844,,,,,,,,,1.9
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",curve3d 26 reset,,True,clean,8,0.000640657,0.000320328,0,320844,320844,320844,,,,,,,,,1.8
