@@ -4,7 +4,7 @@
 # curvature K. alternative: T, today's construction (refused where the sides' parts of E along the body
 # differ); A1, the whole second derivative spread across the patch; A2, only its part along the body
 # spread; A3, every joined side's part along the body set to the mean. gap_m: largest gap between
-# neighbouring patches. side_move_mm: largest distance of a side from as set; corner_from_a1_mm: largest
+# neighboring patches. side_move_mm: largest distance of a side from as set; corner_from_a1_mm: largest
 # distance of the corner patch from A1's. folds: the loft's fold check; apex_min_cos: least cosine
 # between the patch's normal and the sides' near the point (s >= 1e-3), negative where inside out.
 # curv_min/max_per_m: curvature of the patch's lengthwise curves at the point, across the patch.
