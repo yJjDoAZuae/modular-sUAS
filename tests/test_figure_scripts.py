@@ -130,6 +130,7 @@ SCRIPTS = {
         "general_section_types.svg",
         "rounded_joint.svg",
         "sharp_point_second_derivative.svg",
+        "sharp_point_stress.svg",
     ),
     "draw_oml_layout_spans": (
         "circle_spread.svg",

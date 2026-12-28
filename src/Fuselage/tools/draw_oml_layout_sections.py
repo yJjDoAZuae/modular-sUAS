@@ -4,6 +4,9 @@
     lengthwise curve side-on with its first and second derivatives, and the part of the second
     derivative along the body under each alternative; and alternative 5's corner, where the two
     sides' profiles cross.
+  * `sharp_point_stress.svg` (OQ-DES-OML71) -- the shapes of the stress study, why a shallow or
+    sharp corner magnifies a change in either face, and why an inward offset of a sharp corner is
+    an intersection under every alternative.
   * `general_section_types.svg` (OQ-DES-OML72) -- OpenVSP's general fuselage, file and
     pilot-view sections, sampled from OpenVSP.
   * `rounded_joint.svg` (OQ-DES-OML73) -- OpenVSP's round of a joint between two curved
@@ -276,6 +279,144 @@ def fig_sharp_point_second_derivative(out: Path) -> Path:
         step=16,
     )  # fmt: skip
     return svg.save(out, "sharp_point_second_derivative.svg")
+
+
+def _turned(
+    points: list[tuple[float, float]], scale: float = 1.0, turn_deg: float = 0.0
+) -> list[tuple[float, float]]:
+    """The outline scaled about its origin and turned by `turn_deg` in its own plane."""
+    c, s = math.cos(math.radians(turn_deg)), math.sin(math.radians(turn_deg))
+    return [(scale * (c * y - s * z), scale * (s * y + c * z)) for y, z in points]
+
+
+def _lens(chord: float, thickness: float, count: int = 24) -> list[tuple[float, float]]:
+    """A biconvex section: two circular arcs of the given chord and total thickness (mm)."""
+    sag = thickness / 2
+    r = (chord**2 / 4 + sag**2) / (2 * sag)
+    half = math.asin(chord / 2 / r)
+    up = [(r * math.sin(a), r * math.cos(a) - (r - sag)) for a in np.linspace(half, -half, count)]
+    return up + [(-y, -z) for y, z in up[1:-1]]
+
+
+def stress_outlines() -> list[tuple[str, list, list]]:
+    """The outlines of OQ-DES-OML71's stress study, (y, z) in mm at the first and second station,
+    one per shape (several spans share a shape and differ only in their controls)."""
+    sq = [(50.0, -50.0), (50.0, 50.0), (-50.0, 50.0), (-50.0, -50.0)]
+    rect = [(100.0, -20.0), (100.0, 20.0), (-100.0, 20.0), (-100.0, -20.0)]
+    top = 70 - 80 / math.tan(math.radians(60))
+    trap = [(70.0, -40.0), (top, 40.0), (-top, 40.0), (-70.0, -40.0)]
+    tip = 100 * math.tan(math.radians(10))
+    wedge = [(80.0, 0.0), (-20.0, tip), (-20.0, -tip)]
+    ridge = 30 + 50 * math.tan(math.radians(5))
+    house = [(50.0, -30.0), (50.0, 30.0), (0.0, ridge), (-50.0, 30.0), (-50.0, -30.0)]
+    octagon = [
+        (50 * math.cos(math.radians(22.5 + 45 * k)), 50 * math.sin(math.radians(22.5 + 45 * k)))
+        for k in range(8)
+    ]
+    keystone = [(40.0, -40.0), (20.0, 40.0), (-20.0, 40.0), (-40.0, -40.0)]
+    return [
+        ("squares: eight spans", sq, _turned(sq, 0.8)),
+        ("200 × 40 to 160 × 30", rect, _turned(rect, 0.8)),
+        ("trapezoid: 60° and 120°", trap, _turned(trap, 0.8)),
+        ("wedge: a 20° point", wedge, _turned(wedge, 0.7)),
+        ("ridges of 170° and 160°", house, _turned(house, 0.8)),
+        ("octagon: 135°", octagon, _turned(octagon, 0.8)),
+        ("square to trapezoid: sides turn", sq, keystone),
+        ("square turned 20°", sq, _turned(sq, 0.8, 20.0)),
+        ("lens: 30° and 19° points", _lens(120, 16), _turned(_lens(120, 16), 0.7)),
+    ]
+
+
+#: Panel B's corner: the angle between the two faces' normals, exaggerated to be seen.
+STRESS_TURN_DEG = 15.0
+
+
+def meeting_shift(delta: float, turn_deg: float) -> float:
+    """How far the corner where two faces meet moves along the unmoved face when the other moves
+    out by `delta`, the faces' normals `turn_deg` apart: delta / sin(turn)."""
+    return delta / math.sin(math.radians(turn_deg))
+
+
+def fig_sharp_point_stress(out: Path) -> Path:
+    svg = _page(900, 1000, "The alternatives at sharp points over a range of shapes")
+    svg.text((20, 26), "A. The shapes studied, seen looking along the body: the first station "
+             "solid, the second dashed (mm, not to one scale)", "klbl")  # fmt: skip
+    for k, (name, first, second) in enumerate(stress_outlines()):
+        col, row = k % 5, k // 5
+        cx, cy = 100 + 175 * col, 115 + 170 * row
+        size = max(max(abs(v) for p in first for v in p), 1.0)
+        f = 62 / size
+        for pts, cls in ((first, "ink thick"), (second, "ink dash")):
+            svg.path([(cx + f * y, cy - f * z) for y, z in pts], cls, close=True)
+        svg.text((cx, cy + 82), name, "lbl", "middle")
+
+    svg.text((20, 418), "B. Why a shallow or a sharp corner magnifies a change in either face "
+             "(the body lies below both faces)", "klbl")  # fmt: skip
+    tau, delta = STRESS_TURN_DEG, 14.0
+    t = math.radians(tau)
+    ox, oy, run, far = 60.0, 500.0, 300.0, 330.0
+    c = (ox + run, oy)
+    d = (math.cos(t), math.sin(t))  # face 2 runs down to the right, page coordinates (y down)
+    n = (math.sin(t), -math.cos(t))  # its outward normal
+    shift = meeting_shift(delta, tau)
+    svg.line((ox, oy), c, "teal thick")
+    svg.text((ox, oy + 18), "face 1", "plbl")
+    svg.line(c, (c[0] + far * d[0], c[1] + far * d[1]), "red thick")
+    svg.text((c[0] + 200 * d[0] - 6, c[1] + 200 * d[1] + 20), "face 2", "gclbl", "end")
+    moved = (c[0] + shift, oy)
+    end = (c[0] + delta * n[0] + far * d[0], c[1] + delta * n[1] + far * d[1])
+    svg.line((moved[0] - 40 * d[0], moved[1] - 40 * d[1]), end, "red dash")
+    svg.text((end[0] + 6, end[1] - 4), "face 2 moved out by δ", "gclbl")
+    tip = (c[0] + far * d[0], c[1] + far * d[1])
+    svg.line(tip, (tip[0] + delta * n[0], tip[1] + delta * n[1]), "ink")
+    svg.text((tip[0] - 6, tip[1] - 4), "δ", "klbl", "end")
+    svg.dot(c, "dotk", 4)
+    svg.dot(moved, "dotk", 4)
+    svg.line((c[0], oy - 30), (moved[0], oy - 30), "ink")
+    for xx in (c[0], moved[0]):
+        svg.line((xx, oy - 36), (xx, oy - 4), "ink thin")
+    svg.text(((c[0] + moved[0]) / 2, oy - 40), "the corner moves δ / sin τ", "klbl", "middle")
+    svg.line(c, (c[0] + 230, oy), "ghost")
+    svg.text((c[0] + 234, oy + 4), "face 1 extended", "lbl")
+    svg.text((c[0] + 122, oy + 13), f"τ = {tau:g}°", "klbl")
+    svg.notes(
+        (20, 610),
+        ("τ: the angle between the two faces' normals, which is how far the outline turns at the "
+         "corner: 90° at a square corner,",
+         "10° at a 170° ridge, and 160° at a 20° point. Where two faces meet, moving either face "
+         "by δ moves their meeting line",
+         f"by δ / sin τ along the other face: by δ at a square corner, by {meeting_shift(1, 10):.1f} "
+         f"δ at the 170° ridge and by {meeting_shift(1, 160):.1f} δ at the 20° point.",
+         "So at a shallow or a sharp corner, alternative 5's edge follows a change in either side's "
+         "controls further, and",
+         "alternative 1's shared corner lies further from where the two sides, as set, would "
+         "meet."),
+        step=17,
+    )  # fmt: skip
+
+    svg.text((20, 726), "C. An inward offset of a sharp corner, as a skin of thickness t has: "
+             "the offset faces meet along their intersection", "klbl")  # fmt: skip
+    px, py, side, th = 80.0, 784.0, 190.0, 26.0
+    svg.path([(px, py), (px + side, py), (px + side, py + side)], "ink thick")
+    svg.path([(px, py + th), (px + side - th, py + th), (px + side - th, py + side)], "teal thick")
+    svg.dot((px + side, py), "dotk", 4)
+    svg.text((px + side + 8, py - 4), "outer corner", "klbl")
+    svg.dot((px + side - th, py + th), "hteal", 4)
+    svg.text((px + side - th - 8, py + th + 18), "inner corner", "plbl", "end")
+    svg.line((px + 40, py), (px + 40, py + th), "ink thin")
+    svg.text((px + 46, py + th - 8), "t", "klbl")
+    svg.notes(
+        (330, 794),
+        ("Seen looking along the body. Each inner face is its outer face moved inward by t,",
+         "square to itself. At a sharp corner the two inner faces no longer share any curve,",
+         "so the inner corner edge is always the curve where they meet, found by the kernel",
+         "and held as a fitted B-spline, under every alternative. Alternative 1's shared",
+         "lengthwise curve makes only the outer edge exact; its inner edge is fitted as",
+         "alternative 5's is. Measured in FreeCAD on nine of the spans, offset 2 mm inward:",
+         "every inner corner edge, under both, was a B-spline of degree 6 to 8."),
+        step=17,
+    )  # fmt: skip
+    return svg.save(out, "sharp_point_stress.svg")
 
 
 # ---------------------------------------------------------------- OML72, OML73
@@ -883,6 +1024,7 @@ def fig_free_form_quarters(out: Path) -> Path:
 
 FIGURES = (
     fig_sharp_point_second_derivative,
+    fig_sharp_point_stress,
     fig_general_section_types,
     fig_rounded_joint,
     fig_cusp_tips,

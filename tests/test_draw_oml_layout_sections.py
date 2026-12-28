@@ -120,3 +120,40 @@ def test_sharp_point_sides_meet_where_their_profiles_cross():
         prof = ds.side_profile_mm(deg)
         assert prof[0] == pytest.approx([0.0, 50.0])
         assert prof[-1] == pytest.approx([50.0, 40.0])
+
+
+def _inside_angles_deg(points):
+    """Each vertex's inside angle of a closed outline, in order."""
+    out = []
+    for k, p in enumerate(points):
+        a, b = np.subtract(points[k - 1], p), np.subtract(points[(k + 1) % len(points)], p)
+        out.append(math.degrees(math.acos(np.dot(a, b) / np.linalg.norm(a) / np.linalg.norm(b))))
+    return out
+
+
+def test_sharp_point_stress_outlines_have_the_angles_named():
+    """The stress figure's shapes carry the corner angles OQ-DES-OML71's Evidence names."""
+    shapes = {name: first for name, first, _ in ds.stress_outlines()}
+    assert sorted(_inside_angles_deg(shapes["trapezoid: 60° and 120°"])) == pytest.approx(
+        [60, 60, 120, 120]
+    )
+    assert min(_inside_angles_deg(shapes["wedge: a 20° point"])) == pytest.approx(20)
+    assert max(_inside_angles_deg(shapes["ridges of 170° and 160°"])) == pytest.approx(170)
+    assert _inside_angles_deg(shapes["octagon: 135°"]) == pytest.approx([135] * 8)
+    lens = np.array(shapes["lens: 30° and 19° points"])
+    assert np.ptp(lens[:, 0]) == pytest.approx(120)
+    assert np.ptp(lens[:, 1]) == pytest.approx(16, abs=0.05)  # sampled: no point at the peak
+    exact_tip_deg = 4 * math.degrees(math.atan(16 / 120))  # two arcs, each 2 atan(2 sag / chord)
+    assert exact_tip_deg == pytest.approx(30.4, abs=0.05)
+    assert exact_tip_deg - 2 < min(_inside_angles_deg(list(map(tuple, lens)))) < exact_tip_deg
+    for name, first, second in ds.stress_outlines():
+        assert len(first) == len(second), name
+
+
+def test_sharp_point_meeting_shift_is_delta_over_sine():
+    assert ds.meeting_shift(1.0, 90.0) == pytest.approx(1.0)
+    assert ds.meeting_shift(1.0, 10.0) == pytest.approx(5.76, abs=0.005)
+    assert ds.meeting_shift(1.0, 160.0) == pytest.approx(2.92, abs=0.005)
+    assert ds.meeting_shift(2.0, ds.STRESS_TURN_DEG) == pytest.approx(
+        2 / math.sin(math.radians(15))
+    )

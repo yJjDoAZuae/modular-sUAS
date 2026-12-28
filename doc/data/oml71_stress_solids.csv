@@ -1,0 +1,53 @@
+# Alternatives 1 and 5 of oml.md OQ-DES-OML71 built as solids in FreeCAD 1.1.3 (OpenCASCADE 7.8.1), 2026-12-28, on the spans of oml71_stress.csv: every side an exact Bezier patch, degree 5 along the body and 1 across (2, rational, on the lenses).
+# Alternative 1: each side over its own length with the shared corner curves, the faces sewn with the two end faces. Alternative 5: each side as set, extended 150 mm past its corners (25 deg of arc on the lenses), the solid the common of the sides' half-spaces and the slab between the stations, so that OpenCASCADE finds every corner edge.
+# full_check: Part's check with the boolean self-check (BOPCheck). corner_edges: how the lengthwise corner edges are held. edge_from_meeting_mm: the largest distance of a found corner edge from the meeting curve computed independently, at 50 places along the body.
+# offset_valid, offset_corner_edges: the solid offset 2 mm inward with intersected joins (makeOffsetShape), as a skin's inner surface; its lengthwise corner edges, by curve type and degree.
+case,alternative,valid,closed,full_check,volume_mm3,faces,corner_edges,edge_from_meeting_mm,offset_valid,offset_corner_edges
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",1 mean part along the body,True,True,clean,415187.439,6,exact shared lengthwise curves,,True,BSplineCurve d6 x1;BSplineCurve d8 x3
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",5 sides meet,True,True,clean,415185.115,6,"B-spline degree 5-5, 18-18 poles",1.06e-04,True,BSplineCurve d8 x4
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",1 mean part along the body,True,True,clean,164146.998,6,exact shared lengthwise curves,,True,BSplineCurve d8 x4
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",5 sides meet,True,True,clean,163788.282,6,"B-spline degree 6-6, 27-37 poles",1.71e-05,True,BSplineCurve d7 x4
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",1 mean part along the body,True,True,clean,404864.034,6,exact shared lengthwise curves,,,
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",5 sides meet,True,True,clean,405303.581,6,"B-spline degree 6-7, 26-27 poles",1.57e-05,,
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",1 mean part along the body,True,True,clean,420772.832,6,exact shared lengthwise curves,,,
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",5 sides meet,True,True,clean,420609.843,6,"B-spline degree 5-5, 34-34 poles",2.19e-05,,
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",1 mean part along the body,True,True,clean,422339.233,6,exact shared lengthwise curves,,,
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",5 sides meet,True,True,clean,421733.408,6,"B-spline degree 8-8, 30-30 poles",1.56e-05,,
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",1 mean part along the body,True,True,clean,423084.823,6,exact shared lengthwise curves,,,
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",5 sides meet,True,True,clean,422925.113,6,"B-spline degree 6-7, 22-26 poles",9.91e-05,,
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",1 mean part along the body,True,True,clean,319324.621,6,exact shared lengthwise curves,,True,BSplineCurve d8 x4
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",5 sides meet,True,True,clean,319270.078,6,"B-spline degree 5-6, 22-30 poles",5.29e-05,True,BSplineCurve d8 x2;BSplineCurve d7 x2
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",1 mean part along the body,True,True,clean,72568.404,5,exact shared lengthwise curves,,True,BSplineCurve d8 x1;BSplineCurve d7 x2
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",5 sides meet,True,True,clean,72548.467,5,"B-spline degree 6-6, 27-47 poles",6.34e-06,True,BSplineCurve d7 x1;BSplineCurve d8 x2
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",1 mean part along the body,True,True,clean,265653.903,7,exact shared lengthwise curves,,True,BSplineCurve d7 x2;BSplineCurve d8 x2;BSplineCurve d5 x1
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",5 sides meet,True,True,faults: BOP check found the following errors: Error in Edge: BOPAlgo GeomAbs_C0,265629.346,7,"B-spline degree 5-6, 22-26 poles",1.21e-04,True,BSplineCurve d7 x2;BSplineCurve d8 x2;BSplineCurve d6 x1
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",1 mean part along the body,True,True,clean,278063.783,7,exact shared lengthwise curves,,True,BSplineCurve d6 x1;BSplineCurve d8 x3;BSplineCurve d5 x1
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",5 sides meet,True,True,faults: BOP check found the following errors: Error in Edge: BOPAlgo GeomAbs_C0 Error in Edge: BOPAlgo GeomAbs_C0,277731.503,7,"B-spline degree 5-7, 22-38 poles",9.34e-05,True,BSplineCurve d7 x1;BSplineCurve d6 x1;BSplineCurve d8 x3
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",1 mean part along the body,True,True,clean,299573.660,10,exact shared lengthwise curves,,True,BSplineCurve d8 x8
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",5 sides meet,True,True,clean,299529.163,10,"B-spline degree 5-6, 22-22 poles",3.46e-05,True,BSplineCurve d8 x8
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",1 mean part along the body,True,True,clean,372735.874,6,exact shared lengthwise curves,,,
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",5 sides meet,True,True,clean,372626.526,6,"B-spline degree 5-6, 18-22 poles",1.00e-04,,
+"sides turn, harsh: the same; top -15, sides -40, K 2",1 mean part along the body,True,True,clean,393161.384,6,exact shared lengthwise curves,,True,BSplineCurve d8 x3;BSplineCurve d7 x1
+"sides turn, harsh: the same; top -15, sides -40, K 2",5 sides meet,True,True,clean,392410.356,6,"B-spline degree 6-8, 27-37 poles",4.08e-05,True,BSplineCurve d8 x3;BSplineCurve d6 x1
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",1 mean part along the body,True,True,clean,416629.354,6,exact shared lengthwise curves,,,
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",5 sides meet,True,True,clean,416567.358,6,"B-spline degree 6-6, 22-27 poles",1.44e-04,,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",1 mean part along the body,True,True,clean,250087.171,6,exact shared lengthwise curves,,True,BSplineCurve d6 x1;BSplineCurve d8 x3
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",5 sides meet,True,True,clean,250108.058,6,"B-spline degree 5-6, 22-27 poles",3.99e-06,True,BSplineCurve d8 x4
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",1 mean part along the body,True,True,clean,157407.380,6,exact shared lengthwise curves,,,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",5 sides meet,True,True,clean,157400.057,6,"B-spline degree 5-5, 22-22 poles",8.09e-06,,
+"blank: the same, the middle's sides also set +10; span 1",1 mean part along the body,True,True,clean,233023.356,6,exact shared lengthwise curves,,,
+"blank: the same, the middle's sides also set +10; span 1",5 sides meet,True,True,clean,233067.556,6,"B-spline degree 6-6, 27-32 poles",1.88e-06,,
+"blank: the same, the middle's sides also set +10; span 2",1 mean part along the body,True,True,clean,169329.342,6,exact shared lengthwise curves,,,
+"blank: the same, the middle's sides also set +10; span 2",5 sides meet,True,True,clean,169318.929,6,"B-spline degree 6-6, 27-27 poles",1.93e-06,,
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",1 mean part along the body,True,True,clean,365291.325,6,exact shared lengthwise curves,,,
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",5 sides meet,True,True,clean,365204.016,6,"B-spline degree 5-6, 22-32 poles",6.17e-05,,
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",1 mean part along the body,True,True,clean,363257.339,6,exact shared lengthwise curves,,,
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",5 sides meet,True,True,clean,362477.433,6,"B-spline degree 5-6, 30-42 poles",3.75e-05,,
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",1 mean part along the body,True,True,clean,121205.325,6,exact shared lengthwise curves,,,
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",5 sides meet,True,True,clean,121754.017,6,"B-spline degree 7-7, 44-56 poles",2.28e-05,,
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1 mean part along the body,True,True,clean,263517.330,7,exact shared lengthwise curves,,,
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5 sides meet,True,True,faults: BOP check found the following errors: Error in Edge: BOPAlgo GeomAbs_C0 Error in Edge: BOPAlgo GeomAbs_C0 Error in Edge: BOPAlgo GeomAbs_C0,263182.098,7,"B-spline degree 5-6, 22-71 poles",1.21e-04,,
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1 mean part along the body,True,True,faults: BOP check found the following errors: Error in Face: BOPAlgo SelfIntersect Error in Face: BOPAlgo SelfIntersect Error in Edge: BOPAlgo SelfIntersect Error in Ed,259731.882,7,exact shared lengthwise curves,,,
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5 sides meet,True,True,faults: BOP check found the following errors: Error in Edge: BOPAlgo GeomAbs_C0 Error in Edge: BOPAlgo GeomAbs_C0 Error in Edge: BOPAlgo GeomAbs_C0,259662.970,9,"B-spline degree 5-6, 22-27 poles",1.23e+02,,
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",5 sides meet,True,True,clean,55947.036,4,"B-spline degree 6-6, 37-42 poles; sides rational patches within 1.3e-12 mm",4.81e-05,,
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",5 sides meet,True,True,clean,47208.784,4,"B-spline degree 6-7, 37-44 poles; sides rational patches within 6.1e-13 mm",5.68e-05,,

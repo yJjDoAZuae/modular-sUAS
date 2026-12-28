@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1000" role="img" preserveAspectRatio="xMidYMid meet"><title>The alternatives at sharp points over a range of shapes</title><style>
+.sec    { fill:none; stroke:#101619; stroke-width:1.6; }
+.sec2   { fill:none; stroke:#7a5ea8; stroke-width:1.6; }
+.secf   { fill:#101619; fill-opacity:.06; stroke:#101619; stroke-width:1.6; }
+.ghost  { fill:none; stroke:#9fb0ba; stroke-width:1; stroke-dasharray:4 3; }
+.join   { stroke:#9fb0ba; stroke-width:.8; }
+.joinh  { stroke:#b8372a; stroke-width:1.6; }
+.joinm  { stroke:#0b6e80; stroke-width:1.6; }
+.tick   { stroke:#b8372a; stroke-width:.9; }
+.tickm  { stroke:#0b6e80; stroke-width:1.4; }
+.axis   { stroke:#9fb0ba; stroke-width:1; }
+.rule   { stroke:#9fb0ba; stroke-width:1; stroke-dasharray:3 4; }
+.band   { fill:#7a5ea8; fill-opacity:.12; stroke:none; }
+.red    { stroke:#b8372a; stroke-width:1.8; fill:none; }
+.teal   { stroke:#0b6e80; stroke-width:1.8; fill:none; }
+.green  { stroke:#1c7a54; stroke-width:1.8; fill:none; }
+.purple { stroke:#7a5ea8; stroke-width:1.6; fill:none; }
+.ink    { stroke:#101619; stroke-width:1.4; fill:none; }
+.poly   { stroke:#7a5ea8; stroke-width:1; stroke-dasharray:4 3; fill:none; }
+.hred   { fill:#b8372a; } .hteal { fill:#0b6e80; } .hgreen { fill:#1c7a54; }
+.hpurple{ fill:#7a5ea8; } .hink  { fill:#101619; }
+.dot    { fill:#7a5ea8; stroke:none; }
+.dotk   { fill:#101619; stroke:none; }
+.face1  { fill:#101619; fill-opacity:.05; stroke:#101619; stroke-width:1.4; }
+.face2  { fill:#101619; fill-opacity:.11; stroke:#101619; stroke-width:1.4; }
+.face3  { fill:#101619; fill-opacity:.18; stroke:#101619; stroke-width:1.4; }
+.fred   { fill:#b8372a; fill-opacity:.14; stroke:none; }
+.fteal  { fill:#0b6e80; fill-opacity:.14; stroke:none; }
+.fgreen { fill:#1c7a54; fill-opacity:.14; stroke:none; }
+.fpurple{ fill:#7a5ea8; fill-opacity:.14; stroke:none; }
+.box    { fill:#101619; fill-opacity:.04; stroke:#101619; stroke-width:1.2; }
+.boxr   { fill:#b8372a; fill-opacity:.06; stroke:#b8372a; stroke-width:1.2; }
+.ring   { fill:none; stroke-width:1.6; }
+.dash   { stroke-dasharray:6 4; }
+.thick  { stroke-width:3.2; }
+.thin   { stroke-width:.8; }
+.paper  { fill:#ffffff; stroke:none; }
+.frame  { fill:none; stroke:#c9d3d8; stroke-width:1; }
+text.halo  { stroke:#ffffff; stroke-width:4px; paint-order:stroke; stroke-linejoin:round; }
+text.lbl   { font-family:monospace; font-size:11px; fill:#5d6f79; }
+text.klbl  { font-family:monospace; font-size:11px; fill:#101619; font-weight:600; }
+text.plbl  { font-family:monospace; font-size:11px; fill:#0b6e80; font-weight:600; }
+text.nclbl { font-family:monospace; font-size:11px; fill:#7a5ea8; font-weight:600; }
+text.gclbl { font-family:monospace; font-size:11px; fill:#b8372a; font-weight:600; }
+text.xlbl  { font-family:monospace; font-size:11px; fill:#1c7a54; font-weight:600; }
+text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:600; }
+@media (prefers-color-scheme: dark) {
+  .sec, .ink { stroke:#dce6ea; }
+  .secf   { fill:#dce6ea; fill-opacity:.08; stroke:#dce6ea; }
+  .face1, .face2, .face3 { fill:#dce6ea; stroke:#dce6ea; }
+  .fred { fill:#ff6f5e; } .fteal { fill:#45c2d6; } .fgreen { fill:#4fd39b; }
+  .fpurple { fill:#b39ae0; } .box { fill:#dce6ea; stroke:#dce6ea; }
+  .boxr { fill:#ff6f5e; stroke:#ff6f5e; }
+  .sec2, .purple, .poly { stroke:#b39ae0; }
+  .ghost, .join, .axis, .rule { stroke:#5b6f79; }
+  .joinh, .tick, .red { stroke:#ff6f5e; }
+  .joinm, .tickm, .teal { stroke:#45c2d6; }
+  .green  { stroke:#4fd39b; }
+  .band   { fill:#b39ae0; fill-opacity:.14; }
+  .hred { fill:#ff6f5e; } .hteal { fill:#45c2d6; } .hgreen { fill:#4fd39b; }
+  .hpurple, .dot { fill:#b39ae0; } .hink, .dotk { fill:#dce6ea; }
+  text.lbl { fill:#9fb0ba; } text.klbl { fill:#dce6ea; } text.plbl { fill:#45c2d6; }
+  text.nclbl { fill:#b39ae0; } text.gclbl { fill:#ff6f5e; } text.xlbl { fill:#4fd39b; }
+  text.ttl { fill:#9fb0ba; }
+  .paper { fill:#101619; } .frame { stroke:#5b6f79; }
+  text.halo { stroke:#101619; }
+}
+</style>
+<text class="klbl" x="20.0" y="26.0" text-anchor="start">A. The shapes studied, seen looking along the body: the first station solid, the second dashed (mm, not to one scale)</text>
+<path class="ink thick" d="M162.00,177.00 L162.00,53.00 L38.00,53.00 L38.00,177.00 Z"/>
+<path class="ink dash" d="M149.60,164.60 L149.60,65.40 L50.40,65.40 L50.40,164.60 Z"/>
+<text class="lbl" x="100.0" y="197.0" text-anchor="middle">squares: eight spans</text>
+<path class="ink thick" d="M337.00,127.40 L337.00,102.60 L213.00,102.60 L213.00,127.40 Z"/>
+<path class="ink dash" d="M324.60,124.92 L324.60,105.08 L225.40,105.08 L225.40,124.92 Z"/>
+<text class="lbl" x="275.0" y="197.0" text-anchor="middle">200 × 40 to 160 × 30</text>
+<path class="ink thick" d="M512.00,150.43 L471.09,79.57 L428.91,79.57 L388.00,150.43 Z"/>
+<path class="ink dash" d="M499.60,143.34 L466.87,86.66 L433.13,86.66 L400.40,143.34 Z"/>
+<text class="lbl" x="450.0" y="197.0" text-anchor="middle">trapezoid: 60° and 120°</text>
+<path class="ink thick" d="M687.00,115.00 L609.50,101.33 L609.50,128.67 Z"/>
+<path class="ink dash" d="M668.40,115.00 L614.15,105.43 L614.15,124.57 Z"/>
+<text class="lbl" x="625.0" y="197.0" text-anchor="middle">wedge: a 20° point</text>
+<path class="ink thick" d="M862.00,152.20 L862.00,77.80 L800.00,72.38 L738.00,77.80 L738.00,152.20 Z"/>
+<path class="ink dash" d="M849.60,144.76 L849.60,85.24 L800.00,80.90 L750.40,85.24 L750.40,144.76 Z"/>
+<text class="lbl" x="800.0" y="197.0" text-anchor="middle">ridges of 170° and 160°</text>
+<path class="ink thick" d="M162.00,259.32 L125.68,223.00 L74.32,223.00 L38.00,259.32 L38.00,310.68 L74.32,347.00 L125.68,347.00 L162.00,310.68 Z"/>
+<path class="ink dash" d="M149.60,264.46 L120.54,235.40 L79.46,235.40 L50.40,264.46 L50.40,305.54 L79.46,334.60 L120.54,334.60 L149.60,305.54 Z"/>
+<text class="lbl" x="100.0" y="367.0" text-anchor="middle">octagon: 135°</text>
+<path class="ink thick" d="M337.00,347.00 L337.00,223.00 L213.00,223.00 L213.00,347.00 Z"/>
+<path class="ink dash" d="M324.60,334.60 L299.80,235.40 L250.20,235.40 L225.40,334.60 Z"/>
+<text class="lbl" x="275.0" y="367.0" text-anchor="middle">square to trapezoid: sides turn</text>
+<path class="ink thick" d="M512.00,347.00 L512.00,223.00 L388.00,223.00 L388.00,347.00 Z"/>
+<path class="ink dash" d="M513.57,314.64 L479.64,221.43 L386.43,255.36 L420.36,348.57 Z"/>
+<text class="lbl" x="450.0" y="367.0" text-anchor="middle">square turned 20°</text>
+<path class="ink thick" d="M687.00,285.00 L681.72,283.63 L676.41,282.39 L671.07,281.26 L665.71,280.26 L660.32,279.38 L654.92,278.63 L649.50,278.01 L644.07,277.50 L638.63,277.13 L633.18,276.87 L627.73,276.75 L622.27,276.75 L616.82,276.87 L611.37,277.13 L605.93,277.50 L600.50,278.01 L595.08,278.63 L589.68,279.38 L584.29,280.26 L578.93,281.26 L573.59,282.39 L568.28,283.63 L563.00,285.00 L568.28,286.37 L573.59,287.61 L578.93,288.74 L584.29,289.74 L589.68,290.62 L595.08,291.37 L600.50,291.99 L605.93,292.50 L611.37,292.87 L616.82,293.13 L622.27,293.25 L627.73,293.25 L633.18,293.13 L638.63,292.87 L644.07,292.50 L649.50,291.99 L654.92,291.37 L660.32,290.62 L665.71,289.74 L671.07,288.74 L676.41,287.61 L681.72,286.37 Z"/>
+<path class="ink dash" d="M668.40,285.00 L664.70,284.04 L660.99,283.17 L657.25,282.38 L653.50,281.68 L649.73,281.07 L645.95,280.54 L642.15,280.10 L638.35,279.75 L634.54,279.49 L630.73,279.31 L626.91,279.22 L623.09,279.22 L619.27,279.31 L615.46,279.49 L611.65,279.75 L607.85,280.10 L604.05,280.54 L600.27,281.07 L596.50,281.68 L592.75,282.38 L589.01,283.17 L585.30,284.04 L581.60,285.00 L585.30,285.96 L589.01,286.83 L592.75,287.62 L596.50,288.32 L600.27,288.93 L604.05,289.46 L607.85,289.90 L611.65,290.25 L615.46,290.51 L619.27,290.69 L623.09,290.78 L626.91,290.78 L630.73,290.69 L634.54,290.51 L638.35,290.25 L642.15,289.90 L645.95,289.46 L649.73,288.93 L653.50,288.32 L657.25,287.62 L660.99,286.83 L664.70,285.96 Z"/>
+<text class="lbl" x="625.0" y="367.0" text-anchor="middle">lens: 30° and 19° points</text>
+<text class="klbl" x="20.0" y="418.0" text-anchor="start">B. Why a shallow or a sharp corner magnifies a change in either face (the body lies below both faces)</text>
+<line class="teal thick" x1="60.00" y1="500.00" x2="360.00" y2="500.00"/>
+<text class="plbl" x="60.0" y="518.0" text-anchor="start">face 1</text>
+<line class="red thick" x1="360.00" y1="500.00" x2="678.76" y2="585.41"/>
+<text class="gclbl" x="547.2" y="571.8" text-anchor="end">face 2</text>
+<line class="red dash" x1="375.45" y1="489.65" x2="682.38" y2="571.89"/>
+<text class="gclbl" x="688.4" y="567.9" text-anchor="start">face 2 moved out by δ</text>
+<line class="ink" x1="678.76" y1="585.41" x2="682.38" y2="571.89"/>
+<text class="klbl" x="672.8" y="581.4" text-anchor="end">δ</text>
+<circle class="dotk" cx="360.00" cy="500.00" r="4.0"/>
+<circle class="dotk" cx="414.09" cy="500.00" r="4.0"/>
+<line class="ink" x1="360.00" y1="470.00" x2="414.09" y2="470.00"/>
+<line class="ink thin" x1="360.00" y1="464.00" x2="360.00" y2="496.00"/>
+<line class="ink thin" x1="414.09" y1="464.00" x2="414.09" y2="496.00"/>
+<text class="klbl" x="387.0" y="460.0" text-anchor="middle">the corner moves δ / sin τ</text>
+<line class="ghost" x1="360.00" y1="500.00" x2="590.00" y2="500.00"/>
+<text class="lbl" x="594.0" y="504.0" text-anchor="start">face 1 extended</text>
+<text class="klbl" x="482.0" y="513.0" text-anchor="start">τ = 15°</text>
+<text class="lbl" x="20.0" y="610.0" text-anchor="start">τ: the angle between the two faces' normals, which is how far the outline turns at the corner: 90° at a square corner,</text>
+<text class="lbl" x="20.0" y="627.0" text-anchor="start">10° at a 170° ridge, and 160° at a 20° point. Where two faces meet, moving either face by δ moves their meeting line</text>
+<text class="lbl" x="20.0" y="644.0" text-anchor="start">by δ / sin τ along the other face: by δ at a square corner, by 5.8 δ at the 170° ridge and by 2.9 δ at the 20° point.</text>
+<text class="lbl" x="20.0" y="661.0" text-anchor="start">So at a shallow or a sharp corner, alternative 5's edge follows a change in either side's controls further, and</text>
+<text class="lbl" x="20.0" y="678.0" text-anchor="start">alternative 1's shared corner lies further from where the two sides, as set, would meet.</text>
+<text class="klbl" x="20.0" y="726.0" text-anchor="start">C. An inward offset of a sharp corner, as a skin of thickness t has: the offset faces meet along their intersection</text>
+<path class="ink thick" d="M80.00,784.00 L270.00,784.00 L270.00,974.00"/>
+<path class="teal thick" d="M80.00,810.00 L244.00,810.00 L244.00,974.00"/>
+<circle class="dotk" cx="270.00" cy="784.00" r="4.0"/>
+<text class="klbl" x="278.0" y="780.0" text-anchor="start">outer corner</text>
+<circle class="hteal" cx="244.00" cy="810.00" r="4.0"/>
+<text class="plbl" x="236.0" y="828.0" text-anchor="end">inner corner</text>
+<line class="ink thin" x1="120.00" y1="784.00" x2="120.00" y2="810.00"/>
+<text class="klbl" x="126.0" y="802.0" text-anchor="start">t</text>
+<text class="lbl" x="330.0" y="794.0" text-anchor="start">Seen looking along the body. Each inner face is its outer face moved inward by t,</text>
+<text class="lbl" x="330.0" y="811.0" text-anchor="start">square to itself. At a sharp corner the two inner faces no longer share any curve,</text>
+<text class="lbl" x="330.0" y="828.0" text-anchor="start">so the inner corner edge is always the curve where they meet, found by the kernel</text>
+<text class="lbl" x="330.0" y="845.0" text-anchor="start">and held as a fitted B-spline, under every alternative. Alternative 1's shared</text>
+<text class="lbl" x="330.0" y="862.0" text-anchor="start">lengthwise curve makes only the outer edge exact; its inner edge is fitted as</text>
+<text class="lbl" x="330.0" y="879.0" text-anchor="start">alternative 5's is. Measured in FreeCAD on nine of the spans, offset 2 mm inward:</text>
+<text class="lbl" x="330.0" y="896.0" text-anchor="start">every inner corner edge, under both, was a B-spline of degree 6 to 8.</text>
+</svg>

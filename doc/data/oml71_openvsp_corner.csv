@@ -1,0 +1,9 @@
+# How far OpenVSP 3.50.5's surface, built from the same controls, lies from alternatives 1 and 5 of oml.md OQ-DES-OML71, 2026-12-28: the rectangular spans of oml71_stress.csv, built in OpenVSP as rounded rectangles of zero radius.
+# Compared at equal x along the body: OpenVSP's top-right corner curve (w = 0.875) with each alternative's corner, and OpenVSP's top at its middle (w = 0.75) with the top as set. mm.
+case,alt1_corner_from_openvsp_mm,alt5_corner_from_openvsp_mm,top_middle_from_openvsp_mm,alt1_to_alt5_corner_mm
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",0.4842,0.4873,0.0029,0.0097
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",4.3723,4.5461,1.1579,0.554
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",6.1048,6.2018,0.1774,0.21
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",2.675,2.675,0.4831,0.0413
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",3.8912,4.1078,0.1474,0.2401
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",1.9094,1.9685,0.11,0.2596

@@ -1,0 +1,35 @@
+# Where each construction of oml.md OQ-DES-OML71 breaks at a shallow sharp point, 2026-12-28: the five-sided house section (walls 100 x 60 mm and a ridge whose outline turns by tau), scaled 0.8 over a 50 mm span; the two roof panels leave at angles dtheta apart about -2.5 deg, the walls and floor at -5 deg; curvature K on the roof, 1 elsewhere.
+# shared_least_face_cos: under one shared corner curve (alternatives 1 to 3 alike, since the first derivative they share is the decided one), the smallest cosine between a roof face's normal and its outward normal; below zero the face folds over. alt5_least_roof_width_mm: under alternative 5, the narrowest a roof panel is between its two corners; below zero its corners cross and the panel is used up.
+tau_deg,K,dtheta_deg,shared_least_face_cos,alt5_least_roof_width_mm
+10.0,0.0,2.0,0.973,39.907
+10.0,0.0,5.0,0.9677,38.247
+10.0,0.0,10.0,0.9579,34.799
+10.0,0.0,25.0,0.9236,23.576
+10.0,2.0,2.0,0.9443,39.894
+10.0,2.0,5.0,0.941,38.109
+10.0,2.0,10.0,0.9342,34.392
+10.0,2.0,25.0,0.9061,22.575
+5.0,0.0,2.0,0.9764,38.759
+5.0,0.0,5.0,0.9713,34.712
+5.0,0.0,10.0,0.962,27.33
+5.0,0.0,25.0,0.9287,4.959
+5.0,2.0,2.0,0.9476,38.698
+5.0,2.0,5.0,0.9447,34.316
+5.0,2.0,10.0,0.9383,26.54
+5.0,2.0,25.0,0.9111,2.672
+2.5,0.0,2.0,0.9781,36.082
+2.5,0.0,5.0,0.9731,27.327
+2.5,0.0,10.0,0.964,12.576
+2.5,0.0,25.0,-1.0,-32.354
+2.5,2.0,2.0,0.9492,35.85
+2.5,2.0,5.0,0.9464,26.545
+2.5,2.0,10.0,0.9403,10.781
+2.5,2.0,25.0,-1.0,-37.221
+1.25,0.0,2.0,0.9789,30.27
+1.25,0.0,5.0,0.974,12.602
+1.25,0.0,10.0,-0.9993,-17.059
+1.25,0.0,25.0,-1.0,-107.348
+1.25,2.0,2.0,0.95,29.648
+1.25,2.0,5.0,0.9473,10.808
+1.25,2.0,10.0,-1.0,-21.05
+1.25,2.0,25.0,-1.0,-116.993

@@ -939,6 +939,10 @@
    "reason": "where along the worked example's span panel D reads the two sides' profiles",
    "unit": "mm"
   },
+  "draw_oml_layout_sections.STRESS_TURN_DEG": {
+   "reason": "the angle between the two faces' normals at the corner panel B draws, exaggerated to be seen",
+   "unit": "deg"
+  },
   "draw_oml_layout_spans.ANGLE_DRAWN": {
    "reason": "how many times their size panel B's angles are drawn",
    "unit": "none"
