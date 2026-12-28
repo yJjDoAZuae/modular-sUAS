@@ -1,0 +1,564 @@
+# The shell's wall at sharp points, oml.md OQ-DES-OML105, 2026-12-28: each section of the OQ-DES-OML71 stress spans (and a valley and an L section with concave points), at five places along the span, eroded in its own plane by the wall eta, with the outer surface built under OQ-DES-OML71's alternative 1 or 5.
+# turn_deg: the largest turn of the outline at a sharp point; concave: how many of its sharp points are concave. naive_wall_mm: the thinnest wall today's point-by-point erosion leaves with no rule at the sharp points (it refuses any turn above 7.4 deg at 0.6 mm).
+# wall_min_mm, wall_max_mm: with each side eroded on its own and joined by the miter at a convex point and an arc of radius eta at a concave one, the least and most distance from the inner outline to the outer (sampled; the curved sides' readings carry 0.001 mm of sampling error). miter_sin: the least sine between two eroded curves where they are intersected. least_side_mm: the shortest eroded side (zero or less: the wall uses it up). inner_corner_1_to_5_mm: the largest distance between alternative 1's and alternative 5's inner corners.
+case,alternative,eta_mm,fraction_of_span,turn_deg,concave,naive_wall_mm,wall_min_mm,wall_max_mm,miter_sin,least_side_mm,inner_corner_1_to_5_mm
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.783,
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.783,0.0
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",1,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,96.367,
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",5,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,96.371,0.0026
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",1,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,90.417,
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",5,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,90.412,0.0096
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",1,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,82.235,
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",5,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,82.229,0.0042
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",1,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,78.807,
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",5,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,78.807,0.0
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.183,
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.183,0.0
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",1,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,92.767,
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",5,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,92.771,0.0026
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",1,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,86.817,
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",5,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,86.812,0.0096
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",1,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,78.635,
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",5,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,78.629,0.0042
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",1,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,75.207,
+"worked example: square 100 to 80, 50 on; top -2, sides -5, K 0.5",5,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,75.207,0.0
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.629,
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.629,0.0
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",1,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,81.289,
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",5,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,81.559,0.1835
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",1,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,71.192,
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",5,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,71.542,0.534
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",1,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,50.153,
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",5,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,49.707,0.3065
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",1,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,38.844,
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",5,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,38.844,0.0
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.029,
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.029,0.0
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",1,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,77.689,
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",5,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,77.959,0.1835
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",1,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,67.592,
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",5,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,67.942,0.534
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",1,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,46.553,
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",5,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,46.107,0.3065
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",1,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,35.244,
+"steep: square 100 to 40, 30 on; top -20, sides -55, K 1",5,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,35.244,0.0
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.706,
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.706,0.0
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",1,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,86.313,
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",5,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,86.141,0.0873
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",1,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,83.072,
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",5,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,83.1,0.2061
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",1,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,81.702,
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",5,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,81.871,0.0846
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",1,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,78.765,
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",5,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,78.765,0.0
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.106,
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.106,0.0
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",1,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,82.713,
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",5,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,82.541,0.0873
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",1,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,79.472,
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",5,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,79.5,0.2061
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",1,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,78.102,
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",5,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,78.271,0.0846
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",1,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,75.165,
+"opposite curvatures: square 100 to 80; top +10 K +2, sides -25 K -2",5,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,75.165,0.0
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.8,
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.8,0.0
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",1,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,98.8,
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",5,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,98.8,0.0329
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",1,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,98.8,
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",5,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,98.8,0.0
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",1,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,98.8,
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",5,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,98.8,0.0329
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",1,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,98.8,
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",5,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,98.8,0.0
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.2,
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.2,0.0
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",1,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,95.2,
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",5,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,95.2,0.0329
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",1,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,95.2,
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",5,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,95.2,0.0
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",1,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,95.2,
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",5,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,95.2,0.0329
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",1,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,95.2,
+"bulge: square 100 to 100, 40 on; top and bottom +30 then -30, K -3; sides 0, K 0",5,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,95.2,0.0
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,38.8,
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,38.8,0.0
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",1,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,41.068,
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",5,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,41.117,0.0801
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",1,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,39.95,
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",5,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,39.729,0.1392
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",1,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,33.447,
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",5,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,33.239,0.2272
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",1,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,28.8,
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",5,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,28.8,0.0
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,35.2,
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,35.2,0.0
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",1,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,37.468,
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",5,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,37.517,0.0801
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",1,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,36.35,
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",5,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,36.129,0.1392
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",1,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,29.847,
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",5,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,29.639,0.2272
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",1,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,25.2,
+"high aspect: 200 x 40 to 160 x 30, 60 on; top 0 K 1.5, sides -30 K 1.5",5,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,25.2,0.0
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.783,
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.783,0.0
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",1,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,97.237,
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",5,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,97.254,0.0334
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",1,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,91.927,
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",5,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,91.713,0.2586
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",1,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,81.26,
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",5,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,81.213,0.0736
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",1,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,78.782,
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",5,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,78.782,0.0
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.183,
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.183,0.0
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",1,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,93.637,
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",5,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,93.654,0.0334
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",1,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,88.327,
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",5,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,88.113,0.2586
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",1,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,77.66,
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",5,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,77.613,0.0736
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",1,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,75.182,
+"one side differs: square 100 to 80; top +15 K 1, the other three -5 K 1",5,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,75.182,0.0
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",1,0.6,0.002,120.0,0,0.3,0.6,0.6,0.866,46.853,
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",5,0.6,0.002,120.0,0,0.3,0.6,0.6,0.866,46.853,0.0
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",1,0.6,0.25,120.0,0,0.3,0.6,0.6,0.866,41.159,
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",5,0.6,0.25,120.0,0,0.3,0.6,0.6,0.866,41.186,0.0169
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",1,0.6,0.5,120.0,0,0.3,0.6,0.6,0.866,43.697,
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",5,0.6,0.5,120.0,0,0.3,0.6,0.6,0.866,43.772,0.0808
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",1,0.6,0.75,120.0,0,0.3,0.6,0.6,0.866,45.098,
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",5,0.6,0.75,120.0,0,0.3,0.6,0.6,0.866,45.208,0.0701
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",1,0.6,0.998,120.0,0,0.3,0.6,0.6,0.866,37.484,
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",5,0.6,0.998,120.0,0,0.3,0.6,0.6,0.866,37.484,0.0
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",1,2.4,0.002,120.0,0,0.0115,2.4,2.4,0.866,44.775,
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",5,2.4,0.002,120.0,0,0.0115,2.4,2.4,0.866,44.775,0.0
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",1,2.4,0.25,120.0,0,0.0525,2.4,2.4,0.866,39.08,
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",5,2.4,0.25,120.0,0,0.0524,2.4,2.4,0.866,39.107,0.0169
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",1,2.4,0.5,120.0,0,0.0619,2.4,2.4,0.866,41.619,
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",5,2.4,0.5,120.0,0,0.0621,2.4,2.4,0.866,41.693,0.0808
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",1,2.4,0.75,120.0,0,0.111,2.4,2.4,0.866,43.019,
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",5,2.4,0.75,120.0,0,0.1106,2.4,2.4,0.866,43.13,0.0701
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",1,2.4,0.998,120.0,0,0.0805,2.4,2.4,0.866,35.406,
+"trapezoid, corners 60 and 120: scaled 0.8, 50 on; slants -20, top -3, bottom -10, K 1",5,2.4,0.998,120.0,0,0.0805,2.4,2.4,0.866,35.406,0.0
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",1,0.6,0.002,160.0,0,0.1042,0.6,0.6,0.342,33.804,
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",5,0.6,0.002,160.0,0,0.1042,0.6,0.6,0.342,33.804,0.0
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",1,0.6,0.25,160.0,0,0.1011,0.6,0.6,0.342,32.33,
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",5,0.6,0.25,160.0,0,0.1011,0.6,0.6,0.342,32.329,0.003
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",1,0.6,0.5,160.0,0,0.0971,0.6,0.6,0.342,32.124,
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",5,0.6,0.5,160.0,0,0.0967,0.6,0.6,0.342,32.105,0.0482
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",1,0.6,0.75,160.0,0,0.0297,0.6,0.6,0.342,28.704,
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",5,0.6,0.75,160.0,0,0.0298,0.6,0.6,0.342,28.708,0.0218
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",1,0.6,0.998,160.0,0,0.077,0.6,0.6,0.342,23.288,
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",5,0.6,0.998,160.0,0,0.077,0.6,0.6,0.342,23.288,0.0
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",1,2.4,0.002,160.0,0,0.0698,2.4,2.4,0.342,29.513,
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",5,2.4,0.002,160.0,0,0.0698,2.4,2.4,0.342,29.513,0.0
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",1,2.4,0.25,160.0,0,0.0721,2.4,2.4,0.342,28.04,
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",5,2.4,0.25,160.0,0,0.072,2.4,2.4,0.342,28.039,0.003
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",1,2.4,0.5,160.0,0,0.0579,2.4,2.4,0.342,27.834,
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",5,2.4,0.5,160.0,0,0.0565,2.4,2.4,0.342,27.815,0.0482
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",1,2.4,0.75,160.0,0,0.1188,2.4,2.4,0.342,24.414,
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",5,2.4,0.75,160.0,0,0.1192,2.4,2.4,0.342,24.418,0.0218
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",1,2.4,0.998,160.0,0,0.0645,2.4,2.4,0.342,18.997,
+"wedge, 20 deg point: scaled 0.7, 50 on; upper -3 K 1, back -8 K 0.5, lower -12 K 1",5,2.4,0.998,160.0,0,0.0645,2.4,2.4,0.342,18.997,0.0
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",1,0.6,0.002,90.0,0,0.0,0.6,0.6,0.1736,49.519,
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",5,0.6,0.002,90.0,0,0.0,0.6,0.6,0.1736,49.519,0.0
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",1,0.6,0.25,90.0,0,0.0,0.6,0.6,0.1736,44.239,
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",5,0.6,0.25,90.0,0,0.0,0.6,0.6,0.1736,44.262,0.0225
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",1,0.6,0.5,90.0,0,0.0,0.6,0.6,0.1736,46.045,
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",5,0.6,0.5,90.0,0,0.0,0.6,0.6,0.1736,46.193,0.1715
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",1,0.6,0.75,90.0,0,0.0,0.6,0.6,0.1736,37.651,
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",5,0.6,0.75,90.0,0,0.0,0.6,0.6,0.1736,37.524,0.1264
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",1,0.6,0.998,90.0,0,0.0,0.6,0.6,0.1736,39.499,
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",5,0.6,0.998,90.0,0,0.0,0.6,0.6,0.1736,39.499,0.0
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",1,2.4,0.002,90.0,0,0.0,2.4,2.4,0.1736,47.712,
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",5,2.4,0.002,90.0,0,0.0,2.4,2.4,0.1736,47.712,0.0
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",1,2.4,0.25,90.0,0,0.0,2.4,2.4,0.1736,42.432,
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",5,2.4,0.25,90.0,0,0.0,2.4,2.4,0.1736,42.455,0.0225
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",1,2.4,0.5,90.0,0,0.0,2.4,2.4,0.1736,44.238,
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",5,2.4,0.5,90.0,0,0.0,2.4,2.4,0.1736,44.386,0.1715
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",1,2.4,0.75,90.0,0,0.0,2.4,2.4,0.1736,35.844,
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",5,2.4,0.75,90.0,0,0.0,2.4,2.4,0.1736,35.717,0.1264
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",1,2.4,0.998,90.0,0,0.0,2.4,2.4,0.1736,37.692,
+"chine, 170 deg ridge: house 100 x 60, scaled 0.8; roof -8 and -2, walls and floor -5, K 1",5,2.4,0.998,90.0,0,0.0,2.4,2.4,0.1736,37.692,0.0
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",1,0.6,0.002,90.0,0,0.0,0.6,0.6,0.342,49.995,
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",5,0.6,0.002,90.0,0,0.0,0.6,0.6,0.342,49.995,0.0
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",1,0.6,0.25,90.0,0,0.0,0.6,0.6,0.342,37.542,
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",5,0.6,0.25,90.0,0,0.0,0.6,0.6,0.342,37.479,0.0591
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",1,0.6,0.5,90.0,0,0.0,0.6,0.6,0.342,46.07,
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",5,0.6,0.5,90.0,0,0.0,0.6,0.6,0.342,46.571,0.8609
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",1,0.6,0.75,90.0,0,0.0,0.6,0.6,0.342,31.3,
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",5,0.6,0.75,90.0,0,0.0,0.6,0.6,0.342,30.369,0.9073
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",1,0.6,0.998,90.0,0,0.0,0.6,0.6,0.342,39.859,
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",5,0.6,0.998,90.0,0,0.0,0.6,0.6,0.342,39.859,0.0
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",1,2.4,0.002,90.0,0,0.0,2.4,2.4,0.342,48.168,
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",5,2.4,0.002,90.0,0,0.0,2.4,2.4,0.342,48.168,0.0
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",1,2.4,0.25,90.0,0,0.0,2.4,2.4,0.342,35.715,
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",5,2.4,0.25,90.0,0,0.0,2.4,2.4,0.342,35.652,0.0591
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",1,2.4,0.5,90.0,0,0.0,2.4,2.4,0.342,44.242,
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",5,2.4,0.5,90.0,0,0.0,2.4,2.4,0.342,44.743,0.8609
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",1,2.4,0.75,90.0,0,0.0,2.4,2.4,0.342,29.472,
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",5,2.4,0.75,90.0,0,0.0,2.4,2.4,0.342,28.541,0.9073
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",1,2.4,0.998,90.0,0,0.0,2.4,2.4,0.342,38.031,
+"chine, 160 deg ridge: roof -20 and +10 K 2, walls and floor -5 K 1",5,2.4,0.998,90.0,0,0.0,2.4,2.4,0.342,38.031,0.0
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",1,0.6,0.002,45.0,0,0.4243,0.6,0.6,0.7071,37.718,
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",5,0.6,0.002,45.0,0,0.4243,0.6,0.6,0.7071,37.718,0.0
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",1,0.6,0.25,45.0,0,0.4243,0.6,0.6,0.7071,33.761,
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",5,0.6,0.25,45.0,0,0.4243,0.6,0.6,0.7071,33.795,0.0183
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",1,0.6,0.5,45.0,0,0.4243,0.6,0.6,0.7071,35.129,
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",5,0.6,0.5,45.0,0,0.4243,0.6,0.6,0.7071,35.272,0.0858
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",1,0.6,0.75,45.0,0,0.4243,0.6,0.6,0.7071,29.303,
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",5,0.6,0.75,45.0,0,0.4243,0.6,0.6,0.7071,29.195,0.0581
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",1,0.6,0.998,45.0,0,0.4243,0.6,0.6,0.7071,30.085,
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",5,0.6,0.998,45.0,0,0.4243,0.6,0.6,0.7071,30.085,0.0
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",1,2.4,0.002,45.0,0,1.6971,2.4,2.4,0.7071,36.227,
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",5,2.4,0.002,45.0,0,1.6971,2.4,2.4,0.7071,36.227,0.0
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",1,2.4,0.25,45.0,0,1.6971,2.4,2.4,0.7071,32.27,
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",5,2.4,0.25,45.0,0,1.6971,2.4,2.4,0.7071,32.304,0.0183
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",1,2.4,0.5,45.0,0,1.6971,2.4,2.4,0.7071,33.638,
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",5,2.4,0.5,45.0,0,1.6971,2.4,2.4,0.7071,33.781,0.0858
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",1,2.4,0.75,45.0,0,1.6971,2.4,2.4,0.7071,27.812,
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",5,2.4,0.75,45.0,0,1.6971,2.4,2.4,0.7071,27.704,0.0581
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",1,2.4,0.998,45.0,0,1.6971,2.4,2.4,0.7071,28.594,
+"octagon, 135 deg corners: 100 to 80 across; sides alternately -2 and -12, K 1",5,2.4,0.998,45.0,0,1.6971,2.4,2.4,0.7071,28.594,0.0
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.783,
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.783,0.0
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",1,0.6,0.25,91.219,0,0.0128,0.6,0.6,0.9998,92.312,
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",5,0.6,0.25,91.169,0,0.0122,0.6,0.6,0.9998,92.374,0.0529
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",1,0.6,0.5,96.414,0,0.067,0.6,0.6,0.9937,70.348,
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",5,0.6,0.5,96.303,0,0.0659,0.6,0.6,0.994,70.481,0.112
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",1,0.6,0.75,102.372,0,0.1286,0.6,0.6,0.9768,47.047,
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",5,0.6,0.75,102.354,0,0.1284,0.6,0.6,0.9768,47.069,0.0178
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",1,0.6,0.998,104.036,0,0.1455,0.6,0.6,0.9701,39.079,
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",5,0.6,0.998,104.036,0,0.1455,0.6,0.6,0.9701,39.079,0.0
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.183,
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.183,0.0
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",1,2.4,0.25,91.219,0,0.051,2.4,2.4,0.9998,88.788,
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",5,2.4,0.25,91.169,0,0.049,2.4,2.4,0.9998,88.846,0.0513
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",1,2.4,0.5,96.414,0,0.2681,2.4,2.4,0.9937,67.13,
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",5,2.4,0.5,96.303,0,0.2635,2.4,2.4,0.994,67.257,0.1081
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",1,2.4,0.75,102.372,0,0.3123,2.4,2.4,0.9768,44.151,
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",5,2.4,0.75,102.354,0,0.3127,2.4,2.4,0.9768,44.172,0.0171
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",1,2.4,0.998,104.036,0,0.1942,2.4,2.4,0.9701,36.269,
+"sides turn: square 100 to a trapezoid 80/40 x 80; top -2, sides -5, K 0.5",5,2.4,0.998,104.036,0,0.1942,2.4,2.4,0.9701,36.269,0.0
+"sides turn, harsh: the same; top -15, sides -40, K 2",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.633,
+"sides turn, harsh: the same; top -15, sides -40, K 2",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.633,0.0
+"sides turn, harsh: the same; top -15, sides -40, K 2",1,0.6,0.25,91.482,0,0.0155,0.6,0.6,0.9997,84.136,
+"sides turn, harsh: the same; top -15, sides -40, K 2",5,0.6,0.25,91.146,0,0.012,0.6,0.6,0.9998,84.658,0.3072
+"sides turn, harsh: the same; top -15, sides -40, K 2",1,0.6,0.5,96.27,0,0.0655,0.6,0.6,0.994,73.838,
+"sides turn, harsh: the same; top -15, sides -40, K 2",5,0.6,0.5,95.392,0,0.0564,0.6,0.6,0.9956,74.933,0.9475
+"sides turn, harsh: the same; top -15, sides -40, K 2",1,0.6,0.75,101.869,0,0.1234,0.6,0.6,0.9786,60.041,
+"sides turn, harsh: the same; top -15, sides -40, K 2",5,0.6,0.75,101.481,0,0.1194,0.6,0.6,0.98,60.94,0.4743
+"sides turn, harsh: the same; top -15, sides -40, K 2",1,0.6,0.998,104.036,0,0.1455,0.6,0.6,0.9701,39.223,
+"sides turn, harsh: the same; top -15, sides -40, K 2",5,0.6,0.998,104.036,0,0.1455,0.6,0.6,0.9701,39.223,0.0
+"sides turn, harsh: the same; top -15, sides -40, K 2",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.033,
+"sides turn, harsh: the same; top -15, sides -40, K 2",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.033,0.0
+"sides turn, harsh: the same; top -15, sides -40, K 2",1,2.4,0.25,91.482,0,0.0621,2.4,2.4,0.9997,80.628,
+"sides turn, harsh: the same; top -15, sides -40, K 2",5,2.4,0.25,91.146,0,0.048,2.4,2.4,0.9998,81.13,0.2964
+"sides turn, harsh: the same; top -15, sides -40, K 2",1,2.4,0.5,96.27,0,0.2621,2.4,2.4,0.994,70.612,
+"sides turn, harsh: the same; top -15, sides -40, K 2",5,2.4,0.5,95.392,0,0.2255,2.4,2.4,0.9956,71.657,0.917
+"sides turn, harsh: the same; top -15, sides -40, K 2",1,2.4,0.75,101.869,0,0.4097,2.4,2.4,0.9786,57.119,
+"sides turn, harsh: the same; top -15, sides -40, K 2",5,2.4,0.75,101.481,0,0.4225,2.4,2.4,0.98,57.997,0.4647
+"sides turn, harsh: the same; top -15, sides -40, K 2",1,2.4,0.998,104.036,0,0.1958,2.4,2.4,0.9701,36.412,
+"sides turn, harsh: the same; top -15, sides -40, K 2",5,2.4,0.998,104.036,0,0.1958,2.4,2.4,0.9701,36.412,0.0
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.747,
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.747,0.0
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",1,0.6,0.25,90.186,0,0.002,0.6,0.6,1.0,94.053,
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",5,0.6,0.25,90.051,0,0.0005,0.6,0.6,1.0,94.074,0.3049
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",1,0.6,0.5,90.599,0,0.0063,0.6,0.6,0.9999,90.484,
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",5,0.6,0.5,90.196,0,0.0021,0.6,0.6,1.0,90.51,0.7824
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",1,0.6,0.75,90.239,0,0.0025,0.6,0.6,1.0,83.472,
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",5,0.6,0.75,90.081,0,0.0008,0.6,0.6,1.0,83.432,0.2414
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",1,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,78.818,
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",5,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,78.818,0.0
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.147,
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.147,0.0
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",1,2.4,0.25,90.186,0,0.0078,2.4,2.4,1.0,90.453,
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",5,2.4,0.25,90.051,0,0.0022,2.4,2.4,1.0,90.474,0.2939
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",1,2.4,0.5,90.599,0,0.0251,2.4,2.4,0.9999,86.883,
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",5,2.4,0.5,90.196,0,0.0082,2.4,2.4,1.0,86.91,0.7529
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",1,2.4,0.75,90.239,0,0.01,2.4,2.4,1.0,79.872,
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",5,2.4,0.75,90.081,0,0.0034,2.4,2.4,1.0,79.832,0.2323
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",1,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,75.218,
+"twist: square 100 to 80 turned 20 deg, 50 on; top -5, sides -15, K 1",5,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,75.218,0.0
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",1,0.6,0.002,149.641,0,0.0869,0.5992,0.6,0.4883,116.512,
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",5,0.6,0.002,149.641,0,0.0869,0.5992,0.6,0.4883,116.512,0.0
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",1,0.6,0.25,149.507,0,0.0756,0.59921,0.6,0.4899,113.682,
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",5,0.6,0.25,149.506,0,0.0756,0.59921,0.6,0.4899,113.682,0.0008
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",1,0.6,0.5,146.487,0,0.1328,0.59915,0.6,0.535,111.931,
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",5,0.6,0.5,146.317,0,0.1327,0.59915,0.6,0.5374,111.268,0.3324
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",1,0.6,0.75,145.866,0,0.0673,0.59924,0.6,0.5417,97.733,
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",5,0.6,0.75,145.594,0,0.0683,0.59924,0.6,0.5455,96.975,0.3826
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",1,0.6,0.998,149.593,0,0.0942,0.59944,0.6,0.4814,80.223,
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",5,0.6,0.998,149.593,0,0.0942,0.59944,0.6,0.4814,80.223,0.0
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",1,2.4,0.002,149.641,0,0.2482,2.3992,2.39999,0.4306,100.867,
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",5,2.4,0.002,149.641,0,0.2482,2.3992,2.39999,0.4306,100.867,0.0
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",1,2.4,0.25,149.507,0,0.2043,2.39921,2.39999,0.4307,98.07,
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",5,2.4,0.25,149.506,0,0.2043,2.39921,2.39999,0.4307,98.07,0.0013
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",1,2.4,0.5,146.487,0,0.1676,2.39915,2.39999,0.4772,97.736,
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",5,2.4,0.5,146.317,0,0.167,2.39915,2.39999,0.4793,97.139,0.2992
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",1,2.4,0.75,145.866,0,0.1678,2.39924,2.39999,0.475,83.607,
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",5,2.4,0.75,145.594,0,0.1711,2.39924,2.39999,0.4784,82.952,0.3298
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",1,2.4,0.998,149.593,0,0.0713,2.39944,2.39999,0.3931,63.795,
+"lens, 30 deg points: biconvex 120 x 16, scaled 0.7; upper -2, lower -10, K 1",5,2.4,0.998,149.593,0,0.0713,2.39944,2.39999,0.3931,63.795,0.0
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",1,0.6,0.002,160.972,0,0.1799,0.5995,0.6,0.3067,112.795,
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",5,0.6,0.002,160.972,0,0.1799,0.5995,0.6,0.3067,112.795,0.0001
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",1,0.6,0.25,159.768,0,0.1365,0.59945,0.6,0.3274,117.816,
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",5,0.6,0.25,159.715,0,0.136,0.59945,0.6,0.3282,117.643,0.1131
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",1,0.6,0.5,155.973,0,0.0185,0.59926,0.6,0.3914,134.871,
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",5,0.6,0.5,155.578,0,0.0027,0.59928,0.6,0.3969,127.285,3.77
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",1,0.6,0.75,155.67,0,0.0445,0.59934,0.6,0.394,117.523,
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",5,0.6,0.75,154.699,0,0.0428,0.59934,0.6,0.4088,112.761,2.3936
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",1,0.6,0.998,160.906,0,0.0268,0.59965,0.6,0.2991,76.906,
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",5,0.6,0.998,160.906,0,0.0268,0.59965,0.6,0.2991,76.906,0.0001
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",1,2.4,0.002,160.972,0,0.0772,2.3995,2.4,0.2375,86.357,
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",5,2.4,0.002,160.972,0,0.0772,2.3995,2.4,0.2375,86.357,0.0001
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",1,2.4,0.25,159.768,0,0.1615,2.39945,2.4,0.2628,93.44,
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",5,2.4,0.25,159.715,0,0.1644,2.39945,2.4,0.2635,93.331,0.0925
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",1,2.4,0.5,155.973,0,0.0119,2.39926,2.39999,0.3385,115.161,
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",5,2.4,0.5,155.578,0,0.0946,2.39928,2.39999,0.3406,107.785,3.6667
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",1,2.4,0.75,155.67,0,0.2022,2.39934,2.39999,0.3325,97.726,
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",5,2.4,0.75,154.699,0,0.2049,2.39934,2.39999,0.345,93.692,2.0266
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",1,2.4,0.998,160.906,0,0.0337,2.39965,2.4,0.1873,47.363,
+"lens, 19 deg points, harsh: biconvex 120 x 10; upper +10, lower -25, K 2",5,2.4,0.998,160.906,0,0.0337,2.39965,2.4,0.1873,47.363,0.0002
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.75,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.75,0.0
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",1,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,92.779,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",5,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,92.837,0.0316
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",1,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,87.454,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",5,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,87.519,0.0462
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",1,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,82.846,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",5,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,82.861,0.0158
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",1,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,78.83,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",5,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,78.83,0.0
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.15,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.15,0.0
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",1,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,89.179,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",5,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,89.237,0.0316
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",1,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,83.854,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",5,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,83.919,0.0462
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",1,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,79.246,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",5,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,79.261,0.0158
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",1,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,75.23,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 1",5,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,75.23,0.0
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,78.731,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,78.731,0.0
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",1,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,71.25,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",5,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,71.277,0.0153
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",1,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,67.145,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",5,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,67.176,0.0227
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",1,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,66.522,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",5,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,66.514,0.0101
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",1,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,68.771,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",5,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,68.771,0.0
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,75.131,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,75.131,0.0
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",1,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,67.65,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",5,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,67.677,0.0153
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",1,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,63.545,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",5,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,63.576,0.0227
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",1,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,62.922,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",5,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,62.914,0.0101
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",1,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,65.171,
+"blank: squares 100, 80, 70 at 0, 30, 60; middle's top and bottom set -30, rest blank; span 2",5,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,65.171,0.0
+"blank: the same, the middle's sides also set +10; span 1",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.671,
+"blank: the same, the middle's sides also set +10; span 1",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.671,0.0
+"blank: the same, the middle's sides also set +10; span 1",1,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,85.349,
+"blank: the same, the middle's sides also set +10; span 1",5,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,85.454,0.0537
+"blank: the same, the middle's sides also set +10; span 1",1,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,78.159,
+"blank: the same, the middle's sides also set +10; span 1",5,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,78.211,0.0417
+"blank: the same, the middle's sides also set +10; span 1",1,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,76.796,
+"blank: the same, the middle's sides also set +10; span 1",5,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,76.793,0.0136
+"blank: the same, the middle's sides also set +10; span 1",1,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,78.779,
+"blank: the same, the middle's sides also set +10; span 1",5,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,78.779,0.0
+"blank: the same, the middle's sides also set +10; span 1",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.071,
+"blank: the same, the middle's sides also set +10; span 1",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.071,0.0
+"blank: the same, the middle's sides also set +10; span 1",1,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,81.749,
+"blank: the same, the middle's sides also set +10; span 1",5,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,81.854,0.0537
+"blank: the same, the middle's sides also set +10; span 1",1,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,74.559,
+"blank: the same, the middle's sides also set +10; span 1",5,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,74.611,0.0417
+"blank: the same, the middle's sides also set +10; span 1",1,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,73.196,
+"blank: the same, the middle's sides also set +10; span 1",5,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,73.193,0.0136
+"blank: the same, the middle's sides also set +10; span 1",1,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,75.179,
+"blank: the same, the middle's sides also set +10; span 1",5,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,75.179,0.0
+"blank: the same, the middle's sides also set +10; span 2",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,78.731,
+"blank: the same, the middle's sides also set +10; span 2",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,78.731,0.0
+"blank: the same, the middle's sides also set +10; span 2",1,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,71.25,
+"blank: the same, the middle's sides also set +10; span 2",5,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,71.277,0.0139
+"blank: the same, the middle's sides also set +10; span 2",1,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,67.144,
+"blank: the same, the middle's sides also set +10; span 2",5,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,67.174,0.0189
+"blank: the same, the middle's sides also set +10; span 2",1,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,66.521,
+"blank: the same, the middle's sides also set +10; span 2",5,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,66.512,0.0308
+"blank: the same, the middle's sides also set +10; span 2",1,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,68.771,
+"blank: the same, the middle's sides also set +10; span 2",5,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,68.771,0.0
+"blank: the same, the middle's sides also set +10; span 2",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,75.131,
+"blank: the same, the middle's sides also set +10; span 2",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,75.131,0.0
+"blank: the same, the middle's sides also set +10; span 2",1,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,67.65,
+"blank: the same, the middle's sides also set +10; span 2",5,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,67.677,0.0139
+"blank: the same, the middle's sides also set +10; span 2",1,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,63.544,
+"blank: the same, the middle's sides also set +10; span 2",5,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,63.574,0.0189
+"blank: the same, the middle's sides also set +10; span 2",1,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,62.921,
+"blank: the same, the middle's sides also set +10; span 2",5,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,62.912,0.0308
+"blank: the same, the middle's sides also set +10; span 2",1,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,65.171,
+"blank: the same, the middle's sides also set +10; span 2",5,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,65.171,0.0
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.782,
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.782,0.0
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",1,0.6,0.25,91.205,0,0.0126,0.6,0.6,0.9998,91.448,
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",5,0.6,0.25,91.179,0,0.0123,0.6,0.6,0.9998,91.473,0.0308
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",1,0.6,0.5,96.427,0,0.0672,0.6,0.6,0.9937,68.832,
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",5,0.6,0.5,96.34,0,0.0663,0.6,0.6,0.9939,68.922,0.0918
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",1,0.6,0.75,102.4,0,0.1288,0.6,0.6,0.9767,46.277,
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",5,0.6,0.75,102.367,0,0.1285,0.6,0.6,0.9768,46.313,0.0302
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",1,0.6,0.998,104.036,0,0.1455,0.6,0.6,0.9701,39.079,
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",5,0.6,0.998,104.036,0,0.1455,0.6,0.6,0.9701,39.079,0.0
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.182,
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.182,0.0
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",1,2.4,0.25,91.205,0,0.0505,2.4,2.4,0.9998,87.923,
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",5,2.4,0.25,91.179,0,0.0494,2.4,2.4,0.9998,87.946,0.03
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",1,2.4,0.5,96.427,0,0.2687,2.4,2.4,0.9937,65.614,
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",5,2.4,0.5,96.34,0,0.265,2.4,2.4,0.9939,65.7,0.0887
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",1,2.4,0.75,102.4,0,0.3005,2.4,2.4,0.9767,43.382,
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",5,2.4,0.75,102.367,0,0.3013,2.4,2.4,0.9768,43.417,0.0289
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",1,2.4,0.998,104.036,0,0.1942,2.4,2.4,0.9701,36.269,
+"sides turn, no curvature: square to trapezoid; top -2, sides -5, K 0",5,2.4,0.998,104.036,0,0.1942,2.4,2.4,0.9701,36.269,0.0
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.632,
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.632,0.0
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",1,0.6,0.25,91.647,0,0.0172,0.6,0.6,0.9996,80.615,
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",5,0.6,0.25,91.435,0,0.015,0.6,0.6,0.9997,80.78,0.2627
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",1,0.6,0.5,96.921,0,0.0723,0.6,0.6,0.9927,68.369,
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",5,0.6,0.5,96.34,0,0.0663,0.6,0.6,0.9939,68.892,0.6503
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",1,0.6,0.75,102.271,0,0.1275,0.6,0.6,0.9772,56.401,
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",5,0.6,0.75,102.022,0,0.125,0.6,0.6,0.9781,56.662,0.2551
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",1,0.6,0.998,104.036,0,0.1455,0.6,0.6,0.9701,39.223,
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",5,0.6,0.998,104.036,0,0.1455,0.6,0.6,0.9701,39.223,0.0
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.032,
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.032,0.0
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",1,2.4,0.25,91.647,0,0.069,2.4,2.4,0.9996,77.117,
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",5,2.4,0.25,91.435,0,0.0601,2.4,2.4,0.9997,77.269,0.2558
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",1,2.4,0.5,96.921,0,0.2892,2.4,2.4,0.9927,65.179,
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",5,2.4,0.5,96.34,0,0.265,2.4,2.4,0.9939,65.67,0.6297
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",1,2.4,0.75,102.271,0,0.3486,2.4,2.4,0.9772,53.5,
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",5,2.4,0.75,102.022,0,0.3588,2.4,2.4,0.9781,53.748,0.2452
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",1,2.4,0.998,104.036,0,0.1958,2.4,2.4,0.9701,36.412,
+"sides turn, harsh, no curvature: top -15, sides -40, K 0",5,2.4,0.998,104.036,0,0.1958,2.4,2.4,0.9701,36.412,0.0
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",1,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.66,
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",5,0.6,0.002,90.0,0,0.0,0.6,0.6,1.0,98.66,0.0001
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",1,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,78.39,
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",5,0.6,0.25,90.0,0,0.0,0.6,0.6,1.0,77.732,0.8246
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",1,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,72.919,
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",5,0.6,0.5,90.0,0,0.0,0.6,0.6,1.0,72.903,0.7125
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",1,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,59.376,
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",5,0.6,0.75,90.0,0,0.0,0.6,0.6,1.0,59.662,0.1741
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",1,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,58.734,
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",5,0.6,0.998,90.0,0,0.0,0.6,0.6,1.0,58.734,0.0001
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",1,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.06,
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",5,2.4,0.002,90.0,0,0.0,2.4,2.4,1.0,95.06,0.0001
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",1,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,74.79,
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",5,2.4,0.25,90.0,0,0.0,2.4,2.4,1.0,74.132,0.8246
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",1,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,69.319,
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",5,2.4,0.5,90.0,0,0.0,2.4,2.4,1.0,69.303,0.7125
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",1,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,55.776,
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",5,2.4,0.75,90.0,0,0.0,2.4,2.4,1.0,56.062,0.1741
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",1,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,55.134,
+"extreme: square 100 to 60, 20 on; top +40 K 4, sides -60 K -4",5,2.4,0.998,90.0,0,0.0,2.4,2.4,1.0,55.134,0.0001
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,0.6,0.002,90.0,0,0.0,0.6,0.6,0.0872,48.929,
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,0.6,0.002,90.0,0,0.0,0.6,0.6,0.0872,48.929,0.0
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,0.6,0.25,90.0,0,0.0,0.6,0.6,0.0872,10.646,
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,0.6,0.25,90.0,0,0.0,0.6,0.6,0.0872,10.212,0.4338
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,0.6,0.5,90.0,0,0.0,0.6,0.6,0.0872,44.76,
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,0.6,0.5,90.0,0,0.0,0.6,0.6,0.0872,44.225,3.1602
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,0.6,0.75,90.0,0,0.0,0.6,0.6,0.0872,4.804,
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,0.6,0.75,90.0,0,0.0,0.6,0.6,0.0872,1.974,2.8274
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,0.6,0.998,90.0,0,0.0,0.6,0.6,0.0872,38.937,
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,0.6,0.998,90.0,0,0.0,0.6,0.6,0.0872,38.937,0.0
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,2.4,0.002,90.0,0,0.0,2.4,2.4,0.0872,47.127,
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,2.4,0.002,90.0,0,0.0,2.4,2.4,0.0872,47.127,0.0
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,2.4,0.25,90.0,0,0.0,2.4,2.4,0.0872,8.844,
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,2.4,0.25,90.0,0,0.0,2.4,2.4,0.0872,8.41,0.4338
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,2.4,0.5,90.0,0,0.0,2.4,2.4,0.0872,42.958,
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,2.4,0.5,90.0,0,0.0,2.4,2.4,0.0872,42.424,3.1602
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,2.4,0.75,90.0,0,0.0,2.4,2.4,0.0872,3.002,
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,2.4,0.75,90.0,0,0.0,2.4,2.4,0.0872,0.173,2.8274
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,2.4,0.998,90.0,0,0.0,2.4,2.4,0.0872,37.135,
+"chine, 175 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,2.4,0.998,90.0,0,0.0,2.4,2.4,0.0872,37.135,0.0
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",1,0.6,0.002,149.641,0,0.0868,0.5992,0.6,0.4883,116.511,
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",5,0.6,0.002,149.641,0,0.0868,0.5992,0.6,0.4883,116.511,0.0
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",1,0.6,0.25,151.261,0,0.0022,0.5993,0.6,0.4618,106.406,
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",5,0.6,0.25,151.219,0,0.0023,0.5993,0.6,0.4624,106.251,0.0788
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",1,0.6,0.5,149.621,0,0.0037,0.59932,0.6,0.4855,98.369,
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",5,0.6,0.5,149.621,0,0.0037,0.59932,0.6,0.4855,98.369,0.0
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",1,0.6,0.75,147.695,0,0.008,0.59933,0.6,0.5129,90.339,
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",5,0.6,0.75,147.628,0,0.0077,0.59933,0.6,0.5139,90.155,0.0927
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",1,0.6,0.998,149.594,0,0.0942,0.59944,0.6,0.4814,80.223,
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",5,0.6,0.998,149.594,0,0.0942,0.59944,0.6,0.4814,80.222,0.0
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",1,2.4,0.002,149.641,0,0.2481,2.3992,2.39999,0.4306,100.866,
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",5,2.4,0.002,149.641,0,0.2481,2.3992,2.39999,0.4306,100.866,0.0
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",1,2.4,0.25,151.261,0,0.0798,2.3993,2.39999,0.3965,89.658,
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",5,2.4,0.25,151.219,0,0.0793,2.3993,2.39999,0.3971,89.525,0.0667
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",1,2.4,0.5,149.621,0,0.1047,2.39932,2.39999,0.4157,82.421,
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",5,2.4,0.5,149.621,0,0.1047,2.39932,2.39999,0.4157,82.421,0.0
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",1,2.4,0.75,147.695,0,0.1237,2.39933,2.39999,0.438,75.234,
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",5,2.4,0.75,147.628,0,0.1228,2.39933,2.39999,0.4389,75.079,0.0777
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",1,2.4,0.998,149.594,0,0.0714,2.39944,2.39999,0.3931,63.794,
+"lens, 30 deg points, no curvature: upper -2, lower -10, K 0",5,2.4,0.998,149.594,0,0.0714,2.39944,2.39999,0.3931,63.794,0.0
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,0.6,0.002,90.0,0,0.0,0.6,0.6,0.0436,48.385,
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,0.6,0.002,90.0,0,0.0,0.6,0.6,0.0436,48.385,0.0001
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,0.6,0.25,90.0,0,0.0,0.00364,0.6,0.0436,27.344,
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,0.6,0.25,90.0,0,0.0,0.00463,0.6,0.0436,-28.289,0.945
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,0.6,0.5,90.0,0,0.0,0.6,0.6,0.0436,43.417,
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,0.6,0.5,90.0,0,0.0,0.6,0.6,0.0436,42.603,6.06
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,0.6,0.75,90.0,0,0.0,0.00695,0.6,0.0436,32.372,
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,0.6,0.75,90.0,0,0.0,0.00416,0.6,0.0436,-37.945,5.5719
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,0.6,0.998,90.0,0,0.0,0.6,0.6,0.0436,38.4,
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,0.6,0.998,90.0,0,0.0,0.6,0.6,0.0436,38.4,0.0001
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,2.4,0.002,90.0,0,0.0,2.4,2.4,0.0436,46.584,
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,2.4,0.002,90.0,0,0.0,2.4,2.4,0.0436,46.584,0.0001
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,2.4,0.25,90.0,0,0.0,0.06901,2.4,0.0436,29.144,
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,2.4,0.25,90.0,0,0.0,0.00658,2.4,0.0436,-30.089,0.945
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,2.4,0.5,90.0,0,0.0,2.4,2.4,0.0436,41.616,
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,2.4,0.5,90.0,0,0.0,2.4,2.4,0.0436,40.803,6.06
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,2.4,0.75,90.0,0,0.0,0.00853,2.4,0.0436,34.172,
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,2.4,0.75,90.0,0,0.0,0.01587,2.4,0.0436,-39.745,5.5719
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",1,2.4,0.998,90.0,0,0.0,2.4,2.4,0.0436,36.599,
+"chine, 177.5 deg ridge: roof -15 and +10 K 2, walls and floor -5 K 1",5,2.4,0.998,90.0,0,0.0,2.4,2.4,0.0436,36.599,0.0001
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",1,0.6,0.002,100.0,1,0.0,0.6,0.6,0.9848,50.017,
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",5,0.6,0.002,100.0,1,0.0,0.6,0.6,0.9848,50.017,0.0
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",1,0.6,0.25,100.0,1,0.0,0.6,0.6,0.9848,46.95,
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",5,0.6,0.25,100.0,1,0.0,0.6,0.6,0.9848,46.946,0.0032
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",1,0.6,0.5,100.0,1,0.0,0.6,0.6,0.9848,46.552,
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",5,0.6,0.5,100.0,1,0.0,0.6,0.6,0.9848,46.59,0.0376
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",1,0.6,0.75,100.0,1,0.0,0.6,0.6,0.9848,40.237,
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",5,0.6,0.75,100.0,1,0.0,0.6,0.6,0.9848,40.188,0.0482
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",1,0.6,0.998,100.0,1,0.0,0.6,0.6,0.9848,39.88,
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",5,0.6,0.998,100.0,1,0.0,0.6,0.6,0.9848,39.88,0.0
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",1,2.4,0.002,100.0,1,0.0,2.4,2.4,0.9848,47.871,
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",5,2.4,0.002,100.0,1,0.0,2.4,2.4,0.9848,47.871,0.0
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",1,2.4,0.25,100.0,1,0.0,2.4,2.4,0.9848,44.804,
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",5,2.4,0.25,100.0,1,0.0,2.4,2.4,0.9848,44.801,0.0032
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",1,2.4,0.5,100.0,1,0.0,2.4,2.4,0.9848,44.407,
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",5,2.4,0.5,100.0,1,0.0,2.4,2.4,0.9848,44.445,0.0376
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",1,2.4,0.75,100.0,1,0.0,2.4,2.4,0.9848,38.091,
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",5,2.4,0.75,100.0,1,0.0,2.4,2.4,0.9848,38.042,0.0482
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",1,2.4,0.998,100.0,1,0.0,2.4,2.4,0.9848,37.735,
+"valley, 200 deg inside: house with its roof turned down 10 deg; roof -8 and -2, K 1",5,2.4,0.998,100.0,1,0.0,2.4,2.4,0.9848,37.735,0.0
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",1,0.6,0.002,90.0,1,0.0,0.6,0.6,1.0,48.772,
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",5,0.6,0.002,90.0,1,0.0,0.6,0.6,1.0,48.772,0.0
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",1,0.6,0.25,90.0,1,0.0,0.6,0.6,1.0,47.453,
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",5,0.6,0.25,90.0,1,0.0,0.6,0.6,1.0,47.453,0.007
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",1,0.6,0.5,90.0,1,0.0,0.6,0.6,1.0,44.453,
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",5,0.6,0.5,90.0,1,0.0,0.6,0.6,1.0,44.421,0.0356
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",1,0.6,0.75,90.0,1,0.0,0.6,0.6,1.0,40.429,
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",5,0.6,0.75,90.0,1,0.0,0.6,0.6,1.0,40.419,0.02
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",1,0.6,0.998,90.0,1,0.0,0.6,0.6,1.0,38.807,
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",5,0.6,0.998,90.0,1,0.0,0.6,0.6,1.0,38.807,0.0
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",1,2.4,0.002,90.0,1,0.0,2.4,2.4,1.0,45.172,
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",5,2.4,0.002,90.0,1,0.0,2.4,2.4,1.0,45.172,0.0
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",1,2.4,0.25,90.0,1,0.0,2.4,2.4,1.0,43.853,
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",5,2.4,0.25,90.0,1,0.0,2.4,2.4,1.0,43.853,0.007
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",1,2.4,0.5,90.0,1,0.0,2.4,2.4,1.0,42.653,
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",5,2.4,0.5,90.0,1,0.0,2.4,2.4,1.0,42.621,0.0356
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",1,2.4,0.75,90.0,1,0.0,2.4,2.4,1.0,38.534,
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",5,2.4,0.75,90.0,1,0.0,2.4,2.4,1.0,38.516,0.02
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",1,2.4,0.998,90.0,1,0.0,2.4,2.4,1.0,35.207,
+"L section, 270 deg inside: square 100 with a 50 mm notch; sides -2 and -8 alternately, K 1",5,2.4,0.998,90.0,1,0.0,2.4,2.4,1.0,35.207,0.0

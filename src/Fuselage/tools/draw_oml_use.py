@@ -7,6 +7,8 @@ views show a section's curvature, and how the cowl's wall is eroded from the exa
   * `wall_erosion.svg` (Integration) -- the wall eroded point by point: each point moved inward
     along the section's normal, and the two ways it goes wrong that a station is refused for, a
     blunt corner and a stretch curving tighter than the wall (a schematic, drawn far thicker).
+  * `sharp_point_wall.svg` (OQ-DES-OML105) -- the wall at a sharp point: the miter at a convex
+    point, the arc at a concave one, a rounded inner corner, and a side the miters use up.
 
     uv run python src/Fuselage/tools/draw_oml_use.py [--out DIR]
 
@@ -230,7 +232,132 @@ def fig_wall_erosion(out: Path) -> Path:
     return svg.save(out, "wall_erosion.svg")
 
 
-FIGURES = (fig_curvature_comb, fig_wall_erosion)
+# ---------------------------------------------------------------- OML105, the wall at a sharp point
+#: The figure's convex point and concave point: the angle inside the section at each.
+WALL_CONVEX_DEG, WALL_CONCAVE_DEG = 70.0, 250.0
+
+
+def miter_depth(wall_m: float, inside_rad: float) -> float:
+    """How far inside a convex point the two sides' eroded curves meet, along its bisector:
+    eta / sin(phi / 2), for the angle phi inside the section there (straight sides)."""
+    return wall_m / math.sin(inside_rad / 2)
+
+
+def side_loss(wall_m: float, inside_rad: float) -> float:
+    """How much of a straight side the miter at one of its convex ends takes: eta / tan(phi / 2)."""
+    return wall_m / math.tan(inside_rad / 2)
+
+
+def rounded_depth(wall_m: float, radius_m: float, inside_rad: float) -> float:
+    """The wall along a convex point's bisector when the inner corner is rounded with radius r: the
+    round's center is where the sides eroded by eta + r meet, (eta + r) / sin(phi / 2) inside, and
+    the round lies r nearer the point."""
+    return (wall_m + radius_m) / math.sin(inside_rad / 2) - radius_m
+
+
+def fig_sharp_point_wall(out: Path) -> Path:
+    W, H = 900, 720
+    svg = Svg(
+        W,
+        H,
+        "the wall at a sharp point: at a convex point the two sides' eroded curves meet at a miter; "
+        "at a concave point the inner outline is an arc of radius eta about the point; a rounded "
+        "inner corner; and a side the miters at its two ends use up",
+    )
+    eta = 1.0  # the wall, in the schematic's own units
+    h = math.radians(WALL_CONVEX_DEG) / 2
+    up = np.array([0.0, 1.0])
+    # A convex point at the origin, the section above it: each side's direction away from the
+    # point, and its inward normal.
+    d1, d2 = np.array([-math.sin(h), math.cos(h)]), np.array([math.sin(h), math.cos(h)])
+    n1, n2 = np.array([math.cos(h), math.sin(h)]), np.array([-math.cos(h), math.sin(h)])
+
+    # A: the miter.
+    fa = Frame(200, 310, 34.0)
+    m = miter_depth(eta, 2 * h) * up
+    svg.path([fa(5.0 * d1), fa((0, 0)), fa(5.0 * d2)], "sec")
+    svg.path([fa(eta * n1 + 4.6 * d1), fa(m), fa(eta * n2 + 4.6 * d2)], "teal thick")
+    svg.line(fa((0, 0)), fa(m), "ink dash")
+    for d, n in ((d1, n1), (d2, n2)):
+        svg.arrow(fa(3.0 * d), fa(3.0 * d + eta * n), "purple", head=3)
+        svg.dot(fa(eta * n), "hred", 2.5)
+    svg.dot(fa((0, 0)), "dotk", 3)
+    svg.dot(fa(m), "hteal", 3.5)
+    svg.text((fa(m)[0] + 14, fa(m)[1] + 16), "miter", "plbl")
+    svg.text(
+        (fa((0, 0))[0] + 10, fa((0, 0))[1] + 16), f"inside angle φ = {WALL_CONVEX_DEG:g}°", "lbl"
+    )
+    svg.text((40, 40), "A. A convex point: each side eroded on its own,", "klbl")
+    svg.text((40, 58), "joined where the eroded curves meet, η / sin(φ/2) in.", "lbl")
+    svg.text((40, 74), "Red: today's points moved η from each side's end, which", "lbl")
+    svg.text((40, 90), "land outside the other side: the station is refused", "lbl")
+
+    # B: a concave point, the notch below it; the section wraps round above.
+    fb = Frame(660, 170, 42.0)
+    g = (2 * math.pi - math.radians(WALL_CONCAVE_DEG)) / 2  # half the angle outside the section
+    e1, e2 = np.array([-math.sin(g), -math.cos(g)]), np.array([math.sin(g), -math.cos(g)])
+    m1, m2 = np.array([-math.cos(g), math.sin(g)]), np.array([math.cos(g), math.sin(g)])
+    arc = [eta * np.array([math.cos(t), math.sin(t)]) for t in np.linspace(math.pi - g, g, 25)]
+    svg.path([fb(4.4 * e1), fb((0, 0)), fb(4.4 * e2)], "sec")
+    svg.path(
+        [fb(eta * m1 + 4.0 * e1)] + [fb(q) for q in arc] + [fb(eta * m2 + 4.0 * e2)], "teal thick"
+    )
+    svg.line(fb((0, 0)), fb(arc[12]), "ink dash")
+    svg.text((fb(arc[12])[0] + 8, fb(arc[12])[1] - 6), "radius η", "plbl")
+    svg.dot(fb((0, 0)), "dotk", 3)
+    svg.text((480, 40), f"B. A concave point (inside angle {WALL_CONCAVE_DEG:g}°): every", "klbl")
+    svg.text((480, 58), "point within η of it is wall, so the inner outline is", "lbl")
+    svg.text((480, 74), "an arc of radius η about it, tangent to both sides", "lbl")
+
+    # C: the convex point with its inner corner rounded, r = eta.
+    fc = Frame(200, 660, 34.0)
+    r = eta
+    center = miter_depth(eta + r, 2 * h) * up
+    rnd = [center + r * np.array([math.cos(t), math.sin(t)])
+           for t in np.linspace(math.pi + h, 2 * math.pi - h, 25)]  # fmt: skip
+    svg.path([fc(5.0 * d1), fc((0, 0)), fc(5.0 * d2)], "sec")
+    svg.path([fc(eta * n1 + 1.2 * d1), fc(m), fc(eta * n2 + 1.2 * d2)], "ghost")
+    svg.path(
+        [fc(eta * n1 + 4.6 * d1)] + [fc(q) for q in rnd] + [fc(eta * n2 + 4.6 * d2)], "teal thick"
+    )
+    svg.dot(fc(center), "dotk", 2.5)
+    svg.line(fc(center), fc(rnd[12]), "ink thin")
+    svg.line(fc((0, 0)), fc(rnd[12]), "ink dash")
+    svg.text((fc(center)[0] + 120, fc(center)[1] + 4), "center: the sides", "lbl")
+    svg.text((fc(center)[0] + 120, fc(center)[1] + 20), "eroded by η + r meet", "lbl")
+    svg.text((40, 380), "C. The inner corner rounded with radius r (here r = η):", "klbl")
+    svg.text((40, 398), "the wall at the point grows from η / sin(φ/2) to", "lbl")
+    svg.text((40, 414), "(η + r) / sin(φ/2) − r. Gray: the miter of A", "lbl")
+
+    # D: a short side between two convex points, each with 125 degrees inside.
+    fd = Frame(560, 640, 34.0)
+    span, lean = 2.4, math.radians(55.0)
+    inside_d = math.pi - lean
+    left, right = np.array([0.0, 0.0]), np.array([span, 0.0])
+    p_l = left + 3.2 * np.array([-math.cos(lean), math.sin(lean)])
+    p_r = right + 3.2 * np.array([math.cos(lean), math.sin(lean)])
+    loss = side_loss(eta, inside_d)
+    svg.path([fd(p_l), fd(left), fd(right), fd(p_r)], "sec")
+    ml, mr = left + [loss, eta], right + [-loss, eta]
+    out_l = np.array([-math.cos(lean), math.sin(lean)])
+    out_r = np.array([math.cos(lean), math.sin(lean)])
+    svg.path([fd(ml + 2.6 * out_l), fd(ml), fd(mr), fd(mr + 2.6 * out_r)], "teal thick")
+    svg.line(fd(left + [0, -0.5]), fd(left + [loss, -0.5]), "red")
+    svg.line(fd(right + [-loss, -0.5]), fd(right + [0, -0.5]), "red")
+    svg.text((fd(right)[0] + 14, fd(right)[1] + 22), "η / tan(φ/2) taken at each end", "gclbl")
+    svg.text((480, 380), "D. A short side between two convex points keeps", "klbl")
+    svg.text((480, 398), "ℓ − η (cot φ₁/2 + cot φ₂/2) of its length inside;", "lbl")
+    svg.text((480, 414), "at zero or less the wall uses it up", "lbl")
+    svg.text(
+        (40, H - 14),
+        "Schematic: the wall η is drawn far thicker than the section's features. Black: the outline; "
+        "teal: the inner outline.",
+        "lbl",
+    )
+    return svg.save(out, "sharp_point_wall.svg")
+
+
+FIGURES = (fig_curvature_comb, fig_wall_erosion, fig_sharp_point_wall)
 
 
 def draw_all(out: Path = IMG_DIR) -> list[Path]:

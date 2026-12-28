@@ -52,3 +52,28 @@ def test_wall_refusal_angle_thins_the_wall_by_the_limit():
     turn = du.refusal_turn_rad()
     assert math.isclose(math.degrees(turn), 7.40, abs_tol=0.005)
     assert math.isclose(du.corner_thinning(turn), 0.005e-3, rel_tol=1e-9)
+
+
+def test_sharp_point_wall_miter_lies_a_wall_from_both_sides():
+    """The miter at a convex point is eta from each straight side, and its depths are the ones
+    OQ-DES-OML105's worked example quotes."""
+    eta = 0.6e-3
+    for inside_deg in (20.0, 45.0, 90.0, 135.0, 170.0):
+        phi = math.radians(inside_deg)
+        depth = du.miter_depth(eta, phi)
+        # the side runs from the point at half the inside angle off the bisector
+        assert math.isclose(depth * math.sin(phi / 2), eta, rel_tol=1e-12)
+        assert math.isclose(math.hypot(depth, 0) ** 2 - eta**2, du.side_loss(eta, phi) ** 2)
+    assert math.isclose(du.miter_depth(eta, math.radians(90)) * 1e3, 0.8485, abs_tol=5e-5)
+    assert math.isclose(du.miter_depth(eta, math.radians(20)) * 1e3, 3.4553, abs_tol=5e-5)
+    assert math.isclose(du.side_loss(eta, math.radians(90)) * 1e3, 0.6, abs_tol=1e-12)
+    assert math.isclose(du.side_loss(eta, math.radians(20)) * 1e3, 3.4028, abs_tol=5e-5)
+
+
+def test_sharp_point_wall_rounded_corner_is_thicker_than_the_miter():
+    eta = 0.6e-3
+    for inside_deg in (20.0, 90.0, 135.0):
+        phi = math.radians(inside_deg)
+        assert du.rounded_depth(eta, 0.0, phi) == du.miter_depth(eta, phi)
+        assert du.rounded_depth(eta, eta, phi) > du.miter_depth(eta, phi)
+    assert math.isclose(du.rounded_depth(eta, eta, math.radians(90)) * 1e3, 1.0971, abs_tol=5e-5)

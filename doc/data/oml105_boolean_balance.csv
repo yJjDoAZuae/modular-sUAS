@@ -1,0 +1,10 @@
+# Why alternative 5's shells do not balance in volume, oml.md OQ-DES-OML105 and OQ-DES-OML71, 2026-12-28: eta 0.6 mm. The largest declared tolerance on the outer solid's edges, the inner solid's volume less its common with the outer (zero: wholly inside), and outer - inner - shell volume.
+case,alternative,outer_max_edge_tolerance_mm,inner_outside_outer_mm3,volume_balance_mm3,shell_volume_mm3
+L section,1,0.0001,0.0,-8.13e-11,10930.6582
+L section,5,0.005,0.0,8.94e-01,10944.2974
+"chine, 170",1,0.0001,0.0,9.49e-11,8779.3311
+"chine, 170",5,0.005,0.0,-1.35e-02,8799.8403
+valley,1,0.0001,0.0,-1.22e-10,8821.7425
+valley,5,0.005,0.0,-4.31e-05,8822.2716
+wedge,1,0.0001,0.0,2.51e-10,6318.5517
+wedge,5,0.005,0.0,3.21e-05,6317.5908

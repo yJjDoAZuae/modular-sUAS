@@ -1117,6 +1117,14 @@
    "reason": "how much thinner than the wall a blunt corner may leave it",
    "unit": "m"
   },
+  "draw_oml_use.WALL_CONCAVE_DEG": {
+   "reason": "the angle inside the section at the figure's concave point",
+   "unit": "deg"
+  },
+  "draw_oml_use.WALL_CONVEX_DEG": {
+   "reason": "the angle inside the section at the figure's convex point",
+   "unit": "deg"
+  },
   "draw_oml_use.WALL_M": {
    "reason": "the wall thickness at U = 1 (cowl.md section 6.2)",
    "unit": "m"

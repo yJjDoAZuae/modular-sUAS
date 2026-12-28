@@ -157,7 +157,7 @@ SCRIPTS = {
     "draw_oml_slew": ("curves.svg", "frame.svg", "unset.svg"),
     "draw_oml_spiral_pieces": ("corners.svg", "curvature.svg", "rules.svg", "two_spirals.svg"),
     "draw_oml_stations": ("circle_span_departure.svg", "circle_two_sides.svg", "layouts.svg"),
-    "draw_oml_use": ("curvature_comb.svg", "wall_erosion.svg"),
+    "draw_oml_use": ("curvature_comb.svg", "sharp_point_wall.svg", "wall_erosion.svg"),
     "draw_oml_why": ("nose_ridge.svg", "tail_radii.svg"),
     "draw_register_rows": ("row2_greeble_socket.svg", "row5_bulkhead_face.svg"),
 }

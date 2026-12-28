@@ -85,6 +85,7 @@ flowchart LR
 | The export: a span of rounded rectangles, a span closing to a point, a cap on an angled end, a slew past a corner, a stack or turned station | IP-OML-92 to IP-OML-96 | OQ-DES-OML88 to 92 |
 | The equivalence check beside a corner narrowing to a square one | IP-OML-110 | OQ-DES-OML99 |
 | A Cobra whose section exponent passes from 2 to above it, or leaves 1 | IP-OML-113, IP-OML-114 | OQ-DES-OML101, 102 |
+| A shell's wall at a section's sharp points | not yet planned | OQ-DES-OML105 |
 
 **The path it replaced for `cowl_tree`.** [`cowl.py`](../../src/Fuselage/freecad/cowl.py), the
 earlier direct port, still takes it:
@@ -5992,6 +5993,7 @@ judged (§6).
 | OQ-DES-OML102 | How is a Cobra built where its section exponent leaves 1, and its sharp corners become rounded ones? | Blocking IP-OML-114 |
 | OQ-DES-OML103 | How is a section lofted where an inward angle moves its points farther than the radius of its tightest curve, so that the surface would fold over itself? | Blocking IP-OML-117 |
 | OQ-DES-OML104 | Along a span from a square corner to a round one, where does the corner become smooth: at once, only at the round station, or at a place the designer sets? | Not blocking |
+| OQ-DES-OML105 | How is a shell's wall built at a sharp point of a section, convex or concave, where eroding the section point by point leaves the wall thin or outside it? | Not blocking |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -12307,7 +12309,11 @@ panel C shows each alternative on the worked example. The measured moves are in 
      makes the edge sensitive to small changes in the controls there;
    - past the limit where a panel is used up, FreeCAD does not refuse: at a 177.5° chine it built
      a solid of 9 faces instead of 7, a different shape, with nothing to say so. The loft must check
-     first.
+     first;
+   - OpenCASCADE declares a tolerance of 0.005 mm on the edges it fits, fifty times alternative 1's
+     0.0001 mm, though they reach 0.00015 mm. Booleans on the solid lose volume by it: cutting a
+     shell's inside from it lost 0.89 mm³ of 10 944 mm³ on an L-shaped section, against 10⁻¹⁰ mm³
+     under alternative 1. Every shell and cavity is built by such booleans.
 
    The span also stops being one surface around the body: each side becomes its own face, trimmed
    at the corner, where today every patch meets its neighbor along a shared lengthwise curve, as
@@ -12317,9 +12323,13 @@ panel C shows each alternative on the worked example. The measured moves are in 
    each side's surface extended past the corner (exact, since its patch is a polynomial in its
    parameter around the body and extends by evaluating it past its ends), the solid made from the
    sides' half-spaces or by trimming each face at the meeting curve, and the export and the
-   equivalence check taught to take faces trimmed that way. A check before building that refuses a
-   panel whose corners cross, naming the station and the side. The cause of the flagged corners in
-   the fitted edges found, and removed at that cause.
+   equivalence check taught to take faces trimmed that way. The common of half-spaces serves only
+   convex points: at a concave point it cuts the notch away, so the general construction is to split
+   the extended faces against one another and keep the pieces within each side's extent, which was
+   measured valid on a valley and an L section. A check before building that refuses a panel whose
+   corners cross, naming the station and the side. The cause of the flagged corners in the fitted
+   edges found, and removed at that cause, and the edges' declared tolerance brought down to what
+   they reach, so that booleans on the solid are as exact as on alternative 1's.
 
 **Recommendation**
 
@@ -12344,8 +12354,11 @@ shapes the alternatives part:
   corner its own way, 0.5 to 6 mm from both alternatives, while the two lie within 0.55 mm of each
   other. The export's added stations deal with that gap under either alternative.
 
-Two caveats come with the recommendation. The corners FreeCAD's full check flags in some fitted
+Three caveats come with the recommendation. The corners FreeCAD's full check flags in some fitted
 edges must be traced to their cause and removed before alternative 5 is built (its prerequisites).
+The fitted edges' declared tolerance, 0.005 mm, must be brought down to what they reach, since
+booleans on the solid lose volume by it: 0.89 mm³ in an L-shaped shell, against nothing measurable
+under alternative 1. How either construction is done has not been measured.
 At shallow chines the edge follows a change in either side by $1/\sin\tau$, 6 to 24 times as much
 in the chines measured. That sensitivity belongs to the shape the designer set. Alternative 1 does
 not remove it but hides it: its corner lies off where the sides meet by roughly its own moves times
@@ -12523,6 +12536,27 @@ about 505 mm at τ = 2.5°, and moves the corner across the whole panel. Under a
 corners of the used-up panel cross. Where the loft does not check first, FreeCAD builds a solid with
 the wrong faces: 9 instead of 7 at the 177.5° chine. That failure is the sharp-point form of the
 fold of [OQ-DES-OML103](#open-questions), where it is recorded too.
+
+*2026-12-28.* The shell's inside, under alternatives 1 and 5
+([oml105_sharp_point_wall.csv](../data/oml105_sharp_point_wall.csv),
+[oml105_shell_solids.csv](../data/oml105_shell_solids.csv),
+[oml105_boolean_balance.csv](../data/oml105_boolean_balance.csv)). The decided wall, each section
+eroded in its own plane, refuses every sharp point under both alternatives; that is filed as
+[OQ-DES-OML105](#open-questions), which measures a construction for it. Built that way on 15 spans,
+among them a valley and an L section with concave points, at walls of 0.6 and 2.4 mm:
+
+- The wall came out the same under both: exactly the wall at every section, with each inner corner
+  as far from the other alternative's as the outer corners are.
+- Every shell was valid under both, short of the 175° and 177.5° chines, where a roof panel is
+  nearly or wholly used up. At 177.5° alternative 5's check refused the station; alternative 1's
+  folded outer solid gave a shell built wrong, without a message.
+- Alternative 5's shells carried its outer solid's flagged corners and no new fault.
+- Alternative 5's booleans were less exact: the shell's volume missed outer − inner by up to
+  0.89 mm³ (8 × 10⁻⁵ of it), from the 0.005 mm tolerance OpenCASCADE declares on its fitted edges;
+  under alternative 1 by 10⁻¹⁰ mm³.
+- For alternative 5's outer solid at concave points, the common of half-spaces does not serve; the
+  extended faces split against one another, with the pieces within each side's extent kept, built
+  valid solids.
 
 ### OQ-DES-OML72 — Which definition types hold OpenVSP's general fuselage, file and pilot-view sections — OPEN
 
@@ -16294,6 +16328,190 @@ from the side's tangent point round to the top's:
 
 The loft's own section of this span was read at 15, 30 and 45 mm. Its corner radius matches
 alternative 1's formula within 0.0001 mm, so alternative 1 is what is built now.
+
+### OQ-DES-OML105 — How a shell's wall is built at a sharp point of a section — OPEN
+
+**Problem**
+
+*The wall.* A cowl shell is the OML solid with its inside hollowed out, leaving a wall of
+thickness η (m) under the skin: 0.6 mm at `U` = 1, and thicker on larger units. The wall is
+measured in the plane a 3-D printer lays each layer in, the plane of the section across the
+body, not along the surface's normal. So each section is *eroded* in its own plane: its inner
+outline is every point of the section at least η from its outer outline (decided under
+[OQ-DES-OML25](#open-questions), alternative 6; built by `cowl_interior.eroded_arc_exact`). The
+inner surface is then fitted through the inner outlines of many sections along the body.
+
+*How it is built today.* Points are placed along the section's outline, each on the exact
+surface. Each point is moved inward by η along the outline's normal in the plane, the direction
+straight into the section there, and the inner outline is the curve through the moved points.
+That gives exactly the eroded outline only while no part of the outline lies nearer to a moved
+point than η. At a corner it does not. Let a *sharp point* be a point where the outline turns
+abruptly, by an angle τ (rad), and let φ = π − τ be the angle inside the section there. At a
+*convex* point (φ < π, the section's material on the inside of the angle) the point moved η in
+from one side lies only $\eta\cos\tau$ from the other side, so the wall is $\eta(1-\cos\tau)$
+thin there; past τ = 90° the moved points land outside the section altogether. A station is
+refused when that thinning passes 0.005 mm, which at η = 0.6 mm is a turn of 7.4°
+([Integration](#integration), "Where eroding point by point fails, and the station is refused").
+
+*Why it now matters.* When OQ-DES-OML25 was decided no cowl section had a sharp point, and its
+caveat said that a future shape that does "needs its own rule". Since 2026-12-18 every OpenVSP
+section type is supported, and with it sharp points: a rectangle's square corners (τ = 90°), a
+polygon's vertices (45° on an octagon), a wedge's point (160° at a 20° point), a chine (10° at a
+170° ridge), a sharp airfoil trailing edge, and *concave* points, where the outline turns back
+(φ > π), as at a valley or the inside corner of an L-shaped section. Every one of these turns by
+more than 7.4°. Today no section with a sharp point can be given a wall: its station is refused.
+That holds under every alternative of [OQ-DES-OML71](#open-questions), whichever way the outer
+corner is built.
+
+![the wall at a sharp point: the miter at a convex point, the arc at a concave point, a rounded inner corner, and a side that the miters at its two ends use up](img/oml_use/sharp_point_wall.svg)
+
+*What the eroded outline is at a sharp point.* The definition settles the shape; what is open is
+how to build it and whether to depart from it. For straight sides near the point:
+
+- At a convex point, the inner outline has a sharp corner of its own, the *miter*: the point
+  where the two sides' eroded curves meet (panel A). It lies on the angle's bisector at
+  $$
+  d = \frac{\eta}{\sin(\varphi/2)}
+  $$
+  from the outer point, and each side loses $\eta/\tan(\varphi/2)$ of its length to it.
+- At a concave point, every point within η of the outer point is wall, so the inner outline is an
+  arc of radius η about the point, tangent to both sides' eroded curves (panel B).
+- A side of length ℓ (m) between two convex points with inside angles φ₁ and φ₂ keeps
+  $\ell - \eta\,(\cot\tfrac{\varphi_1}{2} + \cot\tfrac{\varphi_2}{2})$ of its eroded length. At zero
+  or less the wall uses the side up (panel D), and the inner outline loses that side.
+
+With curved sides the same holds near the point: the miter is where the two eroded curves meet,
+found by Newton's method, and the arc is still of radius η about the point.
+
+*Worked example.* At η = 0.6 mm:
+
+| Sharp point | φ | Today's moved point from one side | Miter depth $d$ | Taken from each side |
+| --- | --- | --- | --- | --- |
+| Octagon vertex | 135° | 0.42 mm from the other side | 0.65 mm | 0.25 mm |
+| Square corner | 90° | on the other side | 0.85 mm | 0.60 mm |
+| 60° trapezoid corner | 60° | outside the section | 1.20 mm | 1.04 mm |
+| 20° wedge point | 20° | outside the section | 3.46 mm | 3.40 mm |
+
+*Who is affected.* Every shell whose section has a sharp point: rectangular, polygonal, wedge and
+chined bodies, and any airfoil-sectioned shell with a sharp trailing edge. Shells of today's nose
+and tail are not, since their sections are curvature-continuous.
+
+A 3-D offset of the solid, square to the surface, is not among the alternatives: the wall is
+decided as measured in the layer plane, which a 3-D offset does not give.
+
+*Posed 2026-12-28, found answering whether OQ-DES-OML71's alternative 5 affects the inner surface.*
+
+**Alternatives**
+
+1. **The exact erosion, side by side.** The section is split at its sharp points. Each side is
+   eroded point by point as today, on its own. At a convex point its eroded curve is joined to its
+   neighbor's at the miter, the point where the two eroded curves meet, found by Newton's method on
+   the two sides' parameters. At a concave point the two are joined by an arc of radius η about the
+   outer point (a rational quadratic, exact). The inner surface is fitted side by side, with its
+   patches split along the lengthwise curves through the inner corners, as patches are already
+   split at the body's own creases. A side the miters use up is refused, naming the station and
+   the side.
+   *Benefits.* The wall is exactly η everywhere, as decided, at every kind of sharp point, convex
+   or concave, with straight or curved sides. On 28 spans at η = 0.6 mm and 2.4 mm the inner
+   outline stayed within 0.001 mm of η from the outer. In FreeCAD every shell built was valid, with
+   no fault beyond those its outer solid already carried, except where a side was nearly or wholly
+   used up. It needs no 2-D offset kernel, keeping
+   OQ-DES-OML25's decision.
+   *Drawbacks.* Each inner corner is a crease in the inner surface, so the fitted surface must be
+   split there. At a sharp point between nearly parallel sides the miter's solve is
+   ill-conditioned: the two eroded curves cross at the angle τ, down to sin τ = 0.04 at a 177.5°
+   chine, so the miter moves along the sides by $1/\sin\tau$ times any error in either curve
+   (the wall thickness itself is not affected).
+   *Prerequisites.* None.
+2. **The exact erosion, with each convex inner corner rounded.** As alternative 1, but each miter
+   is replaced by an arc of a set radius r, tangent to both eroded curves. Its center is the point
+   where the two sides eroded by η + r meet, so it is found by the same solve, and the arc is exact
+   (panel C).
+   *Benefits.* The inner surface has no crease at a convex point, so it is one smooth surface there,
+   which a slicer and a stress analysis both take more easily. The wall is never thinner than η.
+   *Drawbacks.* The wall is thicker than η near each convex point: with r = η it reaches 0.77 mm at
+   a square corner, 0.64 mm at an octagon's and 1.08 mm at a 20° wedge point, for a 0.6 mm wall.
+   That is material and weight the decided wall does not call for, and a value of r to choose.
+   *Prerequisites.* A rule for r.
+3. **Alternative 1 only where today's construction refuses.** Below the 7.4° turn today's
+   construction keeps its moved points as they are and fits across the point; above it,
+   alternative 1 applies.
+   *Benefits.* Sections that are built today are built the same.
+   *Drawbacks.* Two constructions, with a jump between them where the turn crosses the limit. Below
+   it the wall is up to 0.005 mm thin and the inner surface is smoothed across a crease the outer
+   surface has.
+   *Prerequisites.* None.
+4. **Refused, as now.** A section with a sharp point is refused at that station.
+   *Benefits.* Nothing new is built.
+   *Drawbacks.* No body with a sharp point can be given a shell, although its outer surface can be
+   built.
+   *Prerequisites.* None.
+
+**Recommendation**
+
+Alternative 1. It builds the wall the decided definition calls for, exactly η at every sharp
+point, convex or concave, and it built valid shells on every span short of the limit where a side
+is used up, under both of OQ-DES-OML71's constructions of the outer corner. Alternative 2 is the
+choice if a smooth inner surface is worth extra wall at the points; it can be added later as a
+setting without changing alternative 1. Alternative 3 keeps two constructions with a jump between
+them, and alternative 4 leaves every sharp-pointed body without a shell.
+
+**Evidence**
+
+*2026-12-28.* Every section of OQ-DES-OML71's 26 stress spans, plus a valley (a five-sided section
+whose roof turns down 10° at its middle, a concave point) and an L-shaped section (a 100 mm square
+with a 50 mm notch, a concave point of 270°), eroded at five places along each span, at η = 0.6 mm
+and 2.4 mm, with the outer surface built under OQ-DES-OML71's alternative 1 and alternative 5
+([oml105_sharp_point_wall.csv](../data/oml105_sharp_point_wall.csv)).
+
+| Span | Turn at its sharpest point | Today's thinnest wall, mm | Alternative 1's wall, mm | Shortest eroded side, mm, at 0.6 / 2.4 |
+| --- | --- | --- | --- | --- |
+| Square and rectangular spans, including the blank, turning, twisted and extreme ones (16) | 90° to 104° | 0 | 0.6 | ≥ 28.8 / ≥ 25.2 |
+| Trapezoid | 120° | outside | 0.6 | 37.5 / 35.4 |
+| Wedge, 20° point | 160° | outside | 0.6 | 23.3 / 19.0 |
+| Octagon | 45° | 0.42 | 0.6 | 29.2 / 27.7 |
+| Biconvex, 30° and 19° points (curved sides) | 150°, 161° | outside | 0.599 to 0.6 | ≥ 76.9 / ≥ 47.4 |
+| Chine 170°, 160° | 10°, 20° at the ridge | 0 | 0.6 | 37.5 / 35.7, 30.4 / 28.5 |
+| Chine 175° | 5° at the ridge | 0 | 0.6 | 1.97 / 0.17 |
+| Chine 177.5° | 2.5° at the ridge | 0 | used up | −37.9 / −39.7 |
+| Valley (concave) | 100° | 0 | 0.6 | 39.9 / 37.7 |
+| L section (concave) | 90° | 0 | 0.6 | 38.8 / 35.2 |
+
+"Outside" means today's moved points land outside the section. The two alternatives of
+OQ-DES-OML71 gave the same walls; their inner corners lie as far apart as their outer ones, 0.01 mm
+on the worked example and up to 6 mm at the 177.5° chine.
+
+*2026-12-28.* Shells built in FreeCAD on 15 of the spans at both walls, under both of
+OQ-DES-OML71's alternatives: the outer solid, less an inner solid lofted through 11 eroded sections
+along the span ([oml105_shell_solids.csv](../data/oml105_shell_solids.csv)). For alternative 5's
+outer solid, the sides' faces were extended past their corners, split against one another, and the
+pieces kept that lie within each side's extent: that works at concave points, where the common of
+the sides' half-spaces would cut the notch away.
+
+- Every shell was valid except at the 175° chine (below). Its volume balanced (outer − inner −
+  shell) to 10⁻¹³ of the shell's under alternative 1 and to 10⁻⁴ under alternative 5 (the last
+  entry), except on the extreme span at 0.6 mm, where between the sections the inner solid came
+  within 0.05 mm of the outer and the balance fell to 10⁻³ and 10⁻² under the two.
+- Under alternative 5 the shells carried the corner flags (GeomAbs_C0) of the outer solid's fitted
+  edges, on the chines and the L section, and nothing more.
+- At the 175° chine, whose roof panel keeps under 2 mm of eroded length, the inner solid crossed
+  itself between the sections under both alternatives, and the shell failed the full check. At the
+  177.5° chine, alternative 5 refused the station with the side used up; under alternative 1 the
+  outer solid was already folded and the shell was built wrong without a message.
+- Between the 11 sections the loft departs from the erosion: the wall in the layer plane read
+  0.55 to 0.62 mm on most spans at 0.6 mm, and down to 0.05 mm on the extreme span, whose
+  curvatures change fast. The decided refinement adds sections until the wall is within its
+  tolerance; it was not run here, and the departure is the same under both outer constructions.
+- With each convex inner corner rounded to r = η (alternative 2), seven of the spans built valid at
+  both walls, with no fault beyond the outer solid's own, and with the thickest wall at the points
+  as given under alternative 2.
+
+*2026-12-28.* Why alternative 5's shells do not balance exactly
+([oml105_boolean_balance.csv](../data/oml105_boolean_balance.csv)). OpenCASCADE declares a tolerance
+of 0.005 mm on the corner edges it fits, against 0.0001 mm on alternative 1's, and the cut on those
+solids loses volume: 0.89 mm³ of 10 944 mm³ on the L section, 0.014 mm³ on the 170° chine, against
+10⁻¹⁰ mm³ under alternative 1. The inner solid lay wholly inside the outer in every case, so the loss
+is the boolean's, from the tolerance, not a gap in the geometry.
 
 ## Test Strategy
 
