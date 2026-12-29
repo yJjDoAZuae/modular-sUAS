@@ -17,8 +17,9 @@
     around both, and the body's true cut from `doc/data/oml107_dent_section.csv`.
   * `general_section_types.svg` (§3.1, decided under OQ-DES-OML72) -- OpenVSP's general
     fuselage, file and pilot-view sections, sampled from OpenVSP.
-  * `rounded_joint.svg` (OQ-DES-OML73) -- OpenVSP's round of a joint between two curved
-    segments against the circular arc of the radius asked for, and its curvature.
+  * `rounded_joint.svg` (OQ-DES-OML73) -- the two shapes FreeCAD could build for a rounded
+    joint between two curved segments: alternative 1's arc and alternative 2's OpenVSP cubics,
+    each one's construction, and the curvature along the outline through both.
   * `cusp_tips.svg` (OQ-DES-OML75) -- sections with cusps, the three tips posed, and why one
     direction along the body cannot keep both sides' angles at a cusp.
   * `free_form_quarters.svg` (OQ-DES-OML87) -- where a polygon's quarters start under each
@@ -1072,97 +1073,211 @@ def rounds_apart_m() -> float:
     return float(np.linalg.norm(eli.halves[0][-1] - arc_mid))
 
 
+def _inward_side(a: np.ndarray, center: np.ndarray, t: float, r: float) -> int:
+    """Which side (+1 or -1) of curve `a` its offset by r toward `center` lies on."""
+    return min((1, -1), key=lambda s: float(np.linalg.norm(_offset_point(a, t, r, s) - center)))
+
+
+def outline_curvature(alternative: int, count: int = 600) -> tuple[np.ndarray, np.ndarray]:
+    """Curvature times r along the right half of the worked example's outline, top to bottom,
+    against the distance along it (m) from the middle of the round, for alternative 1 (the arc)
+    or 2 (OpenVSP's cubics). The pieces are separated by NaN so that each jump in curvature
+    shows as a break, not as a drawn line; the round bends positive."""
+    up, lo = ROUND_SECTION.halves()
+    r = ROUND_R_M
+    t = np.linspace(0, 1, count)
+    if alternative == 1:
+        center, sa, sb = tangent_circle(up, lo, r)
+        pieces = [bezier_split(up, sa)[0], None, bezier_split(lo, sb)[1]]
+        pa, pb = bezier_points(up, np.array([sa]))[0], bezier_points(lo, np.array([sb]))[0]
+        a0 = math.atan2(*(pa - center)[::-1])
+        a1 = math.atan2(*(pb - center)[::-1])
+        a1 -= 2 * math.pi if a1 > a0 else 0
+        arc = arc_points((float(center[0]), float(center[1])), r, a0, a1, count - 1)
+    else:
+        eli = eli_round(up, lo, r)
+        pieces = [eli.a, *eli.halves, eli.b]
+    s_all: list[np.ndarray] = []
+    k_all: list[np.ndarray] = []
+    start = 0.0
+    for piece in pieces:
+        if piece is None:
+            pts, k = arc, np.full(count, 1.0)
+        else:
+            pts, k = bezier_points(piece, t), -bezier_curvature(piece, t) * r
+        s = start + np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+        s_all += [s, np.array([s[-1]])]
+        k_all += [k, np.array([np.nan])]
+        start = float(s[-1])
+    s_cat = np.concatenate(s_all) - start / 2  # the example is symmetric about its middle
+    return s_cat, np.concatenate(k_all)
+
+
 def fig_rounded_joint(out: Path) -> Path:
-    svg = _page(900, 900, "OpenVSP's round of a joint between two curves")
+    svg = _page(960, 1300, "The two shapes a rounded joint between two curves can be built as")
     up, lo = ROUND_SECTION.halves()
     corner = up[-1]
-    eli = eli_round(up, lo, ROUND_R_M)
-    center, sa, sb = tangent_circle(up, lo, ROUND_R_M)
+    r = ROUND_R_M
+    eli = eli_round(up, lo, r)
+    center, sa, sb = tangent_circle(up, lo, r)
     pa, pb = bezier_points(up, np.array([sa]))[0], bezier_points(lo, np.array([sb]))[0]
     a0 = math.atan2(*(pa - center)[::-1])
     a1 = math.atan2(*(pb - center)[::-1])
     a1 -= 2 * math.pi if a1 > a0 else 0
-    arc = arc_points(center, ROUND_R_M, a0, a1, 200)
+    arc = arc_points((float(center[0]), float(center[1])), r, a0, a1, 200)
     t = np.linspace(0, 1, 400)
-    rounded = np.vstack([bezier_points(h, t) for h in eli.halves])
-    trimmed = [bezier_points(eli.a, t), bezier_points(eli.b, t)]
+    cubics = np.vstack([bezier_points(h, t) for h in eli.halves])
+    kept = [bezier_points(eli.a, t), bezier_points(eli.b, t)]  # the parts both keep
+    # alternative 1's own stretch of curve, from OpenVSP's cut to the arc's touch point
+    ta = _at_distance(up, corner, eli.trim, 1.0, 0.0)
+    tb = _at_distance(lo, corner, eli.trim, 0.0, 1.0)
+    own1 = [bezier_points(up, np.linspace(ta, sa, 60)), bezier_points(lo, np.linspace(sb, tb, 60))]
 
-    svg.text((20, 26), f"A. A general fuselage section {ROUND_SECTION.width:g} m wide and "
-             f"{ROUND_SECTION.height:g} m high whose curves meet at 90°, rounded by r = "
-             f"{ROUND_R_M:g} m", "klbl")  # fmt: skip
-    f = Frame(200, 250, 62)
+    # ---- A: the section
+    svg.text((20, 26), f"A. The worked example: a general fuselage section {ROUND_SECTION.width:g} m "
+             f"wide and {ROUND_SECTION.height:g} m high, its curves meeting at a 90° turn, rounded "
+             f"with r = {r:g} m", "klbl")  # fmt: skip
+    f = Frame(190, 225, 62)
     for sgn in (1, -1):
         m = np.array([sgn, 1.0])
         for c in (up, lo):
             svg.path(f.all(bezier_points(c, t) * m), "ghost")
-        for piece in (*trimmed, rounded):
-            svg.path(f.all(piece * m), "ink thick")
-        svg.path(f.all(arc * m), "red")
-    svg.line(f(-1.77, 0), f(1.77, 0), "ghost")
-    svg.line(f(0, -1.77), f(0, 1.77), "ghost")
-    box0, box1 = f(corner + [-0.75, 0.75]), f(corner + [0.15, -0.75])
+        for piece in kept:
+            svg.path(f.all(piece * m), "ink")
+        svg.path(f.all(cubics * m), "ink thick")
+        for piece in (*own1, arc):
+            svg.path(f.all(piece * m), "red thick")
+    svg.line(f(-1.7, 0), f(1.7, 0), "ghost")
+    svg.line(f(0, -1.7), f(0, 1.7), "ghost")
+    box0, box1 = f(corner + [-0.75, 0.62]), f(corner + [0.12, -0.62])
     svg.rect(box0, box1[0] - box0[0], box1[1] - box0[1], "frame")
-    svg.text((box1[0] + 6, box0[1] + 12), "B", "klbl")
-    svg.notes((20, 380), ("Gray, dashed: the section before rounding.",), "lbl")
-    svg.notes((20, 396), ("Black: OpenVSP's round.",), "klbl")
-    svg.notes((20, 412), ("Red: the circular arc of radius r", "tangent to both curves."), "gclbl",
-              step=16)  # fmt: skip
-
-    svg.text((430, 60), "B. The joint, enlarged", "klbl")
-    z = Frame(790, 270, 300, corner[0], corner[1])
+    svg.text((box1[0] + 6, box0[1] + 12), "B, C", "klbl")
+    svg.notes((370, 80), (
+        "Red: alternative 1, the circular arc of radius r tangent to",
+        "both curves, as FreeCAD would build it.",
+    ), "gclbl", step=16)  # fmt: skip
+    svg.notes((370, 128), (
+        "Black, thick: alternative 2, OpenVSP's two cubics, as FreeCAD",
+        "would build them. Alternative 3 builds these same cubics here,",
+        "because both segments are curved; it builds an arc only between",
+        "two straight segments.",
+    ), "klbl", step=16)  # fmt: skip
+    svg.notes((370, 208), ("Black, thin: the parts of the curves that both alternatives keep.",),
+              "klbl")  # fmt: skip
+    svg.notes((370, 232), ("Gray, dashed: the section before rounding.",), "lbl")
+    svg.notes((370, 268), (
+        "At this scale the two rounds are hard to tell apart: they are",
+        f"{rounds_apart_m() * 1000:.0f} mm apart at their middles. B and C enlarge the joint.",
+    ), "lbl", step=16)  # fmt: skip
 
     def clip(pts: np.ndarray) -> np.ndarray:
         keep = (corner[0] - pts[:, 0] < 0.75) & (np.abs(pts[:, 1] - corner[1]) < 0.62)
         return pts[keep]
 
     fine = np.linspace(0, 1, 2000)
-    for c in (up, lo):
-        svg.path(z.all(clip(bezier_points(c, fine))), "ghost")
+
+    def joint_panel(z: Frame) -> None:
+        for c in (up, lo):
+            svg.path(z.all(clip(bezier_points(c, fine))), "ghost")
+        svg.dot(z(corner), "dotk", 4)
+        svg.text((z(corner)[0] + 8, z(corner)[1] + 4), "joint", "klbl")
+
+    # ---- B: alternative 1
+    top = 370
+    svg.text((20, top), "B. Alternative 1, the arc: how FreeCAD builds it", "klbl")
+    z = Frame(400, top + 215, 300, corner[0], corner[1])
+    joint_panel(z)
+    side = _inward_side(up, center, sa, r)
+    for c, ts in ((up, np.linspace(0.55, 1, 300)), (lo, np.linspace(0, 0.45, 300))):
+        offs = np.array([_offset_point(c, ti, r, side) for ti in ts])
+        svg.path(z.all(clip(offs)), "red dash")
+    svg.text(
+        (z(center)[0] - 6, z(center)[1] - 100), "each curve offset inward by r", "gclbl", "end"
+    )
+    for p in (pa, pb):
+        svg.line(z(center), z(p), "axis")
+        svg.ring(z(p), "red", 4)
+    svg.text((z(pa)[0] + 8, z(pa)[1] - 6), "touch point", "gclbl")
+    svg.text((z(pb)[0] + 8, z(pb)[1] + 14), "touch point", "gclbl")
+    for piece in kept:
+        svg.path(z.all(clip(piece)), "ink")
+    for piece in own1:
+        svg.path(z.all(piece), "red thick")
+    svg.path(z.all(arc), "red thick")
+    svg.dot(z(center), "hred", 3.5)
+    svg.text((z(center)[0] - 150, z(center)[1] + 150), "center, where the offsets cross", "gclbl")
+    svg.line((z(center)[0] - 100, z(center)[1] + 138), (z(center)[0] - 3, z(center)[1] + 5), "axis")
+    svg.notes((20, top + 445), (
+        "Each curve is offset inward by r. The offsets cross at",
+        f"the arc's center, {np.linalg.norm(center - corner):.2f} m from the joint. The arc",
+        "touches each curve at the foot of the perpendicular from",
+        f"the center, {np.linalg.norm(pa - corner):.2f} m from the joint, and each curve is cut",
+        "there. The arc's curvature is 1/r throughout.",
+    ), step=16)  # fmt: skip
+
+    # ---- C: alternative 2
+    svg.text((490, top), "C. Alternative 2, OpenVSP's cubics: how FreeCAD builds them", "klbl")
+    z = Frame(870, top + 215, 300, corner[0], corner[1])
+    joint_panel(z)
     tu, tl = bezier_tangent(up, 1.0), bezier_tangent(lo, 0.0)
     svg.line(z(corner - tu * 0.75), z(corner), "axis")
     svg.line(z(corner), z(corner + tl * 0.75), "axis")
     svg.text((z(corner - tu * 0.75)[0] - 4, z(corner - tu * 0.75)[1] - 4), "tangent at the joint",
              "lbl", "end")  # fmt: skip
-    svg.dot(z(corner), "dotk", 4)
-    svg.text((z(corner)[0] + 8, z(corner)[1] + 4), "joint", "klbl")
-    svg.path(z.all(arc_points(eli.center, ROUND_R_M, 0, 2 * math.pi, 120)), "ghost")
-    svg.dot(z(eli.center), "dotk", 3)
+    eli_c = (float(eli.center[0]), float(eli.center[1]))
+    svg.path(z.all(arc_points(eli_c, r, 0, 2 * math.pi, 120)), "ghost")
+    svg.path(z.all(arc), "red")
+    for piece in kept:
+        svg.path(z.all(clip(piece)), "ink")
+    svg.path(z.all(clip(cubics)), "ink thick")
+    svg.dot(z(eli.center), "dotk", 3.5)
     svg.text((z(eli.center)[0] - 8, z(eli.center)[1] + 16), "center of OpenVSP's circle", "klbl",
              "end")  # fmt: skip
-    svg.dot(z(center), "hred", 3)
-    svg.text((z(center)[0] - 8, z(center)[1] - 8), "the arc's center", "gclbl", "end")
-    for p in (eli.halves[0][0], eli.halves[1][-1]):
+    near = eli.halves[0][-1]
+    svg.dot(z(near), "dotk", 3)
+    svg.text((z(near)[0] - 12, z(near)[1] - 40), "circle's nearest point", "klbl", "end")
+    svg.line((z(near)[0] - 10, z(near)[1] - 36), (z(near)[0] - 2, z(near)[1] - 4), "axis")
+    for p, dy in ((eli.halves[0][0], -6), (eli.halves[1][-1], 14)):
         svg.ring(z(p), "ink", 4)
-        svg.text((z(p)[0] + 8, z(p)[1] - 4), "cut", "klbl")
-    for p in (pa, pb):
-        svg.ring(z(p), "red", 4)
-    svg.path(z.all(clip(rounded)), "ink thick")
-    svg.path(z.all(arc), "red")
-    svg.notes(
-        (430, 480),
-        ("Each curve is cut where it is a straight distance r·tan(turn/2) from",
-         f"the joint, here {eli.trim:.2f} m. A circle of radius r is placed toward the",
-         "joint, and two cubics run from the cuts to its nearest point. The",
-         "curves have bent away from their tangents by then, so the round is",
-         "not on that circle."),
-        step=16,
-    )  # fmt: skip
-    svg.text((430, 560), "Red rings: where the arc of radius r touches the curves.", "gclbl")
+        svg.text((z(p)[0] + 8, z(p)[1] + dy), "cut", "klbl")
+    svg.notes((490, top + 445), (
+        "Each curve is cut where it lies the straight distance",
+        f"r·tan(turn/2) = {eli.trim:.2f} m from the joint. A circle of radius r",
+        "is placed between the tangents at the joint, and two cubics",
+        "run from the cuts to its nearest point. The curves have bent",
+        "away from their tangents before the cuts, so the cubics lie",
+        "on neither that circle nor an arc of radius r.",
+        "Red, thin: alternative 1's arc, for comparison.",
+    ), step=16)  # fmt: skip
 
-    ratio = round_curvature_ratio()
-    svg.text((20, 590), "C. Curvature × r along the round, from one cut to the other (1 is a "
-             "circle of radius r)", "klbl")  # fmt: skip
-    b = Axes(svg, (80, 620, 780, 220), (0.0, 1.0), (0.0, 1.2))
-    b.y_ticks((0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2), fmt="{:.1f}".format)
-    for v in (0.2, 0.4, 0.6, 0.8, 1.0, 1.2):
-        b.line((0, v), (1, v), "rule")
-    b.line((0, 1), (1, 1), "red thick")
-    svg.text((b.x(1) - 4, b.y(1) - 6), "the arc: 1 everywhere", "gclbl", "end")
-    b.series(np.linspace(0, 1, len(ratio)), ratio, "ink thick")
-    svg.text((b.x(0.5), b.y(ratio[len(ratio) // 2]) + 18),
-             f"OpenVSP: {ratio.min():.2f} to {ratio.max():.2f}", "klbl", "middle")  # fmt: skip
-    for x, s in ((0, "first cut"), (0.5, "the circle's point"), (1, "second cut")):
-        svg.text((b.x(x), b.bottom + 18), s, "lbl", "middle")
+    # ---- D: curvature along the outline
+    top = 940
+    svg.text((20, top), "D. Curvature × r along the outline, through the round (1 is the curvature "
+             "of a circle of radius r)", "klbl")  # fmt: skip
+    span = 0.55
+    b = Axes(svg, (80, top + 30, 800, 190), (-span, span), (-0.4, 1.2))
+    b.y_ticks((-0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2), fmt="{:.1f}".format, grid=True)
+    b.x_ticks((-0.5, -0.25, 0, 0.25, 0.5), fmt="{:g}".format)
+    b.x_title("distance along the outline from the middle of the round (m)")
+    for alt, cls in ((1, "red thick"), (2, "ink thick")):
+        s, k = outline_curvature(alt)
+        keep = np.abs(s) <= span
+        b.series(s[keep], np.where(keep, k, np.nan)[keep], cls)
+    s1, k1 = outline_curvature(1)
+    s2, k2 = outline_curvature(2)
+    svg.text((b.x(0), b.y(1) - 8), "alternative 1, the arc: 1 throughout", "gclbl", "middle")
+    mid2 = float(np.nanmin(k2[np.abs(s2) < 0.1]))
+    svg.text((b.x(0), b.y(mid2) + 18), f"alternative 2, OpenVSP's cubics: {mid2:.2f} at the middle",
+             "klbl", "middle")  # fmt: skip
+    svg.text((b.x(-span) + 6, b.y(0.08)), "the upper curve", "lbl")
+    svg.text((b.x(span) - 6, b.y(0.08)), "the lower curve", "lbl", "end")
+    svg.notes((20, top + 290), (
+        "Each round starts where its curve is cut: alternative 1 at the touch points, "
+        f"{float(np.nanmax(s1[np.isnan(k1)][:2])):.2f} m along the outline from the middle,",
+        f"alternative 2 at the cuts, {float(np.nanmax(s2[np.isnan(k2)][:3])):.2f} m from it. "
+        "Each gap marks a jump in curvature. Below 0 the curves bend the other way:",
+        "they are slightly concave near the joint.",
+    ), step=16)  # fmt: skip
     return svg.save(out, "rounded_joint.svg")
 
 

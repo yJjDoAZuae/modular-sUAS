@@ -73,6 +73,22 @@ def test_openvsp_round_on_the_worked_example():
     assert ds.rounds_apart_m() * 1000 == pytest.approx(57, abs=0.5)
 
 
+def test_outline_curvature_steps_where_each_round_starts():
+    s1, k1 = ds.outline_curvature(1)
+    s2, k2 = ds.outline_curvature(2)
+    breaks1, breaks2 = s1[np.isnan(k1)], s2[np.isnan(k2)]
+    # the arc starts at the touch points, OpenVSP's cubics at the cuts and meet at the middle
+    assert breaks1[:2] == pytest.approx([-0.269, 0.269], abs=1e-3)
+    assert breaks2[:3] == pytest.approx([-0.372, 0.0, 0.372], abs=1e-3)
+    on_arc = np.abs(s1) < 0.26
+    assert np.allclose(k1[on_arc], 1.0)
+    on_cubics = (np.abs(s2) < 0.36) & ~np.isnan(k2)
+    assert np.min(k2[on_cubics]) == pytest.approx(0.53, abs=0.005)
+    # beside each round the curve is slightly concave: negative curvature
+    assert np.nanmax(k1[(np.abs(s1) > 0.28) & (np.abs(s1) < 0.55)]) < 0
+    assert np.nanmax(k2[(np.abs(s2) > 0.38) & (np.abs(s2) < 0.55)]) < 0
+
+
 def test_tangent_circle_touches_both_curves_at_its_radius():
     up, lo = ds.ROUND_SECTION.halves()
     center, sa, sb = ds.tangent_circle(up, lo, ds.ROUND_R_M)

@@ -12685,10 +12685,15 @@ circular arc of angle φ/2, which keeps within 4 × 10⁻⁶ $r$ of the arc at a
 
 For curved segments, the rule does not produce that arc. Each curve bends away from its tangent
 before the distance $\ell$ is reached, so the cuts are not where an arc of radius $r$ would touch the
-curves, OpenVSP's circle is tangent to neither curve, and the cubics' curvature is not $1/r$
-(figure).
+curves, OpenVSP's circle is tangent to neither curve, and the cubics' curvature is not $1/r$.
 
-![a general fuselage section rounded at its widest points; the joint enlarged, with OpenVSP's cuts, its circle and its round beside the circular arc of radius r tangent to both curves; and the curvature along OpenVSP's round](img/oml_layout/rounded_joint.svg)
+The figure draws both shapes on the worked example below. The arc of radius $r$ tangent to both
+curves, which alternative 1 builds, is drawn in red. OpenVSP's two cubics, which alternative 2
+builds, are drawn in black; alternative 3 builds the same cubics here, because both segments are
+curved. Panels B and C show how FreeCAD constructs each shape, and panel D shows the curvature along
+the outline through each round, including where it jumps at the round's ends.
+
+![the worked example's section with alternative 1's arc and alternative 2's cubics at its widest points; the joint enlarged twice, once with the offsets, center and touch points that build the arc, once with the cuts and circle that build OpenVSP's cubics; and the curvature along the outline through both rounds](img/oml_layout/rounded_joint.svg)
 
 *Worked example.* Consider a general fuselage section 2.5 m wide and 3 m high whose curves meet the
 widest point at 45° from the horizontal, a turn of 90°, rounded with $r$ = 0.45 m. OpenVSP cuts each curve
