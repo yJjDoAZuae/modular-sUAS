@@ -407,6 +407,20 @@ the cowls refuse a segment with copies (cowl.md OQ-DES-CW44).
 | `section` | table | — | Required | The cross-section, below |
 | `controls` | table | — | Optional | The loft controls, below |
 | `closure` | table | — | Optional; only on the first or last station, and not on a `point` | How OpenVSP closes the body at this end, below |
+| `tip_thickness_m` | float | m | ≥ 0; optional, default 0 | The least thickness $w$ of the tip at every cusp of this station's section. Not in the `.vsp3`: OpenVSP has no such parameter |
+| `tip_angle_rad` | float | rad | ∈ [0, π); optional, default 0 | The least angle α between the two sides at every cusp of this station's section. Not in the `.vsp3` |
+| `tip_transition_m` | float | m | > 0; required when `tip_thickness_m` or `tip_angle_rad` is above 0; at each cusp no more than $2(d^* - w/2)$, checked when the section is built | The length $L$ over which the outline returns to the section as drawn, centered on the distance $d^*$ back from the tip where the section grows thicker than the least thickness and angle allow. Not in the `.vsp3` |
+
+The three tip values apply to every cusp of the station's section, a point where the two sides
+arrive along one line from the same side, such as a superellipse's tip at an exponent of 0.5 or
+less. With `tip_thickness_m` and `tip_angle_rad` both 0, the default, the cusp is built as drawn;
+otherwise the tip becomes a wedge of that least thickness and angle, rounded by a cap where the
+thickness is above 0, and blended back into the section over `tip_transition_m`. The tip's extent
+never changes ([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps),
+"A cusp leaves straight along the body, and its tip may be given a least thickness and angle"). On a
+section with no cusp the values change nothing. The export writes the station as it is defined, with
+its cusp and without the values, so an import of that `.vsp3` gives them their defaults. Neither the
+reader nor the loft holds them yet (oml.md plan IP-OML-79).
 
 A loop's last station is the first one again, so its section, symmetry, place and closure are the
 first's and the file may not give them; it keeps its own `name`, `points_along` and `controls`. No station
@@ -450,8 +464,11 @@ $|y / a|^m + |z / b|^n = 1$ about the point midway between those two points, wit
 | `lower_z_power` | float | — | ∈ [0.2, 20]; optional, default `z_power` | The lower half's exponent on $z$ (OpenVSP's `Super_N_bot`) |
 | `widest_height` | float | — | ∈ [−10, 10]; optional, default 0 | The height of the widest points above the section's center, as a fraction of half the height (OpenVSP's `Super_MaxWidthLoc`). At 1 they are at the top |
 
-With an exponent of 0.5 or less, or with the widest points above the top or below the bottom, the section has a cusp, which the FreeCAD loft refuses
-([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)).
+With an exponent of 0.5 or less, or with the widest points more than one half-height above or below
+the center, the section has a cusp. The FreeCAD loft builds it straight along the body, with the
+station's tip values (`[[segment.station]]`, above), as
+[oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)
+decides; until that is built (oml.md plan IP-OML-79) it refuses the cusp.
 
 **`general_fuselage`** — OpenVSP's `GENERAL_FUSE`. The section is four cubic Bézier curves, one in
 each quarter, mirrored left to right. On the right, an upper curve runs from the top to the widest
@@ -547,7 +564,8 @@ neighbor's corresponding points twist the span
 A tool, [`oml_t_labels.py`](../../src/Fuselage/tools/oml_t_labels.py), writes `t` from the
 neighbors into a new definition file, with a weight between them that the designer gives; the field
 stays the designer's to edit. The FreeCAD loft refuses a free-form station whose four sides carry
-different controls, one next to a spiral rounded rectangle, and one with a cusp.
+different controls, one next to a spiral rounded rectangle, and, until it builds them as the
+station's tip values set (oml.md plan IP-OML-79), one with a cusp.
 
 Every OpenVSP cross-section type is to be supported at a station. OpenVSP's file section
 (`FILE_FUSE`) is read as a `hermite_spline` through its points, scaled by the station's width and
@@ -653,6 +671,8 @@ index if the name is the problem) and the field. Beyond the per-field constraint
 - no first or last `point` lies in its neighbor's plane at ±π/2 with zero curvature: a flat end is
   written as the neighbor's `closure`;
 - the first and last stations have `continuity` = 0;
+- a station that sets `tip_thickness_m` or `tip_angle_rad` above 0 sets `tip_transition_m` (once
+  the reader holds them, IP-OML-79);
 - a `rounded_rectangle`'s two corner radii on each side sum to no more than that side's length,
   taken from `width_m` and `height_m`. With `skew`, `vskew` or `keystone` the sides' lengths
   differ from those, and the check against the actual sides is made when the section is built;

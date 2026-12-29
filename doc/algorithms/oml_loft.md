@@ -1185,6 +1185,23 @@ unchanged along it.
   in both tangent planes; the length $s/\cos(\varphi/2)$ grows without bound as φ → π. It is 1.41 s
   at φ = 90°, 3.9 s at 150°, and 229 s at a tip of 0.5° (φ = 179.5°), where the corner still closes:
   the corner's curve is where the two sides' surfaces meet, however steeply it leaves.
+- **A cusp** takes $\mathbf{p} = \mathbf{0}$, the only across part both requirements admit, and
+  each side's own across part, $s(\sigma)\,\hat{\mathbf{n}}(\sigma)$ (m) with σ ∈ [0, 1] measured
+  from the cusp, is multiplied on the half of the side next to it by
+
+  $$
+  h_q(2\sigma), \qquad h_q(t) = t^q\,(a + b\,t + c\,t^2), \qquad h_q(1) = 1, \quad h_q'(1) = h_q''(1) = 0 ,
+  $$
+
+  and by 1 beyond the middle. The three conditions give
+  $a = \tfrac{1}{2}(q+1)(q+2)$, $b = -q(q+2)$ and $c = \tfrac{1}{2}q(q+1)$, so that
+  $h_3(t) = 10t^3 - 15t^4 + 6t^5$. The same factor multiplies the across part of $\mathbf{E}$.
+  The order of the fade matters. Let the side's distance from the tip line grow as $d^r$ (m) with the
+  distance $d$ (m) back from the tip, $r \ge 2$, and let σ grow as $d$ near the tip. The side's
+  across part then grows as $h_q(2\sigma) \propto d^q$, and the two sides, carried toward each other
+  along the span, stay apart only if it stays below the half thickness, $d^q \ll d^r$ as $d \to 0$,
+  which needs $q > r$. The linear spread above is $q = 1$ and fails for every cusp. The least whole
+  $q$ above $r$ is taken: $q = 3$ for $r = 2$.
 - At $c = 1$ the point is not sharp, the two equations coincide, and $\mathbf{p} = s\,\hat{\mathbf{n}}$.
 - Where a side is not parallel between its stations, its $x$ and ν coordinates depend on σ through
   the end positions, and τ moves the side's surface; the side is then no flat wrap in any case.

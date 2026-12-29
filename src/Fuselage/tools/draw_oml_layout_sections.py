@@ -23,9 +23,10 @@
   * `rounded_joint_alternatives.svg` (OQ-DES-OML73, kept as its record) -- what each of the three alternatives builds
     between curves and between straight segments, the least radius of curvature over the six
     measured sections, and how far alternative 3's round moves when a straight side is bowed.
-  * `cusp_tips.svg` (OQ-DES-OML75) -- sections with cusps, the three alternatives built at the
-    star's tip, why one direction along the body cannot keep both sides' angles at a cusp, why
-    today's linear fade makes the sides cross near the tip, and the curvature along each outline.
+  * `cusp_tips.svg` (§3.3, decided under OQ-DES-OML75) -- sections with cusps, the star's tip
+    built with no tip values, with a minimum angle, and with a minimum thickness and angle, why one
+    direction along the body cannot keep both sides' angles at a cusp, why a linear fade makes the
+    sides cross near the tip, and the curvature along each outline.
   * `free_form_quarters.svg` (OQ-DES-OML87) -- where a polygon's quarters start under each
     alternative, and the circle points each knot is joined to.
 
@@ -1607,7 +1608,7 @@ def tip_outline_mm(
 
 
 def fig_cusp_tips(out: Path) -> Path:
-    svg = _page(900, 1570, "Sections with cusps, the tips posed, and the loft at a cusp")
+    svg = _page(900, 1570, "Sections with cusps, the tip values, and the loft at a cusp")
     svg.text((20, 26), f"A. Sections with cusps, seen along the body (all "
              f"{2 * CUSP_HALF_MM:g} mm across)", "klbl")  # fmt: skip
     a = CUSP_HALF_MM
@@ -1622,7 +1623,7 @@ def fig_cusp_tips(out: Path) -> Path:
     tips = [(a, 0), (-a, 0), (0, a), (0, -a)]
     panels = (
         (130.0, star(STAR_EXPONENT), tips, (f"exponent {STAR_EXPONENT:g}: the star of four",
-                                            "cubic Béziers measured below")),
+                                            "cubic Béziers measured in §3.3")),
         (430.0, star(STAR_SHARPER_EXPONENT), tips, (f"exponent {STAR_SHARPER_EXPONENT:g}",
                                                     "(OpenVSP allows 0.2 and up)")),
         (735.0, crescent, [(a, rise - 15), (-a, rise - 15)],
@@ -1638,14 +1639,14 @@ def fig_cusp_tips(out: Path) -> Path:
     svg.text((20, 318), "Red dots: the cusps. At each, the two sides arrive along one line, so the "
              "tip has no angle and no thickness.", "gclbl")  # fmt: skip
 
-    # ------------------------------------------------------------ B: the three alternatives
-    svg.text((20, 362), f"B. The three alternatives at the star's right-hand tip, the same extent "
+    # ------------------------------------------------------------ B: the tip three ways
+    svg.text((20, 362), f"B. The star's right-hand tip three ways, the same extent "
              f"in each (heights drawn {5:g} times lengths)", "klbl")  # fmt: skip
     view_mm, sx, sy, cy = 13.0, 19.0, 95.0, 500.0
     cases = (
-        (30.0, 0.0, 0.0, "ink", "1. The cusp as drawn", ("no tip parameters; the tip",
+        (30.0, 0.0, 0.0, "ink", "1. The cusp as drawn", ("no tip values; the tip",
                                                          "has no thickness and no angle")),
-        (330.0, 0.0, TIP_ALPHA_DEG, "green", "2. Minimum angle α",
+        (330.0, 0.0, TIP_ALPHA_DEG, "green", "2. A minimum angle α only",
          (f"α = {TIP_ALPHA_DEG:g}°, transition L = {TIP_L_MM:g} mm;", "the tip is a point of angle α")),
         (630.0, TIP_W_MM, TIP_ALPHA_DEG, "purple", "3. Minimum thickness w and angle α",
          (f"w = {TIP_W_MM:g} mm, α = {TIP_ALPHA_DEG:g}°, L = {TIP_L_MM:g} mm;",
@@ -1689,7 +1690,7 @@ def fig_cusp_tips(out: Path) -> Path:
         svg.text((cx, cy + 128), title, "klbl")
         svg.notes((cx, cy + 144), lines, step=16)
     svg.notes((20, 692), (
-        "Gray dashes: the section as drawn. Each alternative's outline leaves the tip at the drawn "
+        "Gray dashes: the section as drawn. Each outline leaves the tip at the drawn "
         "extent and rejoins",
         "the section where the transition L ends; d* is where the section grows thicker than the "
         "wedge. In 2 and 3",
@@ -1742,29 +1743,29 @@ def fig_cusp_tips(out: Path) -> Path:
     g.end_label(10.0, float(star_half_thickness_mm(np.array([10.0]))[0]), "half thickness", "klbl",
                 8, 4)  # fmt: skip
     g.end_label(0.012, float(np.abs(cusp_push_mm(np.array([1.2e-4]), "linear"))[0]),
-                "linear fade (today)", "gclbl", 4, -32)  # fmt: skip
+                "linear fade", "gclbl", 4, -32)  # fmt: skip
     g.end_label(0.4, float(np.abs(cusp_push_mm(np.array([4e-3]), "smoothstep"))[0]), "smoothstep",
                 "xlbl", 6, 14)  # fmt: skip
     svg.notes((585, top + 40), (
         "Near a cusp the section's half",
         "thickness grows as the square of the",
-        "distance back, d²/200 mm. Today's rule",
-        "fades the across part in linearly, so",
-        "near the tip it is larger than the",
-        "section is thick: at 0.1 mm back, 87",
-        "times. The two sides, pushed toward",
-        "each other, cross in the span, and",
-        "FreeCAD cuts the solid wrongly without",
-        "a message. The smoothstep fade vanishes",
-        "as the cube of the distance, so it stays",
-        "below the half thickness: at 0.1 mm",
-        "back, 0.007 times.",
+        "distance back, d²/200 mm. A linear",
+        "fade, the rule at other sharp points,",
+        "makes the across part near the tip",
+        "larger than the section is thick: at",
+        "0.1 mm back, 87 times. The two sides,",
+        "pushed toward each other, cross in the",
+        "span, and FreeCAD cuts the solid wrongly",
+        "without a message. The smoothstep fade",
+        "vanishes as the cube of the distance, so",
+        "it stays below the half thickness: at",
+        "0.1 mm back, 0.007 times.",
     ), step=17)  # fmt: skip
 
     # ------------------------------------------------------------ E: curvature along the outline
     top = 1300.0
-    svg.text((20, top), "E. Curvature along each alternative's outline, from the tip back "
-             "(panel B's parameters)", "klbl")  # fmt: skip
+    svg.text((20, top), "E. Curvature along each of panel B's outlines, from the tip back",
+             "klbl")  # fmt: skip
     g = Axes(svg, (110, top + 30, 560, 170), (0.0, 13.0), (-0.08, 0.02))
     g.axes((0, 2, 4, 6, 8, 10, 12), (-0.08, -0.06, -0.04, -0.02, 0, 0.02),
            "distance back from the tip (mm)", "curvature (1/mm)")  # fmt: skip

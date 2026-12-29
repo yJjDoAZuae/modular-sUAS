@@ -266,6 +266,9 @@ alternative 3: the general fuselage section has a type of its own, `general_fuse
 and pilot-view sections are read as a `hermite_spline` and a `polygon`. IP-OML-74 is to do.
 OQ-DES-OML73 was decided 2026-12-29 for alternative 1: a rounded joint is the circular arc of its
 radius, exported as Bézier points. IP-OML-75 was rewritten to it and waits only on IP-OML-74.
+OQ-DES-OML75 was decided the same day for alternative 3: a cusp leaves straight along the body with
+the smoothstep fade, and a station may give its cusps a least thickness and angle with a transition,
+built as the wedge union. IP-OML-79 was rewritten to it and is to do.
 
 **Design authority:** [oml.md](../design/oml.md), [oml_loft.md](../algorithms/oml_loft.md),
 [naca_6series.md](../algorithms/naca_6series.md),
@@ -274,7 +277,7 @@ radius, exported as Bézier points. IP-OML-75 was rewritten to it and waits only
 
 **Last updated:** 2026-12-29
 
-**Status 2026-12-29: 84 items done, 3 to do (IP-OML-73, IP-OML-74, IP-OML-119), 33 blocked, 1 superseded (IP-OML-32).**
+**Status 2026-12-29: 84 items done, 4 to do (IP-OML-73, IP-OML-74, IP-OML-79, IP-OML-119), 32 blocked, 1 superseded (IP-OML-32).**
 
 ---
 
@@ -371,7 +374,7 @@ radius, exported as Bézier points. IP-OML-75 was rewritten to it and waits only
 | IP-OML-117 | blocked (OQ-DES-OML103) | Loft a section where an inward angle moves its points past the center of its tightest curve as OQ-DES-OML103 decides, in `oml/loft.py`, in place of the refusal that names it. Tests: the folding bodies of [oml103_folds.csv](../data/oml103_folds.csv), no section running backward, the angle set kept where the decision keeps it, each one valid closed solid whose seven cuts come out right | IP-OML-76 | [oml.md §3.3](../design/oml.md#open-questions) |
 | IP-OML-118 | done | Keep a straight side's parameter from running backward between stations in `oml/loft.py`. Between a square corner and rounded ones in a run with blank controls, one side's parameter backs up by 0.13 mm along its own line, 80 % of the way along the last span (`BLANK_BODIES`, "a square corner among rounded"). The solid is right and its cuts are, but the patch's normal is reversed there, against oml_loft.md's rule that a piece never runs backward. Tests: no patch of the blank bodies runs backward; the shape unchanged | IP-OML-64 | [oml_loft.md §Bounds and Degenerate Cases](../algorithms/oml_loft.md#bounds-and-degenerate-cases) |
 | IP-OML-78 | blocked (IP-OML-50, IP-OML-88, IP-OML-89, IP-OML-90) | Take the rest of the airfoil sections at a station of a loft, placed as OpenVSP places it, its chord along $y$ and centered on the station, its sharp trailing edge a sharp point, in `oml/definition.py`, `oml/loft.py` and `oml/vsp_io.py`. Tests: each of OpenVSP's eleven airfoil types at a station imports, builds as one valid solid and exports as its own type | IP-OML-48, IP-OML-50, IP-OML-51, IP-OML-52, IP-OML-88, IP-OML-89, IP-OML-90, IP-OML-116 | [oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean), [oml.md §3.10](../design/oml.md#310-airfoil-sections) |
-| IP-OML-79 | blocked (OQ-DES-OML75) | Loft a station with a cusp as OQ-DES-OML75 decides, in `oml/loft.py`, in place of today's refusal: a superellipse's exponent of 0.5 or less or widest points beyond its top or bottom, an airfoil's cusped trailing edge and a `bezier_spline`'s cusp. Tests: the spans of [oml75_cusps.csv](../data/oml75_cusps.csv), [oml75_cusp_fade.csv](../data/oml75_cusp_fade.csv) and [oml75_wedge_tips.csv](../data/oml75_wedge_tips.csv) each as measured for the alternative decided | IP-OML-77 | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps) |
+| IP-OML-79 | todo | Loft a station with a cusp as oml.md §3.3 decides ("A cusp leaves straight along the body", OQ-DES-OML75), in `oml/loft.py`, `oml/definition.py` and the FreeCAD solid, in place of today's refusal: the lengthwise curve leaves the cusp straight along the body, with the across part of each side's first and second derivatives multiplied by the smoothstep fade $h_q(2u)$ to the side's middle, $q$ the least whole number above the order to which the side leaves its tip line; read and write the station keys `tip_thickness_m`, `tip_angle_rad` and `tip_transition_m`, refusing a thickness or angle with no transition; build the wedge union of cap, face and blend at every cusp of a station that sets them, refusing a transition longer than $2(d^* - w/2)$, naming the longest that fits, and a blend that does not bend one way; report the departure within $d^* + L/2$ of each tip to the equivalence check; export the station as defined, with its cusp. Sections: a superellipse's exponent of 0.5 or less or widest points beyond its top or bottom, an airfoil's cusped trailing edge and a `bezier_spline`'s cusp. Tests: the spans of [oml75_cusps.csv](../data/oml75_cusps.csv), [oml75_cusp_fade.csv](../data/oml75_cusp_fade.csv), [oml75_wedge_tips.csv](../data/oml75_wedge_tips.csv) and [oml75_wedge_moved.csv](../data/oml75_wedge_moved.csv), and the cambered airfoil and set curvature the measurements did not use, as oml.md's Test Strategy lists | IP-OML-77 | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps), [oml.md §6](../design/oml.md#6-equivalence-check--6), [oml_definition.md](../schemas/oml_definition.md) |
 | IP-OML-80 | blocked (OQ-DES-OML76) | Remove the crease an angle or a curvature leaves where an outline's curvature jumps, at a rounded rectangle's corner joints and a free-form section's smooth points, as OQ-DES-OML76 decides, in `oml/loft.py`. Tests: the bodies of [oml76_joint_creases.csv](../data/oml76_joint_creases.csv) and [oml76_free_form_knots.csv](../data/oml76_free_form_knots.csv) each as measured for the alternative decided; today's nose and tail within what it measured for them | IP-OML-34 | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps) |
 | IP-OML-81 | blocked (OQ-DES-OML77) | Spread a blank circle's or point's side-by-side differences as OQ-DES-OML77 decides, in `oml/loft.py`. Tests: the bodies of [oml77_circle_blend.csv](../data/oml77_circle_blend.csv) each as measured for the alternative decided | IP-OML-34 | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps) |
 | IP-OML-82 | blocked (OQ-DES-OML78) | Share the speed along the body between spans of unequal length around a station that sets some sides and leaves others blank, as OQ-DES-OML78 decides, in `oml/lengthwise.py` and `oml/loft.py`. Tests: the bodies of [oml78_unequal_spans.csv](../data/oml78_unequal_spans.csv) each as measured for the alternative decided | IP-OML-34 | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps) |
@@ -421,9 +424,6 @@ radius, exported as Bézier points. IP-OML-75 was rewritten to it and waits only
 
 > **IP-OML-78 blocked reason:** It puts at a station the airfoils IP-OML-50 and IP-OML-88 to IP-OML-90 build, as IP-OML-116 puts
 > the others.
-
-> **IP-OML-79 blocked reason:** A cusp is lofted, since every OpenVSP section is supported. Which tip
-> values a station may set, and so what the loft builds at the tip, is OQ-DES-OML75.
 
 > **IP-OML-80 blocked reason:** Whether the crease is corrected, and where, is OQ-DES-OML76.
 

@@ -77,14 +77,18 @@ flowchart LR
 
 | Area | Plan items | Open questions |
 | --- | --- | --- |
-| Corners and creases: a square corner facing a rounded one whose sides' second derivatives along the body differ; a rounded joint between curves; creases at curvature jumps, slews, square corners and tips; a side the corners use up; an inward angle that would fold the surface | IP-OML-121, IP-OML-75, IP-OML-80, IP-OML-103, IP-OML-104, IP-OML-108, IP-OML-111, IP-OML-117 | OQ-DES-OML106, 73, 76, 93, 94, 98, 100, 103 |
-| Section types: a cusp; a revolved outline off or across the axis; free-form quarters labeled by length; a spiral corner beside a free-form station | IP-OML-79, IP-OML-85, IP-OML-91, IP-OML-107 | OQ-DES-OML75, 80, 87, 97 |
+| Corners and creases: a square corner facing a rounded one whose sides' second derivatives along the body differ; creases at curvature jumps, slews, square corners and tips; a side the corners use up; an inward angle that would fold the surface | IP-OML-121, IP-OML-80, IP-OML-103, IP-OML-104, IP-OML-108, IP-OML-111, IP-OML-117 | OQ-DES-OML106, 76, 93, 94, 98, 100, 103 |
+| Section types: a revolved outline off or across the axis; free-form quarters labeled by length; a spiral corner beside a free-form station | IP-OML-85, IP-OML-91, IP-OML-107 | OQ-DES-OML80, 87, 97 |
 | Airfoils: the 6A-series mean line, the table airfoils, the cambered 16-series, sharp-cornered cambered 4-digit sections, the Kármán–Trefftz trailing edge | IP-OML-86, IP-OML-50, IP-OML-88, IP-OML-89, IP-OML-90 | OQ-DES-OML81, 82, 83, 84, 85, 86 |
 | Loft controls left blank or partly set, and the controls around a section without corners | IP-OML-81, IP-OML-82, IP-OML-83, IP-OML-105 | OQ-DES-OML77, 78, 79, 95 |
 | End caps without creases where the body leaves at an angle | IP-OML-106 | OQ-DES-OML96 |
 | The export: a span of rounded rectangles, a span closing to a point, a cap on an angled end, a slew past a corner, a stack or turned station | IP-OML-92 to IP-OML-96 | OQ-DES-OML88 to 92 |
 | The equivalence check beside a corner narrowing to a square one | IP-OML-110 | OQ-DES-OML99 |
 | A Cobra whose section exponent passes from 2 to above it, or leaves 1 | IP-OML-113, IP-OML-114 | OQ-DES-OML101, 102 |
+
+**Decided and not yet built:** two sides built as set where they meet at a sharp point (IP-OML-73),
+the `general_fuselage` section (IP-OML-74), a rounded joint between curves (IP-OML-75), and a cusp
+with its tip values (IP-OML-79).
 
 **The path it replaced for `cowl_tree`.** [`cowl.py`](../../src/Fuselage/freecad/cowl.py), the
 earlier direct port, still takes it:
@@ -1397,9 +1401,10 @@ the model uses. Since this project sets 1 model unit = 1 m (§2.5), the pilot's 
 Its only option is the pilot's seat, left or right (OpenVSP's `CockpitSide`, 1 or 2), and the two
 seats give polygons that are mirror images of each other.
 
-The loft lays out each of these types, and the ellipse and the superellipse, by §3.3 item 13. How a
-section with a cusp is lofted, such as a superellipse with an exponent of 0.5 or less or an airfoil
-with a cusped trailing edge, is the subject of [OQ-DES-OML75](#open-questions).
+The loft lays out each of these types, and the ellipse and the superellipse, by §3.3 item 13. A
+section with a cusp, such as a superellipse with an exponent of 0.5 or less or an airfoil with a
+cusped trailing edge, leaves the cusp straight along the body, and its tip may be given a least
+thickness and angle (§3.3, decided in [OQ-DES-OML75](#open-questions)).
 
 #### Rounded joints
 
@@ -2351,10 +2356,9 @@ by itself, after the run is solved, so a square corner changes nothing at the ru
 
 **Refused**, naming the point:
 
-- a cusp, until it is built: a point whose two handles lie on one line on the same side, where the
-  two normals point in opposite directions and no one direction lies in both sides. Every OpenVSP
-  section is supported and some have cusps, so it will be lofted; with what tip is
-  [OQ-DES-OML75](#open-questions);
+- a cusp, where the two normals point in opposite directions and no one direction lies in both
+  sides, until IP-OML-79 builds it by the rule decided below ("A cusp leaves straight along the
+  body, and its tip may be given a least thickness and angle");
 - a square corner that a mirror plane crosses, as the diagonal plane crosses a square's corners,
   which cannot meet the plane square (§3.4 item 3), naming the plane as well;
 - a square corner facing a rounded one at the next station, whose two sides' second derivatives
@@ -2567,6 +2571,224 @@ curvature at all.
   ([oml71_openvsp_corner.csv](../data/oml71_openvsp_corner.csv)). A shared corner curve lay as far
   from it, so the export's added stations close that gap as for any difference (§5).
 
+#### A cusp leaves straight along the body, and its tip may be given a least thickness and angle
+
+Decided 2026-12-29 ([OQ-DES-OML75](#open-questions)). **Not yet implemented** (IP-OML-79); until it
+is, the loft refuses a cusp, naming the station and the point.
+
+**What a cusp is.** A *cusp* is a sharp point whose tip has no angle at all: the two sides arrive
+along one line from the same side, so they touch there, the tip has no thickness, and their outward
+normals point in opposite directions. The line both sides arrive along is the *tip line*, and the
+tip's *extent* is how far the section reaches along it. These sections have cusps among the values
+the definition allows (Figure 26d, panel A):
+
+- a superellipse with either exponent of either half 0.5 or less, at the two points that exponent
+  shapes. OpenVSP allows exponents down to 0.2. Between 0.5 and 1 the outline also arrives along
+  the axis, but §3.5's fit gives its tip a small angle, so it is an ordinary sharp point. At exactly
+  0.5 the curve is a star of four cubic Bézier curves: one quarter, from (50, 0) mm to (0, 50) mm
+  with handles a third of the way in, is $y = 50(1-\lambda)^2$, $z = 50\lambda^2$ for λ from 0 to 1,
+  so $\sqrt{y} + \sqrt{z} = \sqrt{50}$, and near the tip its half thickness is $d^2/200$ mm at a
+  distance $d$ (mm) back from it;
+- a superellipse whose widest points are set more than one half-height above its center or below
+  it, which OpenVSP allows up to 10. The half on that side then has a negative height and folds back
+  inside the other, and the outline is a crescent. Its two horns are cusps when the exponent at the
+  widest points is above 1 or at most 0.5. At 1 they are sharp points with an angle. Between 0.5 and 1
+  each half ends at the small angle §3.5's fit gives it, so a horn is a narrow sharp point where the
+  two halves' angles differ and a cusp where they are equal;
+- an airfoil whose two surfaces leave the trailing edge in one direction: a Kármán–Trefftz airfoil
+  with an edge angle of 0; a CST airfoil whose last upper and last lower coefficients are equal,
+  since the slope of each surface at the trailing edge is minus its last coefficient; and an airfoil
+  given by points whose curve ends so;
+- a `bezier_spline` wherever its designer puts both handles of a point on one line on the same side
+  of it.
+
+A NACA 6-series airfoil is not among them: a built NACA 64-012 closes at 0.23° with OpenVSP's curve
+and at 0.30° with the spline, so it is a narrow sharp point.
+
+**Why the shared direction has no value at a cusp.** At a sharp point both sides take one first
+derivative $\mathbf{D}$, whose across part $\mathbf{p}$ meets $\mathbf{p}\cdot\hat{\mathbf{n}}_A =
+s_A$ and $\mathbf{p}\cdot\hat{\mathbf{n}}_B = s_B$, where $s = \ell S\sin\theta$ is each side's part
+along its own outward normal (above, "A sharp point takes one direction its two sides share"). With
+φ the angle between the normals and $c = \cos\varphi$, the solution is
+
+$$
+\mathbf{p} = \frac{s_A - c\,s_B}{1 - c^2}\,\hat{\mathbf{n}}_A + \frac{s_B - c\,s_A}{1 - c^2}\,\hat{\mathbf{n}}_B ,
+$$
+
+whose length for equal parts $s$ is $s/\cos(\varphi/2)$: 3.9 $s$ at a tip of 30°, 57.3 $s$ at 2°.
+At a cusp $\hat{\mathbf{n}}_B = -\hat{\mathbf{n}}_A$, φ = 180° and $1 - c^2 = 0$. The second
+requirement then reads $\mathbf{p}\cdot\hat{\mathbf{n}}_A = -s_B$, which agrees with the first only
+when $s_A = -s_B$, so two sides at the same angle ask for opposite things unless that angle is zero
+(Figure 26d, panel C). **Example:** the star 100 mm across, lofted 50 mm to the same star at 0.8 of
+its size with $\ell$ = 50 mm, $S$ = 1 and θ = −5° on every side, has $s$ = 50 sin(−5°) = −4.36 mm. At
+the right-hand tip side A asks for $\mathbf{p}$ to be 4.36 mm downward and side B for 4.36 mm upward.
+If each side took its own, the two would part along the span by up to 1.28 mm, a gap in the body.
+
+**The loft rule at a cusp.** The lengthwise curve leaves the tip straight along the body,
+$\mathbf{p} = 0$, which is the only direction both sides admit. On the half of each side next to the
+cusp, the across part is the side's own, multiplied by a *fade* $h_q$:
+
+$$
+\mathbf{a}(u) = s(u)\,\hat{\mathbf{n}}(u)\,h_q(2u), \qquad h_q(t) = t^q\,(a + b\,t + c\,t^2),
+$$
+
+where $u$ is the side's parameter, measured from the cusp and running to 1 at the other end of the
+side. The side here is the stretch of outline from the cusp to the next sharp point or to the end of
+the symmetry cell. The coefficients $a$, $b$, $c$ make $h_q(1) = 1$ with its first and second
+derivatives zero there, so the fade meets the full across part at the side's middle with no change of
+direction or curvature. Beyond the middle the side is built as its other end's rule sets. The order
+$q$ is the least whole number above the order $r$ to which the side leaves its tip line, the order
+at which its distance from the line grows with $d$. An ordinary cusp leaves it as $d^2$, so $r = 2$,
+$q = 3$ and
+
+$$
+h_3(t) = 10t^3 - 15t^4 + 6t^5 .
+$$
+
+A quintic whose first three poles lie on the tip line leaves it as $d^3$ and takes $q = 4$. A
+superellipse exponent $m$ below 1/2 leaves its tip line as $d^{1/m}$, and the caps of §3.5 between
+1/3 and 1/2 have zero curvature at the cusp, so these too take $q = 4$ or more. The same fade
+multiplies the across part of the second derivative $\mathbf{E}$. The construction is exact: $s(u)\hat{\mathbf{n}}(u)$ is the field this
+section already builds, the derivative over the quintic speed that stands in for the normal, and
+multiplying it by a polynomial keeps it a polynomial field, with no sampling.
+
+**Why the fade has this form.** The rule at other sharp points spreads each side's added across part
+linearly along the side's parameter, so near the tip the across part grows in proportion to $d$. The
+section's half thickness grows only as $d^2$, so near the tip the across part is larger than the
+section is thick: 87 times larger at 0.1 mm back in the example (Figure 26d, panel D). The two sides,
+carried toward each other, cross the tip line inside the span, by 0.7 to 21 µm on the stars
+measured. The solid then overlaps itself in a sliver along the tip, which FreeCAD calls valid and
+then cuts wrongly without an error: 20 of 63 cuts came out wrong, the common empty and the cut
+returning the whole volume. The fade $h_3$ vanishes as $d^3$, below the half thickness near any
+ordinary cusp; at 0.1 mm back in the example it is 0.007 of it. It must run to the side's middle: a
+fade that reaches the full across part over a quarter of the side or less let the sides cross in 3
+or 4 of 9 spans.
+
+**The tip values.** A station may set three values, in SI, that apply to every cusp of its section
+([oml_definition.md](../schemas/oml_definition.md)):
+
+| Key | Symbol | Meaning |
+| --- | --- | --- |
+| `tip_thickness_m` | $w$ (m) | the least thickness of the tip, ≥ 0, default 0 |
+| `tip_angle_rad` | α (rad) | the least angle between the tip's two sides, in [0, π), default 0 |
+| `tip_transition_m` | $L$ (m) | the length over which the outline returns to the section as drawn; required, and above zero, when either of the other two is |
+
+With both $w$ and α at zero, the default, the cusp is built as drawn. That is a valid shape and is
+built in FreeCAD, even where later steps struggle with it, such as the inward offset that makes a
+printed wall, which cannot follow a tip of no thickness to its point. The values never change the
+tip's extent, and nothing they add puts a jump in the outline's direction or curvature.
+
+**The wedge union.** The tip values are met by the smooth union of the cusp with a *wedge*: a region
+about the tip line, $w$ thick at the tip, whose two faces open at the angle α. At a distance $d$ back
+from the tip the wedge's half thickness is
+
+$$
+h_w(d) = \tfrac{1}{2}w + d\tan\tfrac{\alpha}{2} ,
+$$
+
+and the section's own half thickness $h(d)$ grows from zero faster than any line, so it overtakes the
+wedge at a single distance $d^*$, the root of $h(d^*) = h_w(d^*)$. Each side of the tip is replaced,
+from the tip back to the end of the transition, centered on $d^*$, by three exact pieces (Figure 26d,
+panel B):
+
+1. the *cap*, present when $w > 0$: a quintic Bézier curve whose poles are the tip itself, the points
+   $w/6$ and $w/3$ straight out from it at right angles to the tip line, the wedge's corner at
+   $d = 0$, and the points of the wedge's face at $d = w/4$ and $d = w/2$. Its first three poles lie
+   on one line square to the tip line, so the cap leaves the tip square to it with zero curvature,
+   and the two sides' caps meet there with one direction and one curvature. Its last three lie on
+   the face, so it joins the face with the face's direction and zero curvature. Its tightest radius
+   is 0.21 $w$ at every size;
+2. the wedge's *face*, a straight line from the cap, or from the tip when $w = 0$, to
+   $d_1 = d^* - L/2$;
+3. the *blend*, a quintic from $d_1$ to $d_2 = d^* + L/2$. Its first three poles $\mathbf{B}_0$ to
+   $\mathbf{B}_2$ lie on the face at $d_1$, $d_1 + L/5$ and $d_1 + 2L/5$. Its last three match the
+   side's position $\mathbf{P}$, first derivative $\mathbf{P}'$ and second derivative $\mathbf{P}''$
+   at the side parameter $u_2$ where the side is $d_2$ back, with $\Delta = u_2 - u_1$ the parameter
+   length the blend replaces, $u_1$ being where the side is $d_1$ back:
+
+$$
+\mathbf{B}_5 = \mathbf{P}(u_2), \qquad
+\mathbf{B}_4 = \mathbf{B}_5 - \tfrac{\Delta}{5}\,\mathbf{P}'(u_2), \qquad
+\mathbf{B}_3 = 2\mathbf{B}_4 - \mathbf{B}_5 + \tfrac{\Delta^2}{20}\,\mathbf{P}''(u_2) .
+$$
+
+When $w = 0$ and α > 0 there is no cap, and the tip is a sharp point of angle α. It keeps
+$\mathbf{p} = 0$, as the cusp does, rather than take the shared direction above, which would be
+57.3 $s$ long at 2°. However the tip is built, the lengthwise curve leaves the tip, or the cap's
+extreme point, straight along the body, and the fade above applies to each side as at the cusp.
+
+What the construction gives:
+
+- *The extent is unchanged.* Every pole lies at the tip or behind it, and a Bézier curve lies within
+  its poles' convex hull, so no point reaches past the tip.
+- *No jump in direction or curvature is added.* Each joint between pieces has three poles on one line
+  or matches the side to second order. The only point where the direction jumps is the tip itself
+  when $w = 0$ and α > 0, where the sides meet at the angle asked for.
+- *Both minimums hold behind the cap.* The blend bends one way only (its curvature never changes
+  sign), so it lies outside the face it starts along. The thickness therefore never falls below $w$
+  and the angle between the sides never below α.
+- *It is exact.* It needs the roots $d^*$, $u_1$ and $u_2$, found to the last bit on exact curves;
+  an exact split of the side at $u_2$; and poles placed by formula. Every piece is a polynomial
+  Bézier curve, or a NURBS curve where the side is rational, whose derivatives are exact.
+- *It decides on geometry.* Each side is handled by itself against the tip line, so an asymmetric
+  cusp, such as a cambered airfoil's trailing edge, takes the same construction.
+
+**Refused**, naming the station and the cusp: a transition longer than $2(d^* - w/2)$, which would
+start inside the cap, with the longest that fits in the message; and a blend whose curvature changes
+sign, which the loft checks on every blend it builds.
+
+**Example.** On the star with $w$ = 0.1 mm, α = 2° and $L$ = 1 mm, the star overtakes the wedge $d^*$ = 5.15 mm back, the blend runs from 4.65 mm to
+5.65 mm back, and the longest transition that fits is 10.2 mm. The thickness behind the cap never
+falls below 0.1 mm, the sides never open less than 2°, and the section moves outward by at most
+0.065 mm, at the cap, whose tightest radius is 0.021 mm. Figure 26d's panel B draws the larger
+values $w$ = 0.4 mm, α = 4° and $L$ = 2 mm, so that the pieces can be seen; they put $d^*$ at
+9.90 mm.
+
+![sections with cusps; the star's tip built with no tip values, with a minimum angle, and with a minimum thickness and angle, each at the same extent; the two opposite normals at a cusp; a linear fade against the smoothstep fade and the section's half thickness near the tip; and the curvature along each outline](img/oml_layout/cusp_tips.svg)
+
+*Figure 26d. A. Sections with cusps, the cusps in red. B. The star's right-hand tip with no tip
+values (1), a minimum angle only (2), and a minimum thickness and angle (3), heights drawn five times
+lengths; each leaves the tip at the drawn extent. C. The two opposite normals at a cusp, and why no
+one across part keeps both sides' angles. D. Near the tip, the across part under a linear fade and
+under the smoothstep fade, against the section's half thickness. E. The curvature along each of
+panel B's outlines: continuous everywhere, with the cap's peak of 11.6 /mm off the scale.*
+
+**The equivalence check and the export.** The tip values move the section near the tip, so the
+equivalence check (§6) allows, within $d^* + L/2$ of each tip, the departure the loft reports for it
+on top of its usual tolerance, which at the stations is 0.02 % of the body's size, 0.02 mm on a
+100 mm body. OpenVSP has no parameters for a least thickness or angle, so the export writes such a
+station as it is defined, with its cusp, and OpenVSP lofts the cusp (§5).
+
+**How it was verified.** The construction was measured in FreeCAD 1.1.3 on four-pointed stars
+100 mm across of three depths (handles 0.1, 1/3 and 0.6 of the half width in from each tip) and on
+a cusp of third order. Each was lofted 50 mm to a copy of itself at 0.8 of its size, at +5°, −5° and
+−20°, and cut by seven boxes. A cut is counted right when both results pass FreeCAD's validity check,
+neither is empty, and their volumes add to the whole within 10⁻⁵ of it.
+
+- With the smoothstep fade, all 9 star spans are valid solids whose seven cuts are all right; with
+  the linear fade none of the 9 is ([oml75_cusp_fade.csv](../data/oml75_cusp_fade.csv)). A fade of
+  order 2 or 3 fitted to the side at two points also works, but depends on where it is fitted.
+- With the tip values, 114 spans were built, 27 with an angle only and 87 with a thickness, with $w$
+  from 0 to 0.4 mm, α from 0 to 10° and $L$ from 1 mm to 4 mm. Every one is valid, closed and passes
+  FreeCAD's full check, and all its seven cuts are right
+  ([oml75_wedge_tips.csv](../data/oml75_wedge_tips.csv)). Another 12 asked for a transition longer
+  than fits and were refused. On every case no point lies past the tip, behind the cap the thickness
+  is at least $w$ and the sides open at least α, the blend bends one way, and where it rejoins the
+  section the curvatures agree to five figures.
+- The section moves by about $w/2$, and further where the wedge adds material to a section thinner
+  than it: from 0.013 mm to 0.28 mm at α of 2° or less, and at α = 10° by 0.13 mm and 0.40 mm on
+  the two fuller stars and 1.16 mm on the thinnest
+  ([oml75_wedge_moved.csv](../data/oml75_wedge_moved.csv)).
+- Lofted with each side's own direction at the tip, none of 9 star spans closed; straight along the
+  body, all 9 did, of the volume found by slicing within 1.5 × 10⁻⁶
+  ([oml75_cusps.csv](../data/oml75_cusps.csv)).
+
+**A cusp of third order as drawn.** A side that leaves its tip line to the third order, lofted with
+$q = 4$, is valid and its cuts along the body are right, but on 6 of 9 such spans FreeCAD's cuts
+across the body came out wrong without an error, even with the body lofted straight with no across
+part at all. That limit is FreeCAD's and no loft rule removes it. Any tip value above zero removes
+it: all such spans built with the wedge union cut right.
+
 #### A span touching a free-form station is laid out in OpenVSP's parameter t
 
 Decided 2026-12-16 ([OQ-DES-OML34](#open-questions)). A free-form station has no sides or corners
@@ -2628,8 +2850,8 @@ controls are found" says (below).
 **Refused**, naming the span, while a question is open: a free-form station whose four sides carry
 different controls, or are found different in a blank run ([OQ-DES-OML95](#open-questions)); and one
 next to a spiral rounded rectangle ([OQ-DES-OML97](#open-questions)). A free-form section with a
-cusp is refused whatever its controls until [OQ-DES-OML75](#open-questions) decides its tip. A
-`polygon`'s vertex and a `bezier_spline` point whose two handles do not lie on one line on opposite
+cusp is refused whatever its controls until IP-OML-79 builds it by the rule decided above ("A cusp
+leaves straight along the body"). A `polygon`'s vertex and a `bezier_spline` point whose two handles do not lie on one line on opposite
 sides of it take the shared direction of a sharp point (above).
 
 [`oml/free_form.py`](../../src/Fuselage/tools/oml/free_form.py) gives each section's segments their
@@ -2923,7 +3145,7 @@ from the exponent there:
 | --- | --- | --- |
 | above 1 | meets it square | constrained square, so the mirrored section is tangent- and curvature-continuous at the plane (§3.2) |
 | exactly 1 | meets it at a corner | takes the formula's own direction; the mirrored halves meet at a sharp point |
-| below 1 | its two branches arrive along the axis, as a cusp | takes the formula's own direction; a sharp point |
+| below 1 | its two branches arrive along the axis | takes the formula's own direction; a sharp point with a small angle above 0.5 (below), and at 0.5 or less a cusp, lofted as §3.3's "A cusp leaves straight along the body" sets |
 
 Where the formula's curvature is zero on the axis, as for every exponent above 2, the
 approximation's is zero there too, a defining feature of the superellipse (project owner,
@@ -5287,7 +5509,7 @@ Three notes on the columns:
 | Four sides set differently | built | built; side by side where needed, not yet implemented (IP-OML-73); OQ-DES-OML106 beside a rounded corner | built | built | [OQ-DES-OML95](#open-questions) | built; [OQ-DES-OML98](#open-questions) | OQ-DES-OML95 |
 | Controls blank | built | built | built; [OQ-DES-OML77](#open-questions) | built, to FreeCAD's degree limit | built; OQ-DES-OML95 where the sides are found different | built; OQ-DES-OML77 | built; OQ-DES-OML95 where the sides are found different |
 | Some sides blank | built; [OQ-DES-OML78](#open-questions) | side by side, not yet implemented (IP-OML-73); OQ-DES-OML106 beside a rounded corner | built; OQ-DES-OML77 | built; OQ-DES-OML78 | OQ-DES-OML95 | built; OQ-DES-OML77 | OQ-DES-OML95 |
-| Cusp | has none | has none | has none | has none | [OQ-DES-OML75](#open-questions) | has none | OQ-DES-OML75 |
+| Cusp | has none | has none | has none | has none | decided, not yet implemented (IP-OML-79) | has none | decided, not yet implemented (IP-OML-79) |
 | Mirror plane | built; refused unless symmetric about the plane | refused where a plane crosses a corner | built | built | built; refused unless symmetric | built; refused where its sides are not symmetric | as free-form |
 | Moved, turned, or in a stack | built | built | built | built | built | built; OQ-DES-OML98 beside a rolled station | as straight |
 | Flat, open or point end | built | built | built | built | built | closes by itself | built |
@@ -5508,12 +5730,13 @@ check's report beside it. `vsp_io.export` writes a definition's stations as they
 #### What each station carries
 
 **Each station is written with the definition's values**: its cross-section type and parameters, and
-its loft controls. Two values need more than copying:
+its loft controls. Three values need more than copying:
 
 | Value | How it is written |
 | --- | --- |
 | A side that sets a curvature and leaves its direction blank | With the direction the loft finds at that side's middle set (§3.3): its angle, its strength and, where the stations' centers move sideways, its slew, the part of the direction along the side. Measured in OpenVSP 3.50.5, its surface then leaves all four sides in the direction found, and does not move when it is rebuilt or reopened. |
 | The analysis tessellation | The definition's, in place of OpenVSP's default of 17 points around the circumference. |
+| A station's tip values at a cusp | Not written: OpenVSP has no parameters for them, so the station goes out as defined, with its cusp, and OpenVSP lofts the cusp (§3.3, "A cusp leaves straight along the body"). The equivalence check allows the difference near the tip (§6). Not yet implemented (IP-OML-79). |
 
 #### Copies and placement
 
@@ -6017,6 +6240,12 @@ OpenVSP's representation stands for it.
 | Exported from the definition | Every measure. The two between-stations limits also set how many stations the export adds (§5). |
 | Authored by a designer | Every measure but the two between-stations limits, which are reported without a verdict: such a file has no added stations and differs from the loft between its stations by design. |
 
+**Near a cusp given tip values** (§3.3, "A cusp leaves straight along the body, and its tip may be
+given a least thickness and angle"), the solid departs from OpenVSP's cusp by design, by up to
+1.16 mm in the cases measured. Within $d^* + L/2$ of such a tip, every distance is judged against the
+departure the loft reports for that tip plus the tolerance above, and the report says so (not yet
+implemented, IP-OML-79).
+
 The largest difference found at the stations is 0.0116 mm, OpenVSP's cubic approximation of the
 nose's circle. Neither value has been tested against an aerodynamic result. The check computes and
 judges every tolerance for every report: today's nose and tail pass against the committed `.vsp3` as
@@ -6171,6 +6400,7 @@ place the OML are unchanged.
 | Cross-section type and parameters | `.vsp3` (`XSecCurve`) | model unit (m), rad | Each station's shape (§3.1) |
 | Loft controls | `.vsp3` (`XSec` angle, strength, curvature, slew, continuity per side) | rad, dimensionless | The loft between stations (§3.3) |
 | Mirror planes | The definition file (§2.3); supplied to the import (§4) | unit normal, dimensionless | Planes enforced by construction (§3.2) |
+| Tip values at a cusp | The definition file only (§2.3, [oml_definition.md](../schemas/oml_definition.md)); OpenVSP has no such parameters | m, rad | A station's least tip thickness and angle at each cusp, and the transition back to the section as drawn (§3.3) |
 | All of the above | The definition file (§2.3, [oml_definition.md](../schemas/oml_definition.md)), when the shape is specified there rather than imported | as above | The designer's encoding of the same definition |
 | `U` | Sweep | dimensionless, multiplies every length | Scales the OML with the airframe |
 | `oml.scale_m_per_mm`, `oml.length_m`, `oml.offset_x_m`, `oml.reversed` | Cowl JSON ([cowl.md §2](cowl.md#2-the-oml-transform--exact-algebra)), carried in the cowl's sheet as `oml_scale_m_per_mm`, `oml_length_m`, `oml_offset_x_m`, `oml_reversed` | m per mm, m, m, flag | Place and orient the OML in the cowl's frame; unchanged |
@@ -6453,7 +6683,6 @@ judged (§6).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML75 | How is a station with a cusp lofted: with the cusp as drawn only, or also with an optional minimum angle, or with an optional minimum thickness and minimum angle, each reached over a stated transition? | Blocking IP-OML-79 |
 | OQ-DES-OML76 | Is the crease an angle or a curvature leaves wherever an outline's curvature jumps, as at a rounded rectangle's corner joints, removed by a correction or accepted? | Blocking IP-OML-80 |
 | OQ-DES-OML77 | How does a circle or point whose blank controls are found differently on different sides change from one side's values to the next, within FreeCAD's degree limit? | Blocking IP-OML-81 |
 | OQ-DES-OML78 | At a station that sets some sides and leaves others blank, between spans of unequal length, how is the speed along the body shared between the spans around the corner from a set side to a blank one? | Blocking IP-OML-82 |
@@ -12512,7 +12741,7 @@ project owner's own requirement: it is a defining feature of the superellipse.
 
 - The curves were measured as numerical pieces. Those for exponents from 1 to 10 are now built in FreeCAD, as the Cobra's sections (IP-OML-72).
 - Where the exponent itself changes along a body, the caps change kind at 1 and at 2; OQ-DES-OML101 and OQ-DES-OML102 ask how that is built.
-- A cusp between 1/3 and 1/2, or at 1/2 and at 1/3 and below, stays a cusp; how it is lofted is OQ-DES-OML75.
+- A cusp between 1/3 and 1/2, or at 1/2 and at 1/3 and below, stays a cusp; it is lofted as OQ-DES-OML75 decided (§3.3).
 - For an exponent just above 1 the curve turns on its axis with a radius far below a printed wall's thickness, so the wall's inside
   has a corner there, as the formula's own offset does. The offset was not measured.
 
@@ -12891,7 +13120,7 @@ Given as recommended.
 
 - The surface differs from OpenVSP's between stations, as it does beside a circle, so an export adds stations.
 - The measurements were made on the section halfway along, in numpy. The degrees and the solids are measured when each type is built.
-- Four different sides on such a section are [OQ-DES-OML95](#open-questions), and a cusp is [OQ-DES-OML75](#open-questions).
+- Four different sides on such a section are [OQ-DES-OML95](#open-questions), and a cusp is lofted as [OQ-DES-OML75](#open-questions) decided (§3.3).
 
 **Where it is recorded**
 
@@ -12899,225 +13128,21 @@ Given as recommended.
 - The data: [oml74_section_layouts.csv](../data/oml74_section_layouts.csv), [oml74_own_parameter.csv](../data/oml74_own_parameter.csv) and
   [oml74_openvsp_spacing.csv](../data/oml74_openvsp_spacing.csv).
 
-### OQ-DES-OML75 — How a station with a cusp is lofted — OPEN
+### OQ-DES-OML75 — How a station with a cusp is lofted — RESOLVED 2026-12-29
 
 **Problem**
 
-*What the loft builds.* The body is lofted through *stations*: cross-sections across the body at
-set positions along it. Between two stations every point of a section is carried to the matching
-point of the next along a *lengthwise curve*. How each lengthwise curve leaves a station is set by
-its *first derivative* there, a vector $\mathbf{D}$ (m), which has a part along the body and a part
-across it. On each side of a section the across part along the side's *outward normal* (the unit
-vector at right angles to the outline, pointing out of the body) is
-
-$$
-s = \ell\,S\sin\theta ,
-$$
-
-where $\ell$ (m) is the station's length scale (the shorter of the two spans next to it, measured
-with the section's change in size), $S$ the strength and θ (rad) the angle at which the surface
-leaves the station, negative when it leans inward. Together with the part along the body,
-$\ell S\cos\theta$, this keeps the side at its set angle.
-
-*A sharp point, and a cusp.* A *sharp point* is a point of a section's outline where its direction
-jumps, as at a square corner. There the two sides, A and B, must leave the station along one
-lengthwise curve, so they share one $\mathbf{D}$. Its across part $\mathbf{p}$ must meet both
-sides' requirements at once (§3.3, derived in
-[oml_loft.md §4.5](../algorithms/oml_loft.md#45-a-direction-shared-at-a-sharp-point)):
-
-$$
-\mathbf{p}\cdot\hat{\mathbf{n}}_A = s_A, \qquad \mathbf{p}\cdot\hat{\mathbf{n}}_B = s_B .
-$$
-
-With φ the angle between the two normals and $c = \cos\varphi$, the solution is
-$\mathbf{p} = \alpha\hat{\mathbf{n}}_A + \beta\hat{\mathbf{n}}_B$ with
-
-$$
-\alpha = \frac{s_A - c\,s_B}{1 - c^2}, \qquad \beta = \frac{s_B - c\,s_A}{1 - c^2},
-$$
-
-and for equal parts $s$ its length is $s/\cos(\varphi/2)$. The angle of the tip itself is
-$180° - \varphi$. A *cusp* is a sharp point whose tip has no angle at all: the two sides arrive
-along one line from the same side, so they touch there, the tip has no thickness, and their
-outward normals point in opposite directions (φ = 180°, $c = -1$). The line both sides arrive
-along is the *tip line*. At a cusp $1 - c^2 = 0$ and the equations above have no solution. Written
-out, the second requirement becomes $\mathbf{p}\cdot\hat{\mathbf{n}}_A = -s_B$, which agrees with
-the first only when $s_A = -s_B$. Two sides at the same angle ask for opposite things, unless that
-angle is zero.
-
-*A worked example.* Panel A's star, 100 mm across, lofted 50 mm to the same star at 0.8 of its size,
-with $\ell$ = 50 mm, $S$ = 1 and θ = −5° on every side, has $s$ = 50 sin(−5°) = −4.36 mm. At the
-right-hand tip side A asks for $\mathbf{p}$ to be 4.36 mm downward and side B for 4.36 mm upward. If
-each side takes its own, the two sides part along the span by up to 1.28 mm, a gap in the body. If
-they share one, it can only be the direction straight along the body, $\mathbf{p} = 0$, and the
-sides keep their −5° only away from the tip. Panel C shows the two normals and how the length of
-$\mathbf{p}$ grows as a tip closes: 3.9 $s$ at a tip of 30°, 57.3 $s$ at 2°, and no finite value at
-0°.
-
-![sections with cusps; the three alternatives built at the star's tip with the same extent; the two opposite normals at a cusp; today's linear fade against the smoothstep fade and the section's half thickness near the tip; and the curvature along each alternative's outline](img/oml_layout/cusp_tips.svg)
-
-*Which sections have a cusp* (panel A), among the values the definition allows:
-
-- a superellipse with either exponent of either half 0.5 or less, at the two points that exponent
-  shapes. OpenVSP allows exponents down to 0.2. Between 0.5 and 1 the outline also arrives along the
-  axis, but the fit decided in OQ-DES-OML70 gives its tip a small angle, so it is an ordinary sharp
-  point. At exactly 0.5 the curve is the star of four cubic Bézier curves the evidence below measures:
-  one quarter, from (50, 0) mm to (0, 50) mm with handles a third of the way in, is
-  $y = 50(1-w)^2$, $z = 50w^2$ for $w$ from 0 to 1, so $\sqrt{y} + \sqrt{z} = \sqrt{50}$;
-- a superellipse whose widest points are set more than one half-height above its center or below
-  it, which OpenVSP allows up to 10. The half on that side then has a negative height and folds back
-  inside the other, and the outline is a crescent. Its two horns are cusps when the exponent at the
-  widest points is above 1 or at most 0.5. At 1 they are sharp points with an angle. Between 0.5 and 1
-  each half ends at the small angle OQ-DES-OML70's fit gives it, so a horn is a narrow sharp point
-  where the two halves' angles differ and a cusp where they are equal;
-- an airfoil whose two surfaces leave the trailing edge in one direction: a Kármán–Trefftz airfoil
-  with an edge angle of 0, which the definition allows; a CST airfoil whose last upper and last lower
-  coefficients are equal, since the slope of each surface at the trailing edge is minus its last
-  coefficient; and an airfoil given by points whose curve ends so;
-- a `bezier_spline`, a chain of cubic Bézier curves drawn by hand, wherever its designer puts both
-  handles of a point on one line on the same side of it.
-
-The NACA 6-series airfoils were listed here before as closing at no angle. Measured on 2026-12-21,
-a built NACA 64-012 closes at 0.23° with OpenVSP's curve and at 0.30° with the spline, so it is a
-narrow sharp point and not a cusp. A cambered 6-series or 16-series airfoil whose mean line is
-infinitely steep at the trailing edge is the subject of OQ-DES-OML84 and OQ-DES-OML81.
-
-*What the loft does today, and why it must change.* The loft refuses a cusp (§3.3, decided in
-OQ-DES-OML59). That was decided when the only section that could have one was a hand-drawn
-`bezier_spline`, whose handles can be turned slightly to avoid it. On 2026-12-18 the project
-decided that every OpenVSP cross-section type and every exponent is supported, and OpenVSP lofts
-all of the sections above, so the refusal goes.
-
-*FreeCAD's cuts, and why they failed.* Every later step cuts the body into printed parts by
-*Booleans*: FreeCAD's operations that return the part of a solid inside a box (the common) or the
-solid with the box removed (the cut). A cut is counted right here when both results pass FreeCAD's
-validity check, neither is empty, and their volumes add to the whole within 10⁻⁵ of it. Lofted by
-the rule a sharp point uses today, every star measured passed the validity check, yet 20 of 63 cuts
-came out wrong without an error, the common empty and the cut returning the whole volume.
-
-The cause is that rule's *fade*. With $\mathbf{p} = 0$ at the tip, each side's own across part
-$s\,\hat{\mathbf{n}}$ must grow from nothing at the tip to its full value along the side. The rule
-spreads the difference linearly along the side's parameter $u$, so near the tip the across part
-grows in proportion to the distance $d$ back from the tip. The section's half thickness grows
-only as $d^2$: on the star it is $d^2/200$ mm. Near the tip the across part is therefore larger than
-the section is thick, 87 times larger at 0.1 mm back in the worked example (panel D). The two
-sides, carried toward each other, cross the tip line inside the span by 0.7 to 21 µm. The solid then
-overlaps itself in a sliver along the tip, which FreeCAD calls valid and then cuts wrongly.
-
-*The loft rule at a cusp.* Every alternative below therefore lofts a cusp this way: the lengthwise
-curve leaves the tip straight along the body, $\mathbf{p} = 0$, and on the half of each side next to
-the cusp the across part is the side's own, multiplied by a *fade* $h_q$:
-
-$$
-\mathbf{a}(u) = s(u)\,\hat{\mathbf{n}}(u)\,h_q(2u), \qquad h_q(t) = t^q\,(a + b\,t + c\,t^2),
-$$
-
-with $u$ measured from the cusp and running to 1 at the other end of the side. The side here is the
-stretch of outline from the cusp to the next sharp point or to the end of the symmetry cell. The
-coefficients
-$a$, $b$, $c$ make $h_q(1) = 1$ with its first and second derivatives zero there, so the fade meets
-the full across part at the side's middle with no change of direction or curvature. Beyond the
-middle the side is built as its other end's rule sets. The order $q$ is one more than the order to
-which the side leaves its tip line: an ordinary cusp leaves it as $d^2$, so $q = 3$ and
-
-$$
-h_3(t) = 10t^3 - 15t^4 + 6t^5 .
-$$
-
-The fade then vanishes as $d^3$, below the half thickness near any tip: at 0.1 mm back in the
-worked example it is 0.007 of it. The same fade multiplies the across part of the second derivative
-$\mathbf{E}$. The construction is exact: $s(u)\hat{\mathbf{n}}(u)$ is the field §3.3 already builds,
-the derivative over the quintic speed that stands in for the normal, and multiplying it by a
-polynomial keeps it a polynomial field, with no sampling. The fade must run to the side's middle: a
-fade over a quarter of the side or less let the sides cross in 3 or 4 of 9 spans. With this rule
-every star span measured is one valid solid whose seven cuts all come out right (evidence of
-2026-12-29).
-
-A side that leaves its tip line to the third order or more, as a quintic whose first three poles lie
-on the line does, needs $q = 4$, and then its spans are valid and their cuts along the body are
-right. But on 6 of 9 such spans FreeCAD's cuts across the body still came out wrong without an
-error, even with the body lofted straight, so that limit is FreeCAD's and no loft rule removes it.
-
-*What the designer may ask for at the tip.* On 2026-12-29 the project owner set four requirements on
-any tip:
-
-- the tip's extent, how far it reaches along the tip line, never changes;
-- a tip with no thickness and no angle, the cusp as drawn, is a valid shape and is built in
-  FreeCAD, even where later steps struggle with it, such as the inward offset that makes a printed
-  wall;
-- nothing the loft adds introduces a jump in the outline's direction or curvature;
-- a minimum thickness and a minimum angle may be asked for, together with the length over which the
-  outline returns to the section as drawn.
-
-*The wedge union.* The constructions that meet those requirements take the smooth union of the cusp
-with a *wedge*: a region about the tip line, $w$ (m) thick at the tip, whose two faces open at the
-angle α (rad). At a distance $d$ back from the tip the wedge's half thickness is
-
-$$
-h_w(d) = \tfrac{1}{2}w + d\tan\tfrac{\alpha}{2} ,
-$$
-
-and the section's own half thickness $h(d)$ grows from zero faster than any line, so it overtakes
-the wedge at a single distance $d^*$, the root of $h(d^*) = h_w(d^*)$. Each side of the tip is
-replaced, from the tip back to the end of a *transition* of length $L$ (m) centered on $d^*$, by
-three exact pieces (panel B):
-
-1. the *cap*, present when $w > 0$: a quintic Bézier curve whose poles are the tip itself, the
-   points $w/6$ and $w/3$ straight out from it at right angles to the tip line, the wedge's corner at
-   $d = 0$, and the points of the wedge's face at $d = w/4$ and $d = w/2$. Its first three poles lie
-   on one line square to the tip line, so the cap leaves the tip square to it with zero curvature,
-   and the two sides' caps meet there with one direction and one curvature. Its last three lie on
-   the face, so it joins the face with the face's direction and zero curvature;
-2. the wedge's *face*, a straight line from the cap, or from the tip when $w = 0$, to
-   $d_1 = d^* - L/2$;
-3. the *blend*, a quintic from $d_1$ to $d_2 = d^* + L/2$. Its first three poles lie on the face at
-   $d_1$, $d_1 + L/5$ and $d_1 + 2L/5$. Its last three, $\mathbf{B}_3$ to $\mathbf{B}_5$, match the
-   side's position, first derivative and second derivative at the side parameter $u_2$ where the
-   side is $d_2$ back, with $\Delta = u_2 - u_1$ the parameter length the blend replaces:
-
-$$
-\mathbf{B}_5 = \mathbf{P}(u_2), \qquad
-\mathbf{B}_4 = \mathbf{B}_5 - \tfrac{\Delta}{5}\,\mathbf{P}'(u_2), \qquad
-\mathbf{B}_3 = 2\mathbf{B}_4 - \mathbf{B}_5 + \tfrac{\Delta^2}{20}\,\mathbf{P}''(u_2) .
-$$
-
-What this gives, and how it was checked on every case measured:
-
-- *The extent is unchanged.* Every pole lies at the tip or behind it, and a Bézier curve lies within
-  its poles' convex hull, so no point reaches past the tip. The largest coordinate measured along
-  the tip line was the tip's own, to the last digit.
-- *No jump in direction or curvature is added.* Each joint between pieces has three poles on one
-  line or matches the side to second order; the joint into the section matched its curvature to
-  five figures. The only point where the direction jumps is the tip itself when $w = 0$ and
-  α > 0, where the sides meet at the angle asked for.
-- *Both minimums hold behind the cap.* The blend bends one way only (its curvature never changes
-  sign), so it lies outside the face it starts along. The thickness therefore never falls below $w$
-  and the angle between the sides never below α. The loft checks that the blend bends one way, and
-  refuses a transition longer than $2(d^* - w/2)$, which would start inside the cap, naming the
-  longest that fits.
-- *It is exact.* The construction needs two roots, $d^*$ and the side parameters at $d_1$ and $d_2$,
-  found to the last bit on exact curves, as `curve.parameter` finds a point's parameter; an exact
-  split of the side at $u_2$; and poles placed by formula. Every piece is a polynomial Bézier
-  curve, or a NURBS curve where the side is rational, whose derivatives are exact.
-- *It decides on geometry.* Each side is handled by itself against the tip line, so an asymmetric
-  cusp, such as a cambered airfoil's trailing edge, takes the same construction.
-
-The lengthwise curve leaves the tip, or the extreme point of the cap, straight along the body, and
-the fade above applies as at the cusp; the measurements used it.
-
-*A worked example of the wedge union.* On the star with $w$ = 0.1 mm, α = 2° and $L$ = 1 mm, the
-star overtakes the wedge $d^*$ = 5.15 mm back, the blend runs from 4.65 mm to 5.65 mm back, and the
-longest transition that fits is 10.2 mm. The thickness behind the cap never falls below 0.1 mm, the
-sides never open less than 2°, and the section moves outward by at most 0.065 mm, at the cap. Panel
-B draws the larger values $w$ = 0.4 mm, α = 4° and $L$ = 2 mm, so that the pieces can be seen; there
-$d^*$ = 9.90 mm. The cap's tightest radius is 0.21 $w$ at every size: 0.021 mm for $w$ = 0.1 mm.
-
-*What is affected.* Only stations with a cusp are affected; a body without one is unchanged by any
-alternative.
-The *equivalence check* that compares the built body with OpenVSP's allows the two to differ at a
-station by 0.02 % of the body's size; a fitted section is held to a tenth of that, 0.002 %. OpenVSP
-has no parameters for a minimum thickness or angle, so the export writes such a station as it is
-defined, with its cusp, and OpenVSP lofts the cusp.
+A cusp is a sharp point whose two sides arrive along one line from the same side, so the tip has no
+angle and no thickness and the two outward normals are opposite. The direction a sharp point's sides
+share has no value there, and the loft refused a cusp. Every OpenVSP section type is supported, and
+superellipses, crescents, some airfoils and hand-drawn splines have cusps, so they had to be lofted.
+Lofted straight along the body with the linear fade other sharp points use, every star measured was
+a valid solid, yet 20 of 63 cuts came out wrong without an error, because the faded across part
+exceeded the tip's half thickness and the sides crossed in the span. The question was what the loft
+builds at the tip, given the project owner's requirements: the tip's extent never changes, the cusp
+as drawn is a valid shape built in FreeCAD, nothing added introduces a jump in direction or
+curvature, and a minimum thickness and a minimum angle may be asked for with the length of their
+transition.
 
 *Posed 2026-12-18, when every OpenVSP cross-section type was brought into scope.*
 
@@ -13142,161 +13167,102 @@ part of every alternative.*
 
 **Alternatives**
 
-Every alternative lofts the cusp by the loft rule at a cusp above. The tip values are set per
-station, in SI, and apply to every cusp of that station's section; a value of zero, the default,
-asks for nothing.
+Every alternative lofts the cusp straight along the body with the smoothstep fade of the side's
+across part, run to the side's middle; the tip values are set per station, in SI, and zero asks for
+nothing.
 
-1. **The cusp as drawn, with no tip values.** Every cusp is built exactly as defined.
-   *Benefits.* The section is exactly the one drawn, nothing is reported as changed, and there is
-   nothing to choose. All 9 star spans are valid solids whose seven cuts all come out right.
-   *Drawbacks.* The tip has no thickness, so the inward offset that makes a printed wall cannot
-   follow it to the tip, and a designer who needs a printable tip must change the section itself. A
-   cusp that leaves its tip line to the third order is valid, but FreeCAD cuts it wrongly across
-   the body on 6 of 9 spans measured.
-   *Prerequisites.* None.
-2. **An optional minimum angle and its transition.** Two values per station: `tip_angle_rad`, the
-   least angle α between the sides, and `tip_transition_m`, the transition's length $L$, which is
-   required when α > 0. Built as the wedge union with $w = 0$; with α = 0 the cusp is built as drawn.
-   *Benefits.* Behind the tip the sides never open less than α, the extent is kept, and no jump in
-   curvature is added. All 27 spans built with α > 0 and $w = 0$ are valid solids whose seven cuts
-   all come out right, including the third-order cusp, whose cuts across the body
-   FreeCAD gets wrong in alternative 1. The section
-   moves by 0.0009 mm to 0.072 mm at α = 0.2° and 2°.
-   *Drawbacks.* The tip is still a point with no thickness, so a printed wall still cannot reach it.
-   The tip is a sharp point of angle α, where §3.3's shared direction would be 57.3 $s$ long at 2°;
-   it keeps $\mathbf{p} = 0$ as the cusp does. Near the tip the built body departs from OpenVSP's
-   cusp by up to 0.072 mm in the cases measured, more than the 0.02 mm the equivalence check allows
-   at a station of a 100 mm body, so the check must allow the departure the loft reports within
-   $d^* + L/2$ of the tip. The values do not reach OpenVSP.
-   *Prerequisites.* The construction confirmed on a cusped airfoil's trailing edge and with a set
-   curvature, which the measurements did not use.
-3. **An optional minimum thickness and minimum angle, and their transition.** Three values per
-   station: `tip_thickness_m`, the least thickness $w$; `tip_angle_rad`, the least angle α; and
-   `tip_transition_m`, the length $L$, which is required when either is above zero. Built as the
-   wedge union, with the cap when $w > 0$; with both zero the cusp is built as drawn.
-   *Benefits.* Behind the cap the tip is never thinner than $w$ and its sides never open less than α,
-   which a printed wall and a slicer need; with $w > 0$ the outline has no sharp point at all; the
-   extent is kept and no jump in curvature is added. All 114 spans built with the wedge union are
-   valid solids whose seven cuts all come out right, on the three stars and on the third-order cusp.
-   *Drawbacks.* The section moves by about $w/2$, and further where the wedge adds material to a
-   section thinner than it: from 0.013 mm to 0.28 mm in the cases measured at α of 2° or less;
-   at α = 10°, 0.13 mm and 0.40 mm on the two fuller stars and 1.16 mm on the thinnest. The cap's
-   tightest radius is 0.21 $w$, which an inward offset deeper than that cannot follow. The equivalence check and the export are as in alternative 2.
-   *Prerequisites.* As alternative 2.
+1. **The cusp as drawn, with no tip values.** Exactly the section drawn, and all 9 star spans cut
+   right. But a tip of no thickness cannot be followed by a printed wall's inward offset, and a cusp
+   of third order is cut wrongly across the body by FreeCAD on 6 of 9 spans.
+2. **An optional minimum angle and its transition** (`tip_angle_rad`, `tip_transition_m`). The
+   wedge union with no thickness: the sides never open less than α behind the tip, and all 27 spans
+   cut right, the third-order cusp included. The tip is still a point with no thickness.
+3. **An optional minimum thickness and minimum angle, and their transition** (`tip_thickness_m`,
+   `tip_angle_rad`, `tip_transition_m`). The wedge union with a cap when $w > 0$: behind the cap the
+   tip is never thinner than $w$ nor narrower than α, the extent is kept, no jump is added, and all
+   114 spans cut right. The section moves by about $w/2$ or more, and the cap's tightest radius is
+   0.21 $w$.
 
 **Recommendation**
 
-Alternative 3. With its values at zero it is alternative 1 exactly, so the cusp as drawn stays a
-valid shape; with them set it gives a printed part a tip of a known least thickness and angle,
-without moving the extent and without adding a jump in direction or curvature. Every span built with
-it cut right, including the cusp whose cuts FreeCAD gets wrong as drawn. Alternative 2 gives only the
-angle, and leaves the tip without the thickness a printed wall needs.
+Alternative 3 is recommended: at zero it is alternative 1 exactly, and when set it gives a printed
+part a tip of known least thickness and angle without moving the extent or adding a jump.
+Alternative 2 gives only the angle.
 
 **Evidence**
 
-*2026-12-18.* Four-pointed stars 100 mm across, each side one cubic Bézier curve tangent to both
-axes, lofted 50 mm to the same star at 0.8 scale, with a strength of 1 at both stations and angles of
-−5°, 5° and −20°, for three depths of star (handles 0.1, 1/3 and 0.6 of the 50 mm half-width in
-from each tip), built in FreeCAD 1.1.3
-([oml75_cusps.csv](../data/oml75_cusps.csv)):
+The measurements are summarized in §3.3, "A cusp leaves straight along the body, and its tip may be
+given a least thickness and angle", under "How it was verified", with their data in
+[oml75_cusps.csv](../data/oml75_cusps.csv), [oml75_cusp_fade.csv](../data/oml75_cusp_fade.csv),
+[oml75_wedge_tips.csv](../data/oml75_wedge_tips.csv) and
+[oml75_wedge_moved.csv](../data/oml75_wedge_moved.csv). Two earlier entries are kept here, since they
+measured tips the decision did not take:
 
-| Direction at the cusp | Sides apart at the cusp | Built as one valid closed solid |
-| --- | --- | --- |
-| Each side's own angle | 1.28 mm at ±5°, 5.02 mm at −20° | none of 9 |
-| Straight along the body | 0 | all 9, of the volume found by slicing within 1.5 × 10⁻⁶ |
+*2026-12-18.* The opened tip, which turned the handle at the tip of each side, was cut by seven boxes
+on two stars at −5° ([oml75_opened_tips.csv](../data/oml75_opened_tips.csv)). Opened 1° over 2 % of
+the side, the tip gave 14 right cuts of 14; opened 0.1° over 2 %, it gave 12; and the cusp as drawn,
+lofted with the linear fade, gave 8. Its curvature steps up 2.7 times at the joint, which is why
+it was dropped.
 
-*2026-12-18.* Two of those stars at −5°, each cut by seven boxes, a cut counted right when both parts
-are valid and not empty and their volumes add to the whole within 10⁻⁵
-([oml75_opened_tips.csv](../data/oml75_opened_tips.csv)):
+*2026-12-20.* Narrow trailing edges that are not cusps: a CST airfoil 100 mm long with eight
+trailing-edge angles from 30° to 0.1°, a NACA 64-012 and a 64A010, lofted straight to themselves and
+to a circle, were all valid solids whose seven cuts were right
+([oml75_narrow_tips.csv](../data/oml75_narrow_tips.csv)). Lofted straight, they had no across part
+to fade, which is why they cut right while the stars leaning at −5° did not.
 
-| Tip | Section moved by up to | Cuts right, of 14 |
-| --- | --- | --- |
-| The cusp as drawn | 0 | 8 |
-| Opened 1° over 2 % of the side | 0.0052 mm | 14 |
-| Opened 0.1° over 2 % | 0.0005 mm | 12 |
-| Opened 1° over 0.5 % | 0.0013 mm | 8 |
-| Opened 5° over 0.5 % | 0.0065 mm | 9 |
+**Decision**
 
-The wall of a printed part, an inward offset of such a body, was not built.
+The decision is alternative 3, an optional minimum thickness and minimum angle, and their
+transition. A cusp is lofted straight along the body with the across part of each side's first and
+second derivatives multiplied by the smoothstep fade $h_q(2u)$ to the side's middle. A station may set
+`tip_thickness_m`, `tip_angle_rad` and `tip_transition_m`, which apply to every cusp of its section;
+with the first two at zero, the default, the cusp is built as drawn, and otherwise the tip is the
+wedge union of cap, face and blend, refused when the transition does not fit. The extent never
+changes. The export writes the station as defined, with its cusp.
 
-*2026-12-20.* Narrow trailing edges that are not cusps, now that airfoils are lofted. A CST airfoil 100 mm long was given eight trailing-edge angles, 30°, 12°, 5°, 2°, 1°, 0.5°, 0.23° and 0.1°, and
-lofted straight to itself at 0.8 of its size and to a circle. Every body was one valid solid, and all seven cuts of each were right
-([oml75_narrow_tips.csv](../data/oml75_narrow_tips.csv)). The same held for a NACA 64-012 and a 64A010. So an edge of 0.1° does not by itself spoil the cuts, and on these airfoils an opening
-smaller than 2°, the angle of the opened tip then posed, would be enough. A star opened by 0.1° on each side still left 2 wrong cuts of 14, and why the two differ was not found.
-The uneven weights that emptied other airfoils' cuts (§3.3 item 13) are not the cause there, since the stars' curves have equal weights.
+**Rationale**
 
-*2026-12-21.* The trailing edge of the NACA 64-012 as built: its two surfaces leave the edge at
-±0.116° with OpenVSP's curve and ±0.148° with the spline, so it is not a cusp. The star of the
-evidence above, with handles a third of the way in, is exactly the superellipse of exponent 0.5, as
-its formula shows; the half-thickness near its tip, $d^2/200$ mm, and the 1.28 mm gap at ±5° were
-worked from the curves and agree with the table.
+The project owner chose alternative 3 as recommended. Inferred from their requirements on
+2026-12-29: it gives both minimums they asked for, with the transition they asked to set; it keeps
+the extent; it adds no jump in direction or curvature; and with its values at zero it builds the
+cusp as drawn, which they required to be a valid shape.
 
-*2026-12-29.* The opened tip of the earlier posing was measured for its curvature. Turning the handle at
-the tip of the last 2 % of the side by 1° leaves the handle at the joint in place, so the direction
-is continuous there, but the curvature is not: it steps from 0.0106 /mm on the side to 0.0288 /mm
-on the opened piece, 2.7 times. Over 10 % of the side the step is from 0.0135 /mm to 0.0177 /mm.
+**Caveats**
 
-*2026-12-29.* This entry finds why cusp spans cut wrongly, and the fade that fixes it. The stars of
-the 2026-12-18 entries were lofted with each fade below, built in FreeCAD 1.1.3 and cut by the
-seven boxes ([oml75_cusp_fade.csv](../data/oml75_cusp_fade.csv)). The positions of the faces were also
-computed directly: with the linear fade a face crosses the tip line inside the span, by 0.7 to
-21 µm, in every span; with the smoothstep fade no face crosses it. This also answers what the
-2026-12-20 entry left open: those airfoils were lofted straight, with no across part to fade, while
-the stars leaned at −5°.
+- A side that leaves its tip line to the third order or more is valid as drawn with $q = 4$, but
+  FreeCAD cut it wrongly across the body on 6 of 9 spans, even lofted straight; that is FreeCAD's
+  limit, and any tip value above zero removes it. Among the sections the definition allows, a
+  superellipse exponent $m$ below 1/2 leaves its tip line as $d^{1/m}$, beyond the second order, and
+  §3.5's caps between 1/3 and 1/2 have zero curvature at the cusp, so as drawn these are expected to
+  meet the same limit; they were not measured. The rule for $q$, the least whole number above the
+  order, was measured only at orders 2 and 3.
+- The construction was measured on stars and on a quintic cusp, with set angles and no set
+  curvature. A cusped airfoil's trailing edge, which is asymmetric when cambered, and a station with
+  a set curvature were not measured; IP-OML-79's tests cover both.
+- The equivalence check must allow, within $d^* + L/2$ of each tip, the departure the loft reports,
+  which reached 1.16 mm on the thinnest star at α = 10°, against the 0.02 mm the check allows on a
+  100 mm body. The tip values do not reach OpenVSP.
+- The cap's tightest radius is 0.21 $w$, so an inward offset deeper than that, such as a printed
+  wall thicker than 0.21 $w$, cannot follow the cap and needs its own construction there.
+- The thinnest star leaning inward at 45° folds in the middle of each arm, 21 mm from the center,
+  whatever the fade; §3.3 refuses the fold (`loft.refuse_folds`), and how such a body is built is
+  OQ-DES-OML103.
 
-| Fade of the across part at the cusp | Spans with all 7 cuts right, of 9 | Cuts right, of 63 |
-| --- | --- | --- |
-| Linear, the rule a sharp point uses today | 0 | 43 |
-| Order 2, fitted to the side at two points | 8 | 62 |
-| Order 3, fitted to the side at two points | 9 | 63 |
-| Smoothstep $h_3$ to the side's middle | 9 | 63 |
+**Where it is recorded**
 
-The fitted fades depend on where they are fitted; the smoothstep has no such choice. A smoothstep
-that reaches the full across part sooner, over 0.25, 0.1, 0.05 or 0.02 of the side, let the faces
-cross in 3, 4, 4 and 4 of the 9 spans, so it must run to the side's middle. One case lies outside these
-measurements: the thinnest star at a 45° inward lean folds in the middle of each arm, 21 mm from the center,
-whatever the fade; §3.3 refuses such a fold, and how such a body is built is OQ-DES-OML103.
-
-A quintic side whose first three poles lie on each axis leaves its tip line to the third order. On
-it a fade of order 3 still let the faces cross in 3 of 9 spans, and one of order 4 in none. Built
-with order 4, every such span is valid and its cuts along the body are right, but the cuts across
-it (the slab and the half along the body) came out wrong on 6 of 9 spans, the common empty, and
-the same happened with the body lofted straight with no across part at all.
-
-*2026-12-29.* The wedge union was built on the three stars and on the third-order cusp at +5°, −5°
-and −20°, with the smoothstep fade of the loft rule at a cusp, and each span was cut by the seven
-boxes ([oml75_wedge_tips.csv](../data/oml75_wedge_tips.csv)). The values asked for ranged over
-$w$ from 0 to 0.4 mm, α from 0 to 10° and $L$ from 1 mm to 4 mm.
-
-| Tip values | Spans built | Valid, closed and passing `check(True)` | All 7 cuts right |
-| --- | --- | --- | --- |
-| None: the cusp as drawn, stars | 9 | 9 | 9 |
-| None: the cusp as drawn, third-order cusp | 9 | 9 | 3 |
-| A minimum angle only | 27 | 27 | 27 |
-| A minimum thickness, with or without an angle | 87 | 87 | 87 |
-
-Another 12 asked for a transition longer than fits, $2(d^* - w/2)$, and were refused. At α = 0.2°
-on the two fuller stars, for example, the side overtakes the wedge only 0.07 mm and 0.35 mm back. On every
-case the construction was also checked as a curve: no point lies past the tip; behind the cap the
-thickness is at least $w$ and the sides open at least α; the blend bends one way; and where it
-rejoins the section the curvatures agree to five figures. How far each moves the section, measured
-as the largest distance from its outline to the star's
-([oml75_wedge_moved.csv](../data/oml75_wedge_moved.csv)):
-
-| Star (handle over half width) | $w$ (mm) | α | $L$ (mm) | $d^*$ (mm) | Moved (mm) |
-| --- | --- | --- | --- | --- | --- |
-| 1/3 | 0 | 2° | 1 | 3.37 | 0.015 |
-| 1/3 | 0.1 | 2° | 1 | 5.15 | 0.065 |
-| 1/3 | 0.4 | 2° | 2 | 7.88 | 0.215 |
-| 0.6 | 0.02 | 2° | 1 | 1.09 | 0.013 |
-| 0.1 | 0.1 | 0° | 1 | 6.99 | 0.050 |
-| 0.1 | 0.1 | 10° | 2 | 32.84 | 1.160 |
-
-Three other constructions were measured on the way and dropped. Raising the tip stretch to degree 4
-and turning its second pole kept the curvature continuous and cut right in 16 of 16 spans, but behind
-the tip the sides closed to as little as 0°, so its angle was not a minimum. A flat across the tip at
-the extent gave right cuts but has two corners. A smooth cap fitted only within a fixed span let the
-section thin below $w$ behind it wherever the span ended before the section reached that thickness.
+- The loft rule at a cusp, the tip values, the wedge union, the refusals, the example and the
+  measurements: §3.3, "A cusp leaves straight along the body, and its tip may be given a least
+  thickness and angle", with Figure 26d
+  ([cusp_tips.svg](img/oml_layout/cusp_tips.svg), drawn by
+  [draw_oml_layout_sections.py](../../src/Fuselage/tools/draw_oml_layout_sections.py)).
+- The keys: [oml_definition.md](../schemas/oml_definition.md), `[[segment.station]]`.
+- The data: [oml75_cusps.csv](../data/oml75_cusps.csv),
+  [oml75_cusp_fade.csv](../data/oml75_cusp_fade.csv),
+  [oml75_wedge_tips.csv](../data/oml75_wedge_tips.csv),
+  [oml75_wedge_moved.csv](../data/oml75_wedge_moved.csv),
+  [oml75_opened_tips.csv](../data/oml75_opened_tips.csv) and
+  [oml75_narrow_tips.csv](../data/oml75_narrow_tips.csv).
+- The work: IP-OML-79 in [the implementation plan](../implementation/oml.md).
 
 ### OQ-DES-OML76 — Whether the crease an angle leaves where an outline's curvature jumps is removed — OPEN
 
@@ -17169,7 +17135,9 @@ the figure).
 | `test_oml_definition_superellipse_round_trips`, `test_oml_definition_superellipse_refused` | A superellipse with no mirror plane, an upright, a level and a diagonal one; exponents and a widest height out of range, and values a plane gives | Read and written back equal; refused, naming the station and the field |
 | `test_oml_superellipse_span_is_the_definition`, `test_oml_superellipse_run_is_the_definition`, `test_oml_superellipse_beside_a_spline_runs_evenly_in_length` | The eleven superellipses beside four rectangles at an angle of 60° with a curvature and a slew; eight runs with blank stations, points and free-form stations | Each patch is the surface the stations define, within 2 × 10⁻⁷ m, or 10⁻⁶ m with a sharp point; OpenVSP's even $t$ beside a free-form station |
 | `test_oml_superellipse_span_is_smooth`, `test_oml_superellipse_patches_join_into_one_surface` | The superellipses with no sharp point, at an angle beside four sections; every superellipse beside a rounded rectangle | No edge along the body above 2 × 10⁻⁴ degrees; one B-spline surface for each of the twelve pieces, curvature continuous at its knots |
-| `test_oml_superellipse_cusp_refused` | Exponents of 0.5 and 0.2, and widest points above the top | Refused, naming OQ-DES-OML75 |
+| `test_oml_superellipse_cusp_lofted_as_drawn` | Exponents of 0.5 and 0.2, and widest points 2 half-heights above the center, with no tip values (not yet implemented, IP-OML-79) | Each cusp leaves straight along the body, with the fade of the order its tip asks for; nothing is refused |
+| `test_oml_definition_tip_values_read_and_refused` | Stations with each tip value; a thickness or an angle with no transition, a negative thickness, and an angle of π (not yet implemented, IP-OML-79) | Read in SI and written back unchanged; each faulty one refused, naming the station and the key |
+| `test_oml_export_writes_cusp_as_defined` | A star station with tip values, exported (not yet implemented, IP-OML-79) | The `.vsp3` holds the superellipse as defined, with its cusp and no tip values |
 | `test_oml_superellipse_body_is_one_valid_solid`, `test_oml_superellipse_cap` | Eleven bodies with a superellipse; one with a round, an edge and a sharp cap | Each is one valid closed solid, of the volume its patches bound |
 | `test_oml_revolved_superellipse_solids`, `test_oml_revolved_superellipse_fit_follows_the_body` | Six superellipses revolved, in every mode, one of them cusped; a section twenty times as long as high | Each one valid solid of its outline's volume, one face to a quarter; fitted to the body's diameter, not its length |
 | `test_oml_superellipse_round_trips_and_is_openvsps`, `test_oml_superellipse_tied_halves`, `test_oml_revolved_superellipse_round_trips_and_is_openvsps` | Twelve superellipses at a station, one with its halves tied, and six revolved, exported | Imported equal; OpenVSP's curve within 0.02 mm of the formula, and 0.05 mm beside the cusps of an exponent of 0.2 |
@@ -17404,7 +17372,7 @@ the figure).
 | `test_oml_loft_tip_beside_free_form`, `test_oml_solid_tip_beside_free_form` | A pointed, a blunt and a blank tip to each free-form type | Degree 7 around at most, the defined surface within 10⁻¹⁴ m, and one valid closed solid |
 | `test_oml_loft_flat_tip_beside_free_form_refused` | A blunt tip and a `polygon` on one plane, the body leaving both along it | Refused, naming the span as flat |
 | `test_oml_free_form_quintic_speed_matches_to_second_order`, `test_oml_free_form_steep_quintic_refused`, `test_oml_free_form_zero_handle_refused_only_where_normal_needed` | Cubic segments, one doubling back and one with a handle of zero length | The quintic matches the speed to second order at both ends; the one not positive is refused, naming the station; a zero handle is refused only with an angle, slew or curvature set |
-| `test_oml_free_form_sharp_point_shares_direction`, `test_oml_free_form_cusp_refused_naming_point` | A square `polygon` with its sides at an angle; a `polygon` with a spike of no width | Both sides leave the vertex along the shared direction; the cusp is refused, naming the station and the point |
+| `test_oml_free_form_sharp_point_shares_direction`, `test_oml_free_form_cusp_leaves_straight` | A square `polygon` with its sides at an angle; a `bezier_spline` with a cusp, at the same angle (the second not yet implemented, IP-OML-79) | Both sides leave the vertex along the shared direction; at the cusp both leave straight along the body |
 | `test_oml_free_form_export_near_openvsp_and_exact`, `test_oml_free_form_export_one_valid_solid` | Today's tail with 8 stations added and today's nose, as the export writes them, each also with its own end stations kept | Each is within 0.025 mm (tail) or 0.03 mm (the others) of OpenVSP's surface of the stations; the tail is within 0.09 mm and the nose within 0.005 mm of today's exact body; each builds as one valid closed solid |
 | `test_oml_plane_section_lies_on_the_loft` | A plane's section of today's nose and tail inside their last spans, as the export draws it | 48 cubics whose ends are on the loft, and whose middles are within 0.01 mm of it |
 | `test_oml_t_tool_rule_g_joins_corner_to_corner` | Today's tail with its 100 mm × 100 mm station written as a 12-segment `bezier_spline`, labeled by the tool against the 30 mm × 60 mm station, every control blank | No point moves; the corner's knots are labeled 0.333 to 0.833 in the first quarter, within 0.001; the loft is within 0.08 mm and 1.7° of the exact loft (measured 0.072 mm and 1.6°) ([oml38_t_tool.csv](../data/oml38_t_tool.csv)) |
@@ -17428,7 +17396,11 @@ the figure).
 | `test_oml_loft_panel_corners_cross_refused` | A 200 × 4 mm rectangle to a 160 × 3 mm one 50 mm on, square corners, the top and bottom leaving both stations at −30° with curvature 0.5, whose profiles cross between the stations (not yet implemented, IP-OML-73) | Refused before anything is built, naming the station and the side |
 | `test_oml_loft_square_corner_facing_rounded_differing_refused` | A 100 mm square with square corners to an 80 mm one with corners of 10 mm, the top and bottom at −2°, the sides at −5° and every curvature 0.5 (the message not yet implemented, IP-OML-73) | Refused, naming the station, the sides and OQ-DES-OML106 |
 | `test_oml_equivalence_side_by_side_span_samples_within_faces` | The square span with the top and bottom at −2°, the sides at −5° and every curvature 0.5, exported with its added stations and checked (not yet implemented, IP-OML-120) | Every sample of the solid lies within its face's corner edges; every added station's section closes at its corners within 10⁻⁷ m; every verdict given |
-| `test_oml_loft_cusp_refused` | A `bezier_spline` station with a cusp, a point whose handles lie on one line on the same side, and a set angle | Refused, naming the station and the point |
+| `test_oml_loft_cusp_smoothstep_fade_cuts_right` | The nine star spans of [oml75_cusp_fade.csv](../data/oml75_cusp_fade.csv), with no tip values, built in FreeCAD (not yet implemented, IP-OML-79) | Each is one valid closed solid; no face crosses the tip line; all seven cuts right |
+| `test_oml_loft_wedge_tip_keeps_extent_and_minimums` | The 114 spans of [oml75_wedge_tips.csv](../data/oml75_wedge_tips.csv) with tip values, built in FreeCAD (not yet implemented, IP-OML-79) | Valid, closed and clean under FreeCAD's full check, all seven cuts right; no point past the tip; behind the cap a thickness of at least $w$ and an angle of at least α; each blend bending one way; the section moved as [oml75_wedge_moved.csv](../data/oml75_wedge_moved.csv) records, within 1 µm |
+| `test_oml_loft_wedge_tip_transition_too_long_refused` | The 12 refused cases of [oml75_wedge_tips.csv](../data/oml75_wedge_tips.csv) (not yet implemented, IP-OML-79) | Refused, naming the station, the cusp and the longest transition that fits |
+| `test_oml_loft_cusp_airfoil_and_set_curvature` | A cambered CST airfoil whose last upper and lower coefficients are equal, with and without tip values; a star with a set curvature (not yet implemented, IP-OML-79) | Each is one valid closed solid whose seven cuts are right, with the minimums held behind the cap |
+| `test_oml_equivalence_allows_reported_tip_departure` | A star with tip values $w$ = 0.1 mm, α = 2°, $L$ = 1 mm, exported and checked (not yet implemented, IP-OML-79) | Passes, the distances within $d^* + L/2$ of each tip judged against the departure the loft reports plus the usual tolerance, and the rest against the usual tolerance |
 | `test_oml_loft_sides_the_corners_use_up` | A 100 mm × 80 mm section with 40 mm corners, joined to a circle and to one like itself | Eight patches, none narrower than 5 mm, meeting without a crease; the middles of the right and left sides are where the corners meet |
 | `test_oml_loft_side_at_one_station_only_refused` | The same section joined to a rounded rectangle with straight sides, in either order | Refused, naming the side and OQ-DES-OML100 |
 | `test_oml_loft_slew_flat_sides_and_corner_move` | A 10° slew at both stations of a span between two 100 mm squares with 10 mm corners, built in FreeCAD | Side panels flat (curvature across them zero); corners moved outward by 0.32 mm within 0.01 mm ([oml20_slew.csv](../data/oml20_slew.csv)) |

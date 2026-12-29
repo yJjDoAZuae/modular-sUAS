@@ -401,9 +401,8 @@ the cowls quietly excluded.
       radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
       authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). Decided 2026-12-18: every
       OpenVSP cross-section type is supported at a station, replacing the deferral of the
-      superellipse. The questions still open, OQ-DES-OML75 to OQ-DES-OML104, OQ-DES-OML106 and OQ-DES-OML107, are listed in
-      [oml.md](design/oml.md#open-questions) with what each blocks: the section types not yet built
-      (75), details of the loft beside square corners, rectangles and partly set stations
+      superellipse. The questions still open, OQ-DES-OML76 to OQ-DES-OML104, OQ-DES-OML106 and OQ-DES-OML107, are listed in
+      [oml.md](design/oml.md#open-questions) with what each blocks: details of the loft beside square corners, rectangles and partly set stations
       (76 to 78, 104, 106), the airfoils and bodies of revolution at their limits (80 to 87), and what an
       export writes where OpenVSP cannot hold the definition as it stands (79, 88 to 92),
       creases and spirals that the check of every combination found (93 to 98), what the check asks of direction at a narrowing
@@ -428,7 +427,10 @@ the cowls quietly excluded.
       the same curves (OQ-DES-OML72; IP-OML-74, to do).
       On 2026-12-29 it was decided that a rounded joint is the circular arc of its radius
       tangent to both segments, curved or straight, and that the export writes a rounded section
-      as Bézier points (OQ-DES-OML73; IP-OML-75, waiting on IP-OML-74).
+      as Bézier points (OQ-DES-OML73; IP-OML-75, waiting on IP-OML-74). The same day it was
+      decided that a cusp leaves straight along the body, and that a station may give its cusps a
+      least thickness and angle, reached over a transition it sets, without changing the tip's
+      extent (OQ-DES-OML75; IP-OML-79, to do).
 
       **Delivered for today's shapes, 84 of 121 items:** the definition file and its schema, a list
       of segments each holding its copies; the import and export of today's model with its
