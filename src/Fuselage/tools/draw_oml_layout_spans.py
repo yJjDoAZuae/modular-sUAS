@@ -149,16 +149,25 @@ def push_rate(at: np.ndarray, rule: str, s_over_r: float) -> np.ndarray:
 
 
 def fig_joint_crease(out: Path) -> Path:
-    svg = _page(900, 800, "The crease at a rounded rectangle's joint, and the two corrections")
-    windows = ((1.0, "A. The section at the square station, set at -10°"),
-               (CREASE_PEAK_FRACTION, "B. The section 21.7 mm from the circle, where the crease "
-                                      "peaks"))  # fmt: skip
-    for k, (fraction, title) in enumerate(windows):
+    svg = _page(900, 1010, "The crease at a rounded rectangle's joint, and the two corrections")
+    svg.notes((20, 22), (
+        "The body: an 85 mm circle; 50 mm on, a 100 mm square with 10 mm corner arcs, whose sides "
+        "leave it at -10°;",
+        "then the same square 50 mm further on. Panels A and B look along the body at the square's "
+        "top-right corner.",
+    ), step=16)  # fmt: skip
+    windows = (
+        (1.0, "A. Cut across the body at the square,", "50 mm from the circle (at the station)"),
+        (CREASE_PEAK_FRACTION, "B. Cut across the body 21.7 mm from the circle",
+         "(between the stations, where the crease is sharpest)"),
+    )  # fmt: skip
+    for k, (fraction, title, sub) in enumerate(windows):
         left = 20 + 450 * k
-        svg.text((left, 30), title, "klbl")
+        svg.text((left, 70), title, "klbl")
+        svg.text((left, 86), sub, "klbl")
         a, b, joint, turn = joint_cut_mm(fraction)
         window = (joint[0] - 13, joint[1] - 14, joint[0] + 13, joint[1] + 9)
-        f = Frame.fitted(window, 300, left + 60, 50)
+        f = Frame.fitted(window, 300, left + 60, 100)
 
         def inside(
             pts: np.ndarray, w: tuple[float, ...] = window, f: Frame = f
@@ -178,55 +187,74 @@ def fig_joint_crease(out: Path) -> Path:
             t = t / np.linalg.norm(t)
             svg.line(f(joint), f(joint + sgn * 9.0 * t), "red dash")
         svg.dot(f(joint), "dotk", 4)
-        svg.text((f(joint)[0] + 10, f(joint)[1] + 4), "joint", "klbl")
-        svg.text(f(joint + [-6.0, 6.0]), "corner", "klbl", "end")
-        svg.text(f(joint + [-11.0, -9.0]), "half side", "plbl")
-        note = (f"The pieces meet in one direction ({turn:.5f}°)." if turn < 0.01
-                else f"The section turns by {turn:.2f}° at the joint.")  # fmt: skip
-        svg.notes((left + 10, 365), ("Red dashes: each piece's direction, carried past the joint.",
-                                     note), "gclbl" if turn >= 0.01 else "klbl", step=16)  # fmt: skip
+        svg.notes((f(joint)[0] + 10, f(joint)[1] + 4), ("joint: where the", "side meets the arc"),
+                  "klbl", step=14)  # fmt: skip
+        svg.text(f(joint + [-6.0, 6.0]), "corner arc", "klbl", "end")
+        svg.text(f(joint + [-11.0, -9.0]), "straight side", "plbl")
+        if turn < 0.01:
+            lines = ("Red dashes: the directions in which the arc and",
+                     "the side arrive at the joint. They coincide:",
+                     "the cut is smooth here.")  # fmt: skip
+        else:
+            lines = ("Red dashes: the same two directions. They differ",
+                     f"by {turn:.2f}°, so the cut has a corner here. Along the",
+                     "body, this corner traces the crease.")  # fmt: skip
+        svg.notes((left + 10, 410), lines, "gclbl" if turn >= 0.01 else "klbl", step=16)
 
     s_over_r = 50 * math.sin(math.radians(CREASE_ANGLES_DEG[0])) / (SQUARE_CORNER_M * 1000)
-    top = 430.0
-    svg.text((20, top), "C. How fast the push along the normal turns, around the outline at the "
-             "square station, as built and with each correction", "klbl")  # fmt: skip
+    top = 490.0
+    svg.text((20, top), "C. Around the square's outline: how fast the across-body part of the "
+             "surface's leaving direction turns", "klbl")  # fmt: skip
     xi = np.linspace(-1.0, 0.5, 1501)
-    rows = (("built", "red", "gclbl", "As built: a step at the joint, so a crease between the stations"),
-            ("corners", "teal", "plbl", "Alternative 1, corrected on the corner: continuous"),
-            ("sides", "green", "xlbl", "Alternative 2, corrected on the half side: continuous"))  # fmt: skip
+    rate = f"{-s_over_r:.3f}"
+    rows = (
+        ("built", "red", "gclbl",
+         (f"The loft as built. The rate jumps from 0 to {rate} at the joint, where the straight "
+          "side meets the arc;",
+          "between the stations this jump bends the surface sharply along the body: the crease "
+          "of panel B.")),
+        ("corners", "teal", "plbl",
+         ("Alternative 1, a correction added on the corner arc. The rate now starts from 0 at "
+          "the joint:",
+          "it no longer jumps, and the surface has no crease.")),
+        ("sides", "green", "xlbl",
+         (f"Alternative 2, a correction added on the straight side. The rate now reaches {rate} "
+          "at the joint:",
+          "it no longer jumps, and the surface has no crease.")),
+    )  # fmt: skip
     for j, (rule, cls, lbl, name) in enumerate(rows):
-        y0 = top + 30 + 105 * j
-        g = Axes(svg, (110, y0 + 18, 560, 60), (-1.0, 0.5), (-0.4, 1.4))
-        svg.text((110, y0 + 8), name, lbl)
+        y0 = top + 22 + 120 * j
+        svg.notes((40, y0 + 8), name, lbl, step=15)
+        g = Axes(svg, (110, y0 + 36, 600, 60), (-1.0, 0.5), (-0.4, 1.4))
         g.frame()
         g.line((0, -0.4), (0, 1.4), "rule")
-        if j == 0:
-            svg.text((g.x(0.0) - 6, g.top + 10), "joint", "lbl", "end")
+        svg.text((g.x(0.0) + 6, g.top + 10), "joint", "lbl")
         g.level(0.0, "axis")
         g.series(xi, push_rate(xi, rule, s_over_r), f"{cls} thick")
-        svg.text((100, g.y(-s_over_r) + 4), f"{-s_over_r:.3f}", "lbl", "end")
+        svg.text((100, g.y(-s_over_r) + 4), rate, "lbl", "end")
         svg.text((100, g.y(0) + 4), "0", "lbl", "end")
-    for x, label, anchor in ((-1.0, "middle of the half side (40 mm)", "start"),
-                             (0.5, "middle of the corner (7.85 mm)", "end")):  # fmt: skip
+        svg.text((g.right + 8, g.y(-s_over_r) + 4), "mm per mm of outline", "lbl")
+    for x, label, anchor in ((-1.0, "middle of the straight side, 40 mm from the joint", "start"),
+                             (0.5, "middle of the arc, 7.85 mm past the joint", "end")):  # fmt: skip
         svg.text((g.x(x), g.bottom + 16), label, "lbl", anchor)
-    svg.text((110, g.bottom + 32), "Each piece is drawn by its own fraction of its length.", "lbl")
-    svg.notes((690, top + 50), ("The push is s times the",
-                                "normal, s = -8.68 mm. On",
-                                "the half side the normal",
-                                "does not turn; on the",
-                                "corner it turns at 1/R,",
-                                "so the push turns at",
-                                "-s/R = 0.868 per mm.",
-                                "Between the stations the",
-                                "surface's direction around",
-                                "the body takes this rate,",
-                                "weighted by the station's",
-                                "share, so a step in it is",
-                                "a turn in the section.",
-                                "Each correction adds a",
-                                "part along the outline",
-                                "that makes the rate",
-                                "continuous at the joint."), step=17)  # fmt: skip
+    svg.notes((20, g.bottom + 46), (
+        "What is plotted. At every point of the square's outline the surface leaves the station "
+        "leaning 10° inward.",
+        "The part of that leaving direction that lies across the body points along the outline's "
+        "normal (the line",
+        "at right angles to the outline) and has the length s = 50 mm × sin(-10°) = -8.68 mm. "
+        "Along the straight side",
+        "the normal keeps one direction, so this part does not turn. Around the arc, of radius "
+        "R = 10 mm, the normal",
+        f"turns steadily, so this part turns at -s/R = {rate} mm per mm of outline. Between the "
+        "stations the surface's",
+        "direction around the body is made from these parts, so a jump in the rate becomes a "
+        "jump in the surface's",
+        "direction there. Each correction adds a small part along the outline that removes the "
+        "jump. The side and",
+        "the arc are each drawn by their own fraction of their length, so the arc is drawn at "
+        "about 2.5 times the side's scale.",
+    ), step=16)  # fmt: skip
     return svg.save(out, "joint_crease.svg")
 
 

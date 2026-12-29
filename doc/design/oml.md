@@ -13290,7 +13290,9 @@ where $\hat{\mathbf{x}}$ is the unit vector along the body, $\hat{\mathbf{n}}$ t
 *outward normal* (the unit vector at right angles to the outline, pointing out of the body), $\ell$
 (m) the station's length scale and $S$ the strength; the curvature enters the second derivative in
 the same way. Write $s = \ell S\sin\theta$ (m) for the part of $\mathbf{D}$ along the normal: it
-pushes each point of the section outward, or inward when θ is negative, as the surface leaves.
+pushes each point of the section outward, or inward when θ is negative, as the surface leaves. The
+vector $s\hat{\mathbf{n}}$, the part of the direction in which the surface leaves the station that
+lies across the body, is called the *push* below.
 
 **At the stations the loft gives exactly what is set.** Every lengthwise curve leaves the station
 with the set angle and curvature, in both directions along the body, and the station's own section
