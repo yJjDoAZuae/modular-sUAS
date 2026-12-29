@@ -12443,7 +12443,11 @@ points, which OpenVSP builds as the same curve (§5).
 
 *Which way the work goes.* The project's main workflow is authoring the definition here and exporting
 it to OpenVSP's `.vsp3` file. Reading a `.vsp3` into a definition is a far less used workflow, and a
-*round trip*, exporting a definition and reading it back, is not an expected one.
+*round trip*, exporting a definition and reading it back, is not an expected one. An imported body is
+expected to serve in one of two ways: as a first definition whose stations the designer then
+redefines in this project's own section types, or as a shape used as it is, for example in boolean
+operations against other solids in FreeCAD. Either way what an import must keep is the shape; the
+section type an imported station is held in matters little.
 
 The project decided on 2026-12-18 that every OpenVSP cross-section type is supported. Three of them
 have no definition type yet (figure):
@@ -12500,8 +12504,9 @@ free-form type that is the same curve.
   edited in OpenVSP by the same parameters. A free-form type is written as an `EDIT_CURVE` of the
   same shape, edited in OpenVSP by its points.
 - *What an import becomes.* Read from a `.vsp3`, each of the three sections becomes its own type or
-  the free-form type that is the same curve. Either way the import reads it, so every OpenVSP type
-  is supported, as decided.
+  the free-form type that is the same curve. Either way the import reads it and keeps its shape, so
+  every OpenVSP type is supported, as decided, and the imported body serves as a first definition or
+  as a shape for FreeCAD equally well.
 
 Nothing else depends on the choice: the loft builds the same surface either way.
 
@@ -12511,9 +12516,11 @@ Nothing else depends on the choice: the loft builds the same surface either way.
 example. The question, the alternatives and the measurements are unchanged.*
 
 *Re-posed 2026-12-28: judged by the workflows the project expects. Authoring here and exporting to
-OpenVSP come first, reading a `.vsp3` far behind, and a round trip is not an expected workflow, so the
-alternatives' benefits and drawbacks are now stated for authoring and export, and a round trip no
-longer counts for or against any of them. The alternatives and the measurements are unchanged.*
+OpenVSP come first, reading a `.vsp3` far behind, and a round trip is not an expected workflow. An
+imported body serves as a first definition, its stations then redefined in native types, or as a
+shape for FreeCAD, so an import must keep the shape, not the type. The alternatives' benefits and
+drawbacks are now stated for authoring and export, and a round trip no longer counts for or against
+any of them. The alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
@@ -12540,8 +12547,9 @@ longer counts for or against any of them. The alternatives and the measurements 
    keeps each point's $t$ as read, where OpenVSP recomputes a file section's whenever its width or
    height changes, so an imported file section whose width is then changed here differs from what
    OpenVSP would make of the same change: on the 20 points of panel B, doubling the width moves some
-   points' $t$ by up to 0.11, a ninth of a quarter of the outline. That arises only on import
-   followed by editing, the less used workflow.
+   points' $t$ by up to 0.11, a ninth of a quarter of the outline. That arises only where an
+   imported station is edited in place rather than redefined in a native type, which the expected
+   use of an import makes rare.
    *Prerequisites.* None.
 
 **Recommendation**
@@ -12549,8 +12557,9 @@ longer counts for or against any of them. The alternatives and the measurements 
 Alternative 3. A type of its own earns its place where a designer authors by its parameters, and
 only the general fuselage section has any; it is also the only one whose export as OpenVSP's own type
 gives an OpenVSP user something to edit beyond points. The file section and the pilot's view differ
-from their free-form types only on import, and the file section's drift in $t$ only on import followed
-by editing, which the expected workflows leave rare.
+from their free-form types only on import, where the shape, which both keep, is what matters; the
+file section's drift in $t$ needs an imported station edited in place, which the expected use of an
+import, redefining its stations or using its shape as it is, leaves rare.
 
 **Evidence**
 
