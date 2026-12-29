@@ -1567,7 +1567,11 @@ construction, as `cowl_tree` already makes the cowls.
 section is perpendicular to the plane. Reflecting a curve that meets a plane square continues it
 with the same tangent and curvature, so tangency and curvature are continuous across every mirror
 plane without any further constraint. A curve that meets the plane at an angle reflects into a
-crease. The rate of change of curvature is continuous across the plane only where it is zero there
+*crease*. A crease, in this document, is a line on a surface where the surface stays continuous,
+with no gap and no step, but bends sharply instead of curving smoothly, so that its two sides face
+different directions: the surface is position-continuous across it but not tangent-continuous.
+Any cut across a crease shows a corner. It is not a *fold*, the word kept for a surface that doubles
+back over itself (§3.3). The rate of change of curvature is continuous across the plane only where it is zero there
 ([oml_loft.md §5.1](../algorithms/oml_loft.md#51-meeting-a-mirror-plane-square)).
 
 ![a circle centered on the plane meets it square and reflects smoothly; one centered above it meets it at 20 degrees and reflects into a crease](img/oml_construction/square_at_plane.svg)
@@ -2264,7 +2268,8 @@ A general fuselage section is **not yet implemented**.
 
 #### What remains: creases the definition does not ask for
 
-In four places a crease the definition does not ask for is left between two smooth stations. Each is
+In four places a crease (§3.2: a line where the surface bends sharply, its two sides facing
+different directions) that the definition does not ask for is left between two smooth stations. Each is
 an open question; for the first, the crease is to be removed, and the question is where its
 correction is added:
 
@@ -13295,12 +13300,21 @@ is the one defined. Nothing in this question changes that.
 circular corners of radius $R$. The point where a side meets a corner is a *joint*. At a joint the
 outline's direction is continuous but its curvature jumps, from 0 on the side to $1/R$ on the
 corner, as the definition says it does. Between two stations, though, the loft as built puts a
-*crease* along the lengthwise curve from each joint: a line across which the surface's direction
-jumps. Cut across the body there, the section has a corner, a point where its direction jumps, which
-neither station's section has. Panel A of the figure below shows the section at a station, smooth at
-the joint; panel B shows the section 21.7 mm from the circle in the example below, where it turns by
-2.45° at the same joint. The crease is zero at both stations and largest between them (second figure, panel
-B).
+*crease* at each joint. A crease is a line on the surface where it bends sharply instead of curving
+smoothly, as a sheet of card does where it is scored and bent. Each one runs along the body, from
+the joint on one station's section to the matching joint on the next, following the lengthwise curve
+that joins them; the red lines in the second figure's panel A are these creases. The surface is
+continuous across the line, with no gap and no step, but on one side of it the surface faces one
+way and on the other side a slightly different way: in the usual terms, the surface is
+position-continuous across a crease but not tangent-continuous. So a cut across the body shows a
+corner where it crosses the line, a point where the outline's direction jumps. A crease is not a
+*fold*, the word this document keeps for a surface that doubles back over itself (§3.3, "An inward
+angle that folds the surface is refused"). The crease has no angle at
+either station and is sharpest between them (second figure, panel B). In the example below it
+reaches 1.94° between the directions the two sides face: shallow, but a real corner, which neither
+station's section has, and which an inward offset for a printed wall must turn. Panel A of the
+figure below shows the section at a station, smooth at the joint; panel B shows the section 21.7 mm
+from the circle, where it turns by 2.45° at the same joint.
 
 ![the section at a station and between stations at a rounded rectangle's joint; and, around the outline, how the push along the normal turns, as built and with each correction](img/oml_layout/joint_crease.svg)
 
