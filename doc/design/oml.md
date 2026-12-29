@@ -12613,101 +12613,82 @@ FreeCAD booleans. A type of its own therefore pays only where it is authored by 
 
 **Problem**
 
-*Where rounding happens.* The outline of a cross-section is made of pieces, called segments, joined
-end to end. A segment is either a straight line or a curve. Where two segments meet at an angle, the
-outline has a corner. Two of OpenVSP's cross-section types let the designer round such a corner off
-with a radius $r$ (m):
+*Where a joint is rounded.* A cross-section's outline is a chain of segments, each a curve or a
+straight line. Two segments that meet at an angle form a corner. Two of OpenVSP's cross-section
+types can round a corner with a radius $r$ (m):
 
-- **The general fuselage section** (`GENERAL_FUSE`, described in §3.1). Its outline is four curves,
-  and on each side the upper curve meets the lower curve at the section's widest point. They meet at
-  a corner unless the lower curve leaves that point in the same direction the upper curve arrives.
-  OpenVSP's `CornerRad` parameter rounds both widest points, with $r$ = `CornerRad` × the section's
-  height.
-- **The edit curve** (`EDIT_CURVE`), OpenVSP's free-form section of points placed by the designer.
-  Each point can be given its own rounding radius. This project reads an edit curve as a `polygon`,
-  a `hermite_spline` or a `bezier_spline`; only a polygon's segments are straight.
+- the general fuselage section `GENERAL_FUSE`, whose upper and lower curves meet at its two widest
+  points (§3.1 describes it). The two curves meet at an angle unless the lower curve leaves the
+  widest point in the direction in which the upper curve arrives. `CornerRad` rounds both widest
+  points with $r$ = `CornerRad` × the section's height;
+- the edit curve `EDIT_CURVE`, which can round any of its points with a radius of its own.
 
-Every OpenVSP cross-section type is supported (decided 2026-12-18), so this project's definition
-must hold these radii too. What is undecided is the shape a radius should produce when the two
-segments it joins are curved. There are two candidates, described below: a true circular arc, and
-the rounding OpenVSP actually draws. On the sections measured, they lie up to 57 mm apart, 1.9 % of a
-3 m section. Until the question is decided, the import refuses any general fuselage section or edit
-curve that sets a radius, so that neither shape is built without the designer choosing it.
+The project decided on 2026-12-18 that every OpenVSP cross-section type is supported, so the
+definition, the file the FreeCAD solid is built from, holds this radius wherever OpenVSP's `.vsp3`
+does. This question asks what shape the radius produces when the segments it joins are curved. The
+two candidate shapes described below differ by up to 1.9 % of the section's size. Until the question
+is decided, the import refuses a general fuselage section or an edit curve that sets a radius.
 
-*How sharp a corner is.* Walk around the outline. At the corner $\mathbf{J}$, let
-$\hat{\mathbf{u}}$ be the direction of travel as you arrive along the first segment, and
-$\hat{\mathbf{v}}$ the direction as you leave along the second; both are unit vectors. The angle you
-turn through, φ (rad), is the angle between them:
+*The turn angle.* At the joint $\mathbf{J}$ let $\hat{\mathbf{u}}$ be the unit tangent of the segment that
+arrives and $\hat{\mathbf{v}}$ that of the segment that leaves, both in the direction of travel
+around the outline. The turn angle φ (rad) is the angle between them, so that
+$\cos\varphi = \hat{\mathbf{u}}\cdot\hat{\mathbf{v}}$. It is 0 where the outline goes straight on
+and 90° at a square corner.
 
-$$
-\cos\varphi = \hat{\mathbf{u}}\cdot\hat{\mathbf{v}}.
-$$
-
-φ is 0 where the outline runs straight on and 90° at a square corner.
-
-*What a designer expects a radius to mean.* Between two straight segments, rounding with radius $r$
-means replacing the corner with the circular arc of radius $r$ that touches both lines, as at a
-rounded rectangle's corner. The arc touches each line at a distance
+*The round a designer would expect.* Between two straight segments, a round of radius $r$ is the
+circular arc of that radius tangent to both, as a rounded rectangle's corner is. It touches each
+segment at the distance
 
 $$
 \ell = r\tan\frac{\varphi}{2}
 $$
 
-from the corner. Its center lies on the line that halves the corner's angle, at a distance
-$r/\cos(\varphi/2)$ from the corner, and its curvature is $1/r$ all along it. The same idea carries
-over to curved segments: the round is the circular arc of radius $r$ that touches both curves. Its
-center is the point that lies a distance $r$ inside both curves at once, which has to be found
-numerically.
+from the joint, its center lies on the corner's bisector at $r/\cos(\varphi/2)$ from the joint, and
+its curvature is $1/r$ throughout. For curved segments the same definition gives the arc of radius
+$r$ tangent to both curves; its center is where the two curves' inward offsets by $r$ cross.
 
-*What OpenVSP 3.50.5 draws.* OpenVSP's rounding comes from the Code-Eli geometry library it is built
-with (the function `piecewise::round`, in the version at commit 709ed73). Rebuilt from that source,
-it matches OpenVSP's surface within 1.6 × 10⁻⁵ m (Evidence). It looks only at the two directions
-$\hat{\mathbf{u}}$ and $\hat{\mathbf{v}}$ at the corner, not at how the segments bend:
+*What OpenVSP 3.50.5 builds.* Its rule, read from the Code-Eli library it is built with (the fork at
+commit 709ed73, `piecewise::round`) and confirmed against its surface within 1.6 × 10⁻⁵ m
+(Evidence), depends only on the two tangents at the joint, not on how the segments curve:
 
-1. It cuts the arriving segment at the point $\mathbf{A}$, and the leaving segment at the point
-   $\mathbf{B}$, each a straight-line distance $\ell = r\tan(\varphi/2)$ from the corner.
-2. It places a circle of radius $r$. Let $\hat{\mathbf{e}}$ be the unit vector pointing from the
-   midpoint of $\mathbf{A}$ and $\mathbf{B}$ toward the corner. The circle's center is
-   $\mathbf{C} = \mathbf{J} - \hat{\mathbf{e}}\,r/\cos(\varphi/2)$, and its point closest to the
-   corner is $\mathbf{Q} = \mathbf{C} + r\,\hat{\mathbf{e}}$.
-3. It joins $\mathbf{A}$ to $\mathbf{Q}$, and $\mathbf{Q}$ to $\mathbf{B}$, with two cubic Bézier
-   curves. A cubic Bézier curve runs between two end points and is shaped by two handle points: it
-   leaves the first end heading toward the first handle, and arrives at the second end coming from
-   the direction of the second handle. Here every handle has the length
-   $h = \tfrac{4}{3}\tan(\varphi/8)\,r$. At $\mathbf{A}$ and $\mathbf{B}$ the handles point along the
-   segments, and at $\mathbf{Q}$ they point parallel to the line from $\mathbf{A}$ to $\mathbf{B}$.
+1. Each segment is cut at the point $\mathbf{A}$ (on the arriving segment) and $\mathbf{B}$ (on the
+   leaving one) whose straight distance from the joint is $\ell = r\tan(\varphi/2)$.
+2. A circle of radius $r$ is placed toward the joint: with $\hat{\mathbf{e}}$ the unit vector from the
+   cuts' midpoint $(\mathbf{A}+\mathbf{B})/2$ to the joint, its center is
+   $\mathbf{C} = \mathbf{J} - \hat{\mathbf{e}}\,r/\cos(\varphi/2)$, and its point nearest the joint is
+   $\mathbf{Q} = \mathbf{C} + r\,\hat{\mathbf{e}}$.
+3. Two cubic Bézier curves join $\mathbf{A}$ to $\mathbf{Q}$ and $\mathbf{Q}$ to $\mathbf{B}$. A cubic
+   Bézier curve runs between two end points and is shaped by two handle points between them: it
+   leaves the first end toward the first handle and arrives at the second end from the direction of
+   the second. Each handle here has length $h = \tfrac{4}{3}\tan(\varphi/8)\,r$. At $\mathbf{A}$ and
+   $\mathbf{B}$ the handles follow the segments' own tangents there, and at $\mathbf{Q}$ they follow
+   the direction from $\mathbf{A}$ to $\mathbf{B}$.
 
-When both segments are straight, this gives the round a designer expects. $\mathbf{A}$ and
-$\mathbf{B}$ are exactly where the arc touches the lines, $\mathbf{C}$ is the arc's center, and the
-two cubics are the standard cubic approximation of a circular arc. They stay within 4 × 10⁻⁶ $r$ of
-the true arc at a 90° corner and within 2.4 × 10⁻⁵ $r$ at 120°.
+For straight segments, this rule produces exactly the expected round: $\mathbf{A}$ and $\mathbf{B}$
+are where the arc touches the lines, $\mathbf{C}$ is its center, and each cubic is the usual cubic stand-in for a
+circular arc of angle φ/2, which keeps within 4 × 10⁻⁶ $r$ of the arc at a 90° turn and
+2.4 × 10⁻⁵ $r$ at 120°.
 
-When the segments are curved, it does not. A curve bends away from its starting direction, so by the
-distance $\ell$ it is no longer where a straight line would be. The cuts are then not where an arc
-of radius $r$ would touch the curves, OpenVSP's circle touches neither curve, and the curvature of
-the cubics is not $1/r$ (figure).
+For curved segments, the rule does not produce that arc. Each curve bends away from its tangent
+before the distance $\ell$ is reached, so the cuts are not where an arc of radius $r$ would touch the
+curves, OpenVSP's circle is tangent to neither curve, and the cubics' curvature is not $1/r$
+(figure).
 
 ![a general fuselage section rounded at its widest points; the joint enlarged, with OpenVSP's cuts, its circle and its round beside the circular arc of radius r tangent to both curves; and the curvature along OpenVSP's round](img/oml_layout/rounded_joint.svg)
 
-*Worked example.* Take a general fuselage section 2.5 m wide and 3 m high. Its upper curve arrives
-at the widest point heading 45° below the horizontal, and its lower curve leaves heading 45° back
-inward, so the outline turns through φ = 90° there. Round it with $r$ = 0.45 m:
+*Worked example.* Consider a general fuselage section 2.5 m wide and 3 m high whose curves meet the
+widest point at 45° from the horizontal, a turn of 90°, rounded with $r$ = 0.45 m. OpenVSP cuts each curve
+0.450 m from the joint and places its circle's center 0.636 m from it. The arc of radius 0.45 m tangent
+to both curves touches them 0.328 m from the joint, with its center 0.580 m from it. The two rounds
+are 57 mm apart at their middles, 1.9 % of the section's size, and OpenVSP's curvature runs from 0.53
+to 1.01 times $1/r$, so over much of the round it bends only about half as sharply as the radius
+asked for.
 
-- OpenVSP cuts each curve 0.450 m from the corner and puts its circle's center 0.636 m from the
-  corner.
-- The true arc of radius 0.45 m touches the curves only 0.328 m from the corner, and its center is
-  0.580 m from the corner.
-- At their middles the two rounds are 57 mm apart, 1.9 % of the section's 3 m size.
-- Along OpenVSP's round, the curvature runs from 0.53 to 1.01 times $1/r$. Over much of the round it
-  bends only about half as sharply as the radius asked for.
-
-*Why it matters.* This design builds each section in one of two ways (§3.1). A section that names a
-geometric shape, such as a circle, is built as that exact shape ("exact to intent"). A section that
-is defined as polynomial curves is built as exactly those curves ("exact to the curve"). A radius
-names a circular arc, but what OpenVSP draws is a pair of cubic curves, and between curved segments
-the two are far apart. The difference is much larger than the equivalence check allows at a
-station, 0.02 % of the section's size (§6). So whichever shape this project builds, a section with
-a large round between curves fails the check against OpenVSP's.
+*Why it matters.* The design builds a section type that names a geometric object, such as a circle,
+as that exact object ("exact to intent", §3.1), and a type defined by polynomial curves as exactly
+those curves ("exact to the curve"). A radius names an arc, but OpenVSP's round is a pair of cubics. The two differ by far more than the
+equivalence check allows at a station, 0.02 % of the section's size (§6), so whichever is built, a
+section with a large round between curves fails that check against the other.
 
 *Posed 2026-12-18, found reading OpenVSP's general fuselage section.*
 
@@ -12719,58 +12700,52 @@ measurements are unchanged.*
 add to 180°, not only where both are 90°, as first written; it is now described in §3.1, where
 OQ-DES-OML72's decision put it. The question, the alternatives and the measurements are unchanged.*
 
-*Re-posed 2026-12-28: rewritten in plain language. The problem no longer argues from the definition
-file lacking a radius field, which follows from this question being open rather than bearing on it.
-Alternative 1's drawback wrongly said the one case passing the check was the smallest round; it is
-the one with the smallest turn, 20°. The question, the alternatives and the measurements are
-otherwise unchanged.*
+*Re-posed 2026-12-28: the problem no longer argues from the definition file lacking a radius field,
+which follows from this question being open rather than bearing on it, and alternative 1's drawback
+now names the one measured case that passes the check correctly: the 20° turn, not the smallest
+round. The question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
-1. **Build the true circular arc of radius $r$ that touches both curves.** Its center is found
-   numerically, to rounding, as the point a distance $r$ inside both curves; the arc itself is then
-   held exactly, as a rational curve.
-   *Benefits.* The radius means what it says. It is also the smallest radius of curvature anywhere
-   in the round, which matters for the wall: offsetting the outline inward by more than its smallest
-   radius of curvature folds the offset over itself, so the designer can see from $r$ alone how deep
-   an offset the round allows. It is the same rule as at a rounded rectangle's corners.
-   *Drawbacks.* The section is no longer the one OpenVSP draws. In the worked example the two rounds
-   are 57 mm apart, and five of the six cases measured fail the equivalence check; only the one with
-   a 20° turn passes. The curvature jumps from the curves' own to $1/r$ at each end of the arc, as it
-   does at a rounded rectangle's corner.
+1. **The circular arc of radius $r$ tangent to both curves.** Its center is where the two curves'
+   inward offsets by $r$ cross, found numerically to rounding; the arc is then held exactly, as a
+   rational curve.
+   *Benefits.* The radius means what it says. It is also the least radius of curvature in the round,
+   which is what a wall's inward offset depends on: an offset deeper than the least radius folds.
+   The rule is the same as at a rounded rectangle's corners.
+   *Drawbacks.* The section is not OpenVSP's. In the example its round lies 57 mm from OpenVSP's,
+   and five of the six cases measured fail the equivalence check at the station; only the 20° turn
+   passes. The curvature steps from the curves' to $1/r$ at the arc's two ends, as at a rounded
+   rectangle's corner.
    *Prerequisites.* None.
-2. **Build OpenVSP's two cubic curves,** by the rule above.
-   *Benefits.* The section is the one OpenVSP draws, so an import or an export passes the
-   equivalence check.
-   *Drawbacks.* The radius is only a label. In the cases measured, the curvature along the round runs
-   from 0.53 to 1.13 times $1/r$, so at its sharpest the round bends 13 % more tightly than the radius
-   asked for, and an inward wall offset can fold where the designer expected it not to.
+2. **OpenVSP's two cubics,** built by the rule above.
+   *Benefits.* The section is the one OpenVSP draws, so an import and an export pass the check.
+   *Drawbacks.* The radius no longer describes the round's curvature, which runs from 0.53 to 1.13 times $1/r$ in the cases
+   measured, so at its tightest the round bends 13 % more sharply than the radius asked for, and a
+   wall offset can fold where the designer expected none.
    *Prerequisites.* None.
-3. **Build the true arc where both segments are straight, and OpenVSP's cubics where either is
-   curved.**
-   *Benefits.* Between straight segments the round is the true arc, and OpenVSP's cubics are already
-   within 2.4 × 10⁻⁵ $r$ of it, far inside the check. Between curves, the round is the shape OpenVSP
-   draws.
-   *Drawbacks.* The same parameter builds two different kinds of round depending on its neighbors.
-   Giving a straight segment even a slight curve changes how the round next to it is built.
+3. **An arc where both segments are straight, OpenVSP's cubics where either is curved.**
+   *Benefits.* Between straight segments it builds the true arc, which OpenVSP's cubics already
+   approximate within 2.4 × 10⁻⁵ $r$, well inside the check; between curves it builds the curve
+   OpenVSP draws.
+   *Drawbacks.* One parameter builds two kinds of round depending on the segments beside it, so
+   curving a straight segment even slightly changes how its round is built.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 3. Between straight segments, both tools mean the same arc, so building it exactly loses
-nothing. Between curved segments, OpenVSP's rule is the only definition the shape has. Putting a true
-arc there instead would move the section by up to 2 % of its size without the designer having asked
-for it.
+Alternative 3. Between straight segments both tools mean the same arc, so building it exactly gives
+up nothing. Between curved segments, OpenVSP's rule is the only definition the shape has, and an
+arc in its place would move the section by up to 2 % of its size without the designer asking for it.
 
 **Evidence**
 
-*2026-12-18.* Six general fuselage sections, 2.5 m wide and 3 m high, were built in OpenVSP 3.50.5
-with the corner angles and radii in the table. OpenVSP's rounding rule, rebuilt from Code-Eli's
-`piecewise::round`, reproduces each surface within 1.6 × 10⁻⁵ m. Each was compared with the true
-arc of the same radius touching both curves
+*2026-12-18.* Six `GENERAL_FUSE` sections 2.5 m wide and 3 m high were built in OpenVSP 3.50.5,
+with the angles and radii below. OpenVSP's rule, rebuilt from Code-Eli's `piecewise::round`, reproduces its surface
+within 1.6 × 10⁻⁵ m, and was compared with the exact tangent arc
 ([oml73_rounded_joints.csv](../data/oml73_rounded_joints.csv)):
 
-| Turn at the corner | Radius | OpenVSP's round from the true arc | As a share of the 3 m size | Curvature times $r$ along OpenVSP's round |
+| Turn at the joint | Radius | OpenVSP from the arc | Of the 3 m size | Curvature times $r$ |
 | --- | --- | --- | --- | --- |
 | 20° | 0.30 m | 0.44 mm | 0.015 % | 1.08 to 1.09 |
 | 60° | 0.15 m | 1.0 mm | 0.034 % | 0.95 to 0.98 |
@@ -12779,15 +12754,15 @@ arc of the same radius touching both curves
 | 90° | 0.15 m | 8.4 mm | 0.28 % | 0.82 to 0.98 |
 | 90° | 0.45 m | 57 mm | 1.9 % | 0.53 to 1.01 |
 
-An edit curve's rounding uses the same routine; it was not measured separately.
+An edit curve's round uses the same routine and was not measured.
 
-*2026-12-21.* The rule was rebuilt again from the source of the Code-Eli version OpenVSP 3.50.5 is
-built with, and is written out above. On the six sections it lies within 1.6 × 10⁻⁵ m of OpenVSP's
-surface sampled at 8 001 points, and it reproduces every number in the table. The newest Code-Eli
-source has a different `round`, which cuts each segment at a length $r$ measured along it; that
-version does not match OpenVSP 3.50.5 and misses its surface by 3 to 9 cm. On two straight 2 m
-segments rounded with $r$ = 1 m, the rule's round lies within 4 × 10⁻⁶ $r$ of the true arc at a 90°
-turn, 4 × 10⁻⁷ $r$ at 60° and 2.4 × 10⁻⁵ $r$ at 120°.
+*2026-12-21.* The rule was rebuilt again from the source of the Code-Eli fork OpenVSP 3.50.5 is built
+with, and written out above. On the six sections it lies within 1.6 × 10⁻⁵ m of OpenVSP's surface,
+sampled at 8 001 points, and it reproduces every number in the table. The master branch of Code-Eli
+has a different `round`, which cuts each segment at a length $r$ measured along it. That version does
+not match OpenVSP 3.50.5: it misses OpenVSP's surface by 3 to 9 cm. On two straight segments of length 2 m with $r$ = 1 m, the
+rule's round lies within 4 × 10⁻⁶ $r$ of the arc of radius $r$ at a 90° turn, 4 × 10⁻⁷ $r$ at 60° and
+2.4 × 10⁻⁵ $r$ at 120°.
 
 ### OQ-DES-OML74 — How the loft lays out an ellipse, a superellipse, an airfoil and a general fuselage section — RESOLVED 2026-12-20
 
