@@ -453,6 +453,32 @@ $|y / a|^m + |z / b|^n = 1$ about the point midway between those two points, wit
 With an exponent of 0.5 or less, or with the widest points above the top or below the bottom, the section has a cusp, which the FreeCAD loft refuses
 ([oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps)).
 
+**`general_fuselage`** — OpenVSP's `GENERAL_FUSE`. Four cubic Bézier curves, one in each quarter,
+mirrored left to right: on the right, an upper curve from the top to the widest point and a lower one
+from there to the bottom, each shaped by two handles whose lengths are the strengths below times a
+third of the width or the height
+([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean), where the handles
+are written out). Not yet implemented: until it is, the reader refuses the type.
+
+| Key | Type | Unit | Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `width_m` | float | m | > 0 | Twice the widest point's distance from the center, along $y$ (OpenVSP's `Width`). The curves may bulge past it |
+| `height_m` | float | m | > 0 | Extent along $z$, from the bottom to the top (OpenVSP's `Height`) |
+| `widest_height` | float | — | Finite; optional, default 0 | The height of the widest points above the section's center, as a fraction of half the height (OpenVSP's `MaxWidthLoc`) |
+| `upper_angle_rad` | float | rad | ∈ [−π, π]; optional, default π/2 | The angle below the horizontal at which the upper curve arrives at the widest point (OpenVSP's `TopTanAngle`, in degrees) |
+| `lower_angle_rad` | float | rad | ∈ [−π, π]; optional, default π/2 | The angle below the horizontal at which the lower curve leaves the widest point, traveling back inward (OpenVSP's `BotTanAngle`, in degrees) |
+| `top_strength` | float | — | ∈ [0, 5]; optional, default 0.83 | The upper curve's handle at the top, as a fraction of a third of the width (OpenVSP's `TopStr`) |
+| `upper_strength` | float | — | ∈ [0, 5]; optional, default 0.83 | The upper curve's handle at the widest point, as a fraction of a third of the height (OpenVSP's `UpStr`) |
+| `lower_strength` | float | — | ∈ [0, 5]; optional, default 0.83 | The lower curve's handle at the widest point, as a fraction of a third of the height (OpenVSP's `LowStr`) |
+| `bottom_strength` | float | — | ∈ [0, 5]; optional, default 0.83 | The lower curve's handle at the bottom, as a fraction of a third of the width (OpenVSP's `BotStr`) |
+
+The two curves meet smoothly at the widest points where the two angles add to π, and at a corner
+otherwise; a top or bottom strength of 0 leaves a corner there. OpenVSP's `CornerRad`, which rounds
+the corners at the widest points, has no key. The section is symmetric about $y = 0$, and about
+$z = 0$ only where `widest_height` is 0, the angles are equal, `top_strength` equals
+`bottom_strength` and `upper_strength` equals `lower_strength`; a mirror plane it is not symmetric
+about is refused, naming the plane.
+
 **`rounded_rectangle`**
 
 | Key | Type | Unit | Constraint | Description |
@@ -516,9 +542,12 @@ neighbors into a new definition file, with a weight between them that the design
 stays the designer's to edit. The FreeCAD loft refuses a free-form station whose four sides carry
 different controls, one next to a spiral rounded rectangle, and one with a cusp.
 
-Every OpenVSP cross-section type is to be supported at a station. Those not listed here, the
-general fuselage, file and pilot-view sections and the airfoils, are refused until
-they are added, naming the station and the type ([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean)).
+Every OpenVSP cross-section type is to be supported at a station. OpenVSP's file section
+(`FILE_FUSE`) is read as a `hermite_spline` through its points, scaled by the station's width and
+height, and its pilot's view (`AC25_773`) as a `polygon` of its 10 corners; neither has a type of its
+own. A general fuselage section with a corner radius is refused. Types not yet read, these included,
+are refused until they are added, naming the station and the type
+([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean)).
 
 **No spread rule.** A section has no key choosing how its loft controls change across a corner.
 Every corner spreads its sides' controls by the same quintic rule

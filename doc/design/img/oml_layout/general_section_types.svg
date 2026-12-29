@@ -105,8 +105,8 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <text class="lbl" x="20.0" y="479.0" text-anchor="start">Upper curve (red handles), top to widest point: leaves the top level, handle TopStr × W/3;</text>
 <text class="lbl" x="20.0" y="496.0" text-anchor="start">arrives at angle TopTanAngle, handle UpStr × H/3. Lower curve (green handles), widest</text>
 <text class="lbl" x="20.0" y="513.0" text-anchor="start">point to bottom: leaves at angle BotTanAngle, handle LowStr × H/3; arrives level, handle</text>
-<text class="lbl" x="20.0" y="530.0" text-anchor="start">BotStr × W/3. The angles are from the horizontal; at 90° both curves run straight down</text>
-<text class="lbl" x="20.0" y="547.0" text-anchor="start">there and meet smoothly; otherwise they meet at a corner, which CornerRad rounds</text>
+<text class="lbl" x="20.0" y="530.0" text-anchor="start">BotStr × W/3. The angles are from the horizontal. Where they add to 180°, as both 90° do,</text>
+<text class="lbl" x="20.0" y="547.0" text-anchor="start">the curves meet smoothly; otherwise they meet at a corner, which CornerRad rounds</text>
 <text class="lbl" x="20.0" y="564.0" text-anchor="start">(OQ-DES-OML73). The section can bulge past y = W/2: on the right it reaches 1.556 m</text>
 <text class="lbl" x="20.0" y="581.0" text-anchor="start">with W = 3 m. Rings: handle ends.</text>
 <text class="klbl" x="20.0" y="620.0" text-anchor="start">B. FILE_FUSE, a section read from a file of points</text>

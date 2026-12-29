@@ -78,7 +78,7 @@ flowchart LR
 | Area | Plan items | Open questions |
 | --- | --- | --- |
 | Corners and creases: a square corner facing a rounded one whose sides' second derivatives along the body differ; a rounded joint between curves; creases at curvature jumps, slews, square corners and tips; a side the corners use up; an inward angle that would fold the surface | IP-OML-121, IP-OML-75, IP-OML-80, IP-OML-103, IP-OML-104, IP-OML-108, IP-OML-111, IP-OML-117 | OQ-DES-OML106, 73, 76, 93, 94, 98, 100, 103 |
-| Section types: OpenVSP's general fuselage, file and pilot-view sections; a cusp; a revolved outline off or across the axis; free-form quarters labeled by length; a spiral corner beside a free-form station | IP-OML-74, IP-OML-79, IP-OML-85, IP-OML-91, IP-OML-107 | OQ-DES-OML72, 75, 80, 87, 97 |
+| Section types: a cusp; a revolved outline off or across the axis; free-form quarters labeled by length; a spiral corner beside a free-form station | IP-OML-79, IP-OML-85, IP-OML-91, IP-OML-107 | OQ-DES-OML75, 80, 87, 97 |
 | Airfoils: the 6A-series mean line, the table airfoils, the cambered 16-series, sharp-cornered cambered 4-digit sections, the Kármán–Trefftz trailing edge | IP-OML-86, IP-OML-50, IP-OML-88, IP-OML-89, IP-OML-90 | OQ-DES-OML81, 82, 83, 84, 85, 86 |
 | Loft controls left blank or partly set, and the controls around a section without corners | IP-OML-81, IP-OML-82, IP-OML-83, IP-OML-105 | OQ-DES-OML77, 78, 79, 95 |
 | End caps without creases where the body leaves at an angle | IP-OML-106 | OQ-DES-OML96 |
@@ -1254,9 +1254,9 @@ passes through them, and the polygon joins them by straight lines.*
 | `EDIT_CURVE`, cubic Bézier | `bezier_spline` | Cubic Bézier segments from the designer's control points | A cubic B-spline | To the curve |
 | None: this project's type | `spiral_rounded_rectangle` | Straight sides, each corner a monotone curvature transition, a constant-curvature arc and a mirrored transition (§3.6) | Lines, Pythagorean-hodograph quintic transitions, circular arcs | To intent in FreeCAD; exported as an `EDIT_CURVE` whose arcs and transitions are approximated (§3.6) |
 | `SUPER_ELLIPSE` | `superellipse` | \|y/a\|ᵐ + \|z/b\|ⁿ = 1, with separate exponents for the two axes and for the bottom half, and a movable widest point | A fitted quintic B-spline (§3.5), or the exact curve where the exponents allow one; every exponent OpenVSP takes, 0.2 to 20 | No: approximated |
-| `GENERAL_FUSE` | Not yet | Four cubic Bézier curves, set by the widest point's height, two angles, four strengths and a corner radius | Cubic Bézier curves | To the curve ([OQ-DES-OML72](#open-questions), [OQ-DES-OML73](#open-questions)) |
-| `FILE_FUSE` | Not yet | A closed cubic through points read from a file, with OpenVSP's slope rule | A cubic B-spline | To the curve ([OQ-DES-OML72](#open-questions)) |
-| `AC25_773` | Not yet | The pilot's view outline of FAA Advisory Circular 25.773, a polygon of fixed size | Lines | To the curve ([OQ-DES-OML72](#open-questions)) |
+| `GENERAL_FUSE` | `general_fuselage`; not yet | Four cubic Bézier curves, set by the width, the height, the widest point's height, two angles and four strengths (below); OpenVSP's corner radius is not yet held | Cubic Bézier curves | To the curve; a rounded corner [OQ-DES-OML73](#open-questions) |
+| `FILE_FUSE` | Held as `hermite_spline`; not yet | A closed cubic through points read from a file, with OpenVSP's slope rule | A cubic B-spline | To the curve at the size read (below) |
+| `AC25_773` | Held as `polygon`; not yet | The pilot's view outline of FAA Advisory Circular 25.773, a polygon of fixed size | Lines | To the curve |
 | The airfoils: `FOUR_SERIES`, `FOUR_DIGIT_MOD`, `FIVE_DIGIT`, `FIVE_DIGIT_MOD`, `ONE_SIX_SERIES`, `SIX_SERIES`, `BICONVEX`, `WEDGE`, `CST_AIRFOIL` | Each its own type (§3.10) | The NACA 4-digit, modified 4-digit, 5-digit, modified 5-digit, 16-series and 6-series, the biconvex, the wedge and the CST airfoil, the chord along $y$ | As §3.10, and a surface above degree 9 fitted (below) | As §3.10 |
 | `VKT_AIRFOIL`, `FILE_AIRFOIL` | Held as `karman_trefftz`; not yet | The Kármán–Trefftz airfoil and one given by a file of coordinates | As §3.10 | As §3.10 |
 
@@ -1279,18 +1279,119 @@ surface in each tool; and OpenVSP's rounding of edit-curve points has no counter
 reads an `EDIT_CURVE` as the type its curve type names, and the export writes each type back as an
 `EDIT_CURVE` of that curve type.
 
-#### The types still to come
+#### OpenVSP's general fuselage, file and pilot-view sections
 
-`GENERAL_FUSE`, `FILE_FUSE` and `AC25_773` had been refused as unread or as having no exact form.
-Read from OpenVSP 3.50.5's source and measured 2026-12-18
-([oml72_section_types.csv](../data/oml72_section_types.csv)), all three have one: built from the
-source's rules, they lie within 8 × 10⁻¹⁶ m, 7 × 10⁻⁶ m and 3 × 10⁻¹⁴ of OpenVSP's surface at the
-station, on sections 3 m, 3 m and 140 across. Where a general fuselage section's two curves meet at an angle and
-are rounded, OpenVSP's round is not an arc, and which of the two is built is
-[OQ-DES-OML73](#open-questions). The loft lays out each of these types, and the ellipse and the
-superellipse, by §3.3 item 13. A section with a cusp, as a superellipse with an exponent of 0.5 or
-less and an airfoil with a cusped trailing edge have, is [OQ-DES-OML75](#open-questions). **Not yet
-implemented.**
+**OpenVSP's general fuselage section has a type of its own, `general_fuselage`, holding OpenVSP's
+parameters; its file section is read as a `hermite_spline` and its pilot's view as a `polygon`**
+(decided 2026-12-28, [OQ-DES-OML72](#open-questions)). A type of its own earns its place where a
+designer authors by its parameters, and only the general fuselage section has parameters beyond its
+points. The other two differ from the free-form types that are the same curves only on import, and
+there the shape is what an import must keep. That follows from how the project uses the two
+directions: the main workflow is authoring the definition here and exporting it to OpenVSP, reading a
+`.vsp3` is far less used, and a round trip is not expected. An imported body serves as a first
+definition whose stations the designer redefines in this project's own types, or as a shape used as
+it is, for example in boolean operations in FreeCAD. **Not yet implemented.**
+
+All three had been refused as unread or as having no exact form. Read from OpenVSP 3.50.5's source
+and measured 2026-12-18 ([oml72_section_types.csv](../data/oml72_section_types.csv)), all three
+have one: built from the source's rules, they lie within 8 × 10⁻¹⁶ m, 7 × 10⁻⁶ m and 3 × 10⁻¹⁴ of
+OpenVSP's surface at the station, on sections 3 m, 3 m and 140 across. The file section's
+7 × 10⁻⁶ m is OpenVSP's own: its surface passes up to 10⁻⁶ m from the file's points.
+
+![the three OpenVSP section types seen along the body: the general fuselage section with its Bézier handles at the default and with a lowered widest point and unequal angles; a file section's points and the curve through them; and the pilot's view polygon for each seat](img/oml_layout/general_section_types.svg)
+
+*Figure 18a. The three sections, seen along the body and sampled from OpenVSP 3.50.5. A: the general
+fuselage section at OpenVSP's default and with its widest point lowered and its angles unequal, its
+Bézier handles drawn. B: a file section's 20 points and the curve OpenVSP draws through them. C: the
+pilot's view for each seat, mirror images of each other.*
+
+**The general fuselage section** is four cubic Bézier curves, one in each quarter, mirrored left to
+right. A cubic Bézier curve runs from one end point to another and is shaped by two handle points
+between them: it leaves the first end toward the first handle and arrives at the second end from the
+direction of the second handle, and the longer a handle, the farther the curve follows it. With
+width $W$ (m), height $H$ (m) and the station's center at the origin, $y$ to the right and $z$ up,
+the right half's upper curve runs from the top $(0,\ H/2)$ to the widest point $(W/2,\ mH/2)$, and
+its lower curve from there to the bottom $(0,\ -H/2)$. $m$ is the widest point's height as a
+fraction of the half height. From OpenVSP 3.50.5's source (`GeneralFuseXSec::UpdateCurve`), the
+handles are
+
+$$
+\begin{aligned}
+\text{upper:}\quad & (0,\ \tfrac{H}{2}) + (\tfrac{s_1 W}{3},\ 0), \qquad
+(\tfrac{W}{2},\ \tfrac{mH}{2}) + \tfrac{s_2 H}{3}\,(-\cos\alpha,\ \sin\alpha), \\
+\text{lower:}\quad & (\tfrac{W}{2},\ \tfrac{mH}{2}) + \tfrac{s_3 H}{3}\,(-\cos\beta,\ -\sin\beta), \qquad
+(0,\ -\tfrac{H}{2}) + (\tfrac{s_4 W}{3},\ 0).
+\end{aligned}
+$$
+
+α (rad) is the angle below the horizontal at which the upper curve arrives at the widest point,
+traveling outward and down, and β (rad) the angle below the horizontal at which the lower curve
+leaves it, traveling back inward and down. $s_1$ to $s_4$ are the four handles' strengths,
+dimensionless: the top's, the upper curve's at the widest point, the lower curve's there, and the
+bottom's. The upper curve arrives in the direction $(\cos\alpha,\ -\sin\alpha)$ and the lower one
+leaves in the direction $(-\cos\beta,\ -\sin\beta)$, so the two meet smoothly exactly where these
+are the same direction,
+
+$$
+\alpha + \beta = \pi,
+$$
+
+as at OpenVSP's default of α = β = π/2, where both run straight down. Otherwise they meet at a
+corner, which OpenVSP can round by its `CornerRad`; how a rounded corner is built is
+[OQ-DES-OML73](#open-questions), and until it is decided a `general_fuselage` holds no corner
+radius. A top or bottom strength of 0 also leaves a corner, at the top or the bottom, since the curve
+then leaves that point toward its second handle and meets its mirror image at an angle.
+
+*Worked example.* OpenVSP's default, with $W = H$ = 3 m, $m$ = 0, α = β = π/2 and every strength
+0.83. The upper curve's four points are $(0,\ 1.5)$, $(0.83,\ 1.5)$, $(1.5,\ 0.83)$ and
+$(1.5,\ 0)$ m. Its middle, at the curve's parameter $\tfrac12$, is
+
+$$
+\tfrac18\left(\mathbf{P}_0 + 3\mathbf{P}_1 + 3\mathbf{P}_2 + \mathbf{P}_3\right)
+= (1.0613,\ 1.0613)\ \text{m},
+$$
+
+1.50083 m from the center. Each handle is 0.83 / 1.5 = 0.553 of the radius long, against the 0.552
+that makes a cubic the closest stand-in for a quarter circle, so the section is nearly a circle of
+1.5 m radius: it lies outside that circle by at most 0.90 mm, 0.03 % of its size, about 16° either
+side of the middle. The section is not bounded by $W$: the second case in Figure 18a, with
+$W$ = 3 m, $m$ = −0.3, α = 60°, β = 110° and strengths 0.5, 1.2, 0.8 and 1.0, bulges out to 3.11 m
+across, and since 60° + 110° is not 180° its curves meet at a corner.
+
+Every general fuselage section is symmetric about $y = 0$. It is symmetric about $z = 0$ only where
+$m$ = 0, α = β, $s_1 = s_4$ and $s_2 = s_3$. Its keys are in the definition file's schema
+([oml_definition.md](../schemas/oml_definition.md)).
+
+**The export writes a `general_fuselage` as OpenVSP's `GENERAL_FUSE`**, with its corner radius 0,
+so in OpenVSP the station is edited by the same parameters. It writes the `hermite_spline` and
+`polygon` an import made of the other two as `EDIT_CURVE`s, as every free-form section is written.
+**The import reads**
+
+- a `GENERAL_FUSE` as a `general_fuselage`, its angles converted from degrees to radians; one with a
+  corner radius is refused until [OQ-DES-OML73](#open-questions) is decided;
+- a `FILE_FUSE` as a `hermite_spline` through its points, scaled by the station's width and height,
+  with each point's $t$ as OpenVSP finds it at that size;
+- an `AC25_773` as a `polygon` of its 10 corners, the seat's as OpenVSP draws them.
+
+**A file section is exact to the curve at the size it was read.** OpenVSP stores a file section's
+points scaled to a width and height of 1 and recomputes each point's $t$, the value that says where
+around the outline it lies (0 at the right, 1 at the bottom, 2 at the left, 3 at the top, 4 back
+at the right), from the scaled points whenever the width or height changes: it is the length along
+the points from the start of the point's quarter, over that quarter's length. A `hermite_spline`
+keeps the $t$ it was read with. So an imported file section whose width is then changed in the
+definition differs from what OpenVSP would make of the same change: on the 20 points of Figure 18a's
+panel B, doubling the width moves some points' $t$ by up to 0.11, a ninth of a quarter of the
+outline. The shape at the size read is OpenVSP's; the difference arises only where an imported
+station is edited in place rather than redefined.
+
+**The pilot's view has fixed numbers**, 140 across and 62 high in model units whatever the model's
+unit, so at this project's 1 model unit = 1 m (§2.5) it is 140 m across. Its one choice, the pilot's
+left or right seat (OpenVSP's `CockpitSide`, 1 or 2), gives two polygons, each the mirror image of
+the other.
+
+The loft lays out each of these types, and the ellipse and the superellipse, by §3.3 item 13. A
+section with a cusp, as a superellipse with an exponent of 0.5 or less and an airfoil with a cusped
+trailing edge have, is [OQ-DES-OML75](#open-questions).
 
 #### The superellipse is two halves
 
@@ -6246,7 +6347,6 @@ judged (§6).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML72 | Are OpenVSP's general fuselage, file and pilot-view sections held as types of their own or as the free-form types that are the same curves? | Blocking IP-OML-74 |
 | OQ-DES-OML73 | Is a rounded joint between two curved segments the arc of its radius tangent to both, or OpenVSP's pair of cubics? | Blocking IP-OML-75 |
 | OQ-DES-OML75 | With what tip is a section that has a cusp lofted: the cusp as drawn, one opened slightly, or one cut off? | Blocking IP-OML-79 |
 | OQ-DES-OML76 | Is the crease an angle or a curvature leaves wherever an outline's curvature jumps, as at a rounded rectangle's corner joints, removed by a correction or accepted? | Blocking IP-OML-80 |
@@ -12422,93 +12522,19 @@ cannot be built, and built directly its edges are held as closely as an exact ed
   [oml71_openvsp_corner.csv](../data/oml71_openvsp_corner.csv) (against OpenVSP) and
   [oml71_edge_tolerance.csv](../data/oml71_edge_tolerance.csv) (the edges' tolerance).
 
-### OQ-DES-OML72 — Which definition types hold OpenVSP's general fuselage, file and pilot-view sections — OPEN
+### OQ-DES-OML72 — Which definition types hold OpenVSP's general fuselage, file and pilot-view sections — RESOLVED 2026-12-28
 
 **Problem**
 
-*Background.* Each station of the OML has a cross-section, and the definition file holds it as one of
-a list of types (§3.1). Some types carry a shape's own parameters: a `rounded_rectangle` holds a width,
-a height and corner radii. Three are free-form, holding only points and drawing a curve through them:
-
-- a `polygon` joins its points by straight lines;
-- a `hermite_spline` joins them by cubic curves, each point's slope found from its neighbors as
-  OpenVSP finds it;
-- a `bezier_spline` is a chain of cubic Bézier curves. A cubic Bézier curve runs from one end point to
-  another and is shaped by two handle points between them: it leaves the first end toward the first
-  handle and arrives at the second end from the direction of the second handle, and the longer a
-  handle, the farther the curve follows it.
-
-Each free-form type is exported to OpenVSP as its `EDIT_CURVE` type, OpenVSP's own editable curve of
-points, which OpenVSP builds as the same curve (§5).
-
-*Which way the work goes.* The project's main workflow is authoring the definition here and exporting
-it to OpenVSP's `.vsp3` file. Reading a `.vsp3` into a definition is a far less used workflow, and a
-*round trip*, exporting a definition and reading it back, is not an expected one. An imported body is
-expected to serve in one of two ways: as a first definition whose stations the designer then
-redefines in this project's own section types, or as a shape used as it is, for example in boolean
-operations against other solids in FreeCAD. Either way what an import must keep is the shape; the
-section type an imported station is held in matters little.
-
-The project decided on 2026-12-18 that every OpenVSP cross-section type is supported. Three of them
-have no definition type yet (figure):
-
-- **`GENERAL_FUSE`, the general fuselage section** (panel A). Four cubic Bézier curves, one in each
-  quarter, mirrored left to right. With width $W$ (m), height $H$ (m) and the station's center at the
-  origin, $y$ to the right and $z$ up, the right half's upper curve runs from the top
-  $(0,\ H/2)$ to the widest point $(W/2,\ m H/2)$, and its lower curve from there to the bottom
-  $(0,\ -H/2)$. $m$ is OpenVSP's `MaxWidthLoc`, the widest point's height as a fraction of the half
-  height. From OpenVSP 3.50.5's source (`GeneralFuseXSec::UpdateCurve`), the handles are
-
-  $$
-  \begin{aligned}
-  \text{upper:}\quad & (0,\ \tfrac{H}{2}) + (\tfrac{s_1 W}{3},\ 0), \qquad
-  (\tfrac{W}{2},\ \tfrac{mH}{2}) + \tfrac{s_2 H}{3}\,(-\cos\alpha,\ \sin\alpha), \\
-  \text{lower:}\quad & (\tfrac{W}{2},\ \tfrac{mH}{2}) + \tfrac{s_3 H}{3}\,(-\cos\beta,\ -\sin\beta), \qquad
-  (0,\ -\tfrac{H}{2}) + (\tfrac{s_4 W}{3},\ 0),
-  \end{aligned}
-  $$
-
-  where α (`TopTanAngle`) is the angle at which the upper curve arrives at the widest point and β
-  (`BotTanAngle`) the angle at which the lower curve leaves it, both measured from the horizontal,
-  and $s_1$ to $s_4$ are the strengths `TopStr`, `UpStr`, `LowStr` and `BotStr`, dimensionless. At
-  α = β = 90° the two curves run straight down at the widest point and meet smoothly; otherwise they
-  meet at a corner, which a tenth parameter, `CornerRad`, can round. How a rounded corner is built is
-  a separate question, OQ-DES-OML73. That leaves nine parameters: $W$, $H$, $m$, α, β and four
-  strengths. The default, with every strength 0.83, is nearly a circle. The section can reach past
-  $W/2$: in panel A's second case it is 3.11 m wide with $W$ = 3 m.
-- **`FILE_FUSE`, a section read from a file** (panel B). OpenVSP reads a file of points, stores them
-  scaled to a width and height of 1, and draws a closed curve through them, cubic between each two
-  points, scaled by the section's width and height. Each point's parameter $t$, the value that says
-  where around the outline it lies (0 at the right, 1 at the bottom, 2 at the left, 3 at the top, 4
-  back at the right), is recomputed from the scaled points whenever the width or height changes: it
-  is the length along the points from the start of the point's quarter, over that quarter's length.
-- **`AC25_773`, the pilot's view outline** of the FAA's Advisory Circular 25.773 (panel C). A polygon of
-  10 corners in fixed numbers, 140 across and 62 high in whatever unit the model uses, with one
-  choice: the pilot's left or right seat, each the mirror image of the other.
-
-All three are curves FreeCAD holds exactly: cubic curves and straight lines. Each is also exactly a
-curve one of the free-form types can hold: the general fuselage section a `bezier_spline` of 12
-points (four curves, each with one end point and two handles of its own), the file section a
-`hermite_spline` through the file's points, and the pilot's view a `polygon` of its corners. What is
-undecided is whether each is held as a type of its own, with OpenVSP's parameters, or as the
-free-form type that is the same curve.
-
-![the three OpenVSP section types seen along the body: the general fuselage section with its Bézier handles at the default and with a lowered widest point and unequal angles; a file section's points and the curve through them; and the pilot's view polygon for each seat](img/oml_layout/general_section_types.svg)
-
-*What it changes.* The choice decides three things, in the order of how much each workflow is used:
-
-- *What the designer authors with.* A type of its own lets the designer set OpenVSP's parameters, a
-  width or an angle; a free-form type holds the same shape as points, so widening a general fuselage
-  section means moving its 12 points consistently by hand.
-- *What the export writes.* A type of its own is written as OpenVSP's own type, so the model can be
-  edited in OpenVSP by the same parameters. A free-form type is written as an `EDIT_CURVE` of the
-  same shape, edited in OpenVSP by its points.
-- *What an import becomes.* Read from a `.vsp3`, each of the three sections becomes its own type or
-  the free-form type that is the same curve. Either way the import reads it and keeps its shape, so
-  every OpenVSP type is supported, as decided, and the imported body serves as a first definition or
-  as a shape for FreeCAD equally well.
-
-Nothing else depends on the choice: the loft builds the same surface either way.
+The project had decided that every OpenVSP cross-section type is supported, and three had no
+definition type: `GENERAL_FUSE`, four cubic Bézier curves set by a width, a height, the widest
+point's height, two angles and four strengths; `FILE_FUSE`, a closed cubic through points read from a
+file, whose points' $t$ OpenVSP recomputes whenever the width or height changes; and `AC25_773`, a
+fixed polygon of 10 corners with a choice of seat. Each is exactly a curve one of the free-form types
+can hold (a 12-point `bezier_spline`, a `hermite_spline` and a `polygon`). The question was whether
+each gets a type of its own, with OpenVSP's parameters, or is held as that free-form type. The choice
+decides what the designer authors with and what the export writes; an import keeps the shape either
+way.
 
 *Posed 2026-12-18, found reading the types the design had refused.*
 
@@ -12524,66 +12550,64 @@ any of them. The alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
-1. **Each has its own type,** `general_fuselage`, `file_fuselage` and `pilot_view`, holding
-   OpenVSP's parameters.
-   *Benefits.* A designer can author any of the three by OpenVSP's parameters, and the export writes
-   each as OpenVSP's own type, editable there by those parameters.
-   *Drawbacks.* Three types to add to the definition file, its schema, the loft's section builder
-   and the export and import. Two of them give the designer nothing a free-form type does not: a
-   `file_fuselage` would hold the file's points, as a `hermite_spline` does, and a `pilot_view` has
-   no dimension to set, only the seat.
-   *Prerequisites.* None.
-2. **Each is held as the free-form type that is the same curve.**
-   *Benefits.* Nothing is added to the definition file. The import still reads all three, and the
-   export writes the same shapes as `EDIT_CURVE`s.
-   *Drawbacks.* A designer cannot author a general fuselage section by its nine parameters: widening
-   one means moving 12 points consistently by hand, and the exported model is edited in OpenVSP by
-   those points too.
-   *Prerequisites.* None.
+1. **Each has its own type,** `general_fuselage`, `file_fuselage` and `pilot_view`. Each is authored
+   and exported by OpenVSP's parameters, but it adds three types, two of which give the designer
+   nothing a free-form type does not: a file section is its points, and the pilot's view has only
+   its seat.
+2. **Each is held as the free-form type that is the same curve.** Nothing is added, but a general
+   fuselage section cannot be authored by its nine parameters: widening one means moving 12 points
+   by hand, and the export is edited in OpenVSP by those points too.
 3. **`GENERAL_FUSE` has its own type; the other two are held as `hermite_spline` and `polygon`.**
-   *Benefits.* The one section with parameters beyond its points can be authored by them and is
-   exported as OpenVSP's own type; one type is added.
-   *Drawbacks.* An imported `FILE_FUSE` or `AC25_773` station is held as points. A `hermite_spline`
-   keeps each point's $t$ as read, where OpenVSP recomputes a file section's whenever its width or
-   height changes, so an imported file section whose width is then changed here differs from what
-   OpenVSP would make of the same change: on the 20 points of panel B, doubling the width moves some
-   points' $t$ by up to 0.11, a ninth of a quarter of the outline. That arises only where an
-   imported station is edited in place rather than redefined in a native type, which the expected
-   use of an import makes rare.
-   *Prerequisites.* None.
+   One type is added, for the one section with parameters beyond its points. An imported file
+   section keeps its points' $t$ as read, so changing its width here moves the $t$ OpenVSP would
+   give by up to 0.11, which matters only where an imported station is edited in place.
 
 **Recommendation**
 
-Alternative 3. A type of its own earns its place where a designer authors by its parameters, and
-only the general fuselage section has any; it is also the only one whose export as OpenVSP's own type
-gives an OpenVSP user something to edit beyond points. The file section and the pilot's view differ
-from their free-form types only on import, where the shape, which both keep, is what matters; the
-file section's drift in $t$ needs an imported station edited in place, which the expected use of an
-import, redefining its stations or using its shape as it is, leaves rare.
+Alternative 3: only the general fuselage section has parameters a designer authors by, and the other
+two differ from their free-form types only on import, where the shape, which both keep, is what
+matters.
 
 **Evidence**
 
-*2026-12-18.* Each type was set at a station of an OpenVSP 3.50.5 fuselage, its surface sampled
-there at 8 001 points, and compared both ways with the curve built from the source's rule
-([oml72_section_types.csv](../data/oml72_section_types.csv)). The general fuselage section's rule is
-the one above. The file section's was taken as a closed cubic whose slope at each point is the
-central difference of the points beside it, with $t$ even in length within each quarter.
+*2026-12-18 and 2026-12-21.* Each type was rebuilt from OpenVSP 3.50.5's source and compared with its
+surface at a station; the three agree to 8.0 × 10⁻¹⁶ m, 7.2 × 10⁻⁶ m (OpenVSP's own departure from
+the file's points) and 2.6 × 10⁻¹⁴ model units
+([oml72_section_types.csv](../data/oml72_section_types.csv)). The figure's sections were sampled from
+OpenVSP, the pilot's view counted as 10 corners and its seats confirmed to be mirror images, and a
+file section's $t$ recomputed at two widths. The results are now in §3.1.
 
-| Type | Curve | Size | Largest distance |
-| --- | --- | --- | --- |
-| `GENERAL_FUSE`, default, and with angles of 60° and 110° | four cubic Béziers | 3 m | 8.0 × 10⁻¹⁶ m |
-| `FILE_FUSE`, 20 and 40 points | a closed cubic, slopes the central differences | 3 m | 7.2 × 10⁻⁶ m |
-| `AC25_773`, each seat | a polygon of 10 corners, 140 across | 140 | 2.6 × 10⁻¹⁴ |
+**Decision**
 
-The general fuselage section and the pilot's view agree to rounding. The file section's 7.2 × 10⁻⁶ m
-is OpenVSP's own: its surface passes up to 10⁻⁶ m from the file's points. It is a hundredth of the
-equivalence check's limit at a station, 0.02 % of the size (§6). OpenVSP gives the pilot's view in
-fixed numbers whatever the model's unit, so the station is 140 of the model's units across.
+Alternative 3, as recommended. A general fuselage section is a `general_fuselage`, holding OpenVSP's
+width, height, widest point's height, two angles and four strengths, and the export writes it as a
+`GENERAL_FUSE`. The import reads a `FILE_FUSE` as a `hermite_spline` and an `AC25_773` as a
+`polygon`, which the export writes as `EDIT_CURVE`s. The corner radius is not yet held.
 
-*2026-12-21.* The figure's three panels were sampled from OpenVSP 3.50.5 at 400 to 2 000 points per
-section. The pilot's view was counted as 10 corners, not the 12 first recorded, and its two seats
-were confirmed to be mirror images. The seat is set by `CockpitSide` values 1 and 2. On the file
-section of panel B, each point's $t$ was recomputed by OpenVSP's rule at widths of 3 m and 6 m.
+**Rationale**
+
+Inferred from the project owner's statements of 2026-12-28 that preceded the decision: exporting a
+definition to OpenVSP is the main workflow and reading one far less used, a round trip is not
+expected, and an imported body is a first definition to be redefined in native types or a shape for
+FreeCAD booleans. A type of its own therefore pays only where it is authored by its parameters.
+
+**Caveats**
+
+- An imported file section edited in place here, rather than redefined, departs from what OpenVSP
+  would make of the same edit, since its points' $t$ stay as read.
+- `GENERAL_FUSE`'s corner radius waits on [OQ-DES-OML73](#open-questions); until then the import
+  refuses a section that sets one.
+- While writing the decision into §3.1, OpenVSP's source showed that the two curves meet smoothly
+  wherever their angles add to 180°, not only where both are 90° as the posing said. The decision
+  does not depend on it.
+
+**Where it is recorded**
+
+- [§3.1](#31-cross-sections-are-built-from-what-they-mean), the type table and "OpenVSP's general
+  fuselage, file and pilot-view sections": the decision, the general fuselage construction with its
+  formulas, a worked example and Figure 18a, the import and export, and the file section's $t$.
+- [oml_definition.md](../schemas/oml_definition.md), the `general_fuselage` keys.
+- [oml72_section_types.csv](../data/oml72_section_types.csv), the measurements.
 
 ### OQ-DES-OML73 — How a rounded joint between two curved segments is built — OPEN
 
@@ -12594,8 +12618,8 @@ lines. Where two meet at an angle, the joint is a corner. Two of OpenVSP's cross
 round such a joint by a radius $r$ (m):
 
 - the general fuselage section `GENERAL_FUSE`, whose upper and lower curves meet at its two widest
-  points (OQ-DES-OML72 describes it). Unless both meet the widest point vertically, they meet at an
-  angle, and its `CornerRad` rounds both widest points with $r$ = `CornerRad` × the section's height;
+  points (§3.1 describes it). Unless the lower curve leaves the widest point in the direction the
+  upper one arrives, they meet at an angle, and its `CornerRad` rounds both widest points with $r$ = `CornerRad` × the section's height;
 - the edit curve `EDIT_CURVE`, at any of its points.
 
 The definition file has no field for such a radius, so the import refuses an edit curve that uses one.
@@ -12666,6 +12690,10 @@ section with a large round between curves fails that check against the other.
 *Re-posed 2026-12-21: rewritten to stand alone, with OpenVSP's rule written out from the Code-Eli
 source it is built with, a worked example and a figure. The question, the alternatives and the
 measurements are unchanged.*
+
+*Re-posed 2026-12-28: the general fuselage section's two curves meet smoothly wherever their angles
+add to 180°, not only where both are 90°, as first written; it is now described in §3.1, where
+OQ-DES-OML72's decision put it. The question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 

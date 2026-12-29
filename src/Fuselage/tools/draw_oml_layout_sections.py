@@ -15,8 +15,8 @@
   * `corner_dent.svg` (OQ-DES-OML107) -- a small rounded corner between sides that move
     differently: today's corner standing proud of the side, the carried corner, the curvature
     around both, and the body's true cut from `doc/data/oml107_dent_section.csv`.
-  * `general_section_types.svg` (OQ-DES-OML72) -- OpenVSP's general fuselage, file and
-    pilot-view sections, sampled from OpenVSP.
+  * `general_section_types.svg` (§3.1, decided under OQ-DES-OML72) -- OpenVSP's general
+    fuselage, file and pilot-view sections, sampled from OpenVSP.
   * `rounded_joint.svg` (OQ-DES-OML73) -- OpenVSP's round of a joint between two curved
     segments against the circular arc of the radius asked for, and its curvature.
   * `cusp_tips.svg` (OQ-DES-OML75) -- sections with cusps, the three tips posed, and why one
@@ -923,8 +923,8 @@ def fig_general_section_types(out: Path) -> Path:
          "Upper curve (red handles), top to widest point: leaves the top level, handle TopStr × W/3;",
          "arrives at angle TopTanAngle, handle UpStr × H/3. Lower curve (green handles), widest",
          "point to bottom: leaves at angle BotTanAngle, handle LowStr × H/3; arrives level, handle",
-         "BotStr × W/3. The angles are from the horizontal; at 90° both curves run straight down",
-         "there and meet smoothly; otherwise they meet at a corner, which CornerRad rounds",
+         "BotStr × W/3. The angles are from the horizontal. Where they add to 180°, as both 90° do,",
+         "the curves meet smoothly; otherwise they meet at a corner, which CornerRad rounds",
          f"(OQ-DES-OML73). The section can bulge past y = W/2: on the right it reaches {reach:.3f} m",
          "with W = 3 m. Rings: handle ends."),
         step=17,
