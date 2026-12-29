@@ -7,6 +7,7 @@ loft's behavior on the documents' worked examples.
 import math
 
 import draw_oml_layout_spans as ds
+import numpy as np
 import pytest
 from oml import definition as od
 
@@ -19,6 +20,31 @@ def test_crease_along_span(angle, largest, at_mm):
     assert x * 1000 == pytest.approx(at_mm, abs=1)
     # No crease between the two squares, whose sides are parallel.
     assert max(c for x_m, c in pts if x_m > 0.0501) < 1e-5  # degrees: rounding only
+
+
+def test_joint_cut_smooth_at_the_station_and_turned_between():
+    a, b, joint, at_station = ds.joint_cut_mm(1.0)
+    assert at_station < 1e-3  # degrees: the station's own outline is smooth at its joints
+    a, b, joint, between = ds.joint_cut_mm(ds.CREASE_PEAK_FRACTION)
+    assert between == pytest.approx(2.45, abs=0.005)
+    # The cut is a plane section: both pieces end at the joint.
+    assert a[-1] == pytest.approx(b[0], abs=1e-9)
+
+
+@pytest.mark.parametrize("rule", ["corners", "sides"])
+def test_push_rate_corrections_are_continuous_at_the_joint(rule):
+    s_over_r = 50 * math.sin(math.radians(-10.0)) / 10.0
+    e = 1e-9
+    built = ds.push_rate(np.array([-e, e]), "built", s_over_r)
+    assert built[1] - built[0] == pytest.approx(-s_over_r)  # the step that creases: 0.868
+    fixed = ds.push_rate(np.array([-e, e]), rule, s_over_r)
+    assert fixed[1] - fixed[0] == pytest.approx(0.0, abs=1e-7)
+    # Neither correction changes the rate where it is not added: the corner's own rate at its
+    # middle for a side correction, zero at the half side's middle for a corner correction.
+    middle = ds.push_rate(np.array([-1.0, 0.5]), rule, s_over_r)
+    assert middle[0] == pytest.approx(0.0, abs=1e-12)
+    if rule == "sides":
+        assert middle[1] == pytest.approx(-s_over_r)
 
 
 def test_circle_pieces_and_spread():

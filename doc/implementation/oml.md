@@ -425,7 +425,8 @@ built as the wedge union. IP-OML-79 was rewritten to it and is to do.
 > **IP-OML-78 blocked reason:** It puts at a station the airfoils IP-OML-50 and IP-OML-88 to IP-OML-90 build, as IP-OML-116 puts
 > the others.
 
-> **IP-OML-80 blocked reason:** Whether the crease is corrected, and where, is OQ-DES-OML76.
+> **IP-OML-80 blocked reason:** The crease breaks the requirement that the loft add no edge, so it is
+> removed; whether its correction is added on the corners or on the straight sides is OQ-DES-OML76.
 
 > **IP-OML-81 blocked reason:** Which rule spreads the difference is OQ-DES-OML77.
 

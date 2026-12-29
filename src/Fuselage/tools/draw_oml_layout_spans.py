@@ -1,5 +1,8 @@
 """The span figures of `doc/design/oml.md`'s open questions on layout.
 
+  * `joint_crease.svg` (OQ-DES-OML76) -- the section across the body at the square station and
+    21.7 mm from the circle, where it turns by 2.45° at a joint; and, around the outline, how the
+    push along the normal turns, as built and with each correction.
   * `crease_along_span.svg` (OQ-DES-OML76) -- a circle, a square set at an angle and a square,
     with the joints' lengthwise lines that crease, and the largest crease along the body.
   * `circle_spread.svg` (OQ-DES-OML77) -- a circle beside a square in three pieces, and the
@@ -102,6 +105,129 @@ def crease_along(angle_deg: float, per_span: int = 41) -> list[tuple[float, floa
             worst = max(crease_deg(patches, q, float(s)) for q in range(len(patches)))
             out.append((d.stations[i].x_m + (d.stations[i + 1].x_m - d.stations[i].x_m) * s, worst))
     return out
+
+
+#: Where the crease is largest on the body at -10°: a fraction of the span from the circle.
+CREASE_PEAK_FRACTION = 0.43
+#: The square's half side beside a corner, and its corner's length (mm).
+HALF_SIDE_MM = SQUARE_M * 500 - SQUARE_CORNER_M * 1000
+CORNER_LENGTH_MM = math.pi / 2 * SQUARE_CORNER_M * 1000
+
+
+def joint_cut_mm(fraction: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+    """The section across the -10° body at `fraction` of the span from the circle, near the
+    top-right corner's lower joint: the corner piece and the half side after it (y, z in mm),
+    the joint, and the turn of the section there (deg). The cut is planar: every patch's
+    curve at one fraction lies at one x."""
+    patches = loft.span_patches(crease_body(CREASE_ANGLES_DEG[0]), 0)
+    corner, side = patches[10], patches[11]
+    u = np.linspace(0, 1, 120)
+    a = np.array([loft.patch_point(corner, fraction, t)[1:] for t in u]) * 1000
+    b = np.array([loft.patch_point(side, fraction, t)[1:] for t in u]) * 1000
+    e = 1e-7
+    ta = loft.patch_point(corner, fraction, 1.0)[1:] - loft.patch_point(corner, fraction, 1 - e)[1:]
+    tb = loft.patch_point(side, fraction, e)[1:] - loft.patch_point(side, fraction, 0.0)[1:]
+    cos = float(ta @ tb) / float(np.linalg.norm(ta) * np.linalg.norm(tb))
+    return a, b, a[-1], math.degrees(math.acos(min(1.0, cos)))
+
+
+def push_rate(at: np.ndarray, rule: str, s_over_r: float) -> np.ndarray:
+    """How fast the station's push along the normal turns, per length of outline, along the
+    outline's own direction. `at` runs from -1 at the middle of the half side through 0 at the
+    joint to 0.5 at the middle of the corner, each piece by its own fraction of its length.
+    `rule` is "built", "corners" or "sides"."""
+    out = np.zeros_like(at)
+    on_corner = at > 0
+    x = at[on_corner]
+    v = at[~on_corner] + 1
+    out[on_corner] = -s_over_r
+    if rule == "corners":
+        out[on_corner] += s_over_r * (1 - 6 * x + 6 * x**2)
+    if rule == "sides":
+        out[~on_corner] = s_over_r * (2 * v - 3 * v**2)
+    return out
+
+
+def fig_joint_crease(out: Path) -> Path:
+    svg = _page(900, 800, "The crease at a rounded rectangle's joint, and the two corrections")
+    windows = ((1.0, "A. The section at the square station, set at -10°"),
+               (CREASE_PEAK_FRACTION, "B. The section 21.7 mm from the circle, where the crease "
+                                      "peaks"))  # fmt: skip
+    for k, (fraction, title) in enumerate(windows):
+        left = 20 + 450 * k
+        svg.text((left, 30), title, "klbl")
+        a, b, joint, turn = joint_cut_mm(fraction)
+        window = (joint[0] - 13, joint[1] - 14, joint[0] + 13, joint[1] + 9)
+        f = Frame.fitted(window, 300, left + 60, 50)
+
+        def inside(
+            pts: np.ndarray, w: tuple[float, ...] = window, f: Frame = f
+        ) -> list[tuple[float, float]]:
+            keep = (
+                (pts[:, 0] >= w[0])
+                & (pts[:, 0] <= w[2])
+                & (pts[:, 1] >= w[1])
+                & (pts[:, 1] <= w[3])
+            )
+            return [f(q) for q in pts[keep]]
+
+        svg.path(inside(a), "ink thick")
+        svg.path(inside(b), "teal thick")
+        for pts, sgn in ((a, 1.0), (b, -1.0)):
+            t = (pts[-1] - pts[-2]) if sgn > 0 else (pts[1] - pts[0])
+            t = t / np.linalg.norm(t)
+            svg.line(f(joint), f(joint + sgn * 9.0 * t), "red dash")
+        svg.dot(f(joint), "dotk", 4)
+        svg.text((f(joint)[0] + 10, f(joint)[1] + 4), "joint", "klbl")
+        svg.text(f(joint + [-6.0, 6.0]), "corner", "klbl", "end")
+        svg.text(f(joint + [-11.0, -9.0]), "half side", "plbl")
+        note = (f"The pieces meet in one direction ({turn:.5f}°)." if turn < 0.01
+                else f"The section turns by {turn:.2f}° at the joint.")  # fmt: skip
+        svg.notes((left + 10, 365), ("Red dashes: each piece's direction, carried past the joint.",
+                                     note), "gclbl" if turn >= 0.01 else "klbl", step=16)  # fmt: skip
+
+    s_over_r = 50 * math.sin(math.radians(CREASE_ANGLES_DEG[0])) / (SQUARE_CORNER_M * 1000)
+    top = 430.0
+    svg.text((20, top), "C. How fast the push along the normal turns, around the outline at the "
+             "square station, as built and with each correction", "klbl")  # fmt: skip
+    xi = np.linspace(-1.0, 0.5, 1501)
+    rows = (("built", "red", "gclbl", "As built: a step at the joint, so a crease between the stations"),
+            ("corners", "teal", "plbl", "Alternative 1, corrected on the corner: continuous"),
+            ("sides", "green", "xlbl", "Alternative 2, corrected on the half side: continuous"))  # fmt: skip
+    for j, (rule, cls, lbl, name) in enumerate(rows):
+        y0 = top + 30 + 105 * j
+        g = Axes(svg, (110, y0 + 18, 560, 60), (-1.0, 0.5), (-0.4, 1.4))
+        svg.text((110, y0 + 8), name, lbl)
+        g.frame()
+        g.line((0, -0.4), (0, 1.4), "rule")
+        if j == 0:
+            svg.text((g.x(0.0) - 6, g.top + 10), "joint", "lbl", "end")
+        g.level(0.0, "axis")
+        g.series(xi, push_rate(xi, rule, s_over_r), f"{cls} thick")
+        svg.text((100, g.y(-s_over_r) + 4), f"{-s_over_r:.3f}", "lbl", "end")
+        svg.text((100, g.y(0) + 4), "0", "lbl", "end")
+    for x, label, anchor in ((-1.0, "middle of the half side (40 mm)", "start"),
+                             (0.5, "middle of the corner (7.85 mm)", "end")):  # fmt: skip
+        svg.text((g.x(x), g.bottom + 16), label, "lbl", anchor)
+    svg.text((110, g.bottom + 32), "Each piece is drawn by its own fraction of its length.", "lbl")
+    svg.notes((690, top + 50), ("The push is s times the",
+                                "normal, s = -8.68 mm. On",
+                                "the half side the normal",
+                                "does not turn; on the",
+                                "corner it turns at 1/R,",
+                                "so the push turns at",
+                                "-s/R = 0.868 per mm.",
+                                "Between the stations the",
+                                "surface's direction around",
+                                "the body takes this rate,",
+                                "weighted by the station's",
+                                "share, so a step in it is",
+                                "a turn in the section.",
+                                "Each correction adds a",
+                                "part along the outline",
+                                "that makes the rate",
+                                "continuous at the joint."), step=17)  # fmt: skip
+    return svg.save(out, "joint_crease.svg")
 
 
 def fig_crease_along_span(out: Path) -> Path:
@@ -743,6 +869,7 @@ def fig_sharp_to_round(out: Path) -> Path:
 
 
 FIGURES = (
+    fig_joint_crease,
     fig_crease_along_span,
     fig_circle_spread,
     fig_partly_set_spans,

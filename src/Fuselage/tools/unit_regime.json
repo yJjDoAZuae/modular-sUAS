@@ -995,6 +995,14 @@
    "reason": "how many times their size panel B's angles are drawn",
    "unit": "none"
   },
+  "draw_oml_layout_spans.CORNER_LENGTH_MM": {
+   "reason": "the square's 10 mm corner's length, for OQ-DES-OML76's figure, in mm as the document gives it",
+   "unit": "mm"
+  },
+  "draw_oml_layout_spans.CREASE_PEAK_FRACTION": {
+   "reason": "the fraction of the span from the circle where OQ-DES-OML76's crease is largest",
+   "unit": "none"
+  },
   "draw_oml_layout_spans.CREASE_SHOWN_DEG": {
    "reason": "the crease above which a joint line is drawn red, in degrees as the figure labels creases",
    "unit": "deg"
@@ -1006,6 +1014,10 @@
   "draw_oml_layout_spans.HALF_ARC_WEIGHT": {
    "reason": "a rational quadratic's middle weight, cos of half its 45 degree arc",
    "unit": "none"
+  },
+  "draw_oml_layout_spans.HALF_SIDE_MM": {
+   "reason": "the square's half side beside a corner, for OQ-DES-OML76's figure, in mm as the document gives it",
+   "unit": "mm"
   },
   "draw_oml_layout_spans.IMG_DIR": {
    "reason": "a path, not a quantity",
@@ -4659,7 +4671,7 @@
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' units, in a declared presentation module"
   },
   "draw_oml_layout_spans": {
-   "allowed": 42,
+   "allowed": 53,
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' mm, in a declared presentation module"
   },
   "draw_oml_layout_stations": {
