@@ -6279,6 +6279,7 @@ judged (§6).
 | OQ-DES-OML103 | How is a section lofted where an inward angle moves its points farther than the radius of its tightest curve, so that the surface would fold over itself? | Blocking IP-OML-117 |
 | OQ-DES-OML104 | Along a span from a square corner to a round one, where does the corner become smooth: at once, only at the round station, or at a place the designer sets? | Not blocking |
 | OQ-DES-OML106 | How does a corner patch collapsed at a square corner, facing a round one at the next station, take second derivatives whose parts along the body differ between its two sides? | Blocking IP-OML-121 |
+| OQ-DES-OML107 | How is a rounded corner lofted where its two sides move by different amounts and the corner is too small for today's spread, which makes it stand proud of the side and leaves a hollow beside it? | Not blocking |
 
 ### OQ-DES-OML1 — Which cross-section types the OML supports, and what each becomes — RESOLVED 2026-11-29
 
@@ -16427,13 +16428,225 @@ section rises past the top's line far from $C$, by 0.45 mm (1), 0.70 mm (2) and 
 the corner spread: near the top's edge the patch's curves take the top's outward angle along normals
 that lean toward the side, while the side moves inward. Today's construction does the same between
 two round corners, by 1.76 mm at 10 mm on a span from a 2 mm corner to a 10 mm one at the same
-angles, and not at all with equal radii or equal angles.
+angles, and not at all with equal angles or with 10 mm corners at both stations. Equal radii do not
+prevent it: two 2 mm corners at those angles stand proud as well. Its cause, and the alternatives
+for it, are [OQ-DES-OML107](#open-questions).
 
 Not measured: the blank body (a round station, a square one with its top and bottom set at −5°, and
 an 80 mm square, everything else blank), whose solve in the study's build failed on a radius-zero
 arc; alternative 3 on blank controls, which was not built. The data:
 [oml106_collapsed_corner.csv](../data/oml106_collapsed_corner.csv) (every span and alternative) and
 [oml106_fold_section.csv](../data/oml106_fold_section.csv) (the 1 mm sections in the figure).
+
+### OQ-DES-OML107 — How a small rounded corner is lofted between sides that move by different amounts — OPEN
+
+**Problem**
+
+*Stations, sides and their controls.* The body is defined by *stations*, cross-sections set at
+places along it, and the surface between two neighboring stations (a *span*) is lofted from them. A
+`rounded_rectangle` section has four straight *sides*, the top, the bottom and the two sides proper,
+joined by *corners* that are quarter circles of radius $r$. At each station the designer sets, for
+each side, the *angle* θ at which the surface leaves it (negative narrows the body), a *strength*
+$S$ and a *curvature* $K$. With ℓ the span's length scale, $\hat{\mathbf{p}}$ the direction along
+the body and $\hat{\mathbf{n}}$ the outline's outward normal at a point, they give each point a
+first and a second derivative along the body,
+
+$$
+\mathbf{D} = \ell S(\cos\theta\,\hat{\mathbf{p}} + \sin\theta\,\hat{\mathbf{n}}), \qquad
+\mathbf{E} = \ell K(\cos\theta\,\hat{\mathbf{n}} - \sin\theta\,\hat{\mathbf{p}}).
+$$
+
+Their parts along $\hat{\mathbf{n}}$, $\ell S\sin\theta$ and $\ell K\cos\theta$, are the side's
+*normal parts*: they move the section outward or inward as the surface leaves the station.
+
+*Today's rule across a corner.* Where a corner's two sides carry different controls, each
+coefficient is blended across the corner by the quintic $g(\psi) = 10\psi^3 - 15\psi^4 + 6\psi^5$
+in the arc's own parameter ψ, 0 at the side and 1 at the top, and applied along each point's own
+normal (§3.3, decided under OQ-DES-OML11). So each point of the corner moves along its own normal
+by an amount that runs smoothly from the side's motion to the top's.
+
+*What that does to a small corner.* Take one place along the span. Before the controls act, the
+stations' blend puts the corner on an arc of radius $r$ about a center $C$. The controls move each
+point along its own normal $\hat{\mathbf{n}}(\varphi)$, at the angle φ from the side's normal, by
+an amount $m(\varphi)$, so the corner becomes the curve
+
+$$
+\mathbf{q}(\varphi) = C + R(\varphi)\,\hat{\mathbf{n}}(\varphi), \qquad R(\varphi) = r + m(\varphi),
+$$
+
+a curve given by its distance $R$ from $C$ at each angle. (The parts along the body shift where a
+plane across the body cuts it, a smaller effect, which the measurements below include.) Such a
+curve turns the way a convex outline turns, and has no hollow, exactly where
+
+$$
+R^2 + 2R'^2 - R\,R'' \ge 0 ,
+$$
+
+the primes being derivatives in φ. Today $m$ runs from the side's motion $m_a$ to the top's $m_b$
+by $g$, so $R'' \approx (m_b - m_a)\,g''(\psi)\,(2/\pi)^2$. Since $g''$ peaks at $10/\sqrt{3}
+\approx 5.77$ a fifth of the way round, $R''$ reaches about $2.34\,(m_b - m_a)$. Where the corner
+is small beside that difference, $R R''$ wins: the corner turns the wrong way next to the side,
+stands proud of it, and leaves a hollow in the section beside it. Where the two motions are equal,
+$R''$ is zero and nothing hollows, however small the corner.
+
+The *depth* of a hollow, as measured here, is how far a point of the section lies inside the
+smallest convex outline around it (its convex hull, taken with the body's axis): zero for a section
+that never turns the wrong way.
+
+*Worked example.* A 50 mm span from a 100 mm square with 2 mm corners to an 80 mm square with
+10 mm corners. The top and bottom leave level (θ = 0°) and the sides at −15°, with strength 1 and
+curvature 0 at both stations; ℓ = 50.99 mm. A fifth of the way along, in the loft's own parameter
+(about 10 mm on), the quintic Hermite blend between the stations gives:
+
+| Quantity | Value |
+| --- | --- |
+| the corner's radius from the stations' blend, $r$ | 2.46 mm |
+| the sides' motion, $m_a = \ell\sin(-15°) \times 0.142$ (the two first-derivative weights) | −1.88 mm |
+| the top's motion, $m_b$ | 0 |
+
+Ten degrees round from the side, $R$ = 0.61 mm, $R'$ = 0.41 mm and $R''$ = 3.84 mm, so
+$R^2 + 2R'^2 - R R''$ = 0.37 + 0.34 − 2.35 = −1.64 mm². The corner turns the wrong way from 1° to
+20° round from the side, its curvature falling to −5.6 mm⁻¹. Cut by the plane 10 mm along the body,
+the built surface has a hollow 0.53 mm deep, with a bend of radius 0.22 mm at its edge. With 10 mm
+corners at both stations, $R$ is about 8.1 mm at the same place and the test passes. OpenVSP 3.50.5,
+building the same definition, leaves a hollow of 0.17 mm, because it splines the four sides' angles
+around the whole section and so bows its sides.
+
+![a small corner between sides that move differently: today's corner standing proud of the side, the carried corner, the curvature around both, and the body cut 10 mm along the span](img/oml_layout/corner_dent.svg)
+
+*What is affected.* Every corner between straight half sides (of a `rounded_rectangle` or a
+`spiral_rounded_rectangle`) whose two sides' normal parts differ, where the corner is small beside
+the difference. On 50 mm spans from a 100 mm square to an 80 mm one, today's construction leaves
+hollows of 0.40 to 1.41 mm that the loft builds without a message. Hollows of 1.67 to 2.0 mm came
+with an outline that runs backward (a fold), and the loft refuses those spans (OQ-DES-OML103). A
+circle's controls are spread over its whole quarter, and a square corner is a sharp point, so
+neither is affected. Today's nose sets the same controls on every side, and today's tail, whose
+last station's sides differ, has no hollow. A designer cannot see from the definition which spans
+hollow.
+
+*Posed 2026-12-28, found while measuring OQ-DES-OML106.*
+
+**Alternatives**
+
+1. **Kept as today.** Each point of the corner moves along its own normal by the quintic blend of
+   its sides' motions. A hollow section is built, and one that folds is refused.
+   *Benefits.* Nothing changes, and one rule holds at every corner. Where the corner is large beside
+   the difference, or the sides agree, there is no hollow.
+   *Drawbacks.* On the spans measured, hollows of 0.40 to 1.41 mm are built without a message, two
+   to three times OpenVSP's where the same definition was built in it, with bends of radius down to
+   0.22 mm beside the corner. Spans with a larger difference fold and are refused, though OpenVSP
+   builds them.
+   *Prerequisites.* None.
+2. **The corner carried.** Across a corner, each normal part is split into the mean of its two
+   sides', $\bar m = (m_a + m_b)/2$, applied along each point's own normal as today, and half their
+   difference, $\delta = (m_b - m_a)/2$, applied to the whole corner as the one fixed vector
+   $\delta(\hat{\mathbf{n}}_b - \hat{\mathbf{n}}_a)$, where $\hat{\mathbf{n}}_a$ and
+   $\hat{\mathbf{n}}_b$ are the side's and the top's normals. That vector moves the corner without
+   bending it. At every place along the span the corner is then a circle of radius $r + \bar m$
+   about the moved center $C + \delta(\hat{\mathbf{n}}_b - \hat{\mathbf{n}}_a)$, and it meets the
+   side at the side's own motion and the top at the top's. Each straight half side slides along
+   itself, from nothing at its middle to the corner's slide at its end. That leaves its line
+   unchanged and keeps the surface's derivatives continuous where it meets the corner. The parts
+   along the body and along the outline keep today's quintic. In the worked example: $\bar m$ =
+   −0.94 mm and δ = 0.94 mm, so the corner is a circle of radius 1.53 mm whose center has moved
+   0.94 mm toward the top and 0.94 mm in from the side.
+   *Benefits.* No hollow on any span measured, including those that fold today, and none on spiral
+   corners. Where the two sides' normal parts agree it is exactly today's construction. Bends are
+   gentler: in the worked example the largest curvature at 10 mm falls from 4.5 to 0.75 mm⁻¹. The
+   corner can turn the wrong way only where $r + \bar m < 0$, which is the fold OQ-DES-OML103
+   already poses, with the mean in place of each side's motion. It is exact: the mean is today's
+   form with a constant coefficient, the move is a fixed vector over the corner's own weight, and
+   the slide is of degree 1 in the half side's own parameter, so the patch's degree does not rise.
+   Its distance from OpenVSP's surface is within 0.005 mm of today's or closer, by up to 0.20 mm.
+   *Drawbacks.* Every corner whose sides' normal parts differ changes, hollow or not: by 0.19 to
+   1.9 mm on the spans measured, and by 0.92 mm on 10 mm corners at +10°/−25° that today hollows by
+   only 0.014 mm. Today's tail moves by up to 0.87 mm at its top corners, and there it leaves a
+   hollow of 0.011 mm that today's has not, from the parts along the body, which it still spreads.
+   It is a second construction beside the decided spread.
+   *Prerequisites.* None.
+3. **Carried only where today's would hollow.** Alternative 2 at a corner whose section, under
+   today's rule, turns the wrong way anywhere along the span (the test above, on the corner's exact
+   form), and today's rule elsewhere. The result decides, not the kind of section.
+   *Benefits.* Corners that do not hollow are exactly as today; hollow ones are as alternative 2.
+   *Drawbacks.* Two bodies either side of the limit differ by the whole change: the 10 mm corners
+   at +10°/−25°, which today hollows by 0.014 mm, would move by 0.92 mm, while a slightly gentler
+   pair would not move at all. Two rules to build, and a test to evaluate on every corner.
+   *Prerequisites.* The test, evaluated exactly on the corner's rational form over the span, which
+   has not been built.
+4. **Refused.** A span whose corner fails the test is refused, naming the stations and the corner.
+   *Benefits.* Nothing hollow is ever built, and nothing else changes.
+   *Drawbacks.* Small corners cannot narrow at differing angles that OpenVSP builds, among them the
+   worked example's 2 mm corners at 0° and −15°; the 0.014 mm case is refused as well.
+   *Prerequisites.* The test, as in alternative 3.
+
+**Recommendation**
+
+Alternative 2. The hollow comes from bending the difference between the two sides' motions into a
+corner too small to take it; alternative 2 never bends it, so it needs no test and no limit, and
+it leaves alone every corner whose sides agree. Its cost is that corners whose sides differ change
+even where they did not hollow, by up to 1.9 mm here and 0.87 mm on today's tail. Alternative 3
+avoids that only by making bodies jump at its limit.
+
+**Evidence**
+
+*2026-12-28.* Fourteen spans were built with the loft's own code, its construction of a corner's
+field replaced for the study: ten rounded rectangles and three spiral ones from a 100 mm square to
+an 80 mm one over 50 mm, and today's tail. Each was cut by planes across the body at 5, 10, 20, 30
+and 40 mm along it (on the tail at 10 to 90 mm), and each cut's hollow measured as defined above,
+with its largest curvature, its largest distance from today's cut and from OpenVSP 3.50.5's, and the
+loft's fold check. The ten plain spans were built as solids in FreeCAD 1.1.3. The depth of the
+hollow, 10 mm along the body:
+
+| Span: corners, top/sides, $K$ | Today | Alternative 2 | OpenVSP | Today folds | Alt. 2's largest move from today |
+| --- | --- | --- | --- | --- | --- |
+| 2 → 10 mm, +10°/−25°, 0 | 2.00 mm | 0 | 0.35 mm | yes | 1.90 mm |
+| 2 → 2 mm, +10°/−25°, 1 | 1.88 mm | 0 | — | yes | 1.74 mm |
+| 2 → 10 mm, +10°/−25°, 1 | 1.67 mm | 0 | 0.31 mm | yes | 1.80 mm |
+| spiral 2 → 10 mm, +10°/−25°, 1 | 1.41 mm | 0 | — | no | 1.53 mm |
+| 5 → 10 mm, +10°/−25°, 1 | 0.69 mm | 0 | 0.31 mm | no | 1.23 mm |
+| 2 → 10 mm, 0°/−15°, 0 (worked example) | 0.53 mm | 0 | 0.17 mm | no | 0.66 mm |
+| spiral 2 → 10 mm, 0°/−15°, 0 | 0.40 mm | 0 | — | no | 0.51 mm |
+| 10 → 10 mm, +10°/−25°, 1 | 0.014 mm | 0 | 0.31 mm | no | 0.92 mm |
+| 2 → 10 mm, +5°/−5°, 0 | 0.011 mm | 0 | 0.08 mm | no | 0.44 mm |
+| 2 → 10 mm, −2°/−5°, 0.5 | 0 | 0 | 0.03 mm | no | 0.19 mm |
+| 2 → 10 mm, −25° all round, 1 | 0 | 0 | 0.11 mm | yes, both | 0 |
+| spiral 2 → 10 mm, −25° all round, 1 | 0 | 0 | — | yes, both | 0 |
+| 10 → 10 mm, −25° all round, 1 | 0 | 0 | — | no | 0 |
+
+At the other four cuts alternative 2 left no hollow either. Where today's hollows, alternative 2's
+largest curvature is lower at every cut (in the worked example 0.75 against 4.5 mm⁻¹), and no span
+is more than 0.005 mm farther from OpenVSP's cut under alternative 2 than under today's; the
+largest distance falls by up to 0.20 mm (two 2 mm corners at +10°/−25°).
+
+Of the 20 plain solids, today's and alternative 2's, all were valid with 14 faces. FreeCAD's
+boolean checker found nothing on any of them except the span with −25° all round and 2 mm corners,
+which folds under both and which it flags under both. On the spans whose sides agree, alternative
+2's solid has exactly today's volume. The two spiral spans that do not fold, and today's tail, were
+also built through the export's own path under both constructions: all six solids were valid (22
+faces on the spirals, 14 on the tail) and clean under the checker, and the loft refused the spiral
+span with −25° all round under both, since it folds. The gaps between neighboring patches stayed at
+about 2 × 10⁻¹⁷ m.
+
+On today's tail, alternative 2 moves the top corners by up to 0.87 mm, 75 mm along, and the bottom
+ones by up to 0.10 mm, and changes the volume by 417 mm³, 0.07 %. It leaves a hollow of 0.011 mm at
+75 mm, where today's has none. The tail's top corners join a side at −12.5° with
+strength 0.83 to a top at 0° with strength 0.21, and alternative 2 still spreads their very
+different parts along the body by the quintic.
+
+Two other constructions were measured and not posed, since each changes geometry already decided:
+
+- *The normal parts blended along the two sides' fixed normals*, $(1-g)\,m_a\hat{\mathbf{n}}_a +
+  g\,m_b\hat{\mathbf{n}}_b$, instead of along each point's own. It brought the deepest hollows
+  down only to 0.67 and 1.24 mm, and it made a new one of 0.67 mm on the span with −25° all round,
+  where today's has none. It moved corners whose sides agree by up to 1.1 mm, which the decided spread
+  fixes.
+- *Every control spread over the whole quarter*, from one side's middle to the next, as on a
+  circle. It bows the straight sides, which §3.3 keeps straight ("each control is constant along
+  each straight side"), and left hollows of 0.03 to 0.86 mm, deeper than today's on some cuts.
+
+The data: [oml107_corner_dent.csv](../data/oml107_corner_dent.csv) (every span, construction and
+cut) and [oml107_dent_section.csv](../data/oml107_dent_section.csv) (the worked example's cut in
+the figure).
 
 ## Test Strategy
 

@@ -202,3 +202,42 @@ def test_collapsed_corner_section_read_from_the_data():
     a1, a2 = recs["A1"], recs["A2"]
     assert a1[0][0] > side_y + 1 and a1[-1][1] > top_z + 1
     assert a2[0][0] <= side_y + 0.01 and a2[-1][1] <= top_z + 0.01
+
+
+def test_corner_dent_worked_example_motions():
+    """OQ-DES-OML107's worked example a fifth of the way along: the blended corner of 2.46 mm, the
+    sides moved in 1.88 mm and the level top not at all."""
+    r, _ = ds.dent_base()
+    assert r == pytest.approx(2.4634, abs=1e-4)
+    assert ds.dent_motion_mm(ds.DENT_SIDE_DEG) == pytest.approx(-1.8751, abs=1e-4)
+    assert ds.dent_motion_mm(ds.DENT_TOP_DEG) == pytest.approx(0.0)
+
+
+def test_corner_dent_today_dents_and_carried_is_a_circle():
+    """Today's corner meets the sides where they end, and its curvature turns negative; the carried
+    corner is one circle of radius r plus the mean motion about the moved center, meeting the sides
+    at its ends with the sides' own directions."""
+    r, _ = ds.dent_base()
+    side, top = ds.dent_motion_mm(ds.DENT_SIDE_DEG), ds.dent_motion_mm(ds.DENT_TOP_DEG)
+    today = ds.dent_corner(False, 2001)
+    assert today[0] == pytest.approx([r + side, 0.0])
+    assert today[-1] == pytest.approx([0.0, r + top])
+    assert ds.signed_curvature_per_mm(today)[5:-5].min() < -5.0
+    half = (top - side) / 2
+    carried = ds.dent_corner(True, 2001)
+    radii = np.hypot(carried[:, 0] + half, carried[:, 1] - half)
+    assert radii == pytest.approx(r + (side + top) / 2)
+    assert carried[0] == pytest.approx([r + side, half])
+    assert carried[-1] == pytest.approx([-half, r + top])
+    assert ds.signed_curvature_per_mm(carried)[5:-5].min() > 0
+
+
+def test_corner_dent_section_read_from_the_data():
+    """Today's cut stands proud of its side (reaching past where the side runs); the carried
+    corner's does not; all three constructions are there."""
+    recs = ds.dent_section(ds.data.rows(ds.DATA_DIR / "oml107_dent_section.csv"))
+    assert set(recs) == {"today", "carried", "openvsp"}
+    side_y = recs["carried"][-1][0]
+    assert recs["today"][-1][0] == pytest.approx(side_y, abs=0.01)
+    assert max(y for y, _ in recs["today"]) > side_y + 0.4
+    assert max(y for y, _ in recs["carried"]) <= side_y + 1e-3

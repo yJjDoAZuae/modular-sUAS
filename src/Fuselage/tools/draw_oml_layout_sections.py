@@ -12,6 +12,9 @@
   * `collapsed_corner.svg` (OQ-DES-OML106) -- a corner patch collapsed at a square corner facing a
     rounded one: what its curves take at the point under each alternative, and its section near the
     point, from `doc/data/oml106_fold_section.csv`.
+  * `corner_dent.svg` (OQ-DES-OML107) -- a small rounded corner between sides that move
+    differently: today's corner standing proud of the side, the carried corner, the curvature
+    around both, and the body's true cut from `doc/data/oml107_dent_section.csv`.
   * `general_section_types.svg` (OQ-DES-OML72) -- OpenVSP's general fuselage, file and
     pilot-view sections, sampled from OpenVSP.
   * `rounded_joint.svg` (OQ-DES-OML73) -- OpenVSP's round of a joint between two curved
@@ -638,6 +641,194 @@ def fig_collapsed_corner(out: Path) -> Path:
     return svg.save(out, "collapsed_corner.svg")
 
 
+# ---------------------------------------------------------------- OML107
+#: OQ-DES-OML107's worked example: a 50 mm span from a 100 mm square with 2 mm corners to an 80 mm
+#: square with 10 mm corners; the top and bottom leave level, the sides at -15 deg, curvature 0.
+DENT_HALF_MM = (50.0, 40.0)
+DENT_RADIUS_MM = (2.0, 10.0)
+DENT_TOP_DEG = 0.0
+DENT_SIDE_DEG = -15.0
+#: Where along the span panels A to C are drawn, in the loft's own parameter (about 10 mm on).
+DENT_AT = 0.2
+#: Panel C's curvature range (1/mm).
+DENT_CURVATURE_RANGE = (-6.0, 2.0)
+#: The window of panel D, the measured cut 10 mm along the body: (y, z) ranges in mm.
+DENT_WINDOW_MM = ((43.0, 50.0), (43.0, 50.0))
+
+
+def dent_motion_mm(theta_deg: float, at: float = DENT_AT) -> float:
+    """How far a straight side has moved along its outward normal at `at` of the way along the
+    worked example's span, beyond where the stations' blend puts it: l sin(theta) times the quintic
+    Hermite's two first-derivative weights (the same angle at both stations, curvature 0)."""
+    h = _hermite5(np.array(at))
+    return sharp_length_mm() * math.sin(math.radians(theta_deg)) * float(h[1] + h[4])
+
+
+def dent_base(at: float = DENT_AT) -> tuple[float, float]:
+    """The stations' blend at `at` without the controls: the corner's radius and its center's
+    distance from the axis along each side's normal (mm)."""
+    h = _hermite5(np.array(at))
+    r = float(h[0] * DENT_RADIUS_MM[0] + h[5] * DENT_RADIUS_MM[1])
+    c = float(
+        sum(
+            w * (half - rad)
+            for w, half, rad in zip((h[0], h[5]), DENT_HALF_MM, DENT_RADIUS_MM, strict=True)
+        )
+    )
+    return r, c
+
+
+def corner_arc_param(psi: np.ndarray) -> np.ndarray:
+    """The unit directions (side normal, top normal) of a quarter circle's rational quadratic at its
+    own parameter psi, from the side's normal (psi 0) to the top's (psi 1)."""
+    w1 = math.sqrt(0.5)
+    b0, b1, b2 = (1 - psi) ** 2, 2 * psi * (1 - psi) * w1, psi**2
+    den = b0 + b1 + b2
+    return np.column_stack([(b0 + b1) / den, (b1 + b2) / den])
+
+
+def dent_corner(carried: bool, count: int = 401, at: float = DENT_AT) -> np.ndarray:
+    """The corner of the worked example's section at `at`, relative to the blended corner's center,
+    in (along the side's normal, along the top's): today, each point moved along its own normal by
+    the sides' motions spread by the quintic in psi; carried, the mean along the normal and half the
+    difference as a move of the whole corner, so it stays a circle."""
+    r, _ = dent_base(at)
+    side, top = dent_motion_mm(DENT_SIDE_DEG, at), dent_motion_mm(DENT_TOP_DEG, at)
+    psi = np.linspace(0.0, 1.0, count)
+    n = corner_arc_param(psi)
+    if carried:
+        half = (top - side) / 2
+        return np.array([-half, half]) + (r + (side + top) / 2) * n
+    g = np.array([smoothstep(p) for p in psi])
+    return (r + side + (top - side) * g)[:, None] * n
+
+
+def signed_curvature_per_mm(pts: np.ndarray) -> np.ndarray:
+    """The curvature of a polyline, positive where it turns the way a convex outline does going from
+    the side to the top (counterclockwise in (side normal, top normal)), negative where it is hollow."""
+    d1 = np.gradient(pts, axis=0)
+    d2 = np.gradient(d1, axis=0)
+    return (d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]) / np.hypot(d1[:, 0], d1[:, 1]) ** 3
+
+
+def corner_angle_deg(pts: np.ndarray, center: tuple[float, float] = (0.0, 0.0)) -> np.ndarray:
+    return np.degrees(np.arctan2(pts[:, 1] - center[1], pts[:, 0] - center[0]))
+
+
+def dent_section(recs: list[dict[str, str]]) -> dict[str, list[tuple[float, float]]]:
+    """From oml107_dent_section.csv: each construction's quadrant section (y, z) in mm."""
+    out: dict[str, list[tuple[float, float]]] = {}
+    for r in recs:
+        out.setdefault(r["series"], []).append((float(r["y_mm"]), float(r["z_mm"])))
+    return out
+
+
+def fig_corner_dent(out: Path) -> Path:
+    svg = _page(900, 1030, "A small corner between sides that move differently")
+    r, _ = dent_base()
+    side, top = dent_motion_mm(DENT_SIDE_DEG), dent_motion_mm(DENT_TOP_DEG)
+    k = 46.0  # page units per mm
+    lim = (-3.2, 3.6)
+
+    def corner_panel(ox: float, title: str, carried: bool) -> None:
+        cx, cy = ox + k * -lim[0], 96 + k * lim[1]
+
+        def page(y: float, z: float) -> tuple[float, float]:
+            return (cx + k * y, cy - k * z)
+
+        svg.text((ox, 72), title, "klbl")
+        # the stations' blend alone: its corner and its two sides, dashed
+        svg.path([page(*p) for p in r * corner_arc_param(np.linspace(0, 1, 60))], "ink dash")
+        svg.line(page(r, 0.0), page(r, lim[0]), "ink dash")
+        svg.line(page(0.0, r), page(lim[0], r), "ink dash")
+        # the sides as moved: the right side in by its motion, the top by its own
+        # where the straight sides end: at the corner's ends, slid along by the move under B
+        reach = (top - side) / 2 if carried else 0.0
+        svg.line(page(r + side, reach), page(r + side, lim[0]), "red thick")
+        svg.line(page(-reach, r + top), page(lim[0], r + top), "teal thick")
+        pts = dent_corner(carried)
+        svg.path([page(*p) for p in pts], ("teal" if carried else "purple") + " thick")
+        svg.dot(page(0.0, 0.0), "dotk", 3)
+        svg.text((page(0.0, 0.0)[0] - 8, page(0.0, 0.0)[1] + 16), "C", "klbl", "end")
+        if carried:
+            half = (top - side) / 2
+            moved = page(-half, half)
+            svg.arrow(page(0.0, 0.0), moved, "teal", 6)
+            svg.dot(moved, "dotk", 3)
+            svg.text((moved[0] - 6, moved[1] - 8), "C moved", "plbl", "end")
+        else:
+            for psi in (0.0, 0.25, 0.5, 0.75):
+                n = corner_arc_param(np.array([psi]))[0]
+                a = page(*(r * n))
+                b = page(*((r + side + (top - side) * smoothstep(psi)) * n))
+                if math.dist(a, b) > 6:
+                    svg.arrow(a, b, "purple", 6)
+        svg.text((page(r + side, 0.0)[0] + 6, page(0, lim[0])[1] - 10), "side", "gclbl")
+        svg.text((page(lim[0], 0)[0] + 4, page(0.0, r + top)[1] - 6), "top", "plbl")
+
+    corner_panel(40, "A. Today: each point moves along its own normal", False)
+    corner_panel(480, "B. Carried: the mean along the normal, the corner moved", True)
+    svg.notes(
+        (40, 440),
+        ("The worked example's corner a fifth of the way along the span, about 10 mm on, in mm from the",
+         "blended corner's center C. Dashed: where the stations' blend alone puts the outline, a corner of",
+         f"radius {r:.2f} mm. The side has moved in by {-side:.2f} mm, the top not at all (red, teal). A: today",
+         "each point of the corner moves along its own normal (arrows) by the sides' motions spread by the",
+         "quintic, too fast for the small corner: it stands proud of the side and leaves a hollow. B: the",
+         f"mean, {(side + top) / 2:.2f} mm, along the normal and the rest as a move of the whole corner: a circle of",
+         f"radius {r + (side + top) / 2:.2f} mm meeting both sides."),
+        step=16,
+    )  # fmt: skip
+
+    svg.text((40, 586), "C. Curvature around the corner; below zero the outline is hollow", "klbl")
+    plot = Axes(svg, (90, 616, 300, 230), (0.0, 90.0), DENT_CURVATURE_RANGE)
+    plot.axes((0, 30, 60, 90), np.arange(DENT_CURVATURE_RANGE[0], DENT_CURVATURE_RANGE[1] + 1, 1),
+              "angle around the corner from the side (deg)", "curvature (1/mm)")  # fmt: skip
+    plot.level(0.0, "rule")
+    for carried, cls, lcls, at_deg, dy in (
+        (False, "purple", "nclbl", 36, 22),
+        (True, "teal", "plbl", 60, -10),
+    ):
+        pts = dent_corner(carried, 2001)
+        centre = (-(top - side) / 2, (top - side) / 2) if carried else (0.0, 0.0)
+        ang, kap = corner_angle_deg(pts, centre), signed_curvature_per_mm(pts)
+        inside = (ang > 0.2) & (ang < 89.8)
+        plot.series(ang[inside], kap[inside], f"{cls} thick")
+        at = int(np.argmin(abs(ang - at_deg)))
+        svg.text((plot.x(at_deg), plot.y(float(kap[at])) + dy),
+                 "carried" if carried else "today", lcls)  # fmt: skip
+
+    recs = dent_section(data.rows(DATA_DIR / "oml107_dent_section.csv"))
+    svg.text((500, 586), "D. The body cut 10 mm along the span (mm)", "klbl")
+    (y0, y1), (z0, z1) = DENT_WINDOW_MM
+    cut = Axes(svg, (530, 616, 230, 230), (y0, y1), (z0, z1))
+    cut.axes(np.arange(y0, y1 + 0.5, 1), np.arange(z0, z1 + 0.5, 1), "y, toward the side",
+             "z, toward the top")  # fmt: skip
+    for name, cls in (
+        ("openvsp", "ink dash"),
+        ("today", "purple thick"),
+        ("carried", "teal thick"),
+    ):
+        shown = [p for p in recs[name] if y0 <= p[0] <= y1 and z0 <= p[1] <= z1]
+        cut.series([p[0] for p in shown], [p[1] for p in shown], cls)
+    for i, (cls, caption) in enumerate(
+        (("purple thick", "today"), ("teal thick", "carried"), ("ink dash", "OpenVSP"))
+    ):
+        y = 640 + 22 * i
+        svg.line((780, y), (806, y), cls)
+        svg.text((812, y + 4), caption, "lbl")
+    svg.notes(
+        (40, 926),
+        ("C: today's curvature turns negative from 1 to 20 degrees round from the side, where the corner",
+         "stands proud, down to -5.6 per mm; the carried corner keeps one curvature, 1/radius. D: the true",
+         "cut through the built surfaces, read from oml107_dent_section.csv: today's hollow is 0.53 mm deep,",
+         "the carried corner has none, and OpenVSP's top and side bow (0.17 mm), since it splines the",
+         "sides' angles around the whole section."),
+        step=16,
+    )  # fmt: skip
+    return svg.save(out, "corner_dent.svg")
+
+
 # ---------------------------------------------------------------- OML72, OML73
 #: OpenVSP's general fuselage defaults: each handle's strength.
 GENERAL_STRENGTH = 0.83
@@ -1245,6 +1436,7 @@ FIGURES = (
     fig_sharp_point_second_derivative,
     fig_sharp_point_stress,
     fig_collapsed_corner,
+    fig_corner_dent,
     fig_direct_corner_edge,
     fig_general_section_types,
     fig_rounded_joint,

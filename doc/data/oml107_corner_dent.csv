@@ -1,0 +1,298 @@
+# OQ-DES-OML107: rounded corners between sides that move by different amounts. Every span but the
+# tail's runs 50 mm from a 100 mm square to an 80 mm square, with the corner radii, the top/bottom and
+# side angles (deg) and the curvature K given in the case; strength 1, the same controls at both
+# stations. construction: today, each corner point moved along its own normal by the sides' controls
+# spread by the quintic (section 3.3); carried, the normal parts' mean along the normal and half their
+# difference as a move of the whole corner, half sides sliding along themselves; fixed, the normal
+# parts blended along the two sides' fixed normals; whole, every control spread over the whole quarter
+# as on a circle; openvsp, OpenVSP 3.50.5's surface of the same definition. fixed and whole were
+# measured and not posed (see the open question). x_mm: where the body is cut, from the first station.
+# depth_mm: how far the +y, +z quadrant's section lies inside its convex hull with the axis (0 where it
+# never turns the wrong way). moved_mm: largest distance of the section from today's. kmax_per_mm: the
+# section's largest curvature. from_openvsp_mm: largest distance of the section from OpenVSP's.
+# folds: the loft's fold check on the span. fc_valid, fc_check: the solid built by freecadcmd 1.1.3
+# (BRepCheck, and the boolean checker's self-intersection test: clean or flagged). Spiral cases use
+# spiral_rounded_rectangle with transitions as long as the arc radius; the tail case is
+# src/Fuselage/oml/tail.toml, its quadrant given in the case; the spiral and tail solids were built
+# through net.control_net, the export's own path, and the loft refuses the spiral span that folds.
+case,construction,x_mm,depth_mm,moved_mm,kmax_per_mm,from_openvsp_mm,folds,fc_valid,fc_check
+"2 to 10 mm corners, top +10, sides -25, K 1",today,5,1.0291,0,1.279,1.4773,true,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 1",today,10,1.6669,0,0.7406,2.1156,true,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 1",today,20,0.0201,0,0.2567,1.5223,true,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 1",today,30,0.0,0,0.1633,1.5327,true,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 1",today,40,0.001,0,0.1409,1.9349,true,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 1",carried,5,0.0,1.1121,0.6704,1.4773,false,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 1",carried,10,0.0,1.7991,0.4808,2.0711,false,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 1",carried,20,0.0,0.4584,0.2173,1.3468,false,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 1",carried,30,0.0,0.419,0.1361,1.3128,false,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 1",carried,40,0.0,0.9424,0.0995,1.6832,false,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 1",whole,5,0.4062,1.3643,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 1",whole,10,0.6119,2.1645,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 1",whole,20,0.5211,1.9325,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 1",whole,30,0.8519,0.6776,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 1",whole,40,0.5775,1.5181,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 1",fixed,5,0.4131,0.822,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 1",fixed,10,0.6663,1.3328,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 1",fixed,20,0.0,0.5796,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 1",fixed,30,0.0,0.7795,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 1",fixed,40,0.0,1.0017,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 1",openvsp,5,0.2246,,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 1",openvsp,10,0.3135,,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 1",openvsp,20,0.1493,,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 1",openvsp,30,0.1116,,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 1",openvsp,40,0.2216,,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",today,5,1.1505,0,1.0499,1.5731,true,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 0",today,10,1.9952,0,0.9172,2.278,true,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 0",today,20,0.0999,0,0.4197,1.4884,true,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 0",today,30,0.0,0,0.1833,1.4797,true,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 0",today,40,0.0043,0,0.1477,1.8134,true,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 0",carried,5,0.0,1.2053,0.8566,1.5734,false,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 0",carried,10,0.0,1.8961,0.8514,2.2832,false,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 0",carried,20,0.0,0.6465,0.2776,1.3012,false,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 0",carried,30,0.0,0.4487,0.1349,1.212,false,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 0",carried,40,0.0,0.9297,0.1006,1.5569,false,true,clean
+"2 to 10 mm corners, top +10, sides -25, K 0",whole,5,0.4134,1.3801,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",whole,10,0.6186,2.1596,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",whole,20,0.5251,1.964,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",whole,30,0.8572,0.6091,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",whole,40,0.5729,1.4547,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",fixed,5,0.6041,0.8624,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",fixed,10,1.235,1.4137,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",fixed,20,0.0,0.3444,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",fixed,30,0.0,0.4104,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",fixed,40,0.0,0.8304,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",openvsp,5,0.2387,,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",openvsp,10,0.3494,,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",openvsp,20,0.1923,,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",openvsp,30,0.1466,,,,,,
+"2 to 10 mm corners, top +10, sides -25, K 0",openvsp,40,0.2409,,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",today,5,0.0,0,4.373,0.468,true,true,flagged
+"2 to 10 mm corners, top and sides -25, K 1",today,10,0.0,0,4.942,0.5349,true,true,flagged
+"2 to 10 mm corners, top and sides -25, K 1",today,20,0.0,0,0.2557,0.3351,true,true,flagged
+"2 to 10 mm corners, top and sides -25, K 1",today,30,0.0,0,0.0994,0.7537,true,true,flagged
+"2 to 10 mm corners, top and sides -25, K 1",today,40,0.0,0,0.0756,0.5971,true,true,flagged
+"2 to 10 mm corners, top and sides -25, K 1",carried,5,0.0,0.0,4.373,0.468,true,true,flagged
+"2 to 10 mm corners, top and sides -25, K 1",carried,10,0.0,0.0,4.942,0.5349,true,true,flagged
+"2 to 10 mm corners, top and sides -25, K 1",carried,20,0.0,0.0,0.2557,0.3351,true,true,flagged
+"2 to 10 mm corners, top and sides -25, K 1",carried,30,0.0,0.0,0.0994,0.7537,true,true,flagged
+"2 to 10 mm corners, top and sides -25, K 1",carried,40,0.0,0.0,0.0756,0.5971,true,true,flagged
+"2 to 10 mm corners, top and sides -25, K 1",whole,5,0.0,0.0,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",whole,10,0.0,0.0,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",whole,20,0.0,0.0,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",whole,30,0.0,0.0,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",whole,40,0.0,0.0,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",fixed,5,0.405,0.542,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",fixed,10,0.6749,0.7255,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",fixed,20,0.0,0.1617,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",fixed,30,0.0,0.8365,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",fixed,40,0.0,1.1126,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",openvsp,5,0.1067,,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",openvsp,10,0.1139,,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",openvsp,20,0.0217,,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",openvsp,30,0.0,,,,,,
+"2 to 10 mm corners, top and sides -25, K 1",openvsp,40,0.0,,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",today,5,0.0,0,0.145,1.2119,false,true,clean
+"10 to 10 mm corners, top +10, sides -25, K 1",today,10,0.0143,0,0.1564,1.774,false,true,clean
+"10 to 10 mm corners, top +10, sides -25, K 1",today,20,0.0,0,0.118,0.9538,false,true,clean
+"10 to 10 mm corners, top +10, sides -25, K 1",today,30,0.0,0,0.114,1.0625,false,true,clean
+"10 to 10 mm corners, top +10, sides -25, K 1",today,40,0.0,0,0.1312,1.8495,false,true,clean
+"10 to 10 mm corners, top +10, sides -25, K 1",carried,5,0.0,0.4962,0.1062,1.1972,false,true,clean
+"10 to 10 mm corners, top +10, sides -25, K 1",carried,10,0.0,0.9073,0.1039,1.75,false,true,clean
+"10 to 10 mm corners, top +10, sides -25, K 1",carried,20,0.0,0.4158,0.0975,0.8807,false,true,clean
+"10 to 10 mm corners, top +10, sides -25, K 1",carried,30,0.0,0.3697,0.0962,0.9933,false,true,clean
+"10 to 10 mm corners, top +10, sides -25, K 1",carried,40,0.0,0.9228,0.0928,1.6319,false,true,clean
+"10 to 10 mm corners, top +10, sides -25, K 1",whole,5,0.3238,1.0954,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",whole,10,0.4884,1.6509,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",whole,20,0.2932,1.0859,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",whole,30,0.3174,0.9214,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",whole,40,0.4612,1.5766,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",fixed,5,0.0,0.2086,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",fixed,10,0.0,0.5526,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",fixed,20,0.0,0.4437,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",fixed,30,0.0,0.7203,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",fixed,40,0.0,0.9793,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",openvsp,5,0.2092,,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",openvsp,10,0.3065,,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",openvsp,20,0.1494,,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",openvsp,30,0.1116,,,,,,
+"10 to 10 mm corners, top +10, sides -25, K 1",openvsp,40,0.2216,,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",today,5,0.1716,0,0.3413,1.3893,false,true,clean
+"5 to 10 mm corners, top +10, sides -25, K 1",today,10,0.6881,0,0.5582,1.977,false,true,clean
+"5 to 10 mm corners, top +10, sides -25, K 1",today,20,0.0,0,0.1801,1.2629,false,true,clean
+"5 to 10 mm corners, top +10, sides -25, K 1",today,30,0.0,0,0.1409,1.3142,false,true,clean
+"5 to 10 mm corners, top +10, sides -25, K 1",today,40,0.0003,0,0.1372,1.8936,false,true,clean
+"5 to 10 mm corners, top +10, sides -25, K 1",carried,5,0.0,0.6686,0.2244,1.3841,false,true,clean
+"5 to 10 mm corners, top +10, sides -25, K 1",carried,10,0.0,1.2312,0.2037,1.9825,false,true,clean
+"5 to 10 mm corners, top +10, sides -25, K 1",carried,20,0.0,0.4206,0.1489,1.1201,false,true,clean
+"5 to 10 mm corners, top +10, sides -25, K 1",carried,30,0.0,0.3829,0.1177,1.1453,false,true,clean
+"5 to 10 mm corners, top +10, sides -25, K 1",carried,40,0.0,0.9337,0.0969,1.6639,false,true,clean
+"5 to 10 mm corners, top +10, sides -25, K 1",whole,5,0.3771,1.2807,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",whole,10,0.5646,1.9706,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",whole,20,0.407,1.5294,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",whole,30,0.5644,0.7374,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",whole,40,0.5095,1.5395,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",fixed,5,0.0,0.4398,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",fixed,10,0.0089,0.933,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",fixed,20,0.0,0.5083,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",fixed,30,0.0,0.7564,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",fixed,40,0.0,0.9929,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",openvsp,5,0.2226,,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",openvsp,10,0.3135,,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",openvsp,20,0.1493,,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",openvsp,30,0.1116,,,,,,
+"5 to 10 mm corners, top +10, sides -25, K 1",openvsp,40,0.2216,,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",today,5,0.1901,0,1.6626,0.7278,false,true,clean
+"2 to 10 mm corners, top 0, sides -15, K 0",today,10,0.5274,0,4.5125,1.0476,false,true,clean
+"2 to 10 mm corners, top 0, sides -15, K 0",today,20,0.0,0,0.3599,0.8562,false,true,clean
+"2 to 10 mm corners, top 0, sides -15, K 0",today,30,0.0,0,0.1546,0.9245,false,true,clean
+"2 to 10 mm corners, top 0, sides -15, K 0",today,40,0.0,0,0.1232,0.881,false,true,clean
+"2 to 10 mm corners, top 0, sides -15, K 0",carried,5,0.0,0.4269,0.7207,0.7275,false,true,clean
+"2 to 10 mm corners, top 0, sides -15, K 0",carried,10,0.0,0.6566,0.7459,1.0475,false,true,clean
+"2 to 10 mm corners, top 0, sides -15, K 0",carried,20,0.0,0.3943,0.2646,0.7869,false,true,clean
+"2 to 10 mm corners, top 0, sides -15, K 0",carried,30,0.0,0.3499,0.1284,0.8114,false,true,clean
+"2 to 10 mm corners, top 0, sides -15, K 0",carried,40,0.0,0.443,0.0973,0.798,false,true,clean
+"2 to 10 mm corners, top 0, sides -15, K 0",whole,5,0.1728,0.5939,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",whole,10,0.2668,0.9512,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",whole,20,0.223,0.8497,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",whole,30,0.3504,0.2545,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",whole,40,0.2414,0.6255,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",fixed,5,0.0364,0.1984,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",fixed,10,0.2856,0.4442,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",fixed,20,0.0,0.0903,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",fixed,30,0.0,0.2358,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",fixed,40,0.0,0.3893,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",openvsp,5,0.1218,,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",openvsp,10,0.1727,,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",openvsp,20,0.0964,,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",openvsp,30,0.0512,,,,,,
+"2 to 10 mm corners, top 0, sides -15, K 0",openvsp,40,0.0845,,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",today,5,0.0,0,0.7136,0.4142,false,true,clean
+"2 to 10 mm corners, top +5, sides -5, K 0",today,10,0.0107,0,0.6324,0.7144,false,true,clean
+"2 to 10 mm corners, top +5, sides -5, K 0",today,20,0.0,0,0.277,0.768,false,true,clean
+"2 to 10 mm corners, top +5, sides -5, K 0",today,30,0.0,0,0.1554,0.7214,false,true,clean
+"2 to 10 mm corners, top +5, sides -5, K 0",today,40,0.0,0,0.1266,0.5544,false,true,clean
+"2 to 10 mm corners, top +5, sides -5, K 0",carried,5,0.0,0.3472,0.4841,0.4046,false,true,clean
+"2 to 10 mm corners, top +5, sides -5, K 0",carried,10,0.0,0.4369,0.4082,0.6836,false,true,clean
+"2 to 10 mm corners, top +5, sides -5, K 0",carried,20,0.0,0.3712,0.2212,0.7224,false,true,clean
+"2 to 10 mm corners, top +5, sides -5, K 0",carried,30,0.0,0.3538,0.1337,0.6395,false,true,clean
+"2 to 10 mm corners, top +5, sides -5, K 0",carried,40,0.0,0.4029,0.1047,0.45,false,true,clean
+"2 to 10 mm corners, top +5, sides -5, K 0",whole,5,0.1122,0.3832,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",whole,10,0.175,0.6219,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",whole,20,0.1477,0.5475,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",whole,30,0.2245,0.1619,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",whole,40,0.1593,0.4059,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",fixed,5,0.0,0.1008,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",fixed,10,0.0,0.195,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",fixed,20,0.0,0.0642,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",fixed,30,0.0,0.1001,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",fixed,40,0.0,0.1369,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",openvsp,5,0.0563,,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",openvsp,10,0.0838,,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",openvsp,20,0.0484,,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",openvsp,30,0.0468,,,,,,
+"2 to 10 mm corners, top +5, sides -5, K 0",openvsp,40,0.0792,,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",today,5,0.0,0,0.6389,0.1847,false,true,clean
+"2 to 10 mm corners, top -2, sides -5, K 0.5",today,10,0.0,0,0.5385,0.2715,false,true,clean
+"2 to 10 mm corners, top -2, sides -5, K 0.5",today,20,0.0,0,0.2153,0.6209,false,true,clean
+"2 to 10 mm corners, top -2, sides -5, K 0.5",today,30,0.0,0,0.1248,0.6145,false,true,clean
+"2 to 10 mm corners, top -2, sides -5, K 0.5",today,40,0.0,0,0.1035,0.3072,false,true,clean
+"2 to 10 mm corners, top -2, sides -5, K 0.5",carried,5,0.0,0.1197,0.5313,0.1505,false,true,clean
+"2 to 10 mm corners, top -2, sides -5, K 0.5",carried,10,0.0,0.1873,0.431,0.2646,false,true,clean
+"2 to 10 mm corners, top -2, sides -5, K 0.5",carried,20,0.0,0.1328,0.2026,0.6075,false,true,clean
+"2 to 10 mm corners, top -2, sides -5, K 0.5",carried,30,0.0,0.1089,0.1194,0.5913,false,true,clean
+"2 to 10 mm corners, top -2, sides -5, K 0.5",carried,40,0.0,0.1882,0.0973,0.2807,false,true,clean
+"2 to 10 mm corners, top -2, sides -5, K 0.5",whole,5,0.0337,0.1152,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",whole,10,0.0526,0.1871,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",whole,20,0.0445,0.1649,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",whole,30,0.0676,0.0524,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",whole,40,0.048,0.125,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",fixed,5,0.0,0.0505,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",fixed,10,0.0,0.0359,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",fixed,20,0.0,0.1528,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",fixed,30,0.0,0.3101,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",fixed,40,0.0,0.2662,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",openvsp,5,0.0249,,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",openvsp,10,0.03,,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",openvsp,20,0.0007,,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",openvsp,30,0.0,,,,,,
+"2 to 10 mm corners, top -2, sides -5, K 0.5",openvsp,40,0.0015,,,,,,
+"10 to 10 mm corners, top and sides -25, K 1",today,5,0.0,0,0.1227,0.3516,false,true,clean
+"10 to 10 mm corners, top and sides -25, K 1",today,10,0.0,0,0.1328,0.4592,false,true,clean
+"10 to 10 mm corners, top and sides -25, K 1",today,20,0.0,0,0.1058,0.0917,false,true,clean
+"10 to 10 mm corners, top and sides -25, K 1",today,30,0.0,0,0.0778,0.469,false,true,clean
+"10 to 10 mm corners, top and sides -25, K 1",today,40,0.0,0,0.0725,0.5763,false,true,clean
+"10 to 10 mm corners, top and sides -25, K 1",carried,5,0.0,0.0,0.1227,0.3516,false,true,clean
+"10 to 10 mm corners, top and sides -25, K 1",carried,10,0.0,0.0,0.1328,0.4592,false,true,clean
+"10 to 10 mm corners, top and sides -25, K 1",carried,20,0.0,0.0,0.1058,0.0917,false,true,clean
+"10 to 10 mm corners, top and sides -25, K 1",carried,30,0.0,0.0,0.0778,0.469,false,true,clean
+"10 to 10 mm corners, top and sides -25, K 1",carried,40,0.0,0.0,0.0725,0.5763,false,true,clean
+"10 to 10 mm corners, top and sides -25, K 1",whole,5,0.0,0.0,,,,,
+"10 to 10 mm corners, top and sides -25, K 1",whole,10,0.0,0.0,,,,,
+"10 to 10 mm corners, top and sides -25, K 1",whole,20,0.0,0.0,,,,,
+"10 to 10 mm corners, top and sides -25, K 1",whole,30,0.0,0.0,,,,,
+"10 to 10 mm corners, top and sides -25, K 1",whole,40,0.0,0.0,,,,,
+"2 to 2 mm corners, top +10, sides -25, K 1",today,5,1.059,0,0.9746,1.4908,true,true,clean
+"2 to 2 mm corners, top +10, sides -25, K 1",today,10,1.8813,0,0.8326,2.1792,true,true,clean
+"2 to 2 mm corners, top +10, sides -25, K 1",today,20,0.4672,0,1.3349,1.2737,true,true,clean
+"2 to 2 mm corners, top +10, sides -25, K 1",today,30,0.3026,0,0.4548,1.5157,true,true,clean
+"2 to 2 mm corners, top +10, sides -25, K 1",today,40,1.1864,0,2.2096,2.5519,true,true,clean
+"2 to 2 mm corners, top +10, sides -25, K 1",carried,5,0.0,1.1327,0.7022,1.4926,false,true,clean
+"2 to 2 mm corners, top +10, sides -25, K 1",carried,10,0.0,1.7425,0.6106,2.1826,false,true,clean
+"2 to 2 mm corners, top +10, sides -25, K 1",carried,20,0.0,0.6308,0.4358,1.2098,false,true,clean
+"2 to 2 mm corners, top +10, sides -25, K 1",carried,30,0.0,0.6582,0.3884,1.4537,false,true,clean
+"2 to 2 mm corners, top +10, sides -25, K 1",carried,40,0.0,1.6003,0.3467,2.3484,false,true,clean
+"2 to 2 mm corners, top +10, sides -25, K 1",whole,5,0.4068,1.3131,,,,,
+"2 to 2 mm corners, top +10, sides -25, K 1",whole,10,0.61,1.969,,,,,
+"2 to 2 mm corners, top +10, sides -25, K 1",whole,20,0.3351,1.2753,,,,,
+"2 to 2 mm corners, top +10, sides -25, K 1",whole,30,0.431,1.3196,,,,,
+"2 to 2 mm corners, top +10, sides -25, K 1",whole,40,0.6376,2.1674,,,,,
+"spiral 2 to 10 mm, top +10, sides -25, K 1",today,5,0.8575,0,,,false,true,clean
+"spiral 2 to 10 mm, top +10, sides -25, K 1",today,10,1.405,0,,,false,true,clean
+"spiral 2 to 10 mm, top +10, sides -25, K 1",today,20,0.105,0,,,false,true,clean
+"spiral 2 to 10 mm, top +10, sides -25, K 1",today,30,0.0102,0,,,false,true,clean
+"spiral 2 to 10 mm, top +10, sides -25, K 1",today,40,0.0454,0,,,false,true,clean
+"spiral 2 to 10 mm, top +10, sides -25, K 1",carried,5,0.0,0.9345,,,false,true,clean
+"spiral 2 to 10 mm, top +10, sides -25, K 1",carried,10,0.0,1.532,,,false,true,clean
+"spiral 2 to 10 mm, top +10, sides -25, K 1",carried,20,0.0,0.3596,,,false,true,clean
+"spiral 2 to 10 mm, top +10, sides -25, K 1",carried,30,0.0,0.3367,,,false,true,clean
+"spiral 2 to 10 mm, top +10, sides -25, K 1",carried,40,0.0,0.4853,,,false,true,clean
+"spiral 2 to 10 mm, top 0, sides -15, K 0",today,5,0.1437,0,,,false,true,clean
+"spiral 2 to 10 mm, top 0, sides -15, K 0",today,10,0.4002,0,,,false,true,clean
+"spiral 2 to 10 mm, top 0, sides -15, K 0",today,20,0.0,0,,,false,true,clean
+"spiral 2 to 10 mm, top 0, sides -15, K 0",today,30,0.0,0,,,false,true,clean
+"spiral 2 to 10 mm, top 0, sides -15, K 0",today,40,0.0,0,,,false,true,clean
+"spiral 2 to 10 mm, top 0, sides -15, K 0",carried,5,0.0,0.4277,,,false,true,clean
+"spiral 2 to 10 mm, top 0, sides -15, K 0",carried,10,0.0,0.5099,,,false,true,clean
+"spiral 2 to 10 mm, top 0, sides -15, K 0",carried,20,0.0,0.3658,,,false,true,clean
+"spiral 2 to 10 mm, top 0, sides -15, K 0",carried,30,0.0,0.327,,,false,true,clean
+"spiral 2 to 10 mm, top 0, sides -15, K 0",carried,40,0.0,0.4471,,,false,true,clean
+"spiral 2 to 10 mm, top and sides -25, K 1",today,5,0.0,0,,,true,,
+"spiral 2 to 10 mm, top and sides -25, K 1",today,10,0.0,0,,,true,,
+"spiral 2 to 10 mm, top and sides -25, K 1",today,20,0.0,0,,,true,,
+"spiral 2 to 10 mm, top and sides -25, K 1",today,30,0.0,0,,,true,,
+"spiral 2 to 10 mm, top and sides -25, K 1",today,40,0.0,0,,,true,,
+"spiral 2 to 10 mm, top and sides -25, K 1",carried,5,0.0,0.0,,,true,,
+"spiral 2 to 10 mm, top and sides -25, K 1",carried,10,0.0,0.0,,,true,,
+"spiral 2 to 10 mm, top and sides -25, K 1",carried,20,0.0,0.0,,,true,,
+"spiral 2 to 10 mm, top and sides -25, K 1",carried,30,0.0,0.0,,,true,,
+"spiral 2 to 10 mm, top and sides -25, K 1",carried,40,0.0,0.0,,,true,,
+"tail.toml, +y+z quadrant",today,10,0.0,0,,,,true,clean
+"tail.toml, +y+z quadrant",carried,10,0.0,0.0884,,,,true,clean
+"tail.toml, +y-z quadrant",today,10,0.0,0,,,,true,clean
+"tail.toml, +y-z quadrant",carried,10,0.0,0.0033,,,,true,clean
+"tail.toml, +y+z quadrant",today,25,0.0,0,,,,true,clean
+"tail.toml, +y+z quadrant",carried,25,0.0,0.3118,,,,true,clean
+"tail.toml, +y-z quadrant",today,25,0.0,0,,,,true,clean
+"tail.toml, +y-z quadrant",carried,25,0.0,0.0263,,,,true,clean
+"tail.toml, +y+z quadrant",today,50,0.0,0,,,,true,clean
+"tail.toml, +y+z quadrant",carried,50,0.0,0.4387,,,,true,clean
+"tail.toml, +y-z quadrant",today,50,0.0,0,,,,true,clean
+"tail.toml, +y-z quadrant",carried,50,0.0,0.0788,,,,true,clean
+"tail.toml, +y+z quadrant",today,75,0.0,0,,,,true,clean
+"tail.toml, +y+z quadrant",carried,75,0.0105,0.8748,,,,true,clean
+"tail.toml, +y-z quadrant",today,75,0.0,0,,,,true,clean
+"tail.toml, +y-z quadrant",carried,75,0.0,0.1016,,,,true,clean
+"tail.toml, +y+z quadrant",today,90,0.0,0,,,,true,clean
+"tail.toml, +y+z quadrant",carried,90,0.0,0.4633,,,,true,clean
+"tail.toml, +y-z quadrant",today,90,0.0,0,,,,true,clean
+"tail.toml, +y-z quadrant",carried,90,0.0,0.0777,,,,true,clean

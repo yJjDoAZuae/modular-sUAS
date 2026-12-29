@@ -126,6 +126,7 @@ SCRIPTS = {
     ),
     "draw_oml_layout_sections": (
         "collapsed_corner.svg",
+        "corner_dent.svg",
         "cusp_tips.svg",
         "direct_corner_edge.svg",
         "free_form_quarters.svg",

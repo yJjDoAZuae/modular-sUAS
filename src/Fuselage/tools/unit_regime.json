@@ -911,6 +911,34 @@
    "reason": "a path, not a quantity",
    "unit": "none"
   },
+  "draw_oml_layout_sections.DENT_AT": {
+   "reason": "where along OQ-DES-OML107's span its corner panels are drawn, a fraction of the loft's own parameter",
+   "unit": "none"
+  },
+  "draw_oml_layout_sections.DENT_CURVATURE_RANGE": {
+   "reason": "the curvature range of OQ-DES-OML107's figure, in 1/mm as the figure draws it",
+   "unit": "record"
+  },
+  "draw_oml_layout_sections.DENT_HALF_MM": {
+   "reason": "OQ-DES-OML107's worked example: the two stations' half widths, in mm as the document gives them",
+   "unit": "record"
+  },
+  "draw_oml_layout_sections.DENT_RADIUS_MM": {
+   "reason": "OQ-DES-OML107's worked example: the two stations' corner radii, in mm as the document gives them",
+   "unit": "record"
+  },
+  "draw_oml_layout_sections.DENT_SIDE_DEG": {
+   "reason": "OQ-DES-OML107's worked example: the sides' angle, in degrees as the definition's designer reads it",
+   "unit": "deg"
+  },
+  "draw_oml_layout_sections.DENT_TOP_DEG": {
+   "reason": "OQ-DES-OML107's worked example: the top's angle, in degrees as the definition's designer reads it",
+   "unit": "deg"
+  },
+  "draw_oml_layout_sections.DENT_WINDOW_MM": {
+   "reason": "the plot window of OQ-DES-OML107's measured cut, (y, z) ranges in mm as the figure draws them",
+   "unit": "record"
+  },
   "draw_oml_layout_sections.ELI_HANDLE": {
    "reason": "Code-Eli's handle factor for each half of its round",
    "unit": "none"
@@ -4619,7 +4647,7 @@
    "reason": "page lengths, and chart ranges and label offsets in chord fractions, in a declared presentation module"
   },
   "draw_oml_layout_sections": {
-   "allowed": 118,
+   "allowed": 124,
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' units, in a declared presentation module"
   },
   "draw_oml_layout_spans": {
