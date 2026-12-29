@@ -790,8 +790,8 @@ def fig_corner_dent(out: Path) -> Path:
         (True, "teal", "plbl", 60, -10),
     ):
         pts = dent_corner(carried, 2001)
-        centre = (-(top - side) / 2, (top - side) / 2) if carried else (0.0, 0.0)
-        ang, kap = corner_angle_deg(pts, centre), signed_curvature_per_mm(pts)
+        center = (-(top - side) / 2, (top - side) / 2) if carried else (0.0, 0.0)
+        ang, kap = corner_angle_deg(pts, center), signed_curvature_per_mm(pts)
         inside = (ang > 0.2) & (ang < 89.8)
         plot.series(ang[inside], kap[inside], f"{cls} thick")
         at = int(np.argmin(abs(ang - at_deg)))
