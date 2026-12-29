@@ -16,6 +16,9 @@
     across it, and a ring too small for its section, with the volumes each way.
   * `sharp_to_round.svg` (OQ-DES-OML104) -- a span from a square corner to a round one: the
     corner along the span under each alternative, its radius, and the turn at the corner.
+  * `side_middle_step.svg` (OQ-DES-OML108) -- a square and a keystoned rectangle, the lines along
+    which the span's curvature steps at a straight side's middle, how fast each station's outline is
+    traced along that side by each alternative, and the step along the span.
 
 OML76, OML77 and OML79 draw what `oml.loft` builds for bodies made through the definition
 reader; OML78 and OML80's first two panels are schematic, as their captions say. Lengths are
@@ -30,7 +33,7 @@ from __future__ import annotations
 
 import math
 import sys
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
@@ -959,6 +962,386 @@ def fig_sharp_to_round(out: Path) -> Path:
     return svg.save(out, "sharp_to_round.svg")
 
 
+# ---------------------------------------------------------------- OML108
+#: The keystoned rectangle that faces the square 50 mm on: 100 mm wide, 80 mm high, 10 mm
+#: corners, its top 2 k of the width (OpenVSP's keystone k).
+KEYSTONE, KEYSTONE_HEIGHT_M = 0.3, 0.08
+#: Panel A's view of both stations, (y0, z0, y1, z1) in m: the keystoned rectangle is 140 mm wide at
+#: its bottom.
+MIDDLE_WINDOW_M = (-0.075, -0.052, 0.075, 0.054)
+#: Where panel B names each station: the point (x, y, z) in m beside it.
+MIDDLE_LABELS_M = {
+    "square": (0.0, -0.02, -0.066),
+    "keystoned rectangle": (bodies.SPACING_M, 0.03, -0.06),
+}
+#: Panel C's range of tracing speed, mm per unit of the span's parameter.
+SPEED_RANGE_MM = (20.0, 60.0)
+
+
+def keystone_body() -> od.Segment:
+    """The 100 mm square, then the keystoned rectangle 50 mm on, both leaving along the axis."""
+    keystoned = bodies.rounded_rectangle(SQUARE_M, KEYSTONE_HEIGHT_M, SQUARE_CORNER_M)
+    return bodies.body(square(), keystoned + f"keystone = {KEYSTONE!r}\n")
+
+
+def _second(c: np.ndarray, end: int) -> float:
+    """The second derivative of the Bernstein polynomial `c` at its start (0) or end (1)."""
+    k = len(c) - 1
+    return float(
+        k * (k - 1) * ((c[2] - 2 * c[1] + c[0]) if end == 0 else (c[-1] - 2 * c[-2] + c[-3]))
+    )
+
+
+def held_polynomial(
+    slopes: tuple[float, float], seconds: tuple[float | None, float | None], least: int = 3
+) -> np.ndarray:
+    """The least-degree monotone polynomial r with r(0) = 0, r(1) = 1, the end slopes `slopes`,
+    and, at each end where `seconds` gives one, that second derivative; the coefficients not so
+    fixed rise evenly between those that are, as on a steep half side (oml.md section 3.3,
+    item 4)."""
+    a, b = slopes
+    for k in range(max(least, 3 + sum(s is not None for s in seconds)), 64):
+        c = np.zeros(k + 1)
+        c[1], c[-2], c[-1] = a / k, 1 - b / k, 1.0
+        lo, hi = 1, k - 1
+        if seconds[0] is not None:
+            c[2], lo = seconds[0] / (k * (k - 1)) + 2 * c[1] - c[0], 2
+        if seconds[1] is not None:
+            c[-3], hi = seconds[1] / (k * (k - 1)) + 2 * c[-2] - c[-1], k - 2
+        c[lo : hi + 1] = np.linspace(c[lo], c[hi], hi - lo + 1)
+        if np.all(np.diff(c) >= 0.0):
+            return c
+    raise ValueError(f"no monotone polynomial for slopes {slopes} and seconds {seconds}")
+
+
+#: What panel C draws: the loft as built, and alternatives 1 to 4 of OQ-DES-OML108. Alternatives 5
+#: and 6 draw as 4 on this body, whose two stations' half sides are all straight.
+MIDDLE_VARIANTS = ("as built", "1", "2", "3", "4")
+
+
+def _line(piece: loft.Piece) -> loft.sec.Line:
+    """The straight segment a half side lies on. The OQ-DES-OML108 figures read a side's middle and
+    direction, which only a straight segment has, so any other kind is a mistake in the caller."""
+    if not isinstance(piece.segment, loft.sec.Line):
+        raise TypeError(f"expected a straight half side, got {type(piece.segment).__name__}")
+    return piece.segment
+
+
+@dataclass(frozen=True)
+class SideMiddle:
+    """A straight side's middle at one station of a span: the two half sides' lengths (m), their
+    end slopes, and their polynomials as built."""
+
+    lengths: tuple[float, float]
+    slopes: tuple[tuple[float, float], tuple[float, float]]
+    built: tuple[np.ndarray, np.ndarray]
+
+    @property
+    def ratio(self) -> float:
+        """rho: the second half's speed at the middle over the first's, in the patches' own
+        parameters. Both stations of a span share it."""
+        return self.lengths[1] * self.slopes[1][0] / (self.lengths[0] * self.slopes[0][1])
+
+    def rates(self, polys: tuple[np.ndarray, np.ndarray]) -> tuple[float, float]:
+        """g, the rate at which the outline's tracing speed changes per length along it, each
+        side of the middle, in the second half's parameter."""
+        return (self.ratio * _second(polys[0], 1) / self.slopes[0][1],
+                _second(polys[1], 0) / self.slopes[1][0])  # fmt: skip
+
+    def held(
+        self, g: tuple[float, float] | None, corners_too: bool = False
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """The two halves' polynomials with the rates `g` at the middle (zero second derivative
+        there when None), and with zero second derivative at the corners too if asked."""
+        g1, g2 = (0.0, 0.0) if g is None else g
+        corner = 0.0 if corners_too else None
+        least = (len(self.built[0]) - 1, len(self.built[1]) - 1)
+        first = held_polynomial(
+            self.slopes[0], (corner, g1 * self.slopes[0][1] / self.ratio), least[0]
+        )
+        second = held_polynomial(self.slopes[1], (g2 * self.slopes[1][0], corner), least[1])
+        return first, second
+
+
+def side_middles(d: od.Segment) -> tuple[SideMiddle, SideMiddle]:
+    """The middle of the left side at the square and at the keystoned rectangle: the side the
+    keystone tilts, so that the two stations' sides there are not parallel."""
+    span = loft.layout(d, 0)
+    n = len(span.a.pieces)
+    out = []
+    for ss in (span.a, span.b):
+        pairs = [q for q in range(n)
+                 if isinstance(ss.pieces[q].segment, loft.sec.Line)
+                 and isinstance(ss.pieces[(q + 1) % n].segment, loft.sec.Line)]  # fmt: skip
+        q = min(pairs, key=lambda q: float(_line(ss.pieces[q]).end[0]))
+        h1, h2 = q, (q + 1) % n
+
+        def slope(h: int, ss: loft.SpanStation = ss) -> tuple[float, float]:
+            return ss.end_slopes[h] if ss.end_slopes else (1.0, 1.0)
+
+        def length(h: int, ss: loft.SpanStation = ss) -> float:
+            return _line(ss.pieces[h]).length_m * (ss.pieces[h].t1 - ss.pieces[h].t0)
+
+        s1, s2 = slope(h1), slope(h2)
+        out.append(SideMiddle(
+            (length(h1), length(h2)), (s1, s2),
+            (loft.reparameterization(*s1, ss.side_degree),
+             loft.reparameterization(*s2, ss.side_degree))))  # fmt: skip
+    return out[0], out[1]
+
+
+def middle_polynomials(variant: str) -> tuple[tuple[np.ndarray, np.ndarray], ...]:
+    """Each station's two half sides' polynomials under `variant`, at the square then the
+    keystoned rectangle."""
+    a, b = side_middles(keystone_body())
+    if variant == "as built":
+        return a.built, b.built
+    if variant in ("1", "2"):
+        return a.held(None, variant == "2"), b.held(None, variant == "2")
+    ga, gb = a.rates(a.built), b.rates(b.built)
+    if variant == "3":
+        return a.held((sum(ga) / 2,) * 2), b.held((sum(gb) / 2,) * 2)
+    # 4: both stations take the mean kink, each about its own halves' mean rate
+    kink = ((ga[1] - ga[0]) + (gb[1] - gb[0])) / 2
+
+    def mean_kink(m: SideMiddle, g: tuple[float, float]) -> tuple[np.ndarray, np.ndarray]:
+        return m.held((sum(g) / 2 - kink / 2, sum(g) / 2 + kink / 2))
+
+    return mean_kink(a, ga), mean_kink(b, gb)
+
+
+def kink(variant: str) -> tuple[float, float]:
+    """How much the rate g jumps at the middle, at the square and at the keystoned rectangle."""
+    out = []
+    for m, polys in zip(side_middles(keystone_body()), middle_polynomials(variant), strict=True):
+        g = m.rates(polys)
+        out.append(g[1] - g[0])
+    return out[0], out[1]
+
+
+def tracing_speed(
+    m: SideMiddle, polys: tuple[np.ndarray, np.ndarray], n: int = 60
+) -> tuple[np.ndarray, np.ndarray]:
+    """The speed (mm per unit of the second half's parameter) at which the station's outline is
+    traced, against the fraction of the side's length from its first end."""
+    total = sum(m.lengths)
+    xs, vs = [], []
+    for h, (poly, scale, offset) in enumerate(
+        ((polys[0], m.ratio, 0.0), (polys[1], 1.0, m.lengths[0]))
+    ):
+        dp = (len(poly) - 1) * np.diff(poly)
+        for u in np.linspace(0.0, 1.0, n):
+            xs.append((offset + m.lengths[h] * float(loft.bernstein_eval(poly, u))) / total)
+            vs.append(scale * m.lengths[h] * float(loft.bernstein_eval(dp, u)) * 1000)
+    return np.array(xs), np.array(vs)
+
+
+def across_curvature(
+    patch: loft.Patch,
+    s: float,
+    f: float,
+    side: int,
+    facing: np.ndarray | None = None,
+    e: float = 2e-4,
+) -> tuple[float, np.ndarray]:
+    """The surface's normal curvature (1/m) at right angles to the patch's edge f = 0 or 1, read
+    from one side of it (`side` +1 reads forward from f, -1 backward), and the normal it is
+    measured along, turned to agree with `facing` when given. One-sided differences, since the
+    curvature is what may step at the edge."""
+
+    def x(a: float, b: float) -> np.ndarray:
+        return loft.patch_point(patch, s + a * e, f + side * b * e)
+
+    xf = side * (-3 * x(0, 0) + 4 * x(0, 1) - x(0, 2)) / (2 * e)
+    xs = (x(1, 0) - x(-1, 0)) / (2 * e)
+    xff = (2 * x(0, 0) - 5 * x(0, 1) + 4 * x(0, 2) - x(0, 3)) / e**2
+    xss = (x(1, 0) - 2 * x(0, 0) + x(-1, 0)) / e**2
+    xsf = (
+        side
+        * ((-3 * x(1, 0) + 4 * x(1, 1) - x(1, 2)) - (-3 * x(-1, 0) + 4 * x(-1, 1) - x(-1, 2)))
+        / (4 * e * e)
+    )
+    normal = np.cross(xs, xf)
+    normal /= np.linalg.norm(normal)
+    if facing is not None and normal @ facing < 0:
+        normal = -normal
+    across = np.cross(normal, xs)
+    across /= np.linalg.norm(across)
+    p, q = np.linalg.lstsq(np.column_stack([xs, xf]), across, rcond=None)[0]
+    return float(
+        p * p * (xss @ normal) + 2 * p * q * (xsf @ normal) + q * q * (xff @ normal)
+    ), normal
+
+
+def middle_step(per_span: int = 41) -> list[tuple[float, float]]:
+    """The step in the surface's curvature across the left side's middle, along the span as
+    built: (fraction of the span from the square, 1/mm)."""
+    d = keystone_body()
+    patches = loft.span_patches(d, 0)
+    span = loft.layout(d, 0)
+    n = len(patches)
+    pairs = [q for q in range(n)
+             if isinstance(span.a.pieces[q].segment, loft.sec.Line)
+             and isinstance(span.a.pieces[(q + 1) % n].segment, loft.sec.Line)]  # fmt: skip
+    q = min(pairs, key=lambda q: float(_line(span.a.pieces[q]).end[0]))
+    out = []
+    for s in np.linspace(0.0, 1.0, per_span):
+        s_in = float(min(max(s, 3e-4), 1 - 3e-4))
+        before, normal = across_curvature(patches[q], s_in, 1.0, -1)
+        after, _ = across_curvature(patches[(q + 1) % n], s_in, 0.0, 1, normal)
+        out.append((float(s), abs(after - before) * 1e-3))
+    return out
+
+
+#: The alternatives' names in the figure's panel C.
+MIDDLE_NAMES = {
+    "as built": ("As built",),
+    "1": ("1. Zero at", "the middle"),
+    "2": ("2. Zero at the", "middle and corners"),
+    "3": ("3. No kink at", "either station"),
+    "4": ("4. The same", "kink at both"),
+}
+
+
+def fig_side_middle_step(out: Path) -> Path:
+    svg = _page(
+        900, 1150, "The step in curvature at a straight side's middle, and each alternative"
+    )
+    d = keystone_body()
+    svg.notes((20, 22), (
+        f"The body: a {SQUARE_M * 1000:g} mm square with {SQUARE_CORNER_M * 1000:g} mm corners; "
+        f"{bodies.SPACING_M * 1000:g} mm on, a rectangle {SQUARE_M * 1000:g} mm wide and "
+        f"{KEYSTONE_HEIGHT_M * 1000:g} mm high, keystoned",
+        f"to {2 * KEYSTONE:g} of its width at the top. Every side leaves both stations along the "
+        "body (angle 0).",
+    ), step=16)  # fmt: skip
+
+    # A: the two outlines, looking along the body
+    svg.text((20, 70), "A. The two stations, looking along the body", "klbl")
+    patches = loft.span_patches(d, 0)
+    span = loft.layout(d, 0)
+    f = Frame.fitted(MIDDLE_WINDOW_M, 390, 30, 96)
+    for s, cls in ((0.0, "ink thick"), (1.0, "teal thick")):
+        for p in patches:
+            svg.path([f(loft.patch_point(p, s, u)[1:]) for u in np.linspace(0, 1, 24)], cls)
+    n = len(span.a.pieces)
+    pairs = [q for q in range(n)
+             if isinstance(span.a.pieces[q].segment, loft.sec.Line)
+             and isinstance(span.a.pieces[(q + 1) % n].segment, loft.sec.Line)]  # fmt: skip
+
+    def turned(q: int) -> bool:
+        """Whether the side whose middle follows piece q has turned between the stations."""
+        u = np.asarray(_line(span.a.pieces[q]).direction, dtype=float)
+        w = np.asarray(_line(span.b.pieces[q]).direction, dtype=float)
+        return abs(float(u[0] * w[1] - u[1] * w[0])) > 1e-9
+
+    tilted = [q for q in pairs if turned(q)]
+    for ss in (span.a, span.b):
+        for q in pairs:
+            svg.dot(f(np.asarray(_line(ss.pieces[q]).end, dtype=float)), "dotk", 3.5)
+    for q in tilted:
+        svg.ring(f(np.asarray(_line(span.a.pieces[q]).end, dtype=float)), "red", 9)
+    u = np.asarray(_line(span.a.pieces[tilted[0]]).direction, dtype=float)
+    w = np.asarray(_line(span.b.pieces[tilted[0]]).direction, dtype=float)
+    turn = math.degrees(math.acos(min(1.0, abs(float(u @ w)))))
+    left_mid = np.asarray(
+        _line(span.a.pieces[min(tilted, key=lambda q: float(_line(span.a.pieces[q]).end[0]))]).end,
+        dtype=float,
+    )
+    svg.notes((f(left_mid)[0] + 14, f(left_mid)[1] - 4), ("left side's middle:", f"the side turns {turn:.1f}°",
+              "between the stations"), "gclbl", step=13)  # fmt: skip
+    svg.text((40, 402), "black: the square    teal: the keystoned rectangle", "klbl")
+    svg.notes((40, 420), (
+        "Dots: each straight side's middle, where its two",
+        "half sides meet. Red rings: the middles of the left",
+        "and right sides, which the keystone tilts; the top",
+        "and bottom sides stay parallel to the square's.",
+    ), step=15)  # fmt: skip
+
+    # B: the span, with the lines along which the curvature steps
+    svg.text((470, 70), "B. The span, with the lines where its curvature steps (red)", "klbl")
+    view = Oblique(640, 230, 2000, depth=0.45, angle_rad=math.radians(28))
+
+    def v(p: np.ndarray) -> tuple[float, float]:
+        return view(float(p[0]), float(p[1]), float(p[2]))
+
+    for q, p in enumerate(patches):
+        for s in (0.25, 0.5, 0.75):
+            svg.path([v(loft.patch_point(p, s, u)) for u in np.linspace(0, 1, 9)], "ghost thin")
+        line = [v(loft.patch_point(p, s, 1.0)) for s in np.linspace(0, 1, 20)]
+        svg.path(line, "red thick" if q in tilted else "ink thin")
+        for s in (0.0, 1.0):
+            svg.path([v(loft.patch_point(p, s, u)) for u in np.linspace(0, 1, 12)], "ink")
+    for name, at in MIDDLE_LABELS_M.items():
+        svg.text(view(*at), name, "klbl", "middle" if name == "square" else "start")
+    svg.notes((470, 420), (
+        "The red lines run along the body from the middle of the",
+        "left and right sides at one station to the same at the next.",
+        "Across them the surface's direction is continuous, but its",
+        "curvature around the body steps between the stations.",
+    ), step=15)  # fmt: skip
+
+    # C: the speed at which each station's outline is traced along its left side
+    svg.text((20, 522), "C. How fast each station's outline is traced along its left side, by "
+             "alternative (mm per unit of the span's parameter)", "klbl")  # fmt: skip
+    middles = side_middles(d)
+    lo, hi = SPEED_RANGE_MM
+    for k, variant in enumerate(MIDDLE_VARIANTS):
+        left = 70 + 168 * k
+        c = Axes(svg, (left, 582, 130, 150), (0.0, 1.0), (lo, hi))
+        if k == 0:
+            c.y_ticks((20, 30, 40, 50, 60), grid=True)
+        else:
+            for t in (20, 30, 40, 50, 60):
+                svg.line((c.left, c.y(t)), (c.right, c.y(t)), "rule")
+        c.frame(left=False)
+        c.x_ticks((0.0, 0.5, 1.0), "{:g}".format)
+        c.line((0.5, lo), (0.5, hi), "ghost")
+        for m, polys, cls in zip(
+            middles, middle_polynomials(variant), ("ink", "teal"), strict=True
+        ):
+            xs, vs = tracing_speed(m, polys)
+            c.series(xs, vs, cls)
+        ka, kb = kink(variant)
+        svg.notes((left - 4, 550), MIDDLE_NAMES[variant], "klbl", step=13)
+        svg.text((left, 772), f"kink {round(ka, 2) + 0:.2f}", "klbl")
+        svg.text((left, 786), f"kink {round(kb, 2) + 0:.2f}", "plbl")
+    svg.notes((20, 812), (
+        "Across: the fraction of the side's length from its lower end; the side's middle is at 0.5 "
+        "(gray). Up: the speed, in mm",
+        "per unit of the span's parameter, at which the station's outline is traced there. "
+        "Black: the square; teal: the keystoned",
+        "rectangle. The kink is how much the rate at which that speed changes per length along the "
+        "side jumps at the middle,",
+        "per unit of the span's parameter. The surface's curvature steps across the red lines "
+        "unless the two stations' kinks are",
+        "equal, and as built they are not. Alternatives 1 and 2 make every rate zero at the middle, "
+        "3 removes each station's kink,",
+        "and 4 gives both stations the mean of the two kinks as built. On this side 5 and 6 do what "
+        "4 does.",
+    ), step=15)  # fmt: skip
+
+    # D: the step along the span, as built
+    svg.text((20, 924), "D. The step in curvature across the left side's middle, along the span, "
+             "as built", "klbl")  # fmt: skip
+    pts = middle_step()
+    top = max(pts, key=lambda p: p[1])
+    dd = Axes(svg, (110, 960, 600, 120), (0.0, 1.0), (0.0, 2.5e-3))
+    dd.y_ticks((0.0, 1e-3, 2e-3), lambda y: f"{y * 1000:g} × 10⁻³" if y else "0", grid=True)
+    dd.frame(left=False)
+    dd.x_ticks((0.0, 0.25, 0.5, 0.75, 1.0), lambda x: f"{x * bodies.SPACING_M * 1000:g} mm")
+    dd.series([p[0] for p in pts], [p[1] for p in pts], "red thick")
+    svg.text((dd.x(top[0]) + 8, dd.y(top[1]) - 6), f"largest {top[1] * 1000:.2f} × 10⁻³ mm⁻¹, "
+             f"{top[0] * bodies.SPACING_M * 1000:.1f} mm from the square", "gclbl")  # fmt: skip
+    svg.text((20, 948), "mm⁻¹", "lbl")
+    svg.notes((20, 1116), (
+        "Zero at each station, where the section is straight along the whole side. Under every "
+        "alternative the step is below",
+        "10⁻⁸ mm⁻¹ all along the span (measured; the evidence is in the question).",
+    ), step=15)  # fmt: skip
+    return svg.save(out, "side_middle_step.svg")
+
+
 FIGURES = (
     fig_joint_crease,
     fig_crease_along_span,
@@ -967,6 +1350,7 @@ FIGURES = (
     fig_partly_set_export,
     fig_revolved_off_axis,
     fig_sharp_to_round,
+    fig_side_middle_step,
 )
 
 

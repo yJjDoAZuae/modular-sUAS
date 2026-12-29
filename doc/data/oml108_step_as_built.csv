@@ -1,0 +1,11 @@
+body,largest_step_per_mm,fraction_of_span_from_first_station,span
+"100 mm square to keystoned rectangle (keystone 0.3), angle 0",2.066e-03,0.525,0
+"the same, set at -10 deg",2.062e-03,0.525,0
+"100 mm square to keystoned rectangle (keystone 0.4), angle 0",1.664e-03,0.550,0
+"100 mm square to skewed rectangle (skew 0.3), angle 0",2.065e-03,0.550,0
+"85 mm circle to keystoned rectangle (keystone 0.3), angle 0",2.723e-03,0.450,0
+"85 mm circle, 100 mm square set at -10 deg",2.901e-09,0.150,0
+"circle, square set at -10 deg (C2), keystoned rectangle",2.060e-03,0.525,1
+today's tail,6.136e-08,0.975,0
+today's nose,3.238e-09,0.350,1
+"85 mm circle set at -10 deg with 15 deg slew, to keystoned rectangle (keystone 0.3)",3.385e-03,0.425,0

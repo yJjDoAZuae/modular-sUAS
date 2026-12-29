@@ -268,7 +268,9 @@ OQ-DES-OML73 was decided 2026-12-29 for alternative 1: a rounded joint is the ci
 radius, exported as Bézier points. IP-OML-75 was rewritten to it and waits only on IP-OML-74.
 OQ-DES-OML75 was decided the same day for alternative 3: a cusp leaves straight along the body with
 the smoothstep fade, and a station may give its cusps a least thickness and angle with a transition,
-built as the wedge union. IP-OML-79 was rewritten to it and is to do.
+built as the wedge union. IP-OML-79 was rewritten to it and is to do. Measuring OQ-DES-OML76's
+alternatives the same day found that the loft adds a step in curvature at the middle of a side that
+turns between two stations; it was filed as OQ-DES-OML108, which blocks the new IP-OML-122.
 
 **Design authority:** [oml.md](../design/oml.md), [oml_loft.md](../algorithms/oml_loft.md),
 [naca_6series.md](../algorithms/naca_6series.md),
@@ -378,6 +380,7 @@ built as the wedge union. IP-OML-79 was rewritten to it and is to do.
 | IP-OML-80 | blocked (OQ-DES-OML76) | Remove the crease an angle or a curvature leaves where an outline's curvature jumps, at a rounded rectangle's corner joints and a free-form section's smooth points, as OQ-DES-OML76 decides, in `oml/loft.py`. Tests: the bodies of [oml76_joint_creases.csv](../data/oml76_joint_creases.csv) and [oml76_free_form_knots.csv](../data/oml76_free_form_knots.csv) each as measured for the alternative decided; today's nose and tail within what it measured for them | IP-OML-34 | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps) |
 | IP-OML-81 | blocked (OQ-DES-OML77) | Spread a blank circle's or point's side-by-side differences as OQ-DES-OML77 decides, in `oml/loft.py`. Tests: the bodies of [oml77_circle_blend.csv](../data/oml77_circle_blend.csv) each as measured for the alternative decided | IP-OML-34 | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps) |
 | IP-OML-82 | blocked (OQ-DES-OML78) | Share the speed along the body between spans of unequal length around a station that sets some sides and leaves others blank, as OQ-DES-OML78 decides, in `oml/lengthwise.py` and `oml/loft.py`. Tests: the bodies of [oml78_unequal_spans.csv](../data/oml78_unequal_spans.csv) each as measured for the alternative decided | IP-OML-34 | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps) |
+| IP-OML-122 | blocked (OQ-DES-OML108) | Remove the step in curvature that the half sides' polynomials leave at the middle of a side that turns between a span's stations, as OQ-DES-OML108 decides, in `oml/loft.py`'s `reparameterization` and the three places that compose a half side with it (`_reparameterized`, `_in_run_parameter` and `own_parameter`). Tests: the bodies of [oml108_side_middle.csv](../data/oml108_side_middle.csv) each as measured for the alternative decided; today's nose and tail within what it measured for them | — | [oml.md §3.3](../design/oml.md#33-curvature-is-continuous-except-where-the-definition-says-it-steps) ("Within a piece") |
 | IP-OML-83 | blocked (OQ-DES-OML79) | Write a station that sets some sides and leaves others blank to OpenVSP, in `oml/vsp_io.py`, as OQ-DES-OML79 decides. Test: the bodies of [oml79_partly_set_export.csv](../data/oml79_partly_set_export.csv) each exported, read back unchanged and reopened, at the distance measured for the alternative decided, or refused naming the station | IP-OML-61 | [oml.md §5](../design/oml.md#5-export-to-openvsp--5) |
 | IP-OML-84 | done | Check every fusing in `freecad/oml_solid.py` against its bodies, refusing a result that has lost part of one and naming it, and fuse a body with its copy across a plane by halves, cut at the plane, so that nearly coincident faces do not fail the Boolean. Found 2026-12-18 building slewed bodies (IP-OML-60): a duct and its copy came back as the one duct, a valid solid with no error. Tests: `test_oml_solid_slewed_body_and_its_copy`, `test_oml_solid_lost_body_refused`; every fused volume already tested is unchanged | IP-OML-40, IP-OML-42, IP-OML-60 | [oml.md §3.2](../design/oml.md#32-one-symmetry-cell-mirrored) |
 | IP-OML-85 | blocked (OQ-DES-OML80) | Build a revolved cross-section whose outline ends off the axis or crosses it, in `oml/revolved.py`, `oml/net.py` and `freecad/oml_solid.py`, as OQ-DES-OML80 decides. Test: the bodies of `oml80_axis_crossing.csv` | IP-OML-46 | [oml.md §3.9](../design/oml.md#39-bodies-of-revolution) |
@@ -432,6 +435,10 @@ built as the wedge union. IP-OML-79 was rewritten to it and is to do.
 
 > **IP-OML-82 blocked reason:** Which of two decided rules holds in the corner between a set side and
 > a blank one, or how both do, is OQ-DES-OML78.
+
+> **IP-OML-122 blocked reason:** The step breaks §3.3's requirement that the construction add no
+> curvature the definition does not contain. How the half sides are reshaped to remove it is
+> OQ-DES-OML108.
 
 > **IP-OML-83 blocked reason:** OpenVSP holds a station's sides all set or all blank, so what the
 > file says for a station with some of each is a choice OQ-DES-OML79 asks. Decide it first.

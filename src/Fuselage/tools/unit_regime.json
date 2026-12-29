@@ -1023,6 +1023,14 @@
    "reason": "a path, not a quantity",
    "unit": "none"
   },
+  "draw_oml_layout_spans.MIDDLE_LABELS_M": {
+   "reason": "OQ-DES-OML108's figure: where panel B names each station, points in m beside them",
+   "unit": "record"
+  },
+  "draw_oml_layout_spans.MIDDLE_WINDOW_M": {
+   "reason": "OQ-DES-OML108's figure: panel A's view of both stations, (y0, z0, y1, z1) in m",
+   "unit": "m"
+  },
   "draw_oml_layout_spans.SOFTEN_AT": {
    "reason": "the fractions of the span at which the figure draws the section",
    "unit": "none"
@@ -1030,6 +1038,10 @@
   "draw_oml_layout_spans.SOFTEN_HOLD": {
    "reason": "the fraction of the span over which alternative 3 keeps the corner square",
    "unit": "none"
+  },
+  "draw_oml_layout_spans.SPEED_RANGE_MM": {
+   "reason": "OQ-DES-OML108's figure: panel C's range of tracing speed, mm per unit of the span's parameter",
+   "unit": "mm"
   },
   "draw_oml_layout_spans.SPREAD_CIRCLE_M": {
    "reason": "the circle of OQ-DES-OML77's body, a definition length",
@@ -4671,7 +4683,7 @@
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' units, in a declared presentation module"
   },
   "draw_oml_layout_spans": {
-   "allowed": 57,
+   "allowed": 70,
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' mm, in a declared presentation module"
   },
   "draw_oml_layout_stations": {

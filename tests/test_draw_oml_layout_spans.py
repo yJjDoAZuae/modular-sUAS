@@ -123,3 +123,43 @@ def test_sharp_to_round_hold_keeps_the_corner_square_then_rounds():
     assert ds.held_fraction(ds.SOFTEN_HOLD) == 0.0
     assert ds.held_fraction(0.75) == pytest.approx(0.5)
     assert ds.held_fraction(1.0) == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize(
+    ("slopes", "seconds"),
+    [((1.0, 1.0), (None, None)), ((0.67, 0.93), (None, 0.0)), ((1.07, 1.04), (0.0, None)),
+     ((1.13, 1.09), (0.0, 0.0)), ((4.05, 1.0), (None, 0.0)), ((0.92, 0.8), (0.5, None))],
+)  # fmt: skip
+def test_held_polynomial_meets_its_ends(slopes, seconds):
+    c = ds.held_polynomial(slopes, seconds)
+    k = len(c) - 1
+    assert c[0] == 0.0 and c[-1] == 1.0
+    assert np.all(np.diff(c) >= 0.0)
+    assert k * (c[1] - c[0]) == pytest.approx(slopes[0])
+    assert k * (c[-1] - c[-2]) == pytest.approx(slopes[1])
+    for end, second in enumerate(seconds):
+        if second is not None:
+            assert ds._second(c, end) == pytest.approx(second, abs=1e-12)
+
+
+def test_side_middle_shares_its_speed_ratio():
+    a, b = ds.side_middles(ds.keystone_body())
+    assert a.ratio == pytest.approx(b.ratio, rel=1e-12)
+    assert a.lengths == pytest.approx((0.04, 0.04))
+
+
+@pytest.mark.parametrize(
+    ("variant", "square", "keystoned"),
+    [("as built", 0.795, 0.134), ("1", 0.0, 0.0), ("2", 0.0, 0.0), ("3", 0.0, 0.0),
+     ("4", 0.464, 0.464)],
+)  # fmt: skip
+def test_side_middle_kinks(variant, square, keystoned):
+    assert ds.kink(variant) == pytest.approx((square, keystoned), abs=1e-3)
+
+
+def test_side_middle_step_is_zero_at_the_stations_and_largest_between():
+    pts = ds.middle_step()
+    assert pts[0][1] < 1e-8 and pts[-1][1] < 1e-8
+    s, top = max(pts, key=lambda p: p[1])
+    assert top == pytest.approx(2.07e-3, rel=0.01)
+    assert s == pytest.approx(0.525)

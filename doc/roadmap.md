@@ -401,12 +401,12 @@ the cowls quietly excluded.
       radii far below the wall, arcs that are not arcs, and symmetry nothing enforces. Design
       authority [oml.md](design/oml.md); plan [oml.md](implementation/oml.md). Decided 2026-12-18: every
       OpenVSP cross-section type is supported at a station, replacing the deferral of the
-      superellipse. The questions still open, OQ-DES-OML76 to OQ-DES-OML104, OQ-DES-OML106 and OQ-DES-OML107, are listed in
+      superellipse. The questions still open, OQ-DES-OML76 to OQ-DES-OML104 and OQ-DES-OML106 to OQ-DES-OML108, are listed in
       [oml.md](design/oml.md#open-questions) with what each blocks: details of the loft beside square corners, rectangles and partly set stations
       (76 to 78, 104, 106), the airfoils and bodies of revolution at their limits (80 to 87), and what an
       export writes where OpenVSP cannot hold the definition as it stands (79, 88 to 92),
       creases and spirals that the check of every combination found (93 to 98), what the check asks of direction at a narrowing
-      corner (99), a side the corners use up (100), a Cobra whose section exponent passes 2 or leaves 1 (101, 102), and a small rounded corner between sides that move differently (107).
+      corner (99), a side the corners use up (100), a Cobra whose section exponent passes 2 or leaves 1 (101, 102), a small rounded corner between sides that move differently (107), and the step in curvature at the middle of a side that turns between stations (108).
       Four were filed and decided 2026-12-17: a segment without stations is judged over its whole
       surface against the at-stations tolerance (OQ-DES-OML68); the Cobra is judged as any other
       difference, so an exported Cobra fails where OpenVSP's surface leaves its own formula, at the
