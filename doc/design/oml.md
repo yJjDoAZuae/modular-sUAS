@@ -12622,12 +12622,12 @@ round such a joint by a radius $r$ (m):
   upper one arrives, they meet at an angle, and its `CornerRad` rounds both widest points with $r$ = `CornerRad` × the section's height;
 - the edit curve `EDIT_CURVE`, at any of its points.
 
-OpenVSP's `.vsp3` file holds the radius, as `CornerRad` on a general fuselage section and as a
-rounding radius on each edit-curve point. This project's own OML definition file, the TOML file the
-FreeCAD solid is built from ([oml_definition.md](../schemas/oml_definition.md)), has no field for it,
-so the import refuses a general fuselage section or an edit curve that sets one.
-The project decided on 2026-12-18 that every OpenVSP cross-section type is supported, which needs
-one. What the field builds is undecided.
+The project decided on 2026-12-18 that every OpenVSP cross-section type is supported, so the
+definition, the file the FreeCAD solid is built from, holds this radius wherever OpenVSP's `.vsp3`
+does. What a radius builds where it rounds a joint between curves is the question here: the two
+readings below differ by up to 1.9 % of the section's size. Until it is decided, the import refuses
+a general fuselage section or an edit curve that sets a radius, rather than build either reading
+unasked.
 
 *The turn.* At the joint $\mathbf{J}$ let $\hat{\mathbf{u}}$ be the unit tangent of the segment that
 arrives and $\hat{\mathbf{v}}$ that of the segment that leaves, both in the direction of travel

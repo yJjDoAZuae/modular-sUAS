@@ -474,7 +474,8 @@ are written out). Not yet implemented: until it is, the reader refuses the type.
 
 The two curves meet smoothly at the widest points where the two angles add to π, and at a corner
 otherwise; a top or bottom strength of 0 leaves a corner there. OpenVSP's `CornerRad`, which rounds
-the corners at the widest points, has no key. The section is symmetric about $y = 0$, and about
+the corners at the widest points, is to be held too; its key waits on what a round between curves
+builds, which is open ([oml.md](../design/oml.md#open-questions), OQ-DES-OML73). The section is symmetric about $y = 0$, and about
 $z = 0$ only where `widest_height` is 0, the angles are equal, `top_strength` equals
 `bottom_strength` and `upper_strength` equals `lower_strength`; a mirror plane it is not symmetric
 about is refused, naming the plane.
