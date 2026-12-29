@@ -12439,8 +12439,11 @@ a height and corner radii. Three are free-form, holding only points and drawing 
   handle, the farther the curve follows it.
 
 Each free-form type is exported to OpenVSP as its `EDIT_CURVE` type, OpenVSP's own editable curve of
-points. A round trip, exporting a definition to OpenVSP's `.vsp3` file and importing it back, should
-return every section unchanged.
+points, which OpenVSP builds as the same curve (§5).
+
+*Which way the work goes.* The project's main workflow is authoring the definition here and exporting
+it to OpenVSP's `.vsp3` file. Reading a `.vsp3` into a definition is a far less used workflow, and a
+*round trip*, exporting a definition and reading it back, is not an expected one.
 
 The project decided on 2026-12-18 that every OpenVSP cross-section type is supported. Three of them
 have no definition type yet (figure):
@@ -12488,47 +12491,66 @@ free-form type that is the same curve.
 
 ![the three OpenVSP section types seen along the body: the general fuselage section with its Bézier handles at the default and with a lowered widest point and unequal angles; a file section's points and the curve through them; and the pilot's view polygon for each seat](img/oml_layout/general_section_types.svg)
 
-*What it changes.* A section held as a free-form type has the same shape but not the same
-parameters. The designer edits points instead of a width or an angle, and the export writes an
-`EDIT_CURVE`, so the round trip does not return the type it began with. Nothing else depends on the
-choice: the loft builds the same surface either way.
+*What it changes.* The choice decides three things, in the order of how much each workflow is used:
+
+- *What the designer authors with.* A type of its own lets the designer set OpenVSP's parameters, a
+  width or an angle; a free-form type holds the same shape as points, so widening a general fuselage
+  section means moving its 12 points consistently by hand.
+- *What the export writes.* A type of its own is written as OpenVSP's own type, so the model can be
+  edited in OpenVSP by the same parameters. A free-form type is written as an `EDIT_CURVE` of the
+  same shape, edited in OpenVSP by its points.
+- *What an import becomes.* Read from a `.vsp3`, each of the three sections becomes its own type or
+  the free-form type that is the same curve. Either way the import reads it, so every OpenVSP type
+  is supported, as decided.
+
+Nothing else depends on the choice: the loft builds the same surface either way.
 
 *Posed 2026-12-18, found reading the types the design had refused.*
 
 *Re-posed 2026-12-21: rewritten to stand alone, with each type's construction, a figure and an
 example. The question, the alternatives and the measurements are unchanged.*
 
+*Re-posed 2026-12-28: judged by the workflows the project expects. Authoring here and exporting to
+OpenVSP come first, reading a `.vsp3` far behind, and a round trip is not an expected workflow, so the
+alternatives' benefits and drawbacks are now stated for authoring and export, and a round trip no
+longer counts for or against any of them. The alternatives and the measurements are unchanged.*
+
 **Alternatives**
 
 1. **Each has its own type,** `general_fuselage`, `file_fuselage` and `pilot_view`, holding
    OpenVSP's parameters.
-   *Benefits.* Every section comes back from a round trip as the type it was, its parameters
-   unchanged. A file section's $t$ is recomputed from its width and height as OpenVSP recomputes it.
-   *Drawbacks.* Three types to add to the definition file, its schema and the import and export. Two
-   of them hold nothing a free-form type cannot: a `hermite_spline` already holds the file's points,
-   and the pilot's view has no dimension to edit, only the seat.
+   *Benefits.* A designer can author any of the three by OpenVSP's parameters, and the export writes
+   each as OpenVSP's own type, editable there by those parameters.
+   *Drawbacks.* Three types to add to the definition file, its schema, the loft's section builder
+   and the export and import. Two of them give the designer nothing a free-form type does not: a
+   `file_fuselage` would hold the file's points, as a `hermite_spline` does, and a `pilot_view` has
+   no dimension to set, only the seat.
    *Prerequisites.* None.
-2. **Each is read as the free-form type that is the same curve.**
-   *Benefits.* Nothing is added to the definition file.
-   *Drawbacks.* A general fuselage section loses its nine parameters, so making it wider means moving
-   12 points consistently by hand. None of the three is exported as its own type.
+2. **Each is held as the free-form type that is the same curve.**
+   *Benefits.* Nothing is added to the definition file. The import still reads all three, and the
+   export writes the same shapes as `EDIT_CURVE`s.
+   *Drawbacks.* A designer cannot author a general fuselage section by its nine parameters: widening
+   one means moving 12 points consistently by hand, and the exported model is edited in OpenVSP by
+   those points too.
    *Prerequisites.* None.
-3. **`GENERAL_FUSE` has its own type; the other two are read as `hermite_spline` and `polygon`.**
-   *Benefits.* Keeps the parameters of the one type that has any beyond its points, and adds one
-   type.
-   *Drawbacks.* A `FILE_FUSE` or `AC25_773` station comes back from a round trip as an `EDIT_CURVE`
-   of the same shape. A `hermite_spline` keeps each point's $t$ as read, where OpenVSP recomputes a
-   file section's whenever its width or height changes. So if the width is changed afterwards, the
-   two tools place the points at different $t$, and the curve between the points, and which points
-   the loft joins, differ. On the 20 points of panel B, doubling the width moves some points' $t$ by
-   up to 0.11, a ninth of a quarter of the outline.
+3. **`GENERAL_FUSE` has its own type; the other two are held as `hermite_spline` and `polygon`.**
+   *Benefits.* The one section with parameters beyond its points can be authored by them and is
+   exported as OpenVSP's own type; one type is added.
+   *Drawbacks.* An imported `FILE_FUSE` or `AC25_773` station is held as points. A `hermite_spline`
+   keeps each point's $t$ as read, where OpenVSP recomputes a file section's whenever its width or
+   height changes, so an imported file section whose width is then changed here differs from what
+   OpenVSP would make of the same change: on the 20 points of panel B, doubling the width moves some
+   points' $t$ by up to 0.11, a ninth of a quarter of the outline. That arises only on import
+   followed by editing, the less used workflow.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 3. A type of its own earns its place where it holds parameters a designer sets, and only
-the general fuselage section has any. The file section's drift in $t$ arises only when its width is
-changed after import, and the pilot's view has nothing to change.
+Alternative 3. A type of its own earns its place where a designer authors by its parameters, and
+only the general fuselage section has any; it is also the only one whose export as OpenVSP's own type
+gives an OpenVSP user something to edit beyond points. The file section and the pilot's view differ
+from their free-form types only on import, and the file section's drift in $t$ only on import followed
+by editing, which the expected workflows leave rare.
 
 **Evidence**
 
