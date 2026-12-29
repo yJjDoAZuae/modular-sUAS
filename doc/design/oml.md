@@ -12622,7 +12622,10 @@ round such a joint by a radius $r$ (m):
   upper one arrives, they meet at an angle, and its `CornerRad` rounds both widest points with $r$ = `CornerRad` × the section's height;
 - the edit curve `EDIT_CURVE`, at any of its points.
 
-The definition file has no field for such a radius, so the import refuses an edit curve that uses one.
+OpenVSP's `.vsp3` file holds the radius, as `CornerRad` on a general fuselage section and as a
+rounding radius on each edit-curve point. This project's own OML definition file, the TOML file the
+FreeCAD solid is built from ([oml_definition.md](../schemas/oml_definition.md)), has no field for it,
+so the import refuses a general fuselage section or an edit curve that sets one.
 The project decided on 2026-12-18 that every OpenVSP cross-section type is supported, which needs
 one. What the field builds is undecided.
 
