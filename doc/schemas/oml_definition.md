@@ -471,12 +471,13 @@ out). This type is not yet implemented, and until it is, the reader refuses it.
 | `upper_strength` | float | — | ∈ [0, 5]; optional, default 0.83 | The upper curve's handle at the widest point, as a fraction of a third of the height (OpenVSP's `UpStr`) |
 | `lower_strength` | float | — | ∈ [0, 5]; optional, default 0.83 | The lower curve's handle at the widest point, as a fraction of a third of the height (OpenVSP's `LowStr`) |
 | `bottom_strength` | float | — | ∈ [0, 5]; optional, default 0.83 | The lower curve's handle at the bottom, as a fraction of a third of the width (OpenVSP's `BotStr`) |
+| `corner_radius_m` | float | m | ≥ 0; optional, default 0; the arc must touch each curve within it | The radius of the circular arc that rounds both widest points where the curves meet at a corner ([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean), "Rounded joints"). OpenVSP's `CornerRad` is the same radius as a fraction of the height. No effect where the curves meet smoothly |
 
 The two curves meet smoothly at the widest points when the two angles add to π, and meet at a
-corner otherwise. A top or bottom strength of 0 also leaves a corner at that point. OpenVSP's
-`CornerRad`, which rounds the corners at the widest points, will also be held. Its key will be added
-once OQ-DES-OML73 decides what shape a round between two curves produces
-([oml.md](../design/oml.md#open-questions)). The section is symmetric about $y = 0$, and about
+corner otherwise. A top or bottom strength of 0 also leaves a corner at that point, which
+`corner_radius_m` does not round. A rounded section is exported as an `EDIT_CURVE` of cubic Bézier
+segments, not as a `GENERAL_FUSE`, and an imported `GENERAL_FUSE` with a `CornerRad` is read as a
+`bezier_spline`, without the radius. The section is symmetric about $y = 0$, and about
 $z = 0$ only where `widest_height` is 0, the angles are equal, `top_strength` equals
 `bottom_strength` and `upper_strength` equals `lower_strength`; a mirror plane it is not symmetric
 about is refused, naming the plane.
@@ -518,15 +519,19 @@ circle OpenVSP assumes.
 | `points` | array of [float, float] | — | At least 3; for `bezier_spline` a multiple of 3 | Points as fractions of width ($y$) and height ($z$), in the order of increasing `t`. A section that fills its width and height runs from −0.5 to 0.5; a point may lie outside that, as a spline's handles often do, and OpenVSP sets no limit either |
 | `t` | array of floats | — | One per point, or for `bezier_spline` one per segment end; from 0, strictly increasing, below 4 | Each point's section parameter $t$ |
 | `smooth` | array of booleans | — | `bezier_spline` only, where it is optional, default all true; same length as `t` | Whether the curve is tangent-continuous at each segment end (OpenVSP's G1 flag), in which case its two handles must lie on one line with it, on opposite sides; handles on the same side make a cusp, which is not smooth |
+| `radius_m` | array of floats | m | `polygon` and `bezier_spline` only, where it is optional, default all 0; same length as `t`; each ≥ 0; nonzero only at a `bezier_spline` segment end that is not smooth; each arc must touch both segments within them | The radius of the circular arc that rounds the corner at each point ([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean), "Rounded joints"). OpenVSP's `R` values, which it stores as lengths in the model's unit |
 
 A `polygon` joins consecutive points by straight lines. A `hermite_spline` joins them by cubics
 whose slope at each point is the central difference on the points about it, as OpenVSP builds its
 `PCHIP` edit curve; it is not the monotone PCHIP. A `bezier_spline`'s `points` holds every control
 point, three per segment, and its `t` and `smooth` apply to the segment ends only, every third
-point. Each curve closes back to its first point, which is not repeated. OpenVSP's corner rounding
-of edit-curve points has no field here, and an import refuses a curve that uses it.
+point. Each curve closes back to its first point, which is not repeated. A section with a nonzero
+`radius_m` is exported as an `EDIT_CURVE` of cubic Bézier segments, in which each arc is written as
+cubics, and an imported edit curve with a point radius is read as a `bezier_spline` of the cubics OpenVSP draws,
+without the radius. A `hermite_spline` holds no radius: its curve is smooth at every point, and
+OpenVSP does not round a `PCHIP` edit curve.
 
-Under mirror planes the three lists run along the symmetry cell instead (`[[segment.mirror_plane]]`,
+Under mirror planes the lists, `radius_m` among them, run along the symmetry cell instead (`[[segment.mirror_plane]]`,
 above), from the $t$ where it starts to the $t$ where it ends. `t` increases, passing 4 where the
 cell does, and holds 4, the right side's middle, where OpenVSP starts a section. A point whose $t$
 is a plane's lies on the plane, and there a `polygon` or `bezier_spline` leaves it square to the
@@ -547,7 +552,7 @@ different controls, one next to a spiral rounded rectangle, and one with a cusp.
 Every OpenVSP cross-section type is to be supported at a station. OpenVSP's file section
 (`FILE_FUSE`) is read as a `hermite_spline` through its points, scaled by the station's width and
 height, and its pilot's view (`AC25_773`) as a `polygon` of its 10 corners; neither has a type of its
-own. A general fuselage section with a corner radius is refused. Until the reader supports them,
+own. Until the reader supports them,
 these types and any others not yet read are refused, and the refusal names the station and the type
 ([oml.md §3.1](../design/oml.md#31-cross-sections-are-built-from-what-they-mean)).
 

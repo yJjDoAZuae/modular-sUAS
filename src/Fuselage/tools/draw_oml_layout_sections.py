@@ -17,10 +17,10 @@
     around both, and the body's true cut from `doc/data/oml107_dent_section.csv`.
   * `general_section_types.svg` (§3.1, decided under OQ-DES-OML72) -- OpenVSP's general
     fuselage, file and pilot-view sections, sampled from OpenVSP.
-  * `rounded_joint.svg` (OQ-DES-OML73) -- the two shapes FreeCAD could build for a rounded
-    joint between two curved segments: alternative 1's arc and alternative 2's OpenVSP cubics,
+  * `rounded_joint.svg` (§3.1, decided under OQ-DES-OML73) -- a rounded joint between two
+    curved segments: the arc FreeCAD builds and the cubics OpenVSP draws for the same radius,
     each one's construction, and the curvature along the outline through both.
-  * `rounded_joint_alternatives.svg` (OQ-DES-OML73) -- what each of the three alternatives builds
+  * `rounded_joint_alternatives.svg` (OQ-DES-OML73, kept as its record) -- what each of the three alternatives builds
     between curves and between straight segments, the least radius of curvature over the six
     measured sections, and how far alternative 3's round moves when a straight side is bowed.
   * `cusp_tips.svg` (OQ-DES-OML75) -- sections with cusps, the three tips posed, and why one
@@ -1117,7 +1117,11 @@ def outline_curvature(alternative: int, count: int = 600) -> tuple[np.ndarray, n
 
 
 def fig_rounded_joint(out: Path) -> Path:
-    svg = _page(960, 1300, "The two shapes a rounded joint between two curves can be built as")
+    svg = _page(
+        960,
+        1300,
+        "A rounded joint between two curves: the arc FreeCAD builds, and OpenVSP's cubics",
+    )
     up, lo = ROUND_SECTION.halves()
     corner = up[-1]
     r = ROUND_R_M
@@ -1156,16 +1160,15 @@ def fig_rounded_joint(out: Path) -> Path:
     svg.rect(box0, box1[0] - box0[0], box1[1] - box0[1], "frame")
     svg.text((box1[0] + 6, box0[1] + 12), "B, C", "klbl")
     svg.notes((370, 80), (
-        "Red: alternative 1, the circular arc of radius r tangent to",
-        "both curves, as FreeCAD would build it.",
+        "Red: the circular arc of radius r tangent to both curves,",
+        "as FreeCAD builds it.",
     ), "gclbl", step=16)  # fmt: skip
     svg.notes((370, 128), (
-        "Black, thick: alternative 2, OpenVSP's two cubics, as FreeCAD",
-        "would build them. Alternative 3 builds these same cubics here,",
-        "because both segments are curved; it builds an arc only between",
-        "two straight segments.",
+        "Black, thick: OpenVSP's two cubics, as OpenVSP draws the",
+        "same radius. An import holds this shape as Bézier points,",
+        "without the radius.",
     ), "klbl", step=16)  # fmt: skip
-    svg.notes((370, 208), ("Black, thin: the parts of the curves that both alternatives keep.",),
+    svg.notes((370, 208), ("Black, thin: the parts of the curves that both shapes keep.",),
               "klbl")  # fmt: skip
     svg.notes((370, 232), ("Gray, dashed: the section before rounding.",), "lbl")
     svg.notes((370, 268), (
@@ -1187,7 +1190,7 @@ def fig_rounded_joint(out: Path) -> Path:
 
     # ---- B: alternative 1
     top = 370
-    svg.text((20, top), "B. Alternative 1, the arc: how FreeCAD builds it", "klbl")
+    svg.text((20, top), "B. The arc: how FreeCAD builds it", "klbl")
     z = Frame(400, top + 215, 300, corner[0], corner[1])
     joint_panel(z)
     side = _inward_side(up, center, sa, r)
@@ -1219,7 +1222,7 @@ def fig_rounded_joint(out: Path) -> Path:
     ), step=16)  # fmt: skip
 
     # ---- C: alternative 2
-    svg.text((490, top), "C. Alternative 2, OpenVSP's cubics: how FreeCAD builds them", "klbl")
+    svg.text((490, top), "C. OpenVSP's cubics: how OpenVSP draws a radius", "klbl")
     z = Frame(870, top + 215, 300, corner[0], corner[1])
     joint_panel(z)
     tu, tl = bezier_tangent(up, 1.0), bezier_tangent(lo, 0.0)
@@ -1250,7 +1253,7 @@ def fig_rounded_joint(out: Path) -> Path:
         "run from the cuts to its nearest point. The curves have bent",
         "away from their tangents before the cuts, so the cubics lie",
         "on neither that circle nor an arc of radius r.",
-        "Red, thin: alternative 1's arc, for comparison.",
+        "Red, thin: the arc, for comparison.",
     ), step=16)  # fmt: skip
 
     # ---- D: curvature along the outline
@@ -1268,16 +1271,16 @@ def fig_rounded_joint(out: Path) -> Path:
         b.series(s[keep], np.where(keep, k, np.nan)[keep], cls)
     s1, k1 = outline_curvature(1)
     s2, k2 = outline_curvature(2)
-    svg.text((b.x(0), b.y(1) - 8), "alternative 1, the arc: 1 throughout", "gclbl", "middle")
+    svg.text((b.x(0), b.y(1) - 8), "the arc: 1 throughout", "gclbl", "middle")
     mid2 = float(np.nanmin(k2[np.abs(s2) < 0.1]))
-    svg.text((b.x(0), b.y(mid2) + 18), f"alternative 2, OpenVSP's cubics: {mid2:.2f} at the middle",
+    svg.text((b.x(0), b.y(mid2) + 18), f"OpenVSP's cubics: {mid2:.2f} at the middle",
              "klbl", "middle")  # fmt: skip
     svg.text((b.x(-span) + 6, b.y(0.08)), "the upper curve", "lbl")
     svg.text((b.x(span) - 6, b.y(0.08)), "the lower curve", "lbl", "end")
     svg.notes((20, top + 290), (
-        "Each round starts where its curve is cut: alternative 1 at the touch points, "
+        "Each round starts where its curve is cut: the arc at the touch points, "
         f"{float(np.nanmax(s1[np.isnan(k1)][:2])):.2f} m along the outline from the middle,",
-        f"alternative 2 at the cuts, {float(np.nanmax(s2[np.isnan(k2)][:3])):.2f} m from it. "
+        f"OpenVSP's cubics at the cuts, {float(np.nanmax(s2[np.isnan(k2)][:3])):.2f} m from it. "
         "Each gap marks a jump in curvature. Below 0 the curves bend the other way:",
         "they are slightly concave near the joint.",
     ), step=16)  # fmt: skip
