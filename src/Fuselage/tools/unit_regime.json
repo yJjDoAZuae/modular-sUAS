@@ -4651,7 +4651,7 @@
    "reason": "page lengths, and chart ranges and label offsets in chord fractions, in a declared presentation module"
   },
   "draw_oml_layout_sections": {
-   "allowed": 131,
+   "allowed": 151,
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' units, in a declared presentation module"
   },
   "draw_oml_layout_spans": {

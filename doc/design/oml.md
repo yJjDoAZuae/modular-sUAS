@@ -12784,8 +12784,10 @@ exports the arc as Bézier points. Both constructions have now been built in Fre
    *Benefits.* The section is the one OpenVSP draws, so a rounded general fuselage section is
    exported as a `GENERAL_FUSE` with its radius, and an imported section keeps its radius.
    *Drawbacks.* The radius no longer describes the round's curvature, which runs from 0.53 to 1.13
-   times $1/r$ in the cases measured, so at its tightest the round bends 13 % more sharply than the
-   radius asked for, and a wall offset in FreeCAD can fold where the designer expected none. A radius
+   times $1/r$ in the cases measured. The round's least radius of curvature, which limits the wall's
+   inward offset, ranged from 0.88 $r$ to 1.05 $r$ over the six sections measured: tighter than $r$
+   in two of them and gentler in four. A designer therefore cannot read the depth at which a wall
+   offset in FreeCAD folds from the radius they set. A radius
    would mean an arc at a rounded rectangle's corners and these cubics at a general fuselage
    section's. The curvature also steps at the round's two ends, as the arc's does, and where the
    joint is not symmetric it steps again where the two cubics meet (Evidence, 2026-12-28).
@@ -12798,17 +12800,42 @@ exports the arc as Bézier points. Both constructions have now been built in Fre
    well inside the check.
    *Benefits.* Between straight segments FreeCAD builds the true arc; between curves it builds the
    curve OpenVSP draws, so the export always writes the radius and passes the check.
-   *Drawbacks.* One parameter builds two kinds of round depending on the segments beside it, so
-   curving a straight segment even slightly changes how its round is built. Between curves it has
+   *Drawbacks.* One parameter is built by two rules depending on the segments beside it, so curving
+   a straight segment even slightly changes the rule that builds its round. The shape does not jump
+   when the rule changes: a bow of 1 mm in a 3 m side moves a 1 m round by 0.31 mm, in proportion to
+   the bow (Evidence, 2026-12-29). Between straight segments its arc lies within 2.4 × 10⁻⁵ $r$ of
+   alternative 2's cubics, so alternative 3 builds the same shape as alternative 2 to that amount
+   everywhere, and differs from it only in how the shape is defined. Between curves it has
    alternative 2's drawbacks.
    *Prerequisites.* None.
 
+*How the alternatives compare.* The figure draws what each alternative builds at the worked
+example's joint, both between its two curves and between straight segments along the same tangents,
+with the least radius of curvature of each round. Below them it plots that least radius over all six
+measured sections, and how far alternative 3's round moves when a straight segment is bowed.
+
+![three columns, one per alternative; in the first row each alternative's round between the worked example's two curves, in the second its round between straight segments along the same tangents, each with its least radius of curvature and its distance from the arc; below, the least radius of curvature over r for the six measured sections under alternatives 1 and 2, and the distance alternative 3's round moves against the bow of one side](img/oml_layout/rounded_joint_alternatives.svg)
+
+| | Alternative 1, the arc | Alternative 2, OpenVSP's cubics | Alternative 3, arc only between straight segments |
+| --- | --- | --- | --- |
+| Round between two curves | The arc of radius $r$ | OpenVSP's cubics, up to 57 mm from the arc in the sections measured | The same as alternative 2 |
+| Round between two straight segments | The arc of radius $r$ | OpenVSP's cubics, within 2.4 × 10⁻⁵ $r$ of the arc | The arc of radius $r$ |
+| Least radius of curvature, which limits the wall's inward offset | Exactly $r$ | 0.88 $r$ to 1.05 $r$ in the six sections measured | As alternative 2 between curves; exactly $r$ between straight segments |
+| Where the curvature steps | At the round's two ends | At the round's two ends, and at its middle where the joint is not symmetric | As alternative 2 between curves |
+| What the export writes for a rounded section | An `EDIT_CURVE` of cubic Bézier points | A `GENERAL_FUSE` with `CornerRad`, or an edit-curve point with its radius | As alternative 2 |
+| Distance of OpenVSP's curve from FreeCAD's | At most 3.7 × 10⁻⁷ m | None by construction; the rule reproduces OpenVSP's surface within 1.6 × 10⁻⁵ m | As alternative 2 between curves; at most 2.4 × 10⁻⁵ $r$ between straight segments |
+| How OpenVSP edits the exported section | By its Bézier points | By the type's parameters and the radius | As alternative 2 |
+| What the import keeps | OpenVSP's shape exactly, but not the radius | OpenVSP's shape and its radius | OpenVSP's radius; between straight segments FreeCAD builds the arc, within 2.4 × 10⁻⁵ $r$ of OpenVSP's cubics |
+
 **Recommendation**
 
-Alternative 1. The shape FreeCAD builds is what the solid, the wall and every analysis use, and the
+Alternative 1. Alternatives 2 and 3 build the same shape to within 2.4 × 10⁻⁵ $r$, so the choice is
+between the arc and OpenVSP's cubics. The shape FreeCAD builds is what the solid, the wall and every analysis use, and the
 arc is the shape a radius names, both in this design and in OpenVSP's own intent: OpenVSP's cubics
 approximate that arc, and they stop approximating it once the segments curve. The arc keeps the
-least radius of curvature equal to $r$, which is what limits the wall's inward offset. Its cost falls
+least radius of curvature equal to $r$, which is what limits the wall's inward offset; under
+OpenVSP's cubics it ranged from 0.88 $r$ to 1.05 $r$, so the radius a designer sets does not tell
+them how deep the wall can go. Its cost falls
 on the export, the main workflow: a rounded section reaches OpenVSP within the check, but as points
 that OpenVSP edits point by point rather than as an editable radius.
 
@@ -12909,6 +12936,27 @@ curves. Each section was closed by mirroring its right half and made into a face
 Both constructions are therefore exact in FreeCAD. The arc's construction must convert the arc with
 `toNurbs`, which gives the exact rational form; `toBSpline` returned a degree-7 polynomial
 approximation of the same arc.
+
+*2026-12-29.* Two quantities were measured for the comparison above. First, the least radius of
+curvature of OpenVSP's cubics on each of the six sections is $r$ divided by the largest curvature
+times $r$ in
+[oml73_rounded_joints.csv](../data/oml73_rounded_joints.csv). It is 1.03 $r$ and 1.05 $r$ at the 60°
+turns with radii of 0.15 m and 0.45 m, 1.02 $r$ and 0.99 $r$ at the 90° turns, 0.88 $r$ at the 60°
+turn with the widest point low, and 0.92 $r$ at the 20° turn. The arc's is $r$ in every section.
+
+Second, alternative 3's switch was measured at a 90° joint between two straight sides 3 m long,
+rounded with $r$ = 1 m. The arriving side was bowed by a distance $b$ at its middle, making it a
+curve, and OpenVSP's round was compared with the arc of radius $r$ tangent to both sides. The table
+gives the largest radial distance between them, which is how far the round moves when alternative 3
+switches from the arc to the cubics.
+
+| Bow $b$ | 0 | 0.1 mm | 1 mm | 10 mm | 100 mm |
+| --- | --- | --- | --- | --- | --- |
+| Round moved | 0.004 mm | 0.035 mm | 0.31 mm | 3.1 mm | 24 mm |
+
+Without a bow the two differ by 4 × 10⁻⁶ $r$, OpenVSP's approximation of an arc between straight
+lines. With a bow the distance grows in proportion to it, at about 0.3 times the bow, so the shape
+changes smoothly as a straight side begins to curve.
 
 ### OQ-DES-OML74 — How the loft lays out an ellipse, a superellipse, an airfoil and a general fuselage section — RESOLVED 2026-12-20
 

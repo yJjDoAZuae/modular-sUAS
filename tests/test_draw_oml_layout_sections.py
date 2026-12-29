@@ -89,6 +89,19 @@ def test_outline_curvature_steps_where_each_round_starts():
     assert np.nanmax(k2[(np.abs(s2) > 0.38) & (np.abs(s2) < 0.55)]) < 0
 
 
+def test_alternative_3_switch_moves_the_round_in_proportion_to_the_bow():
+    assert ds.alt3_shift_m(0.0) == pytest.approx(4.25e-6, abs=1e-7)
+    assert ds.alt3_shift_m(1e-3) * 1000 == pytest.approx(0.314, abs=0.002)
+    assert ds.alt3_shift_m(1e-2) * 1000 == pytest.approx(3.07, abs=0.01)
+
+
+def test_least_radius_ratios_from_the_measured_sections():
+    ratios = [v for _, v in ds.least_radius_ratios()]
+    assert len(ratios) == 6
+    assert min(ratios) == pytest.approx(0.882, abs=0.001)
+    assert max(ratios) == pytest.approx(1.045, abs=0.001)
+
+
 def test_tangent_circle_touches_both_curves_at_its_radius():
     up, lo = ds.ROUND_SECTION.halves()
     center, sa, sb = ds.tangent_circle(up, lo, ds.ROUND_R_M)

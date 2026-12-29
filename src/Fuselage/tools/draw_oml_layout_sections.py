@@ -20,6 +20,9 @@
   * `rounded_joint.svg` (OQ-DES-OML73) -- the two shapes FreeCAD could build for a rounded
     joint between two curved segments: alternative 1's arc and alternative 2's OpenVSP cubics,
     each one's construction, and the curvature along the outline through both.
+  * `rounded_joint_alternatives.svg` (OQ-DES-OML73) -- what each of the three alternatives builds
+    between curves and between straight segments, the least radius of curvature over the six
+    measured sections, and how far alternative 3's round moves when a straight side is bowed.
   * `cusp_tips.svg` (OQ-DES-OML75) -- sections with cusps, the three tips posed, and why one
     direction along the body cannot keep both sides' angles at a cusp.
   * `free_form_quarters.svg` (OQ-DES-OML87) -- where a polygon's quarters start under each
@@ -1281,6 +1284,168 @@ def fig_rounded_joint(out: Path) -> Path:
     return svg.save(out, "rounded_joint.svg")
 
 
+def straight_pair(r_scale: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
+    """The worked example's joint with each curve replaced by its tangent at the joint, as
+    cubic Bezier lines 1.5 m long, so the straight row shares the curved row's framing."""
+    up, lo = ROUND_SECTION.halves()
+    corner = up[-1]
+    tu, tl = bezier_tangent(up, 1.0), bezier_tangent(lo, 0.0)
+    a0, b1 = corner - tu * 1.5, corner + tl * 1.5
+    a = np.array([a0 + (corner - a0) * k / 3 for k in range(4)])
+    b = np.array([corner + (b1 - corner) * k / 3 for k in range(4)])
+    return a, b
+
+
+def alt3_shift_m(bow_m: float) -> float:
+    """How far OpenVSP's round lies from the arc of radius 1 m at a 90 deg joint between two
+    3 m sides, one bowed by `bow_m` at its middle: the size of alternative 3's switch from the
+    arc to OpenVSP's cubics when a straight side is curved by that much."""
+    r = 1.0
+    joint = np.array([1.0, 1.0])  # puts the arc's center at the origin, as tangent_circle needs
+    p0, p1 = np.array([-2.0, 1.0]), joint
+    n = np.array([0.0, 1.0])
+    a = np.array([p0, p0 + (p1 - p0) / 3 + n * bow_m * 4 / 3, p0 + 2 * (p1 - p0) / 3
+                  + n * bow_m * 4 / 3, p1])  # fmt: skip
+    b = np.array([joint + np.array([0.0, -3.0]) * k / 3 for k in range(4)])
+    eli = eli_round(a, b, r)
+    center, _, _ = tangent_circle(a, b, r)
+    t = np.linspace(0, 1, 2001)
+    pts = np.vstack([bezier_points(h, t) for h in eli.halves])
+    return float(np.max(np.abs(np.linalg.norm(pts - center, axis=1) - r)))
+
+
+def least_radius_ratios() -> list[tuple[str, float]]:
+    """Alternative 2's least radius of curvature over r for each measured section, from the
+    largest curvature in oml73_rounded_joints.csv; alternative 1's is 1 by construction."""
+    out = []
+    for rec in data.rows(DATA_DIR / "oml73_rounded_joints.csv"):
+        low = " low" if float(rec["width_location"]) != 0 else ""
+        name = f"{float(rec['corner_turn_deg']):.0f}°{low}, r {float(rec['radius_m']):.2f} m"
+        out.append((name, 1.0 / float(rec["largest_curvature_times_radius"])))
+    return out
+
+
+def fig_rounded_joint_alternatives(out: Path) -> Path:
+    svg = _page(960, 1150, "What each alternative builds, and how they compare")
+    r = ROUND_R_M
+    up, lo = ROUND_SECTION.halves()
+    corner = up[-1]
+    t = np.linspace(0, 1, 400)
+    cols = ((1, "red thick", "gclbl", "Alternative 1: the arc"),
+            (2, "ink thick", "klbl", "Alternative 2: OpenVSP's cubics"),
+            (3, "teal thick", "plbl", "Alternative 3: arc only between lines"))  # fmt: skip
+    rows = (("Between two curves (the worked example)", up, lo),
+            ("Between two straight segments, along the same tangents", *straight_pair()))  # fmt: skip
+
+    def built(a: np.ndarray, b: np.ndarray, alt: int, straight: bool) -> list[np.ndarray]:
+        """The pieces alternative `alt` builds at the joint of `a` and `b`."""
+        use_arc = alt == 1 or (alt == 3 and straight)
+        if use_arc:
+            c, sa, sb = tangent_circle(a, b, r)
+            pa, pb = bezier_points(a, np.array([sa]))[0], bezier_points(b, np.array([sb]))[0]
+            a0 = math.atan2(*(pa - c)[::-1])
+            a1 = math.atan2(*(pb - c)[::-1])
+            a1 -= 2 * math.pi if a1 > a0 else 0
+            cc = (float(c[0]), float(c[1]))
+            return [bezier_points(bezier_split(a, sa)[0], t), arc_points(cc, r, a0, a1, 200),
+                    bezier_points(bezier_split(b, sb)[1], t)]  # fmt: skip
+        e = eli_round(a, b, r)
+        return [bezier_points(e.a, t), *(bezier_points(h, t) for h in e.halves),
+                bezier_points(e.b, t)]  # fmt: skip
+
+    def least_radius(a: np.ndarray, b: np.ndarray, alt: int, straight: bool) -> float:
+        """From the exact curves: 1/r on an arc, the cubics' largest curvature otherwise."""
+        if alt == 1 or (alt == 3 and straight):
+            return r
+        fine = np.linspace(0, 1, 4001)
+        halves = eli_round(a, b, r).halves
+        return 1.0 / max(float(np.max(np.abs(bezier_curvature(h, fine)))) for h in halves)
+
+    def clip(pts: np.ndarray) -> np.ndarray:
+        keep = (corner[0] - pts[:, 0] < 0.62) & (np.abs(pts[:, 1] - corner[1]) < 0.5)
+        return pts[keep]
+
+    arcs = {}
+    for ri, (_title, a, b) in enumerate(rows):
+        arcs[ri] = built(a, b, 1, ri == 1)
+    for ri, (title, a, b) in enumerate(rows):
+        top = 40 + ri * 360
+        svg.text((20, top), f"{'AB'[ri]}. {title}", "klbl")
+        for ci, (alt, cls, lcls, name) in enumerate(cols):
+            ox = 20 + ci * 310
+            svg.text((ox, top + 24), name, lcls)
+            z = Frame(ox + 230, top + 160, 220, corner[0], corner[1])
+            for c in (a, b):
+                svg.path(z.all(clip(bezier_points(c, np.linspace(0, 1, 800)))), "ghost")
+            pieces = built(a, b, alt, ri == 1)
+            if alt != 1:
+                svg.path(z.all(arcs[ri][1]), "red")
+            for k, p in enumerate(pieces):
+                is_round = 0 < k < len(pieces) - 1
+                svg.path(z.all(clip(p)), cls if is_round else "ink")
+            svg.dot(z(corner), "dotk", 3)
+            rho = least_radius(a, b, alt, ri == 1)
+            arc_mid = arcs[ri][1][len(arcs[ri][1]) // 2]
+            rnd = np.vstack(pieces[1:-1])
+            apart = float(np.min(np.linalg.norm(rnd - arc_mid, axis=1)))
+            same = {
+                (1, 3): "the same arc as alternative 1",
+                (0, 3): "the same cubics as alternative 2",
+            }
+            lines = [f"least radius of curvature {rho:.3f} m",
+                     f"{rho / r:.3f} r" + (" (exactly r)" if alt == 1 or (alt == 3 and ri == 1) else ""),
+                     f"middle of the round {apart * 1000:.1f} mm from the arc's"]  # fmt: skip
+            if (ri, alt) in same:
+                lines.append(same[(ri, alt)])
+            svg.notes((ox, top + 280), tuple(lines), step=15)
+    svg.notes((20, 770), (
+        "Red, thin: alternative 1's arc of radius r, drawn in the other columns for comparison. "
+        "Gray, dashed: the segments before rounding.",), "lbl")  # fmt: skip
+
+    # ---- C: least radius in every measured section
+    top = 820
+    svg.text((20, top), "C. Least radius of curvature ÷ r, six measured sections", "klbl")
+    ratios = least_radius_ratios()
+    g = Axes(svg, (190, top + 20, 260, 6 * 26), (0.85, 1.07), (len(ratios) - 0.5, -0.5))
+    for x in (0.9, 1.0, 1.05):
+        g.line((x, -0.5), (x, len(ratios) - 0.5), "rule")
+    g.x_ticks((0.85, 0.9, 0.95, 1.0, 1.05), fmt="{:.2f}".format)
+    for i, (name, v) in enumerate(ratios):
+        svg.text((g.left - 8, g.y(i) + 4), name, "lbl", "end")
+        svg.marker(g.at(1.0, i), "square", "hred", 4)
+        svg.dot(g.at(v, i), "dotk", 4)
+    svg.notes((20, top + 220), (
+        "Red squares: alternative 1, exactly 1 in every",
+        "section. Black dots: alternative 2, and alternative 3,",
+        "which builds the same cubics between curves. Below 1,",
+        "the wall's inward offset folds at a shallower depth",
+        "than r.",
+    ), step=15)  # fmt: skip
+
+    # ---- D: alternative 3's switch
+    svg.text((500, top), "D. Alternative 3's switch: how far the round moves", "klbl")
+    bows = np.array([1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1])
+    shifts = np.array([alt3_shift_m(float(b_)) for b_ in bows])
+    h = Axes(svg, (580, top + 20, 340, 156), (1e-4, 1e-1), (1e-6, 1e-1), x_log=True, y_log=True)
+    h.frame()
+    h.x_ticks((1e-4, 1e-3, 1e-2, 1e-1), fmt=power_label)
+    h.y_ticks((1e-6, 1e-4, 1e-2), fmt=power_label)
+    h.level(6e-4, "rule")
+    svg.text((h.right - 4, h.y(6e-4) + 14), "the check's limit, 6 × 10⁻⁴ m", "lbl", "end")
+    h.series(bows, shifts, "teal thick")
+    h.markers(bows.tolist(), shifts.tolist(), "dot", "hteal", 3)
+    svg.text((h.left + (h.right - h.left) / 2, h.bottom + 32), "bow of one 3 m side at its middle (m)",
+             "lbl", "middle")  # fmt: skip
+    svg.text((h.left - 6, h.top - 8), "round moved (m)", "lbl")
+    svg.notes((500, top + 244), (
+        "A 90° joint with r = 1 m and one side bowed. Any bow",
+        "switches alternative 3 from the arc to OpenVSP's cubics,",
+        f"but a {bows[2] * 1000:g} mm bow moves the round only {shifts[2] * 1000:.2f} mm: the",
+        "shape changes in proportion to the bow, without a jump.",
+    ), step=15)  # fmt: skip
+    return svg.save(out, "rounded_joint_alternatives.svg")
+
+
 # ---------------------------------------------------------------- OML75
 #: The star's half size (mm) and exponent, and the other two sections drawn.
 CUSP_HALF_MM, STAR_EXPONENT, STAR_SHARPER_EXPONENT = 50.0, 0.5, 0.3
@@ -1555,6 +1720,7 @@ FIGURES = (
     fig_direct_corner_edge,
     fig_general_section_types,
     fig_rounded_joint,
+    fig_rounded_joint_alternatives,
     fig_cusp_tips,
     fig_free_form_quarters,
 )
