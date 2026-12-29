@@ -6354,7 +6354,7 @@ judged (§6).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML73 | Is a rounded joint between two curved segments the arc of its radius tangent to both, or OpenVSP's pair of cubics? | Blocking IP-OML-75 |
+| OQ-DES-OML73 | What shape does FreeCAD build for a rounded joint between two curved segments: the arc of its radius tangent to both, or OpenVSP's pair of cubics? | Blocking IP-OML-75 |
 | OQ-DES-OML75 | With what tip is a section that has a cusp lofted: the cusp as drawn, one opened slightly, or one cut off? | Blocking IP-OML-79 |
 | OQ-DES-OML76 | Is the crease an angle or a curvature leaves wherever an outline's curvature jumps, as at a rounded rectangle's corner joints, removed by a correction or accepted? | Blocking IP-OML-80 |
 | OQ-DES-OML77 | How does a circle or point whose blank controls are found differently on different sides change from one side's values to the next, within FreeCAD's degree limit? | Blocking IP-OML-81 |
@@ -12623,22 +12623,25 @@ section that designers set by its parameters.
 **Problem**
 
 *Where a joint is rounded.* A cross-section's outline is a chain of segments, each a curve or a
-straight line. Two segments that meet at an angle form a corner. Two of OpenVSP's cross-section
-types can round a corner with a radius $r$ (m):
+straight line. Two segments that meet at an angle form a corner, and a designer can round the corner
+with a radius $r$ (m). This question asks what shape FreeCAD builds for that round when the segments
+it joins are curved. The FreeCAD solid is what the wall, its inward offset and every analysis are
+built from; what the export writes to OpenVSP and what the import reads from it follow from the
+shape chosen here.
 
-- the general fuselage section `GENERAL_FUSE`, whose upper and lower curves meet at its two widest
-  points (§3.1 describes it). The two curves meet at an angle unless the lower curve leaves the
-  widest point in the direction in which the upper curve arrives. `CornerRad` rounds both widest
-  points with $r$ = `CornerRad` × the section's height;
-- the edit curve `EDIT_CURVE`, which can round any of its points with a radius of its own.
+Two kinds of section have a joint that can be rounded between curves:
 
-The project decided on 2026-12-18 that every OpenVSP cross-section type is supported, so this
-project's definition file, from which the FreeCAD solid is built, must hold this radius wherever
-OpenVSP's `.vsp3` holds it. This question asks what shape the radius produces when the segments it
-joins are curved, and therefore also what the export writes so that OpenVSP draws the same shape and
-what the import makes of a radius OpenVSP has drawn. The two candidate shapes described below differ
-by up to 1.9 % of the section's size. Until the question is decided, the import refuses a general
-fuselage section or an edit curve that sets a radius.
+- the general fuselage section `general_fuselage` (OpenVSP's `GENERAL_FUSE`), whose upper and lower
+  curves meet at its two widest points (§3.1 describes it). The two curves meet at an angle unless
+  the lower curve leaves the widest point in the direction in which the upper curve arrives. OpenVSP's
+  `CornerRad` rounds both widest points with $r$ = `CornerRad` × the section's height;
+- the free-form sections `hermite_spline` and `bezier_spline` (OpenVSP's `EDIT_CURVE`), any of whose
+  points OpenVSP can round with a radius of its own.
+
+The project decided on 2026-12-18 that every OpenVSP cross-section type is supported, so the
+definition file must be able to hold this radius on these sections. The candidate shapes described
+below differ by up to 1.9 % of the section's size. Until the question is decided, the import refuses
+a general fuselage section or an edit curve that sets a radius.
 
 *The turn angle.* At the joint $\mathbf{J}$ let $\hat{\mathbf{u}}$ be the unit tangent of the segment that
 arrives and $\hat{\mathbf{v}}$ that of the segment that leaves, both in the direction of travel
@@ -12698,10 +12701,12 @@ asked for.
 *Why it matters.* The design builds a section type that names a geometric object, such as a circle,
 as that exact object ("exact to intent", §3.1), and a type defined by polynomial curves as exactly
 those curves ("exact to the curve"). A radius names an arc, but OpenVSP's round is a pair of
-cubics. Between curves the two differ by far more than the equivalence check allows at a station,
-0.02 % of the section's size (§6). So if the export writes a radius as OpenVSP's radius, then
-whichever shape this project builds, a section with a large round between curves fails the check
-against the shape OpenVSP draws from that radius.
+cubics, and between curves the two differ. The difference matters first in FreeCAD. The least
+radius of curvature in a round limits how deep the wall's inward offset can go before the offset
+folds, and in the cases measured OpenVSP's round bends up to 13 % more sharply than $r$. It matters
+second for the export, which must pass the equivalence check at each station, 0.02 % of the
+section's size (§6). OpenVSP draws a radius by its own rule, so a section that FreeCAD builds with
+the arc cannot be exported by writing its radius.
 
 *Posed 2026-12-18, found reading OpenVSP's general fuselage section.*
 
@@ -12725,65 +12730,82 @@ radius as OpenVSP's radius. Alternative 4, which builds the true arc and exports
 rounded section as Bézier points, was missing; it has been checked as exactly buildable, measured
 and added, and the recommendation is now alternative 4.*
 
+*Re-posed 2026-12-29: the question now asks what FreeCAD builds, and each alternative describes its
+FreeCAD construction before what the export writes, since the FreeCAD solid is the primary product
+and the OpenVSP file follows from it. The former alternatives 1 and 4 built the same arc and differed
+only in the export. Writing the arc's radius, as the former alternative 1 did, fails the export's
+equivalence check, which is a settled requirement (§6), so the two are merged as alternative 1, which
+exports the arc as Bézier points. Both constructions have now been built in FreeCAD (Evidence,
+2026-12-29). The recommendation is the same shape as before, the arc, now numbered 1.*
+
 **Alternatives**
 
-1. **The circular arc of radius $r$ tangent to both curves, exported as OpenVSP's radius.** Its
-   center is where the two curves' inward offsets by $r$ cross, found numerically to rounding; the
-   arc is then held exactly, as a rational curve. The export writes the radius as `CornerRad` or as
-   the edit-curve point's radius.
-   *Benefits.* The radius means what it says. It is also the least radius of curvature in the round,
-   which is what a wall's inward offset depends on: an offset deeper than the least radius folds.
-   The rule is the same as at a rounded rectangle's corners.
-   *Drawbacks.* The section is not the one OpenVSP draws from the exported radius. In the example
-   its round lies 57 mm from OpenVSP's, and five of the six cases measured fail the equivalence
-   check at the station; only the 20° turn passes. An import that reads OpenVSP's radius as an arc
-   moves the imported shape by the same amount. At the arc's two ends the curvature steps from the
-   curves' own curvature to $1/r$, as at a rounded rectangle's corner.
-   *Prerequisites.* None.
-2. **OpenVSP's two cubics,** built by the rule above.
-   *Benefits.* The section is the one OpenVSP draws, so an import and an export pass the check.
-   *Drawbacks.* The radius no longer describes the round's curvature, which runs from 0.53 to 1.13
-   times $1/r$ in the cases measured, so at its tightest the round bends 13 % more sharply than the
-   radius asked for, and a wall offset can fold where the designer expected none. The curvature
-   also steps at the round's two ends, as the true arc's does, and where the joint is not symmetric
-   it steps again where the two cubics meet (Evidence, 2026-12-28).
-   *Prerequisites.* None.
-3. **An arc where both segments are straight, OpenVSP's cubics where either is curved.**
-   *Benefits.* Between straight segments it builds the true arc, which OpenVSP's cubics already
-   approximate within 2.4 × 10⁻⁵ $r$, well inside the check; between curves it builds the curve
+1. **The circular arc of radius $r$ tangent to both curves.**
+   *In FreeCAD.* Each curve is offset inward by $r$ as an exact offset curve, and the arc's center
+   $\mathbf{C}$ is the point where the two offset curves cross, found by FreeCAD's curve
+   intersection to rounding. The arc touches each curve at the foot of the perpendicular from
+   $\mathbf{C}$, and each curve is cut there. The cut is exact, because a cubic Bézier curve cut at
+   any parameter is again a cubic Bézier curve. The arc runs from one touch point to the other on
+   the circle of radius $r$ about $\mathbf{C}$, and it is held as a rational quadratic B-spline,
+   which represents a circular arc exactly. The section is the chain of the cut curves and the arc.
+   *Export and import.* OpenVSP would draw an exported radius by its own rule, 57 mm from the arc in
+   the worked example, so the export does not write the radius. It writes the rounded section as an
+   `EDIT_CURVE` of cubic Bézier segments: the cut pieces of the curves are written as they are, and
+   the arc is written as two cubics, each standing in for half of it with the standard handle
+   length. The spiral rounded rectangle is already exported in this way (§3.1, §3.6). The import
+   holds a section whose radius OpenVSP has drawn as a `bezier_spline` of exactly the cubics that
    OpenVSP draws.
-   *Drawbacks.* One parameter builds two kinds of round depending on the segments beside it, so
-   curving a straight segment even slightly changes how its round is built. Between curves it has
-   alternative 2's drawbacks.
-   *Prerequisites.* None.
-4. **The circular arc of radius $r$ tangent to both curves, exported and imported as Bézier
-   points.** The section is built as in alternative 1. The export writes a rounded section as an
-   `EDIT_CURVE` of cubic Bézier segments instead of writing the radius: the pieces of the curves on
-   either side of the arc are cubics already, cut from the original cubics, and the arc is written as
-   two cubics, each standing in for half of it with the standard handle length. This is how the
-   spiral rounded rectangle is already exported (§3.1, §3.6). The import reads a section whose
-   radius OpenVSP has drawn as a `bezier_spline` of exactly the cubics OpenVSP draws, so the import
-   keeps the shape but drops the radius.
-   *Benefits.* The radius means what it says, as in alternative 1, including for the wall's inward
-   offset. The exported curve lies within 3.7 × 10⁻⁷ m of the true arc on every section measured,
-   0.06 % of the check's 6 × 10⁻⁴ m limit on a 3 m section, so the export passes the check. The
-   import keeps OpenVSP's shape exactly.
+   *Benefits.* The radius means what it says, and it is the least radius of curvature in the round,
+   which is what the wall's inward offset depends on: an offset deeper than the least radius folds.
+   The rule is the same as at a rounded rectangle's corners. The exported curve lies within
+   3.7 × 10⁻⁷ m of the arc on every section measured, 0.06 % of the check's 6 × 10⁻⁴ m limit on a
+   3 m section, so the export passes the check. The import keeps OpenVSP's shape exactly.
    *Drawbacks.* A rounded general fuselage section is exported as an `EDIT_CURVE`, not as a
    `GENERAL_FUSE`, so in OpenVSP it is edited by its points rather than by its nine parameters,
    which is the benefit OQ-DES-OML72's decision gave that type. A rounded edit-curve point is
    likewise exported as extra Bézier points rather than as OpenVSP's radius. An imported rounded
-   section keeps no radius: the designer who wants to change the round redefines the station. The
-   curvature steps at the arc's two ends, as in alternative 1.
+   section holds no radius, so a designer who wants to change the round redefines the station. At
+   the arc's two ends the curvature steps from the curves' own curvature to $1/r$, as at a rounded
+   rectangle's corner.
+   *Prerequisites.* None.
+2. **OpenVSP's two cubics,** built by the rule above.
+   *In FreeCAD.* Each curve is cut at the parameter whose point lies the straight distance $\ell$
+   from the joint, found by solving on the exact curve, and the cut is exact as in alternative 1.
+   The two cubics of the rule are then built from the cut points, the joint's bisector and the
+   handle length, as Bézier curves. Every piece is a polynomial curve and is held exactly.
+   *Export and import.* The export writes the radius as `CornerRad` or as the edit-curve point's
+   radius, and OpenVSP draws the same two cubics from it. The import reads OpenVSP's radius as the
+   same radius.
+   *Benefits.* The section is the one OpenVSP draws, so a rounded general fuselage section is
+   exported as a `GENERAL_FUSE` with its radius, and an imported section keeps its radius.
+   *Drawbacks.* The radius no longer describes the round's curvature, which runs from 0.53 to 1.13
+   times $1/r$ in the cases measured, so at its tightest the round bends 13 % more sharply than the
+   radius asked for, and a wall offset in FreeCAD can fold where the designer expected none. A radius
+   would mean an arc at a rounded rectangle's corners and these cubics at a general fuselage
+   section's. The curvature also steps at the round's two ends, as the arc's does, and where the
+   joint is not symmetric it steps again where the two cubics meet (Evidence, 2026-12-28).
+   *Prerequisites.* None.
+3. **An arc where both segments are straight, OpenVSP's cubics where either is curved.**
+   *In FreeCAD.* Between two straight segments the round is built as the arc of alternative 1;
+   where either segment is curved it is built as the cubics of alternative 2.
+   *Export and import.* The export writes the radius in both cases, and the import reads it as a
+   radius. Between straight segments OpenVSP's cubics approximate the arc within 2.4 × 10⁻⁵ $r$,
+   well inside the check.
+   *Benefits.* Between straight segments FreeCAD builds the true arc; between curves it builds the
+   curve OpenVSP draws, so the export always writes the radius and passes the check.
+   *Drawbacks.* One parameter builds two kinds of round depending on the segments beside it, so
+   curving a straight segment even slightly changes how its round is built. Between curves it has
+   alternative 2's drawbacks.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 4. A radius names a circular arc in this design and in OpenVSP's own intent: OpenVSP's
-cubics approximate that arc, and they stop approximating it once the segments curve. Building the
-true arc keeps the meaning a designer relies on, most of all the least radius of curvature that
-limits the wall's inward offset. Writing the rounded section as Bézier points is what lets that arc
-reach OpenVSP within the check, and it costs only OpenVSP-side parametric editing of rounded
-sections; round trips are not an expected workflow, and an import keeps the shape OpenVSP drew.
+Alternative 1. The shape FreeCAD builds is what the solid, the wall and every analysis use, and the
+arc is the shape a radius names, both in this design and in OpenVSP's own intent: OpenVSP's cubics
+approximate that arc, and they stop approximating it once the segments curve. The arc keeps the
+least radius of curvature equal to $r$, which is what limits the wall's inward offset. Its cost falls
+on the export, the main workflow: a rounded section reaches OpenVSP within the check, but as points
+that OpenVSP edits point by point rather than as an editable radius.
 
 **Evidence**
 
@@ -12844,8 +12866,9 @@ curvature at $\mathbf{Q}$; where it is not, as on the section with its widest po
 curvature also jumps there, from 0.858 to 1.008 times $1/r$. Curvature continuity therefore does not
 separate the alternatives: alternatives 1 and 2 both step in curvature at the round's ends.
 
-*2026-12-28.* For alternative 4, the true tangent arc on each of the six sections was found as in
-alternative 1 and written as one and as two cubic Bézier curves with the standard handle length,
+*2026-12-28.* For the export of the arc (then alternative 4, now alternative 1), the true tangent arc
+on each of the six sections was found and written as one and as two cubic Bézier curves with the
+standard handle length,
 $\tfrac{4}{3}\tan(\psi/4)\,r$ for a cubic standing in for an arc of angle ψ. The table gives the
 largest radial distance of the cubics from the arc. Each arc was confirmed tangent to both curves
 at its ends to rounding.
@@ -12864,6 +12887,23 @@ part of the way by the point where the arc touches it. Two cubics keep within 3.
 one keeps within 2.4 × 10⁻⁵ m, against the check's 6 × 10⁻⁴ m at a station of a 3 m section. The
 pieces of the curves beside the arc are exact: a cubic Bézier curve cut at any parameter is two cubic
 Bézier curves.
+
+*2026-12-29.* Alternatives 1 and 2 were built in FreeCAD 1.1.3 for the worked example, the section
+2.5 m wide and 3 m high with a 90° turn and $r$ = 0.45 m, from the section's exact cubic Bézier
+curves. Each section was closed by mirroring its right half and made into a face.
+
+| | Alternative 1, the arc | Alternative 2, OpenVSP's cubics |
+| --- | --- | --- |
+| FreeCAD objects used | `Part.OffsetCurve` of each curve, `intersectCC` for the center, `parameter` for the touch points, `segment` for the cuts, `Part.ArcOfCircle` converted by `toNurbs` | `parameter` for the cuts, `segment` for the cuts, two `Part.BezierCurve` cubics |
+| Distances from the joint | Center 0.580 m, touch points 0.328 m | Cuts 0.450 m |
+| Agreement with the Python measurements above | Center within 2.2 × 10⁻¹⁶ m | Curvature times $r$ 1.006, 0.549, 0.549 and 1.006, as in the table |
+| Gap and change of direction at each join | At most 3.6 × 10⁻¹⁶ m, 0.0° | At most 3.4 × 10⁻¹⁶ m, 0.0° |
+| The round as held | A rational quadratic B-spline with 3 poles, turning through 68.5°, on the circle within 4.4 × 10⁻¹⁶ m | Two cubic Bézier curves |
+| Section face | Closed and valid, 4.530 m² | Closed and valid, 4.483 m² |
+
+Both constructions are therefore exact in FreeCAD. The arc's construction must convert the arc with
+`toNurbs`, which gives the exact rational form; `toBSpline` returned a degree-7 polynomial
+approximation of the same arc.
 
 ### OQ-DES-OML74 — How the loft lays out an ellipse, a superellipse, an airfoil and a general fuselage section — RESOLVED 2026-12-20
 
