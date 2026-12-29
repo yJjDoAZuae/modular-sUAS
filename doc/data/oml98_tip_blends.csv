@@ -1,0 +1,205 @@
+# OQ-DES-OML98, measured 2026-12-29: the crease and the step in curvature behind a tip whose opposite sides
+# differ, and each way of removing them. The tip is a point; 60 mm on is the next station: an 80 mm square with
+# 10 mm corners, an 80 mm circle, the square skewed 0.3, or the square with a keystone of 0.4, each rolled 0, 15
+# or 45 deg about the axis. The tip leaves at an angle to the axis set per side (right, left, top, bottom):
+# pointed 20/20/30/10 deg, blunter 60/60/70/50 deg, alike 20 deg all round, with strength 1. The loft's length
+# scale is 72.1 mm. Each
+# alternative was built exactly on a copy of the loft: in each quarter of the tip, the change that makes the
+# rate around the tip one value at a side's middle, times that quarter's share, times the quarter's
+# coordinate toward its other side, times a weight that is 1 at the middle and falls by the quintic smoothstep
+# across the corner's piece (alternatives 1, 2, 3, 5), or by the quartic (1 - t)^3 (1 + 3t) across the half
+# side's piece (alternative 4). Alternative 5 is kept as evidence only: it leaves the step in curvature beside an
+# upright station. The share of alternative 3 is the one that moves the surface least, found from the two
+# one-quarter shares.
+# The crease is the largest angle between neighboring patches' normals along any joint, from exact derivatives
+# at 25 places along the span. Cut curvatures are read a quarter and half of the span from the tip. The turn
+# back is the largest angle through which the closed cross-section's direction turns against the way it goes
+# around, at 1/16, 1/8 and 1/4 of the span (0 for a convex section). The step in curvature is the difference
+# of the cut's curvature on the two sides of a side's middle, over the larger, 1/20 of the span from the tip.
+# The distance moved is the largest distance from points on each corrected patch to the surface as built,
+# found by projection. "The loft" is the loft's own verdict: refused where its fold check finds a section
+# running backward. Every body, refused or not, was built in FreeCAD 1.1.3 from the exact patches. Bodies
+# beside a station with square corners are in oml98_tip_blends_square_corners.csv.
+body,alternative,steeper quarter's share,"largest crease along a joint, deg",degree around,"tightest curvature of a cut a quarter along, 1/mm","tightest curvature of a cut halfway, 1/mm","largest turn back of a section near the tip, deg",sections crossing themselves,"step in the cut's curvature at a side's middle, 1/20 of the span from the tip","distance moved, mm",the loft,FreeCAD: valid closed single solid
+"pointed tip, 80 mm rounded square, rolled 0 deg",as built,,0.00000,15,0.4049,0.1707,0.0,0,0.8650,0.0000,builds,yes
+"pointed tip, 80 mm rounded square, rolled 0 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,3.0484,0.2906,122.0,0,0.0000,0.7026,refused: folds,yes
+"pointed tip, 80 mm rounded square, rolled 0 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,1.0679,0.2853,41.4,0,0.0000,0.4572,builds,yes
+"pointed tip, 80 mm rounded square, rolled 0 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,7.8382,0.5087,152.8,0,0.0000,1.5309,refused: folds,yes
+"pointed tip, 80 mm rounded square, rolled 0 deg","3, split by the share that moves least",0.77,0.00000,15,1.1869,0.2568,57.4,0,0.0000,0.3790,builds,yes
+"pointed tip, 80 mm rounded square, rolled 0 deg","4, mean, close to the middle",0.5,0.00000,24,0.4049,0.1707,3.2,0,0.0000,0.0527,builds,yes
+"pointed tip, 80 mm rounded square, rolled 0 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,0.4049,0.1707,0.0,0,0.8650,0.0000,builds,yes
+"pointed tip, 80 mm rounded square, rolled 15 deg",as built,,3.13458,15,0.4310,0.1776,3.8,0,0.8660,0.0000,builds,yes
+"pointed tip, 80 mm rounded square, rolled 15 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,4.2321,0.3005,122.2,0,0.0094,0.7564,refused: folds,yes
+"pointed tip, 80 mm rounded square, rolled 15 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,1.2668,0.3219,42.2,0,0.0094,0.6710,builds,yes
+"pointed tip, 80 mm rounded square, rolled 15 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,13.5445,0.5783,152.9,0,0.0094,1.5896,refused: folds,yes
+"pointed tip, 80 mm rounded square, rolled 15 deg","3, split by the share that moves least",0.703,0.00000,15,1.8271,0.2751,81.6,0,0.0094,0.5071,builds,yes
+"pointed tip, 80 mm rounded square, rolled 15 deg","4, mean, close to the middle",0.5,0.00000,24,0.4310,0.1776,3.6,0,0.0094,0.0709,builds,yes
+"pointed tip, 80 mm rounded square, rolled 15 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,4.2321,0.3005,122.2,0,0.0094,0.7564,refused: folds,yes
+"pointed tip, 80 mm rounded square, rolled 45 deg",as built,,10.05966,15,0.5393,0.1974,11.9,0,0.8702,0.0000,builds,yes
+"pointed tip, 80 mm rounded square, rolled 45 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,16.4287,0.3273,123.6,0,0.0257,0.8627,refused: folds,yes
+"pointed tip, 80 mm rounded square, rolled 45 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,1.9763,0.4260,44.3,0,0.0257,1.2393,builds,yes
+"pointed tip, 80 mm rounded square, rolled 45 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,166.5918,0.7532,153.5,0,0.0257,1.7318,refused: folds,yes
+"pointed tip, 80 mm rounded square, rolled 45 deg","3, split by the share that moves least",0.583,0.00000,15,8.5528,0.3165,111.5,0,0.0257,0.7478,refused: folds,yes
+"pointed tip, 80 mm rounded square, rolled 45 deg","4, mean, close to the middle",0.5,0.00000,24,0.5393,0.1974,4.6,0,0.0257,0.1322,builds,yes
+"pointed tip, 80 mm rounded square, rolled 45 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,16.4287,0.3273,123.6,0,0.0257,0.8627,refused: folds,yes
+"pointed tip, 80 mm circle, rolled 0 deg",as built,,0.00000,4,0.2088,0.0495,0.0,0,0.8676,0.0000,builds,yes
+"pointed tip, 80 mm circle, rolled 0 deg","1, mean, falling across the corner's piece",0.5,0.00000,9,1.0026,0.0958,83.5,0,0.0000,0.7329,builds,yes
+"pointed tip, 80 mm circle, rolled 0 deg","2, in the quarter beside the steeper side",1.0,0.00000,9,0.4454,0.0991,34.0,0,0.0000,0.7444,builds,yes
+"pointed tip, 80 mm circle, rolled 0 deg","2, in the quarter beside the shallower side",0.0,0.00000,9,2.3726,0.1718,132.8,0,0.0000,1.5097,refused: folds,yes
+"pointed tip, 80 mm circle, rolled 0 deg","3, split by the share that moves least",0.67,0.00000,9,0.6183,0.0823,45.4,0,0.0000,0.5205,builds,yes
+"pointed tip, 80 mm circle, rolled 0 deg","4, mean, close to the middle",0.5,0.00000,8,0.3341,0.0559,3.9,0,0.0000,0.0558,builds,yes
+"pointed tip, 80 mm circle, rolled 0 deg","5, as 1, only where the station's side leans",0.5,0.00000,4,0.2088,0.0495,0.0,0,0.8676,0.0000,builds,yes
+"pointed tip, 80 mm circle, rolled 15 deg",as built,,3.06464,4,0.2115,0.0497,3.8,0,0.8680,0.0000,builds,yes
+"pointed tip, 80 mm circle, rolled 15 deg","1, mean, falling across the corner's piece",0.5,0.00000,9,1.1747,0.0990,83.7,0,0.0000,0.7902,builds,yes
+"pointed tip, 80 mm circle, rolled 15 deg","2, in the quarter beside the steeper side",1.0,0.00000,9,0.5085,0.1139,34.9,0,0.0000,0.9847,builds,yes
+"pointed tip, 80 mm circle, rolled 15 deg","2, in the quarter beside the shallower side",0.0,0.00000,9,3.2102,0.1706,132.9,0,0.0000,1.6069,refused: folds,yes
+"pointed tip, 80 mm circle, rolled 15 deg","3, split by the share that moves least",0.62,0.00000,9,0.8015,0.0894,58.5,0,0.0000,0.6265,builds,yes
+"pointed tip, 80 mm circle, rolled 15 deg","4, mean, close to the middle",0.5,0.00000,8,0.3635,0.0596,4.3,0,0.0000,0.0764,builds,yes
+"pointed tip, 80 mm circle, rolled 15 deg","5, as 1, only where the station's side leans",0.5,0.00000,9,1.1747,0.0990,83.7,0,0.0000,0.7902,builds,yes
+"pointed tip, 80 mm circle, rolled 45 deg",as built,,9.98033,4,0.2348,0.0514,12.1,0,0.8707,0.0000,builds,yes
+"pointed tip, 80 mm circle, rolled 45 deg","1, mean, falling across the corner's piece",0.5,0.00000,9,2.1102,0.1017,85.4,0,0.0000,0.8971,builds,yes
+"pointed tip, 80 mm circle, rolled 45 deg","2, in the quarter beside the steeper side",1.0,0.00000,9,0.7073,0.1502,38.7,0,0.0000,1.4325,builds,yes
+"pointed tip, 80 mm circle, rolled 45 deg","2, in the quarter beside the shallower side",0.0,0.00000,9,9.5907,0.1624,133.8,0,0.0000,1.7840,refused: folds,yes
+"pointed tip, 80 mm circle, rolled 45 deg","3, split by the share that moves least",0.555,0.00000,9,1.6170,0.1054,74.9,0,0.0000,0.8093,builds,yes
+"pointed tip, 80 mm circle, rolled 45 deg","4, mean, close to the middle",0.5,0.00000,8,0.4546,0.0690,5.4,0,0.0000,0.1245,builds,yes
+"pointed tip, 80 mm circle, rolled 45 deg","5, as 1, only where the station's side leans",0.5,0.00000,9,2.1102,0.1017,85.4,0,0.0000,0.8971,builds,yes
+"pointed tip, skewed 0.3, rolled 0 deg",as built,,3.50405,15,0.4124,0.1753,4.2,0,0.8659,0.0000,builds,yes
+"pointed tip, skewed 0.3, rolled 0 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,4.1260,0.3591,122.7,0,0.0048,0.8294,refused: folds,yes
+"pointed tip, skewed 0.3, rolled 0 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,1.4900,0.3600,46.8,0,0.0045,0.6726,builds,yes
+"pointed tip, skewed 0.3, rolled 0 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,9.0069,0.6928,152.9,0,0.0048,1.7534,refused: folds,yes
+"pointed tip, skewed 0.3, rolled 0 deg","3, split by the share that moves least",0.723,0.00000,15,2.0376,0.3089,78.2,0,0.0047,0.5248,builds,yes
+"pointed tip, skewed 0.3, rolled 0 deg","4, mean, close to the middle",0.5,0.00000,24,0.4124,0.1753,3.4,0,0.0048,0.0845,builds,yes
+"pointed tip, skewed 0.3, rolled 0 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,4.1260,0.3591,122.7,0,0.0048,0.8294,refused: folds,yes
+"pointed tip, skewed 0.3, rolled 15 deg",as built,,0.35723,15,0.4190,0.1730,0.4,0,0.8649,0.0000,builds,yes
+"pointed tip, skewed 0.3, rolled 15 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,5.7385,0.3730,122.8,0,0.0094,0.7723,refused: folds,yes
+"pointed tip, skewed 0.3, rolled 15 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,1.2622,0.3143,46.0,0,0.0094,0.5070,builds,yes
+"pointed tip, skewed 0.3, rolled 15 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,14.1270,0.8416,152.9,0,0.0094,1.6895,refused: folds,yes
+"pointed tip, skewed 0.3, rolled 15 deg","3, split by the share that moves least",0.769,0.00000,15,1.9060,0.2813,62.8,0,0.0094,0.4119,builds,yes
+"pointed tip, skewed 0.3, rolled 15 deg","4, mean, close to the middle",0.5,0.00000,24,0.4190,0.1730,3.2,0,0.0094,0.0625,builds,yes
+"pointed tip, skewed 0.3, rolled 15 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,5.7385,0.3730,122.8,0,0.0094,0.7723,refused: folds,yes
+"pointed tip, skewed 0.3, rolled 45 deg",as built,,6.29567,15,0.5056,0.1893,7.3,0,0.8673,0.0000,builds,yes
+"pointed tip, skewed 0.3, rolled 45 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,20.7060,0.4002,124.0,0,0.0257,0.7816,refused: folds,yes
+"pointed tip, skewed 0.3, rolled 45 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,1.4835,0.3450,45.3,0,0.0257,0.9764,builds,yes
+"pointed tip, skewed 0.3, rolled 45 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,81.7524,1.3980,153.3,0,0.0257,1.5839,refused: folds,yes
+"pointed tip, skewed 0.3, rolled 45 deg","3, split by the share that moves least",0.619,0.00000,15,10.4338,0.3209,106.3,0,0.0257,0.6372,refused: folds,yes
+"pointed tip, skewed 0.3, rolled 45 deg","4, mean, close to the middle",0.5,0.00000,24,0.5056,0.1893,4.1,0,0.0257,0.0950,builds,yes
+"pointed tip, skewed 0.3, rolled 45 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,20.7060,0.4002,124.0,0,0.0257,0.7816,refused: folds,yes
+"pointed tip, keystone 0.4, rolled 0 deg",as built,,2.35618,15,0.4475,0.1753,2.8,0,0.8646,0.0000,builds,yes
+"pointed tip, keystone 0.4, rolled 0 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,2.7239,0.2630,115.5,0,0.0040,0.5798,refused: folds,yes
+"pointed tip, keystone 0.4, rolled 0 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,1.3181,0.3337,48.1,0,0.0038,0.6602,builds,yes
+"pointed tip, keystone 0.4, rolled 0 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,8.3221,0.4180,150.4,0,0.0040,1.2733,refused: folds,yes
+"pointed tip, keystone 0.4, rolled 0 deg","3, split by the share that moves least",0.659,0.00000,15,1.6062,0.2766,83.3,0,0.0040,0.4797,refused: folds,yes
+"pointed tip, keystone 0.4, rolled 0 deg","4, mean, close to the middle",0.5,0.00000,24,0.4475,0.1753,2.7,0,0.0040,0.0349,builds,yes
+"pointed tip, keystone 0.4, rolled 0 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,2.7239,0.2630,115.5,0,0.0040,0.5798,refused: folds,yes
+"pointed tip, keystone 0.4, rolled 15 deg",as built,,5.55172,15,0.4799,0.1823,6.7,0,0.8651,0.0000,builds,yes
+"pointed tip, keystone 0.4, rolled 15 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,3.7501,0.2733,115.8,0,0.0120,0.6142,refused: folds,yes
+"pointed tip, keystone 0.4, rolled 15 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,1.5574,0.3812,48.8,0,0.0120,0.9444,builds,yes
+"pointed tip, keystone 0.4, rolled 15 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,16.6758,0.4559,150.5,0,0.0120,1.3272,refused: folds,yes
+"pointed tip, keystone 0.4, rolled 15 deg","3, split by the share that moves least",0.584,0.00000,15,2.6397,0.2923,101.5,0,0.0120,0.6026,refused: folds,yes
+"pointed tip, keystone 0.4, rolled 15 deg","4, mean, close to the middle",0.5,0.00000,24,0.4799,0.1823,3.1,0,0.0120,0.0691,builds,yes
+"pointed tip, keystone 0.4, rolled 15 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,3.7501,0.2733,115.8,0,0.0120,0.6142,refused: folds,yes
+"pointed tip, keystone 0.4, rolled 45 deg",as built,,12.84830,15,0.6191,0.2015,15.4,0,0.8683,0.0000,builds,yes
+"pointed tip, keystone 0.4, rolled 45 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,14.4825,0.3407,117.6,0,0.0328,0.8511,refused: folds,yes
+"pointed tip, keystone 0.4, rolled 45 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,2.4014,0.5251,50.8,0,0.0328,1.6429,builds,yes
+"pointed tip, keystone 0.4, rolled 45 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,15994.7242,0.5376,151.2,0,0.0328,1.4775,refused: folds,yes
+"pointed tip, keystone 0.4, rolled 45 deg","3, split by the share that moves least",0.473,0.00000,15,19.3842,0.3310,121.1,0,0.0328,0.8065,refused: folds,yes
+"pointed tip, keystone 0.4, rolled 45 deg","4, mean, close to the middle",0.5,0.00000,24,0.6191,0.2015,9.4,0,0.0328,0.1376,builds,yes
+"pointed tip, keystone 0.4, rolled 45 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,14.4825,0.3407,117.6,0,0.0328,0.8511,refused: folds,yes
+"blunter tip, 80 mm rounded square, rolled 0 deg",as built,,0.00000,15,0.1441,0.1156,0.0,0,0.3304,0.0000,builds,yes
+"blunter tip, 80 mm rounded square, rolled 0 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,0.3372,0.1496,13.1,0,0.0000,0.2860,builds,yes
+"blunter tip, 80 mm rounded square, rolled 0 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,0.3114,0.1592,13.0,0,0.0000,0.3474,builds,yes
+"blunter tip, 80 mm rounded square, rolled 0 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,0.6857,0.1939,40.9,0,0.0000,0.5897,builds,yes
+"blunter tip, 80 mm rounded square, rolled 0 deg","3, split by the share that moves least",0.629,0.00000,15,0.2745,0.1406,7.1,0,0.0000,0.2256,builds,yes
+"blunter tip, 80 mm rounded square, rolled 0 deg","4, mean, close to the middle",0.5,0.00000,24,0.1441,0.1156,0.0,0,0.0000,0.0223,builds,yes
+"blunter tip, 80 mm rounded square, rolled 0 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,0.1441,0.1156,0.0,0,0.3304,0.0000,builds,yes
+"blunter tip, 80 mm rounded square, rolled 15 deg",as built,,0.55229,15,0.1450,0.1182,0.6,0,0.3319,0.0000,builds,yes
+"blunter tip, 80 mm rounded square, rolled 15 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,0.3407,0.1516,13.3,0,0.0022,0.3151,builds,yes
+"blunter tip, 80 mm rounded square, rolled 15 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,0.3344,0.1732,13.1,0,0.0022,0.4680,builds,yes
+"blunter tip, 80 mm rounded square, rolled 15 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,0.7298,0.1976,41.1,0,0.0022,0.6439,builds,yes
+"blunter tip, 80 mm rounded square, rolled 15 deg","3, split by the share that moves least",0.579,0.00000,15,0.3019,0.1475,9.5,0,0.0022,0.2783,builds,yes
+"blunter tip, 80 mm rounded square, rolled 15 deg","4, mean, close to the middle",0.5,0.00000,24,0.1450,0.1182,0.0,0,0.0022,0.0304,builds,yes
+"blunter tip, 80 mm rounded square, rolled 15 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,0.3407,0.1516,13.3,0,0.0022,0.3151,builds,yes
+"blunter tip, 80 mm rounded square, rolled 45 deg",as built,,1.86692,15,0.1503,0.1346,1.9,0,0.3353,0.0000,builds,yes
+"blunter tip, 80 mm rounded square, rolled 45 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,0.3649,0.1718,14.0,0,0.0060,0.3978,builds,yes
+"blunter tip, 80 mm rounded square, rolled 45 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,0.4041,0.2183,13.5,0,0.0060,0.7474,builds,yes
+"blunter tip, 80 mm rounded square, rolled 45 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,0.9175,0.2184,41.8,0,0.0060,0.7988,builds,yes
+"blunter tip, 80 mm rounded square, rolled 45 deg","3, split by the share that moves least",0.517,0.00000,15,0.3560,0.1734,13.2,0,0.0060,0.3898,builds,yes
+"blunter tip, 80 mm rounded square, rolled 45 deg","4, mean, close to the middle",0.5,0.00000,24,0.1503,0.1346,0.0,0,0.0060,0.0614,builds,yes
+"blunter tip, 80 mm rounded square, rolled 45 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,0.3649,0.1718,14.0,0,0.0060,0.3978,builds,yes
+"blunter tip, 80 mm circle, rolled 0 deg",as built,,0.00000,4,0.0762,0.0363,0.0,0,0.3313,0.0000,builds,yes
+"blunter tip, 80 mm circle, rolled 0 deg","1, mean, falling across the corner's piece",0.5,0.00000,9,0.1428,0.0493,2.2,0,0.0000,0.3289,builds,yes
+"blunter tip, 80 mm circle, rolled 0 deg","2, in the quarter beside the steeper side",1.0,0.00000,9,0.1487,0.0563,4.0,0,0.0000,0.5011,builds,yes
+"blunter tip, 80 mm circle, rolled 0 deg","2, in the quarter beside the shallower side",0.0,0.00000,9,0.2515,0.0666,15.7,0,0.0000,0.6654,builds,yes
+"blunter tip, 80 mm circle, rolled 0 deg","3, split by the share that moves least",0.57,0.00000,9,0.1305,0.0471,0.9,0,0.0000,0.2896,builds,yes
+"blunter tip, 80 mm circle, rolled 0 deg","4, mean, close to the middle",0.5,0.00000,8,0.0856,0.0381,0.0,0,0.0000,0.0231,builds,yes
+"blunter tip, 80 mm circle, rolled 0 deg","5, as 1, only where the station's side leans",0.5,0.00000,4,0.0762,0.0363,0.0,0,0.3313,0.0000,builds,yes
+"blunter tip, 80 mm circle, rolled 15 deg",as built,,0.57184,4,0.0768,0.0366,0.5,0,0.3314,0.0000,builds,yes
+"blunter tip, 80 mm circle, rolled 15 deg","1, mean, falling across the corner's piece",0.5,0.00000,9,0.1459,0.0511,2.3,0,0.0000,0.3662,builds,yes
+"blunter tip, 80 mm circle, rolled 15 deg","2, in the quarter beside the steeper side",1.0,0.00000,9,0.1567,0.0608,4.1,0,0.0000,0.6169,builds,yes
+"blunter tip, 80 mm circle, rolled 15 deg","2, in the quarter beside the shallower side",0.0,0.00000,9,0.2549,0.0698,15.7,0,0.0000,0.7388,builds,yes
+"blunter tip, 80 mm circle, rolled 15 deg","3, split by the share that moves least",0.545,0.00000,9,0.1378,0.0495,1.4,0,0.0000,0.3397,builds,yes
+"blunter tip, 80 mm circle, rolled 15 deg","4, mean, close to the middle",0.5,0.00000,8,0.0878,0.0393,0.0,0,0.0000,0.0327,builds,yes
+"blunter tip, 80 mm circle, rolled 15 deg","5, as 1, only where the station's side leans",0.5,0.00000,9,0.1459,0.0511,2.3,0,0.0000,0.3662,builds,yes
+"blunter tip, 80 mm circle, rolled 45 deg",as built,,1.95223,4,0.0818,0.0390,1.7,0,0.3325,0.0000,builds,yes
+"blunter tip, 80 mm circle, rolled 45 deg","1, mean, falling across the corner's piece",0.5,0.00000,9,0.1617,0.0567,2.4,0,0.0000,0.4368,builds,yes
+"blunter tip, 80 mm circle, rolled 45 deg","2, in the quarter beside the steeper side",1.0,0.00000,9,0.1832,0.0738,4.6,0,0.0000,0.8276,builds,yes
+"blunter tip, 80 mm circle, rolled 45 deg","2, in the quarter beside the shallower side",0.0,0.00000,9,0.2845,0.0785,16.0,0,0.0000,0.8769,builds,yes
+"blunter tip, 80 mm circle, rolled 45 deg","3, split by the share that moves least",0.514,0.00000,9,0.1588,0.0561,2.1,0,0.0000,0.4279,builds,yes
+"blunter tip, 80 mm circle, rolled 45 deg","4, mean, close to the middle",0.5,0.00000,8,0.0977,0.0442,0.0,0,0.0000,0.0563,builds,yes
+"blunter tip, 80 mm circle, rolled 45 deg","5, as 1, only where the station's side leans",0.5,0.00000,9,0.1617,0.0567,2.4,0,0.0000,0.4368,builds,yes
+"blunter tip, skewed 0.3, rolled 0 deg",as built,,0.61708,15,0.1474,0.1167,0.6,0,0.3318,0.0000,builds,yes
+"blunter tip, skewed 0.3, rolled 0 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,0.4926,0.1708,23.7,0,0.0019,0.3528,builds,yes
+"blunter tip, skewed 0.3, rolled 0 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,0.4315,0.1942,18.9,0,0.0019,0.5043,builds,yes
+"blunter tip, skewed 0.3, rolled 0 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,1.1176,0.2441,59.7,0,0.0019,0.7242,builds,yes
+"blunter tip, skewed 0.3, rolled 0 deg","3, split by the share that moves least",0.589,0.00000,15,0.4113,0.1619,17.3,0,0.0019,0.3070,builds,yes
+"blunter tip, skewed 0.3, rolled 0 deg","4, mean, close to the middle",0.5,0.00000,24,0.1474,0.1167,0.0,0,0.0019,0.0368,builds,yes
+"blunter tip, skewed 0.3, rolled 0 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,0.4926,0.1708,23.7,0,0.0019,0.3528,builds,yes
+"blunter tip, skewed 0.3, rolled 15 deg",as built,,0.06481,15,0.1477,0.1180,0.0,0,0.3305,0.0000,builds,yes
+"blunter tip, skewed 0.3, rolled 15 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,0.4974,0.1702,23.6,0,0.0022,0.3203,builds,yes
+"blunter tip, skewed 0.3, rolled 15 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,0.3992,0.1777,18.7,0,0.0022,0.3609,builds,yes
+"blunter tip, skewed 0.3, rolled 15 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,1.2243,0.2469,59.9,0,0.0022,0.6631,builds,yes
+"blunter tip, skewed 0.3, rolled 15 deg","3, split by the share that moves least",0.648,0.00000,15,0.3604,0.1552,13.1,0,0.0022,0.2429,builds,yes
+"blunter tip, skewed 0.3, rolled 15 deg","4, mean, close to the middle",0.5,0.00000,24,0.1477,0.1180,0.0,0,0.0022,0.0269,builds,yes
+"blunter tip, skewed 0.3, rolled 15 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,0.4974,0.1702,23.6,0,0.0022,0.3203,builds,yes
+"blunter tip, skewed 0.3, rolled 45 deg",as built,,1.23960,15,0.1522,0.1305,1.1,0,0.3331,0.0000,builds,yes
+"blunter tip, skewed 0.3, rolled 45 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,0.5401,0.1783,23.7,0,0.0060,0.3398,builds,yes
+"blunter tip, skewed 0.3, rolled 45 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,0.3578,0.1816,18.7,0,0.0060,0.6048,builds,yes
+"blunter tip, skewed 0.3, rolled 45 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,1.6865,0.2628,60.7,0,0.0060,0.6847,builds,yes
+"blunter tip, skewed 0.3, rolled 45 deg","3, split by the share that moves least",0.531,0.00000,15,0.5003,0.1744,21.3,0,0.0060,0.3243,builds,yes
+"blunter tip, skewed 0.3, rolled 45 deg","4, mean, close to the middle",0.5,0.00000,24,0.1522,0.1305,0.0,0,0.0060,0.0434,builds,yes
+"blunter tip, skewed 0.3, rolled 45 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,0.5401,0.1783,23.7,0,0.0060,0.3398,builds,yes
+"blunter tip, keystone 0.4, rolled 0 deg",as built,,0.41413,15,0.1575,0.1207,0.4,0,0.3294,0.0000,builds,yes
+"blunter tip, keystone 0.4, rolled 0 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,0.3084,0.1470,9.4,0,0.0016,0.2614,builds,yes
+"blunter tip, keystone 0.4, rolled 0 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,0.3700,0.1756,18.1,0,0.0016,0.5000,builds,yes
+"blunter tip, keystone 0.4, rolled 0 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,0.5844,0.1801,34.2,0,0.0016,0.4620,builds,yes
+"blunter tip, keystone 0.4, rolled 0 deg","3, split by the share that moves least",0.48,0.00000,15,0.3167,0.1482,10.3,0,0.0016,0.2514,builds,yes
+"blunter tip, keystone 0.4, rolled 0 deg","4, mean, close to the middle",0.5,0.00000,24,0.1575,0.1207,0.0,0,0.0016,0.0226,builds,yes
+"blunter tip, keystone 0.4, rolled 0 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,0.3084,0.1470,9.4,0,0.0016,0.2614,builds,yes
+"blunter tip, keystone 0.4, rolled 15 deg",as built,,0.96514,15,0.1588,0.1238,1.1,0,0.3307,0.0000,builds,yes
+"blunter tip, keystone 0.4, rolled 15 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,0.3125,0.1509,9.7,0,0.0037,0.3353,builds,yes
+"blunter tip, keystone 0.4, rolled 15 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,0.3982,0.1920,18.2,0,0.0036,0.6547,builds,yes
+"blunter tip, keystone 0.4, rolled 15 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,0.6119,0.1841,34.4,0,0.0037,0.5049,builds,yes
+"blunter tip, keystone 0.4, rolled 15 deg","3, split by the share that moves least",0.435,0.00000,15,0.3397,0.1537,12.5,0,0.0037,0.2926,builds,yes
+"blunter tip, keystone 0.4, rolled 15 deg","4, mean, close to the middle",0.5,0.00000,24,0.1588,0.1238,0.0,0,0.0037,0.0415,builds,yes
+"blunter tip, keystone 0.4, rolled 15 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,0.3125,0.1509,9.7,0,0.0037,0.3353,builds,yes
+"blunter tip, keystone 0.4, rolled 45 deg",as built,,2.30026,15,0.1659,0.1424,2.5,0,0.3342,0.0000,builds,yes
+"blunter tip, keystone 0.4, rolled 45 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,0.3359,0.1823,10.5,0,0.0077,0.4876,builds,yes
+"blunter tip, keystone 0.4, rolled 45 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,0.4836,0.2445,18.7,0,0.0077,0.9689,builds,yes
+"blunter tip, keystone 0.4, rolled 45 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,0.7328,0.2044,35.4,0,0.0077,0.6473,builds,yes
+"blunter tip, keystone 0.4, rolled 45 deg","3, split by the share that moves least",0.401,0.00000,15,0.3793,0.1716,14.9,0,0.0077,0.3915,builds,yes
+"blunter tip, keystone 0.4, rolled 45 deg","4, mean, close to the middle",0.5,0.00000,24,0.1659,0.1424,0.0,0,0.0077,0.0775,builds,yes
+"blunter tip, keystone 0.4, rolled 45 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,0.3359,0.1823,10.5,0,0.0077,0.4876,builds,yes
+"tip with sides alike, 80 mm rounded square, rolled 0 deg",as built,,0.00000,15,0.3245,0.1552,0.0,0,0.0000,0.0000,builds,yes
+"tip with sides alike, 80 mm rounded square, rolled 0 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,0.3245,0.1552,0.0,0,0.0000,0.0000,builds,yes
+"tip with sides alike, 80 mm rounded square, rolled 0 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,0.3245,0.1552,0.0,0,0.0000,0.0000,builds,yes
+"tip with sides alike, 80 mm rounded square, rolled 0 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,0.3245,0.1552,0.0,0,0.0000,0.0000,builds,yes
+"tip with sides alike, 80 mm rounded square, rolled 0 deg","3, split by the share that moves least",0.5,0.00000,15,0.3245,0.1552,0.0,0,0.0000,0.0000,builds,yes
+"tip with sides alike, 80 mm rounded square, rolled 0 deg","4, mean, close to the middle",0.5,0.00000,15,0.3245,0.1552,0.0,0,0.0000,0.0000,builds,yes
+"tip with sides alike, 80 mm rounded square, rolled 0 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,0.3245,0.1552,0.0,0,0.0000,0.0000,builds,yes
+"tip with sides alike, 80 mm rounded square, rolled 45 deg",as built,,0.00000,15,0.3541,0.1714,0.0,0,0.0131,0.0000,builds,yes
+"tip with sides alike, 80 mm rounded square, rolled 45 deg","1, mean, falling across the corner's piece",0.5,0.00000,15,0.3541,0.1714,0.0,0,0.0131,0.0000,builds,yes
+"tip with sides alike, 80 mm rounded square, rolled 45 deg","2, in the quarter beside the steeper side",1.0,0.00000,15,0.3541,0.1714,0.0,0,0.0131,0.0000,builds,yes
+"tip with sides alike, 80 mm rounded square, rolled 45 deg","2, in the quarter beside the shallower side",0.0,0.00000,15,0.3541,0.1714,0.0,0,0.0131,0.0000,builds,yes
+"tip with sides alike, 80 mm rounded square, rolled 45 deg","3, split by the share that moves least",0.5,0.00000,15,0.3541,0.1714,0.0,0,0.0131,0.0000,builds,yes
+"tip with sides alike, 80 mm rounded square, rolled 45 deg","4, mean, close to the middle",0.5,0.00000,15,0.3541,0.1714,0.0,0,0.0131,0.0000,builds,yes
+"tip with sides alike, 80 mm rounded square, rolled 45 deg","5, as 1, only where the station's side leans",0.5,0.00000,15,0.3541,0.1714,0.0,0,0.0131,0.0000,builds,yes

@@ -1,0 +1,197 @@
+# OQ-DES-OML93, measured 2026-12-29: the crease a slew leaves where an outline's curvature jumps, and each
+# correction. Rounded bodies: two 100 mm squares with 10 mm corners, 100 mm apart, leaving straight with strength 1,
+# unless the body says otherwise; the 80 mm circle replaces the second square. Free-form bodies: a 100 mm x 60 mm
+# hermite_spline through a pentagon's points and a bezier_spline of the same size with four points, two of them
+# sharp, each lofted 100 mm to itself or to a copy 0.6 times as wide. A slew is the same sliding part on every
+# side unless the body names the sides. Each correction adds c m(sigma) n to the station's first derivative (and
+# the same form to its second), with m on the corner (t(1-t)(1-2t) in the arc's parameter), on the half side
+# (u^k (1-u) from the side's middle), or split with the side's share; the blend replaces the corner's slide
+# direction by the two sides' blended by the quintic smoothstep. On a free-form section the corner is the more
+# curved segment at a joint and the side the less curved. "5" finds the share for each span at which the two
+# parts move the surface equally. Every corrected body also carries OQ-DES-OML76's recommended correction (on the
+# half side, k = 3), which is zero where the angle and curvature are. The crease is the largest angle between the
+# two patches' normals along any joint, from their exact derivatives at 25 places along the span; the cut
+# curvature is the largest of the plane sections across the body at 41 places along the span; the distance moved
+# is the largest distance from 90 points on each corrected patch to the surface as built, found by projection.
+# Every body was built in FreeCAD 1.1.3 from the exact patches.
+body,alternative,side share,k,"largest crease along a joint, deg",degree around,"tightest curvature of a cut, 1/mm","distance moved, mm",FreeCAD: valid closed single solid
+"100 mm squares, 10 mm corners, slew 10 deg at the first (the worked example)",as built,,,18.92556,4,0.1000,0.0000,yes
+"100 mm squares, 10 mm corners, slew 10 deg at the first (the worked example)","1, on the corner",0.0,,0.00000,8,0.2595,0.4424,yes
+"100 mm squares, 10 mm corners, slew 10 deg at the first (the worked example)","2, on the side, spread (k = 3)",1.0,3,0.00000,8,0.1000,1.2812,yes
+"100 mm squares, 10 mm corners, slew 10 deg at the first (the worked example)","3, on the side, close (k = 4)",1.0,4,0.00000,9,0.1000,1.0111,yes
+"100 mm squares, 10 mm corners, slew 10 deg at the first (the worked example)","3, on the side, close (k = 8)",1.0,8,0.00000,13,0.1323,0.5313,yes
+"100 mm squares, 10 mm corners, slew 10 deg at the first (the worked example)","4, split, side share 0.25",0.25,3,0.00000,8,0.2157,0.3316,yes
+"100 mm squares, 10 mm corners, slew 10 deg at the first (the worked example)","4, split, side share 0.5",0.5,3,0.00000,8,0.1721,0.6406,yes
+"100 mm squares, 10 mm corners, slew 10 deg at the first (the worked example)","4, split, side share 0.75",0.75,3,0.00000,8,0.1311,0.9609,yes
+"100 mm squares, 10 mm corners, slew 10 deg at the first (the worked example)","6, slide blended across the corner",,,0.00000,9,0.2430,0.9180,yes
+"100 mm squares, 10 mm corners, slew 10 deg at the first (the worked example)","5, split by the share that moves least",0.257,3,0.00000,8,0.2145,0.3293,yes
+"the same, 10 deg at both",as built,,,14.19673,4,0.1000,0.0000,yes
+"the same, 10 deg at both","1, on the corner",0.0,,0.00000,8,0.2183,0.3334,yes
+"the same, 10 deg at both","2, on the side, spread (k = 3)",1.0,3,0.00000,8,0.1000,0.9432,yes
+"the same, 10 deg at both","3, on the side, close (k = 4)",1.0,4,0.00000,10,0.1000,0.7443,yes
+"the same, 10 deg at both","3, on the side, close (k = 8)",1.0,8,0.00000,18,0.1055,0.3912,yes
+"the same, 10 deg at both","4, split, side share 0.25",0.25,3,0.00000,8,0.1868,0.2500,yes
+"the same, 10 deg at both","4, split, side share 0.5",0.5,3,0.00000,8,0.1554,0.4716,yes
+"the same, 10 deg at both","4, split, side share 0.75",0.75,3,0.00000,8,0.1251,0.7074,yes
+"the same, 10 deg at both","6, slide blended across the corner",,,0.00000,9,0.2027,0.6550,yes
+"the same, 10 deg at both","5, split by the share that moves least",0.261,3,0.00000,8,0.1854,0.2463,yes
+"the same, 20 deg at both",as built,,,26.49760,4,0.1000,0.0000,yes
+"the same, 20 deg at both","1, on the corner",0.0,,0.00000,8,0.3330,0.6096,yes
+"the same, 20 deg at both","2, on the side, spread (k = 3)",1.0,3,0.00000,8,0.1000,1.8577,yes
+"the same, 20 deg at both","3, on the side, close (k = 4)",1.0,4,0.00000,10,0.1000,1.4661,yes
+"the same, 20 deg at both","3, on the side, close (k = 8)",1.0,8,0.00000,18,0.1634,0.7704,yes
+"the same, 20 deg at both","4, split, side share 0.25",0.25,3,0.00000,8,0.2654,0.4644,yes
+"the same, 20 deg at both","4, split, side share 0.5",0.5,3,0.00000,8,0.1976,0.9289,yes
+"the same, 20 deg at both","4, split, side share 0.75",0.75,3,0.00000,8,0.1375,1.3933,yes
+"the same, 20 deg at both","6, slide blended across the corner",,,0.00000,9,0.3177,1.3784,yes
+"the same, 20 deg at both","5, split by the share that moves least",0.247,3,0.00000,8,0.2662,0.4589,yes
+"the same, 10 deg on the right and left sides only, at both",as built,,,14.19673,9,0.1139,0.0000,yes
+"the same, 10 deg on the right and left sides only, at both","1, on the corner",0.0,,0.00000,9,0.1824,0.5174,yes
+"the same, 10 deg on the right and left sides only, at both","2, on the side, spread (k = 3)",1.0,3,0.00000,9,0.1139,0.9432,yes
+"the same, 10 deg on the right and left sides only, at both","3, on the side, close (k = 4)",1.0,4,0.00000,10,0.1139,0.7443,yes
+"the same, 10 deg on the right and left sides only, at both","3, on the side, close (k = 8)",1.0,8,0.00000,18,0.1139,0.3912,yes
+"the same, 10 deg on the right and left sides only, at both","4, split, side share 0.25",0.25,3,0.00000,9,0.1600,0.3881,yes
+"the same, 10 deg on the right and left sides only, at both","4, split, side share 0.5",0.5,3,0.00000,9,0.1379,0.4716,yes
+"the same, 10 deg on the right and left sides only, at both","4, split, side share 0.75",0.75,3,0.00000,9,0.1236,0.7074,yes
+"the same, 10 deg on the right and left sides only, at both","6, slide blended across the corner",,,0.00000,14,0.2604,0.5623,yes
+"the same, 10 deg on the right and left sides only, at both","5, split by the share that moves least",0.354,3,0.00000,9,0.1507,0.3343,yes
+"the same, 10 deg on the right side only, at the first",as built,,,18.92556,9,0.1283,0.0000,yes
+"the same, 10 deg on the right side only, at the first","1, on the corner",0.0,,0.00000,9,0.2110,0.6980,yes
+"the same, 10 deg on the right side only, at the first","2, on the side, spread (k = 3)",1.0,3,0.00000,9,0.1283,1.2812,yes
+"the same, 10 deg on the right side only, at the first","3, on the side, close (k = 4)",1.0,4,0.00000,9,0.1283,1.0111,yes
+"the same, 10 deg on the right side only, at the first","3, on the side, close (k = 8)",1.0,8,0.00000,13,0.1323,0.5313,yes
+"the same, 10 deg on the right side only, at the first","4, split, side share 0.25",0.25,3,0.00000,9,0.1798,0.5237,yes
+"the same, 10 deg on the right side only, at the first","4, split, side share 0.5",0.5,3,0.00000,9,0.1514,0.6406,yes
+"the same, 10 deg on the right side only, at the first","4, split, side share 0.75",0.75,3,0.00000,9,0.1398,0.9609,yes
+"the same, 10 deg on the right side only, at the first","6, slide blended across the corner",,,0.00000,14,0.3492,0.7706,yes
+"the same, 10 deg on the right side only, at the first","5, split by the share that moves least",0.353,3,0.00000,9,0.1670,0.4523,yes
+"30 mm corners, 10 deg at both",as built,,,4.82012,4,0.0333,0.0000,yes
+"30 mm corners, 10 deg at both","1, on the corner",0.0,,0.00000,8,0.0465,0.3423,yes
+"30 mm corners, 10 deg at both","2, on the side, spread (k = 3)",1.0,3,0.00000,8,0.0333,0.1572,yes
+"30 mm corners, 10 deg at both","3, on the side, close (k = 4)",1.0,4,0.00000,10,0.0393,0.1241,yes
+"30 mm corners, 10 deg at both","3, on the side, close (k = 8)",1.0,8,0.00000,18,0.0764,0.0652,yes
+"30 mm corners, 10 deg at both","4, split, side share 0.25",0.25,3,0.00000,8,0.0431,0.2567,yes
+"30 mm corners, 10 deg at both","4, split, side share 0.5",0.5,3,0.00000,8,0.0398,0.1712,yes
+"30 mm corners, 10 deg at both","4, split, side share 0.75",0.75,3,0.00000,8,0.0365,0.1179,yes
+"30 mm corners, 10 deg at both","6, slide blended across the corner",,,0.00000,9,0.0438,0.6035,yes
+"30 mm corners, 10 deg at both","5, split by the share that moves least",0.685,3,0.00000,8,0.0373,0.1078,yes
+"3 mm corners, 10 deg at both",as built,,,40.13961,4,0.3333,0.0000,yes
+"3 mm corners, 10 deg at both","1, on the corner",0.0,,0.00000,8,1.6475,0.2686,yes
+"3 mm corners, 10 deg at both","2, on the side, spread (k = 3)",1.0,3,0.00000,8,0.3333,3.6942,yes
+"3 mm corners, 10 deg at both","3, on the side, close (k = 4)",1.0,4,0.00000,10,0.3333,2.9154,yes
+"3 mm corners, 10 deg at both","3, on the side, close (k = 8)",1.0,8,0.00000,18,0.3333,1.5321,yes
+"3 mm corners, 10 deg at both","4, split, side share 0.25",0.25,3,0.00000,8,1.2065,0.9235,yes
+"3 mm corners, 10 deg at both","4, split, side share 0.5",0.5,3,0.00000,8,0.7729,1.8471,yes
+"3 mm corners, 10 deg at both","4, split, side share 0.75",0.75,3,0.00000,8,0.4636,2.7706,yes
+"3 mm corners, 10 deg at both","6, slide blended across the corner",,,0.00000,9,1.6103,0.7110,yes
+"3 mm corners, 10 deg at both","5, split by the share that moves least",0.068,3,0.00000,8,1.5363,0.2512,yes
+"10 mm corners at the first, 3 mm at the second, 10 deg at the first",as built,,,23.46325,4,0.3333,0.0000,yes
+"10 mm corners at the first, 3 mm at the second, 10 deg at the first","1, on the corner",0.0,,0.00000,8,0.5229,0.4341,yes
+"10 mm corners at the first, 3 mm at the second, 10 deg at the first","2, on the side, spread (k = 3)",1.0,3,0.00000,8,0.3333,2.1435,yes
+"10 mm corners at the first, 3 mm at the second, 10 deg at the first","3, on the side, close (k = 4)",1.0,4,0.00000,9,0.3333,1.6916,yes
+"10 mm corners at the first, 3 mm at the second, 10 deg at the first","3, on the side, close (k = 8)",1.0,8,0.00000,13,0.3333,0.8890,yes
+"10 mm corners at the first, 3 mm at the second, 10 deg at the first","4, split, side share 0.25",0.25,3,0.00000,8,0.4441,0.5359,yes
+"10 mm corners at the first, 3 mm at the second, 10 deg at the first","4, split, side share 0.5",0.5,3,0.00000,8,0.3749,1.0717,yes
+"10 mm corners at the first, 3 mm at the second, 10 deg at the first","4, split, side share 0.75",0.75,3,0.00000,8,0.3340,1.6076,yes
+"10 mm corners at the first, 3 mm at the second, 10 deg at the first","6, slide blended across the corner",,,0.00000,9,0.4876,0.9324,yes
+"10 mm corners at the first, 3 mm at the second, 10 deg at the first","5, split by the share that moves least",0.168,3,0.00000,8,0.4698,0.3610,yes
+"10 deg at the first, with curvature 0.5",as built,,,16.98801,4,0.1000,0.0000,yes
+"10 deg at the first, with curvature 0.5","1, on the corner",0.0,,0.00000,8,0.2188,0.4467,yes
+"10 deg at the first, with curvature 0.5","2, on the side, spread (k = 3)",1.0,3,0.00000,8,0.1000,1.2803,yes
+"10 deg at the first, with curvature 0.5","3, on the side, close (k = 4)",1.0,4,0.00000,9,0.1000,1.0104,yes
+"10 deg at the first, with curvature 0.5","3, on the side, close (k = 8)",1.0,8,0.00000,13,0.1060,0.5310,yes
+"10 deg at the first, with curvature 0.5","4, split, side share 0.25",0.25,3,0.00000,8,0.1842,0.3349,yes
+"10 deg at the first, with curvature 0.5","4, split, side share 0.5",0.5,3,0.00000,8,0.1500,0.6401,yes
+"10 deg at the first, with curvature 0.5","4, split, side share 0.75",0.75,3,0.00000,8,0.1185,0.9602,yes
+"10 deg at the first, with curvature 0.5","6, slide blended across the corner",,,0.00000,9,0.2039,0.9065,yes
+"10 deg at the first, with curvature 0.5","5, split by the share that moves least",0.259,3,0.00000,8,0.1830,0.3316,yes
+"10 deg at the first, both leaving at -10 deg",as built,,,23.64465,4,0.1244,0.0000,yes
+"10 deg at the first, both leaving at -10 deg","1, on the corner",0.0,,0.00000,8,0.4029,0.4227,yes
+"10 deg at the first, both leaving at -10 deg","2, on the side, spread (k = 3)",1.0,3,0.00000,8,0.1244,1.2576,yes
+"10 deg at the first, both leaving at -10 deg","3, on the side, close (k = 4)",1.0,4,0.00000,9,0.1311,0.9924,yes
+"10 deg at the first, both leaving at -10 deg","3, on the side, close (k = 8)",1.0,8,0.00000,13,0.2302,0.5215,yes
+"10 deg at the first, both leaving at -10 deg","4, split, side share 0.25",0.25,3,0.00000,8,0.3265,0.3167,yes
+"10 deg at the first, both leaving at -10 deg","4, split, side share 0.5",0.5,3,0.00000,8,0.2500,0.6288,yes
+"10 deg at the first, both leaving at -10 deg","4, split, side share 0.75",0.75,3,0.00000,8,0.1811,0.9432,yes
+"10 deg at the first, both leaving at -10 deg","6, slide blended across the corner",,,0.00000,9,0.3811,0.9221,yes
+"10 deg at the first, both leaving at -10 deg","5, split by the share that moves least",0.252,3,0.00000,8,0.3258,0.3169,yes
+no slew,as built,,,0.00000,4,0.1000,0.0000,yes
+no slew,"1, on the corner",0.0,,0.00000,8,0.1000,0.0000,yes
+no slew,"2, on the side, spread (k = 3)",1.0,3,0.00000,8,0.1000,0.0000,yes
+no slew,"3, on the side, close (k = 4)",1.0,4,0.00000,8,0.1000,0.0000,yes
+no slew,"3, on the side, close (k = 8)",1.0,8,0.00000,8,0.1000,0.0000,yes
+no slew,"4, split, side share 0.25",0.25,3,0.00000,8,0.1000,0.0000,yes
+no slew,"4, split, side share 0.5",0.5,3,0.00000,8,0.1000,0.0000,yes
+no slew,"4, split, side share 0.75",0.75,3,0.00000,8,0.1000,0.0000,yes
+no slew,"6, slide blended across the corner",,,0.00000,8,0.1000,0.0000,yes
+no slew,"5, split by the share that moves least",0.5,3,0.00000,8,0.1000,0.0000,yes
+"10 deg at the first, to an 80 mm circle",as built,,,21.41645,9,0.1000,0.0000,yes
+"10 deg at the first, to an 80 mm circle","1, on the corner",0.0,,0.00000,10,0.2801,0.4294,yes
+"10 deg at the first, to an 80 mm circle","2, on the side, spread (k = 3)",1.0,3,0.00000,10,0.1000,1.2549,yes
+"10 deg at the first, to an 80 mm circle","3, on the side, close (k = 4)",1.0,4,0.00000,11,0.1000,0.9858,yes
+"10 deg at the first, to an 80 mm circle","3, on the side, close (k = 8)",1.0,8,0.00000,15,0.1891,0.5152,yes
+"10 deg at the first, to an 80 mm circle","4, split, side share 0.25",0.25,3,0.00000,10,0.2226,0.3222,yes
+"10 deg at the first, to an 80 mm circle","4, split, side share 0.5",0.5,3,0.00000,10,0.1706,0.6273,yes
+"10 deg at the first, to an 80 mm circle","4, split, side share 0.75",0.75,3,0.00000,10,0.1270,0.9411,yes
+"10 deg at the first, to an 80 mm circle","6, slide blended across the corner",,,0.00000,10,0.2580,0.8756,yes
+"10 deg at the first, to an 80 mm circle","5, split by the share that moves least",0.255,3,0.00000,10,0.2215,0.3200,yes
+"hermite_spline to itself, 15 deg at the first",as built,,,8.03580,8,0.1692,0.0000,yes
+"hermite_spline to itself, 15 deg at the first","1, on the corner",0.0,,0.00000,9,0.1692,0.6545,yes
+"hermite_spline to itself, 15 deg at the first","2, on the side, spread (k = 3)",1.0,3,0.00000,9,0.1848,0.5083,yes
+"hermite_spline to itself, 15 deg at the first","3, on the side, close (k = 4)",1.0,4,0.00000,10,0.1926,0.4053,yes
+"hermite_spline to itself, 15 deg at the first","3, on the side, close (k = 8)",1.0,8,0.00000,14,0.2239,0.2127,yes
+"hermite_spline to itself, 15 deg at the first","4, split, side share 0.25",0.25,3,0.00000,9,0.1745,0.4936,yes
+"hermite_spline to itself, 15 deg at the first","4, split, side share 0.5",0.5,3,0.00000,9,0.1789,0.3328,yes
+"hermite_spline to itself, 15 deg at the first","4, split, side share 0.75",0.75,3,0.00000,9,0.1823,0.3812,yes
+"hermite_spline to itself, 15 deg at the first","6, slide blended across the corner",,,8.03580,9,0.1692,0.0000,yes
+"hermite_spline to itself, 15 deg at the first","5, split by the share that moves least",0.563,3,0.00000,9,0.1798,0.2923,yes
+"hermite_spline to itself, 15 deg at both",as built,,,6.53997,13,0.1554,0.0000,yes
+"hermite_spline to itself, 15 deg at both","1, on the corner",0.0,,0.00000,13,0.1554,0.4855,yes
+"hermite_spline to itself, 15 deg at both","2, on the side, spread (k = 3)",1.0,3,0.00000,13,0.1761,0.3754,yes
+"hermite_spline to itself, 15 deg at both","3, on the side, close (k = 4)",1.0,4,0.00000,13,0.1831,0.2993,yes
+"hermite_spline to itself, 15 deg at both","3, on the side, close (k = 8)",1.0,8,0.00000,16,0.2111,0.1577,yes
+"hermite_spline to itself, 15 deg at both","4, split, side share 0.25",0.25,3,0.00000,13,0.1614,0.3662,yes
+"hermite_spline to itself, 15 deg at both","4, split, side share 0.5",0.5,3,0.00000,13,0.1669,0.2469,yes
+"hermite_spline to itself, 15 deg at both","4, split, side share 0.75",0.75,3,0.00000,13,0.1718,0.2816,yes
+"hermite_spline to itself, 15 deg at both","6, slide blended across the corner",,,6.53997,13,0.1554,0.0000,yes
+"hermite_spline to itself, 15 deg at both","5, split by the share that moves least",0.564,3,0.00000,13,0.1682,0.2164,yes
+"hermite_spline to a narrower copy, 15 deg at the first",as built,,,7.73547,8,0.1648,0.0000,yes
+"hermite_spline to a narrower copy, 15 deg at the first","1, on the corner",0.0,,0.00000,9,0.1648,0.6509,yes
+"hermite_spline to a narrower copy, 15 deg at the first","2, on the side, spread (k = 3)",1.0,3,0.00000,9,0.1805,0.5023,yes
+"hermite_spline to a narrower copy, 15 deg at the first","3, on the side, close (k = 4)",1.0,4,0.00000,10,0.1882,0.4005,yes
+"hermite_spline to a narrower copy, 15 deg at the first","3, on the side, close (k = 8)",1.0,8,0.00000,14,0.2187,0.2081,yes
+"hermite_spline to a narrower copy, 15 deg at the first","4, split, side share 0.25",0.25,3,0.00000,9,0.1700,0.4909,yes
+"hermite_spline to a narrower copy, 15 deg at the first","4, split, side share 0.5",0.5,3,0.00000,9,0.1743,0.3310,yes
+"hermite_spline to a narrower copy, 15 deg at the first","4, split, side share 0.75",0.75,3,0.00000,9,0.1777,0.3766,yes
+"hermite_spline to a narrower copy, 15 deg at the first","6, slide blended across the corner",,,7.73547,9,0.1648,0.0000,yes
+"hermite_spline to a narrower copy, 15 deg at the first","5, split by the share that moves least",0.564,3,0.00000,9,0.1752,0.2900,yes
+"bezier_spline to itself, 15 deg at the first",as built,,,14.95599,8,0.2728,0.0000,yes
+"bezier_spline to itself, 15 deg at the first","1, on the corner",0.0,,0.00000,9,0.2116,1.1198,yes
+"bezier_spline to itself, 15 deg at the first","2, on the side, spread (k = 3)",1.0,3,0.00000,9,0.2728,1.7274,yes
+"bezier_spline to itself, 15 deg at the first","3, on the side, close (k = 4)",1.0,4,0.00000,10,0.2728,1.3694,yes
+"bezier_spline to itself, 15 deg at the first","3, on the side, close (k = 8)",1.0,8,0.00000,14,0.2728,0.7218,yes
+"bezier_spline to itself, 15 deg at the first","4, split, side share 0.25",0.25,3,0.00000,9,0.2324,0.9123,yes
+"bezier_spline to itself, 15 deg at the first","4, split, side share 0.5",0.5,3,0.00000,9,0.2498,0.9582,yes
+"bezier_spline to itself, 15 deg at the first","4, split, side share 0.75",0.75,3,0.00000,9,0.2633,1.3427,yes
+"bezier_spline to itself, 15 deg at the first","6, slide blended across the corner",,,14.95599,9,0.2728,0.0000,yes
+"bezier_spline to itself, 15 deg at the first","5, split by the share that moves least",0.393,3,0.00000,9,0.2428,0.8147,yes
+"bezier_spline to itself, 15 deg at both",as built,,,11.40306,13,0.2393,0.0000,yes
+"bezier_spline to itself, 15 deg at both","1, on the corner",0.0,,0.00000,13,0.1793,0.8283,yes
+"bezier_spline to itself, 15 deg at both","2, on the side, spread (k = 3)",1.0,3,0.00000,13,0.2393,1.2733,yes
+"bezier_spline to itself, 15 deg at both","3, on the side, close (k = 4)",1.0,4,0.00000,13,0.2393,1.0094,yes
+"bezier_spline to itself, 15 deg at both","3, on the side, close (k = 8)",1.0,8,0.00000,16,0.2393,0.5323,yes
+"bezier_spline to itself, 15 deg at both","4, split, side share 0.25",0.25,3,0.00000,13,0.1968,0.6747,yes
+"bezier_spline to itself, 15 deg at both","4, split, side share 0.5",0.5,3,0.00000,13,0.2129,0.7061,yes
+"bezier_spline to itself, 15 deg at both","4, split, side share 0.75",0.75,3,0.00000,13,0.2271,0.9895,yes
+"bezier_spline to itself, 15 deg at both","6, slide blended across the corner",,,11.40306,13,0.2393,0.0000,yes
+"bezier_spline to itself, 15 deg at both","5, split by the share that moves least",0.394,3,0.00000,13,0.2063,0.6007,yes
+"bezier_spline to a narrower copy, 15 deg at the first",as built,,,16.58092,8,0.3709,0.0000,yes
+"bezier_spline to a narrower copy, 15 deg at the first","1, on the corner",0.0,,0.00000,9,0.2930,1.1069,yes
+"bezier_spline to a narrower copy, 15 deg at the first","2, on the side, spread (k = 3)",1.0,3,0.00000,9,0.3709,1.7566,yes
+"bezier_spline to a narrower copy, 15 deg at the first","3, on the side, close (k = 4)",1.0,4,0.00000,10,0.3709,1.3926,yes
+"bezier_spline to a narrower copy, 15 deg at the first","3, on the side, close (k = 8)",1.0,8,0.00000,14,0.3709,0.7343,yes
+"bezier_spline to a narrower copy, 15 deg at the first","4, split, side share 0.25",0.25,3,0.00000,9,0.3181,0.9020,yes
+"bezier_spline to a narrower copy, 15 deg at the first","4, split, side share 0.5",0.5,3,0.00000,9,0.3395,0.9735,yes
+"bezier_spline to a narrower copy, 15 deg at the first","4, split, side share 0.75",0.75,3,0.00000,9,0.3568,1.3640,yes
+"bezier_spline to a narrower copy, 15 deg at the first","6, slide blended across the corner",,,16.58092,9,0.3709,0.0000,yes
+"bezier_spline to a narrower copy, 15 deg at the first","5, split by the share that moves least",0.387,3,0.00000,9,0.3303,0.8194,yes

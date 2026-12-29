@@ -1,0 +1,76 @@
+# OQ-DES-OML94, measured 2026-12-29: the crease beside a square corner where the next station's sides lean,
+# and each correction. Station a is a 100 mm x 80 mm rectangle with square corners (or square corners on top and
+# 10 mm ones below, in the last body); station b, 60 mm on, is 110 mm x 88 mm with 15 mm corners unless the body
+# says otherwise. Both leave along the axis unless the body says "-10 deg". Each correction was built exactly on a
+# copy of the loft: at each joint of a corner patch, the part of the side's direction the corner lacks, times a
+# ratio (exact: a ratio of polynomials; polynomial: a quintic in the parameter along the body), times
+# t (1 - t)^k along the body. The crease is the largest angle between the two patches' normals along any joint,
+# from their exact derivatives at 25 places along the span. Cut curvatures are read at a quarter and half of
+# the span, since at the square station the corner's cut is a point. The distance moved is the largest distance
+# from 90 points on each corrected patch to the surface as built, found by projection. Every body was built in
+# FreeCAD 1.1.3 from the exact patches. In the last body the mixed station's sharp points need OQ-DES-OML76's
+# correction too; without it 1.633 deg is left there, which is OQ-DES-OML76's crease.
+body,alternative,k,"largest crease along a joint, deg",degree around,degree along,"tightest curvature of a cut a quarter along, 1/mm","tightest curvature of a cut halfway, 1/mm","distance moved, mm",FreeCAD: valid closed single solid
+to keystone 0.4,as built,,14.03470,3,5,0.6440,0.1333,0.0000,yes
+to keystone 0.4,"1, polynomial ratio",2,0.00000,3,10,3.4086,0.3303,0.6160,yes
+to keystone 0.4,"2, exact ratio",2,0.00000,3,10,1.0729,0.1740,0.1936,yes
+to keystone 0.4,"3, polynomial ratio, only where the sides lean",2,0.00000,3,10,2.5821,0.2706,0.3399,yes
+to keystone 0.4,"4, exact ratio, close to the joint (k = 3)",3,0.00000,4,10,1.2982,0.1942,0.1373,yes
+to keystone 0.4,"4, exact ratio, close to the joint (k = 5)",5,0.00000,6,10,1.7489,0.2346,0.0840,yes
+to keystone 0.4,"4, exact ratio, close to the joint (k = 8)",8,0.00000,9,10,2.4238,0.2952,0.0525,yes
+to keystone 0.3,as built,,26.56225,3,5,0.6440,0.1333,0.0000,yes
+to keystone 0.3,"1, polynomial ratio",2,0.00000,3,10,5.4549,0.4328,0.8210,yes
+to keystone 0.3,"2, exact ratio",2,0.00000,3,10,1.7911,0.2341,0.4244,yes
+to keystone 0.3,"3, polynomial ratio, only where the sides lean",2,0.00000,3,10,4.4830,0.3706,0.5161,yes
+to keystone 0.3,"4, exact ratio, close to the joint (k = 3)",3,0.00000,4,10,2.3573,0.2797,0.2932,yes
+to keystone 0.3,"4, exact ratio, close to the joint (k = 5)",5,0.00000,6,10,3.4886,0.3707,0.1706,yes
+to keystone 0.3,"4, exact ratio, close to the joint (k = 8)",8,0.00000,9,10,5.1825,0.5070,0.1011,yes
+"to skew 0.3 (100 x 80 mm, 10 mm corners)",as built,,20.55377,3,5,0.9660,0.2000,0.0000,yes
+"to skew 0.3 (100 x 80 mm, 10 mm corners)","1, polynomial ratio",2,0.00000,3,10,6.8524,0.5971,0.4563,yes
+"to skew 0.3 (100 x 80 mm, 10 mm corners)","2, exact ratio",2,0.00000,3,10,2.0816,0.3031,0.2063,yes
+"to skew 0.3 (100 x 80 mm, 10 mm corners)","3, polynomial ratio, only where the sides lean",2,0.00000,3,10,5.0579,0.4735,0.3039,yes
+"to skew 0.3 (100 x 80 mm, 10 mm corners)","4, exact ratio, close to the joint (k = 3)",3,0.00000,4,10,2.6473,0.3517,0.1463,yes
+"to skew 0.3 (100 x 80 mm, 10 mm corners)","4, exact ratio, close to the joint (k = 5)",5,0.00000,6,10,3.7778,0.4487,0.0878,yes
+"to skew 0.3 (100 x 80 mm, 10 mm corners)","4, exact ratio, close to the joint (k = 8)",8,0.00000,9,10,5.4709,0.5941,0.0537,yes
+to skew 0.15 and vertical skew 0.1,as built,,10.61850,3,5,0.6440,0.1333,0.0000,yes
+to skew 0.15 and vertical skew 0.1,"1, polynomial ratio",2,0.00000,3,10,3.3689,0.3283,0.5569,yes
+to skew 0.15 and vertical skew 0.1,"2, exact ratio",2,0.00000,3,15,0.9595,0.1626,0.1618,yes
+to skew 0.15 and vertical skew 0.1,"3, polynomial ratio, only where the sides lean",2,0.00000,3,10,3.3689,0.3283,0.5569,yes
+to skew 0.15 and vertical skew 0.1,"4, exact ratio, close to the joint (k = 3)",3,0.00000,4,15,1.1308,0.1786,0.1075,yes
+to skew 0.15 and vertical skew 0.1,"4, exact ratio, close to the joint (k = 5)",5,0.00000,6,15,1.4686,0.2092,0.0653,yes
+to skew 0.15 and vertical skew 0.1,"4, exact ratio, close to the joint (k = 8)",8,0.00000,9,15,1.9745,0.2551,0.0414,yes
+to parallel sides,as built,,0.00000,3,5,0.6440,0.1333,0.0000,yes
+to parallel sides,"1, polynomial ratio",2,0.00000,3,10,2.1648,0.2552,0.3990,yes
+to parallel sides,"2, exact ratio",2,0.00000,3,5,0.6440,0.1333,0.0000,yes
+to parallel sides,"3, polynomial ratio, only where the sides lean",2,0.00000,3,5,0.6440,0.1333,0.0000,yes
+to parallel sides,"4, exact ratio, close to the joint (k = 3)",3,0.00000,3,5,0.6440,0.1333,0.0000,yes
+to parallel sides,"4, exact ratio, close to the joint (k = 5)",5,0.00000,3,5,0.6440,0.1333,0.0000,yes
+to parallel sides,"4, exact ratio, close to the joint (k = 8)",8,0.00000,3,5,0.6440,0.1333,0.0000,yes
+"to keystone 0.4, both at -10 deg",as built,,14.19046,3,5,0.5126,0.1095,0.0000,yes
+"to keystone 0.4, both at -10 deg","1, polynomial ratio",2,0.00000,3,10,5.2719,0.4971,1.2780,yes
+"to keystone 0.4, both at -10 deg","2, exact ratio",2,0.00000,3,10,0.8510,0.1411,0.2164,yes
+"to keystone 0.4, both at -10 deg","3, polynomial ratio, only where the sides lean",2,0.00000,3,10,3.5430,0.3463,0.6652,yes
+"to keystone 0.4, both at -10 deg","4, exact ratio, close to the joint (k = 3)",3,0.00000,4,10,1.0287,0.1568,0.1535,yes
+"to keystone 0.4, both at -10 deg","4, exact ratio, close to the joint (k = 5)",5,0.00000,6,10,1.3841,0.1882,0.0938,yes
+"to keystone 0.4, both at -10 deg","4, exact ratio, close to the joint (k = 8)",8,0.00000,9,10,1.9162,0.2352,0.0586,yes
+"to parallel sides, both at -10 deg",as built,,0.00000,3,5,0.5126,0.1095,0.0000,yes
+"to parallel sides, both at -10 deg","1, polynomial ratio",2,0.00000,3,10,3.3921,0.3888,0.9516,yes
+"to parallel sides, both at -10 deg","2, exact ratio",2,0.00000,3,5,0.5126,0.1095,0.0000,yes
+"to parallel sides, both at -10 deg","3, polynomial ratio, only where the sides lean",2,0.00000,3,5,0.5126,0.1095,0.0000,yes
+"to parallel sides, both at -10 deg","4, exact ratio, close to the joint (k = 3)",3,0.00000,3,5,0.5126,0.1095,0.0000,yes
+"to parallel sides, both at -10 deg","4, exact ratio, close to the joint (k = 5)",5,0.00000,3,5,0.5126,0.1095,0.0000,yes
+"to parallel sides, both at -10 deg","4, exact ratio, close to the joint (k = 8)",8,0.00000,3,5,0.5126,0.1095,0.0000,yes
+to keystone 0.499 (sides lean 0.06 deg),as built,,0.14322,3,5,0.6440,0.1333,0.0000,yes
+to keystone 0.499 (sides lean 0.06 deg),"1, polynomial ratio",2,0.00000,3,10,2.1650,0.2552,0.4009,yes
+to keystone 0.499 (sides lean 0.06 deg),"2, exact ratio",2,0.00000,3,10,0.6473,0.1336,0.0016,yes
+to keystone 0.499 (sides lean 0.06 deg),"3, polynomial ratio, only where the sides lean",2,0.00000,3,10,1.3976,0.1979,0.1930,yes
+to keystone 0.499 (sides lean 0.06 deg),"4, exact ratio, close to the joint (k = 3)",3,0.00000,4,10,0.6493,0.1338,0.0011,yes
+to keystone 0.499 (sides lean 0.06 deg),"4, exact ratio, close to the joint (k = 5)",5,0.00000,6,10,0.6531,0.1342,0.0007,yes
+to keystone 0.499 (sides lean 0.06 deg),"4, exact ratio, close to the joint (k = 8)",8,0.00000,9,10,0.6589,0.1348,0.0005,yes
+"square corners on top, 10 mm below, to keystone 0.4, both at -10 deg",as built,,13.93146,4,5,0.5126,0.1095,0.0000,yes
+"square corners on top, 10 mm below, to keystone 0.4, both at -10 deg","1, polynomial ratio",2,1.63300,4,10,5.0701,0.4859,0.6480,yes
+"square corners on top, 10 mm below, to keystone 0.4, both at -10 deg","2, exact ratio",2,1.63300,4,10,0.8523,0.1419,0.1334,yes
+"square corners on top, 10 mm below, to keystone 0.4, both at -10 deg","3, polynomial ratio, only where the sides lean",2,1.63300,4,10,3.4089,0.3389,0.2988,yes
+"square corners on top, 10 mm below, to keystone 0.4, both at -10 deg","4, exact ratio, close to the joint (k = 3)",3,1.63300,4,10,1.0307,0.1580,0.0989,yes
+"square corners on top, 10 mm below, to keystone 0.4, both at -10 deg","4, exact ratio, close to the joint (k = 5)",5,1.63300,6,10,1.3875,0.1901,0.0629,yes
+"square corners on top, 10 mm below, to keystone 0.4, both at -10 deg","4, exact ratio, close to the joint (k = 8)",8,1.63300,9,10,1.9219,0.2383,0.0423,yes

@@ -6689,7 +6689,7 @@ judged (§6).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML76 | Is the crease that an angle or curvature leaves between stations wherever an outline's curvature jumps, as at a rounded rectangle's corner joints, kept, or removed by a correction added on the corners, on the straight sides, split between them, or only where the surface creases? | Blocking IP-OML-80, IP-OML-106 |
+| OQ-DES-OML76 | How is the crease that an angle or curvature leaves between stations wherever an outline's curvature jumps, as at a rounded rectangle's corner joints, removed: by a correction added on the corners, on the straight sides, split between them, or only where the surface creases? | Blocking IP-OML-80, IP-OML-106 |
 | OQ-DES-OML77 | How does a circle or point whose blank controls are found differently on different sides change from one side's values to the next, within FreeCAD's degree limit? | Blocking IP-OML-81 |
 | OQ-DES-OML78 | At a station that sets some sides and leaves others blank, between spans of unequal length, how is the speed along the body shared between the spans around the corner from a set side to a blank one? | Blocking IP-OML-82 |
 | OQ-DES-OML79 | How does the export write a station that sets some sides and leaves others blank, which OpenVSP cannot hold? | Blocking IP-OML-83 |
@@ -6706,12 +6706,12 @@ judged (§6).
 | OQ-DES-OML90 | How does the export hold a round, edge or sharp cap on an end whose span has added stations, or that the body leaves at an angle? | Blocking IP-OML-94 |
 | OQ-DES-OML91 | Where does the export put a section's four quarter points when its highest point has moved past a corner's joint? | Blocking IP-OML-95 |
 | OQ-DES-OML92 | How does the export add stations to a body whose sections do not stand across one straight axis: a stack, or a fuselage with a turned station? | Blocking IP-OML-96 |
-| OQ-DES-OML93 | Is the crease a slew leaves along a corner's joints, or wherever an outline's curvature jumps, removed by a correction or accepted? | Blocking IP-OML-103 |
-| OQ-DES-OML94 | Is the crease beside a square corner removed, where the next station's corner is round and its sides are not parallel? | Blocking IP-OML-104 |
+| OQ-DES-OML93 | How is the crease a slew leaves along a corner's joints, or wherever an outline's curvature jumps, removed: on the corner, on the straight side, split between them, or by blending the slide directions? | Blocking IP-OML-103 |
+| OQ-DES-OML94 | How is the crease beside a square corner removed, where the next station's corner is round and its sides are not parallel: by a polynomial or an exact ratio, everywhere or only where the sides lean, and how close to the joint? | Blocking IP-OML-104 |
 | OQ-DES-OML95 | Around a section without corners, do the controls of four different sides change by position or by the direction the outline faces? | Blocking IP-OML-105 |
 | OQ-DES-OML96 | How is a round, edge or sharp cap built without creases where the body leaves at an angle or a slew, or the section is not mirrored top to bottom? | Blocking IP-OML-106 |
 | OQ-DES-OML97 | What value of OpenVSP's section parameter does each point of a spiral-cornered section get beside a free-form station? | Blocking IP-OML-107 |
-| OQ-DES-OML98 | Is the crease behind a tip removed, where the tip's opposite sides differ and the next station is skewed, tapered or rolled? | Blocking IP-OML-108 |
+| OQ-DES-OML98 | How are the crease and the step in curvature behind a tip whose opposite sides differ removed: by blending the opposite sides' rates in both quarters or one, by what share, and falling across the corner's piece or close to the side's middle? | Blocking IP-OML-108 |
 | OQ-DES-OML99 | What does the equivalence check require of direction beside a corner that narrows to a square one, where its radius is smaller than the distance the surfaces may be apart? | Blocking IP-OML-110 |
 | OQ-DES-OML100 | How is a side lofted that the corners use up at one station and not at the next? | Blocking IP-OML-111 |
 | OQ-DES-OML101 | How is a Cobra built where its section exponent passes from 2 to above it, and the curvature on the axes drops to zero? | Blocking IP-OML-113 |
@@ -13272,7 +13272,7 @@ cusp as drawn, which they required to be a valid shape.
   [oml75_narrow_tips.csv](../data/oml75_narrow_tips.csv).
 - The work: IP-OML-79 in [the implementation plan](../implementation/oml.md).
 
-### OQ-DES-OML76 — Whether the crease an angle leaves where an outline's curvature jumps is removed — OPEN
+### OQ-DES-OML76 — How the crease an angle leaves where an outline's curvature jumps is removed — OPEN
 
 **Problem**
 
@@ -13426,6 +13426,19 @@ joint, by definition, so the surface's curvature around the body steps there wha
 adds. What is open is therefore how τ is distributed around the outline: on which side of the joint,
 and how close to it.
 
+*A sharp point's added part.* At a station that mixes square and round corners, a sharp point adds a
+part along each side beside it, so that its two sides share one direction (§3.3, "A sharp point
+takes one direction its two sides share"). That part changes linearly along the side, so it reaches
+the round corner's joint at the side's other end with a slope: a second jump in the rate along the
+outline there, from a different source, which creases beside a leaning side as the angle's own jump
+does. The body measured has a station 100 mm × 80 mm with square corners on top and 10 mm ones
+below, 60 mm from a 110 mm × 88 mm station with 15 mm corners and a keystone of 0.4. On it the added
+part leaves 0.188° at −10°, 0.083° at −5° and 0.038° with curvature 0.5, and none at angle 0, where
+no part is added. So whichever
+alternative is chosen, τ must make up the whole jump in the rate along the outline at the joint,
+the added part's slope included; with that, the crease there is 0°, and bodies whose sides are
+parallel still do not move (evidence of 2026-12-29).
+
 *Two forms that are not offered.* τ cannot rise as the cubic $u^2(1-u)$ along a half side, $u$
 being the fraction of the half side from its middle, which is the form the question was first posed
 with. That cubic's second derivative is not zero at the side's middle, so wherever the two halves of
@@ -13476,9 +13489,16 @@ measurements also corrected two earlier findings: the earlier distances were sam
 and were up to 1.6 times too small, and the earlier free-form build had used the correction on the
 sharper side, not on the flatter side as stated.*
 
+*Re-posed 2026-12-29, a third time: keeping the crease was removed again, since §3.3 requires that
+the construction add no crease, and the remaining alternatives were renumbered from 1. The problem
+now states that each correction must make up the whole jump in the rate along the outline at a
+joint, including the slope that a sharp point's added part brings to a round corner's joint, which
+was measured.*
+
 **Alternatives**
 
-Alternatives 2 to 7 all add to the station's $\mathbf{D}$ a part $\tau\,\hat{\mathbf{t}}$ along the
+Keeping the crease is not offered, since §3.3 requires that the construction add no crease.
+Alternatives 1 to 6 all add to the station's $\mathbf{D}$ a part $\tau\,\hat{\mathbf{t}}$ along the
 outline, and the same form, scaled by the curvature's part along the normal, to $\mathbf{E}$, so that
 the push's rate around the outline no longer jumps at any joint (figure, panel C). Each leaves the
 station's section and the angle and curvature at every point exactly as set. Each is an exact
@@ -13486,13 +13506,7 @@ polynomial field, with no sampling, and every body each was built on is one vali
 FreeCAD with no crease above 0.0000015°. They differ in where τ lies and so in what else they move.
 The numbers below are from the evidence of 2026-12-29.
 
-1. **The crease kept.** The loft stays as it is.
-   *Benefits.* Nothing moves and no degree rises.
-   *Drawbacks.* The crease stays: up to 4.85° on the bodies measured. It breaks the requirement on
-   which OQ-DES-OML2 chose the layout, that the loft carry the controls with no added edge, so
-   choosing it reverses that requirement. Free-form sections at −30° stay refused because they fold.
-   *Prerequisites.* A decision to relax OQ-DES-OML2's requirement.
-2. **On the sharper side: a rounded rectangle's corner.** τ lies on each corner, zero at both of its
+1. **On the sharper side: a rounded rectangle's corner.** τ lies on each corner, zero at both of its
    joints, with the rate there that makes up the step. With $t$ the arc's own rational parameter and
    φ its turn,
 
@@ -13513,7 +13527,7 @@ The numbers below are from the evidence of 2026-12-29.
    0.45 mm, and the `bezier_spline` ones at 0.28 to 0.35 mm⁻¹. A patch between two rounded
    rectangles rises from degree 4 to degree 7.
    *Prerequisites.* None.
-3. **On the flatter side, spread along it: a rounded rectangle's half side.** τ lies on each half
+2. **On the flatter side, spread along it: a rounded rectangle's half side.** τ lies on each half
    side, along the side, zero at the side's middle with zero slope and curvature there, and at the
    joint with the corner's rate:
 
@@ -13534,27 +13548,27 @@ The numbers below are from the evidence of 2026-12-29.
    the body with a blank circle. On a free-form section, where the flatter side is curved too, it
    moves a body that had no crease (0.002 to 0.029 mm), and the sections at −30° still fold.
    *Prerequisites.* None.
-4. **On the flatter side, close to the joint.** As alternative 3, with $u^k(1-u)$ in place of
+3. **On the flatter side, close to the joint.** As alternative 2, with $u^k(1-u)$ in place of
    $u^3(1-u)$ for a fixed power $k$ above 3 chosen now: the larger $k$, the more of the side keeps
    τ near zero. Measured at $k$ = 4 and $k$ = 8.
-   *Benefits.* As alternative 3, moving creased bodies less: 0.012 to 0.106 mm at $k$ = 8, 0.023 to
+   *Benefits.* As alternative 2, moving creased bodies less: 0.012 to 0.106 mm at $k$ = 8, 0.023 to
    0.201 mm at $k$ = 4. Today's tail does not move.
    *Drawbacks.* The degree around rises with $k$: to 11 at $k$ = 4 and to 15 to 18 at $k$ = 8, against
    FreeCAD's limit of 25, which the corrections of other questions also draw on. The surface bends
    tighter beside the joint, to 0.076 mm⁻¹ at $k$ = 8 on the body with a blank circle. Free-form
    sections at −30° still fold.
    *Prerequisites.* None.
-5. **Split by a fixed share.** A fixed share λ of the step is made up on the flatter side, as in
-   alternative 3, and the rest, 1 − λ, on the sharper side, as in alternative 2. The distance moved
-   is close to the larger of λ times alternative 3's and (1 − λ) times alternative 2's.
-   *Benefits.* At λ = 0.25 a creased rounded body moves 0.007 to 0.061 mm, close to alternative 2
-   and far less than alternative 3, and its tightest cross-section rises less than under
-   alternative 2.
+4. **Split by a fixed share.** A fixed share λ of the step is made up on the flatter side, as in
+   alternative 2, and the rest, 1 − λ, on the sharper side, as in alternative 1. The distance moved
+   is close to the larger of λ times alternative 2's and (1 − λ) times alternative 1's.
+   *Benefits.* At λ = 0.25 a creased rounded body moves 0.007 to 0.061 mm, close to alternative 1
+   and far less than alternative 2, and its tightest cross-section rises less than under
+   alternative 1.
    *Drawbacks.* Every body with corners moves, creased or not: today's tail by 0.100 mm at λ = 0.25
-   and 0.067 mm at λ = 0.5. Alternative 2's other drawbacks apply in proportion to 1 − λ, and the
-   degree rises as in alternative 3. One of the four free-form sections at −30° builds at λ = 0.5.
+   and 0.067 mm at λ = 0.5. Alternative 1's other drawbacks apply in proportion to 1 − λ, and the
+   degree rises as in alternative 2. One of the four free-form sections at −30° builds at λ = 0.5.
    *Prerequisites.* None.
-6. **Split by the share that moves the surface least, found for each span.** As alternative 5, with
+5. **Split by the share that moves the surface least, found for each span.** As alternative 4, with
    λ chosen for each span as the share at which the two parts move the surface equally.
    *Benefits.* Each body moves least: 0.006 to 0.043 mm on the creased rounded bodies, and not at all
    on today's tail, where the share comes out 1.
@@ -13562,26 +13576,24 @@ The numbers below are from the evidence of 2026-12-29.
    the surface depends on a numerical search over samples, not on the definition alone, and a small
    change to a neighbor shifts the whole correction. The shares measured ran from 0.17 to 0.26.
    *Prerequisites.* A rule for the search and its tolerance.
-7. **Only where the surface creases.** One of alternatives 2 to 6 is applied at a joint only where
+6. **Only where the surface creases.** One of alternatives 1 to 5 is applied at a joint only where
    the next station's outline at the matching joint is not parallel to this one's.
    *Benefits.* No body that had no crease moves, whichever placement is used.
    *Drawbacks.* The surface jumps when a neighbor's side passes through parallel: by the full
-   correction's movement, 0.133 mm on today's tail with alternative 2, for an arbitrarily small turn
+   correction's movement, 0.133 mm on today's tail with alternative 1, for an arbitrarily small turn
    of the neighbor. It needs a tolerance for "parallel".
    *Prerequisites.* The placement it applies, and the tolerance.
 
 **Recommendation**
 
-Alternative 3. It removes the crease on every body, leaves every body that had none exactly as it
+Alternative 2. It removes the crease on every body, leaves every body that had none exactly as it
 is wherever the flatter side is straight, as on today's bodies, keeps every cross-section's tightest
-curvature, and adds one degree. It moves creased bodies more than alternatives 2, 5 and 6, by up to
+curvature, and adds one degree. It moves creased bodies more than alternatives 1, 4 and 5, by up to
 0.24 mm at −30°, and it does not rescue a free-form section that folds at −30°; that stays refused,
-as it is today. Alternative 2
-rescues those sections, but only by bending them to a 0.45 mm radius, and it moves today's tail.
-Alternative 4 moves creased bodies less than 3, but at $k$ = 8 it raises the degree to 15 to 18,
-close to FreeCAD's limit of 25 once the other questions' corrections are added. Alternative 1
-keeps an edge the requirement forbids, alternative 6 makes the surface depend on a search, and
-alternative 7 makes it jump.
+as it is today. Alternative 1 rescues those sections, but only by bending them to a 0.45 mm radius,
+and it moves today's tail. Alternative 3 moves creased bodies less than 2, but at $k$ = 8 it raises
+the degree to 15 to 18, close to FreeCAD's limit of 25 once the other questions' corrections are
+added. Alternative 5 makes the surface depend on a search, and alternative 6 makes it jump.
 
 **Evidence**
 
@@ -13596,7 +13608,7 @@ file were sampled at twelve points of each patch, which missed each correction's
 
 *2026-12-19.* A `hermite_spline` and a `bezier_spline`, 100 mm long, were each lofted to a copy of
 0.6 times the width ([oml76_free_form_knots.csv](../data/oml76_free_form_knots.csv)). The correction
-built then lay on the more curved segment at each joint, which is alternative 2's rule; it was
+built then lay on the more curved segment at each joint, which is alternative 1's rule; it was
 recorded at the time as the side's. It removed the crease (0.33° and 2.91° on the `hermite_spline` at
 −10° and −30°), and it let the `bezier_spline` at −30° build, which had folded. On a side whose other
 end is a square corner, the correction must also cancel the slide that the corner's shared direction
@@ -13625,7 +13637,7 @@ be curvature continuous.
 
 The first table gives the distance each alternative moved the surface of each rounded body, in mm:
 
-| Body | Crease as built | 2, corner | 3, side spread | 4, side, $k$ = 8 | 5, λ = 0.25 | 6, least (λ) |
+| Body | Crease as built | 1, corner | 2, side spread | 3, side, $k$ = 8 | 4, λ = 0.25 | 5, least (λ) |
 | --- | --- | --- | --- | --- | --- | --- |
 | 85 mm circle to 100 mm square set at −10° | 1.95° | 0.023 | 0.090 | 0.039 | 0.023 | 0.018 (0.20) |
 | The same, set at −30° | 4.44° | 0.051 | 0.243 | 0.106 | 0.061 | 0.043 (0.17) |
@@ -13636,7 +13648,7 @@ The first table gives the distance each alternative moved the surface of each ro
 
 The second table gives what else each alternative changes on the same bodies:
 
-| Measure | 1, as built | 2 | 3 | 4, $k$ = 8 | 5, λ = 0.25 |
+| Measure | As built | 1 | 2 | 3, $k$ = 8 | 4, λ = 0.25 |
 | --- | --- | --- | --- | --- | --- |
 | Degree around (between two rounded rectangles) | 9 (4) | 9 (7) | 10 (8) | 15 to 18 (18) | 10 (8) |
 | Tightest cross-section, blank-circle body, mm⁻¹ | 0.1195 | 0.1342 | 0.1195 | 0.1195 | 0.1288 |
@@ -13654,7 +13666,7 @@ a copy of itself 0.6 times as wide and to an exact copy. The third table gives t
 and the distance each alternative moved the surface; the rows at −10° with curvature 0.4 behave as
 those at −10° and are in the data file:
 
-| Body | As built | 2, sharper | 3, flatter | 4, flatter, $k$ = 8 | 5, λ = 0.5 |
+| Body | As built | 1, sharper | 2, flatter | 3, flatter, $k$ = 8 | 4, λ = 0.5 |
 | --- | --- | --- | --- | --- | --- |
 | `hermite_spline` at −10° to the narrower copy | 0.87° | 0.049 mm | 0.035 mm | 0.013 mm | 0.017 mm |
 | `hermite_spline` at −10° to the same | none | 0.010 mm | 0.003 mm | 0.001 mm | 0.003 mm |
@@ -13665,6 +13677,15 @@ those at −10° and are in the data file:
 The `bezier_spline`'s smooth points lie where its outline is level, so its narrower copy's outline
 there is parallel to its own and it has no crease as built; every correction still moves it, because
 its flatter side is curved.
+
+*2026-12-29.* The sharp point's added part was measured on the station with square corners on top
+and 10 mm ones below, 60 mm from the keystoned one described in the problem, with alternative 2 on a
+copy of the loft and OQ-DES-OML94's exact correction at the square corners. Correcting only the
+angle's jump left 0.188° at −10°, 0.083° at −5° and 0.038° with curvature 0.5, at the round corners'
+joints beside the sides whose other end is sharp; at angle 0 nothing was left. Extending τ to cancel
+the added part's slope as well left 0.0000° on all three, and a body whose sides are parallel to
+their neighbors' still moved 0.0000 mm. Without OQ-DES-OML76's correction at all, the same body keeps
+1.633° at −10°.
 
 ### OQ-DES-OML77 — How a circle or point spreads side-by-side differences in its solved controls — OPEN
 
@@ -13764,8 +13785,8 @@ surface least at a point.
 
 **Evidence**
 
-*2026-12-18.* Each alternative was built on five bodies with the correction of OQ-DES-OML76's
-alternative 3 applied, so that only the spread differs. Each body alternative 1 builds, and all five
+*2026-12-18.* Each alternative was built on five bodies with OQ-DES-OML76's correction on the
+side (then numbered 3) applied, so that only the spread differs. Each body alternative 1 builds, and all five
 of alternatives 2 and 3, are valid closed solids in FreeCAD with no crease above 0.0000015°. The
 distance is from alternative 1's surface, computed without FreeCAD where FreeCAD refuses it
 ([oml77_circle_blend.csv](../data/oml77_circle_blend.csv)):
@@ -15474,7 +15495,7 @@ quarter points at the side middles. Stations are the number added to each span.
 On the twisted duct 4 stations are worse than 2, 0.82 mm against 0.61 mm, so the count has to be found by
 measuring and not by halving an estimate.
 
-### OQ-DES-OML93 — Whether the crease a slew leaves beside a corner is removed — OPEN
+### OQ-DES-OML93 — How the crease a slew leaves beside a corner is removed — OPEN
 
 **Problem**
 
@@ -15490,90 +15511,184 @@ where $\hat{\mathbf{x}}$ is the unit vector along the body, $\hat{\mathbf{n}}$ t
 normal at $P$, $\hat{\mathbf{t}}$ the unit vector along the outline there, θ the angle at which the
 surface leaves the station, $S$ the strength and ℓ (m) the station's length scale. φ is the *slew*:
 it makes the surface leave the station sliding sideways along the outline, so that the body seems to
-twist around its axis.
+twist around its axis. Write $c = \ell S\cos\theta\sin\varphi$ (m) for the size of that slide.
 
 *Where the crease comes from.* Along a straight side, $\hat{\mathbf{t}}$ is constant. Around a round
 corner of radius $R$ it turns, at the rate $\mathrm{d}\hat{\mathbf{t}}/\mathrm{d}\sigma =
 -\hat{\mathbf{n}}/R$, with σ the distance around the outline. It starts turning abruptly at the
-*joint*, where the side ends and the corner begins. So the points just past the joint slide partly
-inward, and the rate at which the surface changes around the section jumps at the joint by
+*joint*, where the side ends and the corner begins (figure, panel A). So the points just past the
+joint slide partly inward, and the rate at which the surface changes around the section jumps at the
+joint by
 
 $$
-\Delta\frac{\partial\mathbf{p}}{\partial\sigma} = h(u)\,\frac{\ell S\cos\theta\sin\varphi}{R}\;\hat{\mathbf{n}},
+\Delta\frac{\partial\mathbf{p}}{\partial\sigma} = h(u)\,\frac{c}{R}\;\hat{\mathbf{n}},
 \qquad h(u) = u\,(1 - u)^3\,(1 + 3u),
 $$
 
 at the fraction $u$ of the way to the next station. $h$ is the weight the loft's lengthwise curve
 gives the first derivative at its start; the curve is quintic, since it also carries a second
-derivative, here zero. The surface then has a *crease*, a line along the body at the joint across
-which it turns abruptly, by the angle $\arctan\bigl(h(u)\,\ell S\cos\theta\sin\varphi/R\bigr)$. Both
-stations are smooth there, since $h$ is zero at both ends. $h$ is largest, 16/81, a third of the way
-along.
+derivative, here zero. The jump points along the outline's normal, out of the surface, so wherever
+it is not zero the surface has a *crease*: a line along the body at the joint across which it turns
+abruptly, by the angle $\arctan\bigl(h(u)\,c/R\bigr)$. Unlike the crease of OQ-DES-OML76, it does not
+depend on the next station: a slew at a joint where the curvature jumps always creases. Both stations
+are smooth there, since $h$ is zero at both ends. $h$ is largest, 16/81, a third of the way along.
 
 *A worked example.* Two 100 mm squares with 10 mm corners, 100 mm apart, so ℓ = 100 mm. The first
-has a slew of 10° and the surface leaves both straight (θ = 0, $S$ = 1). A third of the way along,
-the crease is
+has a slew of 10° and the surface leaves both straight (θ = 0, $S$ = 1), so $c$ = 100 sin 10° =
+17.4 mm. A third of the way along, every point has slid $h c$ = 3.43 mm along the outline, and the
+crease is
 
 $$
-\arctan\!\left(\frac{16}{81}\times\frac{100 \times \sin 10°}{10}\right) = \arctan(0.343) = 18.9°,
+\arctan\!\left(\frac{3.43}{10}\right) = 18.9°,
 $$
 
-which is what the loft as built shows, at every joint. A tighter corner creases more and a larger one
-less: on the same body with 10° at both ends, 40.3° with 3 mm corners and 4.8° with 30 mm corners.
+which is what the loft as built shows, at every joint (figure, panel B). A tighter corner creases
+more and a larger one less: on the same body with 10° at both ends, 40.1° with 3 mm corners and
+4.8° with 30 mm corners.
 
-![the sliding direction around a slewed corner, and the corner between the stations as built and as corrected](img/oml_layout/slew_crease.svg)
+![a slewed corner's sliding directions; the section a third of the way along as built and corrected; and how far each alternative moves the section along the normal, around the outline](img/oml_layout/slew_crease.svg)
 
 *Where it happens.* Beside every kind of neighbor, wherever the outline's curvature jumps. That
 includes any smooth point of a free-form section (`hermite_spline` or `bezier_spline`) where the
-curvature jumps: up to 5.5° and 18.0° with a slew of 15° on the two sections measured. Spiral
-corners and circles, whose curvature does not jump, have no such crease, nor do bodies without slew.
-Today's nose and tail have no slew.
+curvature jumps: 6.5° to 8.0° on a 100 mm × 60 mm `hermite_spline` and 11.4° to 16.6° on a
+`bezier_spline` of the same size, slewed 15°. Spiral corners and circles, whose curvature does not
+jump, have no such crease, nor do bodies without slew. Today's nose and tail have no slew. The slew
+was decided in OQ-DES-OML20 and built in IP-OML-60; its crease was not noticed then.
 
-The slew was decided in OQ-DES-OML20 and built in IP-OML-60. Its crease was not noticed then.
+*What a correction can be.* The jump lies along the normal, so it is removed by adding to the
+station's $\mathbf{D}$ a movement along the normal, $c\,m(\sigma)\,\hat{\mathbf{n}}$, whose rate
+around the outline makes up the jump at each joint, and the same form, scaled by the slide's part of
+the second derivative, to $\mathbf{E}$. The station's own section is unchanged, since $\mathbf{D}$
+shapes the surface only between the stations. $m$ is zero at every joint, so the direction in which
+the surface leaves the station is unchanged there. Elsewhere on the stretch where $m$ lies, that
+direction turns toward or away from the normal by the angle whose tangent is $c\,m$ over the part
+of $\mathbf{D}$ along the body; each alternative below gives it for the worked example. At $u$ along
+the span the section moves along the normal by $h(u)\,c\,m(\sigma)$ (figure, panels C and D). What is open is where $m$ lies. On a rounded
+rectangle, with $t$ the corner arc's own rational parameter, $\varphi_c$ its turn, $h_s$ (m) a half side's
+length (from the side's middle to the joint), $u_s \in [0, 1]$ the half side's parameter from its
+middle and $r'(1)$ the slope at the joint of the polynomial by which the loft traces the half side,
+the two places are:
+
+- on the corner, the *sharper side* of the joint: $m = 2\sin(\varphi_c/2)\,t(1 - t)(1 - 2t)$, whose
+  rate at each joint is $1/R$ per length, since the arc is traced at $2R\sin(\varphi_c/2)$ per unit
+  of $t$ at its ends;
+- on the half side, the *flatter side*: $m = \pm\,(h_s\,r'(1)/R)\,u_s^k(1 - u_s)$ for a power $k$,
+  whose rate at the joint is the corner's own, so that nothing jumps there. $k$ = 3 is the least
+  that leaves the second derivative zero at the side's middle, where §3.3 forbids a step in
+  curvature (OQ-DES-OML76 derives this).
+
+On a free-form section the sharper and flatter sides are the more and the less curved segments at
+each joint. Applying a correction "only where the surface creases" is not a separate alternative
+here: the crease is wherever the jump is, so each placement is already zero everywhere else.
+
+*How the corrections meet OQ-DES-OML76's.* Where the surface also leaves at an angle or with
+curvature, OQ-DES-OML76's crease (a jump along the outline, not across it) is present at the same
+joints. A correction on the half side leaves the slide's normal part changing at the joint, and that
+turns OQ-DES-OML76's jump partly out of the surface, so the side placements leave a crease unless
+OQ-DES-OML76's correction is applied too: 5.45° on the body above leaving at −10°, and 2.19° with
+curvature 0.5, both 0° with it. The correction on the corner does not need it. OQ-DES-OML76 offers
+only corrections, so every body below was measured with its recommended one, which is zero where
+the angle and curvature are.
 
 *Re-posed 2026-12-25: rewritten to stand alone, with the slew's formula, the crease derived and
 worked out on an example that matches the loft as built. The question, the alternatives and the
 measurements are unchanged.*
 
+*Re-posed 2026-12-29: widened to every alternative. Accepting the crease was removed, since §3.3
+requires that the construction add no crease. The corrections on the straight side, spread and
+close to the joint, split by a fixed share and by the share that moves the surface least, were
+added, and every alternative was measured on twelve rounded bodies and six free-form ones, each
+stated in full, and built in FreeCAD. The earlier free-form bodies were not recorded in full, so
+their creases are replaced by those measured now.*
+
 **Alternatives**
 
-1. **Accepted,** as now.
-   *Benefits.* Nothing changes.
-   *Drawbacks.* Every slewed rounded rectangle has eight creases, large enough to see and to disturb the flow. An inward
-   offset for a printed wall meets them.
+Keeping the crease is not offered, since §3.3 requires that the construction add no crease.
+Alternatives 1 to 5 are the movement along the normal above, placed in different ways, and
+alternative 6 changes the slide's own direction. Every one leaves the stations' sections as they
+are and the direction at each joint as set, is an exact polynomial field with no sampling, removes the crease on every body it applies to (below
+0.00001°), and every body each built is one valid closed solid in FreeCAD. "Moved" is the largest
+distance from the surface as built. The numbers are from the evidence of 2026-12-29.
+
+1. **On the corner (the sharper side).** $m$ lies on the corner, zero at both of its joints.
+   *Benefits.* It moves a rounded body by 0.27 to 0.70 mm, and 0.49 to 1.12 mm on the free-form
+   bodies. Every straight side leaves the station exactly as set; only the corner's direction turns,
+   by up to 1.4° on the worked example, and the corner's direction is itself a blend of the two
+   sides' controls. It needs nothing from OQ-DES-OML76. It serves every section with one rule.
+   *Drawbacks.* It bends the cut across the body tighter between the stations, since the turn the
+   crease made is spread over the corner: from a radius of 10 mm to 3.9 mm on the worked example,
+   and from 3 mm to 0.61 mm with 3 mm corners. The degree around the body rises from 4 to 8.
    *Prerequisites.* None.
-2. **A movement along the normal, on the sharper side of the joint.** On the corner, a small movement straight out of the outline is
-   added to the station's direction and curvature. It is zero at both ends of the corner, and its rate there cancels the abrupt
-   turn. At a free-form section's joint it is added on whichever side is the more sharply curved, by the difference.
-   *Benefits.* The crease is gone in all 29 slewed bodies measured. The straight sides do not move, so flat sides stay flat. Degree 7 around a
-   corner, 9 where the sides' controls differ.
-   *Drawbacks.* The corner moves by up to 0.70 mm on a 100 mm body, up to 1.6 mm on a free-form one. Its tightest bend between the stations rises, from a radius of
-   10 mm to 3.9 mm at 10° on the body above, since the turn the crease made is now spread over the corner.
+2. **On the straight side, spread along it ($k$ = 3).** $m$ lies on each half side next to a joint.
+   *Benefits.* The cut across the body bends no tighter than the section's own corner on every
+   rounded body. The degree rises to 8, as in alternative 1.
+   *Drawbacks.* It moves the surface far more where the corner is tight: 1.28 mm on the worked
+   example and 3.69 mm with 3 mm corners, against 0.16 mm with 30 mm corners; 0.38 to 1.76 mm on
+   the free-form bodies. It turns the direction in which a straight side leaves the station, where
+   that direction is set, by up to 3.8° on the worked example. It needs OQ-DES-OML76's correction wherever the surface leaves at an angle
+   or with curvature.
+   *Prerequisites.* OQ-DES-OML76 decided.
+3. **On the straight side, close to the joint.** As alternative 2 with a fixed power $k$ above 3,
+   so that more of the side keeps $m$ near zero. Measured at $k$ = 4 and $k$ = 8.
+   *Benefits.* It moves less than alternative 2: at $k$ = 8, 0.53 mm on the worked example, 0.07 to
+   1.53 mm on the rounded bodies and 0.16 to 0.73 mm on the free-form ones.
+   *Drawbacks.* The degree around rises with $k$: at $k$ = 8 to 13, and to 18 where both stations
+   are slewed, against FreeCAD's limit of 25, which the corrections of other questions also draw
+   on. The cut bends somewhat tighter beside the joint (a radius of 7.6 mm on the worked example).
+   It turns a straight side's leaving direction by up to 1.6° at $k$ = 8.
+   It needs OQ-DES-OML76's correction as alternative 2 does.
+   *Prerequisites.* OQ-DES-OML76 decided.
+4. **Split by a fixed share.** A share λ of the jump is made up on the half side, as in
+   alternative 2, and the rest on the corner, as in alternative 1.
+   *Benefits.* At λ = 0.25 it moves the worked example 0.33 mm, less than either side alone, and the
+   cut bends less than under alternative 1 (a radius of 4.6 mm).
+   *Drawbacks.* No one share suits every corner: the share that moves least ran from 0.07 with 3 mm
+   corners to 0.69 with 30 mm ones, so at λ = 0.25 the 3 mm body moves 0.92 mm, more than
+   alternative 1's 0.27 mm. It turns the leaving direction on both the side and the corner, by up
+   to 1.0° at λ = 0.25. It needs OQ-DES-OML76's correction as alternative 2 does.
+   *Prerequisites.* OQ-DES-OML76 decided, and the share.
+5. **Split by the share that moves the surface least, found for each span.** As alternative 4,
+   with λ found for each span.
+   *Benefits.* Each body moves least: 0.11 to 0.46 mm on the rounded bodies, 0.22 to 0.82 mm on
+   the free-form ones.
+   *Drawbacks.* The share comes from measuring the distances each placement moves the surface, so
+   the surface depends on a numerical search, not on the definition alone, and a small change to a
+   neighbor shifts the whole correction. It turns the leaving direction as alternative 4 does, by
+   1.0° on the worked example. It needs OQ-DES-OML76's correction as alternative 2 does.
+   *Prerequisites.* OQ-DES-OML76 decided, and a rule for the search and its tolerance.
+6. **The slide directions blended across the corner.** Each side's one slide direction is carried
+   onto the corner and changed gradually into the next side's, by the quintic smoothstep in the
+   arc's parameter, instead of following the outline.
+   *Benefits.* The crease is gone, and the cut bends slightly less than under alternative 1 (a
+   radius of 4.1 mm).
+   *Drawbacks.* It moves the surface twice as far as alternative 1, 0.56 to 1.38 mm, turns the
+   corner's leaving direction by up to 2.4°, and raises the degree to 9, or 14 where the sides'
+   slews differ. It needs a corner between two straight sides,
+   so it leaves a free-form section's crease as it is.
    *Prerequisites.* None.
-3. **The slide directions blended across the corner.** Each side's one slide direction is carried onto the corner and changed
-   gradually into the next side's, instead of following the outline.
-   *Benefits.* The crease is gone, and the corner bends slightly less than in alternative 2 (a radius of 4.1 mm).
-   *Drawbacks.* The corner moves twice as far, by up to 1.39 mm, and the degree is 9 everywhere. It needs a corner between two
-   straight sides, so it does not serve a free-form section.
-   *Prerequisites.* None.
-4. **Refused.** A slew is refused on a section whose curvature jumps.
+7. **Refused.** A slew is refused on a section whose curvature jumps.
    *Benefits.* No such crease is built.
-   *Drawbacks.* Only circles, spiral-cornered rectangles and some free-form sections could be slewed. OpenVSP has no such limit.
+   *Drawbacks.* Only circles, spiral-cornered rectangles and some free-form sections could be
+   slewed. OpenVSP has no such limit.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 2. It removes the crease for every kind of section by one rule, and moves the surface least. It is the same
-kind of correction as OQ-DES-OML76's alternative 3, which serves angles and curvature, and the two work together: ten bodies with
-both, and with OQ-DES-OML94's and OQ-DES-OML98's corrections, have no crease and are valid solids.
+Alternative 1. It removes the crease on every section by one rule, moves the surface by at most
+0.70 mm on the rounded bodies, and is the only fixed placement whose movement stays small on both
+tight and large corners. It leaves every straight side's direction as set and turns only the
+corner's, which is a blend of the sides' controls in any case. It needs nothing from OQ-DES-OML76. Alternative 2 keeps the cut's bend but
+moves a tight corner by 3.7 mm, and alternative 3 reduces that only at a high degree. A fixed share
+(alternative 4) is right for one size of corner only. Alternative 5 makes the surface depend on a search.
+Alternative 6 moves the surface twice as far and does not serve free-form sections.
 
 **Evidence**
 
-*2026-12-19.* Each alternative was built exactly, and its creases read from the patches' own derivatives. "Moved" is the
-largest distance from the surface alternative 1 builds
-([oml93_slew_creases.csv](../data/oml93_slew_creases.csv)):
+*2026-12-19.* The corrections on the corner and the blend (then numbered 2 and 3) were built
+exactly, and the creases read from the patches' own derivatives. "Moved" is the largest distance
+from the surface as built ([oml93_slew_creases.csv](../data/oml93_slew_creases.csv)):
 
-| Body | Crease now | 2: moved, tightest radius | 3: moved, tightest radius |
+| Body | Crease now | On the corner: moved, tightest radius | Blended: moved, tightest radius |
 | --- | --- | --- | --- |
 | 100 mm square, 10 mm corners, slew 10° at one end | 18.9° | 0.44 mm, 3.9 mm | 0.91 mm, 4.1 mm |
 | The same, 20° at both ends | 26.6° | 0.60 mm, 3.0 mm | 1.39 mm, 3.2 mm |
@@ -15583,12 +15698,69 @@ largest distance from the surface alternative 1 builds
 | `hermite_spline` to itself, 15° at one end | 5.5° | 0.75 mm, no tighter | not possible |
 | `bezier_spline` to itself, 15° at one end | 18.0° | 1.60 mm, gentler | not possible |
 
-Alternatives 2 and 3 left at most 0.0001° in every body. Ten bodies with the recommended corrections of
+Both left at most 0.0001° in every body. Ten bodies with the recommended corrections of
 this question, OQ-DES-OML76, OQ-DES-OML94 and OQ-DES-OML98 together were built in FreeCAD, each one valid closed solid
 ([oml93_corrections_together.csv](../data/oml93_corrections_together.csv)). Together they leave today's nose and tail exactly as they
-are (0.000000 mm).
+are (0.000000 mm). The entry below measures again on stated free-form sections, since those of this
+entry were not recorded in full.
 
-### OQ-DES-OML94 — Whether the crease beside a square corner is removed where the next station's sides lean — OPEN
+*2026-12-29.* Every alternative was built exactly on a copy of the loft, with $m$ added to the
+station's $\mathbf{D}$ and $\mathbf{E}$ before the patches are formed, on twelve rounded bodies and
+six free-form ones, and every body was built in FreeCAD from the exact patches
+([oml93_slew_corrections.csv](../data/oml93_slew_corrections.csv)). The rounded bodies are 100 mm
+squares with 10 mm corners 100 mm apart unless stated; the free-form ones are a 100 mm × 60 mm
+`hermite_spline` through a pentagon's points and a `bezier_spline` of the same size with four
+points, two of them sharp, each lofted 100 mm to itself or to a copy 0.6 times as wide. A slew is
+the same sliding part on every side unless stated. The crease is the largest angle between the two
+patches' normals along any joint, from their exact derivatives at 25 places along the span; the
+tightest cut is the largest curvature of the plane sections across the body, from the patches'
+derivatives at 41 places along the span; the distance moved is the largest distance from 90 points
+on each corrected patch to the surface as built, found by projection. Every corrected body was
+measured with OQ-DES-OML76's recommended correction, which changes nothing where the angle and
+curvature are zero. Every alternative reduced the crease to below 0.00001° wherever it applies,
+and the blend did not change the free-form creases. All 180 bodies were valid closed single solids in
+FreeCAD.
+
+The first table gives the distance each alternative moved the surface, in mm, with the share
+alternative 5 found in brackets:
+
+| Body | Crease as built | 1, corner | 2, side, $k$ = 3 | 3, side, $k$ = 8 | 4, λ = 0.25 | 5, least (λ) | 6, blend |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Slew 10° at the first (the worked example) | 18.93° | 0.44 | 1.28 | 0.53 | 0.33 | 0.33 (0.26) | 0.92 |
+| 10° at both | 14.20° | 0.33 | 0.94 | 0.39 | 0.25 | 0.25 (0.26) | 0.66 |
+| 20° at both | 26.50° | 0.61 | 1.86 | 0.77 | 0.46 | 0.46 (0.25) | 1.38 |
+| 10° on the right and left only, at both | 14.20° | 0.52 | 0.94 | 0.39 | 0.39 | 0.33 (0.35) | 0.56 |
+| 10° on the right only, at the first | 18.93° | 0.70 | 1.28 | 0.53 | 0.52 | 0.45 (0.35) | 0.77 |
+| 30 mm corners, 10° at both | 4.82° | 0.34 | 0.16 | 0.07 | 0.26 | 0.11 (0.69) | 0.60 |
+| 3 mm corners, 10° at both | 40.14° | 0.27 | 3.69 | 1.53 | 0.92 | 0.25 (0.07) | 0.71 |
+| 10 mm corners to 3 mm, 10° at the first | 23.46° | 0.43 | 2.14 | 0.89 | 0.54 | 0.36 (0.17) | 0.93 |
+| 10° at the first, curvature 0.5 at both | 16.99° | 0.45 | 1.28 | 0.53 | 0.33 | 0.33 (0.26) | 0.91 |
+| 10° at the first, both leaving at −10° | 23.64° | 0.42 | 1.26 | 0.52 | 0.32 | 0.32 (0.25) | 0.92 |
+| 10° at the first, to an 80 mm circle | 21.42° | 0.43 | 1.25 | 0.52 | 0.32 | 0.32 (0.26) | 0.88 |
+| No slew | 0° | 0 | 0 | 0 | 0 | 0 | 0 |
+| `hermite_spline` to itself, 15° at the first | 8.04° | 0.65 | 0.51 | 0.21 | 0.49 | 0.29 (0.56) | not possible |
+| `hermite_spline` to itself, 15° at both | 6.54° | 0.49 | 0.38 | 0.16 | 0.37 | 0.22 (0.56) | not possible |
+| `hermite_spline` to the narrower copy, 15° at the first | 7.74° | 0.65 | 0.50 | 0.21 | 0.49 | 0.29 (0.56) | not possible |
+| `bezier_spline` to itself, 15° at the first | 14.96° | 1.12 | 1.73 | 0.72 | 0.91 | 0.81 (0.39) | not possible |
+| `bezier_spline` to itself, 15° at both | 11.40° | 0.83 | 1.27 | 0.53 | 0.67 | 0.60 (0.39) | not possible |
+| `bezier_spline` to the narrower copy, 15° at the first | 16.58° | 1.11 | 1.76 | 0.73 | 0.90 | 0.82 (0.39) | not possible |
+
+The second table gives what else each alternative changes, on the worked example and on the body
+with 3 mm corners:
+
+| Measure | As built | 1 | 2 | 3, $k$ = 4 | 3, $k$ = 8 | 4, λ = 0.25 | 6 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Degree around, worked example (slewed at both) | 4 (4) | 8 (8) | 8 (8) | 9 (10) | 13 (18) | 8 (8) | 9 (9) |
+| Tightest cut, worked example, mm⁻¹ | 0.100 | 0.260 | 0.100 | 0.100 | 0.132 | 0.216 | 0.243 |
+| Tightest cut, 3 mm corners, mm⁻¹ | 0.333 | 1.648 | 0.333 | 0.333 | 0.333 | 1.207 | 1.610 |
+
+The loft as built has degree 9 where the sides' slews differ (the right and left only). The
+corrections on the corner and the side leave it at 9, and the blend raises it to 14. On the free-form bodies the
+degree rises from 8 to 9, or to 14 at $k$ = 8; where both stations are slewed it is 13 as built and
+under every correction but $k$ = 8, which raises it to 16.
+Alternative 5's share is λ = 0.26 on the worked example (figure, panel D, draws 0.257).
+
+### OQ-DES-OML94 — How the crease beside a square corner is removed where the next station's sides lean — OPEN
 
 **Problem**
 
@@ -15618,57 +15790,122 @@ Where they are not, the two surfaces at a joint disagree near the square station
 
 The two directions differ by the lean β, so beside the square station the surfaces meet at the angle
 β. There is a crease along each joint. It is largest beside the square corner and fades to nothing
-at the round one.
+at the round one (figure, panel B).
 
-*A worked example.* A 100 mm × 80 mm rectangle with square corners, 60 mm from a 110 mm × 88 mm one
-with 15 mm corners and a keystone of 0.4. The rounded station's sides lean by
-$\arctan\bigl((1 - 0.8) \times 110/88\bigr) = \arctan 0.25$ = 14.0°, and the crease beside the
-square corner is 14.0°. At a keystone of 0.3, $\arctan 0.5$ = 26.6°. At a skew of 0.3,
-$\arctan(0.3 \times 110/88)$ = 20.6°. All three are what the loft as built shows.
+*A worked example.* The example is a 100 mm × 80 mm rectangle with square corners, 60 mm from a
+110 mm × 88 mm one with 15 mm corners and a keystone of 0.4 (figure, panel A). The rounded station's
+sides lean by $\arctan\bigl((1 - 0.8) \times 110/88\bigr) = \arctan 0.25$ = 14.0°, and the crease
+beside the square corner is 14.0°. At a keystone of 0.3 the crease is $\arctan 0.5$ = 26.6°. At a
+skew of 0.3 on a 100 mm × 80 mm station it is $\arctan(0.3 \times 100/80)$ = 20.6°. All three are what the loft as built
+shows.
 
-![a square-cornered station and a leaning, round-cornered one, and a corner near the square end as built and as corrected](img/oml_layout/square_corner_crease.svg)
+![a square-cornered station and a keystoned round-cornered one; the crease along the body as built; and the distance each alternative moves the surface and the tightest cut it leaves, by how far the sides lean](img/oml_layout/square_corner_crease.svg)
 
 *What is affected.* Beside a circle, a spiral corner or a rounded rectangle with parallel sides there
 is no crease. Today's nose and tail have no square corners.
+
+*What a correction can be.* At the square station the side's surface is fixed: it leaves in line
+with the station's own side, at the angle set there. So the side cannot be bent to meet the corner,
+and a correction on the side is not offered; only the corner's surface can change. Let $u$ be the
+fraction of the span from the square station and $t \in [0, 1]$ the corner patch's parameter around
+the body from the joint. At the joint the side leaves the corner patch with the rate
+$\mathbf{S}_s(u)$ around the body, and the corner arrives with $\mathbf{S}_c(u)$; the surface is
+creased wherever the two are not parallel. A correction adds to the corner patch near the joint
+
+$$
+\psi(t)\,\big(\alpha(u)\,\mathbf{S}_s(u) - \mathbf{S}_c(u)\big), \qquad \psi(t) = t\,(1 - t)^k ,
+$$
+
+which is zero at the joint, so that the joint does not move, with the rate 1 there, so that the
+corner's rate at the joint becomes $\alpha\mathbf{S}_s$, parallel to the side's. When $k \ge 2$,
+ψ is also zero with zero slope at the corner's other end, so the rest of the corner and the other
+joint keep their own rates. α(u) sets how much of the side's rate the corner takes. Its exact value,
+the one that changes the corner only by what it lacks, is the ratio
+
+$$
+\alpha(u) = \frac{\mathbf{S}_c(u)\cdot\hat{\mathbf{e}}}{\mathbf{S}_s(u)\cdot\hat{\mathbf{e}}} ,
+$$
+
+with $\hat{\mathbf{e}}$ the side's direction at the square station. Where the sides are parallel
+the bracket is zero and nothing moves. The ratio of two polynomials makes the corner patch rational
+along the body, its degree there rising from 5 to 10, or 15 where its two joints need different
+ratios; FreeCAD's limit is 25. What is open is whether α is exact or a fixed polynomial, where the
+correction applies, and how close to the joint ψ keeps it.
 
 *Re-posed 2026-12-25: rewritten to stand alone, with keystone and skew defined, why the crease equals
 the lean of the sides, and a worked example that matches the loft as built. The question, the
 alternatives and the measurements are unchanged.*
 
+*Re-posed 2026-12-29: widened to every alternative. Accepting the crease was removed, since §3.3
+requires that the construction add no crease. The polynomial correction applied only where the
+sides lean and the exact correction kept close to the joint were added, the reason a correction on
+the side is not offered was stated, and every alternative was measured on nine stated bodies,
+including the tightest cut across the body, and built in FreeCAD.*
+
 **Alternatives**
 
-1. **Accepted,** as now.
-   *Benefits.* Nothing changes.
-   *Drawbacks.* Two creases at each such corner, up to 27°, that the definition does not ask for.
+Keeping the crease is not offered, since §3.3 requires that the construction add no crease. Every
+alternative below removes the crease on every body (below 0.00001°), keeps both stations as set
+(their sections, and the direction the surface leaves them, which changed by 0.0000°), is an exact
+field with no sampling, and every body each built is one valid closed solid in FreeCAD.
+"Moved" is the largest distance from the surface as built, and the *tightest cut* is the largest
+curvature of a cut across the body a quarter of the way from the square station; at the station
+itself the corner's cut is a point. The numbers are from the evidence of 2026-12-29.
+
+1. **A polynomial ratio.** α is a fixed quintic along the body: zero at the square station, with
+   zero slope and curvature there, rising to the exact ratio's value at the round station.
+   *Benefits.* The corner patch stays a polynomial along the body, of degree 10.
+   *Drawbacks.* It moves every such corner, by 0.40 to 1.28 mm, including 0.40 mm (0.95 mm at
+   −10°) where the sides are parallel and there was no crease, since the fixed α differs from the
+   exact one. It bends the cut tightest of all: 2.2 to 6.9 mm⁻¹ (radii of 0.15 to
+   0.46 mm), against 0.51 to 0.97 mm⁻¹ as built.
    *Prerequisites.* None.
-2. **A polynomial correction of the corner.** The corner's surface is bent near each joint toward the side's direction, by an amount that
-   changes along the body as a fixed polynomial.
-   *Benefits.* The crease is gone.
-   *Drawbacks.* It moves every such corner, by 0.45 to 0.81 mm, and by 0.41 mm even where the sides are parallel and
-   there was no crease.
+2. **The exact ratio.** α is the ratio above, and $k$ = 2.
+   *Benefits.* Nothing moves where the sides are parallel (0.0000 mm), and the movement grows with
+   the lean from there: 0.0016 mm at a lean of 0.06°, 0.16 to 0.42 mm at 10° to 27°. Of all the
+   alternatives it tightens the cut least, to 0.65 to 2.1 mm⁻¹. The degree around the body stays 3.
+   *Drawbacks.* The corner's degree along the body rises from 5 to 10, or 15 where its two joints
+   need different ratios.
    *Prerequisites.* None.
-3. **A rational correction of the corner.** As alternative 2, but the amount is the exact part of the side's direction that the corner lacks, which is a ratio
-   of polynomials.
-   *Benefits.* The crease is gone. Where the sides are parallel nothing moves (0.0000 mm). It moves less than alternative 2, 0.14 to 0.35 mm.
-   The degree around the corner stays 3.
-   *Drawbacks.* The corner's degree along the body rises from 5 to 10, or 15 where its two joints need different ratios. FreeCAD's
-   limit is 25.
+3. **A polynomial ratio only where the sides lean.** As alternative 1, applied at a joint only where
+   the two stations' sides there are not parallel.
+   *Benefits.* Bodies whose sides are parallel do not move. Where the sides lean by 10° or more it
+   moves 0.30 to 0.67 mm, less than alternative 1 except where both of a corner's joints lean, where
+   it is alternative 1.
+   *Drawbacks.* The surface jumps as a side passes through parallel: by 0.19 mm at a lean of 0.06°,
+   where the crease it removes is 0.14°, against nothing at 0°. It needs a tolerance for
+   "parallel". The cut is nearly as tight as under alternative 1, 1.4 to 5.1 mm⁻¹.
+   *Prerequisites.* A tolerance for "parallel".
+4. **The exact ratio, close to the joint.** As alternative 2 with a power $k$ above 2, so that more
+   of the corner keeps the correction near zero. Measured at $k$ = 3, 5 and 8.
+   *Benefits.* It moves less than alternative 2: 0.11 to 0.29 mm at $k$ = 3 and 0.04 to 0.10 mm at
+   $k$ = 8. Nothing moves where the sides are parallel.
+   *Drawbacks.* The degree around the body rises to $k$ + 1, so to 4, 6 and 9, as well as along it as
+   in alternative 2. The cut is tighter, the more so the larger $k$: up to 2.6 mm⁻¹ at $k$ = 3 and
+   5.5 mm⁻¹ at $k$ = 8, close to alternative 1's.
    *Prerequisites.* None.
-4. **Refused.** A square corner beside a round one is refused where the sides are not parallel.
+5. **Refused.** A square corner beside a round one is refused where the sides are not parallel.
    *Benefits.* No such crease is built.
    *Drawbacks.* OpenVSP builds such bodies.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 3. It removes the crease, changes nothing where there was none, and moves the surface least.
+Alternative 2. It removes the crease, moves nothing where there was none, grows smoothly from there
+with the lean, and of all the corrections tightens the cut least, at the cost of a degree along the
+body of 10 to 15, within FreeCAD's limit. Alternative 4 moves the surface less, but it bends the
+corner tighter and raises the degree around it. Alternatives 1 and 3 move the surface more and bend
+the corner to a radius as small as 0.15 mm, and alternative 3 jumps as a side passes through
+parallel.
 
 **Evidence**
 
-*2026-12-19.* A 100 mm × 80 mm rectangle with square corners, 60 mm from a 110 mm × 88 mm rounded one with 15 mm corners (100 mm × 80 mm and 10 mm
-for the larger skew), with each correction built exactly ([oml94_square_corner_creases.csv](../data/oml94_square_corner_creases.csv)):
+*2026-12-19.* Each correction was built exactly on a 100 mm × 80 mm rectangle with square corners,
+60 mm from a 110 mm × 88 mm rounded one with 15 mm corners (100 mm × 80 mm and 10 mm for the larger
+skew) ([oml94_square_corner_creases.csv](../data/oml94_square_corner_creases.csv)). The table gives
+the rational correction, then numbered 3 and now alternative 2:
 
-| The rounded station | Crease now | With alternative 3 | Moved by alternative 3 | Degree along the body |
+| The rounded station | Crease now | With the rational correction | Moved by it | Degree along the body |
 | --- | --- | --- | --- | --- |
 | Skew 0.15 and vertical skew 0.1 | 10.6° | 0.0001° | 0.14 mm | 15 |
 | Skew 0.3 | 20.6° | 0.0002° | 0.18 mm | 10 |
@@ -15678,6 +15915,49 @@ for the larger skew), with each correction built exactly ([oml94_square_corner_c
 
 The 0.0002° that remains is the precision of the measurement. Bodies with square corners, with one station mixing square and round
 corners, and with angles and slews besides, were each built in FreeCAD as one valid closed solid (OQ-DES-OML93's evidence).
+
+*2026-12-29.* Every alternative was built exactly on a copy of the loft, by adding the correction to
+each corner patch, on nine bodies, and every body was built in FreeCAD from the exact patches
+([oml94_square_corner_corrections.csv](../data/oml94_square_corner_corrections.csv)). The first
+station is the worked example's 100 mm × 80 mm rectangle with square corners and the second, 60 mm
+on, 110 mm × 88 mm with 15 mm corners unless stated. The crease is read as in OQ-DES-OML93's
+evidence; the cut curvatures a quarter and half of the way along; the distance moved is the largest
+distance from 90 points on each corrected patch to the surface as built, found by projection. The
+exact ratio moved the surface slightly more than the entry above recorded, by the choice of
+$\hat{\mathbf{e}}$. Every alternative reduced the crease to below 0.00001° on every body, and all
+63 bodies were valid closed single solids in FreeCAD.
+
+The first table gives the distance each alternative moved the surface, in mm:
+
+| The rounded station | Crease as built | 1, polynomial | 2, exact | 3, polynomial where leaning | 4, $k$ = 3 | 4, $k$ = 5 | 4, $k$ = 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Keystone 0.4 | 14.03° | 0.616 | 0.194 | 0.340 | 0.137 | 0.084 | 0.053 |
+| Keystone 0.3 | 26.56° | 0.821 | 0.424 | 0.516 | 0.293 | 0.171 | 0.101 |
+| Skew 0.3, 100 mm × 80 mm, 10 mm corners | 20.55° | 0.456 | 0.206 | 0.304 | 0.146 | 0.088 | 0.054 |
+| Skew 0.15 and vertical skew 0.1 | 10.62° | 0.557 | 0.162 | 0.557 | 0.108 | 0.065 | 0.041 |
+| Parallel sides | 0° | 0.399 | 0 | 0 | 0 | 0 | 0 |
+| Keystone 0.4, both stations at −10° | 14.19° | 1.278 | 0.216 | 0.665 | 0.154 | 0.094 | 0.059 |
+| Parallel sides, both at −10° | 0° | 0.952 | 0 | 0 | 0 | 0 | 0 |
+| Keystone 0.499, sides leaning 0.06° | 0.14° | 0.401 | 0.0016 | 0.193 | 0.0011 | 0.0007 | 0.0005 |
+
+The second table gives the tightest cut a quarter of the way along, in mm⁻¹, and the degrees around
+and along the body:
+
+| The rounded station | As built | 1 | 2 | 3 | 4, $k$ = 3 | 4, $k$ = 5 | 4, $k$ = 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Keystone 0.4 | 0.644 | 3.409 | 1.073 | 2.582 | 1.298 | 1.749 | 2.424 |
+| Keystone 0.3 | 0.644 | 5.455 | 1.791 | 4.483 | 2.357 | 3.489 | 5.183 |
+| Skew 0.3 | 0.966 | 6.852 | 2.082 | 5.058 | 2.647 | 3.778 | 5.471 |
+| Parallel sides | 0.644 | 2.165 | 0.644 | 0.644 | 0.644 | 0.644 | 0.644 |
+| Degrees around / along | 3 / 5 | 3 / 10 | 3 / 10 (15) | 3 / 10 | 4 / 10 (15) | 6 / 10 (15) | 9 / 10 (15) |
+
+Degrees in brackets are where the two joints need different ratios, as beside the station skewed both
+ways. Halfway along, the cuts are 0.11 to 0.60 mm⁻¹, and the exact ratio again raises them least of
+the corrections. The ninth body keeps 1.633° under every alternative. Its first station is
+100 mm × 80 mm with square corners on top and 10 mm ones below, and both stations leave at −10°.
+The 1.633° is OQ-DES-OML76's crease at the round corners beside the square ones,
+which OQ-DES-OML76's correction removes when it also cancels the slide the sharp points add along the
+sides (0° then).
 
 ### OQ-DES-OML95 — How four different sides' controls are spread around a section without corners — OPEN
 
@@ -15938,14 +16218,17 @@ Alternative 1. Its creases are smaller in every case, and it agrees with the fil
 
 Both have degree 9 around the body. By length, beside a `polygon`, a `hermite_spline` and a `bezier_spline`, each body is one valid closed solid in FreeCAD.
 
-### OQ-DES-OML98 — Whether the crease behind a tip whose opposite sides differ is removed — OPEN
+### OQ-DES-OML98 — How the crease and the step in curvature behind a tip whose opposite sides differ are removed — OPEN
 
 **Problem**
 
 *A tip and its sides.* A body can close to a point, a *tip*. The tip sets how the surface leaves it on
-each of four sides, right, bottom, left and top: an angle θ and a strength $S$, say steeper on top
-than at the bottom. A point has no outline, so a unit circle $\mathbf{p} = (p_y, p_z)$ stands in for
-it. In each quarter, the surface leaves the tip with the derivative (§3.3 item 10)
+each of four sides, right, bottom, left and top: an angle θ to the body's axis and a strength $S$,
+say steeper on top than at the bottom. A point has no outline, so a unit circle
+$\mathbf{p} = (p_y, p_z)$ stands in for it, and the circle is cut into the same pieces as the next
+station's outline: beside a rounded rectangle, a *half side's piece* on each side of each side's
+middle and a *corner's piece* between them. In each quarter of the circle, between the middles of two
+neighboring sides, the surface leaves the tip with the derivative (§3.3 item 10)
 
 $$
 \mathbf{D} = \ell\Big[\big(S_y\cos\theta_y\,p_y^2 + S_z\cos\theta_z\,p_z^2\big)\,\hat{\mathbf{a}}
@@ -15955,69 +16238,263 @@ $$
 where the subscripts $y$ and $z$ name the two sides that bound the quarter (right or left, and top
 or bottom), $\hat{\mathbf{e}}_y$ and $\hat{\mathbf{e}}_z$ are the unit vectors across the body toward
 them, $\hat{\mathbf{a}}$ is along the body and ℓ (m) is the length scale. The part across the body
-traces a quarter of an ellipse whose half axes are the two sides' $\ell S\sin\theta$.
+traces a quarter of an ellipse whose half axes are the two sides' $\ell S\sin\theta$. Close to the
+tip, a cut across the body is this quarter ellipse scaled by the distance from the tip, so the
+ellipse is the shape of the body's nose.
 
-*Where the crease comes from.* At the right side's middle, $p_z$ = 0, so $\mathbf{D}$ is the same
-from the top quarter and the bottom one. But how fast $\mathbf{D}$ changes going around the tip is
-not. With ψ the angle around, the rate there is $\ell S_{\text{top}}\sin\theta_{\text{top}}$ straight
-up on the top side of the middle and $\ell S_{\text{bottom}}\sin\theta_{\text{bottom}}$ straight up on
-the bottom side. It jumps by the difference. Where the next station's outline crosses the middle
-squarely, as an upright rounded rectangle or a circle does, its side there is vertical, the jump runs
-along it, and it only slides points along the side within the surface: no crease. Where the station is
-sheared (*skew*), tapered (*keystone*) or turned about the axis (*rolled*), its side there leans, part
-of the jump crosses it, and a crease runs along the body from the tip.
+*What goes wrong at a side's middle.* At the right side's middle, $p_z$ = 0, so $\mathbf{D}$ is the
+same from the top quarter and the bottom one, and the surface is continuous there. But going around
+the tip through the middle, the curve passes from the top quarter's ellipse to the bottom quarter's,
+and the two have different heights. Two things change abruptly there:
+
+- *The rate.* With ψ the angle around the tip, $\mathbf{D}$ changes at
+  $\ell S_{\text{top}}\sin\theta_{\text{top}}$ per radian straight up on the top side of the middle
+  and at $\ell S_{\text{bottom}}\sin\theta_{\text{bottom}}$ per radian on the bottom side. Where the
+  next station's outline crosses the middle squarely, as an upright rounded rectangle or a circle
+  does, its side there is vertical, the jump runs along it, and it only slides points along the side
+  within the surface: no crease. Where the station is sheared (*skew*), tapered (*keystone*) or turned
+  about the axis (*rolled*), its side there leans, part of the jump crosses it, and the surfaces on
+  either side of the line along the body from the middle meet at an angle: a *crease*.
+- *The curvature.* An ellipse with half axis $a$ across and $b$ up has the curvature $a/b^2$ where
+  it crosses the $a$ axis. The two quarters meet there with different $b$, so the cut's curvature
+  around the body steps at the middle by the factor $(b_{\text{top}}/b_{\text{bottom}})^2$. This
+  happens beside every station, upright or not, and §3.3 allows curvature to step only where a
+  cross-section's own geometry steps it.
 
 *A worked example* (figure). A tip leaves at 20° on the right and left, 30° on top and 10° at the
-bottom, with $S$ = 1 and ℓ = 60 mm. The ellipse's half axes are 20.5 mm across, 30.0 mm up and
-10.4 mm down. At the right side's middle the rate around the tip jumps from 10.4 to 30.0 mm per
-radian, by 19.6 mm per radian, straight up. Beside a station rolled 15°, $19.6 \sin 15°$ = 5.1 mm per
-radian of it crosses the station's side.
+bottom, with $S$ = 1 and ℓ = 72.1 mm, ahead of an 80 mm square with 10 mm corners 60 mm on. The
+ellipse's half axes are 24.7 mm across, 36.1 mm up and 12.5 mm down. At the right side's middle the
+rate around the tip jumps from 12.5 to 36.1 mm per radian, by 23.5 mm per radian, straight up.
+Beside a station rolled 15°, $23.5 \sin 15°$ = 6.1 mm per radian of it crosses the station's side.
+The curvature of the ellipse at the middle is $24.7/36.1^2$ = 0.0190 mm⁻¹ above and
+$24.7/12.5^2$ = 0.157 mm⁻¹ below: a step by a factor of 8.3, which is $1 - (12.5/36.1)^2$ = 88 %
+of the larger value. The loft as built shows that step in its cuts: 88 % close to the tip, and
+86 % to 87 % a twentieth of the way along.
 
 ![the part of a tip's derivative across the body, two half ellipses of different heights meeting at the side's middles, and the jump in its rate beside an upright and a rolled side](img/oml_layout/tip_rate_jump.svg)
 
-*How large.* 0.6° to 0.7° to a skewed or keystoned station, 0.8° to 1.6° where the station is rolled
-by 15°, and up to 3.6° at 45°. Tips whose opposite sides agree have none. Today's nose and tail do
-not close to a point.
+*How large.* On the worked example's tip as built, the crease runs along the body from the tip, is
+largest a fifth to a quarter of the way along and is gone at the station. It is 0° beside an upright
+square or circle, 3.1° beside either rolled 15° and 10.0° rolled 45°, 0.4° to 6.3° beside the
+square skewed 0.3, and 2.4° to 12.9° beside the square with a keystone of 0.4. A blunter tip, at
+60°, 60°, 70° and 50°, has creases of up to 2.3° and a step in curvature of 34 %. Tips whose opposite
+sides agree have neither. Today's nose and tail do not close to a point.
+
+*What a correction can be.* Take the quarter between the sides $x$ and $y$, and let $y'$ be the side
+opposite $y$. At $x$'s middle, $\mathbf{D}$ changes per radian at $\mathbf{r}_y$ going into this
+quarter and at $\mathbf{r}_{y'}$ coming from the quarter beside $y'$, both measured in the same
+direction around the tip; without a slew, $\mathbf{r}_y = \ell S_y\sin\theta_y\,\hat{\mathbf{e}}_y$
+and $\mathbf{r}_{y'} = \ell S_{y'}\sin\theta_{y'}\,\hat{\mathbf{e}}_y$. A correction adds to this
+quarter
+
+$$
+\lambda_y\,w\,p_y\,\boldsymbol{\Delta}, \qquad \boldsymbol{\Delta} = \mathbf{r}_{y'} - \mathbf{r}_y ,
+$$
+
+and the same form with $\lambda_{y'}$ and $-\boldsymbol{\Delta}$ to the quarter beside $y'$, with the
+*shares* $\lambda_y + \lambda_{y'} = 1$. Here $w$ is a *weight* around the tip, 1 with zero slope at
+$x$'s middle and falling to 0 before $y$'s middle. At $x$'s middle $p_y$ = 0, so the tip's point and
+direction there do not move, and the rate becomes $\mathbf{r}_y + \lambda_y\boldsymbol{\Delta}$ from
+one side and $\mathbf{r}_{y'} - \lambda_{y'}\boldsymbol{\Delta}$ from the other, which are equal: the
+rate is one value, and with it the curvature of the cut. The second derivative $\mathbf{E}$ is
+corrected the same way. Since $w$ is 0 at $y$'s middle, side $y$ leaves the tip exactly as set.
+Within a piece $w$ is a polynomial in the piece's own parameter, so the field stays exact. What is
+open is where around the tip $w$ falls, and how the shares are set.
 
 *Re-posed 2026-12-25: rewritten to stand alone, with the tip's derivative written out, why the rate
 jumps at the side's middles and when that creases, a worked example and a figure. The question, the
 alternatives and the measurements are unchanged.*
 
+*Re-posed 2026-12-29: widened to every alternative. Accepting the crease was removed, since §3.3
+requires that the construction add no crease. The step in curvature at the side's middles, found
+while measuring, was added to the problem; it is there beside every station and breaks §3.3 too,
+so a correction only where the station's side leans no longer meets the requirements. The
+correction was written out, the worked example was moved to the loft's length scale of 72.1 mm,
+one-quarter shares, the share that moves least and a weight kept close to the middle were added,
+and every alternative was measured on 32 stated bodies, including stations with square corners,
+and built in FreeCAD.*
+
 **Alternatives**
 
-1. **Accepted,** as now.
-   *Benefits.* Nothing changes, and the creases are small.
-   *Drawbacks.* A crease the definition does not ask for, on an off-center nose next to a leaning or rolled station.
+Keeping the crease is not offered, since §3.3 requires that the construction add no crease.
+Correcting only where the next station's side leans is not offered either: beside an upright
+station the surface as built has no crease but keeps the step in curvature, 88 % on the worked
+example, which §3.3 does not allow. Each alternative below makes the rate one value at every side's
+middle, removes the crease (below 0.00001° on every body built) and the step in curvature the tip
+causes, leaves each side leaving the tip exactly as set, and is an exact field with no sampling.
+Beside a rolled or leaning station a smaller step in curvature remains at the side's middles, zero at
+the tip and growing along the span; it is OQ-DES-OML108's step, the same under every alternative and
+with a tip whose sides agree, and that question removes it.
+
+Where the weight falls decides how sharply the rate changes around the tip, and so whether a cut
+near the tip stays convex. The *turn back* of a cut is the largest angle through which its direction
+turns against the way it goes around: 0 for a convex cut. Where it is large the loft's fold check
+(§3.3) finds the cut running backward and refuses the body. No cut measured crossed itself. "Moved"
+is the largest distance from the surface as built. The numbers are from the evidence of 2026-12-29;
+"pointed" is the worked example's tip and "blunter" the one at 60°, 60°, 70° and 50°.
+
+![the rate a tip's derivative rises at around the tip under each alternative, swinging across the corner's piece for those that fall there; how far a cut near the tip turns back on each pointed body, with the bodies the loft refuses marked; and how far each alternative moves the surface](img/oml_layout/tip_blend.svg)
+
+1. **The mean, falling across the corner's piece.** Each quarter takes half the change
+   ($\lambda$ = ½). The weight is 1 on the half side's piece next to $x$'s middle and falls by the
+   quintic smoothstep across the corner's piece to 0, which it keeps beyond.
+   *Benefits.* The degree around the body stays 15 beside the rounded rectangles; beside the circle
+   it rises from 4 to 9. It moves the surface 0.58 to 0.90 mm on the pointed tip and 0.26 to
+   0.49 mm on the blunter one.
+   *Drawbacks.* The whole change is made across the corner's piece, which beside a 10 mm corner
+   spans only 18.7° of the tip's circle, so the rate swings hard there (figure, panel A). On the
+   pointed tip a cut near the tip turns back by 116° to 124° beside every rounded rectangle, and the
+   loft refuses all nine such bodies as folding; beside the circle, whose corner's piece spans 30°,
+   it turns back by 84° to 85° and builds. It tightens the cut a quarter of the way along from 0.21
+   to 0.62 mm⁻¹ as built to 1.0 to 20.7 mm⁻¹, a radius as small as 0.05 mm. Beside a station with
+   square corners there is no corner's piece,
+   the weight steps from 1 to 0 at the corner, and the surface opens there by
+   1.64 mm on the pointed tip and 0.87 mm on the blunter one.
    *Prerequisites.* None.
-2. **The opposite sides' values blended.** At a side's middle the rule uses the mean of the two opposite sides' rates, and reaches each side's own value
-   at that side.
-   *Benefits.* No crease in any case measured. Each side leaves the tip exactly as set. Where opposite sides agree nothing changes.
-   *Drawbacks.* Every tip whose opposite sides differ moves, by 0.47 to 0.53 mm on an 80 mm body if pointed and 0.13 to 0.17 mm if blunt, whether or not it had a
-   crease. The degree around the body rises from 15 to 21.
+2. **The whole change in one quarter.** One quarter takes the whole change ($\lambda$ = 1) and the
+   other none, the weight as in alternative 1. Either the quarter beside the steeper side takes it,
+   bringing the steeper side's rate down to the shallower's, or the quarter beside the shallower side
+   takes it, bringing that rate up.
+   *Benefits.* In the steeper quarter it builds on every rounded body measured: a cut near the tip
+   turns back by 34° to 51° on the pointed tip and 4° to 19° on the blunter one, and the loft refuses
+   none. The rule decides on the geometry alone, by which side is steeper.
+   *Drawbacks.* It moves the most of the alternatives that build: 0.46 to 1.64 mm on the pointed tip
+   and 0.35 to 0.97 mm on the blunter one, and it tightens the cut a quarter of the way along to
+   0.45 to 2.40 mm⁻¹. In the shallower quarter the loft refuses all twelve
+   pointed bodies, whose cuts turn back by 133° to 154°, and it moves 1.27 to 1.78 mm. Either way,
+   beside a station with square corners the surface opens by 3.29 mm on the pointed tip and 1.75 mm
+   on the blunter one.
    *Prerequisites.* None.
-3. **Refused** beside a station whose outline does not cross the middles squarely.
-   *Benefits.* No such crease is built.
-   *Drawbacks.* OpenVSP allows it.
+3. **The share that moves least.** The quarter beside the steeper side takes the share λ that makes
+   the surface move least, found from how far each one-quarter share moves it; the weight as in
+   alternative 1.
+   *Benefits.* Of the alternatives that fall across the corner's piece it moves least: 0.38 to
+   0.81 mm on the pointed tip and 0.23 to 0.43 mm on the blunter one. The share came out at 0.47 to
+   0.77 on the pointed tip and 0.40 to 0.65 on the blunter one.
+   *Drawbacks.* The share has no closed form: it needs the two one-quarter shares built and
+   measured first, for every tip. The loft refuses five of the twelve pointed bodies as folding,
+   beside the square rolled 45°, the skew rolled 45°, and the keystone at every roll, and the cut a
+   quarter of the way along tightens to as much as 19.4 mm⁻¹. Beside a station
+   with square corners it opens as alternative 1 does.
+   *Prerequisites.* A rule for finding the share, as a measurement over two builds.
+4. **The mean, close to the middle.** Each quarter takes half the change, and the weight falls across
+   the half side's piece next to $x$'s middle, so the corner's piece and everything beyond keep the
+   tip as built. A quintic smoothstep there raises the patch's degree around the body to 27, above
+   FreeCAD's limit of 25. It is not needed: since $p_y$ = 0 at the middle, the weight's second
+   derivative there does not reach the surface, and the quartic $w = (1 - t)^3(1 + 3t)$, which is 1
+   with zero slope at the middle and 0 with zero slope and curvature at the piece's other end, keeps
+   the rate and the curvature around continuous at degree 24.
+   *Benefits.* It builds on every body measured, beside rounded rectangles, the circle and
+   squares with square corners, and the loft refuses none. It moves the surface least by far: 0.03
+   to 0.14 mm on the pointed tip and 0.02 to 0.08 mm on the blunter one, and 0.03 to 0.17 mm beside
+   square corners. A cut near the tip turns back by only 3° to 9° on the pointed tip and stays convex
+   on the blunter one. Beside the rounded rectangles the tightest cut a quarter of the way along is
+   the one as built, since the corner's piece is untouched; beside the circle it rises from 0.21 to
+   0.33 to 0.45 mm⁻¹. Beside square corners the surface stays closed.
+   *Drawbacks.* The degree around the body rises from 15 to 24 beside the rounded
+   rectangles, one below FreeCAD's limit of 25, and from 4 to 8 beside the circle and 5 to 8 beside
+   square corners. The change is made within the half side's piece, which is short where a station's
+   corners use up most of its sides: 13.4°, 5.6° and 1.4° of the tip's circle beside an 80 mm square
+   with 30, 36 and 39 mm corners, against 35.7° beside the worked example's. The fall is steeper
+   there; the change stays small, since $p_y$ is small across so short a piece, but a cut near the
+   tip rolled 45° turns back by up to 19°, against 12° as built. Every such body built.
+   *Prerequisites.* None.
+5. **Refused.** A tip whose opposite sides differ is refused.
+   *Benefits.* No crease and no step is built.
+   *Drawbacks.* OpenVSP builds such tips, and an off-center nose needs one.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 2. It removes the crease and still gives each side the value set. The creases are small enough that alternative 1 is also
-reasonable if a degree of 21 is unwelcome.
+Alternative 4. It is the only alternative that builds on every body measured, including stations
+with square corners, where alternatives 1 to 3 open the surface. It moves the surface by a fifth or
+less of what the others move, keeps the cuts near the tip nearly convex, and leaves the tightest cut
+a quarter of the way along as built beside the rounded rectangles. Its cost is a degree of 24 around
+the body beside rounded rectangles, within FreeCAD's limit. Of the rest, alternative 2 in the steeper
+quarter is the only one the loft builds on every rounded body, but it moves the surface up to
+1.64 mm and opens it beside square corners; alternatives 1 and 3 are refused as folding on most
+pointed tips.
 
 **Evidence**
 
-*2026-12-19.* A pointed and a blunt tip, each with four sides of which two opposite ones differ, 60 mm ahead of five sections at rolls of 0°, 15° and 45°
-([oml98_tip_sides.csv](../data/oml98_tip_sides.csv)). Creases of the pointed tip:
+*2026-12-19.* A pointed and a blunt tip were measured, each with four sides of which two opposite ones differ, 60 mm ahead of five sections at rolls of
+0°, 15° and 45° ([oml98_tip_sides.csv](../data/oml98_tip_sides.csv)), with ℓ = 60 mm and the loft as it then stood. The pointed tip's creases were:
 
-| Next station | Upright: now | Rolled 15°: now | Rolled 45°: now | With alternative 2 |
+| Next station | Upright: now | Rolled 15°: now | Rolled 45°: now | With the blend of opposite sides' values |
 | --- | --- | --- | --- | --- |
 | Rounded rectangle | 0° | 0.80° | 2.72° | 0.0° |
 | 80 mm circle | 0° | 1.03° | 3.27° | 0.0° |
 | Skewed | 0.57° | 0.25° | 2.18° | 0.0° |
 | Keystone 0.4 | 0.75° | 1.56° | 3.58° | 0.0° |
 
-A pointed tip with differing sides ahead of a keystone at an angle of −10° was built in FreeCAD with alternative 2, one valid closed solid.
+A pointed tip with differing sides ahead of a keystone at an angle of −10° was built in FreeCAD with that blend, one valid closed solid. The entry of
+2026-12-29 reads larger creases on the same kinds of bodies, on the loft as it now stands; its numbers are the ones the alternatives use.
+
+*2026-12-29.* Every alternative was built exactly on a copy of the loft, by adding the correction
+to the tip's field, on 32 bodies, and every body was built in FreeCAD from the exact patches
+([oml98_tip_blends.csv](../data/oml98_tip_blends.csv),
+[oml98_tip_blends_square_corners.csv](../data/oml98_tip_blends_square_corners.csv)). The tips are
+the worked example's pointed one, a blunter one at 60°, 60°, 70° and 50°, and one at 20° all round,
+each 60 mm ahead of an 80 mm square with 10 mm corners, an 80 mm circle, that square skewed 0.3, that
+square with a keystone of 0.4, or an 80 mm square with square corners, each rolled 0°, 15° or 45°.
+The crease is the largest angle between neighboring patches' normals along any joint, from exact
+derivatives at 25 places along the span. The step in curvature is read 1/20 of the span from the
+tip, on the two sides of each side's middle. The turn back is read at 1/16, 1/8 and 1/4 of the span,
+and the distance moved is found by projection onto the surface as built. "Refused" is the loft's own fold check.
+FreeCAD built every body beside the rounded rectangles and the circle as one valid closed solid,
+including the 34 the loft refuses; beside square corners it built the bodies as built and under
+alternative 4, and refused every body of alternatives 1 to 3, saying that the faces do not close.
+
+The first table gives the pointed tip's crease as built, and the step in the cut's curvature at the
+side's middles.
+
+| Next station | Rolled 0° | Rolled 15° | Rolled 45° | Step in curvature |
+| --- | --- | --- | --- | --- |
+| Square, 10 mm corners | 0° | 3.13° | 10.06° | 86 % to 87 % |
+| 80 mm circle | 0° | 3.06° | 9.98° | 86 % to 87 % |
+| Skewed 0.3 | 3.50° | 0.36° | 6.30° | 86 % to 87 % |
+| Keystone 0.4 | 2.36° | 5.55° | 12.85° | 86 % to 87 % |
+
+The blunter tip's creases are 0° to 2.30° and its step 33 % to 34 %; the tip whose sides agree has
+neither. Under every alternative the crease is below 0.00001° and the step is 0 beside upright
+stations; beside rolled or leaning ones it is up to 3.3 % on the pointed tip and 0.8 % on the
+blunter, the same under every alternative, and 1.3 % with the tip whose sides agree, rolled 45°:
+OQ-DES-OML108's step.
+
+The second table compares the alternatives on the twelve pointed bodies beside the square, the
+circle, the skew and the keystone, and gives the blunter tip's distances in its last column.
+
+| Alternative | Moved, pointed | Turn back of a cut | Tightest cut a quarter along | Refused as folding | Degree around | Moved, blunter |
+| --- | --- | --- | --- | --- | --- | --- |
+| As built | 0 | 0° to 15° | 0.21 to 0.62 mm⁻¹ | none | 15 (4 beside the circle) | 0 |
+| 1, mean, across the corner's piece | 0.58 to 0.90 mm | 116° to 124° (84° to 85° beside the circle) | 1.0 to 20.7 mm⁻¹ | 9 of 12 | 15 (9) | 0.26 to 0.49 mm |
+| 2, the steeper quarter | 0.46 to 1.64 mm | 34° to 51° | 0.45 to 2.40 mm⁻¹ | none | 15 (9) | 0.35 to 0.97 mm |
+| 2, the shallower quarter | 1.27 to 1.78 mm | 133° to 154° | 2.4 mm⁻¹ and above | 12 of 12 | 15 (9) | 0.46 to 0.88 mm |
+| 3, the share that moves least | 0.38 to 0.81 mm | 45° to 121° | 0.62 to 19.4 mm⁻¹ | 5 of 12 | 15 (9) | 0.23 to 0.43 mm |
+| 4, mean, close to the middle | 0.03 to 0.14 mm | 3° to 9° | 0.33 to 0.62 mm⁻¹ | none | 24 (8) | 0.02 to 0.08 mm |
+
+The third table gives, beside the square with square corners, the gap each alternative opens
+between neighboring patches at the corner's joint, and the distance it moves the surface.
+
+| Alternative | Gap, pointed | Gap, blunter | Moved, pointed | Moved, blunter |
+| --- | --- | --- | --- | --- |
+| 1, mean, across the corner's piece | 1.64 mm | 0.87 mm | 0.95 to 0.99 mm | 0.31 to 0.43 mm |
+| 2, the steeper quarter | 3.29 mm | 1.75 mm | 0.46 to 1.39 mm | 0.25 to 0.80 mm |
+| 2, the shallower quarter | 3.29 mm | 1.75 mm | 1.97 to 2.07 mm | 0.77 to 0.86 mm |
+| 4, mean, close to the middle | 0 | 0 | 0.08 to 0.17 mm | 0.03 to 0.08 mm |
+
+Alternative 3 opens as alternative 1 does there. The quintic weight close to the middle, measured
+first, was refused at degree 27 beside every rounded rectangle; beside the circle it built at
+degree 9 and moved the surface 0.04 to 0.18 mm. The first pass of this entry also measured a
+correction only where the next station's side leans: it is alternative 1 where it applies, and
+beside an upright station it keeps the step in curvature of 86 % to 87 %.
+
+Alternative 4 was also built beside stations whose corners leave short straight sides: an 80 mm
+square with 30, 36 or 39 mm corners, behind both tips, rolled 0° or 45°
+([oml98_tip_blends_short_sides.csv](../data/oml98_tip_blends_short_sides.csv)). Every body built,
+in the loft and in FreeCAD as one valid closed solid, at degree 24, with no crease. It moved the
+surface 0.0001 to 0.045 mm, and a cut near the pointed tip rolled 45° turned back by 11° to 19°,
+against 12° as built.
 
 ### OQ-DES-OML99 — What the check requires of direction beside a corner that narrows to a square one — OPEN
 

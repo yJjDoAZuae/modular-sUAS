@@ -1440,7 +1440,7 @@ def fig_rounded_joint_alternatives(out: Path) -> Path:
     svg.text((h.right - 4, h.y(6e-4) + 14), "the check's limit, 6 × 10⁻⁴ m", "lbl", "end")
     h.series(bows, shifts, "teal thick")
     h.markers(bows.tolist(), shifts.tolist(), "dot", "hteal", 3)
-    svg.text((h.left + (h.right - h.left) / 2, h.bottom + 32), "bow of one 3 m side at its middle (m)",
+    svg.text((h.left + (h.right - h.left) / 2, h.bottom + 44), "bow of one 3 m side at its middle (m)",
              "lbl", "middle")  # fmt: skip
     svg.text((h.left - 6, h.top - 8), "round moved (m)", "lbl")
     svg.notes((500, top + 244), (

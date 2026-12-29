@@ -202,7 +202,7 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <circle class="hteal" cx="806.67" cy="887.20" r="3.0"/>
 <circle class="hteal" cx="860.74" cy="872.97" r="3.0"/>
 <circle class="hteal" cx="920.00" cy="859.07" r="3.0"/>
-<text class="lbl" x="750.0" y="1028.0" text-anchor="middle">bow of one 3 m side at its middle (m)</text>
+<text class="lbl" x="750.0" y="1040.0" text-anchor="middle">bow of one 3 m side at its middle (m)</text>
 <text class="lbl" x="574.0" y="832.0" text-anchor="start">round moved (m)</text>
 <text class="lbl" x="500.0" y="1064.0" text-anchor="start">A 90° joint with r = 1 m and one side bowed. Any bow</text>
 <text class="lbl" x="500.0" y="1079.0" text-anchor="start">switches alternative 3 from the arc to OpenVSP's cubics,</text>

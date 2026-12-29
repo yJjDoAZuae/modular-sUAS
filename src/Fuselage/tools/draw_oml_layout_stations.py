@@ -523,8 +523,10 @@ def fig_spiral_t_layout(out: Path) -> Path:
 
 
 # ---------------------------------------------------------------- OML98
-#: The tip: length scale (mm) and the angles it leaves at on the sides, top and bottom (deg).
-TIP_SCALE_MM, TIP_SIDE_DEG, TIP_TOP_DEG, TIP_BOTTOM_DEG = 60.0, 20.0, 30.0, 10.0
+#: The tip: length scale (mm) and the angles it leaves at on the sides, top and bottom (deg). The
+#: scale is the one the loft gives the pointed tip of OQ-DES-OML98's evidence, ahead of an 80 mm
+#: square 60 mm on.
+TIP_SCALE_MM, TIP_SIDE_DEG, TIP_TOP_DEG, TIP_BOTTOM_DEG = 72.111, 20.0, 30.0, 10.0
 #: The next station's roll drawn (deg).
 TIP_ROLL_DEG = 15.0
 
@@ -580,7 +582,7 @@ def fig_tip_rate_jump(out: Path) -> Path:
         svg.notes((bx, by + 134), title, "klbl", step=16, anchor="middle")
     svg.text((20, 462), f"The tip leaves at {TIP_SIDE_DEG:g}° on the right and left, "
              f"{TIP_TOP_DEG:g}° on the top and {TIP_BOTTOM_DEG:g}° on the bottom, with strength 1 "
-             f"and length scale ℓ = {TIP_SCALE_MM:g} mm.")  # fmt: skip
+             f"and length scale ℓ = {TIP_SCALE_MM:.1f} mm.")  # fmt: skip
     return svg.save(out, "tip_rate_jump.svg")
 
 

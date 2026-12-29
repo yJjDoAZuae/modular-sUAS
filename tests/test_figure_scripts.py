@@ -124,6 +124,7 @@ SCRIPTS = {
         "table_airfoil.svg",
         "table_thickness.svg",
     ),
+    "draw_oml_layout_creases": ("slew_crease.svg", "square_corner_crease.svg", "tip_blend.svg"),
     "draw_oml_layout_sections": (
         "collapsed_corner.svg",
         "corner_dent.svg",
@@ -132,16 +133,19 @@ SCRIPTS = {
         "free_form_quarters.svg",
         "general_section_types.svg",
         "rounded_joint.svg",
+        "rounded_joint_alternatives.svg",
         "sharp_point_second_derivative.svg",
         "sharp_point_stress.svg",
     ),
     "draw_oml_layout_spans": (
         "circle_spread.svg",
         "crease_along_span.svg",
+        "joint_crease.svg",
         "partly_set_export.svg",
         "partly_set_spans.svg",
         "revolved_off_axis.svg",
         "sharp_to_round.svg",
+        "side_middle_step.svg",
     ),
     "draw_oml_layout_stations": (
         "cap_direction.svg",

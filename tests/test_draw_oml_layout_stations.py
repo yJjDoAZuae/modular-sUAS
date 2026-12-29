@@ -80,10 +80,10 @@ def test_spiral_gap_is_largest_inside_the_corner():
 
 def test_tip_rate_jump():
     across, top, bottom = ds.tip_half_axes_mm()
-    assert (across, top, bottom) == pytest.approx((20.5, 30.0, 10.4), abs=0.05)
+    assert (across, top, bottom) == pytest.approx((24.7, 36.1, 12.5), abs=0.05)
     jump = top - bottom
-    assert jump == pytest.approx(19.6, abs=0.05)
-    assert jump * math.sin(math.radians(ds.TIP_ROLL_DEG)) == pytest.approx(5.1, abs=0.05)
+    assert jump == pytest.approx(23.5, abs=0.05)
+    assert jump * math.sin(math.radians(ds.TIP_ROLL_DEG)) == pytest.approx(6.1, abs=0.05)
 
 
 def test_narrow_corner_angles():

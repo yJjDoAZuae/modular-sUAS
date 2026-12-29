@@ -899,6 +899,22 @@
    "reason": "a share of the chord, as the airfoil's published definition counts x",
    "unit": "none"
   },
+  "draw_oml_layout_creases.DATA_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_layout_creases.IMG_DIR": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
+  "draw_oml_layout_creases.TIP_BODIES": {
+   "reason": "OQ-DES-OML98's figure: the data file's body names and their labels",
+   "unit": "record"
+  },
+  "draw_oml_layout_creases.TIP_SERIES": {
+   "reason": "OQ-DES-OML98's figure: each alternative's data label, color, name, marker and offset across a body in chart units",
+   "unit": "record"
+  },
   "draw_oml_layout_sections.COLLAPSED_CUT_MM": {
    "reason": "where OQ-DES-OML106's figure cuts the corner patch, in mm as the document gives it",
    "unit": "mm"
@@ -4678,6 +4694,10 @@
    "allowed": 76,
    "reason": "page lengths, and chart ranges and label offsets in chord fractions, in a declared presentation module"
   },
+  "draw_oml_layout_creases": {
+   "allowed": 42,
+   "reason": "page lengths, and chart ranges and label offsets in the worked examples' mm, in a declared presentation module"
+  },
   "draw_oml_layout_sections": {
    "allowed": 173,
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' units, in a declared presentation module"
@@ -5070,6 +5090,7 @@
   "draw_oml_end_caps": "presentation",
   "draw_oml_io": "presentation",
   "draw_oml_layout_airfoils": "presentation",
+  "draw_oml_layout_creases": "presentation",
   "draw_oml_layout_sections": "presentation",
   "draw_oml_layout_spans": "presentation",
   "draw_oml_layout_stations": "presentation",
