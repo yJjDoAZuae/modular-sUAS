@@ -423,9 +423,9 @@ the cowls quietly excluded.
       Two were decided 2026-12-28: where two sides meet at a sharp point, each is built as its
       controls set it and the corner is where they meet (OQ-DES-OML71; IP-OML-73, to do), and a
       shell's wall at a sharp point is each side eroded on its own (OQ-DES-OML105; IP-OML-119, to do).
-      The same day OpenVSP's general fuselage section was given a type of its own, and its file and
-      pilot-view sections are read as the free-form types that are the same curves (OQ-DES-OML72;
-      IP-OML-74, to do).
+      On the same day it was decided that OpenVSP's general fuselage section gets a type of its
+      own and that its file and pilot-view sections are read as the free-form types that represent
+      the same curves (OQ-DES-OML72; IP-OML-74, to do).
 
       **Delivered for today's shapes, 84 of 121 items:** the definition file and its schema, a list
       of segments each holding its copies; the import and export of today's model with its

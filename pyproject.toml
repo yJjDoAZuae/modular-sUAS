@@ -37,6 +37,12 @@ dev = [
     # because a rewrite performed with undeclared tooling is not captured in uv.lock and so is
     # not reproducible from this repository. MIT, pure Python, no dependencies of its own.
     "git-filter-repo>=2.47",
+    # src/Fuselage/tools/prose_check.py parses documentation prose to find sentence fragments
+    # and cut-off verb phrases, which rereading did not catch. spaCy and its small English
+    # model are both MIT; the model is a pinned wheel URL (tool.uv.sources) because it is not
+    # on PyPI.
+    "spacy>=3.8",
+    "en-core-web-sm",
 ]
 
 [tool.uv]
@@ -44,6 +50,9 @@ dev = [
 # environment is machine-specific by nature. Keep the lock committed anyway: it is what
 # makes a regenerated sweep comparable to the one before it.
 package = false
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
 
 [tool.ruff]
 line-length = 100

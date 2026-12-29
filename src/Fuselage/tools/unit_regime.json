@@ -3809,6 +3809,10 @@
   "preview.VIEWS": {
    "unit": "none"
   },
+  "prose_check.ROOT": {
+   "reason": "a path, not a quantity",
+   "unit": "none"
+  },
   "pushed_tree.NO_COMMIT": {
    "reason": "git's all-zero object name, forty characters long",
    "unit": "none"

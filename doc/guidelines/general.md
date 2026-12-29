@@ -711,6 +711,35 @@ unworkable for tables — suppress it in `.markdownlint.json`, not inline.
 npx markdownlint-cli2 "doc/**/*.md"
 ```
 
+### Every sentence is a complete sentence
+
+Documentation is written in complete English sentences at its full technical level. Each sentence
+has its own subject and its own finite verb, and every pronoun has a clear antecedent in the same or
+the previous sentence. Clipped writing is not shorter in any way that helps: the reader has to
+rebuild the missing words, and may rebuild them wrong.
+
+These forms have been written into this project's documents and rejected on reading:
+
+| Written | Fault | Rewritten |
+| --- | --- | --- |
+| Between curved segments it is not. | The verb phrase stops at "not", and "it" has no clear antecedent | For curved segments, the rule does not produce that arc. |
+| One rule with the rounded rectangle's corners. | No verb | The rule is the same as at a rounded rectangle's corners. |
+| The section OpenVSP draws, so an import and an export pass the check. | A noun phrase stands where a clause belongs | The section is the one OpenVSP draws, so an import and an export pass the check. |
+| β (rad) the angle below the horizontal at which the lower curve leaves it | The verb is dropped from the second clause | β (rad) is the angle below the horizontal at which the lower curve leaves the widest point. |
+| The radius is nominal. | Grammatical, but it does not say what is true of the radius | The radius no longer describes the round's curvature. |
+| Inferred from the project owner's statements: ... | A fragment opening a section | This rationale is inferred from the project owner's statements: ... |
+
+The fix for such a sentence is to write the missing words. It is never to simplify the content or to
+lower the technical level: a rejected sentence is rewritten in place, and the text around it stays
+as it is.
+
+`python src/Fuselage/tools/prose_check.py <file>...` parses the sentences changed since `HEAD`
+(`--base REV` for another revision, `--all` for every sentence) and reports fragments, cut-off verb
+phrases and noun phrases standing where a clause belongs. It does not judge vagueness, as in the
+fifth row above, and its parser mistakes some verbs for nouns, so a finding is a place to look and
+not a verdict. **Run it after writing or editing documentation**, and either rewrite each sentence it
+reports or read it and judge it sound. Then reread the changed text yourself for what it cannot see.
+
 ### Geometry is drawn, not described
 
 This design is geometric, and words are a poor way to carry geometry. A reader should be able
