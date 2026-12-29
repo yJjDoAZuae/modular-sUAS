@@ -1,0 +1,55 @@
+side,handle_length_over_half_width,angle_deg,fade,valid,check_true,closed,volume_mm3,cuts_right_of_7,cuts_wrong
+cubic star,0.3333,5,linear (today's rule),True,fails,True,68056.9,6,slab
+cubic star,0.3333,5,"order 2, fitted at w = 1/3 and 2/3",True,ok,True,68049.8,7,none
+cubic star,0.3333,5,"order 3, fitted at w = 0.4 and 0.6",True,ok,True,68037.5,7,none
+cubic star,0.3333,-5,linear (today's rule),True,ok,True,67883.6,4,slab half-y quarter
+cubic star,0.3333,-5,"order 2, fitted at w = 1/3 and 2/3",True,ok,True,67890.8,7,none
+cubic star,0.3333,-5,"order 3, fitted at w = 0.4 and 0.6",True,ok,True,67903.5,7,none
+cubic star,0.3333,-20,linear (today's rule),True,ok,True,67599.1,4,slab half-y quarter
+cubic star,0.3333,-20,"order 2, fitted at w = 1/3 and 2/3",True,ok,True,67627.6,7,none
+cubic star,0.3333,-20,"order 3, fitted at w = 0.4 and 0.6",True,ok,True,67679.7,7,none
+cubic star,0.6,5,linear (today's rule),True,ok,True,115918.2,6,slab
+cubic star,0.6,5,"order 2, fitted at w = 1/3 and 2/3",True,ok,True,115909.9,7,none
+cubic star,0.6,5,"order 3, fitted at w = 0.4 and 0.6",True,ok,True,115894.0,7,none
+cubic star,0.6,-5,linear (today's rule),True,fails,True,115732.3,4,slab half-y quarter
+cubic star,0.6,-5,"order 2, fitted at w = 1/3 and 2/3",True,ok,True,115740.9,7,none
+cubic star,0.6,-5,"order 3, fitted at w = 0.4 and 0.6",True,ok,True,115756.1,7,none
+cubic star,0.6,-20,linear (today's rule),True,ok,True,115462.4,4,slab half-y quarter
+cubic star,0.6,-20,"order 2, fitted at w = 1/3 and 2/3",True,ok,True,115497.8,7,none
+cubic star,0.6,-20,"order 3, fitted at w = 0.4 and 0.6",True,ok,True,115552.9,7,none
+cubic star,0.1,5,linear (today's rule),True,ok,True,33314.6,4,slab half-y quarter
+cubic star,0.1,5,"order 2, fitted at w = 1/3 and 2/3",True,ok,True,33319.0,7,none
+cubic star,0.1,5,"order 3, fitted at w = 0.4 and 0.6",True,ok,True,33309.4,7,none
+cubic star,0.1,-5,linear (today's rule),True,ok,True,33153.1,6,slab
+cubic star,0.1,-5,"order 2, fitted at w = 1/3 and 2/3",True,ok,True,33151.0,7,none
+cubic star,0.1,-5,"order 3, fitted at w = 0.4 and 0.6",True,ok,True,33160.0,7,none
+cubic star,0.1,-20,linear (today's rule),True,ok,True,32851.2,5,slab half-y
+cubic star,0.1,-20,"order 2, fitted at w = 1/3 and 2/3",True,fails,True,32856.4,6,slab
+cubic star,0.1,-20,"order 3, fitted at w = 0.4 and 0.6",True,ok,True,32887.3,7,none
+cubic star,0.3333,5,smoothstep of order 3 to the side's middle,True,ok,True,68183.1,7,none
+cubic star,0.3333,-5,smoothstep of order 3 to the side's middle,True,ok,True,67730.6,7,none
+cubic star,0.3333,-20,smoothstep of order 3 to the side's middle,True,ok,True,66850.2,7,none
+cubic star,0.6,5,smoothstep of order 3 to the side's middle,True,ok,True,116061.3,7,none
+cubic star,0.6,-5,smoothstep of order 3 to the side's middle,True,ok,True,115569.1,7,none
+cubic star,0.6,-20,smoothstep of order 3 to the side's middle,True,ok,True,114712.7,7,none
+cubic star,0.1,5,smoothstep of order 3 to the side's middle,True,ok,True,33428.6,7,none
+cubic star,0.1,-5,smoothstep of order 3 to the side's middle,True,ok,True,33006.6,7,none
+cubic star,0.1,-20,smoothstep of order 3 to the side's middle,True,ok,True,32094.5,7,none
+quintic deep cusp,0.2,5,smoothstep of order 3 to the side's middle,True,ok,True,109988.2,7,none
+quintic deep cusp,0.2,-5,smoothstep of order 3 to the side's middle,True,ok,True,109443.7,7,none
+quintic deep cusp,0.2,-20,smoothstep of order 3 to the side's middle,True,ok,True,108494.7,7,none
+quintic deep cusp,0.3,5,smoothstep of order 3 to the side's middle,True,ok,True,72336.6,5,slab half-x
+quintic deep cusp,0.3,-5,smoothstep of order 3 to the side's middle,True,ok,True,71831.0,5,slab half-x
+quintic deep cusp,0.3,-20,smoothstep of order 3 to the side's middle,True,ok,True,70873.7,5,slab half-x
+quintic deep cusp,0.4,5,smoothstep of order 3 to the side's middle,True,ok,True,40998.2,5,slab half-x
+quintic deep cusp,0.4,-5,smoothstep of order 3 to the side's middle,True,ok,True,40528.1,5,slab half-x
+quintic deep cusp,0.4,-20,smoothstep of order 3 to the side's middle,True,fails,True,39555.0,5,slab half-x
+quintic deep cusp,0.2,5,smoothstep of order 4 to the side's middle,True,ok,True,109956.1,7,none
+quintic deep cusp,0.2,-5,smoothstep of order 4 to the side's middle,True,ok,True,109479.7,7,none
+quintic deep cusp,0.2,-20,smoothstep of order 4 to the side's middle,True,ok,True,108657.6,7,none
+quintic deep cusp,0.3,5,smoothstep of order 4 to the side's middle,True,ok,True,72305.1,6,half-x
+quintic deep cusp,0.3,-5,smoothstep of order 4 to the side's middle,True,ok,True,71867.5,5,slab half-x
+quintic deep cusp,0.3,-20,smoothstep of order 4 to the side's middle,True,ok,True,71044.7,5,slab half-x
+quintic deep cusp,0.4,5,smoothstep of order 4 to the side's middle,True,ok,True,40969.2,6,half-x
+quintic deep cusp,0.4,-5,smoothstep of order 4 to the side's middle,True,ok,True,40563.2,6,half-x
+quintic deep cusp,0.4,-20,smoothstep of order 4 to the side's middle,True,ok,True,39727.0,6,half-x

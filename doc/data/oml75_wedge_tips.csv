@@ -1,0 +1,145 @@
+side,handle_length_over_half_width,angle_deg,fade_order,min_thickness_mm,min_angle_deg,transition_mm,valid,check_true,closed,volume_mm3,cuts_right_of_7,cuts_wrong_or_refusal
+cubic star,0.3333,5,3,0,0,0,True,ok,True,68183.1,7,none
+cubic star,0.3333,5,3,0,2,1,True,ok,True,68193.3,7,none
+cubic star,0.3333,5,3,0,0.2,1,,,,,0,transition too long: starts -0.1521 back  inside the cap (0)
+cubic star,0.3333,5,3,0.02,2,1,True,ok,True,68205.2,7,none
+cubic star,0.3333,5,3,0.1,2,1,True,ok,True,68264.6,7,none
+cubic star,0.3333,5,3,0.4,2,2,True,ok,True,68591.3,7,none
+cubic star,0.3333,5,3,0.1,0,1,True,ok,True,68216.4,7,none
+cubic star,0.3333,5,3,0.4,0,2,True,ok,True,68451.9,7,none
+cubic star,0.3333,5,3,0.1,10,2,True,ok,True,69563.6,7,none
+cubic star,0.3333,5,3,0,2,4,True,ok,True,68195.6,7,none
+cubic star,0.3333,5,3,0.1,2,4,True,ok,True,68269.5,7,none
+cubic star,0.3333,-5,3,0,0,0,True,ok,True,67730.6,7,none
+cubic star,0.3333,-5,3,0,2,1,True,ok,True,67742.5,7,none
+cubic star,0.3333,-5,3,0,0.2,1,,,,,0,transition too long: starts -0.1521 back  inside the cap (0)
+cubic star,0.3333,-5,3,0.02,2,1,True,ok,True,67754.4,7,none
+cubic star,0.3333,-5,3,0.1,2,1,True,ok,True,67813.9,7,none
+cubic star,0.3333,-5,3,0.4,2,2,True,ok,True,68140.6,7,none
+cubic star,0.3333,-5,3,0.1,0,1,True,ok,True,67765.6,7,none
+cubic star,0.3333,-5,3,0.4,0,2,True,ok,True,68001.2,7,none
+cubic star,0.3333,-5,3,0.1,10,2,True,ok,True,69112.4,7,none
+cubic star,0.3333,-5,3,0,2,4,True,ok,True,67744.9,7,none
+cubic star,0.3333,-5,3,0.1,2,4,True,ok,True,67818.8,7,none
+cubic star,0.3333,-20,3,0,0,0,True,ok,True,66850.2,7,none
+cubic star,0.3333,-20,3,0,2,1,True,ok,True,66863.5,7,none
+cubic star,0.3333,-20,3,0,0.2,1,,,,,0,transition too long: starts -0.1521 back  inside the cap (0)
+cubic star,0.3333,-20,3,0.02,2,1,True,ok,True,66875.3,7,none
+cubic star,0.3333,-20,3,0.1,2,1,True,ok,True,66934.9,7,none
+cubic star,0.3333,-20,3,0.4,2,2,True,ok,True,67261.5,7,none
+cubic star,0.3333,-20,3,0.1,0,1,True,ok,True,66886.5,7,none
+cubic star,0.3333,-20,3,0.4,0,2,True,ok,True,67122.1,7,none
+cubic star,0.3333,-20,3,0.1,10,2,True,ok,True,68230.5,7,none
+cubic star,0.3333,-20,3,0,2,4,True,ok,True,66865.8,7,none
+cubic star,0.3333,-20,3,0.1,2,4,True,ok,True,66939.8,7,none
+cubic star,0.6,5,3,0,0,0,True,ok,True,116061.3,7,none
+cubic star,0.6,5,3,0,2,1,True,ok,True,116060.9,7,none
+cubic star,0.6,5,3,0,0.2,1,,,,,0,transition too long: starts -0.4301 back  inside the cap (0)
+cubic star,0.6,5,3,0.02,2,1,True,ok,True,116064.1,7,none
+cubic star,0.6,5,3,0.1,2,1,True,ok,True,116084.0,7,none
+cubic star,0.6,5,3,0.4,2,2,True,ok,True,116217.4,7,none
+cubic star,0.6,5,3,0.1,0,1,True,ok,True,116076.4,7,none
+cubic star,0.6,5,3,0.4,0,2,True,ok,True,116189.6,7,none
+cubic star,0.6,5,3,0.1,10,2,True,ok,True,116196.3,7,none
+cubic star,0.6,5,3,0,2,4,,,,,0,transition too long: starts -1.29 back  inside the cap (0)
+cubic star,0.6,5,3,0.1,2,4,,,,,0,transition too long: starts -0.1458 back  inside the cap (0.05)
+cubic star,0.6,-5,3,0,0,0,True,ok,True,115569.1,7,none
+cubic star,0.6,-5,3,0,2,1,True,ok,True,115570.6,7,none
+cubic star,0.6,-5,3,0,0.2,1,,,,,0,transition too long: starts -0.4301 back  inside the cap (0)
+cubic star,0.6,-5,3,0.02,2,1,True,ok,True,115573.7,7,none
+cubic star,0.6,-5,3,0.1,2,1,True,ok,True,115593.7,7,none
+cubic star,0.6,-5,3,0.4,2,2,True,ok,True,115727.1,7,none
+cubic star,0.6,-5,3,0.1,0,1,True,ok,True,115586.0,7,none
+cubic star,0.6,-5,3,0.4,0,2,True,ok,True,115699.3,7,none
+cubic star,0.6,-5,3,0.1,10,2,True,ok,True,115706.0,7,none
+cubic star,0.6,-5,3,0,2,4,,,,,0,transition too long: starts -1.29 back  inside the cap (0)
+cubic star,0.6,-5,3,0.1,2,4,,,,,0,transition too long: starts -0.1458 back  inside the cap (0.05)
+cubic star,0.6,-20,3,0,0,0,True,ok,True,114712.7,7,none
+cubic star,0.6,-20,3,0,2,1,True,ok,True,114715.3,7,none
+cubic star,0.6,-20,3,0,0.2,1,,,,,0,transition too long: starts -0.4301 back  inside the cap (0)
+cubic star,0.6,-20,3,0.02,2,1,True,ok,True,114718.4,7,none
+cubic star,0.6,-20,3,0.1,2,1,True,ok,True,114738.4,7,none
+cubic star,0.6,-20,3,0.4,2,2,True,ok,True,114871.8,7,none
+cubic star,0.6,-20,3,0.1,0,1,True,ok,True,114730.7,7,none
+cubic star,0.6,-20,3,0.4,0,2,True,ok,True,114844.0,7,none
+cubic star,0.6,-20,3,0.1,10,2,True,ok,True,114850.8,7,none
+cubic star,0.6,-20,3,0,2,4,,,,,0,transition too long: starts -1.29 back  inside the cap (0)
+cubic star,0.6,-20,3,0.1,2,4,,,,,0,transition too long: starts -0.1458 back  inside the cap (0.05)
+cubic star,0.1,5,3,0,0,0,True,ok,True,33428.6,7,none
+cubic star,0.1,5,3,0,2,1,True,ok,True,33644.4,7,none
+cubic star,0.1,5,3,0,0.2,1,True,ok,True,33429.1,7,none
+cubic star,0.1,5,3,0.02,2,1,True,ok,True,33689.7,7,none
+cubic star,0.1,5,3,0.1,2,1,True,ok,True,33882.4,7,none
+cubic star,0.1,5,3,0.4,2,2,True,ok,True,34722.5,7,none
+cubic star,0.1,5,3,0.1,0,1,True,ok,True,33506.9,7,none
+cubic star,0.1,5,3,0.4,0,2,True,ok,True,34009.7,7,none
+cubic star,0.1,5,3,0.1,10,2,True,ok,True,41764.0,7,none
+cubic star,0.1,5,3,0,2,4,True,ok,True,33647.6,7,none
+cubic star,0.1,5,3,0.1,2,4,True,ok,True,33886.8,7,none
+cubic star,0.1,-5,3,0,0,0,True,ok,True,33006.6,7,none
+cubic star,0.1,-5,3,0,2,1,True,ok,True,33221.7,7,none
+cubic star,0.1,-5,3,0,0.2,1,True,ok,True,33006.8,7,none
+cubic star,0.1,-5,3,0.02,2,1,True,ok,True,33267.1,7,none
+cubic star,0.1,-5,3,0.1,2,1,True,ok,True,33459.5,7,none
+cubic star,0.1,-5,3,0.4,2,2,True,ok,True,34298.7,7,none
+cubic star,0.1,-5,3,0.1,0,1,True,ok,True,33084.6,7,none
+cubic star,0.1,-5,3,0.4,0,2,True,ok,True,33587.3,7,none
+cubic star,0.1,-5,3,0.1,10,2,True,ok,True,41311.9,7,none
+cubic star,0.1,-5,3,0,2,4,True,ok,True,33225.1,7,none
+cubic star,0.1,-5,3,0.1,2,4,True,ok,True,33464.1,7,none
+cubic star,0.1,-20,3,0,0,0,True,ok,True,32094.5,7,none
+cubic star,0.1,-20,3,0,2,1,True,ok,True,32308.5,7,none
+cubic star,0.1,-20,3,0,0.2,1,True,ok,True,32094.1,7,none
+cubic star,0.1,-20,3,0.02,2,1,True,ok,True,32353.7,7,none
+cubic star,0.1,-20,3,0.1,2,1,True,ok,True,32545.7,7,none
+cubic star,0.1,-20,3,0.4,2,2,True,ok,True,33382.9,7,none
+cubic star,0.1,-20,3,0.1,0,1,True,ok,True,32171.8,7,none
+cubic star,0.1,-20,3,0.4,0,2,True,ok,True,32674.2,7,none
+cubic star,0.1,-20,3,0.1,10,2,True,ok,True,40317.5,7,none
+cubic star,0.1,-20,3,0,2,4,True,ok,True,32312.1,7,none
+cubic star,0.1,-20,3,0.1,2,4,True,ok,True,32550.7,7,none
+quintic deep cusp,0.2,5,4,0,0,0,True,ok,True,109956.1,7,none
+quintic deep cusp,0.2,5,4,0,2,1,True,ok,True,109967.9,7,none
+quintic deep cusp,0.2,5,4,0.1,2,1,True,ok,True,110023.8,7,none
+quintic deep cusp,0.2,5,4,0.1,0,1,True,ok,True,109991.3,7,none
+quintic deep cusp,0.2,5,4,0.4,2,2,True,ok,True,110256.7,7,none
+quintic deep cusp,0.2,-5,4,0,0,0,True,ok,True,109479.7,7,none
+quintic deep cusp,0.2,-5,4,0,2,1,True,ok,True,109490.8,7,none
+quintic deep cusp,0.2,-5,4,0.1,2,1,True,ok,True,109546.7,7,none
+quintic deep cusp,0.2,-5,4,0.1,0,1,True,ok,True,109514.3,7,none
+quintic deep cusp,0.2,-5,4,0.4,2,2,True,ok,True,109779.7,7,none
+quintic deep cusp,0.2,-20,4,0,0,0,True,ok,True,108657.6,7,none
+quintic deep cusp,0.2,-20,4,0,2,1,True,ok,True,108666.5,7,none
+quintic deep cusp,0.2,-20,4,0.1,2,1,True,ok,True,108722.4,7,none
+quintic deep cusp,0.2,-20,4,0.1,0,1,True,ok,True,108689.9,7,none
+quintic deep cusp,0.2,-20,4,0.4,2,2,True,ok,True,108955.4,7,none
+quintic deep cusp,0.3,5,4,0,0,0,True,ok,True,72305.1,6,half-x
+quintic deep cusp,0.3,5,4,0,2,1,True,ok,True,72360.6,7,none
+quintic deep cusp,0.3,5,4,0.1,2,1,True,ok,True,72475.7,7,none
+quintic deep cusp,0.3,5,4,0.1,0,1,True,ok,True,72362.5,7,none
+quintic deep cusp,0.3,5,4,0.4,2,2,True,ok,True,72906.4,7,none
+quintic deep cusp,0.3,-5,4,0,0,0,True,ok,True,71867.5,5,slab half-x
+quintic deep cusp,0.3,-5,4,0,2,1,True,ok,True,71926.2,7,none
+quintic deep cusp,0.3,-5,4,0.1,2,1,True,ok,True,72041.2,7,none
+quintic deep cusp,0.3,-5,4,0.1,0,1,True,ok,True,71928.0,7,none
+quintic deep cusp,0.3,-5,4,0.4,2,2,True,ok,True,72472.0,7,none
+quintic deep cusp,0.3,-20,4,0,0,0,True,ok,True,71044.7,5,slab half-x
+quintic deep cusp,0.3,-20,4,0,2,1,True,ok,True,71104.9,7,none
+quintic deep cusp,0.3,-20,4,0.1,2,1,True,ok,True,71220.0,7,none
+quintic deep cusp,0.3,-20,4,0.1,0,1,True,ok,True,71106.8,7,none
+quintic deep cusp,0.3,-20,4,0.4,2,2,True,ok,True,71650.7,7,none
+quintic deep cusp,0.4,5,4,0,0,0,True,ok,True,40969.2,6,half-x
+quintic deep cusp,0.4,5,4,0,2,1,True,ok,True,41217.6,7,none
+quintic deep cusp,0.4,5,4,0.1,2,1,True,ok,True,41445.6,7,none
+quintic deep cusp,0.4,5,4,0.1,0,1,True,ok,True,41061.4,7,none
+quintic deep cusp,0.4,5,4,0.4,2,2,True,ok,True,42226.6,7,none
+quintic deep cusp,0.4,-5,4,0,0,0,True,ok,True,40563.2,6,half-x
+quintic deep cusp,0.4,-5,4,0,2,1,True,ok,True,40821.7,7,none
+quintic deep cusp,0.4,-5,4,0.1,2,1,True,ok,True,41049.7,7,none
+quintic deep cusp,0.4,-5,4,0.1,0,1,True,ok,True,40665.5,7,none
+quintic deep cusp,0.4,-5,4,0.4,2,2,True,ok,True,41830.6,7,none
+quintic deep cusp,0.4,-20,4,0,0,0,True,ok,True,39727.0,6,half-x
+quintic deep cusp,0.4,-20,4,0,2,1,True,ok,True,39990.9,7,none
+quintic deep cusp,0.4,-20,4,0.1,2,1,True,ok,True,40218.8,7,none
+quintic deep cusp,0.4,-20,4,0.1,0,1,True,ok,True,39834.8,7,none
+quintic deep cusp,0.4,-20,4,0.4,2,2,True,ok,True,40999.0,7,none

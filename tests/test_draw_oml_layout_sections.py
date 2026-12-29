@@ -10,7 +10,13 @@ import math
 import draw_oml_layout_sections as ds
 import numpy as np
 import pytest
-from figures.geometry import bezier_points, bezier_tangent
+from figures.geometry import (
+    bezier_curvature,
+    bezier_derivative,
+    bezier_points,
+    bezier_split,
+    bezier_tangent,
+)
 
 
 def test_sharp_point_parts_of_e():
@@ -118,12 +124,66 @@ def test_tangent_circle_touches_both_curves_at_its_radius():
 def test_cusp_example_and_star_tip():
     s = ds.cusp_side_part_mm()
     assert s == pytest.approx(-4.36, abs=0.005)
-    # The star's half thickness near the tip is d^2/200 to leading order.
+    # The star's half thickness near the tip is d^2/200 to leading order, and the quarter drawn as
+    # a cubic Bezier is the same curve.
     d = np.array([0.1])
     assert ds.star_half_thickness_mm(d)[0] == pytest.approx(0.1**2 / 200, rel=2e-3)
-    # The cut lies where the star is the flat's width thick.
-    back = np.array([ds.CUT_BACK_MM])
-    assert 2 * ds.star_half_thickness_mm(back)[0] == pytest.approx(ds.CUT_FLAT_MM, rel=0.02)
+    pts = bezier_points(ds.STAR_SIDE_MM, np.array([0.01, 0.1, 0.3]))
+    assert pts[:, 1] == pytest.approx(ds.star_half_thickness_mm(50 - pts[:, 0]), rel=1e-9)
+
+
+@pytest.mark.parametrize(("w_mm", "alpha_deg"), [(0.0, 4.0), (0.4, 4.0), (0.1, 0.0), (0.02, 2.0)])
+def test_wedge_tip_keeps_the_extent_and_both_minimums(w_mm, alpha_deg):
+    pieces, d_star, u2 = ds.wedge_tip_mm(ds.STAR_SIDE_MM, w_mm, alpha_deg, ds.TIP_L_MM)
+    t = np.linspace(0, 1, 801)
+    pts = np.vstack([bezier_points(q, t) for _, q in pieces])
+    # The extent is the tip's own: no point beyond it.
+    assert pts[:, 0].max() == pytest.approx(ds.CUSP_HALF_MM, abs=1e-12)
+    # Behind the cap the thickness is at least w and the sides open at least at alpha.
+    behind = pts[ds.CUSP_HALF_MM - pts[:, 0] >= w_mm / 2 - 1e-12]
+    assert 2 * behind[:, 1].min() >= w_mm - 1e-12
+    for name, q in pieces:
+        if name == "cap":
+            continue
+        tan = bezier_points(bezier_derivative(q), t)
+        opening = 2 * np.degrees(np.arctan2(tan[:, 1], -tan[:, 0]))
+        assert opening.min() >= alpha_deg - 1e-9
+    # The blend bends one way only, so it stays outside the wedge's face it leaves along.
+    kap = bezier_curvature(pieces[-1][1], t)
+    assert (kap <= 1e-12).all()
+    # It rejoins the side with the side's own direction and curvature.
+    rest = bezier_split(ds.STAR_SIDE_MM, u2)[1]
+    assert bezier_tangent(pieces[-1][1], 1.0) == pytest.approx(bezier_tangent(rest, 0.0), abs=1e-9)
+    end = bezier_curvature(pieces[-1][1], np.array([1.0]))[0]
+    assert end == pytest.approx(bezier_curvature(rest, np.array([0.0]))[0], rel=1e-9)
+    # The side overtakes the wedge where its half thickness equals the wedge's.
+    h = ds.star_half_thickness_mm(np.array([d_star]))[0]
+    assert h == pytest.approx(w_mm / 2 + d_star * math.tan(math.radians(alpha_deg) / 2), rel=1e-9)
+
+
+def test_wedge_tip_refuses_a_transition_that_does_not_fit():
+    with pytest.raises(ValueError, match="longer than"):
+        ds.wedge_tip_mm(ds.STAR_SIDE_MM, 0.0, 0.2, 1.0)
+
+
+def test_fade_vanishes_to_its_order_and_meets_one_smoothly():
+    for q in (3, 4):
+        t = np.array([1e-3, 2e-3])
+        f = ds.fade(t, q)
+        assert f[1] / f[0] == pytest.approx(2.0**q, rel=1e-2)
+        eps = 1e-4
+        near = ds.fade(np.array([1 - 2 * eps, 1 - eps, 1.0]), q)
+        assert near[2] == pytest.approx(1.0)
+        assert (near[2] - near[1]) / eps == pytest.approx(0.0, abs=1e-6)
+    assert ds.fade(np.array([0.5]))[0] == pytest.approx(0.5)
+
+
+def test_linear_fade_exceeds_the_half_thickness_near_the_tip_and_the_smoothstep_does_not():
+    u = np.array([1e-3])
+    d = 50 - bezier_points(ds.STAR_SIDE_MM, u)[:, 0]
+    half = ds.star_half_thickness_mm(d)[0]
+    assert abs(ds.cusp_push_mm(u, "linear")[0]) / half == pytest.approx(87, rel=0.02)
+    assert abs(ds.cusp_push_mm(u, "smoothstep")[0]) / half == pytest.approx(0.007, rel=0.05)
 
 
 @pytest.mark.parametrize(

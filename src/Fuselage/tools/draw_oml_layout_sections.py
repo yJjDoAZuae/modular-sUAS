@@ -23,8 +23,9 @@
   * `rounded_joint_alternatives.svg` (OQ-DES-OML73, kept as its record) -- what each of the three alternatives builds
     between curves and between straight segments, the least radius of curvature over the six
     measured sections, and how far alternative 3's round moves when a straight side is bowed.
-  * `cusp_tips.svg` (OQ-DES-OML75) -- sections with cusps, the three tips posed, and why one
-    direction along the body cannot keep both sides' angles at a cusp.
+  * `cusp_tips.svg` (OQ-DES-OML75) -- sections with cusps, the three alternatives built at the
+    star's tip, why one direction along the body cannot keep both sides' angles at a cusp, why
+    today's linear fade makes the sides cross near the tip, and the curvature along each outline.
   * `free_form_quarters.svg` (OQ-DES-OML87) -- where a polygon's quarters start under each
     alternative, and the circle points each knot is joined to.
 
@@ -43,6 +44,7 @@ from __future__ import annotations
 
 import math
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -1453,10 +1455,12 @@ def fig_rounded_joint_alternatives(out: Path) -> Path:
 #: The star's half size (mm) and exponent, and the other two sections drawn.
 CUSP_HALF_MM, STAR_EXPONENT, STAR_SHARPER_EXPONENT = 50.0, 0.5, 0.3
 CRESCENT_HALF_HEIGHT_MM, CRESCENT_RISE = 30.0, 2.0
-#: The tips posed: where alternative 3's flat lies and its width, and alternative 2's opened
-#: piece (the last 2 % of the side's parameter), from the document's measurements.
-CUT_FLAT_MM, CUT_BACK_MM, OPEN_BACK_MM = 0.02, math.sqrt(2.0), 1.98
-#: The example of panel C: length scale (mm) and the angle every side leaves at (deg).
+#: The star of exponent 0.5: one quarter as a cubic Bézier from its tip at (50, 0) mm to (0, 50) mm.
+STAR_SIDE_MM = np.array([[50.0, 0.0], [50 / 3, 0.0], [0.0, 50 / 3], [0.0, 50.0]])
+#: Panel B's tips, made larger than a printed tip needs so that they can be seen: the minimum
+#: thickness (mm), the minimum angle (deg) and the transition's length (mm).
+TIP_W_MM, TIP_ALPHA_DEG, TIP_L_MM = 0.4, 4.0, 2.0
+#: The example of panels C and D: length scale (mm) and the angle every side leaves at (deg).
 CUSP_ELL_MM, CUSP_ANGLE_DEG = 50.0, -5.0
 
 
@@ -1477,8 +1481,133 @@ def cusp_side_part_mm() -> float:
     return CUSP_ELL_MM * math.sin(math.radians(CUSP_ANGLE_DEG))
 
 
+def _bisect(f: Callable[[float], float], lo: float, hi: float) -> float:
+    """A root of `f` between `lo` and `hi`, where it changes sign, to the last bit."""
+    flo = f(lo)
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        fm = f(mid)
+        if (fm < 0) == (flo < 0):
+            lo, flo = mid, fm
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def _at(poles: np.ndarray, u: float) -> np.ndarray:
+    return bezier_points(poles, np.array([u]))[0]
+
+
+def wedge_tip_mm(
+    side: np.ndarray, w_mm: float, alpha_deg: float, l_mm: float
+) -> tuple[list[tuple[str, np.ndarray]], float, float]:
+    """The tip next to `side`'s first pole as the smooth union of the cusp with a wedge: w thick at
+    the tip, its faces opening at alpha. Returns the pieces from the tip back, as (name, poles): the
+    cap (when w > 0), closing the wedge's end at the tip's own extent and leaving it square to the
+    axis; the wedge's face, straight; and the quintic blend, over the transition length centered
+    where the side's own half thickness overtakes the wedge's, matching the side's position and first
+    two derivatives where it rejoins it. Also the distance back at which the side overtakes the
+    wedge, and the side's parameter where it resumes. The side's tip is on the y axis, its
+    thickness along z. Every step is exact: two roots, a split, and poles placed by formula."""
+    x0 = side[0, 0]
+    slope = math.tan(math.radians(alpha_deg) / 2)
+    d1p = bezier_derivative(side)
+    d2p = bezier_derivative(d1p)
+
+    def back(u: float) -> float:
+        return float(x0 - _at(side, u)[0])
+
+    def wedge(d: float) -> np.ndarray:
+        return np.array([x0 - d, w_mm / 2 + d * slope])
+
+    def gap(u: float) -> float:
+        return float(_at(side, u)[1] - (w_mm / 2 + back(u) * slope))
+
+    us = np.linspace(1e-9, 0.5, 5001)
+    above = np.array([gap(u) > 0 for u in us])
+    if not above.any():
+        raise ValueError("the side never grows thicker than the wedge")
+    i = int(np.argmax(above))
+    u_star = _bisect(gap, float(us[i - 1]), float(us[i]))
+    d_star = back(u_star)
+    d1, d2, dc = d_star - l_mm / 2, d_star + l_mm / 2, w_mm / 2
+    if d1 < dc:
+        raise ValueError(f"the transition is longer than the {2 * (d_star - dc):.3g} mm that fits")
+    u1 = _bisect(lambda u: back(u) - d1, 0.0, u_star)
+    u2 = _bisect(lambda u: back(u) - d2, u_star, 0.5)
+    pieces = []
+    if w_mm > 0:
+        tip = np.array([x0, 0.0])
+        cap = [tip, tip + [0, w_mm / 6], tip + [0, w_mm / 3], wedge(0), wedge(dc / 2), wedge(dc)]
+        pieces.append(("cap", np.array(cap)))
+    start = dc if w_mm > 0 else 0.0
+    pieces.append(("face", np.array([wedge(start + (d1 - start) * k / 3) for k in range(4)])))
+    run = u2 - u1
+    b5 = _at(side, u2)
+    b4 = b5 - run / 5 * _at(d1p, u2)
+    b3 = 2 * b4 - b5 + run**2 / 20 * _at(d2p, u2)
+    blend = [wedge(d1), wedge(d1 + l_mm / 5), wedge(d1 + 2 * l_mm / 5), b3, b4, b5]
+    pieces.append(("blend", np.array(blend)))
+    return pieces, d_star, u2
+
+
+def fade(t: np.ndarray, order: int = 3) -> np.ndarray:
+    """The lowest-degree polynomial t^q (a + b t + c t^2) that is 1 at t = 1 with its first two
+    derivatives zero there, so it reaches the full value smoothly; it vanishes to order q at 0.
+    q = 3 gives 10 t^3 - 15 t^4 + 6 t^5."""
+    q = order
+    m = np.array(
+        [[1, 1, 1], [q, q + 1, q + 2], [q * (q - 1), (q + 1) * q, (q + 2) * (q + 1)]], float
+    )
+    a, b, c = np.linalg.solve(m, [1.0, 0.0, 0.0])
+    t = np.clip(np.asarray(t, float), 0.0, 1.0)
+    return np.asarray(t**q * (a + b * t + c * t * t))
+
+
+def side_normal(side: np.ndarray, u: np.ndarray) -> np.ndarray:
+    """The outward unit normal of a side running counterclockwise around the center."""
+    d = bezier_points(bezier_derivative(side), u)
+    n = np.c_[d[:, 1], -d[:, 0]]
+    return np.asarray(n / np.linalg.norm(n, axis=1)[:, None])
+
+
+def cusp_push_mm(u: np.ndarray, rule: str) -> np.ndarray:
+    """The across part of a lengthwise curve's first derivative on the star, at side parameter u,
+    along the thickness direction at the tip on the y axis, for panel D's controls. "linear": the
+    rule a sharp point uses today, the side's own s n(u) less its values at the two tips spread
+    linearly along the side; "smoothstep": s n(u) times the fade from each tip to the middle."""
+    s = cusp_side_part_mm()
+    n = side_normal(STAR_SIDE_MM, u)
+    if rule == "linear":
+        n0, n1 = side_normal(STAR_SIDE_MM, np.array([0.0, 1.0]))
+        return np.asarray(s * (n[:, 1] - (1 - u) * n0[1] - u * n1[1]))
+    return np.asarray(s * n[:, 1] * fade(2 * u) * fade(2 * (1 - u)))
+
+
+def tip_outline_mm(
+    w_mm: float, alpha_deg: float, l_mm: float, per: int = 200
+) -> tuple[np.ndarray, np.ndarray]:
+    """One side of the star's tip, from the tip back past the transition, as points (d back from
+    the tip, half thickness) and the signed curvature (1/mm) at each, for one alternative; w = alpha
+    = 0 is the cusp as drawn."""
+    t = np.linspace(0.0, 1.0, per)
+    if w_mm == 0 and alpha_deg == 0:
+        rest, u2 = STAR_SIDE_MM, 0.0
+        pieces: list[tuple[str, np.ndarray]] = []
+    else:
+        pieces, _, u2 = wedge_tip_mm(STAR_SIDE_MM, w_mm, alpha_deg, l_mm)
+        rest = bezier_split(STAR_SIDE_MM, u2)[1]
+    rest = bezier_split(rest, (0.15 - u2) / (1 - u2))[0]
+    pts, kap = [], []
+    for _, poles in [*pieces, ("side", rest)]:
+        pts.append(bezier_points(poles, t))
+        kap.append(bezier_curvature(poles, t))
+    xy = np.vstack(pts)
+    return np.c_[CUSP_HALF_MM - xy[:, 0], xy[:, 1]], np.concatenate(kap)
+
+
 def fig_cusp_tips(out: Path) -> Path:
-    svg = _page(900, 1060, "Sections with cusps, and the tips posed")
+    svg = _page(900, 1570, "Sections with cusps, the tips posed, and the loft at a cusp")
     svg.text((20, 26), f"A. Sections with cusps, seen along the body (all "
              f"{2 * CUSP_HALF_MM:g} mm across)", "klbl")  # fmt: skip
     a = CUSP_HALF_MM
@@ -1509,64 +1638,71 @@ def fig_cusp_tips(out: Path) -> Path:
     svg.text((20, 318), "Red dots: the cusps. At each, the two sides arrive along one line, so the "
              "tip has no angle and no thickness.", "gclbl")  # fmt: skip
 
-    svg.text((20, 362), "B. The star's right-hand tip, its height drawn 20 times its length, and "
-             "the three tips posed", "klbl")  # fmt: skip
-    view_mm = 3.2
-    d = np.linspace(0, view_mm, 400)
-    half = star_half_thickness_mm(d)
-    for cx, mode, title, lines in (
-        (30.0, "drawn", "1. The cusp as drawn", ("half-thickness ≈ d²/200 mm at",
-                                                 "d mm from the tip")),
-        (330.0, "open", "2. Opened (angle exaggerated)", ("the last 2 % of the side's",
-                                                          "parameter turned 1°: a 2° tip")),
-        (630.0, "cut", "3. Cut off (red flat)", (f"a flat {CUT_FLAT_MM:g} mm wide lies",
-                                                 f"{CUT_BACK_MM:.2f} mm back from the tip")),
-    ):  # fmt: skip
-        cy = 448.0
+    # ------------------------------------------------------------ B: the three alternatives
+    svg.text((20, 362), f"B. The three alternatives at the star's right-hand tip, the same extent "
+             f"in each (heights drawn {5:g} times lengths)", "klbl")  # fmt: skip
+    view_mm, sx, sy, cy = 13.0, 19.0, 95.0, 500.0
+    cases = (
+        (30.0, 0.0, 0.0, "ink", "1. The cusp as drawn", ("no tip parameters; the tip",
+                                                         "has no thickness and no angle")),
+        (330.0, 0.0, TIP_ALPHA_DEG, "green", "2. Minimum angle α",
+         (f"α = {TIP_ALPHA_DEG:g}°, transition L = {TIP_L_MM:g} mm;", "the tip is a point of angle α")),
+        (630.0, TIP_W_MM, TIP_ALPHA_DEG, "purple", "3. Minimum thickness w and angle α",
+         (f"w = {TIP_W_MM:g} mm, α = {TIP_ALPHA_DEG:g}°, L = {TIP_L_MM:g} mm;",
+          "a cap closes the tip, square to the axis")),
+    )  # fmt: skip
+    for cx, w_mm, alpha, cls, title, lines in cases:
 
-        def p(dd: float, y: float, cx: float = cx, cy: float = cy) -> tuple[float, float]:
-            return cx + 62 * (view_mm - dd), cy - 1240 * y
+        def at_b(d: float, y: float, cx: float = cx) -> tuple[float, float]:
+            return cx + sx * (view_mm - d), cy - sy * y
 
-        def both(ds: np.ndarray, ys: np.ndarray, cls: str) -> None:
-            svg.path([p(u, v) for u, v in zip(ds, ys, strict=True)], cls)
-            svg.path([p(u, -v) for u, v in zip(ds, ys, strict=True)], cls)
+        dd = np.linspace(0, view_mm, 400)
+        hh = star_half_thickness_mm(dd)
+        if w_mm or alpha:
+            for sgn in (1, -1):
+                svg.path([at_b(u, sgn * v) for u, v in zip(dd, hh, strict=True)], "ghost")
+        pts, _ = tip_outline_mm(w_mm, alpha, TIP_L_MM)
+        keep = pts[:, 0] <= view_mm
+        for sgn in (1, -1):
+            svg.path([at_b(u, sgn * v) for u, v in pts[keep]], f"{cls} thick")
+        svg.line(at_b(view_mm, 0), at_b(-0.3, 0), "axis")
+        svg.line(at_b(0, 0.95), at_b(0, -1.05), "rule")
+        svg.text((at_b(0, 0)[0] - 4, at_b(0, 0.95)[1] + 4), "extent", "lbl", "end")
+        if w_mm or alpha:
+            _, d_star, _ = wedge_tip_mm(STAR_SIDE_MM, w_mm, alpha, TIP_L_MM)
+            y_dim = -0.95
+            svg.line(at_b(d_star + TIP_L_MM / 2, y_dim), at_b(d_star - TIP_L_MM / 2, y_dim), "axis")
+            for e in (d_star - TIP_L_MM / 2, d_star + TIP_L_MM / 2):
+                svg.line(at_b(e, y_dim + 0.06), at_b(e, y_dim - 0.06), "axis")
+            svg.text((at_b(d_star, y_dim)[0], at_b(0, y_dim)[1] + 16), "L", "lbl", "middle")
+            h_star = float(star_half_thickness_mm(np.array([d_star]))[0])
+            svg.dot(at_b(d_star, h_star), "dotk", 3)
+            svg.text((at_b(d_star, h_star)[0] + 6, at_b(d_star, h_star)[1] - 8), "d*", "klbl")
+        if alpha:
+            svg.text(at_b(3.2, 0.5), f"faces at α/2 = {alpha / 2:g}°", "xlbl" if cls == "green"
+                     else "nclbl", "middle")  # fmt: skip
+        if w_mm:
+            svg.line(at_b(-0.15, w_mm / 2), at_b(-0.15, -w_mm / 2), "red")
+            svg.text(
+                (at_b(0, 0)[0] - 6, at_b(0, -w_mm / 2)[1] + 34), f"w = {w_mm:g} mm", "gclbl", "end"
+            )
+        svg.text((cx, cy + 128), title, "klbl")
+        svg.notes((cx, cy + 144), lines, step=16)
+    svg.notes((20, 692), (
+        "Gray dashes: the section as drawn. Each alternative's outline leaves the tip at the drawn "
+        "extent and rejoins",
+        "the section where the transition L ends; d* is where the section grows thicker than the "
+        "wedge. In 2 and 3",
+        "the thickness never falls below w and the angle between the sides never below α behind "
+        "the tip.",
+    ), step=16)  # fmt: skip
 
-        if mode == "drawn":
-            both(d, half, "ink thick")
-            svg.dot(p(0, 0), "hred", 3.5)
-            svg.line(p(view_mm, 0), p(0, 0), "ghost")
-        else:
-            back = CUT_BACK_MM if mode == "cut" else OPEN_BACK_MM
-            kept = d >= back
-            both(d[kept], half[kept], "ink thick")
-            both(d[~kept], half[~kept], "ghost")
-            if mode == "cut":
-                svg.line(p(back, CUT_FLAT_MM / 2), p(back, -CUT_FLAT_MM / 2), "red thick")
-            else:
-                # A cubic from the cut to the tip, its slope at the tip exaggerated from tan 1 deg.
-                s = np.linspace(0, 1, 100)
-                y0, m0, m1 = back**2 / 200, 0.012, back / 100
-                opened = (
-                    (s**3 - 2 * s**2 + s) * back * m0
-                    + (-2 * s**3 + 3 * s**2) * y0
-                    + (s**3 - s**2) * back * m1
-                )
-                both(s * back, opened, "ink thick")
-                svg.dot(p(0, 0), "hgreen", 3.5)
-            svg.line(p(back, -0.06), p(0, -0.06), "axis")
-            svg.text(((p(back, 0)[0] + p(0, 0)[0]) / 2, p(0, -0.06)[1] + 14), f"{back:.2f} mm",
-                     "lbl", "middle")  # fmt: skip
-        svg.text((cx, cy + 112), title, "klbl")
-        svg.notes((cx, cy + 128), lines, step=16)
-    end = float(2 * star_half_thickness_mm(np.array([view_mm]))[0])
-    svg.notes((20, 612), ("Gray dashes: the section as drawn, where an alternative changes it.",
-                          f"The view is {view_mm:g} mm long; at its left end the star is "
-                          f"{end:.2f} mm thick."), step=16)  # fmt: skip
-
+    # ------------------------------------------------------------ C: one direction at a cusp
     s = cusp_side_part_mm()
-    svg.text((20, 666), "C. Why one direction along the body cannot keep both sides' angles at a "
+    top = 760.0
+    svg.text((20, top), "C. Why one direction along the body cannot keep both sides' angles at a "
              "cusp", "klbl")  # fmt: skip
-    cx, cy = 150.0, 790.0
+    cx, cy = 150.0, top + 124
     svg.line((cx - 120, cy), (cx + 40, cy), "ghost")
     u = np.linspace(0, 120, 60)
     svg.path(np.c_[cx - 120 + u, cy - 0.004 * (120 - u) ** 2], "ink thick")
@@ -1579,7 +1715,7 @@ def fig_cusp_tips(out: Path) -> Path:
     svg.text((cx - 125, cy - 72), "side A", "klbl")
     svg.text((cx - 125, cy + 66), "side B", "klbl")
     svg.notes(
-        (340, 708),
+        (340, top + 42),
         ("Each side asks the across-body part p of the direction",
          "the tip leaves along to have its own part s along its normal:",
          "    p·n̂_A = s_A   and   p·n̂_B = s_B .",
@@ -1590,23 +1726,68 @@ def fig_cusp_tips(out: Path) -> Path:
          f"side A asks {s:.2f} mm, side B {-s:+.2f} mm, {2 * abs(s):.2f} mm apart."),
         step=18,
     )  # fmt: skip
-    g = Axes(svg, (110, 905, 750, 115), (180.0, 0.0), (0.0, 60.0))
-    for v in (0, 20, 40, 60):
-        g.line((180, v), (0, v), "rule")
-        svg.text((g.x(180) - 6, g.y(v) + 4), f"{v}", "lbl", "end")
-    for ang in (180, 150, 120, 90, 60, 30, 0):
-        svg.text((g.x(ang), g.bottom + 16), f"{ang}°", "lbl", "middle")
-    svg.text(((g.x(180) + g.x(0)) / 2, g.bottom + 32), "angle at the tip, α = 180° − φ (180°: no "
-             "point; 0°: a cusp)", "lbl", "middle")  # fmt: skip
-    svg.text((70, 884), "|p| / s = 1 / cos(φ/2) for a point that is not a cusp: the across-body "
-             "part grows without limit as the tip closes")  # fmt: skip
-    angles = np.linspace(179.9, 1.92, 600)
-    g.series(angles, 1 / np.sin(np.radians(angles) / 2), "ink thick")
-    for ang in (30, 10, 2):
-        v = 1 / math.sin(math.radians(ang) / 2)
-        svg.dot(g.at(ang, v), "dotk", 3.5)
-        svg.text((g.x(ang) - 10, g.y(v) + (-8 if ang == 30 else 4)), f"{v:.1f} at {ang}°", "klbl",
-                 "end")  # fmt: skip
+
+    # ------------------------------------------------------------ D: the cause of the wrong cuts
+    top = 990.0
+    svg.text((20, top), "D. The across part near the tip, against the section's half thickness "
+             f"(the star, ℓ = {CUSP_ELL_MM:g} mm, {CUSP_ANGLE_DEG:g}°)", "klbl")  # fmt: skip
+    g = Axes(svg, (110, top + 30, 330, 200), (0.01, 10.0), (1e-10, 1.0), x_log=True, y_log=True)
+    g.axes((0.01, 0.1, 1, 10), (1e-10, 1e-8, 1e-6, 1e-4, 1e-2, 1.0), "distance back from the tip (mm)",
+           "mm", grid=True, x_fmt=power_label, y_fmt=power_label)  # fmt: skip
+    uu = np.geomspace(1e-4, 0.1055, 400)  # to 10 mm back
+    dd = CUSP_HALF_MM - bezier_points(STAR_SIDE_MM, uu)[:, 0]
+    g.series(dd, star_half_thickness_mm(dd), "ink thick")
+    g.series(dd, np.abs(cusp_push_mm(uu, "linear")), "red thick")
+    g.series(dd, np.abs(cusp_push_mm(uu, "smoothstep")), "green thick")
+    g.end_label(10.0, float(star_half_thickness_mm(np.array([10.0]))[0]), "half thickness", "klbl",
+                8, 4)  # fmt: skip
+    g.end_label(0.012, float(np.abs(cusp_push_mm(np.array([1.2e-4]), "linear"))[0]),
+                "linear fade (today)", "gclbl", 4, -32)  # fmt: skip
+    g.end_label(0.4, float(np.abs(cusp_push_mm(np.array([4e-3]), "smoothstep"))[0]), "smoothstep",
+                "xlbl", 6, 14)  # fmt: skip
+    svg.notes((585, top + 40), (
+        "Near a cusp the section's half",
+        "thickness grows as the square of the",
+        "distance back, d²/200 mm. Today's rule",
+        "fades the across part in linearly, so",
+        "near the tip it is larger than the",
+        "section is thick: at 0.1 mm back, 87",
+        "times. The two sides, pushed toward",
+        "each other, cross in the span, and",
+        "FreeCAD cuts the solid wrongly without",
+        "a message. The smoothstep fade vanishes",
+        "as the cube of the distance, so it stays",
+        "below the half thickness: at 0.1 mm",
+        "back, 0.007 times.",
+    ), step=17)  # fmt: skip
+
+    # ------------------------------------------------------------ E: curvature along the outline
+    top = 1300.0
+    svg.text((20, top), "E. Curvature along each alternative's outline, from the tip back "
+             "(panel B's parameters)", "klbl")  # fmt: skip
+    g = Axes(svg, (110, top + 30, 560, 170), (0.0, 13.0), (-0.08, 0.02))
+    g.axes((0, 2, 4, 6, 8, 10, 12), (-0.08, -0.06, -0.04, -0.02, 0, 0.02),
+           "distance back from the tip (mm)", "curvature (1/mm)")  # fmt: skip
+    g.line((0, 0), (13, 0), "rule")
+    for w_mm, alpha, cls, name in ((0.0, 0.0, "ink", "1"), (0.0, TIP_ALPHA_DEG, "green", "2"),
+                                   (TIP_W_MM, TIP_ALPHA_DEG, "purple", "3")):  # fmt: skip
+        pts, kap = tip_outline_mm(w_mm, alpha, TIP_L_MM, per=400)
+        shown = (pts[:, 0] <= 13.0) & (kap <= 0.02)
+        g.series(pts[shown, 0], np.where(kap[shown] >= -0.08, kap[shown], np.nan), f"{cls} thick")
+        i = int(np.argmin(np.where(pts[:, 0] <= 13.0, kap, np.inf))) if name != "1" else 40
+        g.end_label(float(pts[i, 0]), float(kap[i]), name, "klbl", -4, 18 if name != "1" else 16)
+    cap_peak = float(tip_outline_mm(TIP_W_MM, TIP_ALPHA_DEG, TIP_L_MM, per=400)[1].max())
+    svg.notes((700, top + 50), (
+        "Every curve is continuous:",
+        "no step where a piece ends.",
+        "2 and 3 are straight (zero,",
+        "drawn over each other) along",
+        "the wedge's face, then bend",
+        "into the section.",
+        f"3's cap reaches {cap_peak:.1f} /mm",
+        f"within {TIP_W_MM / 2:g} mm of the tip,",
+        "off this scale.",
+    ), step=17)  # fmt: skip
     return svg.save(out, "cusp_tips.svg")
 
 

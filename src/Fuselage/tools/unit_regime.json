@@ -983,6 +983,10 @@
    "reason": "where along the worked example's span panel D reads the two sides' profiles",
    "unit": "mm"
   },
+  "draw_oml_layout_sections.STAR_SIDE_MM": {
+   "reason": "OQ-DES-OML75's star: one quarter's four poles, in mm as the document gives them",
+   "unit": "mm"
+  },
   "draw_oml_layout_sections.STRESS_TURN_DEG": {
    "reason": "the angle between the two faces' normals at the corner panel B draws, exaggerated to be seen",
    "unit": "deg"
@@ -4651,7 +4655,7 @@
    "reason": "page lengths, and chart ranges and label offsets in chord fractions, in a declared presentation module"
   },
   "draw_oml_layout_sections": {
-   "allowed": 151,
+   "allowed": 173,
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' units, in a declared presentation module"
   },
   "draw_oml_layout_spans": {
