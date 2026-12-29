@@ -2,7 +2,7 @@
 
   * `joint_crease.svg` (OQ-DES-OML76) -- the section across the body at the square station and
     21.7 mm from the circle, where it turns by 2.45° at a joint; and, around the outline, how the
-    push along the normal turns, as built and with each correction.
+    push along the normal turns, as built and by each alternative.
   * `crease_along_span.svg` (OQ-DES-OML76) -- a circle, a square set at an angle and a square,
     with the joints' lengthwise lines that crease, and the largest crease along the body.
   * `circle_spread.svg` (OQ-DES-OML77) -- a circle beside a square in three pieces, and the
@@ -131,25 +131,66 @@ def joint_cut_mm(fraction: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, f
     return a, b, a[-1], math.degrees(math.acos(min(1.0, cos)))
 
 
-def push_rate(at: np.ndarray, rule: str, s_over_r: float) -> np.ndarray:
+#: The powers k of the side correction drawn in the figure, tau being u^k (1 - u) from the joint:
+#: spread along the whole half side (the least k that adds no step in curvature at the side's
+#: middle), and kept close to the joint.
+SPREAD_K, CONCENTRATED_K = 3, 8
+
+
+def side_slopes() -> tuple[float, float]:
+    """The square's half side's reparameterization in the -10° body's first span, from its middle
+    to the joint: the polynomial's slopes at its two ends."""
+    b = loft.layout(crease_body(CREASE_ANGLES_DEG[0]), 0).b
+    first = b.pieces[0]
+    assert isinstance(b.pieces[1].segment, loft.sec.Arc) and first.psi is None
+    return b.end_slopes[0] if b.end_slopes else (1.0, 1.0)
+
+
+def push_rate(
+    at: np.ndarray,
+    s_over_r: float,
+    side_share: float | None,
+    k: int = 2,
+    slopes: tuple[float, float] = (1.0, 1.0),
+) -> np.ndarray:
     """How fast the station's push along the normal turns, per length of outline, along the
     outline's own direction. `at` runs from -1 at the middle of the half side through 0 at the
     joint to 0.5 at the middle of the corner, each piece by its own fraction of its length.
-    `rule` is "built", "corners" or "sides"."""
+
+    `side_share` is None for the loft as built; otherwise the share of the joint's rate the half
+    side's correction supplies, the corner's correction supplying the rest: 0 corrects on the
+    corner alone, 1 on the side alone. The side's part is u^k (1 - u) in the patch's parameter u,
+    which runs along the half side by the polynomial with `slopes` at the middle and the joint;
+    the corner's is the cubic in the arc's own rational parameter. Both are exact, so the rate is
+    read through the two reparameterizations, not in the length."""
     out = np.zeros_like(at)
     on_corner = at > 0
-    x = at[on_corner]
-    v = at[~on_corner] + 1
     out[on_corner] = -s_over_r
-    if rule == "corners":
-        out[on_corner] += s_over_r * (1 - 6 * x + 6 * x**2)
-    if rule == "sides":
-        out[~on_corner] = s_over_r * (2 * v - 3 * v**2)
+    if side_share is None:
+        return out
+    if side_share < 1.0:
+        # The corner's part, (1 - 6t + 6t^2) in the arc's parameter t, over the arc's speed in t.
+        turn = math.pi / 2
+        t = np.array([arc_parameter(float(x) * turn, turn) for x in at[on_corner]])
+        tk = math.tan(turn / 4)
+        speed_ratio = (1 + (tk * (2 * t - 1)) ** 2) / (1 + tk**2)
+        out[on_corner] += (1 - side_share) * s_over_r * (1 - 6 * t + 6 * t**2) * speed_ratio
+    if side_share > 0.0:
+        r = loft.reparameterization(*slopes)
+        dr = len(r) - 1
+        dr_coeffs = dr * np.diff(r)
+        v = at[~on_corner] + 1
+        grid = np.linspace(0.0, 1.0, 4001)
+        r_grid = np.array([float(loft.bernstein_eval(r, g)) for g in grid])
+        u = np.interp(v, r_grid, grid)
+        r_dot = np.array([float(loft.bernstein_eval(dr_coeffs, x)) for x in u])
+        g_dot = k * u ** (k - 1) * (1 - u) - u**k
+        out[~on_corner] = side_share * s_over_r * g_dot * slopes[1] / r_dot
     return out
 
 
 def fig_joint_crease(out: Path) -> Path:
-    svg = _page(900, 1010, "The crease at a rounded rectangle's joint, and the two corrections")
+    svg = _page(900, 1380, "The crease at a rounded rectangle's joint, and each alternative")
     svg.notes((20, 22), (
         "The body: an 85 mm circle; 50 mm on, a 100 mm square with 10 mm corner arcs, whose sides "
         "leave it at -10°;",
@@ -207,22 +248,35 @@ def fig_joint_crease(out: Path) -> Path:
              "surface's leaving direction turns", "klbl")  # fmt: skip
     xi = np.linspace(-1.0, 0.5, 1501)
     rate = f"{-s_over_r:.3f}"
+    slopes = side_slopes()
     rows = (
-        ("built", "red", "gclbl",
-         (f"The loft as built. The rate jumps from 0 to {rate} at the joint, where the straight "
-          "side meets the arc;",
-          "between the stations this jump bends the surface sharply along the body: the crease "
+        (None, 2, "red", "gclbl",
+         ("Alternative 1, the crease kept: the loft as built. The rate jumps from 0 to "
+          f"{rate} at the joint,",
+          "where the straight side meets the arc; between the stations this jump is the crease "
           "of panel B.")),
-        ("corners", "teal", "plbl",
-         ("Alternative 1, a correction added on the corner arc. The rate now starts from 0 at "
-          "the joint:",
-          "it no longer jumps, and the surface has no crease.")),
-        ("sides", "green", "xlbl",
-         (f"Alternative 2, a correction added on the straight side. The rate now reaches {rate} "
-          "at the joint:",
-          "it no longer jumps, and the surface has no crease.")),
+        (0.0, 2, "teal", "plbl",
+         ("Alternative 2, a correction on the corner arc. The arc's rate now starts from 0 at "
+          "the joint,",
+          "which is the side's rate there, so the rate no longer jumps and the surface has no "
+          "crease.")),
+        (1.0, SPREAD_K, "green", "xlbl",
+         ("Alternative 3, a correction spread along the straight side. Its rate reaches "
+          f"{rate} at the joint,",
+          "which is the arc's rate there, so the rate no longer jumps and the surface has no "
+          "crease.")),
+        (1.0, CONCENTRATED_K, "purple", "nclbl",
+         ("Alternative 4, the same as 3 but kept close to the joint (the power k of the text "
+          f"is {CONCENTRATED_K}, against",
+          f"{SPREAD_K} for alternative 3). The rate still meets {rate} at the joint, but most of "
+          "the side keeps a rate near 0.")),
+        (0.5, SPREAD_K, "ink", "klbl",
+         ("Alternative 5, the correction split, half on the side and half on the arc. The two "
+          "rates meet",
+          f"halfway, at {-s_over_r / 2:.3f}, so the rate no longer jumps and the surface has no "
+          "crease.")),
     )  # fmt: skip
-    for j, (rule, cls, lbl, name) in enumerate(rows):
+    for j, (share, k, cls, lbl, name) in enumerate(rows):
         y0 = top + 22 + 120 * j
         svg.notes((40, y0 + 8), name, lbl, step=15)
         g = Axes(svg, (110, y0 + 36, 600, 60), (-1.0, 0.5), (-0.4, 1.4))
@@ -230,12 +284,12 @@ def fig_joint_crease(out: Path) -> Path:
         g.line((0, -0.4), (0, 1.4), "rule")
         svg.text((g.x(0.0) + 6, g.top + 10), "joint", "lbl")
         g.level(0.0, "axis")
-        g.series(xi, push_rate(xi, rule, s_over_r), f"{cls} thick")
+        g.series(xi, push_rate(xi, s_over_r, share, k, slopes), f"{cls} thick")
         svg.text((100, g.y(-s_over_r) + 4), rate, "lbl", "end")
         svg.text((100, g.y(0) + 4), "0", "lbl", "end")
         svg.text((g.right + 8, g.y(-s_over_r) + 4), "mm per mm of outline", "lbl")
-    for x, label, anchor in ((-1.0, "middle of the straight side, 40 mm from the joint", "start"),
-                             (0.5, "middle of the arc, 7.85 mm past the joint", "end")):  # fmt: skip
+    for x, label, anchor in ((-1.0, "side's middle, 40 mm from the joint", "start"),
+                             (0.5, "arc's middle, 7.85 mm past the joint", "end")):  # fmt: skip
         svg.text((g.x(x), g.bottom + 16), label, "lbl", anchor)
     svg.notes((20, g.bottom + 46), (
         "What is plotted. At every point of the square's outline the surface leaves the station "
@@ -254,6 +308,15 @@ def fig_joint_crease(out: Path) -> Path:
         "jump. The side and",
         "the arc are each drawn by their own fraction of their length, so the arc is drawn at "
         "about 2.5 times the side's scale.",
+        "Each correction is drawn exactly as the loft would build it: in the patch's own "
+        "parameter around the body,",
+        "read back into length along the outline. Alternatives 6 and 7 have no row of their own. "
+        "Alternative 6 is",
+        "alternative 5 with the share found for each span. Alternative 7 adds one of the "
+        "corrections 2 to 6 only at",
+        "joints where the next station's outline is not parallel to this one's, so at each joint "
+        "it draws either as",
+        "row 1 or as the correction chosen.",
     ), step=16)  # fmt: skip
     return svg.save(out, "joint_crease.svg")
 

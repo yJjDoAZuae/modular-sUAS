@@ -1,0 +1,89 @@
+body,alternative,share on the side,k,"largest crease along a joint, deg",degree around,"tightest section curvature, 1/mm","tightest bend along the outline on a straight side between the stations, 1/mm","distance from the surface as built, mm","curvature jump across a side's middle between the stations, 1/mm","curvature step across a station stated curvature continuous, 1/mm",in FreeCAD
+"85 mm circle, 100 mm square set at -10 deg","1, the crease kept (as built)",,,1.95e+00,9,0.1000,2.33e-02,0.00000,1.0e-09,-,one valid closed solid
+"85 mm circle, 100 mm square set at -10 deg","2, on the corner arcs",0.0,,1.21e-06,9,0.1000,2.33e-02,0.02288,1.0e-09,-,one valid closed solid
+"85 mm circle, 100 mm square set at -10 deg","on the half sides, k = 2 (excluded: steps in curvature at a side's middle)",1.0,2,1.21e-06,9,0.1000,2.32e-02,0.11969,1.0e-09,-,one valid closed solid
+"85 mm circle, 100 mm square set at -10 deg","3, on the half sides, spread (k = 3)",1.0,3,1.21e-06,10,0.1000,2.32e-02,0.08990,8.2e-10,-,one valid closed solid
+"85 mm circle, 100 mm square set at -10 deg","4, on the half sides, near the joint (k = 4)",1.0,4,1.21e-06,11,0.1000,2.32e-02,0.07397,1.7e-09,-,one valid closed solid
+"85 mm circle, 100 mm square set at -10 deg","4, on the half sides, near the joint (k = 8)",1.0,8,1.48e-06,15,0.1000,2.32e-02,0.03866,1.1e-09,-,one valid closed solid
+"85 mm circle, 100 mm square set at -10 deg","on the half sides, k = 2, written in length (not used: raises the degree)",1.0,2,1.21e-06,15,0.1000,2.32e-02,0.13015,1.1e-09,-,not built
+"85 mm circle, 100 mm square set at -10 deg","5, split, a quarter on the side",0.25,3,1.21e-06,10,0.1000,2.32e-02,0.02255,8.2e-10,-,one valid closed solid
+"85 mm circle, 100 mm square set at -10 deg","5, split, half on the side",0.5,3,1.48e-06,10,0.1000,2.32e-02,0.04505,8.2e-10,-,one valid closed solid
+"85 mm circle, 100 mm square set at -10 deg","5, split, three quarters on the side",0.75,3,1.21e-06,10,0.1000,2.32e-02,0.06750,8.2e-10,-,one valid closed solid
+"85 mm circle, 100 mm square set at -10 deg","6, split by the share that moves the surface least",0.203,3,1.21e-06,10,0.1000,-,0.01832,8.2e-10,-,not built
+"the same, square set at -30 deg","1, the crease kept (as built)",,,4.44e+00,9,0.1000,2.32e-02,0.00000,2.0e-09,-,one valid closed solid
+"the same, square set at -30 deg","2, on the corner arcs",0.0,,1.21e-06,9,0.1000,2.32e-02,0.05092,2.0e-09,-,one valid closed solid
+"the same, square set at -30 deg","on the half sides, k = 2 (excluded: steps in curvature at a side's middle)",1.0,2,1.21e-06,9,0.1000,2.32e-02,0.32268,2.0e-09,-,one valid closed solid
+"the same, square set at -30 deg","3, on the half sides, spread (k = 3)",1.0,3,1.48e-06,10,0.1000,2.32e-02,0.24313,7.6e-10,-,one valid closed solid
+"the same, square set at -30 deg","4, on the half sides, near the joint (k = 4)",1.0,4,1.48e-06,11,0.1000,2.32e-02,0.20130,1.2e-09,-,one valid closed solid
+"the same, square set at -30 deg","4, on the half sides, near the joint (k = 8)",1.0,8,1.21e-06,15,0.1000,2.33e-02,0.10567,1.4e-09,-,one valid closed solid
+"the same, square set at -30 deg","on the half sides, k = 2, written in length (not used: raises the degree)",1.0,2,1.21e-06,15,0.1000,2.33e-02,0.35050,1.4e-09,-,not built
+"the same, square set at -30 deg","5, split, a quarter on the side",0.25,3,1.21e-06,10,0.1000,2.31e-02,0.06140,7.6e-10,-,one valid closed solid
+"the same, square set at -30 deg","5, split, half on the side",0.5,3,1.21e-06,10,0.1000,2.31e-02,0.12239,7.6e-10,-,one valid closed solid
+"the same, square set at -30 deg","5, split, three quarters on the side",0.75,3,1.21e-06,10,0.1000,2.32e-02,0.18297,7.6e-10,-,one valid closed solid
+"the same, square set at -30 deg","6, split by the share that moves the surface least",0.173,3,1.48e-06,10,0.1000,-,0.04255,7.6e-10,-,not built
+"85 mm circle, 100 mm square with curvature 0.5","1, the crease kept (as built)",,,6.62e-01,9,0.1000,2.33e-02,0.00000,1.1e-09,-,one valid closed solid
+"85 mm circle, 100 mm square with curvature 0.5","2, on the corner arcs",0.0,,1.21e-06,9,0.1000,2.33e-02,0.00787,1.1e-09,-,one valid closed solid
+"85 mm circle, 100 mm square with curvature 0.5","on the half sides, k = 2 (excluded: steps in curvature at a side's middle)",1.0,2,1.21e-06,9,0.1000,2.31e-02,0.03803,1.1e-09,-,one valid closed solid
+"85 mm circle, 100 mm square with curvature 0.5","3, on the half sides, spread (k = 3)",1.0,3,1.21e-06,10,0.1000,2.32e-02,0.02853,6.5e-10,-,one valid closed solid
+"85 mm circle, 100 mm square with curvature 0.5","4, on the half sides, near the joint (k = 4)",1.0,4,1.21e-06,11,0.1000,2.32e-02,0.02346,2.1e-09,-,one valid closed solid
+"85 mm circle, 100 mm square with curvature 0.5","4, on the half sides, near the joint (k = 8)",1.0,8,1.21e-06,15,0.1000,2.32e-02,0.01225,1.0e-09,-,one valid closed solid
+"85 mm circle, 100 mm square with curvature 0.5","on the half sides, k = 2, written in length (not used: raises the degree)",1.0,2,1.48e-06,15,0.1000,2.31e-02,0.04137,1.0e-09,-,not built
+"85 mm circle, 100 mm square with curvature 0.5","5, split, a quarter on the side",0.25,3,1.21e-06,10,0.1000,2.32e-02,0.00714,6.5e-10,-,one valid closed solid
+"85 mm circle, 100 mm square with curvature 0.5","5, split, half on the side",0.5,3,1.21e-06,10,0.1000,2.32e-02,0.01428,6.5e-10,-,one valid closed solid
+"85 mm circle, 100 mm square with curvature 0.5","5, split, three quarters on the side",0.75,3,1.21e-06,10,0.1000,2.32e-02,0.02141,6.5e-10,-,one valid closed solid
+"85 mm circle, 100 mm square with curvature 0.5","6, split by the share that moves the surface least",0.216,3,1.48e-06,10,0.1000,-,0.00617,6.5e-10,-,not built
+"100 mm square, keystoned rectangle set at -10 deg","1, the crease kept (as built)",,,1.54e+00,4,0.1000,9.03e-03,0.00000,1.9e-03,-,one valid closed solid
+"100 mm square, keystoned rectangle set at -10 deg","2, on the corner arcs",0.0,,1.48e-06,7,0.1054,9.03e-03,0.02845,1.9e-03,-,one valid closed solid
+"100 mm square, keystoned rectangle set at -10 deg","on the half sides, k = 2 (excluded: steps in curvature at a side's middle)",1.0,2,1.48e-06,6,0.1000,1.09e-02,0.16676,4.9e-03,-,one valid closed solid
+"100 mm square, keystoned rectangle set at -10 deg","3, on the half sides, spread (k = 3)",1.0,3,1.21e-06,8,0.1000,1.23e-02,0.11114,1.9e-03,-,one valid closed solid
+"100 mm square, keystoned rectangle set at -10 deg","4, on the half sides, near the joint (k = 4)",1.0,4,1.21e-06,10,0.1000,1.37e-02,0.08320,1.9e-03,-,one valid closed solid
+"100 mm square, keystoned rectangle set at -10 deg","4, on the half sides, near the joint (k = 8)",1.0,8,1.21e-06,18,0.1000,1.91e-02,0.03910,1.9e-03,-,one valid closed solid
+"100 mm square, keystoned rectangle set at -10 deg","on the half sides, k = 2, written in length (not used: raises the degree)",1.0,2,1.21e-06,9,0.1000,1.17e-02,0.16854,5.1e-03,-,not built
+"100 mm square, keystoned rectangle set at -10 deg","5, split, a quarter on the side",0.25,3,1.48e-06,8,0.1024,9.95e-03,0.02763,1.9e-03,-,one valid closed solid
+"100 mm square, keystoned rectangle set at -10 deg","5, split, half on the side",0.5,3,1.21e-06,8,0.1003,1.09e-02,0.05537,1.9e-03,-,one valid closed solid
+"100 mm square, keystoned rectangle set at -10 deg","5, split, three quarters on the side",0.75,3,1.21e-06,8,0.1000,1.17e-02,0.08320,1.9e-03,-,one valid closed solid
+"100 mm square, keystoned rectangle set at -10 deg","6, split by the share that moves the surface least",0.204,3,1.21e-06,8,0.1029,-,0.02278,1.9e-03,-,not built
+"square set at -10 deg, blank circle, square","1, the crease kept (as built)",,,4.85e+00,9,0.1195,2.26e-02,0.00000,1.0e-09,4.2e-09,one valid closed solid
+"square set at -10 deg, blank circle, square","2, on the corner arcs",0.0,,1.48e-06,9,0.1342,2.26e-02,0.05904,1.0e-09,4.3e-09,one valid closed solid
+"square set at -10 deg, blank circle, square","on the half sides, k = 2 (excluded: steps in curvature at a side's middle)",1.0,2,1.48e-06,9,0.1195,3.81e-02,0.22238,1.0e-09,4.2e-09,one valid closed solid
+"square set at -10 deg, blank circle, square","3, on the half sides, spread (k = 3)",1.0,3,1.48e-06,10,0.1195,4.52e-02,0.16635,1.1e-09,4.2e-09,one valid closed solid
+"square set at -10 deg, blank circle, square","4, on the half sides, near the joint (k = 4)",1.0,4,1.48e-06,11,0.1195,5.20e-02,0.13686,1.1e-09,4.2e-09,one valid closed solid
+"square set at -10 deg, blank circle, square","4, on the half sides, near the joint (k = 8)",1.0,8,1.48e-06,15,0.1195,7.64e-02,0.07130,1.1e-09,4.2e-09,one valid closed solid
+"square set at -10 deg, blank circle, square","on the half sides, k = 2, written in length (not used: raises the degree)",1.0,2,1.48e-06,15,0.1195,3.51e-02,0.24216,1.1e-09,4.2e-09,not built
+"square set at -10 deg, blank circle, square","5, split, a quarter on the side",0.25,3,1.48e-06,10,0.1288,2.49e-02,0.04419,1.1e-09,-,one valid closed solid
+"square set at -10 deg, blank circle, square","5, split, half on the side",0.5,3,1.48e-06,10,0.1254,2.89e-02,0.08285,1.1e-09,-,one valid closed solid
+"square set at -10 deg, blank circle, square","5, split, three quarters on the side",0.75,3,1.48e-06,10,0.1204,3.54e-02,0.12452,1.1e-09,-,one valid closed solid
+"square set at -10 deg, blank circle, square","6, split by the share that moves the surface least",0.262,3,1.48e-06,10,0.1286,-,0.04348,1.1e-09,-,not built
+today's tail,"1, the crease kept (as built)",,,1.48e-06,9,0.1190,1.46e-10,0.00000,9.3e-09,-,one valid closed solid
+today's tail,"2, on the corner arcs",0.0,,1.21e-06,9,0.1260,1.46e-10,0.13266,9.3e-09,-,one valid closed solid
+today's tail,"on the half sides, k = 2 (excluded: steps in curvature at a side's middle)",1.0,2,1.48e-06,9,0.1190,7.20e-10,0.00000,2.8e-08,-,one valid closed solid
+today's tail,"3, on the half sides, spread (k = 3)",1.0,3,1.21e-06,10,0.1190,4.22e-10,0.00000,1.7e-08,-,one valid closed solid
+today's tail,"4, on the half sides, near the joint (k = 4)",1.0,4,1.21e-06,11,0.1190,2.26e-10,0.00000,1.7e-08,-,one valid closed solid
+today's tail,"4, on the half sides, near the joint (k = 8)",1.0,8,1.21e-06,18,0.1190,1.87e-10,0.00000,9.3e-09,-,one valid closed solid
+today's tail,"on the half sides, k = 2, written in length (not used: raises the degree)",1.0,2,1.48e-06,18,0.1190,1.92e-10,0.00000,9.3e-09,-,not built
+today's tail,"5, split, a quarter on the side",0.25,3,1.21e-06,10,0.1234,1.80e-10,0.10034,1.7e-08,-,one valid closed solid
+today's tail,"5, split, half on the side",0.5,3,1.21e-06,10,0.1210,2.30e-10,0.06745,1.7e-08,-,one valid closed solid
+today's tail,"5, split, three quarters on the side",0.75,3,1.21e-06,10,0.1199,3.04e-10,0.03439,1.7e-08,-,one valid closed solid
+today's tail,"6, split by the share that moves the surface least",1.0,3,1.21e-06,10,0.1190,-,0.00000,1.7e-08,-,not built
+"circle, square set at -10 deg (C2), keystoned rectangle","1, the crease kept (as built)",,,1.95e+00,9,0.1246,2.33e-02,0.00000,1.9e-03,2.0e-07,one valid closed solid
+"circle, square set at -10 deg (C2), keystoned rectangle","2, on the corner arcs",0.0,,1.48e-06,9,0.1380,2.33e-02,0.03687,1.9e-03,2.0e-07,one valid closed solid
+"circle, square set at -10 deg (C2), keystoned rectangle","on the half sides, k = 2 (excluded: steps in curvature at a side's middle)",1.0,2,1.21e-06,9,0.1246,2.32e-02,0.18146,5.1e-03,2.0e-07,one valid closed solid
+"circle, square set at -10 deg (C2), keystoned rectangle","3, on the half sides, spread (k = 3)",1.0,3,1.21e-06,10,0.1246,2.32e-02,0.12303,1.9e-03,2.0e-07,one valid closed solid
+"circle, square set at -10 deg (C2), keystoned rectangle","4, on the half sides, near the joint (k = 4)",1.0,4,1.21e-06,11,0.1246,2.35e-02,0.09243,1.9e-03,2.0e-07,one valid closed solid
+"circle, square set at -10 deg (C2), keystoned rectangle","4, on the half sides, near the joint (k = 8)",1.0,8,1.48e-06,18,0.1246,3.14e-02,0.04471,1.9e-03,2.0e-07,one valid closed solid
+"circle, square set at -10 deg (C2), keystoned rectangle","on the half sides, k = 2, written in length (not used: raises the degree)",1.0,2,1.21e-06,15,0.1246,2.32e-02,0.17505,5.7e-03,2.0e-07,not built
+"circle, square set at -10 deg (C2), keystoned rectangle","5, split, a quarter on the side",0.25,3,1.48e-06,10,0.1347,2.32e-02,0.03091,1.9e-03,-,one valid closed solid
+"circle, square set at -10 deg (C2), keystoned rectangle","5, split, half on the side",0.5,3,1.48e-06,10,0.1304,2.32e-02,0.06172,1.9e-03,-,one valid closed solid
+"circle, square set at -10 deg (C2), keystoned rectangle","5, split, three quarters on the side",0.75,3,1.48e-06,10,0.1273,2.32e-02,0.09243,1.9e-03,-,one valid closed solid
+"circle, square set at -10 deg (C2), keystoned rectangle","6, split by the share that moves the surface least",0.231,3,1.21e-06,10,0.1349,-,0.02859,1.9e-03,-,not built
+"circle, square set at -10 deg (C2), smaller square","1, the crease kept (as built)",,,1.95e+00,9,0.1206,2.33e-02,0.00000,2.2e-09,8.3e-08,one valid closed solid
+"circle, square set at -10 deg (C2), smaller square","2, on the corner arcs",0.0,,1.48e-06,9,0.1219,2.33e-02,0.02288,2.2e-09,8.1e-08,one valid closed solid
+"circle, square set at -10 deg (C2), smaller square","on the half sides, k = 2 (excluded: steps in curvature at a side's middle)",1.0,2,1.21e-06,9,0.1206,2.32e-02,0.11969,2.0e-09,8.3e-08,one valid closed solid
+"circle, square set at -10 deg (C2), smaller square","3, on the half sides, spread (k = 3)",1.0,3,1.21e-06,10,0.1206,2.32e-02,0.08990,1.4e-09,8.3e-08,one valid closed solid
+"circle, square set at -10 deg (C2), smaller square","4, on the half sides, near the joint (k = 4)",1.0,4,1.48e-06,11,0.1206,2.32e-02,0.07397,1.7e-09,8.3e-08,one valid closed solid
+"circle, square set at -10 deg (C2), smaller square","4, on the half sides, near the joint (k = 8)",1.0,8,1.48e-06,18,0.1206,2.32e-02,0.03866,1.1e-09,8.3e-08,one valid closed solid
+"circle, square set at -10 deg (C2), smaller square","on the half sides, k = 2, written in length (not used: raises the degree)",1.0,2,1.48e-06,15,0.1206,2.32e-02,0.13015,1.7e-09,8.3e-08,not built
+"circle, square set at -10 deg (C2), smaller square","5, split, a quarter on the side",0.25,3,1.21e-06,10,0.1214,2.32e-02,0.02255,1.4e-09,-,one valid closed solid
+"circle, square set at -10 deg (C2), smaller square","5, split, half on the side",0.5,3,1.48e-06,10,0.1209,2.32e-02,0.04505,1.4e-09,-,one valid closed solid
+"circle, square set at -10 deg (C2), smaller square","5, split, three quarters on the side",0.75,3,1.21e-06,10,0.1207,2.32e-02,0.06750,1.4e-09,-,one valid closed solid
+"circle, square set at -10 deg (C2), smaller square","6, split by the share that moves the surface least",0.203,3,1.21e-06,10,0.1215,-,0.01832,1.4e-09,-,not built

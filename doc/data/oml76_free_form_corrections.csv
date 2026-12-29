@@ -1,0 +1,73 @@
+body,alternative,share on the flatter side,k,"largest crease along a joint, deg",degree around,"tightest section curvature, 1/mm","distance from the surface as built, mm",in FreeCAD
+"hermite_spline, angle -10, to the same, narrower","1, the crease kept (as built)",,,8.73e-01,8,0.1497,0.00000,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower","2, on the more sharply curved side",0.0,,1.48e-06,8,0.1464,0.04863,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower","on the flatter side, k = 2",1.0,2,1.21e-06,8,0.1497,0.04547,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower","3, on the flatter side, spread (k = 3)",1.0,3,1.21e-06,9,0.1497,0.03473,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower","4, on the flatter side, near the joint (k = 8)",1.0,8,1.21e-06,14,0.1497,0.01346,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower","5, split, half on the flatter side",0.5,3,1.21e-06,9,0.1486,0.01713,one valid closed solid
+"hermite_spline, angle -10, to the same","1, the crease kept (as built)",,,1.21e-06,8,0.1617,0.00000,one valid closed solid
+"hermite_spline, angle -10, to the same","2, on the more sharply curved side",0.0,,1.21e-06,8,0.1554,0.00970,one valid closed solid
+"hermite_spline, angle -10, to the same","on the flatter side, k = 2",1.0,2,1.21e-06,8,0.1616,0.00447,one valid closed solid
+"hermite_spline, angle -10, to the same","3, on the flatter side, spread (k = 3)",1.0,3,1.48e-06,9,0.1616,0.00344,one valid closed solid
+"hermite_spline, angle -10, to the same","4, on the flatter side, near the joint (k = 8)",1.0,8,1.48e-06,14,0.1617,0.00113,one valid closed solid
+"hermite_spline, angle -10, to the same","5, split, half on the flatter side",0.5,3,1.21e-06,9,0.1590,0.00299,one valid closed solid
+"hermite_spline, angle -30, to the same, narrower","1, the crease kept (as built)",,2,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same, narrower","2, on the more sharply curved side",0.0,,1.21e-06,8,2.1470,0.50347,one valid closed solid
+"hermite_spline, angle -30, to the same, narrower","on the flatter side, k = 2",1.0,2,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same, narrower","3, on the flatter side, spread (k = 3)",1.0,3,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same, narrower","4, on the flatter side, near the joint (k = 8)",1.0,8,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same, narrower","5, split, half on the flatter side",0.5,3,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same","1, the crease kept (as built)",,2,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same","2, on the more sharply curved side",0.0,,1.21e-06,8,2.2214,0.47394,one valid closed solid
+"hermite_spline, angle -30, to the same","on the flatter side, k = 2",1.0,2,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same","3, on the flatter side, spread (k = 3)",1.0,3,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same","4, on the flatter side, near the joint (k = 8)",1.0,8,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same","5, split, half on the flatter side",0.5,3,1.21e-06,9,3.1637,0.21227,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower","1, the crease kept (as built)",,,5.61e-01,8,0.1389,0.00000,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower","2, on the more sharply curved side",0.0,,1.21e-06,8,0.1367,0.03718,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower","on the flatter side, k = 2",1.0,2,1.21e-06,8,0.1389,0.03400,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower","3, on the flatter side, spread (k = 3)",1.0,3,1.48e-06,9,0.1389,0.02602,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower","4, on the flatter side, near the joint (k = 8)",1.0,8,1.48e-06,14,0.1389,0.01001,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower","5, split, half on the flatter side",0.5,3,1.21e-06,9,0.1381,0.01287,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same","1, the crease kept (as built)",,,1.21e-06,8,0.1457,0.00000,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same","2, on the more sharply curved side",0.0,,1.21e-06,8,0.1419,0.00609,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same","on the flatter side, k = 2",1.0,2,1.21e-06,8,0.1457,0.00297,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same","3, on the flatter side, spread (k = 3)",1.0,3,1.21e-06,9,0.1457,0.00227,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same","4, on the flatter side, near the joint (k = 8)",1.0,8,1.21e-06,14,0.1457,0.00074,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same","5, split, half on the flatter side",0.5,3,1.21e-06,9,0.1441,0.00187,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower","1, the crease kept (as built)",,,1.21e-06,8,0.1461,0.00000,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower","2, on the more sharply curved side",0.0,,1.21e-06,8,0.1369,0.09518,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower","on the flatter side, k = 2",1.0,2,1.21e-06,8,0.1461,0.17496,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower","3, on the flatter side, spread (k = 3)",1.0,3,1.21e-06,9,0.1461,0.12633,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower","4, on the flatter side, near the joint (k = 8)",1.0,8,1.21e-06,14,0.1461,0.04146,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower","5, split, half on the flatter side",0.5,3,1.48e-06,9,0.1414,0.06335,one valid closed solid
+"bezier_spline, angle -10, to the same","1, the crease kept (as built)",,,1.21e-06,8,0.1555,0.00000,one valid closed solid
+"bezier_spline, angle -10, to the same","2, on the more sharply curved side",0.0,,1.21e-06,8,0.1438,0.01773,one valid closed solid
+"bezier_spline, angle -10, to the same","on the flatter side, k = 2",1.0,2,1.21e-06,8,0.1555,0.04562,one valid closed solid
+"bezier_spline, angle -10, to the same","3, on the flatter side, spread (k = 3)",1.0,3,1.21e-06,9,0.1555,0.02870,one valid closed solid
+"bezier_spline, angle -10, to the same","4, on the flatter side, near the joint (k = 8)",1.0,8,1.21e-06,14,0.1555,0.00553,one valid closed solid
+"bezier_spline, angle -10, to the same","5, split, half on the flatter side",0.5,3,1.48e-06,9,0.1495,0.00911,one valid closed solid
+"bezier_spline, angle -30, to the same, narrower","1, the crease kept (as built)",,2,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower","2, on the more sharply curved side",0.0,,1.48e-06,8,0.2785,0.28240,one valid closed solid
+"bezier_spline, angle -30, to the same, narrower","on the flatter side, k = 2",1.0,2,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower","3, on the flatter side, spread (k = 3)",1.0,3,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower","4, on the flatter side, near the joint (k = 8)",1.0,8,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower","5, split, half on the flatter side",0.5,3,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same","1, the crease kept (as built)",,2,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same","2, on the more sharply curved side",0.0,,1.21e-06,8,0.3459,0.18964,one valid closed solid
+"bezier_spline, angle -30, to the same","on the flatter side, k = 2",1.0,2,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same","3, on the flatter side, spread (k = 3)",1.0,3,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same","4, on the flatter side, near the joint (k = 8)",1.0,8,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same","5, split, half on the flatter side",0.5,3,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower","1, the crease kept (as built)",,,1.21e-06,8,0.1363,0.00000,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower","2, on the more sharply curved side",0.0,,1.48e-06,8,0.1298,0.07344,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower","on the flatter side, k = 2",1.0,2,1.48e-06,8,0.1363,0.12636,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower","3, on the flatter side, spread (k = 3)",1.0,3,1.48e-06,9,0.1363,0.09196,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower","4, on the flatter side, near the joint (k = 8)",1.0,8,1.48e-06,14,0.1363,0.03020,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower","5, split, half on the flatter side",0.5,3,1.48e-06,9,0.1331,0.04665,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same","1, the crease kept (as built)",,,1.48e-06,8,0.1419,0.00000,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same","2, on the more sharply curved side",0.0,,1.48e-06,8,0.1343,0.01166,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same","on the flatter side, k = 2",1.0,2,1.21e-06,8,0.1419,0.02998,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same","3, on the flatter side, spread (k = 3)",1.0,3,1.21e-06,9,0.1419,0.01853,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same","4, on the flatter side, near the joint (k = 8)",1.0,8,1.21e-06,14,0.1419,0.00348,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same","5, split, half on the flatter side",0.5,3,1.21e-06,9,0.1381,0.00602,one valid closed solid

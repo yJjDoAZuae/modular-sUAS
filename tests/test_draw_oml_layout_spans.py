@@ -31,19 +31,22 @@ def test_joint_cut_smooth_at_the_station_and_turned_between():
     assert a[-1] == pytest.approx(b[0], abs=1e-9)
 
 
-@pytest.mark.parametrize("rule", ["corners", "sides"])
-def test_push_rate_corrections_are_continuous_at_the_joint(rule):
+@pytest.mark.parametrize(("share", "k"), [(0.0, 2), (1.0, 3), (1.0, 8), (0.5, 3)])
+def test_push_rate_corrections_are_continuous_at_the_joint(share, k):
     s_over_r = 50 * math.sin(math.radians(-10.0)) / 10.0
+    slopes = ds.side_slopes()
     e = 1e-9
-    built = ds.push_rate(np.array([-e, e]), "built", s_over_r)
+    built = ds.push_rate(np.array([-e, e]), s_over_r, None)
     assert built[1] - built[0] == pytest.approx(-s_over_r)  # the step that creases: 0.868
-    fixed = ds.push_rate(np.array([-e, e]), rule, s_over_r)
-    assert fixed[1] - fixed[0] == pytest.approx(0.0, abs=1e-7)
-    # Neither correction changes the rate where it is not added: the corner's own rate at its
-    # middle for a side correction, zero at the half side's middle for a corner correction.
-    middle = ds.push_rate(np.array([-1.0, 0.5]), rule, s_over_r)
+    fixed = ds.push_rate(np.array([-e, e]), s_over_r, share, k, slopes)
+    assert fixed[1] - fixed[0] == pytest.approx(0.0, abs=1e-6)
+    # The side supplies its share of the corner's rate at the joint.
+    assert fixed[0] == pytest.approx(-share * s_over_r, abs=1e-6)
+    # No correction changes the rate where it is not added: zero at the half side's middle, and
+    # the corner's own rate at its middle for a side correction.
+    middle = ds.push_rate(np.array([-1.0, 0.5]), s_over_r, share, k, slopes)
     assert middle[0] == pytest.approx(0.0, abs=1e-12)
-    if rule == "sides":
+    if share == 1.0:
         assert middle[1] == pytest.approx(-s_over_r)
 
 

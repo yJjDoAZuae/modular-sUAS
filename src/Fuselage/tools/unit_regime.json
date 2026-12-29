@@ -4671,7 +4671,7 @@
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' units, in a declared presentation module"
   },
   "draw_oml_layout_spans": {
-   "allowed": 53,
+   "allowed": 57,
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' mm, in a declared presentation module"
   },
   "draw_oml_layout_stations": {
