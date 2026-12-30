@@ -13780,8 +13780,20 @@ with ψ₀ and ψ₁ its values at the piece's ends and μ a positive number fix
 $g$, it gives a fifth-degree polynomial in $f$ over $\big((1 - f) + \mu f\big)^5$, and that
 denominator multiplies every other term of the patch to bring them to one denominator. A blank
 circle's found controls are already sums over the stations on both sides, so the degree was high
-before the spread. In three of the five bodies measured the result is degree 27 or 29, and the loft
-refuses the body, naming the span. One is today's tail with a blank 70 mm circle added.
+before the spread. In three of the five bodies measured the result is degree 27 or 29.
+
+*What "refused" means.* A body with a patch above degree 25 cannot be built. The loft checks every
+patch's degree before it hands anything to FreeCAD, and where one exceeds 25 it stops with an error
+that names the span, and builds no surface for the body. The limit is not a setting: it is the
+constant `BSplCLib::MaxDegree` in OpenCASCADE, the geometry kernel FreeCAD runs on, and FreeCAD
+1.1.3 refuses a surface of degree 26 (§3.3, "The limit of 25 is OpenCASCADE's, not FreeCAD's").
+Nothing else gets around it. Cutting the patch into smaller patches along the outline leaves each
+piece at the same degree, because the degree comes from the formula, not from the patch's size.
+The design fits a lower-degree surface that only approximates the formula in one case, airfoils at
+stations (§3.1, "A surface above degree 9 is fitted"); every other section's surface is built
+exactly from its formula, so a span over the limit is refused rather than fitted. A rule that
+exceeds the limit therefore leaves the designer no body at all, and the only remedy is a different
+rule, which is what the alternatives below offer. One of the three bodies refused is today's tail with a blank 70 mm circle added.
 
 *A worked example* (figure). An 80 mm circle beside a 100 mm square with 10 mm corners. The square's
 half sides are 40 mm long and its corners 15.7 mm, so the circle's quarter is cut into arcs of
@@ -13803,7 +13815,9 @@ unchanged.*
 
 1. **Over the whole quarter, in the quarter's own parameter ψ,** as built now.
    *Benefits.* One rule for a circle's set controls and its found ones.
-   *Drawbacks.* Three of the five bodies measured are refused.
+   *Drawbacks.* Three of the five bodies measured cannot be built: their patches reach degree 27
+   or 29, above OpenCASCADE's limit of 25, and the loft stops with an error naming the span (see
+   "What "refused" means" above). Today's tail with a blank 70 mm circle is one of them.
    *Prerequisites.* None.
 2. **Over the piece of the circle matched to the neighbor's corner only,** in that piece's own
    parameter. The two pieces matched to the neighbor's straight sides each keep their own side's
