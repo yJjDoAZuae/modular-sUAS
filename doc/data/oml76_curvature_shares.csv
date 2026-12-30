@@ -1,0 +1,25 @@
+body,alternative,"largest crease along a joint, deg",degree around,"tightest section curvature, 1/mm","distance from the surface as built, mm",in FreeCAD
+"hermite_spline, angle -10, to the same, narrower","7, each side's share in proportion to its curvature",1.21e-06,9,0.1483,0.01918,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower","8, each side's share in proportion to its radius of curvature",1.48e-06,9,0.1488,0.02018,one valid closed solid
+"hermite_spline, angle -10, to the same","7, each side's share in proportion to its curvature",1.21e-06,9,0.1585,0.00326,one valid closed solid
+"hermite_spline, angle -10, to the same","8, each side's share in proportion to its radius of curvature",1.21e-06,9,0.1594,0.00273,one valid closed solid
+"hermite_spline, angle -30, to the same, narrower","7, each side's share in proportion to its curvature",1.21e-06,9,3.1887,0.25969,one valid closed solid
+"hermite_spline, angle -30, to the same, narrower","8, each side's share in proportion to its radius of curvature",refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same","7, each side's share in proportion to its curvature",1.48e-06,9,3.1442,0.23234,one valid closed solid
+"hermite_spline, angle -30, to the same","8, each side's share in proportion to its radius of curvature",refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower","7, each side's share in proportion to its curvature",1.21e-06,9,0.1380,0.01441,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower","8, each side's share in proportion to its radius of curvature",1.21e-06,9,0.1383,0.01516,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same","7, each side's share in proportion to its curvature",1.21e-06,9,0.1438,0.00204,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same","8, each side's share in proportion to its radius of curvature",1.48e-06,9,0.1444,0.00171,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower","7, each side's share in proportion to its curvature",1.21e-06,9,0.1403,0.05130,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower","8, each side's share in proportion to its radius of curvature",1.21e-06,9,0.1425,0.07780,one valid closed solid
+"bezier_spline, angle -10, to the same","7, each side's share in proportion to its curvature",1.21e-06,9,0.1481,0.00622,one valid closed solid
+"bezier_spline, angle -10, to the same","8, each side's share in proportion to its radius of curvature",1.48e-06,9,0.1509,0.01253,one valid closed solid
+"bezier_spline, angle -30, to the same, narrower","7, each side's share in proportion to its curvature",refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower","8, each side's share in proportion to its radius of curvature",refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same","7, each side's share in proportion to its curvature",refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same","8, each side's share in proportion to its radius of curvature",refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower","7, each side's share in proportion to its curvature",1.48e-06,9,0.1323,0.03915,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower","8, each side's share in proportion to its radius of curvature",1.21e-06,9,0.1339,0.05713,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same","7, each side's share in proportion to its curvature",1.48e-06,9,0.1372,0.00411,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same","8, each side's share in proportion to its radius of curvature",1.21e-06,9,0.1390,0.00827,one valid closed solid

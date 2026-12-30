@@ -1059,6 +1059,10 @@
    "reason": "OQ-DES-OML108's figure: panel C's range of tracing speed, mm per unit of the span's parameter",
    "unit": "mm"
   },
+  "draw_oml_layout_spans.SPLIT_CURVATURES_PER_MM": {
+   "reason": "the two curvatures at the bezier_spline's joint that OQ-DES-OML76's panel D splits, in 1/mm as the document gives them",
+   "unit": "record"
+  },
   "draw_oml_layout_spans.SPREAD_CIRCLE_M": {
    "reason": "the circle of OQ-DES-OML77's body, a definition length",
    "unit": "m"
@@ -4703,7 +4707,7 @@
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' units, in a declared presentation module"
   },
   "draw_oml_layout_spans": {
-   "allowed": 70,
+   "allowed": 79,
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' mm, in a declared presentation module"
   },
   "draw_oml_layout_stations": {

@@ -193,7 +193,7 @@ def push_rate(
 
 
 def fig_joint_crease(out: Path) -> Path:
-    svg = _page(900, 1380, "The crease at a rounded rectangle's joint, and each alternative")
+    svg = _page(900, 1800, "The crease at a rounded rectangle's joint, and each alternative")
     svg.notes((20, 22), (
         "The body: an 85 mm circle; 50 mm on, a 100 mm square with 10 mm corner arcs, whose sides "
         "leave it at -10°;",
@@ -254,27 +254,27 @@ def fig_joint_crease(out: Path) -> Path:
     slopes = side_slopes()
     rows = (
         (None, 2, "red", "gclbl",
-         ("Alternative 1, the crease kept: the loft as built. The rate jumps from 0 to "
+         ("The loft as built, which keeps the crease. The rate jumps from 0 to "
           f"{rate} at the joint,",
           "where the straight side meets the arc; between the stations this jump is the crease "
           "of panel B.")),
         (0.0, 2, "teal", "plbl",
-         ("Alternative 2, a correction on the corner arc. The arc's rate now starts from 0 at "
+         ("Alternative 1, a correction on the corner arc. The arc's rate now starts from 0 at "
           "the joint,",
           "which is the side's rate there, so the rate no longer jumps and the surface has no "
           "crease.")),
         (1.0, SPREAD_K, "green", "xlbl",
-         ("Alternative 3, a correction spread along the straight side. Its rate reaches "
+         ("Alternative 2, a correction spread along the straight side. Its rate reaches "
           f"{rate} at the joint,",
           "which is the arc's rate there, so the rate no longer jumps and the surface has no "
           "crease.")),
         (1.0, CONCENTRATED_K, "purple", "nclbl",
-         ("Alternative 4, the same as 3 but kept close to the joint (the power k of the text "
+         ("Alternative 3, the same as 2 but kept close to the joint (the power k of the text "
           f"is {CONCENTRATED_K}, against",
-          f"{SPREAD_K} for alternative 3). The rate still meets {rate} at the joint, but most of "
+          f"{SPREAD_K} for alternative 2). The rate still meets {rate} at the joint, but most of "
           "the side keeps a rate near 0.")),
         (0.5, SPREAD_K, "ink", "klbl",
-         ("Alternative 5, the correction split, half on the side and half on the arc. The two "
+         ("Alternative 4, the correction split, here half on the side and half on the arc. The two "
           "rates meet",
           f"halfway, at {-s_over_r / 2:.3f}, so the rate no longer jumps and the surface has no "
           "crease.")),
@@ -313,15 +313,100 @@ def fig_joint_crease(out: Path) -> Path:
         "about 2.5 times the side's scale.",
         "Each correction is drawn exactly as the loft would build it: in the patch's own "
         "parameter around the body,",
-        "read back into length along the outline. Alternatives 6 and 7 have no row of their own. "
-        "Alternative 6 is",
-        "alternative 5 with the share found for each span. Alternative 7 adds one of the "
-        "corrections 2 to 6 only at",
+        "read back into length along the outline. Alternatives 5 to 8 have no row of their own. "
+        "Alternative 5 is",
+        "alternative 4 with the share found for each span. Alternative 6 adds one of the "
+        "other corrections only at",
         "joints where the next station's outline is not parallel to this one's, so at each joint "
         "it draws either as",
-        "row 1 or as the correction chosen.",
+        "the first row or as the correction chosen. Alternatives 7 and 8 split the step by the "
+        "two sides' curvatures;",
+        "the side's curvature is 0, so 7 puts it all on the arc and draws as alternative 1, and "
+        "8 puts it all on the",
+        "side and draws as alternative 2. Panel D shows where they differ.",
     ), step=16)  # fmt: skip
+    _joint_splits(svg, g.bottom + 300)
     return svg.save(out, "joint_crease.svg")
+
+
+#: Panel D's joint: the `bezier_spline`'s first smooth point, between a segment of curvature
+#: 0.0089 1/mm and one of 0.0300 1/mm (OQ-DES-OML76's evidence of 2026-12-30).
+SPLIT_CURVATURES_PER_MM = (0.0089, 0.0300)
+
+
+def split_shares(k_flat: float, k_sharp: float) -> dict[str, float]:
+    """The flatter segment's share of the step at a joint, by each alternative that splits it."""
+    return {
+        "1": 0.0,
+        "2": 1.0,
+        "4": 0.5,
+        "7": k_flat / (k_flat + k_sharp),
+        "8": k_sharp / (k_flat + k_sharp),
+    }
+
+
+def split_rate(
+    t: np.ndarray, k_own: float, k_other: float, share: float, s_mm: float
+) -> np.ndarray:
+    """The rate around the outline of the push s n on one segment, at the fraction t of it from
+    the joint, with this segment's share of the correction: -s k plus the share of the step
+    s (k - k_other), carried by the rate of t (1 - t)^3, the form the loft builds on a free-form
+    segment (1 at the joint, 0 at the far end)."""
+    w = (1 - t) ** 2 * (1 - 4 * t)
+    return -s_mm * k_own + share * s_mm * (k_own - k_other) * w
+
+
+def _joint_splits(svg: Svg, top: float) -> None:
+    s_mm = 50 * math.sin(math.radians(CREASE_ANGLES_DEG[0]))
+    k_flat, k_sharp = SPLIT_CURVATURES_PER_MM
+    svg.text((20, top), "D. At a joint between two curved segments: where each split puts the "
+             "step", "klbl")  # fmt: skip
+    svg.notes((20, top + 18), (
+        f"A joint where the curvature steps from {k_flat:.4f} to {k_sharp:.4f} per mm, the sides set at "
+        "-10° as above (s = -8.68 mm).",
+        "Left of the joint, the flatter segment; right, the more curved one, each drawn from the "
+        "joint to its far end.",
+    ), "lbl", step=15)  # fmt: skip
+    g = Axes(svg, (110, top + 66, 600, 170), (-1.0, 1.0), (0.0, 0.32))
+    g.frame()
+    g.line((0, 0.0), (0, 0.32), "rule")
+    svg.text((g.x(0.0) + 6, g.top + 12), "joint", "lbl")
+    left, right = np.linspace(0.0, 1.0, 401), np.linspace(0.0, 1.0, 401)
+    raw_l, raw_r = -s_mm * k_flat, -s_mm * k_sharp
+    g.series(-left, np.full_like(left, raw_l), "red dash")
+    g.series(right, np.full_like(right, raw_r), "red dash")
+    g.line((0.0, raw_l), (0.0, raw_r), "red dash")
+    styles = {"1": "teal", "7": "teal dash", "4": "ink", "8": "green dash", "2": "green"}
+    shares = split_shares(k_flat, k_sharp)
+    for alt, cls in styles.items():
+        lam = shares[alt]
+        g.series(-left, split_rate(left, k_flat, k_sharp, lam, s_mm), f"{cls} thick")
+        g.series(right, split_rate(right, k_sharp, k_flat, 1 - lam, s_mm), f"{cls} thick")
+        meet = raw_l + lam * s_mm * (k_flat - k_sharp)
+        svg.dot(g.at(0.0, meet), "dotk", 3)
+        svg.text((g.right + 8, g.y(meet) + 4), f"{alt}: {meet:.3f}, {lam:.2f}", "lbl")
+    for v in (0.0, 0.1, 0.2, 0.3):
+        svg.text((100, g.y(v) + 4), f"{v:.1f}", "lbl", "end")
+    g.y_title("rate, mm per mm of outline")
+    svg.text((g.x(-1.0), g.bottom + 16), "the flatter segment's far end", "lbl")
+    svg.text((g.x(1.0), g.bottom + 16), "the more curved segment's far end", "lbl", "end")
+    svg.notes((20, g.bottom + 44), (
+        f"Red dashes: the loft as built, {raw_l:.3f} on one side and {raw_r:.3f} on the other, "
+        "stepping at the joint;",
+        "between the stations this step is a crease. Each correction makes both rates meet at the "
+        "joint (black dots),",
+        "at a value between the two. Teal: alternative 1, all on the more curved side, which "
+        "meets the flatter side's",
+        "rate. Green: alternative 2, all on the flatter side. Black: alternative 4 at a half "
+        "share. Teal dashes:",
+        "alternative 7, each side's share in proportion to its own curvature. Green dashes: "
+        "alternative 8, each side's",
+        "share in proportion to its radius of curvature. The segments' speeds are taken as "
+        "constant, and only this",
+        "joint's correction is drawn. At the right, each alternative's number, the rate at which "
+        "the two meet, and",
+        "the flatter side's share of the step.",
+    ), step=16)  # fmt: skip
 
 
 def fig_crease_along_span(out: Path) -> Path:
