@@ -1,25 +1,169 @@
-body,alternative,"largest crease along a joint, deg",degree around,"tightest section curvature, 1/mm","distance from the surface as built, mm",in FreeCAD
-"hermite_spline, angle -10, to the same, narrower","7, each side's share in proportion to its curvature",1.21e-06,9,0.1483,0.01918,one valid closed solid
-"hermite_spline, angle -10, to the same, narrower","8, each side's share in proportion to its radius of curvature",1.48e-06,9,0.1488,0.02018,one valid closed solid
-"hermite_spline, angle -10, to the same","7, each side's share in proportion to its curvature",1.21e-06,9,0.1585,0.00326,one valid closed solid
-"hermite_spline, angle -10, to the same","8, each side's share in proportion to its radius of curvature",1.21e-06,9,0.1594,0.00273,one valid closed solid
-"hermite_spline, angle -30, to the same, narrower","7, each side's share in proportion to its curvature",1.21e-06,9,3.1887,0.25969,one valid closed solid
-"hermite_spline, angle -30, to the same, narrower","8, each side's share in proportion to its radius of curvature",refused: the surface folds over itself,-,-,-,not built (refused)
-"hermite_spline, angle -30, to the same","7, each side's share in proportion to its curvature",1.48e-06,9,3.1442,0.23234,one valid closed solid
-"hermite_spline, angle -30, to the same","8, each side's share in proportion to its radius of curvature",refused: the surface folds over itself,-,-,-,not built (refused)
-"hermite_spline, angle -10, curvature 0.4, to the same, narrower","7, each side's share in proportion to its curvature",1.21e-06,9,0.1380,0.01441,one valid closed solid
-"hermite_spline, angle -10, curvature 0.4, to the same, narrower","8, each side's share in proportion to its radius of curvature",1.21e-06,9,0.1383,0.01516,one valid closed solid
-"hermite_spline, angle -10, curvature 0.4, to the same","7, each side's share in proportion to its curvature",1.21e-06,9,0.1438,0.00204,one valid closed solid
-"hermite_spline, angle -10, curvature 0.4, to the same","8, each side's share in proportion to its radius of curvature",1.48e-06,9,0.1444,0.00171,one valid closed solid
-"bezier_spline, angle -10, to the same, narrower","7, each side's share in proportion to its curvature",1.21e-06,9,0.1403,0.05130,one valid closed solid
-"bezier_spline, angle -10, to the same, narrower","8, each side's share in proportion to its radius of curvature",1.21e-06,9,0.1425,0.07780,one valid closed solid
-"bezier_spline, angle -10, to the same","7, each side's share in proportion to its curvature",1.21e-06,9,0.1481,0.00622,one valid closed solid
-"bezier_spline, angle -10, to the same","8, each side's share in proportion to its radius of curvature",1.48e-06,9,0.1509,0.01253,one valid closed solid
-"bezier_spline, angle -30, to the same, narrower","7, each side's share in proportion to its curvature",refused: the surface folds over itself,-,-,-,not built (refused)
-"bezier_spline, angle -30, to the same, narrower","8, each side's share in proportion to its radius of curvature",refused: the surface folds over itself,-,-,-,not built (refused)
-"bezier_spline, angle -30, to the same","7, each side's share in proportion to its curvature",refused: the surface folds over itself,-,-,-,not built (refused)
-"bezier_spline, angle -30, to the same","8, each side's share in proportion to its radius of curvature",refused: the surface folds over itself,-,-,-,not built (refused)
-"bezier_spline, angle -10, curvature 0.4, to the same, narrower","7, each side's share in proportion to its curvature",1.48e-06,9,0.1323,0.03915,one valid closed solid
-"bezier_spline, angle -10, curvature 0.4, to the same, narrower","8, each side's share in proportion to its radius of curvature",1.21e-06,9,0.1339,0.05713,one valid closed solid
-"bezier_spline, angle -10, curvature 0.4, to the same","7, each side's share in proportion to its curvature",1.48e-06,9,0.1372,0.00411,one valid closed solid
-"bezier_spline, angle -10, curvature 0.4, to the same","8, each side's share in proportion to its radius of curvature",1.21e-06,9,0.1390,0.00827,one valid closed solid
+body,rule (alternative 7 unless named),flatter side's share or meeting value,"largest crease along a joint, deg",degree around,"tightest section curvature, 1/mm","distance from the surface as built, mm",in FreeCAD
+"hermite_spline, angle -10, to the same, narrower",share in proportion to curvature to the power -3,,1.21e-06,9,0.1492,0.02565,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower",share in proportion to curvature to the power -2,,1.71e-06,9,0.1490,0.02307,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower",share in proportion to curvature to the power -1,,1.48e-06,9,0.1488,0.02018,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower",share in proportion to curvature to the power -0.5,,1.21e-06,9,0.1487,0.01866,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower",share in proportion to curvature to the power 0,,1.21e-06,9,0.1486,0.01713,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower",share in proportion to curvature to the power 0.5,,1.21e-06,9,0.1484,0.01785,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower",share in proportion to curvature to the power 1,,1.21e-06,9,0.1483,0.01918,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower",share in proportion to curvature to the power 2,,1.21e-06,9,0.1481,0.02169,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower",share in proportion to curvature to the power 3,,1.48e-06,9,0.1479,0.02391,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower",meet at the harmonic mean of the two curvatures,the same shares as the power 1,1.21e-06,9,0.1483,0.01918,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower",meet at the geometric mean of the two curvatures,the same shares as the power 0.5,1.21e-06,9,0.1484,0.01785,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower",meet at the arithmetic mean of the two curvatures,the same shares as the power 0,1.21e-06,9,0.1486,0.01713,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower",meet at the root-mean-square mean of the two curvatures,close to the power -0.5,1.21e-06,9,0.1487,0.01864,one valid closed solid
+"hermite_spline, angle -10, to the same, narrower",share in inverse proportion to the segment's turning angle,,1.21e-06,9,0.1489,0.02181,one valid closed solid
+"hermite_spline, angle -10, to the same",share in proportion to curvature to the power -3,,1.21e-06,9,0.1603,0.00224,one valid closed solid
+"hermite_spline, angle -10, to the same",share in proportion to curvature to the power -2,,1.48e-06,9,0.1599,0.00248,one valid closed solid
+"hermite_spline, angle -10, to the same",share in proportion to curvature to the power -1,,1.21e-06,9,0.1594,0.00273,one valid closed solid
+"hermite_spline, angle -10, to the same",share in proportion to curvature to the power -0.5,,1.21e-06,9,0.1592,0.00286,one valid closed solid
+"hermite_spline, angle -10, to the same",share in proportion to curvature to the power 0,,1.21e-06,9,0.1590,0.00299,one valid closed solid
+"hermite_spline, angle -10, to the same",share in proportion to curvature to the power 0.5,,1.21e-06,9,0.1587,0.00313,one valid closed solid
+"hermite_spline, angle -10, to the same",share in proportion to curvature to the power 1,,1.21e-06,9,0.1585,0.00326,one valid closed solid
+"hermite_spline, angle -10, to the same",share in proportion to curvature to the power 2,,1.48e-06,9,0.1581,0.00353,one valid closed solid
+"hermite_spline, angle -10, to the same",share in proportion to curvature to the power 3,,1.21e-06,9,0.1577,0.00381,one valid closed solid
+"hermite_spline, angle -10, to the same",meet at the harmonic mean of the two curvatures,the same shares as the power 1,1.21e-06,9,0.1585,0.00326,one valid closed solid
+"hermite_spline, angle -10, to the same",meet at the geometric mean of the two curvatures,the same shares as the power 0.5,1.21e-06,9,0.1587,0.00313,one valid closed solid
+"hermite_spline, angle -10, to the same",meet at the arithmetic mean of the two curvatures,the same shares as the power 0,1.21e-06,9,0.1590,0.00299,one valid closed solid
+"hermite_spline, angle -10, to the same",meet at the root-mean-square mean of the two curvatures,close to the power -0.5,1.21e-06,9,0.1592,0.00286,one valid closed solid
+"hermite_spline, angle -10, to the same",share in inverse proportion to the segment's turning angle,,1.21e-06,9,0.1597,0.00179,one valid closed solid
+"hermite_spline, angle -30, to the same, narrower",share in proportion to curvature to the power -3,,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same, narrower",share in proportion to curvature to the power -2,,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same, narrower",share in proportion to curvature to the power -1,,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same, narrower",share in proportion to curvature to the power -0.5,,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same, narrower",share in proportion to curvature to the power 0,,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same, narrower",share in proportion to curvature to the power 0.5,,1.21e-06,9,3.2165,0.24841,one valid closed solid
+"hermite_spline, angle -30, to the same, narrower",share in proportion to curvature to the power 1,,1.21e-06,9,3.1887,0.25969,one valid closed solid
+"hermite_spline, angle -30, to the same, narrower",share in proportion to curvature to the power 2,,1.48e-06,9,3.1355,0.28181,one valid closed solid
+"hermite_spline, angle -30, to the same, narrower",share in proportion to curvature to the power 3,,1.21e-06,9,3.0861,0.30293,one valid closed solid
+"hermite_spline, angle -30, to the same, narrower",meet at the harmonic mean of the two curvatures,the same shares as the power 1,1.21e-06,9,3.1887,0.25969,one valid closed solid
+"hermite_spline, angle -30, to the same, narrower",meet at the geometric mean of the two curvatures,the same shares as the power 0.5,1.21e-06,9,3.2165,0.24841,one valid closed solid
+"hermite_spline, angle -30, to the same, narrower",meet at the arithmetic mean of the two curvatures,the same shares as the power 0,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same, narrower",meet at the root-mean-square mean of the two curvatures,close to the power -0.5,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same, narrower",share in inverse proportion to the segment's turning angle,,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same",share in proportion to curvature to the power -3,,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same",share in proportion to curvature to the power -2,,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same",share in proportion to curvature to the power -1,,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -30, to the same",share in proportion to curvature to the power -0.5,,1.21e-06,9,3.1730,0.20212,one valid closed solid
+"hermite_spline, angle -30, to the same",share in proportion to curvature to the power 0,,1.21e-06,9,3.1637,0.21227,one valid closed solid
+"hermite_spline, angle -30, to the same",share in proportion to curvature to the power 0.5,,1.21e-06,9,3.1541,0.22237,one valid closed solid
+"hermite_spline, angle -30, to the same",share in proportion to curvature to the power 1,,1.48e-06,9,3.1442,0.23234,one valid closed solid
+"hermite_spline, angle -30, to the same",share in proportion to curvature to the power 2,,1.21e-06,9,3.1239,0.25164,one valid closed solid
+"hermite_spline, angle -30, to the same",share in proportion to curvature to the power 3,,1.21e-06,9,3.1036,0.26964,one valid closed solid
+"hermite_spline, angle -30, to the same",meet at the harmonic mean of the two curvatures,the same shares as the power 1,1.48e-06,9,3.1442,0.23234,one valid closed solid
+"hermite_spline, angle -30, to the same",meet at the geometric mean of the two curvatures,the same shares as the power 0.5,1.21e-06,9,3.1541,0.22237,one valid closed solid
+"hermite_spline, angle -30, to the same",meet at the arithmetic mean of the two curvatures,the same shares as the power 0,1.21e-06,9,3.1637,0.21227,one valid closed solid
+"hermite_spline, angle -30, to the same",meet at the root-mean-square mean of the two curvatures,close to the power -0.5,1.21e-06,9,3.1730,0.20218,one valid closed solid
+"hermite_spline, angle -30, to the same",share in inverse proportion to the segment's turning angle,,refused: the surface folds over itself,-,-,-,not built (refused)
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power -3,,1.21e-06,9,0.1385,0.01925,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power -2,,1.21e-06,9,0.1384,0.01732,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power -1,,1.21e-06,9,0.1383,0.01516,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power -0.5,,1.21e-06,9,0.1382,0.01402,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power 0,,1.21e-06,9,0.1381,0.01287,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power 0.5,,1.21e-06,9,0.1380,0.01340,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power 1,,1.21e-06,9,0.1380,0.01441,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power 2,,1.21e-06,9,0.1378,0.01631,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power 3,,1.21e-06,9,0.1377,0.01799,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower",meet at the harmonic mean of the two curvatures,the same shares as the power 1,1.21e-06,9,0.1380,0.01441,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower",meet at the geometric mean of the two curvatures,the same shares as the power 0.5,1.21e-06,9,0.1380,0.01340,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower",meet at the arithmetic mean of the two curvatures,the same shares as the power 0,1.21e-06,9,0.1381,0.01287,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower",meet at the root-mean-square mean of the two curvatures,close to the power -0.5,1.71e-06,9,0.1382,0.01401,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same, narrower",share in inverse proportion to the segment's turning angle,,1.48e-06,9,0.1383,0.01638,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power -3,,1.21e-06,9,0.1449,0.00147,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power -2,,1.21e-06,9,0.1446,0.00155,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power -1,,1.48e-06,9,0.1444,0.00171,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power -0.5,,1.21e-06,9,0.1442,0.00179,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power 0,,1.21e-06,9,0.1441,0.00187,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power 0.5,,1.48e-06,9,0.1440,0.00196,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power 1,,1.21e-06,9,0.1438,0.00204,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power 2,,1.21e-06,9,0.1435,0.00221,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power 3,,1.21e-06,9,0.1433,0.00237,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same",meet at the harmonic mean of the two curvatures,the same shares as the power 1,1.21e-06,9,0.1438,0.00204,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same",meet at the geometric mean of the two curvatures,the same shares as the power 0.5,1.48e-06,9,0.1440,0.00196,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same",meet at the arithmetic mean of the two curvatures,the same shares as the power 0,1.21e-06,9,0.1441,0.00187,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same",meet at the root-mean-square mean of the two curvatures,close to the power -0.5,1.21e-06,9,0.1442,0.00179,one valid closed solid
+"hermite_spline, angle -10, curvature 0.4, to the same",share in inverse proportion to the segment's turning angle,,1.21e-06,9,0.1445,0.00118,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower",share in proportion to curvature to the power -3,,1.21e-06,9,0.1444,0.10274,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower",share in proportion to curvature to the power -2,,1.21e-06,9,0.1436,0.09141,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower",share in proportion to curvature to the power -1,,1.21e-06,9,0.1425,0.07780,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower",share in proportion to curvature to the power -0.5,,1.21e-06,9,0.1420,0.07058,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower",share in proportion to curvature to the power 0,,1.48e-06,9,0.1414,0.06335,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower",share in proportion to curvature to the power 0.5,,1.21e-06,9,0.1409,0.05621,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower",share in proportion to curvature to the power 1,,1.21e-06,9,0.1403,0.05130,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower",share in proportion to curvature to the power 2,,1.21e-06,9,0.1394,0.05865,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower",share in proportion to curvature to the power 3,,1.21e-06,9,0.1387,0.06348,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower",meet at the harmonic mean of the two curvatures,the same shares as the power 1,1.21e-06,9,0.1403,0.05130,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower",meet at the geometric mean of the two curvatures,the same shares as the power 0.5,1.21e-06,9,0.1409,0.05621,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower",meet at the arithmetic mean of the two curvatures,the same shares as the power 0,1.48e-06,9,0.1414,0.06335,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower",meet at the root-mean-square mean of the two curvatures,close to the power -0.5,1.48e-06,9,0.1420,0.07046,one valid closed solid
+"bezier_spline, angle -10, to the same, narrower",share in inverse proportion to the segment's turning angle,,1.48e-06,9,0.1414,0.06335,one valid closed solid
+"bezier_spline, angle -10, to the same",share in proportion to curvature to the power -3,,1.21e-06,9,0.1533,0.01943,one valid closed solid
+"bezier_spline, angle -10, to the same",share in proportion to curvature to the power -2,,1.48e-06,9,0.1522,0.01615,one valid closed solid
+"bezier_spline, angle -10, to the same",share in proportion to curvature to the power -1,,1.48e-06,9,0.1509,0.01253,one valid closed solid
+"bezier_spline, angle -10, to the same",share in proportion to curvature to the power -0.5,,1.48e-06,9,0.1502,0.01077,one valid closed solid
+"bezier_spline, angle -10, to the same",share in proportion to curvature to the power 0,,1.48e-06,9,0.1495,0.00911,one valid closed solid
+"bezier_spline, angle -10, to the same",share in proportion to curvature to the power 0.5,,1.48e-06,9,0.1488,0.00759,one valid closed solid
+"bezier_spline, angle -10, to the same",share in proportion to curvature to the power 1,,1.21e-06,9,0.1481,0.00622,one valid closed solid
+"bezier_spline, angle -10, to the same",share in proportion to curvature to the power 2,,1.48e-06,9,0.1469,0.00863,one valid closed solid
+"bezier_spline, angle -10, to the same",share in proportion to curvature to the power 3,,1.21e-06,9,0.1460,0.01052,one valid closed solid
+"bezier_spline, angle -10, to the same",meet at the harmonic mean of the two curvatures,the same shares as the power 1,1.21e-06,9,0.1481,0.00622,one valid closed solid
+"bezier_spline, angle -10, to the same",meet at the geometric mean of the two curvatures,the same shares as the power 0.5,1.48e-06,9,0.1488,0.00759,one valid closed solid
+"bezier_spline, angle -10, to the same",meet at the arithmetic mean of the two curvatures,the same shares as the power 0,1.48e-06,9,0.1495,0.00911,one valid closed solid
+"bezier_spline, angle -10, to the same",meet at the root-mean-square mean of the two curvatures,close to the power -0.5,1.48e-06,9,0.1502,0.01074,one valid closed solid
+"bezier_spline, angle -10, to the same",share in inverse proportion to the segment's turning angle,,1.48e-06,9,0.1495,0.00911,one valid closed solid
+"bezier_spline, angle -30, to the same, narrower",share in proportion to curvature to the power -3,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower",share in proportion to curvature to the power -2,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower",share in proportion to curvature to the power -1,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower",share in proportion to curvature to the power -0.5,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower",share in proportion to curvature to the power 0,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower",share in proportion to curvature to the power 0.5,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower",share in proportion to curvature to the power 1,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower",share in proportion to curvature to the power 2,,1.21e-06,9,0.6281,0.27865,one valid closed solid
+"bezier_spline, angle -30, to the same, narrower",share in proportion to curvature to the power 3,,1.21e-06,9,0.3530,0.35252,one valid closed solid
+"bezier_spline, angle -30, to the same, narrower",meet at the harmonic mean of the two curvatures,the same shares as the power 1,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower",meet at the geometric mean of the two curvatures,the same shares as the power 0.5,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower",meet at the arithmetic mean of the two curvatures,the same shares as the power 0,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower",meet at the root-mean-square mean of the two curvatures,close to the power -0.5,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same, narrower",share in inverse proportion to the segment's turning angle,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same",share in proportion to curvature to the power -3,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same",share in proportion to curvature to the power -2,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same",share in proportion to curvature to the power -1,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same",share in proportion to curvature to the power -0.5,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same",share in proportion to curvature to the power 0,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same",share in proportion to curvature to the power 0.5,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same",share in proportion to curvature to the power 1,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same",share in proportion to curvature to the power 2,,1.21e-06,9,0.5332,0.31739,one valid closed solid
+"bezier_spline, angle -30, to the same",share in proportion to curvature to the power 3,,1.21e-06,9,0.4078,0.11637,one valid closed solid
+"bezier_spline, angle -30, to the same",meet at the harmonic mean of the two curvatures,the same shares as the power 1,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same",meet at the geometric mean of the two curvatures,the same shares as the power 0.5,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same",meet at the arithmetic mean of the two curvatures,the same shares as the power 0,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same",meet at the root-mean-square mean of the two curvatures,close to the power -0.5,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -30, to the same",share in inverse proportion to the segment's turning angle,,refused: the surface folds over itself,-,-,-,not built (refused)
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power -3,,1.48e-06,9,0.1351,0.07509,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power -2,,1.48e-06,9,0.1346,0.06696,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power -1,,1.21e-06,9,0.1339,0.05713,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power -0.5,,1.48e-06,9,0.1335,0.05191,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power 0,,1.48e-06,9,0.1331,0.04665,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power 0.5,,1.21e-06,9,0.1327,0.04145,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power 1,,1.48e-06,9,0.1323,0.03915,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power 2,,1.21e-06,9,0.1316,0.04465,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower",share in proportion to curvature to the power 3,,1.48e-06,9,0.1311,0.04842,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower",meet at the harmonic mean of the two curvatures,the same shares as the power 1,1.48e-06,9,0.1323,0.03915,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower",meet at the geometric mean of the two curvatures,the same shares as the power 0.5,1.21e-06,9,0.1327,0.04145,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower",meet at the arithmetic mean of the two curvatures,the same shares as the power 0,1.48e-06,9,0.1331,0.04665,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower",meet at the root-mean-square mean of the two curvatures,close to the power -0.5,1.48e-06,9,0.1334,0.05182,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same, narrower",share in inverse proportion to the segment's turning angle,,1.48e-06,9,0.1331,0.04665,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power -3,,1.48e-06,9,0.1405,0.01281,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power -2,,1.21e-06,9,0.1398,0.01065,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power -1,,1.21e-06,9,0.1390,0.00827,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power -0.5,,1.48e-06,9,0.1385,0.00711,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power 0,,1.21e-06,9,0.1381,0.00602,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power 0.5,,1.21e-06,9,0.1376,0.00501,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power 1,,1.48e-06,9,0.1372,0.00411,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power 2,,1.48e-06,9,0.1364,0.00566,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same",share in proportion to curvature to the power 3,,1.48e-06,9,0.1358,0.00690,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same",meet at the harmonic mean of the two curvatures,the same shares as the power 1,1.48e-06,9,0.1372,0.00411,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same",meet at the geometric mean of the two curvatures,the same shares as the power 0.5,1.21e-06,9,0.1376,0.00501,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same",meet at the arithmetic mean of the two curvatures,the same shares as the power 0,1.21e-06,9,0.1381,0.00602,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same",meet at the root-mean-square mean of the two curvatures,close to the power -0.5,1.21e-06,9,0.1385,0.00709,one valid closed solid
+"bezier_spline, angle -10, curvature 0.4, to the same",share in inverse proportion to the segment's turning angle,,1.21e-06,9,0.1381,0.00602,one valid closed solid

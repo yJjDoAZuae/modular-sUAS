@@ -1011,6 +1011,10 @@
    "reason": "how many times their size panel B's angles are drawn",
    "unit": "none"
   },
+  "draw_oml_layout_spans.BEND_SIDE_SHARE": {
+   "reason": "OQ-DES-OML76 alternative 8's share for the square's half side, computed from its 40 mm and the half arc's length, in mm as the figure gives them",
+   "unit": "none"
+  },
   "draw_oml_layout_spans.CORNER_LENGTH_MM": {
    "reason": "the square's 10 mm corner's length, for OQ-DES-OML76's figure, in mm as the document gives it",
    "unit": "mm"
@@ -1058,6 +1062,10 @@
   "draw_oml_layout_spans.SPEED_RANGE_MM": {
    "reason": "OQ-DES-OML108's figure: panel C's range of tracing speed, mm per unit of the span's parameter",
    "unit": "mm"
+  },
+  "draw_oml_layout_spans.SPLIT_BEND_SHARE": {
+   "reason": "OQ-DES-OML76 alternative 8's measured share for the flatter segment at the bezier_spline's joint",
+   "unit": "none"
   },
   "draw_oml_layout_spans.SPLIT_CURVATURES_PER_MM": {
    "reason": "the two curvatures at the bezier_spline's joint that OQ-DES-OML76's panel D splits, in 1/mm as the document gives them",
@@ -4707,7 +4715,7 @@
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' units, in a declared presentation module"
   },
   "draw_oml_layout_spans": {
-   "allowed": 79,
+   "allowed": 81,
    "reason": "page lengths, and chart ranges and label offsets in the worked examples' mm, in a declared presentation module"
   },
   "draw_oml_layout_stations": {

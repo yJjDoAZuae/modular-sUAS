@@ -6689,7 +6689,7 @@ judged (§6).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML76 | How is the crease that an angle or curvature leaves between stations wherever an outline's curvature jumps, as at a rounded rectangle's corner joints, removed: by a correction added on the corners, on the straight sides, split between them by a fixed share or by the two sides' curvatures, or only where the surface creases? | Blocking IP-OML-80, IP-OML-106 |
+| OQ-DES-OML76 | How is the crease that an angle or curvature leaves between stations wherever an outline's curvature jumps, as at a rounded rectangle's corner joints, removed: by a correction added on the corners, on the straight sides, split between them by a fixed share, by the two sides' curvatures or by the least bending added, or only where the surface creases? | Blocking IP-OML-80, IP-OML-106 |
 | OQ-DES-OML77 | How does a circle or point whose blank controls are found differently on different sides change from one side's values to the next, within FreeCAD's degree limit? | Blocking IP-OML-81 |
 | OQ-DES-OML78 | At a station that sets some sides and leaves others blank, between spans of unequal length, how is the speed along the body shared between the spans around the corner from a set side to a blank one? | Blocking IP-OML-82 |
 | OQ-DES-OML79 | How does the export write a station that sets some sides and leaves others blank, which OpenVSP cannot hold? | Blocking IP-OML-83 |
@@ -13451,16 +13451,60 @@ Every placement below is a choice of $\kappa^*$ at each joint, or equally of the
 figure's panel D draws them at one joint of the `bezier_spline`, where the curvature steps from
 0.0089 mm⁻¹ to 0.0300 mm⁻¹.
 
-*What a part along the outline does to a straight segment and to a curved one.* On a straight
-segment $\hat{\mathbf{t}}$ keeps one direction, so $\tau\hat{\mathbf{t}}$ only slides points along
-the segment. The rate of $\tau\hat{\mathbf{t}}$ around the outline, $\tau'\hat{\mathbf{t}} +
-\tau\kappa\hat{\mathbf{n}}$, then has no part along the normal. On a curved segment
-$\hat{\mathbf{t}}$ turns with the outline, and the part $\tau\kappa\hat{\mathbf{n}}$ along the
-normal bends the sections between the stations. That part is larger where the segment is more
-curved. If the two segments carried corrections of the same form over the same length, their
-parts along the normal would be in the ratio $\lambda_1\kappa_1 : \lambda_2\kappa_2$. Shares in
-proportion to the radius of curvature, $1/|\kappa|$, make those parts equal, and give a straight
-segment the whole step and the curved one none.
+*Rules from the two curvatures alone.* A rule that sets the shares from the two curvatures by a
+power, $\lambda_i \propto |\kappa_i|^p$, is the same rule as making the rates meet at a mean of the
+two curvatures: at their harmonic mean for $p$ = 1, their geometric mean for $p$ = ½ and their
+arithmetic mean for $p$ = 0. The limits $p \to +\infty$ and $p \to -\infty$ put the whole step on the
+more curved side and on the flatter side. Nothing in the crease fixes $p$: it is a choice.
+
+*The split that follows from the crease's own mathematics.* The crease is a step in the rate, around
+the outline, of the direction field $\mathbf{D}$, and the correction is the field
+$\tau\hat{\mathbf{t}}$ added to $\mathbf{D}$ to remove it. The natural split is the one that
+changes that field least, and the derivatives of the added field around the outline are
+
+$$
+\frac{d(\tau\hat{\mathbf{t}})}{d\sigma} = \tau'\,\hat{\mathbf{t}} + \tau\kappa\,\hat{\mathbf{n}} ,
+\qquad
+\frac{d^2(\tau\hat{\mathbf{t}})}{d\sigma^2} = (\tau'' - \kappa^2\tau)\,\hat{\mathbf{t}}
++ (2\kappa\tau' + \kappa'\tau)\,\hat{\mathbf{n}} .
+$$
+
+Asking for the least change in the first derivative, $\int |d(\tau\hat{\mathbf{t}})/d\sigma|^2\,d\sigma$,
+has no answer: a τ squeezed into a width ε beside the joint makes up the step at a cost in proportion
+to ε, so the cost can be made as small as wished while the section is bent ever more sharply there.
+That is what alternative 3 below shows as its power grows. The least change in the second
+derivative, the least bending added to the field, does have an answer. Let a stretch of length $L$
+run from the joint to where τ is back to zero, and let $x = \sigma/L$ be the fraction of it from
+the joint. If the stretch carries the whole step $J$ with the form $\tau = J L\,g(x)$, $g(x) =
+x(1-x)^3$ (zero at the joint, with rate 1 there, and zero with zero rate and curvature at the far
+end), the bending it adds is
+
+$$
+E = \frac{J^2}{L}\,F , \qquad
+F = \int_0^1 \big(g'' - \varphi^2 g\big)^2 + \big(2\varphi g' + \varphi_x g\big)^2 \, dx ,
+$$
+
+where $\varphi(x) = \kappa L$ is the stretch's curvature times its length (for an arc, the angle it
+turns through) and $\varphi_x$ its rate in $x$. With shares $\lambda_1$ and $\lambda_2 = 1 -
+\lambda_1$ the two stretches add $\lambda_1^2 E_1 + \lambda_2^2 E_2$, which is least at
+
+$$
+\lambda_i = \frac{L_i / F_i}{L_1 / F_1 + L_2 / F_2} .
+$$
+
+On a straight stretch $F$ = 4.8. On an arc it is larger, and it grows with the turn: at the 10 mm
+corner's half arc, 7.85 mm long and turning 45°, $F$ = 5.12. So at the worked example's joint the
+40 mm half side has $L/F$ = 8.33 mm and the half arc 1.53 mm, and the side takes 0.845 of the step.
+Length counts for most of the share and curvature for the rest; a short side gives most of the step
+to the corner. On the 30 mm × 60 mm station of today's tail, whose 5 mm half sides meet 7.85 mm
+half arcs, the side takes 0.40. The last row of the first figure's panel C draws the split at the
+square, and panel D draws it at a joint of the `bezier_spline`, where the flatter segment takes
+0.533.
+
+This counts any change to the field, including sliding points along a straight side, which changes
+the field but not the surface's shape. A split that counted only the change to the surface's shape
+would depend on the neighboring station as well, since the slide changes the shape only where the
+neighbor's matching side is not parallel; alternative 5 measures that directly, by a search.
 
 *A sharp point's added part.* At a station that mixes square and round corners, a sharp point adds a
 part along each side beside it, so that its two sides share one direction (§3.3, "A sharp point
@@ -13537,6 +13581,13 @@ now shows that every placement is a choice of where the two rates meet at a join
 along the outline bends a curved segment and not a straight one. The recommendation moved from
 alternative 2 to alternative 8, which is alternative 2 on every rounded rectangle and follows from
 that reason at a joint between two curved segments.*
+
+*Re-posed 2026-12-30, a second time: at the project owner's request for a split that agrees with the
+crease's mathematics, the problem now derives the split that adds the least bending to the direction
+field, and shows that rules from the two curvatures alone are one family with a free power, the
+same as meeting at a mean of the curvatures. Alternative 7 is now that family, measured at nine
+powers, and alternative 8 the derived split, measured on every body set and built in FreeCAD. The
+recommendation moved to the derived split.*
 
 **Alternatives**
 
@@ -13634,57 +13685,59 @@ The numbers below are from the evidence of 2026-12-29 and 2026-12-30.
    correction's movement, 0.133 mm on today's tail with alternative 1, for an arbitrarily small turn
    of the neighbor. It needs a tolerance for "parallel".
    *Prerequisites.* The placement it applies, and the tolerance.
-7. **Split by the two sides' curvatures: each side's share in proportion to its own curvature.** At
-   every joint, $\lambda_i = |\kappa_i| / (|\kappa_1| + |\kappa_2|)$, so the more curved side
-   takes the larger share. A straight side's curvature is 0, so on a rounded rectangle the corner
-   takes the whole step and this is alternative 1 exactly. On a free-form joint both sides take a
-   share: the flatter side takes 0.41 to 0.48 of the step on the `hermite_spline` and 0.23 to 0.37
-   on the `bezier_spline`. The correction's form on each side is alternative 2's.
+7. **Split by a power of the two curvatures.** At every joint $\lambda_i = |\kappa_i|^p / (|\kappa_1|^p
+   + |\kappa_2|^p)$ for a fixed power $p$ chosen now, which is the same as meeting at a mean of the
+   two curvatures (harmonic for $p$ = 1, geometric for ½, arithmetic for 0). A straight side's
+   curvature is 0, so on a rounded rectangle any $p$ above 0 is alternative 1, any below 0 is
+   alternative 2, and $p$ = 0 is alternative 4 at a half share. The correction's form on each side
+   is alternative 2's. Measured at $p$ = −3, −2, −1, −½, 0, ½, 1, 2 and 3, and with each side's
+   share in inverse proportion to the angle it turns through.
    *Benefits.* One formula at every joint, decided by the two curvatures. On the free-form bodies at
-   −10° it moves the surface 0.002 to 0.051 mm, less than alternatives 1 and 2, and it bends no
-   section tighter than as built. It lets both `hermite_spline` bodies at −30° build, which the loft
-   as built refuses as folded.
-   *Drawbacks.* On every rounded rectangle it has all of alternative 1's drawbacks: it moves bodies
-   that had no crease, today's tail by 0.133 mm and the corner panels of a flat-wrap span by up to
-   0.155 mm, and bends corners tighter, to a radius of 0.30 mm on one such span. The `hermite_spline`
-   bodies it lets build at −30° bend at 3.1 to 3.2 mm⁻¹, a radius of 0.31 mm. The `bezier_spline`
-   bodies at −30° still fold.
-   *Prerequisites.* None.
-8. **Split by the two sides' curvatures: each side's share in proportion to its radius of
-   curvature.** At every joint, $\lambda_i = |\kappa_j| / (|\kappa_1| + |\kappa_2|)$, $j$ being the
-   other side, so the flatter side takes the larger share. A straight side's radius is unbounded, so
-   on a rounded rectangle the straight side takes the whole step and this is alternative 2 exactly.
-   On a free-form joint the flatter side takes 0.52 to 0.59 of the step on the `hermite_spline` and
-   0.63 to 0.77 on the `bezier_spline`. The correction's form on each side is alternative 2's.
-   *Benefits.* One formula at every joint, decided by the two curvatures, with no switch from one
-   side to the other as the curvatures pass each other. On every rounded rectangle it has all of
-   alternative 2's benefits: no body without a crease moves, the side panels of a flat-wrap span
-   stay flat wraps and its corners stay as they are, and no section is bent tighter. On the
-   free-form bodies at −10° it moves the surface 0.002 to 0.078 mm, 0.4 to 0.8 times as far as
-   alternative 2, and bends no section tighter than as built. Its degree around is alternative 2's.
-   *Drawbacks.* On every rounded rectangle it has alternative 2's drawbacks: it moves creased bodies
-   by up to 0.24 mm and bends the straight side between the stations tighter near the joint. On a
-   free-form body it moves more than alternative 7, by up to 0.078 mm against 0.051 mm, and like
-   alternative 2 it does not let a free-form section that folds at −30° build.
-   *Prerequisites.* None.
+   −10° the powers measured move the surface 0.001 to 0.103 mm, against 0.003 to 0.126 mm under
+   alternatives 1 and 2, and bend no section tighter than as built. The larger $p$, the more free-form bodies at −30° build: one
+   at $p$ = −½ and 0, two at ½ and 1, all four at 2 and 3.
+   *Drawbacks.* $p$ is a free choice: nothing in the crease fixes it, and which $p$ moves a
+   free-form body least differs from body to body (0 for the `hermite_spline` lofted to its
+   narrower copy, 1 for the `bezier_spline`). On rounded rectangles it inherits whole the drawbacks
+   of alternative 1 or 2, or of the half split. The free-form bodies that build at −30° bend at
+   3.1 to 3.2 mm⁻¹ (`hermite_spline`) and 0.53 to 0.63 mm⁻¹ (`bezier_spline`, $p$ = 2).
+   *Prerequisites.* The choice of $p$.
+8. **Split by the least bending added to the direction field.** At every joint, each side's share is
+   $\lambda_i \propto L_i / F_i$ as derived in the problem, from the length of the stretch that
+   carries it and the curvature along that stretch. The correction's form on each side is
+   alternative 2's on a straight side and alternative 1's on an arc, each scaled by its share.
+   *Benefits.* It is derived from the crease's mathematics, with nothing left to choose. It moves
+   creased rounded bodies less than alternative 2: 0.024 to 0.206 mm against 0.029 to 0.243 mm. It
+   keeps every tightest section within 6 % of as built, keeps the side panels of a flat-wrap span
+   flat wraps, adds no step in curvature at a side's middle, and its degree around is alternative
+   2's. On the free-form bodies at −10° it moves the surface 0.001 to 0.068 mm, less than
+   alternative 2's 0.002 to 0.126 mm, and bends no section tighter than as built.
+   *Drawbacks.* It counts sliding along a straight side as change, so it moves bodies that have no
+   crease: today's tail by 0.134 mm, as much as alternative 1, and the corners of flat-wrap spans by
+   up to 0.008 mm. A free-form section that folds at −30° still folds. On a line or an arc $F$ is
+   the integral of a polynomial and exact; on a free-form segment it needs the curvature by length
+   along the segment, so the share is found by a numerical integral of the definition, to a set
+   precision, though the surface built from it is still exact. The form $g$ that sets the shares is
+   written in length, while the correction is built in the patch's parameter.
+   *Prerequisites.* The precision of the integral on free-form segments.
 
 **Recommendation**
 
-Alternative 8. The reason to favor a side is what a part along the outline does to it. On a
-straight segment it only slides points along the segment and bends nothing; on a curved one it
-brings a part along the normal that grows with the curvature. Shares in proportion to the radius
-follow from that: they give a straight side the whole step, and between two curved sides they give
-the flatter one the larger share, by one formula at every joint. On every rounded rectangle this is
-alternative 2. It removes the crease on every body, leaves every body that had none exactly as it
-is, keeps the side panels of a flat-wrap span flat wraps and its corners as they are, keeps every
-cross-section's tightest curvature, and adds one degree. On the free-form bodies it moves the
-surface less than alternative 2, which puts the whole step on the flatter side. It moves creased
-rounded bodies by up to 0.24 mm at −30°, and it does not rescue a free-form section that folds at
-−30°; that stays refused, as it is today. Alternatives 1 and 7 rescue some of those sections, but
-only by bending them to a radius of 0.31 to 0.45 mm, and on rounded rectangles they move today's
-tail and the corners of flat-wrap spans. Alternative 3 moves creased bodies less, but at $k$ = 8 it
-raises the degree to 15 to 18, close to FreeCAD's limit of 25 once the other questions' corrections
-are added. Alternative 5 makes the surface depend on a search, and alternative 6 makes it jump.
+Alternative 8. It is the one split that follows from the crease's own mathematics rather than being
+chosen. The crease is a step in the rate of the direction field around the outline; the correction
+is the field that removes it; and the least change to that field that has an answer is the least
+bending added, which fixes each side's share from its length and the curvature along it. It moves
+creased rounded bodies less than alternative 2, keeps the tightest sections within 6 % of as built,
+keeps flat-wrap side panels flat wraps, and builds every body measured. Its cost is that it moves
+bodies with no crease, today's tail by 0.134 mm, because it counts a slide along a straight side as
+change though the surface keeps its shape. No rule that looks only at the station's own outline can
+leave every uncreased body still while splitting the step by geometry: that needs the neighboring
+station, which alternative 5 brings in by a search and alternative 6 by a switch that jumps.
+Alternative 2 also leaves those bodies still, but its whole-step-on-the-flatter-side placement is the
+limit of alternative 7 as $p \to -\infty$, a choice rather than a consequence. Alternative 7's power
+is free in the same way, and alternative 1 bends corners to a radius of 0.30 mm on a flat-wrap span.
+Alternative 3 raises the degree to 15 to 18 at $k$ = 8, close to FreeCAD's limit of 25 once the
+other questions' corrections are added.
 
 **Evidence**
 
@@ -13801,27 +13854,58 @@ The degree around is 4 to 7 as built (9 on the tail), 7 under alternative 1 (9 o
 11 under alternatives 2 and 4, and 18 under alternative 3. These spans were measured on the exact
 patches and not built in FreeCAD. Alternatives 7 and 8 are alternatives 1 and 2 on these spans.
 
-*2026-12-30.* Alternatives 7 and 8 were built exactly on the twelve free-form bodies of the entry
-of 2026-12-29, with the loft's own check for a folded surface, and every body that check let
-through was built in FreeCAD
-([oml76_curvature_shares.csv](../data/oml76_curvature_shares.csv)). On a rounded rectangle they are
-alternatives 1 and 2 exactly, so no rounded body was measured again. Every body built left at most
-0.0000015° and is one valid closed solid in FreeCAD (18 bodies). The table gives the distance moved
-on the bodies at −10°, in mm, beside alternatives 1 and 2 on the same bodies:
+*2026-12-30.* Alternatives 7 and 8 were built exactly on a copy of the loft, with the loft's own
+check for a folded surface, and every body that check let through was built in FreeCAD: alternative
+7 on the twelve free-form bodies of the entry of 2026-12-29 at every power listed
+([oml76_curvature_shares.csv](../data/oml76_curvature_shares.csv)), and alternative 8 on the eight
+rounded bodies, the five flat-wrap spans and the twelve free-form bodies
+([oml76_least_bending.csv](../data/oml76_least_bending.csv)). On a rounded rectangle alternative 7
+is alternative 1, 2 or 4, so no rounded body was measured for it again. Every body built left at
+most 0.0000015° and is one valid closed solid in FreeCAD (132 under alternative 7, 21 under
+alternative 8). The meeting values at the harmonic, geometric and arithmetic means gave the same
+surfaces as the powers 1, ½ and 0, as the problem shows they must.
 
-| Body | 1, sharper | 2, flatter | 7, by curvature | 8, by radius |
-| --- | --- | --- | --- | --- |
-| `hermite_spline` to the narrower copy | 0.049 | 0.035 | 0.019 | 0.020 |
-| `hermite_spline` to the same | 0.010 | 0.003 | 0.003 | 0.003 |
-| `bezier_spline` to the narrower copy | 0.095 | 0.126 | 0.051 | 0.078 |
-| `bezier_spline` to the same | 0.018 | 0.029 | 0.006 | 0.013 |
-| Either at −30°, four bodies | builds, all four | folds | builds, the two `hermite_spline` | folds |
+The first table gives the distance alternative 8 moved each creased rounded body, in mm, beside
+alternatives 1 and 2:
 
-At −10° neither split bends a section tighter than as built. On the `hermite_spline` body to the
-narrower copy, the tightest section's curvature is 0.1497 mm⁻¹ as built and under alternative 2,
-0.1488 mm⁻¹ under alternative 8 and 0.1483 mm⁻¹ under alternative 7. On the `bezier_spline` body to
-the narrower copy, the same three are 0.1461, 0.1425 and 0.1403 mm⁻¹. The rows with curvature 0.4
-behave as those at −10° and are in the data file.
+| Body | 1, corner | 2, side spread | 8, least bending |
+| --- | --- | --- | --- |
+| 85 mm circle to 100 mm square set at −10° | 0.023 | 0.090 | 0.076 |
+| The same, set at −30° | 0.051 | 0.243 | 0.206 |
+| The same, angle 0 and curvature 0.5 | 0.008 | 0.029 | 0.024 |
+| 100 mm square to a keystoned rectangle set at −10° | 0.028 | 0.111 | 0.084 |
+| Square at −10°, blank circle, square | 0.059 | 0.166 | 0.140 |
+
+The second table gives, for the bodies with no crease, the distance the corner panels moved, in mm,
+and the tightest section, in mm⁻¹, as built and under alternatives 1 and 8; alternative 2 moves none
+of them:
+
+| Body | As built | 1, corner | 8, least bending |
+| --- | --- | --- | --- |
+| Today's tail | 0, 0.119 | 0.133, 0.126 | 0.134, 0.120 |
+| 100 mm square set at −10° to 80 mm × 70 mm, 10 mm corners | 0, 0.138 | 0.009, 0.143 | 0.0002, 0.138 |
+| 100 mm × 80 mm set at −20° to 60 mm × 40 mm with 15 mm corners | 0, 0.188 | 0.044, 0.237 | 0.002, 0.190 |
+| 100 mm square set at −30° to a 60 mm square with 25 mm corners set at 10° | 0, 0.294 | 0.155, 3.349 | 0.008, 0.311 |
+| 100 mm square with curvature 0.5 to a 70 mm square, 10 mm corners | 0, 0.100 | 0.0004, 0.100 | 0.00001, 0.100 |
+
+On every flat-wrap span the side panels stayed flat wraps to 4 × 10⁻¹⁴ mm under alternative 8. On
+the keystoned body the step in curvature at a side's middle stayed 1.9 × 10⁻³ mm⁻¹, the loft's own
+(OQ-DES-OML108).
+
+The third table gives the distance moved on the free-form bodies at −10°, in mm:
+
+| Body | 1 | 2 | 7, $p$ = −1 | 7, $p$ = 0 | 7, $p$ = 1 | 8 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `hermite_spline` to the narrower copy | 0.049 | 0.035 | 0.020 | 0.017 | 0.019 | 0.022 |
+| `hermite_spline` to the same | 0.010 | 0.003 | 0.003 | 0.003 | 0.003 | 0.002 |
+| `bezier_spline` to the narrower copy | 0.095 | 0.126 | 0.078 | 0.063 | 0.051 | 0.068 |
+| `bezier_spline` to the same | 0.018 | 0.029 | 0.013 | 0.009 | 0.006 | 0.010 |
+| Either at −30°, four bodies | builds, all four | folds | folds | builds, one | builds, two | folds |
+
+At −10° no split bent a section tighter than as built; on the `hermite_spline` body to the narrower
+copy the tightest section's curvature is 0.1497 mm⁻¹ as built and under alternative 2, and 0.1479 to
+0.1492 mm⁻¹ under alternatives 7 and 8. The rows with curvature 0.4, and the powers not shown, are in
+the data files.
 
 ### OQ-DES-OML77 — How a circle or point spreads side-by-side differences in its solved controls — OPEN
 

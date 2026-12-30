@@ -193,7 +193,7 @@ def push_rate(
 
 
 def fig_joint_crease(out: Path) -> Path:
-    svg = _page(900, 1800, "The crease at a rounded rectangle's joint, and each alternative")
+    svg = _page(900, 1930, "The crease at a rounded rectangle's joint, and each alternative")
     svg.notes((20, 22), (
         "The body: an 85 mm circle; 50 mm on, a 100 mm square with 10 mm corner arcs, whose sides "
         "leave it at -10°;",
@@ -278,6 +278,11 @@ def fig_joint_crease(out: Path) -> Path:
           "rates meet",
           f"halfway, at {-s_over_r / 2:.3f}, so the rate no longer jumps and the surface has no "
           "crease.")),
+        (BEND_SIDE_SHARE, SPREAD_K, "green dash", "xlbl",
+         ("Alternative 8, the split that adds the least bending to the direction field: here the "
+          f"side takes {BEND_SIDE_SHARE:.3f}",
+          f"of the step and the arc {1 - BEND_SIDE_SHARE:.3f}, from their lengths, 40 mm and "
+          "7.85 mm, and the arc's turn of 45°.")),
     )  # fmt: skip
     for j, (share, k, cls, lbl, name) in enumerate(rows):
         y0 = top + 22 + 120 * j
@@ -313,17 +318,18 @@ def fig_joint_crease(out: Path) -> Path:
         "about 2.5 times the side's scale.",
         "Each correction is drawn exactly as the loft would build it: in the patch's own "
         "parameter around the body,",
-        "read back into length along the outline. Alternatives 5 to 8 have no row of their own. "
-        "Alternative 5 is",
+        "read back into length along the outline. Alternatives 5, 6 and 7 have no row of their "
+        "own. Alternative 5 is",
         "alternative 4 with the share found for each span. Alternative 6 adds one of the "
         "other corrections only at",
         "joints where the next station's outline is not parallel to this one's, so at each joint "
         "it draws either as",
-        "the first row or as the correction chosen. Alternatives 7 and 8 split the step by the "
-        "two sides' curvatures;",
-        "the side's curvature is 0, so 7 puts it all on the arc and draws as alternative 1, and "
-        "8 puts it all on the",
-        "side and draws as alternative 2. Panel D shows where they differ.",
+        "the first row or as the correction chosen. Alternative 7 splits the step by a power p of "
+        "the two curvatures;",
+        "the side's curvature is 0, so with p above 0 it draws as alternative 1, with p below 0 "
+        "as alternative 2, and",
+        "with p = 0 as alternative 4 at a half share. Panel D shows a joint where the "
+        "alternatives all differ.",
     ), step=16)  # fmt: skip
     _joint_splits(svg, g.bottom + 300)
     return svg.save(out, "joint_crease.svg")
@@ -332,16 +338,42 @@ def fig_joint_crease(out: Path) -> Path:
 #: Panel D's joint: the `bezier_spline`'s first smooth point, between a segment of curvature
 #: 0.0089 1/mm and one of 0.0300 1/mm (OQ-DES-OML76's evidence of 2026-12-30).
 SPLIT_CURVATURES_PER_MM = (0.0089, 0.0300)
+#: Alternative 8's share for the flatter segment at that joint, from the two segments' lengths and
+#: curvature along them, as OQ-DES-OML76's evidence of 2026-12-30 measured it.
+SPLIT_BEND_SHARE = 0.533
+
+
+def bend_cost(phi: float, n: int = 20001) -> float:
+    """F of OQ-DES-OML76's least-bending split for a stretch of constant curvature turning phi
+    (rad): the integral over x in [0, 1] of (g'' - phi^2 g)^2 + (2 phi g')^2, g = x (1 - x)^3."""
+    x = np.linspace(0.0, 1.0, n)
+    g = x * (1 - x) ** 3
+    g1 = (1 - x) ** 2 * (1 - 4 * x)
+    g2 = 6 * (1 - x) * (2 * x - 1)
+    f = (g2 - phi**2 * g) ** 2 + (2 * phi * g1) ** 2
+    return float(np.sum((f[1:] + f[:-1]) / 2) / (n - 1))
+
+
+def bend_side_share(side_mm: float, arc_mm: float, turn_rad: float) -> float:
+    """The straight side's share of the step at its joint with an arc, by the least-bending split:
+    each stretch's share in proportion to its length over F."""
+    ws, wa = side_mm / bend_cost(0.0), arc_mm / bend_cost(turn_rad)
+    return ws / (ws + wa)
+
+
+#: Panel C's alternative 8: the square's 40 mm half side against half of its 10 mm corner's arc.
+BEND_SIDE_SHARE = bend_side_share(40.0, 5 * math.pi / 2, math.pi / 4)
 
 
 def split_shares(k_flat: float, k_sharp: float) -> dict[str, float]:
     """The flatter segment's share of the step at a joint, by each alternative that splits it."""
     return {
         "1": 0.0,
-        "2": 1.0,
+        "7, p = 1": k_flat / (k_flat + k_sharp),
         "4": 0.5,
-        "7": k_flat / (k_flat + k_sharp),
-        "8": k_sharp / (k_flat + k_sharp),
+        "8": SPLIT_BEND_SHARE,
+        "7, p = -1": k_sharp / (k_flat + k_sharp),
+        "2": 1.0,
     }
 
 
@@ -376,15 +408,18 @@ def _joint_splits(svg: Svg, top: float) -> None:
     g.series(-left, np.full_like(left, raw_l), "red dash")
     g.series(right, np.full_like(right, raw_r), "red dash")
     g.line((0.0, raw_l), (0.0, raw_r), "red dash")
-    styles = {"1": "teal", "7": "teal dash", "4": "ink", "8": "green dash", "2": "green"}
+    styles = {"1": "teal", "7, p = 1": "teal dash", "4": "ink", "8": "purple",
+              "7, p = -1": "green dash", "2": "green"}  # fmt: skip
     shares = split_shares(k_flat, k_sharp)
+    label_y = g.bottom + 30.0
     for alt, cls in styles.items():
         lam = shares[alt]
         g.series(-left, split_rate(left, k_flat, k_sharp, lam, s_mm), f"{cls} thick")
         g.series(right, split_rate(right, k_sharp, k_flat, 1 - lam, s_mm), f"{cls} thick")
         meet = raw_l + lam * s_mm * (k_flat - k_sharp)
         svg.dot(g.at(0.0, meet), "dotk", 3)
-        svg.text((g.right + 8, g.y(meet) + 4), f"{alt}: {meet:.3f}, {lam:.2f}", "lbl")
+        label_y = min(g.y(meet) + 4, label_y - 15)
+        svg.text((g.right + 8, label_y), f"{alt}: {meet:.3f}, {lam:.2f}", "lbl")
     for v in (0.0, 0.1, 0.2, 0.3):
         svg.text((100, g.y(v) + 4), f"{v:.1f}", "lbl", "end")
     g.y_title("rate, mm per mm of outline")
@@ -399,9 +434,11 @@ def _joint_splits(svg: Svg, top: float) -> None:
         "meets the flatter side's",
         "rate. Green: alternative 2, all on the flatter side. Black: alternative 4 at a half "
         "share. Teal dashes:",
-        "alternative 7, each side's share in proportion to its own curvature. Green dashes: "
-        "alternative 8, each side's",
-        "share in proportion to its radius of curvature. The segments' speeds are taken as "
+        "alternative 7 with p = 1, each side's share in proportion to its curvature. Green "
+        "dashes: alternative 7 with",
+        "p = -1, in proportion to its radius of curvature. Purple: alternative 8, the least "
+        "added bending, from the",
+        "two segments' lengths and the curvature along them. The segments' speeds are taken as "
         "constant, and only this",
         "joint's correction is drawn. At the right, each alternative's number, the rate at which "
         "the two meet, and",
