@@ -5,8 +5,9 @@
     push along the normal turns, as built and by each alternative.
   * `crease_along_span.svg` (OQ-DES-OML76) -- a circle, a square set at an angle and a square,
     with the joints' lengthwise lines that crease, and the largest crease along the body.
-  * `circle_spread.svg` (OQ-DES-OML77) -- a circle beside a square in three pieces, and the
-    fraction of the way from one side's values to the next around it, by each alternative.
+  * `side_spread.svg` (OQ-DES-OML95) -- a superellipse's quarter and a circle's beside a
+    square, and the fraction of the way from one side's values to the next around each, by the
+    facing direction and by each alternative.
   * `partly_set_spans.svg` (OQ-DES-OML78) -- a station with its top and bottom set and its sides
     blank, the direction leaving it at the corner in the spans either side, and the ratio
     alternative 4 spreads round the corner.
@@ -20,7 +21,7 @@
     which the span's curvature steps at a straight side's middle, how fast each station's outline is
     traced along that side by each alternative, and the step along the span.
 
-OML76, OML77 and OML79 draw what `oml.loft` builds for bodies made through the definition
+OML76, OML79 and OML95 draw what `oml.loft` builds for bodies made through the definition
 reader; OML78 and OML80's first two panels are schematic, as their captions say. Lengths are
 millimeters on the page; the bodies are defined in meters.
 
@@ -68,7 +69,7 @@ def smoothstep(x: float) -> float:
     return float(loft.bernstein_eval(loft.QUINTIC_SPREAD, x))
 
 
-#: The square of OML76, OML77 and OML79: 100 mm with 10 mm corners (m).
+#: The square of OML76, OML79 and OML95: 100 mm with 10 mm corners (m).
 SQUARE_M, SQUARE_CORNER_M = 0.1, 0.01
 
 
@@ -501,9 +502,12 @@ def fig_crease_along_span(out: Path) -> Path:
     return svg.save(out, "crease_along_span.svg")
 
 
-# ---------------------------------------------------------------- OML77
+# ---------------------------------------------------------------- OML95
 #: The circle beside the square (m).
 SPREAD_CIRCLE_M = 0.08
+#: The superellipse between two rounded rectangles (m, and its exponent on every side).
+SPREAD_SUPER_M, SPREAD_SUPER_POWER = (0.1, 0.08), 3.0
+SPREAD_RECT_M, SPREAD_RECT_CORNER_M = (0.1, 0.08), 0.015
 
 
 def circle_pieces() -> tuple[float, float]:
@@ -530,18 +534,19 @@ def arc_parameter(phi: float, turn: float) -> float:
     return 0.5 * (math.tan((phi - h) / 2) / math.tan(h / 2) + 1.0)
 
 
+def facing_angle(psi: float) -> float:
+    """The facing angle (rad) at which a quarter's rational parameter is `psi`: the inverse of
+    `arc_parameter` over 90°, so that the facing-direction rule's value there is g(psi)."""
+    return 2 * math.atan(math.tan(math.pi / 8) * (2 * psi - 1)) + math.pi / 4
+
+
 def spread(phi: float, alternative: int) -> float:
-    """The fraction of the way from the right side's values to the bottom's at angle `phi`
-    round the circle's quarter, by alternative 1, 2 or 3."""
-    half_turn, corner_turn = circle_pieces()
+    """The fraction g of the way from the right side's values to the bottom's at angle `phi`
+    round the circle's quarter: by alternative 1, in the quarter's own parameter (the decided
+    rule of OQ-DES-OML11), or by alternative 2, in the loft's parameter shared with the square."""
     if alternative == 1:
         return smoothstep(arc_parameter(phi, math.pi / 2))
-    if alternative == 2:
-        if phi <= half_turn:
-            return 0.0
-        if phi <= half_turn + corner_turn:
-            return smoothstep(arc_parameter(phi - half_turn, corner_turn))
-        return 1.0
+    half_turn, corner_turn = circle_pieces()
     sh, sc = square_shares()
     if phi <= half_turn:
         return smoothstep(sh * arc_parameter(phi, half_turn))
@@ -550,69 +555,130 @@ def spread(phi: float, alternative: int) -> float:
     return smoothstep(sh + sc + sh * arc_parameter(phi - half_turn - corner_turn, half_turn))
 
 
-def fig_circle_spread(out: Path) -> Path:
-    svg = _page(900, 570, "How a circle spreads side-by-side values beside a square")
-    half_turn, corner_turn = circle_pieces()
-    r = SPREAD_CIRCLE_M / 2 * 1000
-    a, c = SQUARE_M / 2 * 1000, SQUARE_CORNER_M * 1000
-    svg.notes((20, 26), (f"A. One quarter, seen along the body: the {2 * r:g} mm circle",
-                         f"and the {2 * a:g} mm square beside it ({c:g} mm corners)"), "klbl",
+def super_span() -> loft.Span:
+    """The span from a rounded rectangle to the superellipse, laid out by the loft."""
+    w, h = SPREAD_SUPER_M
+    p = SPREAD_SUPER_POWER
+    se = (
+        f'type = "superellipse"\nwidth_m = {w!r}\nheight_m = {h!r}\ny_power = {p!r}\n'
+        f"z_power = {p!r}\nlower_y_power = {p!r}\nlower_z_power = {p!r}\n"
+    )
+    r = bodies.rounded_rectangle(*SPREAD_RECT_M, SPREAD_RECT_CORNER_M)
+    return loft.layout(bodies.body(r, se, r), 0)
+
+
+def super_quarter() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, list[float]]:
+    """Along the superellipse's first quarter, from the right side's middle to the bottom's: its
+    points (mm), its facing angle (rad), and the fraction g by the facing-direction rule and by
+    alternatives 1 and 2; and the own parameter at its pieces' ends.
+
+    The quarter is one segment, so alternative 1's fraction is its own parameter t. Alternative 2
+    counts the pieces in the shares of the loft's parameter, which are the rounded rectangle's
+    lengths; each piece keeps its own parameter (the station's end slopes are 1), so the fraction
+    is linear in t across each piece."""
+    span = super_span()
+    seg = span.b.section.segments[0]
+    pieces = [p for p in span.b.pieces if p.segment is seg]
+    lengths = [p.segment.length_m * (p.t1 - p.t0) for p in span.a.pieces[: len(pieces)]]
+    shares = np.cumsum([0.0, *lengths]) / sum(lengths)
+    ts, alt2 = [], []
+    for k, p in enumerate(pieces):
+        for u in np.linspace(0, 1, 120, endpoint=k == len(pieces) - 1):
+            ts.append(p.t0 + (p.t1 - p.t0) * u)
+            alt2.append(shares[k] + (shares[k + 1] - shares[k]) * u)
+    pts = np.array([seg.point(t) for t in ts]) * 1000
+    phis = np.array([math.atan2(-seg.normal(t)[1], seg.normal(t)[0]) for t in ts])
+    rule = np.array([smoothstep(arc_parameter(f, math.pi / 2)) for f in phis])
+    g1 = np.array([smoothstep(t) for t in ts])
+    g2 = np.array([smoothstep(x) for x in alt2])
+    return pts, phis, rule, np.vstack([g1, g2]), [p.t0 for p in pieces] + [pieces[-1].t1]
+
+
+def super_shift() -> float:
+    """The largest angle (rad) between where alternative 1 reaches a value on the superellipse's
+    quarter and where the facing-direction rule reaches it."""
+    span = super_span()
+    seg = span.b.section.segments[0]
+    return max(
+        abs(math.atan2(-seg.normal(t)[1], seg.normal(t)[0]) - facing_angle(t))
+        for t in np.linspace(0, 1, 401)
+    )
+
+
+def fig_side_spread(out: Path) -> Path:
+    svg = _page(900, 700, "How a station's four side values are spread around its section")
+    pts, phis, rule, alts, cuts = super_quarter()
+    w, h = (x / 2 * 1000 for x in SPREAD_SUPER_M)
+    rw, rh = (x / 2 * 1000 for x in SPREAD_RECT_M)
+    rc = SPREAD_RECT_CORNER_M * 1000
+    svg.notes((20, 26), ("A. One quarter of the superellipse (exponent 3,",
+                         f"{2 * w:g} x {2 * h:g} mm), seen along the body"), "klbl",
               step=16)  # fmt: skip
-    f = Frame(60, 90, 6.0)
-    svg.path([f(a, 0), f(a, -(a - c))], "ghost")
-    svg.path(f.all(arc_points((a - c, -(a - c)), c, 0, -math.pi / 2, 30)), "ghost")
-    svg.path([f(a - c, -a), f(0, -a)], "ghost")
-    svg.text(f(a + 1, -20), "square:", "lbl")
-    svg.text(f(a + 1, -23), "half side", "lbl")
-    svg.text(f(a + 2, -47), "corner", "lbl")
-    start = 0.0
-    for turn, cls in (
-        (half_turn, "teal thick"),
-        (corner_turn, "red thick"),
-        (half_turn, "teal thick"),
-    ):
-        svg.path(f.all(arc_points((0, 0), r, -start, -(start + turn), 40)), cls)
-        start += turn
-    for angle, on_square in ((0, (a, 0)), (half_turn, (a, -(a - c))),
-                             (half_turn + corner_turn, (a - c, -a)), (math.pi / 2, (0, -a))):  # fmt: skip
-        p = (r * math.cos(-angle), r * math.sin(-angle))
-        svg.line(f(p), f(on_square), "ghost")
-        svg.dot(f(p), "dotk", 3.5)
-        svg.dot(f(on_square), "dot", 3.5)
-    svg.notes(f(2, -3), ("circle: three pieces, matched", "to the square's half side,",
-                         "corner and half side"), "plbl", step=18)  # fmt: skip
-    svg.text(f(22, -14), f"{math.degrees(half_turn):.1f}°", "plbl")
-    svg.text(f(16, -27), f"{math.degrees(corner_turn):.1f}°", "gclbl")
-    svg.text(f(5, -44), f"{math.degrees(half_turn):.1f}°", "plbl")
+    f = Frame(50, 80, 6.0)
+    svg.path([f(rw, 0), f(rw, -(rh - rc))], "ghost")
+    svg.path(f.all(arc_points((rw - rc, -(rh - rc)), rc, 0, -math.pi / 2, 30)), "ghost")
+    svg.path([f(rw - rc, -rh), f(0, -rh)], "ghost")
+    svg.text(f(rw + 1, -6), "rounded rectangle", "lbl")
+    svg.text(f(rw + 1, -9.5), "beside it", "lbl")
+    svg.path(f.all(pts), "ink")
+    for x in (0.25, 0.5, 0.75):
+        svg.dot(f(pts[int(np.argmin(np.abs(rule - x)))]), "dotk", 3.2)
+        svg.ring(f(pts[int(np.argmin(np.abs(alts[0] - x)))]), "teal", 6.0)
+    k = int(np.argmin(np.abs(rule - 0.5)))
+    svg.callout(f(pts[k]), (150, 200), ("g = ½ by the facing", "direction"), "klbl")
+    k = int(np.argmin(np.abs(alts[0] - 0.5)))
+    svg.callout(f(pts[k]), (150, 290), ("g = ½ by alternatives", "1 and 2"), "plbl")
     svg.dot(f(0, 0), "dotk", 2.5)
     svg.text(f(1, 2), "center")
-    svg.notes((20, 448), ("Dashes join matched points. The red piece is the one",
-                          "matched to the corner; the teal ones to the half sides."), step=16)  # fmt: skip
+    svg.notes((20, 400), ("Black dots: where the facing-direction rule puts g = ¼, ½ and ¾.",
+                          "Teal rings: where alternatives 1 and 2 put them. On this section",
+                          "the two alternatives agree: the loft cuts the quarter at the",
+                          "rectangle's length shares, in the quarter's own parameter."),
+              step=16)  # fmt: skip
 
-    svg.notes((420, 26), ("B. The fraction g of the way from the right side's values",
-                          "to the bottom's, around the circle's quarter"), "klbl", step=16)  # fmt: skip
-    b = Axes(svg, (460, 90, 410, 310), (0.0, 90.0), (0.0, 1.0))
+    svg.notes((470, 26), ("B. The fraction g of the way from the right side's values",
+                          "to the bottom's, around the superellipse's quarter"), "klbl",
+              step=16)  # fmt: skip
+    b = Axes(svg, (510, 70, 360, 230), (0.0, 90.0), (0.0, 1.0))
     b.y_ticks((0, 0.25, 0.5, 0.75, 1), grid=True)
     b.x_ticks((0, 15, 30, 45, 60, 75, 90), fmt="{:g}°".format)
-    svg.text(((b.left + b.right) / 2, b.bottom + 34), "angle around the circle from the right "
+    svg.text(((b.left + b.right) / 2, b.bottom + 34), "facing angle, turned from the right side's middle",
+             "lbl", "middle")  # fmt: skip
+    degs = np.degrees(phis)
+    b.series(degs, rule, "ink dash")
+    b.series(degs, alts[0], "teal thick")
+    shift = math.degrees(super_shift())
+    svg.notes((470, 352), ("black dashes: by the facing direction (not buildable here)",),
+              "klbl")  # fmt: skip
+    svg.notes((470, 368), ("teal: alternatives 1 and 2, which agree here",), "plbl")
+    svg.notes((470, 390), (f"The teal curve reaches each value up to {shift:.1f}° of facing",
+                           "angle from where the black one does."), step=16)  # fmt: skip
+
+    svg.notes((20, 470), ("C. A quarter of an 80 mm circle beside a 100 mm square with 10 mm corners,",
+                          "where the two alternatives differ: alternative 2's g less alternative 1's"),
+              "klbl", step=16)  # fmt: skip
+    half_turn, corner_turn = circle_pieces()
+    cphis = np.linspace(0, math.pi / 2, 400)
+    diff = [spread(p, 2) - spread(p, 1) for p in cphis]
+    top = math.ceil(max(abs(d) for d in diff) * 200) / 200
+    c = Axes(svg, (70, 510, 460, 130), (0.0, 90.0), (-top, top))
+    c.y_ticks((-top, 0, top), grid=True, fmt="{:+.3f}".format)
+    c.x_ticks((0, 15, 30, 45, 60, 75, 90), fmt="{:g}°".format)
+    svg.text(((c.left + c.right) / 2, c.bottom + 34), "angle around the circle from the right "
              "side's middle", "lbl", "middle")  # fmt: skip
     for edge in (half_turn, half_turn + corner_turn):
-        b.line((math.degrees(edge), 0), (math.degrees(edge), 1), "red dash thin")
-    svg.text((b.x(45), b.y(1) - 8), "corner's piece", "gclbl", "middle")
-    phis = np.linspace(0, math.pi / 2, 400)
-    degs = np.degrees(phis)
-    b.series(degs, [spread(p, 1) for p in phis], "teal thick")
-    b.series(degs, [spread(p, 3) for p in phis], "purple dash")
-    b.series(degs, [spread(p, 2) for p in phis], "red")
-    svg.text((420, 456), "1. quintic in ψ, the quarter's own parameter", "plbl")
-    svg.text((420, 472), "3. quintic in the loft's parameter (dashed)", "nclbl")
-    svg.text((420, 488), "2. only across the corner's piece", "gclbl")
+        c.line((math.degrees(edge), -top), (math.degrees(edge), top), "red dash thin")
+    c.series((0.0, 90.0), (0.0, 0.0), "teal thick")
+    c.series(np.degrees(cphis), diff, "purple")
     at = math.degrees(half_turn)
-    svg.notes((420, 512), (f"At {at:.1f}°, the end of the first piece: g = {spread(half_turn, 1):.3f} "
-                           f"in 1,", f"{spread(half_turn, 3):.3f} in 3, and 0 in 2.",
-                           f"Alternative 2 makes the whole change within {math.degrees(corner_turn):.1f}°; "
-                           "1 and 3 over 90°."), step=16)  # fmt: skip
-    return svg.save(out, "circle_spread.svg")
+    svg.notes((560, 520), ("teal: alternative 1, the decided", "rule of OQ-DES-OML11 (zero",
+                           "by definition)"), "plbl", step=16)  # fmt: skip
+    svg.notes((560, 576), ("purple: alternative 2, in the", "loft's parameter"), "nclbl",
+              step=16)  # fmt: skip
+    svg.notes((560, 616), ("Red dashes: the piece matched to", f"the square's corner. At {at:.1f}°:",
+                           f"g = {spread(half_turn, 1):.3f} by 1, {spread(half_turn, 2):.3f} by 2."),
+              step=16)  # fmt: skip
+    return svg.save(out, "side_spread.svg")
 
 
 # ---------------------------------------------------------------- OML78
@@ -1467,7 +1533,7 @@ def fig_side_middle_step(out: Path) -> Path:
 FIGURES = (
     fig_joint_crease,
     fig_crease_along_span,
-    fig_circle_spread,
+    fig_side_spread,
     fig_partly_set_spans,
     fig_partly_set_export,
     fig_revolved_off_axis,

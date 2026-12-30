@@ -1,0 +1,152 @@
+body,construction,degree around,within degree 25,runs backward,"largest crease between pieces (sampled), deg","largest crease within a piece (sampled), deg","largest angle between faces along a lengthwise edge (FreeCAD), deg","angle across the station, deg","leaving direction from the facing-direction rule, deg","distance from alternative 1, mm",in FreeCAD
+circle between two rounded rectangles alike,alternative 1,24,yes,false,0.0,0.0,1.5e-06,0.0,0.0,0.0,valid closed solid
+circle between two rounded rectangles alike,alternative 2,24,yes,false,0.0,0.0,1.5e-06,0.0,0.0,0.0,valid closed solid
+circle between two rounded rectangles alike,alternative 3,24,yes,false,0.0,0.0,1.5e-06,0.0,0.0,0.0,valid closed solid
+circle between two rounded rectangles alike,ruled out: the loft's shared parameter at a station whose controls are all set,11,yes,false,0.0,0.0,1.5e-06,0.0,0.2389,0.054,valid closed solid
+circle between two rounded rectangles alike,ruled out: rational-linear map through the facing direction at piece ends and middle,24,yes,false,0.0,0.0,-,0.0,0.0,0.0,-
+circle between two rounded rectangles alike,ruled out: the quarter's own parameter linear in each piece,21,yes,false,0.4702,0.0,-,0.0,0.1861,0.0389,-
+circle between two rounded rectangles alike,"ruled out: facing direction at piece ends, quintic between",21,yes,false,0.0,0.0,-,0.0,2.6783,0.5788,-
+circle between a square and a 30 mm x 60 mm rectangle,alternative 1,24,yes,false,0.0,0.0,1.5e-06,0.0,0.0,0.0,valid closed solid
+circle between a square and a 30 mm x 60 mm rectangle,alternative 2,24,yes,false,0.0,0.0,1.5e-06,0.0,0.0,0.0,valid closed solid
+circle between a square and a 30 mm x 60 mm rectangle,alternative 3,24,yes,false,0.0,0.0,1.5e-06,0.0,0.0,0.0,valid closed solid
+circle between a square and a 30 mm x 60 mm rectangle,ruled out: the loft's shared parameter at a station whose controls are all set,11,yes,false,0.0,0.0,1.2e-06,0.03679,0.2424,0.0547,valid closed solid
+circle between a square and a 30 mm x 60 mm rectangle,ruled out: rational-linear map through the facing direction at piece ends and middle,24,yes,false,0.0,0.0,-,0.0,0.0,0.0,-
+circle between a square and a 30 mm x 60 mm rectangle,ruled out: the quarter's own parameter linear in each piece,21,yes,false,0.5456,0.0,-,0.23972,0.251,0.0825,-
+circle between a square and a 30 mm x 60 mm rectangle,"ruled out: facing direction at piece ends, quintic between",21,yes,false,0.0,0.0,-,3.56342,3.1982,1.004,-
+rounded rectangle between two circles,alternative 1,9,yes,false,2.1185,0.0,2.1,0.0,0.0,0.0,valid closed solid
+rounded rectangle between two circles,alternative 2,9,yes,false,2.1185,0.0,2.1,0.0,0.0,0.0,valid closed solid
+rounded rectangle between two circles,alternative 3,9,yes,false,2.1185,0.0,2.1,0.0,0.0,0.0,valid closed solid
+rounded rectangle between two circles,ruled out: the loft's shared parameter at a station whose controls are all set,9,yes,false,2.1185,0.0,2.1,0.0,0.0,0.0,valid closed solid
+rounded rectangle between two circles,ruled out: rational-linear map through the facing direction at piece ends and middle,9,yes,false,2.1185,0.0,-,0.0,0.0,0.0,-
+rounded rectangle between two circles,ruled out: the quarter's own parameter linear in each piece,9,yes,false,2.1185,0.0,-,0.0,0.0,0.0,-
+rounded rectangle between two circles,"ruled out: facing direction at piece ends, quintic between",9,yes,false,2.1185,0.0,-,0.0,0.0,0.0,-
+rounded rectangle beside a spiral-corner station,alternative 1,16,yes,false,0.0,0.0,1.5e-06,0.0,0.0,0.0,valid closed solid
+rounded rectangle beside a spiral-corner station,alternative 2,16,yes,false,0.0,0.0,1.5e-06,0.0,0.0,0.0,valid closed solid
+rounded rectangle beside a spiral-corner station,alternative 3,16,yes,false,0.0,0.0,1.5e-06,0.0,0.0,0.0,valid closed solid
+rounded rectangle beside a spiral-corner station,ruled out: the loft's shared parameter at a station whose controls are all set,16,yes,false,0.8628,0.0,0.89,0.11645,0.0,0.0231,valid closed solid
+rounded rectangle beside a spiral-corner station,ruled out: rational-linear map through the facing direction at piece ends and middle,16,yes,false,0.0,0.0,-,0.0,0.0,0.0,-
+rounded rectangle beside a spiral-corner station,ruled out: the quarter's own parameter linear in each piece,16,yes,false,0.0,0.0,-,0.0,0.0,0.0,-
+rounded rectangle beside a spiral-corner station,"ruled out: facing direction at piece ends, quintic between",16,yes,false,0.0,0.0,-,2.82405,0.0,0.5489,-
+ellipse between two rounded rectangles,alternative 1,14,yes,false,0.0,0.0,1.2e-06,0.0,2.1769,0.0,valid closed solid
+ellipse between two rounded rectangles,alternative 2,14,yes,false,0.0,0.0,1.2e-06,0.0,2.1769,0.0,valid closed solid
+ellipse between two rounded rectangles,alternative 3,14,yes,false,0.0,0.0,1.2e-06,0.0,2.1769,0.0,valid closed solid
+ellipse between two rounded rectangles,ruled out: the loft's shared parameter at a station whose controls are all set,14,yes,false,0.0,0.0,1.2e-06,0.0,2.1769,-,valid closed solid
+ellipse between two rounded rectangles,ruled out: rational-linear map through the facing direction at piece ends and middle,14,yes,false,0.0781,0.0,-,0.0,0.0113,-,-
+ellipse between two rounded rectangles,ruled out: the quarter's own parameter linear in each piece,14,yes,false,1.0474,0.0,-,0.0,0.1904,-,-
+ellipse between two rounded rectangles,"ruled out: facing direction at piece ends, quintic between",14,yes,false,0.0,0.0,-,0.0,1.9613,-,-
+ellipse between a square and a circle,alternative 1,14,yes,false,0.0,0.0,1.5e-06,0.0,2.1793,0.0,valid closed solid
+ellipse between a square and a circle,alternative 2,14,yes,false,0.0,0.0,1.5e-06,0.0,2.1793,0.0,valid closed solid
+ellipse between a square and a circle,alternative 3,14,yes,false,0.0,0.0,1.5e-06,0.0,2.1793,0.0,valid closed solid
+ellipse between a square and a circle,ruled out: the loft's shared parameter at a station whose controls are all set,14,yes,false,0.0,0.0,1.5e-06,0.0,2.1793,-,valid closed solid
+ellipse between a square and a circle,ruled out: rational-linear map through the facing direction at piece ends and middle,14,yes,false,0.1171,0.0,-,0.05346,0.0437,-,-
+ellipse between a square and a circle,ruled out: the quarter's own parameter linear in each piece,14,yes,false,1.1353,0.0,-,2.11935,2.1793,-,-
+ellipse between a square and a circle,"ruled out: facing direction at piece ends, quintic between",14,yes,false,0.0,0.0,-,4.10246,2.1793,-,-
+superellipse between two rounded rectangles,alternative 1,12,yes,false,0.0,0.0,1.5e-06,0.0,5.1199,0.0,valid closed solid
+superellipse between two rounded rectangles,alternative 2,12,yes,false,0.0,0.0,1.5e-06,0.0,5.1199,0.0,valid closed solid
+superellipse between two rounded rectangles,alternative 3,12,yes,false,0.0,0.0,1.5e-06,0.0,5.1199,0.0,valid closed solid
+superellipse between two rounded rectangles,ruled out: the loft's shared parameter at a station whose controls are all set,12,yes,false,0.0,0.0,1.5e-06,0.0,5.1199,-,valid closed solid
+superellipse between two rounded rectangles,ruled out: rational-linear map through the facing direction at piece ends and middle,12,yes,false,2.1726,0.0,-,0.0,0.2223,-,-
+superellipse between two rounded rectangles,ruled out: the quarter's own parameter linear in each piece,12,yes,false,3.5107,0.0,-,0.0,0.7617,-,-
+superellipse between two rounded rectangles,"ruled out: facing direction at piece ends, quintic between",12,yes,false,0.0,0.0,-,0.0,1.7686,-,-
+hermite_spline between two rounded rectangles,alternative 1,15,yes,false,4.9411,1.5126,4.9,0.0,4.6918,0.0,valid closed solid
+hermite_spline between two rounded rectangles,alternative 2,15,yes,false,4.9411,1.5126,4.9,0.0,4.6918,0.0,valid closed solid
+hermite_spline between two rounded rectangles,alternative 3,15,yes,false,4.9411,1.5126,4.9,0.0,4.6918,0.0,valid closed solid
+hermite_spline between two rounded rectangles,ruled out: the loft's shared parameter at a station whose controls are all set,15,yes,false,4.9411,1.5126,4.9,0.0,4.6918,-,valid closed solid
+hermite_spline between two rounded rectangles,ruled out: rational-linear map through the facing direction at piece ends and middle,15,yes,false,4.7218,1.785,-,0.0,0.3094,-,-
+hermite_spline between two rounded rectangles,ruled out: the quarter's own parameter linear in each piece,15,yes,false,4.6877,2.1232,-,0.0,0.6419,-,-
+hermite_spline between two rounded rectangles,"ruled out: facing direction at piece ends, quintic between",15,yes,false,4.0628,1.1859,-,0.0,1.0679,-,-
+hermite_spline between copies of itself,alternative 1,13,yes,false,0.0604,0.0,0.067,0.0,4.6392,0.0,valid closed solid
+hermite_spline between copies of itself,alternative 2,13,yes,false,0.0604,0.0,0.067,0.0,4.6392,0.0,valid closed solid
+hermite_spline between copies of itself,alternative 3,13,yes,false,0.0604,0.0,0.067,0.0,4.6392,0.0,valid closed solid
+hermite_spline between copies of itself,ruled out: the loft's shared parameter at a station whose controls are all set,13,yes,false,0.0604,0.0,0.067,0.0,4.6392,-,valid closed solid
+hermite_spline between copies of itself,ruled out: rational-linear map through the facing direction at piece ends and middle,13,yes,false,4.7043,0.0,-,0.0,1.078,-,-
+hermite_spline between copies of itself,ruled out: the quarter's own parameter linear in each piece,13,yes,false,4.2165,0.0,-,0.0,1.4893,-,-
+hermite_spline between copies of itself,"ruled out: facing direction at piece ends, quintic between",13,yes,false,0.0,0.0,-,0.0,2.9774,-,-
+hermite_spline between a square and an ellipse,alternative 1,15,yes,false,3.4078,0.6387,3.4,0.0,4.6392,0.0,valid closed solid
+hermite_spline between a square and an ellipse,alternative 2,15,yes,false,3.4078,0.6387,3.4,0.0,4.6392,0.0,valid closed solid
+hermite_spline between a square and an ellipse,alternative 3,15,yes,false,3.4078,0.6387,3.4,0.0,4.6392,0.0,valid closed solid
+hermite_spline between a square and an ellipse,ruled out: the loft's shared parameter at a station whose controls are all set,15,yes,false,3.4078,0.6387,3.4,0.0,4.6392,-,valid closed solid
+hermite_spline between a square and an ellipse,ruled out: rational-linear map through the facing direction at piece ends and middle,15,yes,false,5.2146,0.6387,-,1.10883,1.078,-,-
+hermite_spline between a square and an ellipse,ruled out: the quarter's own parameter linear in each piece,15,yes,false,7.0974,0.6387,-,0.76617,1.1899,-,-
+hermite_spline between a square and an ellipse,"ruled out: facing direction at piece ends, quintic between",15,yes,false,3.9112,0.6387,-,3.76973,2.9774,-,-
+smooth bezier_spline between two rounded rectangles,alternative 1,15,yes,false,3.5691,1.1535,3.6,0.0,2.9887,0.0,valid closed solid
+smooth bezier_spline between two rounded rectangles,alternative 2,15,yes,false,3.5691,1.1535,3.6,0.0,2.9887,0.0,valid closed solid
+smooth bezier_spline between two rounded rectangles,alternative 3,15,yes,false,3.5691,1.1535,3.6,0.0,2.9887,0.0,valid closed solid
+smooth bezier_spline between two rounded rectangles,ruled out: the loft's shared parameter at a station whose controls are all set,15,yes,false,3.5691,1.1535,3.6,0.0,2.9887,-,valid closed solid
+smooth bezier_spline between two rounded rectangles,ruled out: rational-linear map through the facing direction at piece ends and middle,15,yes,false,3.4483,1.0103,-,0.0,0.222,-,-
+smooth bezier_spline between two rounded rectangles,ruled out: the quarter's own parameter linear in each piece,15,yes,false,5.8336,1.3535,-,0.0,1.4456,-,-
+smooth bezier_spline between two rounded rectangles,"ruled out: facing direction at piece ends, quintic between",15,yes,false,3.2683,0.8952,-,0.0,1.2869,-,-
+smooth bezier_spline between copies of itself,alternative 1,13,yes,false,0.0,0.0,8.5e-07,0.0,3.0042,0.0,valid closed solid
+smooth bezier_spline between copies of itself,alternative 2,13,yes,false,0.0,0.0,8.5e-07,0.0,3.0042,0.0,valid closed solid
+smooth bezier_spline between copies of itself,alternative 3,13,yes,false,0.0,0.0,8.5e-07,0.0,3.0042,0.0,valid closed solid
+smooth bezier_spline between copies of itself,ruled out: the loft's shared parameter at a station whose controls are all set,13,yes,false,0.0,0.0,8.5e-07,0.0,3.0042,-,valid closed solid
+smooth bezier_spline between copies of itself,ruled out: rational-linear map through the facing direction at piece ends and middle,13,yes,false,0.0,0.0,-,0.0,1.5357,-,-
+smooth bezier_spline between copies of itself,ruled out: the quarter's own parameter linear in each piece,13,yes,false,0.0,0.0,-,0.0,3.0042,-,-
+smooth bezier_spline between copies of itself,"ruled out: facing direction at piece ends, quintic between",13,yes,false,0.0,0.0,-,0.0,3.0042,-,-
+"today's tail, its 30 mm x 60 mm station set differently by side",alternative 1,9,yes,false,0.0,0.0,1.2e-06,0.0,-,0.0,valid closed solid
+"today's tail, its 30 mm x 60 mm station set differently by side",alternative 2,9,yes,false,0.0,0.0,1.2e-06,0.0,-,0.0,valid closed solid
+"today's tail, its 30 mm x 60 mm station set differently by side",alternative 3,9,yes,false,0.0,0.0,1.2e-06,0.0,-,0.0,valid closed solid
+"today's tail, its 30 mm x 60 mm station set differently by side",ruled out: the loft's shared parameter at a station whose controls are all set,9,yes,false,0.0,0.0,1.2e-06,0.0,-,0.0,valid closed solid
+"today's tail, its 30 mm x 60 mm station set differently by side",ruled out: rational-linear map through the facing direction at piece ends and middle,9,yes,false,0.0,0.0,-,0.0,-,0.0,-
+"today's tail, its 30 mm x 60 mm station set differently by side",ruled out: the quarter's own parameter linear in each piece,9,yes,false,0.0,0.0,-,0.0,-,0.0,-
+"today's tail, its 30 mm x 60 mm station set differently by side","ruled out: facing direction at piece ends, quintic between",9,yes,false,0.0,0.0,-,0.0,-,0.0,-
+"blank 80 mm circle after a square set -8 deg top and bottom, -3 deg sides",alternative 1,24,yes,false,11.5948,0.0,12,0.0,-,0.0,valid closed solid
+"blank 80 mm circle after a square set -8 deg top and bottom, -3 deg sides",alternative 2,14,yes,false,11.6167,0.0,12,0.0,-,0.0091,valid closed solid
+"blank 80 mm circle after a square set -8 deg top and bottom, -3 deg sides",alternative 3,24,yes,false,11.5948,0.0,12,0.0,-,0.0,valid closed solid
+"blank 80 mm circle after a square set -8 deg top and bottom, -3 deg sides",alternative 4,10,yes,-,12.676,0.0,13,-,-,0.2864,valid closed solid
+"blank 80 mm circle after a square set -8 deg top and bottom, -3 deg sides",ruled out: rational-linear map through the facing direction at piece ends and middle,24,yes,false,11.5948,0.0,-,0.0,-,0.0,-
+"blank 80 mm circle after a square set -8 deg top and bottom, -3 deg sides",ruled out: the quarter's own parameter linear in each piece,24,yes,false,11.6473,0.0,-,0.0,-,0.0071,-
+"blank 80 mm circle after a square set -8 deg top and bottom, -3 deg sides","ruled out: facing direction at piece ends, quintic between",24,yes,false,11.6074,0.0,-,0.0,-,0.1061,-
+today's tail with a blank 70 mm circle added,alternative 1,27,no,false,4.694,0.0,-,0.0,-,0.0,not built: above degree 25
+today's tail with a blank 70 mm circle added,alternative 2,17,yes,false,4.737,0.0,4.9,0.0,-,0.1915,valid closed solid
+today's tail with a blank 70 mm circle added,alternative 3,17,yes,false,4.737,0.0,4.9,0.0,-,0.1915,valid closed solid
+today's tail with a blank 70 mm circle added,alternative 4,13,yes,-,4.7201,0.0,4.8,-,-,0.6813,valid closed solid
+today's tail with a blank 70 mm circle added,ruled out: rational-linear map through the facing direction at piece ends and middle,27,no,false,4.694,0.0,-,0.0,-,0.0,not built: above degree 25
+today's tail with a blank 70 mm circle added,ruled out: the quarter's own parameter linear in each piece,27,no,false,4.8109,0.0,-,0.0,-,0.0098,not built: above degree 25
+today's tail with a blank 70 mm circle added,"ruled out: facing direction at piece ends, quintic between",27,no,false,4.4066,0.0,-,0.0,-,0.1458,not built: above degree 25
+"the same, the circle's bottom direction set",alternative 1,27,no,false,4.0839,0.0,-,0.0,-,0.0,not built: above degree 25
+"the same, the circle's bottom direction set",alternative 2,17,yes,false,3.8927,0.0,5,0.0,-,0.6748,valid closed solid
+"the same, the circle's bottom direction set",alternative 3,17,yes,false,3.8927,0.0,5,0.0,-,0.6748,valid closed solid
+"the same, the circle's bottom direction set",alternative 4,13,yes,-,4.6849,0.0,4.8,-,-,2.2279,valid closed solid
+"the same, the circle's bottom direction set",ruled out: rational-linear map through the facing direction at piece ends and middle,27,no,false,4.0839,0.0,-,0.0,-,0.0,not built: above degree 25
+"the same, the circle's bottom direction set",ruled out: the quarter's own parameter linear in each piece,27,no,false,4.95,0.0,-,0.0,-,0.0446,not built: above degree 25
+"the same, the circle's bottom direction set","ruled out: facing direction at piece ends, quintic between",27,no,false,3.6213,0.0,-,0.0,-,0.6577,not built: above degree 25
+"today's nose, its 85 mm circle blank, the square after it with only its top set",alternative 1,24,yes,false,0.0,0.0,1.2e-06,0.0,-,0.0,valid closed solid
+"today's nose, its 85 mm circle blank, the square after it with only its top set",alternative 2,14,yes,false,0.0,0.0,1.2e-06,0.0,-,0.0034,valid closed solid
+"today's nose, its 85 mm circle blank, the square after it with only its top set",alternative 3,24,yes,false,0.0,0.0,1.2e-06,0.0,-,0.0,valid closed solid
+"today's nose, its 85 mm circle blank, the square after it with only its top set",alternative 4,10,yes,false,0.0,0.0,1.2e-06,0.0,-,0.21,valid closed solid
+"today's nose, its 85 mm circle blank, the square after it with only its top set",ruled out: rational-linear map through the facing direction at piece ends and middle,24,yes,false,0.0,0.0,-,0.0,-,0.0,-
+"today's nose, its 85 mm circle blank, the square after it with only its top set",ruled out: the quarter's own parameter linear in each piece,24,yes,false,0.0494,0.0078,-,0.0,-,0.0026,-
+"today's nose, its 85 mm circle blank, the square after it with only its top set","ruled out: facing direction at piece ends, quintic between",24,yes,false,0.0,0.0,-,0.0,-,0.0396,-
+blank ellipse between rounded rectangles set differently by side,alternative 1,10,yes,false,2.4069,0.0,2.6,0.0,-,0.0,valid closed solid
+blank ellipse between rounded rectangles set differently by side,alternative 2,10,yes,false,2.4069,0.0,2.6,0.0,-,0.0,valid closed solid
+blank ellipse between rounded rectangles set differently by side,alternative 3,10,yes,false,2.4069,0.0,2.6,0.0,-,0.0,valid closed solid
+blank ellipse between rounded rectangles set differently by side,alternative 4,10,yes,-,2.4069,0.0,2.6,-,-,0.0,valid closed solid
+blank ellipse between rounded rectangles set differently by side,ruled out: rational-linear map through the facing direction at piece ends and middle,14,yes,false,2.5189,0.0,-,0.0,-,-,-
+blank ellipse between rounded rectangles set differently by side,ruled out: the quarter's own parameter linear in each piece,10,yes,false,2.3968,0.0,-,0.0,-,-,-
+blank ellipse between rounded rectangles set differently by side,"ruled out: facing direction at piece ends, quintic between",10,yes,false,2.4736,0.0,-,0.0,-,-,-
+blank hermite_spline between rounded rectangles set differently by side,alternative 1,17,yes,false,5.9289,1.4203,6.3,0.0,-,0.0,valid closed solid
+blank hermite_spline between rounded rectangles set differently by side,alternative 2,10,yes,false,5.9289,1.6562,6.3,0.0,-,0.0956,valid closed solid
+blank hermite_spline between rounded rectangles set differently by side,alternative 3,17,yes,false,5.9289,1.4203,6.3,0.0,-,0.0,valid closed solid
+blank hermite_spline between rounded rectangles set differently by side,alternative 4,10,yes,-,5.9289,1.6562,6.3,-,-,0.0956,valid closed solid
+blank hermite_spline between rounded rectangles set differently by side,ruled out: rational-linear map through the facing direction at piece ends and middle,17,yes,false,6.5095,1.4752,-,0.0,-,-,-
+blank hermite_spline between rounded rectangles set differently by side,ruled out: the quarter's own parameter linear in each piece,10,yes,false,6.1755,1.5308,-,0.0,-,-,-
+blank hermite_spline between rounded rectangles set differently by side,"ruled out: facing direction at piece ends, quintic between",10,yes,false,6.5135,1.2008,-,0.0,-,-,-
+blank smooth bezier_spline between rounded rectangles set differently by side,alternative 1,17,yes,false,4.3526,1.072,4.6,0.0,-,0.0,valid closed solid
+blank smooth bezier_spline between rounded rectangles set differently by side,alternative 2,10,yes,false,4.3526,1.4062,4.6,0.0,-,0.093,valid closed solid
+blank smooth bezier_spline between rounded rectangles set differently by side,alternative 3,17,yes,false,4.3526,1.072,4.6,0.0,-,0.0,valid closed solid
+blank smooth bezier_spline between rounded rectangles set differently by side,alternative 4,10,yes,-,4.3526,1.4062,4.6,-,-,0.093,valid closed solid
+blank smooth bezier_spline between rounded rectangles set differently by side,ruled out: rational-linear map through the facing direction at piece ends and middle,17,yes,false,4.5661,1.1372,-,0.0,-,-,-
+blank smooth bezier_spline between rounded rectangles set differently by side,ruled out: the quarter's own parameter linear in each piece,10,yes,false,4.4472,1.0985,-,0.0,-,-,-
+blank smooth bezier_spline between rounded rectangles set differently by side,"ruled out: facing direction at piece ends, quintic between",10,yes,false,4.7198,0.8974,-,0.0,-,-,-
+blank superellipse between rounded rectangles set differently by side,alternative 1,12,yes,false,1.7178,0.0,1.9,0.0,-,0.0,valid closed solid
+blank superellipse between rounded rectangles set differently by side,alternative 2,12,yes,false,1.7178,0.0,1.9,0.0,-,0.0,valid closed solid
+blank superellipse between rounded rectangles set differently by side,alternative 3,12,yes,false,1.7178,0.0,1.9,0.0,-,0.0,valid closed solid
+blank superellipse between rounded rectangles set differently by side,alternative 4,12,yes,-,1.7178,0.0,1.9,-,-,0.0,valid closed solid
+blank superellipse between rounded rectangles set differently by side,ruled out: rational-linear map through the facing direction at piece ends and middle,-,-,-,-,-,-,-,-,-,"refused by the loft: span 's0' to 's1': with its blank controls found, the surface runs backward along the body on piece 2; set a c"
+blank superellipse between rounded rectangles set differently by side,ruled out: the quarter's own parameter linear in each piece,12,yes,false,1.5864,0.0,-,0.0,-,-,-
+blank superellipse between rounded rectangles set differently by side,"ruled out: facing direction at piece ends, quintic between",12,yes,false,1.8801,0.0,-,0.0,-,-,-
+"a point, its top side set, then a blank rounded rectangle and a blank square (measured 2026-12-18: oml77_circle_blend.csv)",alternative 1,29,no,false,-,-,-,-,-,0.0,not built: above degree 25
+"a point, its top side set, then a blank rounded rectangle and a blank square (measured 2026-12-18: oml77_circle_blend.csv)",alternative 2,22,yes,false,-,-,1.5e-06,-,-,3.5268,valid closed solid
+"a point, its top side set, then a blank rounded rectangle and a blank square (measured 2026-12-18: oml77_circle_blend.csv)",alternative 3,22,yes,false,-,-,1.5e-06,-,-,3.5268,valid closed solid
+"a point, its top side set, then a blank rounded rectangle and a blank square (measured 2026-12-18: oml77_circle_blend.csv)",alternative 4,17,yes,false,-,-,1.5e-06,-,-,4.2026,valid closed solid

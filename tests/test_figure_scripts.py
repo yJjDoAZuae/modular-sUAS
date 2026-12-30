@@ -138,7 +138,6 @@ SCRIPTS = {
         "sharp_point_stress.svg",
     ),
     "draw_oml_layout_spans": (
-        "circle_spread.svg",
         "crease_along_span.svg",
         "joint_crease.svg",
         "partly_set_export.svg",
@@ -146,6 +145,7 @@ SCRIPTS = {
         "revolved_off_axis.svg",
         "sharp_to_round.svg",
         "side_middle_step.svg",
+        "side_spread.svg",
     ),
     "draw_oml_layout_stations": (
         "cap_direction.svg",

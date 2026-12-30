@@ -1,6 +1,6 @@
 """The values the span figures compute, against the numbers `oml.md` quotes beside them.
 
-OML76, OML77 and OML79 are measured on bodies the loft builds, so these tests also pin the
+OML76, OML79 and OML95 are measured on bodies the loft builds, so these tests also pin the
 loft's behavior on the documents' worked examples.
 """
 
@@ -56,9 +56,8 @@ def test_circle_pieces_and_spread():
     assert math.degrees(corner) == pytest.approx(14.8, abs=0.05)
     assert 2 * half + corner == pytest.approx(math.pi / 2)
     assert ds.spread(half, 1) == pytest.approx(0.356, abs=5e-4)
-    assert ds.spread(half, 3) == pytest.approx(0.349, abs=5e-4)
-    assert ds.spread(half, 2) == 0.0
-    for alternative in (1, 2, 3):
+    assert ds.spread(half, 2) == pytest.approx(0.349, abs=5e-4)
+    for alternative in (1, 2):
         assert ds.spread(0.0, alternative) == pytest.approx(0.0, abs=1e-12)
         assert ds.spread(math.pi / 2, alternative) == pytest.approx(1.0, abs=1e-12)
 
@@ -67,6 +66,22 @@ def test_arc_parameter_runs_from_zero_to_one():
     assert ds.arc_parameter(0.0, 1.0) == pytest.approx(0.0)
     assert ds.arc_parameter(0.5, 1.0) == pytest.approx(0.5)
     assert ds.arc_parameter(1.0, 1.0) == pytest.approx(1.0)
+    assert ds.arc_parameter(math.radians(30.0), math.pi / 2) == pytest.approx(0.341, abs=5e-4)
+
+
+@pytest.mark.parametrize("psi", [0.0, 0.2, 0.5, 0.9, 1.0])
+def test_facing_angle_inverts_the_quarter_parameter(psi):
+    assert ds.arc_parameter(ds.facing_angle(psi), math.pi / 2) == pytest.approx(psi, abs=1e-12)
+
+
+def test_superellipse_alternatives_agree_and_depart_from_the_facing_direction():
+    pts, phis, rule, alts, cuts = ds.super_quarter()
+    # The loft cuts the quarter at the rectangle's length shares in its own parameter, so
+    # alternatives 1 and 2 give the same fraction, to the layout's own rounding of its cuts.
+    assert np.max(np.abs(alts[0] - alts[1])) < 1e-5
+    assert phis[0] == pytest.approx(0.0, abs=1e-9)
+    assert phis[-1] == pytest.approx(math.pi / 2, abs=1e-9)
+    assert math.degrees(ds.super_shift()) == pytest.approx(16.9, abs=0.05)
 
 
 def test_partly_set_corner_directions():
