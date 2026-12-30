@@ -1,0 +1,31 @@
+body,alternative,side share,k,"largest crease along a joint, deg","side panels: largest distance from a flat wrap, mm","side panels: distance moved, mm","corner panels: distance moved, mm","tightest section curvature, 1/mm",degree around
+today's tail,"as built; also 5, whose share comes out 1, and 6, which adds nothing beside parallel sides",,,1.48e-06,5.6e-14,0.00000,0.00000,0.1190,9
+today's tail,"1, on the corner",0.0,,1.21e-06,5.6e-14,0.00000,0.13266,0.1260,9
+today's tail,"2, side spread (k = 3)",1.0,3,1.21e-06,5.6e-14,0.00000,0.00000,0.1190,10
+today's tail,"3, side near the joint (k = 8)",1.0,8,1.21e-06,6.9e-14,0.00000,0.00000,0.1190,18
+today's tail,"4, split, a quarter on the side",0.25,3,1.21e-06,5.6e-14,0.00000,0.10034,0.1234,10
+today's tail,"4, split, half on the side",0.5,3,1.21e-06,5.6e-14,0.00000,0.06745,0.1210,10
+"100 mm square set at -10 deg, 80 mm x 70 mm, corners 10 mm","as built; also 5, whose share comes out 1, and 6, which adds nothing beside parallel sides",,,1.21e-06,4.2e-14,0.00000,0.00000,0.1379,4
+"100 mm square set at -10 deg, 80 mm x 70 mm, corners 10 mm","1, on the corner",0.0,,1.21e-06,4.2e-14,0.00000,0.00893,0.1430,7
+"100 mm square set at -10 deg, 80 mm x 70 mm, corners 10 mm","2, side spread (k = 3)",1.0,3,1.21e-06,4.2e-14,0.00000,0.00000,0.1379,8
+"100 mm square set at -10 deg, 80 mm x 70 mm, corners 10 mm","3, side near the joint (k = 8)",1.0,8,1.21e-06,5.6e-14,0.00000,0.00000,0.1379,18
+"100 mm square set at -10 deg, 80 mm x 70 mm, corners 10 mm","4, split, a quarter on the side",0.25,3,1.21e-06,4.2e-14,0.00000,0.00503,0.1408,8
+"100 mm square set at -10 deg, 80 mm x 70 mm, corners 10 mm","4, split, half on the side",0.5,3,1.21e-06,4.2e-14,0.00000,0.00224,0.1392,8
+"100 mm x 80 mm set at -20 deg, 60 mm x 40 mm with 15 mm corners","as built; also 5, whose share comes out 1, and 6, which adds nothing beside parallel sides",,,1.21e-06,4.2e-14,0.00000,0.00000,0.1883,5
+"100 mm x 80 mm set at -20 deg, 60 mm x 40 mm with 15 mm corners","1, on the corner",0.0,,1.21e-06,4.2e-14,0.00000,0.04427,0.2371,7
+"100 mm x 80 mm set at -20 deg, 60 mm x 40 mm with 15 mm corners","2, side spread (k = 3)",1.0,3,1.21e-06,4.2e-14,0.00000,0.00000,0.1883,9
+"100 mm x 80 mm set at -20 deg, 60 mm x 40 mm with 15 mm corners","3, side near the joint (k = 8)",1.0,8,1.21e-06,5.6e-14,0.00000,0.00000,0.1883,18
+"100 mm x 80 mm set at -20 deg, 60 mm x 40 mm with 15 mm corners","4, split, a quarter on the side",0.25,3,1.21e-06,4.2e-14,0.00000,0.02501,0.2136,9
+"100 mm x 80 mm set at -20 deg, 60 mm x 40 mm with 15 mm corners","4, split, half on the side",0.5,3,1.21e-06,4.2e-14,0.00000,0.01116,0.1996,9
+"100 mm square set at -30 deg, 60 mm square with 25 mm corners set at 10 deg","as built; also 5, whose share comes out 1, and 6, which adds nothing beside parallel sides",,,1.21e-06,2.8e-14,0.00000,0.00000,0.2943,7
+"100 mm square set at -30 deg, 60 mm square with 25 mm corners set at 10 deg","1, on the corner",0.0,,1.21e-06,2.8e-14,0.00000,0.15481,3.3487,7
+"100 mm square set at -30 deg, 60 mm square with 25 mm corners set at 10 deg","2, side spread (k = 3)",1.0,3,1.21e-06,4.2e-14,0.00000,0.00000,0.2943,11
+"100 mm square set at -30 deg, 60 mm square with 25 mm corners set at 10 deg","3, side near the joint (k = 8)",1.0,8,1.21e-06,4.2e-14,0.00000,0.00000,0.2943,18
+"100 mm square set at -30 deg, 60 mm square with 25 mm corners set at 10 deg","4, split, a quarter on the side",0.25,3,1.21e-06,4.2e-14,0.00000,0.08841,0.7467,11
+"100 mm square set at -30 deg, 60 mm square with 25 mm corners set at 10 deg","4, split, half on the side",0.5,3,1.21e-06,4.2e-14,0.00000,0.03988,0.4170,11
+"100 mm square with curvature 0.5, 70 mm square, corners 10 mm","as built; also 5, whose share comes out 1, and 6, which adds nothing beside parallel sides",,,1.21e-06,4.2e-14,0.00000,0.00000,0.1000,4
+"100 mm square with curvature 0.5, 70 mm square, corners 10 mm","1, on the corner",0.0,,1.21e-06,4.2e-14,0.00000,0.00037,0.1000,7
+"100 mm square with curvature 0.5, 70 mm square, corners 10 mm","2, side spread (k = 3)",1.0,3,1.48e-06,4.2e-14,0.00000,0.00000,0.1000,8
+"100 mm square with curvature 0.5, 70 mm square, corners 10 mm","3, side near the joint (k = 8)",1.0,8,1.21e-06,5.6e-14,0.00000,0.00000,0.1000,18
+"100 mm square with curvature 0.5, 70 mm square, corners 10 mm","4, split, a quarter on the side",0.25,3,1.21e-06,4.2e-14,0.00000,0.00021,0.1000,8
+"100 mm square with curvature 0.5, 70 mm square, corners 10 mm","4, split, half on the side",0.5,3,1.21e-06,4.2e-14,0.00000,0.00009,0.1000,8

@@ -13354,6 +13354,16 @@ not parallel, the jump turns the surface's direction, and the surface creases. P
 therefore not a special case of any rule here: they are the one arrangement in which the same step
 happens not to show.
 
+*Spans between rounded rectangles of different sizes.* Such a span, with its sides parallel, has
+no crease, and each side panel is a *flat wrap*: a surface curved only along the body, made by
+sliding one curve along the side's direction, which §3.4 item 6 requires. Under every alternative
+below, each side panel stays exactly the flat wrap it was. A part along a straight side only slides
+points along the side's direction, which is the direction the flat wrap is made by, so the points
+stay on the same surface; a part on the corner does not touch the side panel at all. The
+alternatives differ in what they do to the corner panels between those sides. A part on the flatter
+side leaves them as they are. A part on the corner moves them and bends the corner tighter
+(evidence of 2026-12-29, the flat-wrap spans).
+
 *A worked example.* The body is an 85 mm circle, then a 100 mm square with 10 mm corners 50 mm on,
 set at θ = −10°, then the same square 50 mm further; the second figure draws it. Here $\ell$ = 50 mm
 and $S$ = 1, so $s$ = 50 sin(−10°) = −8.68 mm and the step in the push's rate is $-s/R$ = 0.868. The
@@ -13525,7 +13535,11 @@ The numbers below are from the evidence of 2026-12-29.
    0.1195 mm⁻¹ to 0.1342 mm⁻¹ on the body with a blank circle and from 0.119 to 0.126 mm⁻¹ on the
    tail. The `hermite_spline` sections it lets build at −30° bend at 2.1 to 2.2 mm⁻¹, a radius of
    0.45 mm, and the `bezier_spline` ones at 0.28 to 0.35 mm⁻¹. A patch between two rounded
-   rectangles rises from degree 4 to degree 7.
+   rectangles rises from degree 4 to degree 7. Between rounded rectangles of different sizes whose
+   sides are parallel, it keeps the side panels as flat wraps but moves the corner panels, by up to
+   0.155 mm, and bends them tighter. On the span from a 100 mm square set at −30° to a 60 mm square
+   with 25 mm corners set at 10°, it raises the tightest cross-section's curvature from 0.294 mm⁻¹ to
+   3.35 mm⁻¹, a radius of 0.30 mm.
    *Prerequisites.* None.
 2. **On the flatter side, spread along it: a rounded rectangle's half side.** τ lies on each half
    side, along the side, zero at the side's middle with zero slope and curvature there, and at the
@@ -13567,6 +13581,10 @@ The numbers below are from the evidence of 2026-12-29.
    *Drawbacks.* Every body with corners moves, creased or not: today's tail by 0.100 mm at λ = 0.25
    and 0.067 mm at λ = 0.5. Alternative 1's other drawbacks apply in proportion to 1 − λ, and the
    degree rises as in alternative 2. One of the four free-form sections at −30° builds at λ = 0.5.
+   Between rounded rectangles of different sizes whose sides are parallel, the corner panels move
+   and tighten as under alternative 1, less: on the span from the 100 mm square at −30° to the
+   60 mm square with 25 mm corners, they move 0.088 mm and the tightest cross-section becomes
+   0.747 mm⁻¹ at λ = 0.25, and 0.040 mm and 0.417 mm⁻¹ at λ = 0.5.
    *Prerequisites.* None.
 5. **Split by the share that moves the surface least, found for each span.** As alternative 4, with
    λ chosen for each span as the share at which the two parts move the surface equally.
@@ -13686,6 +13704,29 @@ joints beside the sides whose other end is sharp; at angle 0 nothing was left. E
 the added part's slope as well left 0.0000° on all three, and a body whose sides are parallel to
 their neighbors' still moved 0.0000 mm. Without OQ-DES-OML76's correction at all, the same body keeps
 1.633° at −10°.
+
+*2026-12-29.* Every alternative was measured on five spans between rounded rectangles of
+different sizes whose sides are parallel: today's tail, and four spans 80 mm long built on the same
+copy of the loft ([oml76_flat_wrap_spans.csv](../data/oml76_flat_wrap_spans.csv)). The side panels
+and the corner panels were measured separately. A side panel's distance from a flat wrap is the
+largest departure, over 11 fractions of the span, of the panel's curve at that fraction from a
+straight line along the side's direction. As built, and under every alternative, every side panel
+is a flat wrap to within 7 × 10⁻¹⁴ mm and moves 0.00000 mm, and no span has a crease above
+0.0000015°. Alternative 5's share comes out 1 on all five spans, so it is alternative 2 there, and
+alternative 6 adds nothing beside parallel sides. The table gives the distance the corner panels
+moved, in mm, and the tightest cross-section, in mm⁻¹:
+
+| Span | As built, and 2, 3, 5 and 6 | 1, corner | 4, λ = 0.25 | 4, λ = 0.5 |
+| --- | --- | --- | --- | --- |
+| Today's tail | 0, 0.119 | 0.133, 0.126 | 0.100, 0.123 | 0.067, 0.121 |
+| 100 mm square set at −10° to 80 mm × 70 mm, 10 mm corners | 0, 0.138 | 0.009, 0.143 | 0.005, 0.141 | 0.002, 0.139 |
+| 100 mm × 80 mm set at −20° to 60 mm × 40 mm with 15 mm corners | 0, 0.188 | 0.044, 0.237 | 0.025, 0.214 | 0.011, 0.200 |
+| 100 mm square set at −30° to a 60 mm square with 25 mm corners set at 10° | 0, 0.294 | 0.155, 3.349 | 0.088, 0.747 | 0.040, 0.417 |
+| 100 mm square with curvature 0.5 to a 70 mm square, 10 mm corners | 0, 0.100 | 0.0004, 0.100 | 0.0002, 0.100 | 0.0001, 0.100 |
+
+The degree around is 4 to 7 as built (9 on the tail), 7 under alternative 1 (9 on the tail), 8 to
+11 under alternatives 2 and 4, and 18 under alternative 3. These spans were measured on the exact patches
+and not built in FreeCAD.
 
 ### OQ-DES-OML77 — How a circle or point spreads side-by-side differences in its solved controls — OPEN
 
