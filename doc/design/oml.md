@@ -17003,27 +17003,36 @@ built in FreeCAD, each one valid closed solid.
 
 **Problem**
 
-*How a free-form neighbor is joined.* Next to a free-form station (`polygon`, `hermite_spline` or
-`bezier_spline`) the loft joins the points of two stations that have the same value of OpenVSP's
-section parameter $t$, which counts quarters of a turn around the section: 0 at the right side's
-middle, 1 at the bottom's, 2 at the left's, 3 at the top's (OQ-DES-OML34). So each section type
-needs a rule that gives each of its points a $t$.
+*The question.* When a station whose section has spiral corners stands next to a free-form station,
+which point of the spiral section should be joined to which point of the free-form one? The loft
+joins them by a number that counts around each section, and a section with spiral corners has no
+rule yet for giving its points that number, so such a body is refused today.
 
-*OpenVSP's rule for a rounded rectangle.* Take the rectangle without its rounding. Each side's middle
-is at a whole $t$, and each corner's vertex at $t = q + a_q/(a_q + b_q)$ in quarter $q$, with $a_q$
-and $b_q$ the half sides before and after it. Each straight part of a side takes $t$ in proportion to
-its share of that half side, and the corner's arc takes what is left.
+*Stations and the loft.* The OML is defined by *stations*, cross-sections at places along the body.
+The *loft* is the surface through them; between two neighboring stations it joins each point of one
+to a point of the other. A *free-form station* is one whose section is an outline through points the
+designer writes: a `polygon`, a `hermite_spline` or a `bezier_spline`.
 
-*The gap.* The spiral-transition rounded rectangle (§3.6), whose corners ease into and out of their
-arcs through *transitions* of rising curvature, is this project's own type, which OpenVSP does not
-have. It has no rule, so a spiral station next to a free-form one is refused. So is one next to a
-`wedge` airfoil, whose corners carry a $t$ too. A wrong rule joins points that do not correspond,
-which twists the span slightly and leaves creases at its joints.
+*How a free-form neighbor is joined.* Next to a free-form station the loft joins the points of two
+stations that have the same value of OpenVSP's section parameter $t$, which counts quarters of a
+turn around the section: 0 at the right side's middle, 1 at the bottom's, 2 at the left's, 3 at the
+top's (OQ-DES-OML34). So each section type needs a rule that gives each of its points a $t$.
 
-*A worked example* (figure). A 100 mm × 80 mm spiral section with arcs of 15 mm radius and
-transitions 17 mm long. Each corner is set back 24.13 mm from the vertex, so its first quarter runs
-15.9 mm down the right side, 17.0 mm of transition, 6.4 mm of arc, 17.0 mm of transition and 25.9 mm
-along the bottom: 82.18 mm in all.
+*OpenVSP's rule for a rounded rectangle.* Take the rectangle without its rounding. Each side's
+middle is at a whole $t$, and each corner's vertex at $t = q + a_q/(a_q + b_q)$ in quarter $q$, with
+$a_q$ and $b_q$ the half sides before and after it. Each straight part of a side takes $t$ in
+proportion to its share of that half side, and the corner's arc takes what is left.
+
+*The gap.* The *spiral-transition rounded rectangle* (§3.6), called a spiral section here, whose
+corners ease into and out of their arcs through *transitions* of rising curvature, is this project's
+own type, which OpenVSP does not have. It has no rule, so a spiral station next to a free-form one
+is refused. So is one next to a `wedge` airfoil, whose corners carry a $t$ too. A wrong rule joins
+points that do not correspond, which twists the span slightly and leaves creases at its joints.
+
+*A worked example* (figure). Take a 100 mm × 80 mm spiral section with arcs of 15 mm radius and
+transitions 17 mm long, the section of the evidence below. Each corner is set back 24.13 mm from the
+vertex, so its first quarter runs 15.9 mm down the right side, 17.0 mm of transition, 6.4 mm of arc,
+17.0 mm of transition and 25.9 mm along the bottom: 82.18 mm in all.
 - *By length* (alternative 1), $t$ is the distance along the quarter over 82.18 mm, so the corner
   runs from $t$ = 15.9/82.18 = 0.193 to $t$ = 0.685.
 - *As a rounded rectangle* (alternative 2), the corner's vertex is at $t$ = 40/(40 + 50) = 0.444.
@@ -17039,35 +17048,47 @@ second transition.
 
 ![one quarter of a spiral section unrolled, with where t reaches each tenth by length and as a rounded rectangle](img/oml_layout/spiral_t_layout.svg)
 
+*What is affected.* The question affects any body with a spiral station next to a free-form station
+or a `wedge` airfoil. Today's nose and tail have no spiral stations.
+
 *Re-posed 2026-12-25: rewritten to stand alone, with OpenVSP's rule for a rounded rectangle written
 out, a worked example of both layouts on a spiral quarter, and a figure. The question, the
 alternatives and the measurements are unchanged.*
 
+*Re-posed 2027-01-01: alternative 3, refusing a spiral station next to a free-form one as now, was
+withdrawn. The definition allows a spiral station next to any other, and the construction must build
+every body the definition allows. The other alternatives, their numbers and the recommendation are
+unchanged.*
+
 **Alternatives**
 
-1. **By length.** Within each quarter $t$ runs evenly with the distance along the outline.
-   *Benefits.* The smaller creases, 0.22° to 0.24° on smooth neighbors. It is the $t$ the export already writes for a spiral section, so the two programs join the same points, within 0.012 mm
-   where no angle is set.
-   *Drawbacks.* Beside a rounded rectangle drawn as a spline, corners of different size are not joined exactly end to end.
-   *Prerequisites.* None.
-2. **As a rounded rectangle.** The straight sides take the share of $t$ that OpenVSP gives a rounded rectangle's, and the corner the rest, by its
-   turn.
-   *Benefits.* Matches how the neighboring rounded rectangles are laid out.
-   *Drawbacks.* Creases of 0.9° to 4.3°, and 0.23 to 0.78 mm from OpenVSP's surface of the exported file.
-   *Prerequisites.* The export's labels changed to match, or stations added to it.
-3. **Refused,** as now.
-   *Benefits.* Nothing to build.
-   *Drawbacks.* A spiral station cannot stand next to a free-form one.
-   *Prerequisites.* None.
+Refusing a spiral station next to a free-form one, as now, is not offered, since the definition
+allows it.
 
+1. **By length.** Within each quarter $t$ runs evenly with the distance along the outline.
+   *Benefits.* The smaller creases, 0.22° to 0.24° on smooth neighbors. It is the $t$ the export
+   already writes for a spiral section, so the two programs join the same points, within 0.012 mm
+   where no angle is set.
+   *Drawbacks.* Beside a rounded rectangle drawn as a spline, corners of different size are not
+   joined exactly end to end.
+   *Prerequisites.* None.
+2. **As a rounded rectangle.** The straight sides take the share of $t$ that OpenVSP gives a rounded
+   rectangle's, and the corner the rest, by its turn.
+   *Benefits.* Matches how the neighboring rounded rectangles are laid out.
+   *Drawbacks.* Creases of 0.9° to 4.3°, and 0.23 to 0.78 mm from OpenVSP's surface of the exported
+   file.
+   *Prerequisites.* The export's labels changed to match, or stations added to it.
 **Recommendation**
 
 Alternative 1. Its creases are smaller in every case, and it agrees with the file the export writes.
 
+Its 0.22° to 0.24° creases are still creases, which §3.3 does not allow. Their cause has not been
+found, and it must be settled before this recommendation can stand.
+
 **Evidence**
 
-*2026-12-19.* A 100 mm × 80 mm spiral section (arc radius 15 mm, transitions 17 mm) 60 mm from each neighbor, leaving straight
-([oml97_spiral_labels.csv](../data/oml97_spiral_labels.csv)):
+*2026-12-19.* A 100 mm × 80 mm spiral section (arc radius 15 mm, transitions 17 mm) 60 mm from each
+neighbor, leaving straight ([oml97_spiral_labels.csv](../data/oml97_spiral_labels.csv)):
 
 | Neighbor | 1, by length: crease, OpenVSP | 2, as a rounded rectangle: crease, OpenVSP |
 | --- | --- | --- |
@@ -17075,7 +17096,9 @@ Alternative 1. Its creases are smaller in every case, and it agrees with the fil
 | `hermite_spline` | 0.24°, 0.012 mm | 4.32°, 0.783 mm |
 | Square `polygon` | vertices only, 0.005 mm | vertices only, 0.667 mm |
 
-Both have degree 9 around the body. By length, beside a `polygon`, a `hermite_spline` and a `bezier_spline`, each body is one valid closed solid in FreeCAD.
+Both have degree 9 around the body, the degree of the patches' polynomials in the parameter around
+the section; FreeCAD's limit is 25. By length, beside a `polygon`, a `hermite_spline` and a
+`bezier_spline`, each body is one valid closed solid in FreeCAD.
 
 ### OQ-DES-OML98 — How the crease and the step in curvature behind a tip whose opposite sides differ are removed — OPEN
 
