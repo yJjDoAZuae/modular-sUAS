@@ -15414,65 +15414,90 @@ the corrected corner. Alternative 3 is unaffected.
 
 **Problem**
 
-*Why the export adds stations.* The OML is defined by *stations*, cross-sections at places along the
-body, and a *loft*, the surface through them. OpenVSP and FreeCAD build slightly different surfaces
-from the same stations. To keep OpenVSP's surface close to the FreeCAD one, the export adds stations
-between the designer's own, each a section cut across the FreeCAD surface, and it spaces them evenly
-along the body. The two surfaces must agree within 0.1 % of the body's size (0.1 mm on today's
-bodies) and within 3° in direction, the angle between their surfaces at corresponding points.
+*The question.* When a body ends in a point, where along the span next to that point should the
+export to OpenVSP put the stations it adds, and should the point keep the controls the designer gave
+it? Today the export adds no stations to such a span, and OpenVSP's surface there misses the
+limits on every span measured.
 
-*Tips.* A body may end in a point, a *tip*: a station with no section, where the surface closes. No
-station is added to such a span today. It goes out as the designer wrote it, and the check reports it
-if it is too far off. On four such spans it is: 0.11 mm to 0.30 mm, and up to 7° where the span runs
-to a rounded rectangle.
+*Stations, spans and the loft.* The OML is defined by *stations*, cross-sections at places along the
+body. A *span* is the part of the body between two neighboring stations. The *loft* is the surface
+through the stations. OpenVSP and FreeCAD build slightly different surfaces from the same stations.
 
-A tip is *blunt* when the surface leaves it across the body, round like the end of an egg: most of
-its change in width happens in the first few millimeters. It is *pointed* when the surface leaves it
-at a slant, like a cone's, and widens steadily. Even spacing suits a pointed tip and makes a blunt one
-worse: 1.1 mm to 1.2 mm and 12° to 14° off with 8 stations added, since it puts no station where the
-outline turns fastest.
+*Why the export adds stations.* To keep OpenVSP's surface close to FreeCAD's, the export adds
+stations between the designer's own. Each added station is the section cut across the FreeCAD
+surface at that place, written as a closed curve through the exact section. On other spans the
+export spaces them evenly along the body. The *equivalence check* (§6) requires the two surfaces to
+agree within 0.1 % of the body's size in distance, which is 0.1 mm on today's bodies of about
+100 mm, and within 3° in direction. The direction is the angle between the two surfaces at
+corresponding points. Both limits are in the table of §6.
 
-*A worked example* (figure). Take a 50 mm span from a tip to a section of 50 mm radius, with six
-stations added. Station $j$ = 1 … 6 is at the fraction $f_j = j/7$ of something, depending on the
-rule:
+*Tips.* A body may end in a point, called a *tip*: a station with no section, where the surface
+closes. No station is added to a span from a tip today. The span goes out as the designer wrote it,
+and the check reports it if it is too far off. On the four such spans measured, it is too far off:
+by 0.11 mm to 0.30 mm, and by up to 7° where the span runs to a rounded rectangle. These figures are
+the first column of the table in the evidence below.
+
+A tip is *blunt* when the surface leaves it straight across the body, round like the end of an egg,
+so that most of its change in width happens in the first few millimeters. A tip is *pointed* when the
+surface leaves it at a slant, like a cone, and widens steadily. Even spacing suits a pointed tip and
+makes a blunt one worse. On the three blunt spans measured, 8 evenly spaced stations leave the
+surface 1.1 mm to 1.2 mm and 12° to 14° off, since none of the stations is where the outline turns
+fastest.
+
+*A worked example* (figure). Take a 50 mm span from a tip to a circular section of 50 mm radius,
+with six stations added. These dimensions were chosen to make the effect plain. Write
+$f_j = j/7$ for $j$ = 1 … 6, the fractions that divide the span into seven equal parts. Each rule
+places station $j$ differently:
+
 - Even spacing puts it $50 f_j$ mm from the tip: 7.1, 14.3, 21.4, 28.6, 35.7 and 42.9 mm.
 - Crowding toward the tip (alternative 2) puts it $50 f_j^2$ mm from the tip: 1.0, 4.1, 9.2, 16.3,
   25.5 and 36.7 mm.
-- Equal steps along the outline (alternatives 3 and 5) put it at the fraction $f_j$ of the outline's
-  length. On a blunt tip whose outline is a quarter circle of 50 mm radius, that is equal steps of
-  angle, $50\bigl(1 - \cos(\tfrac{\pi}{2} f_j)\bigr)$ mm from the tip: 1.3, 5.0, 10.9, 18.8, 28.3
-  and 38.9 mm. On a cone the outline is straight, and the stations are evenly spaced.
+- Equal steps along the outline (alternatives 3 and 5) put it at the fraction $f_j$ of the length
+  of the *outline*, the body's profile seen from the side. On a blunt tip whose outline is a quarter
+  circle of 50 mm radius, equal lengths are equal steps of angle, so the station is
+  $50\bigl(1 - \cos(\tfrac{\pi}{2} f_j)\bigr)$ mm from the tip: 1.3, 5.0, 10.9, 18.8, 28.3 and
+  38.9 mm. On a cone the outline is straight, and the stations are evenly spaced.
 
-On the quarter circle, the first evenly spaced station, 7.1 mm from the tip, is already 25.8 mm in
-radius, more than half the full 50 mm. Between it and the tip, the outline turns through 31°, which
-OpenVSP has to make up with no station to guide it. Equal steps along the outline turn it 12.9°
-between any two stations.
+On the quarter circle, the first evenly spaced station, 7.1 mm from the tip, already has a radius of
+$\sqrt{50^2 - (50 - 7.1)^2}$ = 25.8 mm, more than half the full 50 mm. Between it and the tip the
+outline turns through $\arccos\bigl((50 - 7.1)/50\bigr)$ = 31°, which OpenVSP has to make up with no
+station to guide it. Equal steps along the outline turn it 90°/7 = 12.9° between any two stations.
 
 ![six stations added to a 50 mm span from a blunt tip, a quarter circle, and from a pointed tip, a cone: evenly along the body, crowded toward the tip, and in equal steps along the outline](img/oml_layout/tip_span_stations.svg)
 
-*The tip's controls.* The designer gives the tip *controls*, which shape how the surface leaves it:
-- the *angle*, measured from the body's axis, at which the surface leaves the tip, which is 90° on a
-  blunt tip;
+*The tip's controls.* The designer can give the tip *controls*, which shape how the surface leaves
+it:
+
+- the *angle* θ, measured from the body's axis, at which the surface leaves the tip, which is 90° on
+  a blunt tip;
 - a *slew*, the sideways turn of that direction;
-- a *strength*, a multiple of a length scale ℓ (m) that sets how far the surface keeps that angle;
+- a *strength* $S$, a number that sets how far the surface keeps that angle;
 - a *curvature*, how fast the surface then bends.
 
-Along the loft, with $u$ the loft's own parameter from 0 at the tip to 1 at the next station, the
-surface leaves the tip with the derivative $\mathrm{d}\mathbf{p}/\mathrm{d}u = \ell S(\cos\theta\,
-\hat{\mathbf{x}} + \sin\theta\,\hat{\mathbf{n}})$, with θ the angle, $S$ the strength,
-$\hat{\mathbf{x}}$ along the body and $\hat{\mathbf{n}}$ outward. Where stations are added, the
-first piece covers only part of $u$, and the derivative with respect to that piece's own parameter is
-smaller in the same proportion. So a tip that keeps its controls must have its strength multiplied by
-the first piece's share of $u$.
+The strength is a multiple of the station's *length scale* ℓ (m), its distance to the nearer
+neighboring station (§2.4, step 4). Let $u$ be the loft's own parameter along the span, running from
+0 at the tip to 1 at the next station. The surface leaves the tip with the derivative
 
-OQ-DES-OML30 decided that a span with added stations is written with no controls at its two ends, so
-that OpenVSP finds the direction itself. At a tip it has to find it from stations that are far apart
-compared with how quickly the surface turns there.
+$$
+\frac{\mathrm{d}\mathbf{p}}{\mathrm{d}u} = \ell S\bigl(\cos\theta\,\hat{\mathbf{x}}
++ \sin\theta\,\hat{\mathbf{n}}\bigr),
+$$
 
-*What is affected.* Any body whose end is a point and whose sections are not all circles on one
-axis. Today's nose and tail are not: both end in flat faces.
+where $\mathbf{p}$ is a point of the surface, $\hat{\mathbf{x}}$ is the unit direction along the
+body and $\hat{\mathbf{n}}$ the unit direction outward. Where stations are added, the first piece of
+the span covers only part of $u$. The derivative with respect to that piece's own parameter, which
+runs from 0 to 1 over the piece, is smaller in the same proportion. So a tip that keeps its controls
+must have its strength multiplied by the first piece's share of $u$.
 
-*Re-posed 2026-12-19: alternatives 5 and 6, which keep the tip's angle, were added. The trial that had ruled them out scaled the tip's strength wrongly.*
+OQ-DES-OML30 decided that a span with added stations is written with no controls at its two ends,
+so that OpenVSP finds the direction itself. At a tip, OpenVSP has to find it from stations that are
+far apart compared with how quickly the surface turns there.
+
+*What is affected.* The question affects any body whose end is a point and whose sections are not
+all circles on one axis. Today's nose and tail are not affected, since both end in flat faces.
+
+*Re-posed 2026-12-19: alternatives 5 and 6, which keep the tip's angle, were added. The trial that
+had ruled them out scaled the tip's strength wrongly.*
 
 *Re-posed 2026-12-21: rewritten to stand alone, with tips and their controls defined, each spacing
 as a formula, a worked example and a figure. The question, the alternatives and the measurements are
@@ -15480,61 +15505,76 @@ unchanged.*
 
 **Alternatives**
 
-In each, the added stations are closed curves through the exact section with no controls, as on other spans. In 1 to 3 the tip has
-none either.
+In each alternative, the added stations are closed curves through the exact section with no
+controls, as on other spans. In alternatives 1 to 3 the tip has no controls either.
 
-1. **Evenly spaced, as other spans.**
+1. **Evenly spaced, as on other spans.**
    *Benefits.* One rule for every span. It holds a pointed tip with 6 stations (0.059 mm, 2.0°).
-   *Drawbacks.* It does not hold any of the three blunt tips, with 12 stations either (0.74 mm to 0.80 mm).
+   *Drawbacks.* It does not hold any of the three blunt tips, even with 12 stations (0.74 mm to
+   0.80 mm off).
    *Prerequisites.* None.
-2. **Crowded toward the tip.** Station $j$ of $N$ stands at the fraction $(j/(N+1))^2$ of the span from the tip.
+2. **Crowded toward the tip.** Station $j$ of $N$ stands at the fraction $\bigl(j/(N+1)\bigr)^2$ of
+   the span from the tip.
    *Benefits.* It holds all three blunt tips with 6 stations, at 0.063 mm to 0.069 mm.
-   *Drawbacks.* A pointed tip needs 12 stations; with 8 it is 0.116 mm off, no better than with none added.
+   *Drawbacks.* A pointed tip needs 12 stations. With 8 it is 0.116 mm off, no better than with
+   none added.
    *Prerequisites.* None.
-3. **Equal steps along the surface.** The stations stand at equal lengths along the body's outline, measured from the tip. On a blunt
-   tip these crowd toward the tip, since the outline there runs mostly outward. On a pointed one they are even.
+3. **Equal steps along the outline.** The stations stand at equal lengths along the body's outline,
+   measured from the tip. On a blunt tip these crowd toward the tip, since the outline there runs
+   mostly outward. On a pointed tip they are even.
    *Benefits.* One rule that follows the shape. It holds three of the four spans with 6 stations.
-   *Drawbacks.* The fourth, a blunt tip to a circle with an angle, needs 12: it is 3.5° off at 6 and 3.8° at 8. The outline's length has to be computed from the surface.
+   *Drawbacks.* The fourth span, a blunt tip to a circle with an angle, needs 12 stations: it is
+   3.5° off with 6 and 3.8° off with 8. The outline's length has to be computed from the surface.
    *Prerequisites.* None.
-4. **No stations, and the check reports it,** as now.
+4. **No stations, and the check reports the span,** as now.
    *Benefits.* The file holds the designer's own stations and nothing else.
    *Drawbacks.* None of the four spans meets the limits.
    *Prerequisites.* None.
-5. **Equal steps along the surface, and the tip keeps its angle.** The stations stand as in alternative 3. The tip is written with the
-   definition's angle, slew and strength, the strength rescaled to the spacing, and with its curvature left blank.
-   *Benefits.* The only one to hold all four spans with 6 stations (at most 0.092 mm and 2.4°), and its error falls with every station added: at most 0.031 mm with 12.
-   *Drawbacks.* An exception to OQ-DES-OML30's rule. The outline's length, and its rate of change at the tip, have to be computed from the surface.
+5. **Equal steps along the outline, and the tip keeps its angle.** The stations stand as in
+   alternative 3. The tip is written with the definition's angle, slew and strength, the strength
+   rescaled to the first piece's share as above, and with its curvature left blank.
+   *Benefits.* The only alternative to hold all four spans with 6 stations (at most 0.092 mm and
+   2.4° off), and its error falls with every station added: at most 0.031 mm with 12.
+   *Drawbacks.* An exception to OQ-DES-OML30's rule. The outline's length, and its rate of change at
+   the tip, have to be computed from the surface.
    *Prerequisites.* None.
-6. **Equal steps of the loft's parameter, and the tip keeps its angle.** The loft's own parameter runs evenly from 0 at the tip to 1 at the other station,
-   and the stations stand where it has equal steps. At a blunt tip the surface leaves across the body, so the derivative along
-   the body, $\ell S\cos\theta$, is zero there, the distance from the tip grows as $u^2$ near it, and the stations crowd toward
-   the tip much as in alternative 2.
-   *Benefits.* Nothing has to be measured along the outline, and the strength is simply divided by the number of pieces. It is the closest of all on a blunt tip to a circle with an angle
-   (0.010 mm with 6 stations), and holds all four spans with 8 (at most 0.068 mm and 2.3°).
-   *Drawbacks.* A blunt tip to a rounded rectangle needs 8 stations (0.114 mm with 6). It is the same exception to OQ-DES-OML30's rule.
+6. **Equal steps of the loft's parameter, and the tip keeps its angle.** The stations stand where
+   the loft's own parameter $u$ takes equal steps. At a blunt tip the surface leaves across the body,
+   so the derivative along the body, $\ell S\cos\theta$, is zero there. The distance from the tip
+   then grows as $u^2$ near it, and the stations crowd toward the tip much as in alternative 2.
+   *Benefits.* Nothing has to be measured along the outline, and the strength is simply divided by
+   the number of pieces. It is the closest of all on a blunt tip to a circle with an angle (0.010 mm
+   with 6 stations), and holds all four spans with 8 (at most 0.068 mm and 2.3° off).
+   *Drawbacks.* A blunt tip to a rounded rectangle needs 8 stations (0.114 mm off with 6). It is the
+   same exception to OQ-DES-OML30's rule.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 5. It holds every span measured with the fewest stations, by one rule decided by the shape, with no need to tell a blunt
-tip from a pointed one. Alternative 6 is nearly as good and simpler, at two more stations on one span. If no exception to OQ-DES-OML30's rule is wanted, alternative 3.
+Alternative 5. It holds every span measured with the fewest stations, by one rule decided by the
+shape, with no need to tell a blunt tip from a pointed one. Alternative 6 is nearly as good and
+simpler, at two more stations on one span. If no exception to OQ-DES-OML30's rule is wanted,
+alternative 3.
 
 **Evidence**
 
-*2026-12-19.* Four spans, each 50 mm long from a point to a section about 100 mm × 80 mm, were exported each
-way, built in OpenVSP 3.50.5 and measured with the equivalence check's projection
-([oml89_point_spans.csv](../data/oml89_point_spans.csv)). With 6 stations added:
+*2026-12-19.* Four spans, each 50 mm long from a point to a section about 100 mm × 80 mm, were
+exported each way, built in OpenVSP 3.50.5 and measured with the equivalence check's projection
+([oml89_point_spans.csv](../data/oml89_point_spans.csv)). The table gives the distance and angle
+between the surfaces with 6 stations added.
 
-| Span | None added | 1, even | 2, crowded | 3, along the surface | 5, and the angle kept | 6, by parameter, angle kept |
+| Span | None added | 1, even | 2, crowded | 3, along the outline | 5, and the angle kept | 6, by parameter, angle kept |
 | --- | --- | --- | --- | --- | --- | --- |
 | Blunt tip to a circle | 0.172 mm, 1.0° | 1.438 mm, 14.7° | 0.063 mm, 1.0° | 0.056 mm, 2.1° | 0.075 mm, 1.2° | 0.074 mm, 1.1° |
 | Blunt tip to a circle with an angle | 0.193 mm, 1.3° | 1.571 mm, 16.6° | 0.066 mm, 1.1° | 0.097 mm, 3.5° | 0.077 mm, 1.2° | 0.010 mm, 0.3° |
 | Blunt tip to a rounded rectangle | 0.297 mm, 6.8° | 1.574 mm, 13.8° | 0.069 mm, 1.1° | 0.092 mm, 1.8° | 0.092 mm, 1.3° | 0.114 mm, 1.5° |
 | Pointed tip to a circle | 0.111 mm, 2.8° | 0.059 mm, 2.0° | 0.307 mm, 4.3° | 0.089 mm, 1.9° | 0.090 mm, 2.4° | 0.072 mm, 2.4° |
 
-With the tip's curvature written as well, the surface is 1.2 mm to 16.6 mm off, and it gets worse as stations are added: 1.2 mm with 4 and 12.6 mm with 12
-on a blunt tip to a circle. The likely reason is that a direction and a curvature at one end fix the whole curve from that end, so that a
-small difference grows from station to station. This is why alternatives 5 and 6 leave the curvature blank.
+With the tip's curvature written as well, the surface is 1.2 mm to 16.6 mm off, and it gets worse
+as stations are added: on a blunt tip to a circle it is 1.2 mm off with 4 and 12.6 mm with 12. The
+likely reason is that a direction and a curvature at one end fix the whole curve from that end, so
+that a small difference grows from station to station. This is why alternatives 5 and 6 leave the
+curvature blank.
 
 ### OQ-DES-OML90 — How the export holds a cap on an end the body leaves at an angle — OPEN
 
