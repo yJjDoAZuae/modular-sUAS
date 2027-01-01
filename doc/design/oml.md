@@ -17398,11 +17398,16 @@ against 12° as built.
 
 **Problem**
 
-*The equivalence check.* The body is defined by *stations*, cross-sections set at places along it, and
-the surface between them is a *loft* that blends one station's outline into the next. FreeCAD builds
-that surface as a solid, and the exported file lets OpenVSP build its own. The equivalence check
-compares the two at points all over both surfaces. At each point it finds the nearest point of the
-other surface and measures two things:
+*The question.* Where a corner's radius narrows to nothing, between a square corner and a round one,
+the equivalence check reads an angle of up to 89° between two surfaces that lie within 0.012 mm of
+each other, so every such body fails however many stations are added. What should the check require
+of direction on such a corner?
+
+*The equivalence check.* The body is defined by *stations*, cross-sections set at places along it,
+and the surface between them is a *loft* that blends one station's outline into the next. FreeCAD
+builds that surface as a solid, and the exported file lets OpenVSP build its own. The equivalence
+check compares the two at points all over both surfaces. At each point it finds the nearest point of
+the other surface and measures two things:
 
 - the *distance* between them, which may be at most 0.1 % of the body's size (0.1 mm on a 100 mm
   body);
@@ -17416,22 +17421,22 @@ differently at their nearest points if one of them turns sharply there. Take one
 cross-section with radius $r$ (m), and the other surface's corner of the same radius with one of its
 sides a distance $d$ (m) away (figure, panel A). A point P where the first corner leaves its side
 faces straight out from that side. The point of the other surface nearest P lies on its corner,
-along the line from that corner's center through P. That line is $r$ across and $d$ up, so the second
-surface faces at
+along the line from that corner's center through P. That line is $r$ across and $d$ up, so the
+second surface faces at
 
 $$
 \alpha = \arctan\frac{d}{r}
 $$
 
-to the first there. On a flat or broad surface ($r \gg d$) this is small. On a corner whose radius is
-smaller than the distance the surfaces may be apart, it approaches 90°.
+to the first there. On a flat or broad surface ($r \gg d$) this is small. On a corner whose radius
+is smaller than the distance the surfaces may be apart, it approaches 90°.
 
-*A worked example.* With $d$ = 0.05 mm, half the distance allowed, a corner of $r$ = 12 mm gives
-0.24°, one of 1 mm gives 2.9°, and one of 0.01 mm gives 78.7°, with P and its nearest point only
-0.041 mm apart (figure, panel B). The measured angles below are of the size this gives: at a radius
-of 0.0009 mm, 0.006 mm apart, it gives 81.5° against 81.67° measured, and at 1.2 mm and 0.010 mm,
-0.48° against 0.5°. The measured distance is the largest at each place along the body, not the
-distance at each point, so the agreement is in size only.
+*A worked example.* Take $d$ = 0.05 mm, half the distance allowed on a 100 mm body. A corner of $r$
+= 12 mm gives 0.24°, one of 1 mm gives 2.9°, and one of 0.01 mm gives 78.7°, with P and its nearest
+point only 0.041 mm apart (figure, panel B). The measured angles below are of the size this gives:
+at a radius of 0.0009 mm, 0.006 mm apart, it gives 81.5° against 81.67° measured, and at 1.2 mm and
+0.010 mm, 0.48° against 0.5°. The measured distance is the largest at each place along the body, not
+the distance at each point, so the agreement is in size only.
 
 ![a corner of radius 0.01 mm and another 0.05 mm away facing 78.7 degrees apart at their nearest points, and the angle arctan of d over r falling below 3 degrees once the radius passes 1 mm](img/oml_layout/narrow_corner_angle.svg)
 
@@ -17455,35 +17460,44 @@ question, the alternatives and the measurements are unchanged.*
 
 1. **As now.** The direction is judged everywhere, and such a body fails.
    *Benefits.* Nothing changes.
-   *Drawbacks.* A body that agrees as closely as any other is reported as not equivalent, and the export adds stations up to its limit without
-   effect. It is refused for a reason the designer cannot act on.
+   *Drawbacks.* A body that agrees as closely as any other is reported as not equivalent, and the
+   export adds stations up to its limit without effect. It is refused for a reason the designer
+   cannot act on.
    *Prerequisites.* None.
-2. **Direction is not judged where the corner's radius is small.** The radius below which it is skipped is set as a multiple of the distance tolerance.
+2. **Direction is not judged where the corner's radius is small.** The radius below which it is
+   skipped is set as a multiple of the distance tolerance.
    *Benefits.* Simple to state. The distance is still judged there.
-   *Drawbacks.* With 6 stations the multiple has to be about 4, a radius of 0.4 mm on a 100 mm body, to leave the rest within 3°. A corner that a designer
-   has given such a radius all along the body is then never judged on direction, and neither is a real error there.
+   *Drawbacks.* With 6 stations the multiple has to be about 4, a radius of 0.4 mm on a 100 mm body,
+   to leave the rest within 3°. A corner that a designer has given such a radius all along the body
+   is then never judged on direction, and neither is a real error there.
    *Prerequisites.* The check has to find the radius of the solid's surface at each point.
-3. **The angle is to any direction the other surface takes within the distance tolerance.** At each point the check looks at the other surface as far as
-   0.1 % of the body's size around, and takes the closest direction it finds there. This is the present allowance for a crease, with
-   a narrow corner counted as one.
-   *Benefits.* One rule for creases and narrow corners, with no new tolerance. On a surface that is flat or gently curved it changes nothing that matters: a radius of
-   10 mm turns 0.6° in 0.1 mm. It holds with 6 stations.
-   *Drawbacks.* It is slower, since every point over the limit needs a search around it. It is more lenient on small round corners: at a radius of 2 mm a true difference
-   of 5.8° would read 3°.
-   *Prerequisites.* Both ways have to be searched, the solid's surface through FreeCAD's faces and OpenVSP's through its own parameters.
+3. **The angle is to any direction the other surface takes within the distance tolerance.** At each
+   point the check looks at the other surface as far as 0.1 % of the body's size around, and takes
+   the closest direction it finds there. This is the present allowance for a crease, with a narrow
+   corner counted as one.
+   *Benefits.* One rule for creases and narrow corners, with no new tolerance. On a surface that is
+   flat or gently curved it changes nothing that matters: a radius of 10 mm turns 0.6° in 0.1 mm. It
+   holds with 6 stations.
+   *Drawbacks.* It is slower, since every point over the limit needs a search around it. It is more
+   lenient on small round corners: at a radius of 2 mm a true difference of 5.8° would read 3°.
+   *Prerequisites.* Both ways have to be searched, the solid's surface through FreeCAD's faces and
+   OpenVSP's through its own parameters.
 4. **Direction is not judged on a corner's surface in a span where it narrows to nothing.**
    *Benefits.* The simplest to build.
-   *Drawbacks.* The whole length of that corner goes unjudged, not only the part beside its square end.
+   *Drawbacks.* The whole length of that corner goes unjudged, not only the part beside its square
+   end.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 3. It asks of a narrow corner what the check already asks of a sharp one, needs no new number, and leaves every other surface judged as it is.
+Alternative 3. It asks of a narrow corner what the check already asks of a sharp one, needs no new
+number, and leaves every other surface judged as it is.
 
 **Evidence**
 
-*2026-12-19.* The equivalence check itself, with FreeCAD's solid, on a 100 mm × 80 mm section with square corners joined to one of the same size with 12 mm corners,
-50 mm on, with an angle of 0.12 rad at both ends. Largest between the stations:
+*2026-12-19.* The equivalence check itself, with FreeCAD's solid, on a 100 mm × 80 mm section with
+square corners joined to one of the same size with 12 mm corners, 50 mm on, with an angle of 0.12
+rad at both ends. Largest between the stations:
 
 | Stations added | Distance | Angle |
 | --- | --- | --- |
@@ -17493,9 +17507,11 @@ Alternative 3. It asks of a narrow corner what the check already asks of a sharp
 | 12 | 0.012 mm | 89.2° |
 | 16 | 0.006 mm | 89.2° |
 
-*2026-12-19.* Points on the corners' surfaces alone, at set places along a 50 mm span from square corners to corners of 12 mm, projected onto
-OpenVSP's surface ([oml99_narrowing_corner.csv](../data/oml99_narrowing_corner.csv)). The last column of each pair is alternative 3: the least angle
-to OpenVSP's surface within 0.1 mm of the point, looked for around the body. The body leaves both stations straight.
+*2026-12-19.* Points on the corners' surfaces alone, at set places along a 50 mm span from square
+corners to corners of 12 mm, projected onto OpenVSP's surface
+([oml99_narrowing_corner.csv](../data/oml99_narrowing_corner.csv)). The last column of each pair is
+alternative 3: the least angle to OpenVSP's surface within 0.1 mm of the point, looked for around
+the body. The body leaves both stations straight.
 
 | Radius there | 6 stations: distance | nearest point | alternative 3 | 12 stations: distance | nearest point | alternative 3 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -17507,8 +17523,8 @@ to OpenVSP's surface within 0.1 mm of the point, looked for around the body. The
 | 0.38 mm | 0.012 mm | 2.02° | 0.56° | 0.001 mm | 0.08° | 0.04° |
 | 1.2 mm | 0.010 mm | 0.5° | 0.38° | 0.001 mm | 0.1° | 0.02° |
 
-With the body leaving at 0.12 rad the figures are of the same order, and alternative 3 reads at most 1.61°. With 24 stations the nearest point still reads
-45° where the radius is 0.0009 mm.
+With the body leaving at 0.12 rad the figures are of the same order, and alternative 3 reads at most
+1.61°. With 24 stations the nearest point still reads 45° where the radius is 0.0009 mm.
 
 ### OQ-DES-OML100 — How a side the corners use up at one station is lofted to one with a straight part — OPEN
 
