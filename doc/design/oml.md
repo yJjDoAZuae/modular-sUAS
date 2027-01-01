@@ -17775,6 +17775,11 @@ there is no surface beyond, was not measured.
 
 **Problem**
 
+*The question.* Where a Cobra's section exponent leaves 1 along the body, each corner of the section
+changes from sharp to capped, and the capped corner's top lies slightly below the sharp one. One
+smooth surface cannot make that change at a single station. How should FreeCAD build the body across
+that station?
+
 *The Cobra and its sections.* A Cobra is one of OpenVSP's body types: a body defined by a formula,
 not by stations. Its cross-section at each place along the body is a *superellipse* in each half,
 above and below the middle. With $y$ (m) across and $z$ (m) up from the section's center, $a$ (m)
@@ -17784,9 +17789,11 @@ $$
 \left|\frac{y}{a}\right|^n + \left|\frac{z}{b}\right|^n = 1,
 $$
 
-where the *exponent* $n$ may change along the body, from the nose's value to the aft end's. At $n$ = 1
-the section is a diamond: four straight lines that meet at a corner at the top, the bottom and each
-side, the four *axis points*. The design keeps those corners sharp (§3.5).
+where the *exponent* $n$ may change along the body, from the nose's value to the aft end's. At $n$ =
+1 the section is a diamond: four straight lines that meet at a corner at the top, the bottom and
+each side, the four *axis points*. The design keeps those corners sharp (§3.5). A superellipse
+cannot be written exactly as FreeCAD's rational surfaces, so the body is fitted to the formula
+within §3.5's limits: 0.002 % of the body's size in distance and 1 % in curvature.
 
 *Just above 1.* The sides are still nearly straight, but the corner is round, and its *curvature*
 (one over the radius of the circle that fits the curve best) is infinite at the axis point. Near the
@@ -17796,10 +17803,10 @@ $$
 \kappa \approx \frac{b\,(n - 1)}{a^2}\left|\frac{y}{a}\right|^{n-2},
 $$
 
-which grows without limit as $y \to 0$ whenever $n$ is below 2. At $n$ = 1.1 it is 50 times $b/a^2$ at
-a thousandth of the half-width from the top and 3,200 times at $10^{-5}$ of it. No polynomial
-surface holds an infinite curvature, so the design (decided in OQ-DES-OML70) replaces the last stretch
-on each side of the axis by a *cap*, the curve
+which grows without limit as $y \to 0$ whenever $n$ is below 2. As a multiple of $b/a^2$ it is $(n -
+1)\,|y/a|^{n-2}$: at $n$ = 1.1 it is 50 times $b/a^2$ at a thousandth of the half-width from the top
+and 3,200 times at $10^{-5}$ of it. No polynomial surface holds an infinite curvature, so the design
+(decided in OQ-DES-OML70) replaces the last stretch on each side of the axis by a *cap*, the curve
 
 $$
 z = c_0 + c_2 y^2 + c_4 y^4 \qquad (|y| \le L),
@@ -17809,8 +17816,8 @@ which meets the formula at $|y| = L$ with the same position, direction and curva
 longest that keeps the cap within half of the distance the design allows.
 
 *The step where the exponent leaves 1.* On the side where $n$ = 1 the corner is sharp; just past it
-the corner is capped. The cap's top lies below the sharp corner. Treating the sides beside the cap as
-straight, with slope $b/a$ and no curvature, the three conditions at $|y| = L$ give
+the corner is capped. The cap's top lies below the sharp corner. Treating the sides beside the cap
+as straight, with slope $b/a$ and no curvature, the three conditions at $|y| = L$ give
 
 $$
 c_4 = \frac{b}{8aL^3}, \qquad c_2 = -\frac{3b}{4aL}, \qquad
@@ -17820,57 +17827,69 @@ $$
 so the top is lowered by $\tfrac{3}{8}(b/a)L$. One smooth surface along the body cannot change from
 the sharp corner to the capped one at a single station.
 
-*A worked example.* On a Cobra 1.2 m wide, $a$ = 0.6 m, and the cap reaches $L = 5 \times 10^{-5}$ of
-the half-width to either side of the axis, 0.03 mm. Where the section's half-height equals its
-half-width, $b = a$, the top is lowered by $\tfrac{3}{8} \times 0.03$ = 0.011 mm, $1.9 \times 10^{-5}$
-of the half-width. Panel B of the figure shows the two tops, magnified.
+*A worked example.* Take the Cobra of the evidence below, 1.2 m wide, so that $a$ = 0.6 m, and the
+cap reaches $L = 5 \times 10^{-5}$ of the half-width to either side of the axis, 0.03 mm. Where the
+section's half-height equals its half-width, $b = a$, the top is lowered by $\tfrac{3}{8} \times
+0.03$ = 0.011 mm, $1.9 \times 10^{-5}$ of the half-width. Panel B of the figure shows the two tops,
+magnified.
 
 ![curvature beside the axis for exponents at and above 2, the top of the section at and just above an exponent of 1, and the two ways to join the surfaces at the station](img/oml_approximated/kind_change.svg)
 
 *What is affected.* Every Cobra whose exponent is 1 at one end and more at the other, above or below
 the middle, is affected. They are refused until this is decided. A Cobra whose exponent is 1
-throughout, or above 1 throughout, is built. In both alternatives the section at 1 keeps its sharp
-corners. A blend from 1 to above 2 passes 2 as well, where OQ-DES-OML101 decides. Panels C and D of
-the figure show, for that question, the same two ways of joining the surfaces at a station.
+throughout, or above 1 throughout, is built. The section at 1 keeps its sharp corners. A blend from
+1 to above 2 passes 2 as well, where OQ-DES-OML101 decides. Panels C and D of the figure show, for
+that question, two ways of joining the surfaces at a station: the alternative below, and the strips
+that were withdrawn.
 
 *Re-posed 2026-12-25: rewritten to stand alone, with the Cobra, the superellipse, curvature and the
 cap defined, the drop of the capped corner derived, and a worked example. The question, the
 alternatives and the measurements are unchanged.*
 
+*Re-posed 2027-01-01: alternative 2, rounding that grows from nothing in strips that close to a
+point, was withdrawn. It needed §3.5's limits lifted over a stretch behind the station, and missed
+the curvature limit by up to 3,300 times and the distance limit as well; an alternative may not
+change a settled requirement. Its measurements are kept in the evidence. Alternative 1 and the
+recommendation are unchanged.*
+
 **Alternatives**
 
-1. **Two surfaces joined along one edge.** The body is split at the station where the exponent leaves 1. The rounded corners start there at their full size,
-   and the edge's tolerance covers the distance between the two sides.
-   *Benefits.* One face more for each quarter of the body, each meeting every limit of §3.5. Both blends measured are one valid closed solid that can be cut and meshed.
-   *Drawbacks.* The two sides differ at the corners by up to $2 \times 10^{-5}$ of the half-width, which is within the distance the design allows but sixty times the step of
-   OQ-DES-OML101. FreeCAD's edge there has a tolerance of 0.0085 mm on a body 1.2 m wide.
-   *Prerequisites.* None.
-2. **Rounding that grows from nothing.** The caps become strips of their own that narrow to a point at the station, so that the corner opens into a
-   rounding gradually.
-   *Benefits.* No step at the station; the edges agree within 0.0000001 mm.
-   *Drawbacks.* The caps are shorter than decided beside the station, with a curvature that grows without limit toward it. No number of pieces holds the curvature beside
-   them: the surfaces miss it by up to 160 times the formula's own, and the strips by up to 3,300 times. The distance misses its limit as well, at $3.2 \times 10^{-5}$ of the size with the pieces
-   measured. The body has 17 faces in place of 9, eight of them strips up to about 1 mm wide.
-   *Prerequisites.* §3.5's limits would have to be lifted over a stretch behind the station.
+Rounding that grows from nothing in strips that close to a point is not offered, since no number of
+pieces holds §3.5's curvature limit beside the strips.
 
+1. **Two surfaces joined along one edge.** The body is split at the station where the exponent
+   leaves 1. The rounded corners start there at their full size, and the edge's tolerance covers the
+   distance between the two sides.
+   *Benefits.* One face more for each quarter of the body, each meeting every limit of §3.5. Both
+   blends measured are one valid closed solid that can be cut and meshed.
+   *Drawbacks.* The two sides differ at the corners by up to $2 \times 10^{-5}$ of the half-width,
+   which is within the distance the design allows but sixty times the step of OQ-DES-OML101.
+   FreeCAD's edge there has a tolerance of 0.0085 mm on a body 1.2 m wide.
+   *Prerequisites.* None.
 **Recommendation**
 
-Alternative 1, as recommended for OQ-DES-OML101, and for the same reasons. The step is larger here, but it is the distance by which
-the decided caps already round every corner of an exponent just above 1.
+Alternative 1, as recommended for OQ-DES-OML101, and for the same reasons. The step is larger here,
+but it is the distance by which the decided caps already round every corner of an exponent just
+above 1.
+
+It is the only construction posed, so the question is not yet complete. Its edge is closed by
+raising the faces' tolerance to the step between the two sides. No construction has yet been found
+that closes the edge exactly within §3.5's limits; one has to be looked for, checked as exactly
+buildable in FreeCAD, and measured before the question is ready for a decision.
 
 **Evidence**
 
-*2026-12-19.* Each alternative was fitted, and then built in FreeCAD, on a Cobra 4 m long and 1.2 m wide
-([oml101_kind_change.csv](../data/oml101_kind_change.csv)):
+*2026-12-19.* Each alternative was fitted, and then built in FreeCAD, on a Cobra 4 m long and 1.2 m
+wide ([oml101_kind_change.csv](../data/oml101_kind_change.csv)):
 
 | Exponent | Alternative | Faces | Distance over size (limit $2 \times 10^{-5}$) | Curvature miss (limit 1 %) | Edge tolerance | Solid |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 to 1.5 | 1 | 9 | $1.9 \times 10^{-5}$ | 0.7 % | 0.0085 mm | valid, closed |
 | 1 to 2 | 1 | 9 | $1.9 \times 10^{-5}$ | 0.7 % | 0.0085 mm | valid, closed |
-| 1 to 1.5 | 2 | 17 | $3.2 \times 10^{-5}$ | 160 times, and 3,300 times in the strips | 0.0000001 mm | valid, closed |
+| 1 to 1.5 | strips (withdrawn) | 17 | $3.2 \times 10^{-5}$ | 160 times, and 3,300 times in the strips | 0.0000001 mm | valid, closed |
 
-Halving alternative 2's pieces along the body, from 54 to 216, changed neither of its curvature misses. A blend that reaches exactly 1 at the aft end, where
-there is no surface beyond, was not measured.
+Halving the strips' pieces along the body, from 54 to 216, changed neither of its curvature misses.
+A blend that reaches exactly 1 at the aft end, where there is no surface beyond, was not measured.
 
 ### OQ-DES-OML103 — How a section is lofted where an inward angle is more than its tightest curve has room for — OPEN
 
