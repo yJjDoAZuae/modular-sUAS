@@ -1,0 +1,61 @@
+body,continuity,oq95,oq78,degree_around,within_25,crease_across_deg,added_curvature_jump_per_m,largest_curvature_around_per_m,alternative_2_largest_curvature_around_per_m
+rounded rectangle between rounded rectangles,C2,alternative 2,"4, quintic g",17,True,0.0,0.0,93.0,95.18
+rounded rectangle between rounded rectangles,C1,alternative 2,"4, quintic g",12,True,0.0,,,
+rounded rectangle between rounded rectangles,C2,alternative 2,"5, rational cubic g",13,True,0.0,0.025,95.1,95.18
+rounded rectangle between rounded rectangles,C1,alternative 2,"5, rational cubic g",10,True,0.0,,,
+rounded rectangle between rounded rectangles,C2,alternative 2,"6, cubic g",13,True,0.0,27.7593,90.14,95.18
+rounded rectangle between rounded rectangles,C1,alternative 2,"6, cubic g",10,True,0.0,,,
+circle between rounded rectangles,C2,alternative 2,"4, quintic g",24,True,0.0,0.0,152.55,151.75
+circle between rounded rectangles,C1,alternative 2,"4, quintic g",19,True,0.0,,,
+circle between rounded rectangles,C2,alternative 2,"5, rational cubic g",20,True,0.0,0.8361,148.85,151.75
+circle between rounded rectangles,C1,alternative 2,"5, rational cubic g",17,True,0.0,,,
+circle between rounded rectangles,C2,alternative 2,"6, cubic g",20,True,0.0,0.661,153.95,151.75
+circle between rounded rectangles,C1,alternative 2,"6, cubic g",17,True,0.0,,,
+circle between circles,C2,alternative 2,"4, quintic g",17,True,0.0,0.0,29.33,29.45
+circle between circles,C1,alternative 2,"4, quintic g",12,True,0.0,,,
+circle between circles,C2,alternative 2,"5, rational cubic g",13,True,0.0,0.0213,29.28,29.45
+circle between circles,C1,alternative 2,"5, rational cubic g",10,True,0.0,,,
+circle between circles,C2,alternative 2,"6, cubic g",13,True,0.0,0.0159,29.24,29.45
+circle between circles,C1,alternative 2,"6, cubic g",10,True,0.0,,,
+ellipse between rounded rectangles,C2,alternative 2,"4, quintic g",24,True,0.0,0.0,127.87,127.15
+ellipse between rounded rectangles,C1,alternative 2,"4, quintic g",19,True,0.0,,,
+ellipse between rounded rectangles,C2,alternative 2,"5, rational cubic g",20,True,0.0,0.8732,126.58,127.15
+ellipse between rounded rectangles,C1,alternative 2,"5, rational cubic g",17,True,0.0,,,
+ellipse between rounded rectangles,C2,alternative 2,"6, cubic g",20,True,0.0,0.4123,128.65,127.15
+ellipse between rounded rectangles,C1,alternative 2,"6, cubic g",17,True,0.0,,,
+superellipse between rounded rectangles,C2,alternative 2,"4, quintic g",22,True,0.0,0.0,105.9,105.17
+superellipse between rounded rectangles,C1,alternative 2,"4, quintic g",17,True,0.0,,,
+superellipse between rounded rectangles,C2,alternative 2,"5, rational cubic g",18,True,0.0,0.6337,103.68,105.17
+superellipse between rounded rectangles,C1,alternative 2,"5, rational cubic g",15,True,0.0,,,
+superellipse between rounded rectangles,C2,alternative 2,"6, cubic g",18,True,0.0,0.3462,106.86,105.17
+superellipse between rounded rectangles,C1,alternative 2,"6, cubic g",15,True,0.0,,,
+hermite_spline between rounded rectangles,C2,alternative 2,"4, quintic g",25,True,0.0,0.0,282.13,282.6
+hermite_spline between rounded rectangles,C1,alternative 2,"4, quintic g",20,True,0.0,,,
+hermite_spline between rounded rectangles,C2,alternative 2,"5, rational cubic g",21,True,0.0,3.4434,283.51,282.6
+hermite_spline between rounded rectangles,C1,alternative 2,"5, rational cubic g",18,True,0.0,,,
+hermite_spline between rounded rectangles,C2,alternative 2,"6, cubic g",21,True,0.0,10.8181,271.1,282.6
+hermite_spline between rounded rectangles,C1,alternative 2,"6, cubic g",18,True,0.0,,,
+smooth bezier_spline between rounded rectangles,C2,alternative 2,"4, quintic g",25,True,0.0,0.0,195.52,196.02
+smooth bezier_spline between rounded rectangles,C1,alternative 2,"4, quintic g",20,True,0.0,,,
+smooth bezier_spline between rounded rectangles,C2,alternative 2,"5, rational cubic g",21,True,0.0,2.1317,196.58,196.02
+smooth bezier_spline between rounded rectangles,C1,alternative 2,"5, rational cubic g",18,True,0.0,,,
+smooth bezier_spline between rounded rectangles,C2,alternative 2,"6, cubic g",21,True,0.0,5.9745,190.29,196.02
+smooth bezier_spline between rounded rectangles,C1,alternative 2,"6, cubic g",18,True,0.0,,,
+polygon between rounded rectangles,C2,alternative 2,"4, quintic g",8,True,0.0,0.0,161.8,161.1
+polygon between rounded rectangles,C1,alternative 2,"4, quintic g",8,True,0.0,,,
+polygon between rounded rectangles,C2,alternative 2,"5, rational cubic g",8,True,0.0,0.0,161.8,161.1
+polygon between rounded rectangles,C1,alternative 2,"5, rational cubic g",8,True,0.0,,,
+polygon between rounded rectangles,C2,alternative 2,"6, cubic g",8,True,0.0,0.0,161.8,161.1
+polygon between rounded rectangles,C1,alternative 2,"6, cubic g",8,True,0.0,,,
+spiral-corner station between rounded rectangles,C2,alternative 2,"4, quintic g",26,False,0.0,0.0,68.24,64.79
+spiral-corner station between rounded rectangles,C1,alternative 2,"4, quintic g",21,True,0.0,,,
+spiral-corner station between rounded rectangles,C2,alternative 2,"5, rational cubic g",22,True,0.0,0.8049,67.88,64.79
+spiral-corner station between rounded rectangles,C1,alternative 2,"5, rational cubic g",19,True,0.0,,,
+spiral-corner station between rounded rectangles,C2,alternative 2,"6, cubic g",22,True,0.0,5.5061,69.23,64.79
+spiral-corner station between rounded rectangles,C1,alternative 2,"6, cubic g",19,True,0.0,,,
+rounded rectangle beside a spiral-corner station,C2,alternative 2,"4, quintic g",26,False,0.0,0.0,1666.4,1667.16
+rounded rectangle beside a spiral-corner station,C1,alternative 2,"4, quintic g",21,True,0.0,,,
+rounded rectangle beside a spiral-corner station,C2,alternative 2,"5, rational cubic g",22,True,0.0,1.0838,1699.78,1667.16
+rounded rectangle beside a spiral-corner station,C1,alternative 2,"5, rational cubic g",19,True,0.0,,,
+rounded rectangle beside a spiral-corner station,C2,alternative 2,"6, cubic g",22,True,0.0,323.0187,1446.75,1667.16
+rounded rectangle beside a spiral-corner station,C1,alternative 2,"6, cubic g",19,True,0.0,,,

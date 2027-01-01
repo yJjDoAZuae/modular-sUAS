@@ -13880,7 +13880,7 @@ The two spans leave the station 1.50° apart, and that is the crease. This examp
 tangents in one plane to keep the arithmetic short. The creases measured on real bodies, in the
 table under **Evidence**, are the angles between the two spans' surface normals.
 
-![the middle station with its top and bottom set and its sides blank; the direction leaving it at the corner's middle in the two spans, apart under alternative 2 and together under alternative 4; and alternative 4's ratio between the spans around the corner](img/oml_layout/partly_set_spans.svg)
+![the middle station with its top and bottom set and its sides blank; the direction leaving it at the corner's middle in the two spans, apart under alternative 2 and together under alternative 4; alternative 4's ratio between the spans around the corner; and the weights alternatives 4, 5 and 6 take it through, with their second derivatives](img/oml_layout/partly_set_spans.svg)
 
 *What the loft does today, and what is affected.* No rule has been decided. The loft built by
 IP-OML-34 avoids the crease by giving both spans the same tangent on every side of such a station,
@@ -13890,7 +13890,15 @@ question affects only a station that sets some sides and leaves others blank, be
 different lengths. It affects such a station whatever its section is: a rounded rectangle, a
 circle, an ellipse, a superellipse, a free-form spline, a polygon or a rounded rectangle with spiral
 corners. A station that is fully set, or fully blank, follows one rule all the way around, and
-today's nose and tail set every control.
+today's nose and tail set every control. Stations declared C2 (defined below) are required, so any
+alternative must build at C2 stations of every section kind.
+
+*Spiral corners.* A rounded rectangle with *spiral corners* is the section type
+`spiral_rounded_rectangle` (§3.6). Each of its corners runs from the straight side into a
+*transition*, a curve whose curvature rises steadily from zero to that of the corner's arc, then
+along the arc, and back out through a mirrored transition. A plain rounded rectangle's curvature
+jumps from zero to the arc's at each end of the arc; a spiral corner's does not. The name refers to
+a section's shape around the body, not to how two spans meet at a station.
 
 *Terms used below.* A *C2 station* is one the designer declares curvature continuous: its two spans
 must meet there with the same curvature along the body. A *C1 station* need only meet in direction.
@@ -13912,6 +13920,10 @@ and every term defined. The question, the alternatives and the measurements are 
 *Re-posed 2027-01-01: widened from square and rounded-rectangle stations to every section kind,
 after alternative 4 was found to exceed FreeCAD's degree limit on some of them. Alternative 4's
 drawbacks and prerequisites, and the recommendation, now rest on those measurements.*
+
+*Re-posed 2027-01-01: C2 stations are required, so alternative 4, which needs degree 26 beside
+spiral corners at a C2 station, cannot be used. Alternatives 5 and 6 were added, which take the
+ratio through weights of lower degree, and were measured on every section kind.*
 
 **Alternatives**
 
@@ -13965,24 +13977,67 @@ drawbacks and prerequisites, and the recommendation, now rest on those measureme
      free-form spline 30, and a station with spiral corners 31.
 
    At a C1 station every kind is within the limit under OQ-DES-OML95's alternative 2, at most
-   degree 21.
+   degree 21. Because C2 stations are required, this alternative cannot build a partly set C2
+   station that has spiral corners or stands beside a station that has them, under either of
+   OQ-DES-OML95's alternatives.
+5. **As alternative 4, with the ratio following a rational cubic weight.** The ratio is
+   $r = 1 + h\,(L_2/L_1 - 1)$, where $\lambda$ is the same parameter that $g$ is taken in, running
+   from 0 at the set side to 1 at the blank side, and
+   $$
+   h(\lambda) = \frac{\lambda^3}{\lambda^3 + (1 - \lambda)^3} .
+   $$
+   Its denominator equals $1 - 3\lambda + 3\lambda^2$, which is never less than 0.25, so $h$ rises
+   steadily from 0 to 1. Its first and second derivatives are zero at both ends, as $g$'s are, so
+   $r$ joins the constant ratios on the sides without a step in its rate or in the rate of its rate
+   (figure, panel D). Written over its denominator, $h$ is a ratio of two cubics. FreeCAD's surfaces
+   are already ratios of polynomials, so $h$ is built exactly by multiplying a patch's numerator by
+   $h$'s numerator and its weights by $h$'s denominator.
+   *Benefits.* Both decided rules hold exactly on the sides, and there is no crease. The direction
+   matches across the station at every point of the corner, and at a C2 station the curvature
+   matches too. The ratio raises the degree around by 3 at a C1 station and by 6 at a C2 station,
+   against alternative 4's 5 and 10. With OQ-DES-OML95's alternative 2 every section kind measured
+   is within FreeCAD's limit at a C2 station, at most degree 22, beside spiral corners. Where the
+   change starts and ends, the curvature around the section does not jump: 0.025 m⁻¹ at most on
+   rounded rectangles, against a curvature of 71.5 m⁻¹ there (**Evidence**, 2027-01-01).
+   *Drawbacks.* Inside the corner the weight changes faster than $g$: its second derivative reaches
+   13.5, against $g$'s 5.8 (figure, panel D). Measured on the surface, this hardly shows: the
+   largest curvature around the section anywhere in the span is within 5 % of alternative 2's on
+   every section kind. Inside a corner cut into several pieces, the curvature around jumps at the
+   cuts by up to 3.4 m⁻¹ more than under alternative 4, on a `hermite_spline` section whose
+   curvature there is 16.6 m⁻¹. Those jumps come from the rate of $\lambda$ changing from piece to
+   piece, which affects every weight. A free-form spline reaches degree 21, which leaves 4 degrees
+   for anything else that raises the degree on the same patch.
+   *Prerequisites.* As for alternative 4, it depends on OQ-DES-OML95's alternative 2. It was not
+   built with OQ-DES-OML95's alternative 1, where $\lambda$ is a rational function of the section's
+   parameter and each weight's degree is multiplied by that function's. Derived from the
+   measurements: there, alternative 4's quintic adds 40 degrees on a circle between rounded
+   rectangles, so a cubic adds about 24, which reaches about 38, over the limit.
+6. **As alternative 4, with the ratio following a cubic weight,** $r = 1 + k\,(L_2/L_1 - 1)$ with
+   $k(\lambda) = 3\lambda^2 - 2\lambda^3$.
+   *Benefits.* Both decided rules hold exactly on the sides, and there is no crease. The degree
+   around rises by 3 at a C1 station and 6 at a C2 station, as in alternative 5, and every section
+   kind is within the limit with OQ-DES-OML95's alternative 2, at most degree 22.
+   *Drawbacks.* The weight's second derivative steps from 0 to 6 where the change starts and from
+   −6 to 0 where it ends (figure, panel D). The surface's curvature around the section therefore
+   jumps along the lengthwise lines leaving those two points. The jump is zero at the station and
+   grows into the span. On rounded rectangles it reaches 27.8 m⁻¹ a quarter of the way along the
+   span, where the curvature is 43.7 m⁻¹; on spiral corners, 5.5 m⁻¹ against 14.0 m⁻¹; on a circle
+   between rounded rectangles, 0.66 m⁻¹ against 10.3 m⁻¹ (**Evidence**, 2027-01-01).
+   *Prerequisites.* As for alternative 5.
 
 **Recommendation**
 
-No alternative can be recommended yet, because the one that keeps both decided rules and the
-declared smoothness cannot be built everywhere. Alternative 4 is the only alternative that keeps
-both decided rules and has no crease. Together with OQ-DES-OML95's alternative 2 it builds every
-section kind measured at a C1 station. At a C2 station it builds every kind except beside spiral
-corners, where it needs degree 26. It can only be chosen together with OQ-DES-OML95's
-alternative 2, so the two questions should be decided together.
+Alternative 5, decided together with OQ-DES-OML95's alternative 2. It is the only alternative that
+keeps both decided rules, leaves no crease, keeps the declared curvature continuity at C2 stations,
+adds no step in curvature around the section, and builds every section kind within FreeCAD's limit.
+Alternatives 1 to 3 each give up a decided rule or the smoothness the designer declared. Alternative
+4 cannot be built beside spiral corners at a C2 station. Alternative 6 builds, but its curvature
+around the section jumps by more than half the curvature itself on rounded rectangles.
 
-Before a recommendation can be made, one more construction must be measured: alternative 4 with
-$r$ following a lower-degree weight than $g$. With a cubic weight, $3\lambda^2 - 2\lambda^3$ in
-the same map, the degree stays at or below 22 on every section kind, and there is still no crease
-(**Evidence**, 2027-01-01). The cost is that $r$'s second derivative around the section jumps at
-each end of the change. That makes the surface's curvature around the section jump along the
-lengthwise lines leaving those points. How large that jump is has not yet been measured reliably, so
-the cubic weight is not posed as an alternative here.
+It cannot be chosen with OQ-DES-OML95's alternative 1, which by the derivation under its
+prerequisites passes the limit. Measured on 2027-01-01, OQ-DES-OML95's alternative 2 itself leaves
+a crease of 0.8° to 1.5° inside the span beside a spiral corner when a station is partly set, under
+alternatives 2, 4, 5 and 6 alike; that is recorded in OQ-DES-OML95, whose answer it bears on.
 
 The body with spans of 90 mm and 10 mm folds under every alternative, because the blank sides' own
 curves fold there.
@@ -14035,7 +14090,8 @@ C2 middle station; a value above 25 cannot be built in FreeCAD:
 
 At a C1 middle station, with OQ-DES-OML95's alternative 2, each of alternative 4's degrees is 5
 lower, at most 21; the polygon's stays 8. With OQ-DES-OML95's alternative 1 it is 39 on the circle
-between rounded rectangles and 26 beside spiral corners. Under alternative 4, with either weight, no body creases across the
+between rounded rectangles and 26 beside spiral corners.
+Under alternative 4, with either weight, no body creases across the
 station, to 0.0001°. Under alternative 2 the crease is 1.5° between circles, 2.5° between rounded
 rectangles and 5.9° to 12.2° where the middle section differs from its neighbors. Alternatives 1 and
 3 were not rebuilt on these sections. Each changes only the length of the set tangents, not the
@@ -14046,6 +14102,41 @@ The measurements used the loft study copy with alternative 4 added as a switch. 
 2026-12-18 squares: 17 at a C2 station, no crease, and alternative 2's creases of 1.76° and 4.02°
 with spans of 30 and 60 mm and of 20 and 80 mm. Those match the 1.8° and 4.4° above to within the
 difference between the two crease measures.
+
+*2027-01-01, second entry.* Alternatives 5 and 6 were built on the same ten bodies, with
+OQ-DES-OML95's alternative 2, at C2 and C1 middle stations
+([oml78_weights.csv](../data/oml78_weights.csv)). The table gives the largest degree around at a
+C2 station, and the largest jump in curvature around the section that each adds at the joints
+between patches inside the after-span, beyond the jumps alternative 4 has at the same joints. The
+jump was found from the curvature of the surface's cuts across the body on either side of each
+joint, a twentieth, a tenth, a quarter and half of the way along the span:
+
+| Middle section, between | Alt. 4 | Alt. 5 | Alt. 5: jump added | Alt. 6 | Alt. 6: jump added | Curvature there |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rounded rectangle, rounded rectangles | 17 | 13 | 0.025 m⁻¹ | 13 | 27.8 m⁻¹ | 43.7 m⁻¹ |
+| Circle, circles | 17 | 13 | 0.021 m⁻¹ | 13 | 0.016 m⁻¹ | 21.8 m⁻¹ |
+| Circle, rounded rectangles | 24 | 20 | 0.84 m⁻¹ | 20 | 0.66 m⁻¹ | 10.3 m⁻¹ |
+| Ellipse, rounded rectangles | 24 | 20 | 0.87 m⁻¹ | 20 | 0.41 m⁻¹ | 15.0 m⁻¹ |
+| Superellipse, rounded rectangles | 22 | 18 | 0.63 m⁻¹ | 18 | 0.35 m⁻¹ | 32.6 m⁻¹ |
+| `hermite_spline`, rounded rectangles | 25 | 21 | 3.4 m⁻¹ | 21 | 10.8 m⁻¹ | 268 m⁻¹ |
+| Smooth `bezier_spline`, rounded rectangles | 25 | 21 | 2.1 m⁻¹ | 21 | 6.0 m⁻¹ | 197 m⁻¹ |
+| Polygon, rounded rectangles | 8 | 8 | 0 | 8 | 0 | 3.6 m⁻¹ |
+| Spiral-corner rounded rectangle, rounded rectangles | 26 | 22 | 0.80 m⁻¹ | 22 | 5.5 m⁻¹ | 14.0 m⁻¹ |
+| Rounded rectangle, a spiral-corner station and a rounded rectangle | 26 | 22 | 1.1 m⁻¹ | 22 | 323 m⁻¹ | 1758 m⁻¹ |
+
+The curvature column is the surface's curvature around the section where alternative 6's largest
+jump was found. At a C1 station each degree is 3 lower than at C2, the polygon's staying 8. Neither
+alternative creases across the station, to 0.0001°, and neither runs backward along the body.
+Alternative 6's jumps are at the two ends of the change, where its weight's second derivative
+steps; they are zero at the station and grow along the span. Alternative 5's are at cuts inside a
+corner, where the rate of $\lambda$ changes from piece to piece, and are of the same kind as
+alternative 4's there. The largest curvature around the section anywhere in the after-span is within
+6 % of alternative 2's on every body under alternatives 4 and 5, and within 7 % under alternative 6,
+except on the body beside a spiral-corner station, where it is 1667 m⁻¹ under alternative 2 and
+between 1447 and 1700 m⁻¹ under the others. That body's surface has a corner squeezed to a radius
+of 0.5 to 0.6 mm halfway along the span between its two plain rounded rectangles. It is there with
+every control blank and under either of OQ-DES-OML95's alternatives, so it is a separate defect,
+which no alternative here causes or removes.
 
 ### OQ-DES-OML79 — How a station with some sides blank is written to OpenVSP — OPEN
 
@@ -16350,7 +16441,13 @@ alternative 4 multiplies a partly set station's tangents by a ratio that follows
 so its degree depends on the construction chosen here. With alternative 2 it is within FreeCAD's
 limit on every section kind except beside spiral corners at a C2 station (degree 26); with
 alternative 1 it reaches degree 54 on a circle between rounded rectangles (OQ-DES-OML78,
-**Evidence**, 2027-01-01).
+**Evidence**, 2027-01-01). OQ-DES-OML78's alternative 5, which it recommends, takes the ratio
+through a rational cubic weight instead, and is within the limit on every section kind with this
+question's alternative 2, at most degree 22; with alternative 1 it passes the limit.
+
+Alternative 2 also leaves a crease inside the span beside spiral corners where a station is partly
+set, which alternative 1 does not (**Evidence**, 2027-01-01). Its cause has not yet been found, and
+it must be settled before this recommendation can stand.
 
 **Evidence**
 
@@ -16421,6 +16518,26 @@ row).
 The ruled-out constructions were built on the same bodies, and their numbers in the problem above
 come from the same file. The corner joints' crease is not the spread's: with all four sides given the
 same, smaller values, so that nothing is spread, the same bodies crease there by 0.79° to 9.3°.
+
+*2027-01-01.* The ten bodies of [OQ-DES-OML78](#open-questions)'s 2027-01-01 evidence were built
+under each alternative here, with the middle station partly set (its top and bottom sloping 5°
+toward the axis, its sides blank) and with every control blank, and each declared C2
+([oml95_span_creases.csv](../data/oml95_span_creases.csv)). Each has three stations, with spans
+of 20 mm and 80 mm. The crease was measured as the largest angle between the surface normals on
+either side of each lengthwise joint between patches inside the after-span, a tenth, a quarter,
+half and three quarters of the way along it. Where a station is partly set, alternative 2 creases
+beside spiral corners and alternative 1 does not:
+
+| Middle section, between | Alt. 1, partly set | Alt. 2, partly set | Either, all blank |
+| --- | --- | --- | --- |
+| Spiral-corner rounded rectangle, rounded rectangles | 0.0000° | 0.80° | 0.0001° |
+| Rounded rectangle, a spiral-corner station and a rounded rectangle | 0.0001° | 1.50° | 0.0001° |
+
+The crease is zero at both stations and greatest near the middle of the span. It is the same
+within 0.04° under OQ-DES-OML78's alternatives 2, 4, 5 and 6. Rounded rectangles, circles,
+ellipses and superellipses crease by no more than 0.0001° under either alternative. Free-form
+splines between rounded rectangles crease by 10° to 14° with every control blank, under either
+alternative here; that is not caused by this question's constructions.
 
 ### OQ-DES-OML96 — How a round, edge or sharp cap is built where the body does not leave straight or the section is not mirrored — OPEN
 

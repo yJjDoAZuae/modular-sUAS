@@ -1,0 +1,41 @@
+body,oq95,middle_station,oq78,largest_crease_inside_after_span_deg
+rounded rectangle between rounded rectangles,alternative 1,partly set,alternative 2,0.0
+rounded rectangle between rounded rectangles,alternative 1,all blank,alternative 2,0.0
+rounded rectangle between rounded rectangles,alternative 2,partly set,alternative 2,0.0
+rounded rectangle between rounded rectangles,alternative 2,all blank,alternative 2,0.0
+circle between rounded rectangles,alternative 1,partly set,alternative 2,0.0001
+circle between rounded rectangles,alternative 1,all blank,alternative 2,0.0001
+circle between rounded rectangles,alternative 2,partly set,alternative 2,0.0001
+circle between rounded rectangles,alternative 2,all blank,alternative 2,0.0001
+circle between circles,alternative 1,partly set,alternative 2,0.0
+circle between circles,alternative 1,all blank,alternative 2,0.0
+circle between circles,alternative 2,partly set,alternative 2,0.0
+circle between circles,alternative 2,all blank,alternative 2,0.0
+ellipse between rounded rectangles,alternative 1,partly set,alternative 2,0.0
+ellipse between rounded rectangles,alternative 1,all blank,alternative 2,0.0001
+ellipse between rounded rectangles,alternative 2,partly set,alternative 2,0.0
+ellipse between rounded rectangles,alternative 2,all blank,alternative 2,0.0001
+superellipse between rounded rectangles,alternative 1,partly set,alternative 2,0.0
+superellipse between rounded rectangles,alternative 1,all blank,alternative 2,0.0
+superellipse between rounded rectangles,alternative 2,partly set,alternative 2,0.0
+superellipse between rounded rectangles,alternative 2,all blank,alternative 2,0.0
+hermite_spline between rounded rectangles,alternative 1,partly set,alternative 2,14.0785
+hermite_spline between rounded rectangles,alternative 1,all blank,alternative 2,10.0176
+hermite_spline between rounded rectangles,alternative 2,partly set,alternative 2,7.5391
+hermite_spline between rounded rectangles,alternative 2,all blank,alternative 2,10.0176
+smooth bezier_spline between rounded rectangles,alternative 1,partly set,alternative 2,13.001
+smooth bezier_spline between rounded rectangles,alternative 1,all blank,alternative 2,14.3105
+smooth bezier_spline between rounded rectangles,alternative 2,partly set,alternative 2,8.2528
+smooth bezier_spline between rounded rectangles,alternative 2,all blank,alternative 2,14.3105
+polygon between rounded rectangles,alternative 1,partly set,alternative 2,14.5188
+polygon between rounded rectangles,alternative 1,all blank,alternative 2,87.906
+polygon between rounded rectangles,alternative 2,partly set,alternative 2,11.4482
+polygon between rounded rectangles,alternative 2,all blank,alternative 2,87.906
+spiral-corner station between rounded rectangles,alternative 1,partly set,alternative 2,0.0
+spiral-corner station between rounded rectangles,alternative 1,all blank,alternative 2,0.0001
+spiral-corner station between rounded rectangles,alternative 2,partly set,alternative 2,0.7957
+spiral-corner station between rounded rectangles,alternative 2,all blank,alternative 2,0.0001
+rounded rectangle beside a spiral-corner station,alternative 1,partly set,alternative 2,0.0001
+rounded rectangle beside a spiral-corner station,alternative 1,all blank,alternative 2,0.0001
+rounded rectangle beside a spiral-corner station,alternative 2,partly set,alternative 2,1.4962
+rounded rectangle beside a spiral-corner station,alternative 2,all blank,alternative 2,0.0001

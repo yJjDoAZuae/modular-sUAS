@@ -711,7 +711,7 @@ def _angle_deg(v: np.ndarray) -> float:
 
 
 def fig_partly_set_spans(out: Path) -> Path:
-    svg = _page(900, 730, "A partly set station's surface either side")
+    svg = _page(900, 1035, "A partly set station's surface either side")
     svg.text((20, 26), "A. The middle station, seen along the body", "klbl")
     f = Frame(150, 160, 1.9)
     h, r = 45.0, 10.0
@@ -779,7 +779,46 @@ def fig_partly_set_spans(out: Path) -> Path:
              f"{ratio:g}, the spans' lengths", "nclbl", "end")  # fmt: skip
     mid = 1 + (ratio - 1) * smoothstep(0.5)
     svg.text((c.x(0.5) + 8, c.y(mid) + 4), f"{mid:g} at the middle", "xlbl")
+
+    # D: the weight r is taken through, by alternative, and its second derivative, which steps
+    # where the change starts and ends unless it is zero there.
+    svg.text((20, 745), "D. The weight g that r follows around the corner, and its second "
+             "derivative", "klbl")  # fmt: skip
+    weights = (
+        ("teal thick", "quintic, alternative 4", lambda u: smoothstep(u),
+         lambda u: 60 * u - 180 * u**2 + 120 * u**3),
+        ("purple thick", "rational cubic, alternative 5", lambda u: u**3 / (u**3 + (1 - u) ** 3),
+         _rational_cubic_second),
+        ("red thick", "cubic, alternative 6", lambda u: 3 * u**2 - 2 * u**3, lambda u: 6 - 12 * u),
+    )  # fmt: skip
+    g = Axes(svg, (80, 770, 330, 170), (0.0, 1.0), (0.0, 1.0))
+    g.frame()
+    g.x_ticks((0, 0.5, 1))
+    g.y_ticks((0, 0.5, 1), grid=True)
+    for cls, _, fn, _ in weights:
+        g.series(fs, [fn(u) for u in fs], cls)
+    svg.text((g.x(0.5), g.bottom + 34), "λ: 0 at the set side, 1 at the blank side", "lbl", "middle")
+    h = Axes(svg, (520, 770, 330, 170), (-0.2, 1.2), (-15.0, 15.0))
+    h.frame()
+    h.x_ticks((0, 0.5, 1))
+    h.y_ticks((-12, -6, 0, 6, 12), grid=True)
+    wide = np.linspace(-0.2, 1.2, 281)
+    for cls, _, _, second in weights:
+        h.series(wide, [second(u) if 0.0 <= u <= 1.0 else 0.0 for u in wide], cls)
+    svg.text((h.x(0.5), h.bottom + 34), "g″(λ); outside 0 to 1, g is constant", "lbl", "middle")
+    for i, (cls, name, _, _) in enumerate(weights):
+        y = 1010  # one row of captions under the panel
+        x = (80, 330, 640)[i]
+        svg.line((x, y - 4), (x + 30, y - 4), cls)
+        svg.text((x + 38, y), name, "lbl")
     return svg.save(out, "partly_set_spans.svg")
+
+
+def _rational_cubic_second(u: float) -> float:
+    """The second derivative of λ³ / (λ³ + (1 − λ)³), by the quotient rule."""
+    n, n1, n2 = u**3, 3 * u**2, 6 * u
+    d, d1, d2 = 1 - 3 * u + 3 * u**2, -3 + 6 * u, 6.0
+    return (n2 * d - n * d2) / d**2 - 2 * d1 * (n1 * d - n * d1) / d**3
 
 
 # ---------------------------------------------------------------- OML79
