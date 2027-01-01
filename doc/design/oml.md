@@ -17663,6 +17663,10 @@ degree along the body.
 
 **Problem**
 
+*The question.* Where a Cobra's section exponent passes from 2 to above 2 along the body, the
+curvature at four points of each section steps from the ellipse's to zero. One smooth surface cannot
+follow that step within the fit's limits. How should FreeCAD build the body across that station?
+
 *The Cobra and its sections.* A Cobra is one of OpenVSP's body types: a body defined by a formula,
 not by stations. Its cross-section at each place along the body is a *superellipse* in each half,
 above and below the middle. With $y$ (m) across and $z$ (m) up from the section's center, $a$ (m)
@@ -17674,8 +17678,9 @@ $$
 
 where the *exponent* $n$ sets how square it is. At $n$ = 2 it is an ellipse; above 2 its top and
 sides grow flatter, toward a rectangle. The exponent may change along the body, from the nose's
-value to the aft end's. FreeCAD builds the body as one smooth surface along its length, fitted to the
-formula within 0.002 % of the body's size.
+value to the aft end's. A superellipse cannot be written exactly as FreeCAD's rational surfaces, so
+FreeCAD builds the body as one smooth surface along its length, fitted to the formula within 0.002 %
+of the body's size and with its curvature within 1 % (§3.5, decided in OQ-DES-OML70).
 
 *The curvature at the top.* The *curvature* of the section at a point is one over the radius of the
 circle that fits it best there. Near the top, solving for $z$ and keeping the leading term in small
@@ -17687,16 +17692,17 @@ z = b\left(1 - \left|\frac{y}{a}\right|^n\right)^{1/n} \approx b - \frac{b}{n}\l
 \kappa \approx |z''| = \frac{b\,(n - 1)}{a^2}\left|\frac{y}{a}\right|^{n-2}.
 $$
 
-As a fraction of the ellipse's curvature at its top, $b/a^2$, this is $(n - 1)\,|y/a|^{n-2}$. At
-$n$ = 2 it is 1 everywhere near the top. For any $n$ above 2 it is 0 at $y$ = 0 itself, since
+As a fraction of the ellipse's curvature at its top, $b/a^2$, this is $(n - 1)\,|y/a|^{n-2}$. At $n$
+= 2 it is 1 everywhere near the top. For any $n$ above 2 it is 0 at $y$ = 0 itself, since
 $|y/a|^{n-2}$ is, but rises steeply beside it. The same holds at the bottom and at both sides, the
 four *axis points*. That zero is a defining feature of the superellipse, and the design keeps it
 (§3.5, decided in OQ-DES-OML70).
 
-*A worked example* (figure, panel A). At $n$ = 2.1 the curvature is 0.74 of the ellipse's at a
-fiftieth of the half-width from the top, 0.69 at a hundredth, 0.51 at 0.0005 of it, and 0 on the axis.
-At $n$ = 2.01 it is 0.97 at a hundredth and still 0.80 at $10^{-10}$ of the half-width: nearly all
-of the fall to zero happens in a width too small to draw.
+*A worked example* (figure, panel A). The fractions follow from $(n - 1)\,|y/a|^{n-2}$. At $n$ = 2.1
+the curvature is 0.74 of the ellipse's at a fiftieth of the half-width from the top, 0.69 at a
+hundredth, 0.51 at 0.0005 of it, and 0 on the axis. At $n$ = 2.01 it is 0.97 at a hundredth and
+still 0.80 at $10^{-10}$ of the half-width: nearly all of the fall to zero happens in a width too
+small to draw.
 
 *Why one surface cannot hold it.* Where the exponent leaves 2, the curvature at the four axis points
 steps from the ellipse's, on the side where $n$ = 2, to zero just past it. One surface whose
@@ -17706,39 +17712,49 @@ meet the fit's limits on both sides of that station.
 ![curvature beside the axis for exponents at and above 2, the top of the section at and just above an exponent of 1, and the two ways to join the surfaces at the station](img/oml_approximated/kind_change.svg)
 
 *What is affected.* Every Cobra whose exponent is 2 or less at one end and above 2 at the other,
-above or below the middle, is affected. A round nose that becomes a squarish body is a common one. They are refused until this is decided.
-A Cobra whose exponent stays above 2, or at 2 or below, is built. In both alternatives the sections
-on either side of the station stay as decided: an ellipse at 2, and zero curvature at the axis points
-above it. Panels C and D of the figure show the two ways of joining the surfaces at the station.
+above or below the middle, is affected. A round nose that becomes a squarish body is a common one.
+They are refused until this is decided. A Cobra whose exponent stays above 2, or at 2 or below, is
+built. The sections on either side of the station stay as decided: an ellipse at 2, and zero
+curvature at the axis points above it. Panels C and D of the figure show two ways of joining the
+surfaces at the station: the alternative below, and the strips that were withdrawn.
 
 *Re-posed 2026-12-25: rewritten to stand alone, with the Cobra, the superellipse and curvature
 defined, the curvature beside the top derived, and a worked example read from the figure. The
 question, the alternatives and the measurements are unchanged.*
 
+*Re-posed 2027-01-01: alternative 2, strips beside the axis points that close to a point at the
+station, was withdrawn. It needed §3.5's curvature limit of 1 % lifted beside each point, and missed
+it by 97 % to 99 % there; an alternative may not change a settled requirement. Its measurements are
+kept in the evidence. Alternative 1 and the recommendation are unchanged.*
+
 **Alternatives**
 
-1. **Two surfaces joined along one edge.** The body is split at the station. Each side is fitted on its own, and the two meet along an edge whose tolerance covers the small
-   distance between them.
-   *Benefits.* One face more for each quarter of the body, and each meets every limit of §3.5. All four blends measured are one valid closed solid that can be cut and meshed.
-   *Drawbacks.* The two sides differ beside the four axis points by up to $3.4 \times 10^{-7}$ of the half-width, a sixtieth of the distance the design allows. FreeCAD's edge there
-   has a tolerance of 0.001 to 0.007 mm on a body 1.2 m wide, in place of 0.0000001 mm.
-   *Prerequisites.* None.
-2. **Strips that close to a point.** The stretch beside each axis point where the curvature falls to zero becomes a face of its own, a strip that narrows
-   to a point at the station. The surfaces on either side then meet exactly.
-   *Benefits.* No step at the station; the edges agree within 0.00002 mm.
-   *Drawbacks.* The body has 17 faces in place of 9, eight of them strips at most 0.6 to 1.0 mm wide on a body 0.6 m wide at its aft end, which an offset or a Boolean operation is most likely to
-   fail on. Beside its point a strip's curvature is wrong by nearly all of the largest, however many pieces it is given, since the strip
-   has no width there to hold it.
-   *Prerequisites.* §3.5's curvature limit would have to be lifted beside each point.
+Strips that close to a point beside each axis point are not offered, since they cannot meet §3.5's
+curvature limit beside the point, however many pieces they are given.
 
+1. **Two surfaces joined along one edge.** The body is split at the station. Each side is fitted on
+   its own, and the two meet along an edge whose tolerance covers the small distance between them.
+   *Benefits.* One face more for each quarter of the body, and each meets every limit of §3.5. All
+   four blends measured are one valid closed solid that can be cut and meshed.
+   *Drawbacks.* The two sides differ beside the four axis points by up to $3.4 \times 10^{-7}$ of
+   the half-width, a sixtieth of the distance the design allows. FreeCAD's edge there has a
+   tolerance of 0.001 to 0.007 mm on a body 1.2 m wide, in place of 0.0000001 mm.
+   *Prerequisites.* None.
 **Recommendation**
 
-Alternative 1. The step it leaves is far below the distance the design allows everywhere, its faces are ordinary ones that meet every limit, and
-the strips of alternative 2 are the kind of sliver that later modeling fails on.
+Alternative 1. The step it leaves is far below the distance the design allows everywhere, and its
+faces are ordinary ones that meet every limit of §3.5.
+
+It is the only construction posed, so the question is not yet complete. Its edge is closed by
+raising the faces' tolerance to the step between the two fits. A construction in which both sides
+are fitted to the station's exact ellipse as one shared boundary might close the edge without that.
+It has to be checked as exactly buildable in FreeCAD and measured against §3.5's limits before it
+can be posed.
 
 **Evidence**
 
-*2026-12-19.* Each alternative was fitted, and then built in FreeCAD, on a Cobra 4 m long and 1.2 m wide, and on OpenVSP's default Cobra for the blend to 3
+*2026-12-19.* Each alternative was fitted, and then built in FreeCAD, on a Cobra 4 m long and 1.2 m
+wide, and on OpenVSP's default Cobra for the blend to 3
 ([oml101_kind_change.csv](../data/oml101_kind_change.csv)):
 
 | Exponent | Alternative | Faces | Distance over size (limit $2 \times 10^{-5}$) | Curvature miss (limit 1 %) | Edge tolerance | Solid |
@@ -17747,12 +17763,13 @@ the strips of alternative 2 are the kind of sliver that later modeling fails on.
 | 2 to 3 | 1 | 9 | $1.8 \times 10^{-5}$ | 0.8 % | 0.001 mm | valid, closed |
 | 2 to 4 | 1 | 9 | $1.7 \times 10^{-5}$ | 0.9 % | 0.001 mm | valid, closed |
 | 1.5 to 3 | 1 | 9 | $1.9 \times 10^{-5}$ | 0.9 % | 0.0069 mm | valid, closed |
-| 2 to 2.5 | 2 | 17 | $1.7 \times 10^{-5}$ | 0.1 %, and 99 % in the strips | 0.00002 mm | valid, closed |
-| 2 to 4 | 2 | 17 | $1.7 \times 10^{-5}$ | 0.2 %, and 97 % in the strips | 0.00002 mm | valid, closed |
+| 2 to 2.5 | strips (withdrawn) | 17 | $1.7 \times 10^{-5}$ | 0.1 %, and 99 % in the strips | 0.00002 mm | valid, closed |
+| 2 to 4 | strips (withdrawn) | 17 | $1.7 \times 10^{-5}$ | 0.2 %, and 97 % in the strips | 0.00002 mm | valid, closed |
 
-FreeCAD's sewing does not close alternative 1's edge by a larger sewing tolerance alone; the faces' own tolerance has to be raised to the step first. Every
-solid was cut in half and meshed. Offsets were not measured for either. A blend from above 2 that reaches exactly 2 at the aft
-end, where there is no surface beyond, was not measured.
+FreeCAD's sewing does not close alternative 1's edge by a larger sewing tolerance alone; the faces'
+own tolerance has to be raised to the step first. Every solid was cut in half and meshed. Offsets
+were not measured for either. A blend from above 2 that reaches exactly 2 at the aft end, where
+there is no surface beyond, was not measured.
 
 ### OQ-DES-OML102 — How a Cobra is built where its section exponent leaves 1 — OPEN
 
