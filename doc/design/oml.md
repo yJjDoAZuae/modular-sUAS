@@ -14840,130 +14840,146 @@ continuous curvature through 201 points lay within 4.8 × 10⁻⁶ of the chord 
 
 **Problem**
 
-*The mean line and the corner.* A cambered airfoil is its thickness laid either side of a curve, its
-*mean line*: at each place along the chord, half the thickness is measured off each way
-perpendicular to the line. With $x$ the distance behind the nose and $y_c$ the line's height, both
-over the chord, $t(x)$ half the thickness over the chord and θ the line's angle,
-$\tan\theta = \mathrm{d}y_c/\mathrm{d}x$, the upper surface is the point
-$\bigl(x - t\sin\theta,\; y_c + t\cos\theta\bigr)$ and the lower one
-$\bigl(x + t\sin\theta,\; y_c - t\cos\theta\bigr)$.
+*The question.* On many cambered NACA 4-digit airfoils, each surface has a small corner where the
+mean line's two halves meet. On a third of the sections tried, the smooth curve FreeCAD builds cannot
+follow that corner within the limits the design sets for it. This question asks what is built there.
 
-The mean line of a NACA 4-digit airfoil of camber $m$, highest at $x = p$, is two parabolas that meet
-at its highest point:
+*The mean line.* A cambered airfoil is made by laying its thickness either side of a curve called
+its *mean line*. At each place along the chord, half the thickness is measured off on each side,
+perpendicular to the mean line. Let $x$ be the distance behind the nose and $y_c$ the mean line's
+height, both as fractions of the chord. Let $t(x)$ be half the thickness, also as a fraction of the
+chord, and θ the mean line's angle, so that $\tan\theta = \mathrm{d}y_c/\mathrm{d}x$. The upper
+surface's point is then $\bigl(x - t\sin\theta,\; y_c + t\cos\theta\bigr)$, and the lower surface's
+is $\bigl(x + t\sin\theta,\; y_c - t\cos\theta\bigr)$.
+
+*The 4-digit mean line.* A NACA 4-digit airfoil's mean line has a camber $m$, its greatest height,
+which it reaches at $x = p$. The line is two parabolas that meet at that highest point:
 
 $$
 y_c = \frac{m}{p^2}\bigl(2px - x^2\bigr) \quad (x \le p), \qquad
 y_c = \frac{m}{(1 - p)^2}\bigl(1 - 2p + 2px - x^2\bigr) \quad (x \ge p).
 $$
 
-Both have height $m$ and slope zero at $x = p$, but their second derivatives there differ:
-$-2m/p^2$ ahead and $-2m/(1-p)^2$ behind. So the rate at which the line turns, $\theta'$, changes
-abruptly at $x = p$. Differentiating the upper surface at $x = p$, where θ = 0, its direction per
-unit of $x$ is $\bigl(1 - t\,\theta',\; t'\bigr)$, and the lower surface's is
-$\bigl(1 + t\,\theta',\; -t'\bigr)$, with $t' = \mathrm{d}t/\mathrm{d}x$. Where θ′ jumps, each
-surface's direction jumps with it: each surface has a *corner*, a sudden change of direction, which
-no value of curvature describes. The only exception is where the thickness is greatest
-($t' = 0$), which for the 4-digit thickness is $x = 0.3$.
+*How the corner arises.* At $x = p$ both parabolas have height $m$ and slope zero, but their second
+derivatives differ: $-2m/p^2$ ahead of the point and $-2m/(1-p)^2$ behind it. The rate θ′ at which
+the line turns therefore changes suddenly at $x = p$. Differentiating the surfaces' points at
+$x = p$, where θ = 0, gives each surface's direction per unit of $x$: $\bigl(1 - t\,\theta',\;
+t'\bigr)$ for the upper surface and $\bigl(1 + t\,\theta',\; -t'\bigr)$ for the lower, where
+$t' = \mathrm{d}t/\mathrm{d}x$. Where θ′ jumps, each surface's direction jumps with it. Each surface
+then has a *corner*, a sudden change of direction, where its curvature has no value. The only
+exception is a section whose thickness is greatest exactly at $x = p$ ($t' = 0$), which for the
+4-digit thickness distribution means $p = 0.3$.
 
-*A worked example* (figure, panels A and B). A NACA 2112 has $m$ = 0.02, $p$ = 0.1 and is 12 % thick.
-At $x$ = 0.1, $t$ = 0.04683 and $t'$ = 0.16875. The line's θ′ is −4.000 ahead and −0.0494 behind.
+*A worked example* (figure, panels A and B). A NACA 2112 has $m$ = 0.02 and $p$ = 0.1, and is 12 %
+thick. At $x$ = 0.1, $t$ = 0.04683 and $t'$ = 0.16875. The line's θ′ is −4.000 per chord just ahead
+of the point and −0.0494 per chord just behind it:
 
 | Surface | Direction ahead | Direction behind | Corner |
 | --- | --- | --- | --- |
 | Upper | $\arctan\bigl(0.16875 / (1 + 0.04683 \times 4.000)\bigr)$ = 8.09° | $\arctan\bigl(0.16875 / 1.0023\bigr)$ = 9.56° | 1.46° |
 | Lower | $\arctan\bigl(-0.16875 / (1 - 0.04683 \times 4.000)\bigr)$ = −11.73° | $\arctan\bigl(-0.16875 / 0.9977\bigr)$ = −9.60° | 2.13° |
 
-The corner is small on the usual sections, and grows as the highest point moves away from 30 % of the
-chord, and with camber and thickness. It is 0.02° on a NACA 2412, 0.65° on a 6212, 0.96° on a 1112
-and 2.1° on a 2112.
+The corner is small on the usual sections. It grows as the highest point moves away from 30 % of
+the chord, and as the camber and the thickness grow. It is 0.02° on a NACA 2412, 0.65° on a 6212,
+0.96° on a 1112 and 2.1° on a 2112.
 
 ![a NACA 2112 with the corners on its surfaces marked; each surface's direction jumping at 10 % of the chord; and how a fit with no rise of curvature takes a corner in](img/oml_layout/four_digit_corner.svg)
 
-*What the design asks of the fit.* The design builds these airfoils as a smooth fitted curve, a
-B-spline: a curve of polynomial pieces shaped by control points, called *poles*, whose curvature is
-continuous everywhere. The fit must lie within 0.002 % of the body's size of the formula, and its
-curvature may have no rise or fall that the formula's does not. Those limits were decided for a step
-in curvature, before the corner was known.
+*What the design asks of the fitted curve.* These airfoils have no exact form in FreeCAD, so each
+surface is built as a *B-spline* fitted to the formula. A B-spline is a smooth curve made of
+polynomial pieces, shaped by control points called *poles*, and its curvature is continuous
+everywhere. The design holds the fit to two limits that matter here. It must lie within 0.002 % of
+the body's size of the formula. Its curvature may not rise or fall anywhere the formula's does not.
+These limits were decided with steps in curvature in mind, before the corner was known.
 
-*Why the corner breaks them* (panel C). Let φ (rad) be the corner's angle and $J$ the step in
-curvature beside it, from the side ahead to the side behind, per chord. A fit with no rise of its own
-has a curvature that stays between the two sides', so beyond what the side ahead already turns, it
-can turn at most $J$ per unit length. To make up the corner's extra φ it must start turning
-$\varphi/J$ before the corner. Over that length its angle runs ahead of the formula's by up to φ, and
-it pulls away from the formula by the area between them:
+*Why the corner breaks the limits* (panel C). Let φ be the corner's angle, in radians, and $J$ the
+step in curvature beside it, from the side ahead to the side behind, per chord. A fitted curve whose
+curvature has no rise of its own keeps its curvature between the two sides' values. Beyond what the
+side ahead already turns, it can therefore turn at most $J$ per unit length. To turn through the
+corner's extra angle φ, it must start turning a length $\varphi/J$ before the corner. Over that
+length its direction runs ahead of the formula's by up to φ, and it moves away from the formula by
+the area between the two directions:
 
 $$
 \int_0^{\varphi/J} J\,s\;\mathrm{d}s = \frac{\varphi^2}{2J} .
 $$
 
-Split equally either side of the formula, the fit then lies about $\varphi^2/(4J)$ from it. On the
-2112's lower surface, φ = 2.13° = 0.0372 rad and $J$ = 4.09 per chord, so the estimate is
-8.5 × 10⁻⁵ of the chord, against 9.0 × 10⁻⁵ measured.
+If that is shared equally on either side of the formula, the fit lies about $\varphi^2/(4J)$ from it.
+On the 2112's lower surface, φ = 2.13° = 0.0372 rad and $J$ = 4.09 per chord, so the estimate is
+8.5 × 10⁻⁵ of the chord. The measured distance is 9.0 × 10⁻⁵.
 
-*How many are affected.* A section is turned around a large ring when its body's size is at least
-its chord. For such sections that distance is too large for 93 of the 288 sections tried, which cover
-OpenVSP's range of camber, of its position, and 6 to 24 % thickness. They are highest at 10 or 20 %
-of the chord, or behind 60 %. In the modes that turn half a section about its own chord, the body is
-only as wide as the section is thick, and 163 of the 288 do not fit. They are refused when built.
-The other 4-digit airfoils, and every 5-digit one, are not affected.
+*How many sections are affected.* A section is turned around a large ring when its body's size is at
+least its chord. For such a body, the distance above is too large for 93 of the 288 sections tried.
+The sections tried cover OpenVSP's range of camber and of its position, with thicknesses of 6 % to
+24 %. Those that fail have their highest point at 10 % or 20 % of the chord, or behind 60 %. In the
+modes that turn half a section about its own chord, the body is only as wide as the section is thick,
+the distance allowed is correspondingly smaller, and 163 of the 288 fail. Today these sections are
+refused when the body is built. The other 4-digit airfoils, and every 5-digit airfoil, are not
+affected.
 
 ![The curvature of a NACA 1112's lower surface beside its corner: the formula's step, a smooth curve that takes the corner in, and one that rounds it](img/oml_approximated/corner.svg)
 
 *The curvature of a NACA 1112's lower surface near its corner, at 10 % of the chord. Black:
-the formula, which steps, with a corner of 0.96° at the step. Teal: a smooth curve that takes the corner in
-with no rise of its own. Red: one that rounds it with a rise of its own. Drawn by
-[draw_oml_approximated.py](../../src/Fuselage/tools/draw_oml_approximated.py).*
+the formula, whose curvature steps, with a corner of 0.96° at the step. Teal: a smooth curve that
+takes the corner in with no rise of curvature of its own. Red: one that rounds it with a rise of its
+own. Drawn by [draw_oml_approximated.py](../../src/Fuselage/tools/draw_oml_approximated.py).*
 
 *Re-posed 2026-12-21: rewritten to stand alone, with the mean line's formula, how the corner arises,
 a worked example, the derivation of the distance, terms defined, and a figure of the geometry. The
 question, the alternatives and the measurements are unchanged.*
 
+*Re-posed 2027-01-01: rewritten in plain sentences, with the question stated first and every term
+defined. The alternative that refused these sections was withdrawn, because every OpenVSP section
+type is required to be supported; the other three were renumbered 1 to 3. The measurements are
+unchanged.*
+
 **Alternatives**
 
-1. **Refused,** as now.
-   *Benefits.* Every section built meets the limits as they were decided.
-   *Drawbacks.* A third of the 4-digit sections OpenVSP holds cannot be built, some of them ordinary,
-   such as a 2112 or a 4218.
+1. **The corner is rounded, with one rise of curvature.** Where a smooth curve cannot take the corner
+   in within the distance limit, the fit is allowed one rise or fall of curvature of its own at the
+   corner. The formula turns faster there than any finite curvature describes, so the rise stands for
+   the corner itself. Every other limit holds, the distance limit among them. The rounding is made as
+   long as the distance limit allows.
+   *Benefits.* The surface is smooth everywhere, and within the distance limit of the published
+   shape. Every section is built except 8 of the 288: six whose formula folds over itself, so that
+   there is no shape to build, and two that nearly fold.
+   *Drawbacks.* The rise is a real feature of the surface, which the boundary layer of the air
+   flowing over it would feel. It is lower than the nose's curvature for every corner under 2°, and
+   higher for most sharper ones. The sharpest corners need more than 200 poles on a surface, which is
+   the most the fitting code is now allowed.
    *Prerequisites.* None.
-2. **Rounded, with one rise of curvature at the corner.** Where a smooth curve cannot take the corner in, the limits allow
-   the fit one rise or fall of its own there, since the formula turns faster there than any curvature says. All the other limits hold,
-   the distance among them. The rounding is as long as the distance allows.
-   *Benefits.* Smooth everywhere, and within the distance limit of the published shape. Every section
-   is built but eight of the 288: six whose formula folds over itself, with no shape to build, and two that nearly do.
-   *Drawbacks.* The rise is a real feature of the surface, which a boundary layer feels. It is below
-   the nose's curvature for every corner under 2°, and above it for most sharper ones.
-   The sharpest corners need more than 200 poles on a surface, the cap the fitting code was given.
-   *Prerequisites.* None.
-3. **Taken in at whatever distance it needs.** The distance limit gives way, and the curvature goes from one side's to the other's with no
-   rise.
+2. **The corner is taken in at whatever distance it needs.** The distance limit is relaxed, and the
+   curvature changes from one side's value to the other's with no rise.
    *Benefits.* The smoothest surface.
-   *Drawbacks.* Not the published airfoil: 9 × 10⁻⁵ of the chord away on a 2112, and 4.1 × 10⁻⁴ on
-   a 6112. For 32 of the 288 it is past 2 × 10⁻⁴, the equivalence check's limit at a station, and it
-   reaches 3 % of the chord.
+   *Drawbacks.* It is not the published airfoil: it lies 9 × 10⁻⁵ of the chord from it on a 2112, and
+   4.1 × 10⁻⁴ on a 6112. For 32 of the 288 sections the distance is more than 2 × 10⁻⁴, the distance
+   the equivalence check allows at a station, and it reaches 3 % of the chord.
    *Prerequisites.* None.
-4. **The corner is kept.** Each surface is two smooth curves that meet at the corner, so the body has
-   an edge there.
+3. **The corner is kept.** Each surface is built as two smooth curves that meet at the corner, so the
+   body has an edge there.
    *Benefits.* The published shape.
-   *Drawbacks.* An edge of up to several degrees along the body, where the project wants curvature to be
-   continuous except where the designer asks. A wing or a loft built from the section carries the edge along
-   its whole length. A section just inside the limits would be smooth and one just outside would have an edge.
+   *Drawbacks.* The body has an edge of up to several degrees along it, where the project requires
+   the curvature to be continuous except where the designer asks for a corner. A wing or a loft built
+   from the section carries the edge along its whole length. A section just inside the limits would be
+   smooth, and one just outside them would have an edge.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 2. It is the only one that keeps both the published shape, within the distance already
-decided, and a continuous curvature. The rise it allows is where the published surface itself turns
-abruptly, so it is the formula's feature, spread over a short length, not a ripple of the fit. The airfoils
-that are built today do not change. The cap of 200 poles is the code's, not the design's, and would be raised.
+Alternative 1. It is the only one that keeps both the published shape, within the distance limit
+already decided, and a continuous curvature. The rise it allows is where the published surface
+itself turns suddenly: it is the formula's own feature spread over a short length, not a ripple made
+by the fit. The airfoils built today do not change. The limit of 200 poles belongs to the code, not
+to the design, and would be raised.
 
 **Evidence**
 
-*2026-12-18.* The corner of each surface and the least distance at which it can be taken in, for
-thicknesses of 6, 12, 18 and 24 %, cambers of 1 to 9 % and eight positions
-([oml85_mean_line_corners.csv](../data/oml85_mean_line_corners.csv)). At 12 % thickness, the lower
-surface, over the chord:
+*2026-12-18.* The corner on each surface, and the least distance at which a curve with no rise of its
+own can take it in, were found for thicknesses of 6, 12, 18 and 24 %, cambers of 1 % to 9 % and
+eight positions of the highest point ([oml85_mean_line_corners.csv](../data/oml85_mean_line_corners.csv)).
+At 12 % thickness, on the lower surface, as fractions of the chord:
 
-| Airfoil | Corner | Least distance, alternative 3 |
+| Airfoil | Corner | Least distance, alternative 2 |
 | --- | --- | --- |
 | NACA 2412 | 0.02° | 1.8 × 10⁻⁷ |
 | NACA 4212 | 0.40° | 6.5 × 10⁻⁶ |
@@ -14972,9 +14988,9 @@ surface, over the chord:
 | NACA 2112 | 2.1° | 9.0 × 10⁻⁵ |
 | NACA 6112 | 11.4° | 4.1 × 10⁻⁴ |
 
-The 93 sections that do not fit, rounded as alternative 2 does, on both surfaces, with half of the
-distance used by the rounding
-([oml85_rounded_corners.csv](../data/oml85_rounded_corners.csv)). Curvatures are per chord:
+The 93 sections that do not fit were rounded as alternative 1 does, on both surfaces, with the
+rounding allowed half of the distance limit ([oml85_rounded_corners.csv](../data/oml85_rounded_corners.csv)).
+Curvatures are per chord:
 
 | Airfoil, lower surface | Rise | The larger side | The nose | Rounded over | Poles |
 | --- | --- | --- | --- | --- | --- |
@@ -14985,8 +15001,9 @@ distance used by the rounding
 | NACA 9918, camber 8.99 %, upper surface | 25.4 | 13 | 29 | 0.34 % | 83 |
 
 Of the 186 surfaces, 156 were fitted with at most 200 poles, half of them with 79 or fewer. Of the
-other 30, 22 were fitted with at most 800. In a body about as wide as the section is thick, where the distance is 2.4 × 10⁻⁶ of the
-chord, the rise is about 8 times larger: 34 on the 1112.
+other 30, 22 were fitted with at most 800. In a body about as wide as the section is thick, where the
+distance allowed is 2.4 × 10⁻⁶ of the chord, the rise is about 8 times larger: 34 per chord on the
+1112.
 
 ### OQ-DES-OML86 — Which limits a Kármán–Trefftz airfoil's fit meets at its trailing edge — OPEN
 
