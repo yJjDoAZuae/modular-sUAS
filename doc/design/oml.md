@@ -15009,107 +15009,117 @@ distance allowed is 2.4 × 10⁻⁶ of the chord, the rise is about 8 times larg
 
 **Problem**
 
+*The question.* The curvature of a Kármán–Trefftz airfoil becomes infinite at its trailing edge, so
+the smooth curve FreeCAD builds for it cannot meet the design's limit on curvature there. This
+question asks what the fitted curve must satisfy next to the trailing edge.
+
 *The airfoil.* A Kármán–Trefftz airfoil is the image of a circle under a formula, and OpenVSP offers
 it as one of its airfoil types. Points of the plane the circle lies in are written as complex numbers
-ζ, and points of the airfoil's plane as $w$. The circle passes through ζ = 1, and its center,
-(−ε, κ), sets the thickness (ε) and the camber (κ). With τ (rad) the angle between the two surfaces
-at the trailing edge, and $n = 2 - \tau/\pi$,
+ζ, and points of the airfoil's plane as complex numbers $w$. The circle passes through ζ = 1, and the
+position of its center, (−ε, κ), sets the thickness (through ε) and the camber (through κ). Let τ be
+the angle between the two surfaces at the trailing edge, in radians, and $n = 2 - \tau/\pi$. Then
 
 $$
 w = n\,\frac{(\zeta + 1)^n + (\zeta - 1)^n}{(\zeta + 1)^n - (\zeta - 1)^n} .
 $$
 
-The point ζ = 1 becomes the trailing edge, $w = n$, and the rest of the circle the two surfaces
-(figure, panels A and B). An edge angle of 180° gives $n = 1$, which maps the circle to a circle. An
-angle of 0 gives $n = 2$, the Joukowski airfoil, whose surfaces meet in a cusp.
+The point ζ = 1 becomes the trailing edge, at $w = n$, and the rest of the circle becomes the two
+surfaces (figure, panels A and B). An edge angle of 180° gives $n = 1$, and the formula then maps
+the circle to another circle. An edge angle of 0 gives $n = 2$, the Joukowski airfoil, whose two
+surfaces meet in a cusp.
 
-*Why the curvature is infinite at the edge.* Near ζ = 1 the second term is small, and the formula is
-very nearly
+*Why the curvature is infinite at the edge.* Near ζ = 1 the term $(\zeta - 1)^n$ is small, and the
+formula is very nearly
 
 $$
 w - n \approx 2n\left(\frac{\zeta - 1}{2}\right)^{n} ,
 $$
 
-a power of the distance from the edge. Along the circle, a distance $s$ from ζ = 1, the circle is a
-straight line that has bent aside by about $s^2/(2R)$, with $R$ its radius. Raising to the power $n$
-puts the image's point a distance $\rho \propto s^n$ from the edge, and bends it aside from a straight
-line by about $\rho\cdot n s/(2R)$, which is proportional to $\rho^{1 + 1/n}$. A curve that departs
-from a straight line as $\rho^{1 + 1/n}$ has a curvature proportional to the second derivative,
-$\rho^{1/n - 1}$. For an edge angle between 0 and 180°, $n$ is between 1 and 2, so the power is
-negative, between −1/2 and 0, and the curvature grows without limit at the edge. The surface itself
-is ordinary there, and ends in the stated direction.
+a power of the distance from the edge. Take a point on the circle a distance $s$ from ζ = 1. Over a
+short distance the circle is nearly a straight line, bent aside by about $s^2/(2R)$, where $R$ is its
+radius. Raising to the power $n$ puts the point's image a distance $\rho$, proportional to $s^n$,
+from the edge, and bends it aside from a straight line by about $\rho\,n s/(2R)$, which is
+proportional to $\rho^{1 + 1/n}$. A curve that departs from a straight line by an amount proportional
+to $\rho^{1 + 1/n}$ has a curvature proportional to its second derivative, $\rho^{1/n - 1}$. For an
+edge angle between 0 and 180°, $n$ is between 1 and 2, so the power $1/n - 1$ is negative, between
+−1/2 and 0, and the curvature grows without limit toward the edge. The surface itself has nothing
+unusual there: it reaches the edge in the stated direction.
 
-*A worked example* (panel C). With the center at (−0.1, 0.1) and an edge of 10°, $n$ = 1.944 and
-the power is −0.486, so each tenfold step closer to the edge multiplies the curvature by
-$10^{0.486}$ = 3.06. Over the chord, the curvature of the upper surface is:
+*A worked example* (panel C). With the circle's center at (−0.1, 0.1) and an edge angle of 10°,
+$n$ = 2 − 10/180 = 1.944, and the power is −0.486. Each step ten times closer to the edge multiplies
+the curvature by $10^{0.486}$ = 3.06. The curvature of the upper surface, per chord, is:
 
-| Distance from the edge, over the chord | 10⁻³ | 10⁻⁴ | 10⁻⁵ | 5 × 10⁻⁶ | 10⁻⁶ | 10⁻⁷ |
+| Distance from the edge, as a fraction of the chord | 10⁻³ | 10⁻⁴ | 10⁻⁵ | 5 × 10⁻⁶ | 10⁻⁶ | 10⁻⁷ |
 | --- | --- | --- | --- | --- | --- | --- |
 | Curvature, per chord | 3.4 | 11.6 | 36.4 | 51.2 | 113 | 346 |
 
-The nose's curvature is 50.9, so the edge's passes it only within the last 0.0005 % of the chord.
-The lower surface's is within 0.7 of these.
+The curvature at the nose is 50.9 per chord, so the edge's curvature exceeds it only within the last
+0.0005 % of the chord. The lower surface's values are within 0.7 of these.
 
 ![the circle through 1 a Kármán–Trefftz airfoil is mapped from, its image, and the curvature of each surface rising without limit toward the trailing edge, with the part alternative 1 excepts shaded](img/oml_layout/karman_trefftz_edge.svg)
 
-*Why it cannot be built as it is.* A section with no exact form in FreeCAD is built as a smooth
-fitted curve, a B-spline: a curve of polynomial pieces shaped by control points, called *poles*, of
-which more are needed the harder the shape. The design holds the fit to three limits:
-- its distance from the formula, at most 0.002 % of the body's size;
-- its curvature, within 1 % of the largest curvature;
-- the same number of rises and falls of curvature.
+*Why it cannot be built as it is.* A section that has no exact form in FreeCAD is built as a
+*B-spline* fitted to its formula. A B-spline is a smooth curve made of polynomial pieces, shaped by
+control points called *poles*; the harder the shape, the more poles it needs. The design holds such a
+fit to three limits:
 
-Where the curvature is infinite the second limit has no meaning, and a fitted curve, whose curvature
-is finite, cannot meet it.
+- its distance from the formula is at most 0.002 % of the body's size;
+- its curvature is within 1 % of the formula's largest curvature, everywhere;
+- its curvature rises and falls the same number of times as the formula's.
 
-*What is affected.* Every Kármán–Trefftz airfoil, except one whose edge angle is 180°, a circle.
-Until this is decided they are read, carried to OpenVSP and back, and refused when they are built.
+Where the curvature is infinite the second limit has no meaning. A B-spline's curvature is finite
+everywhere, so it cannot meet that limit.
+
+*What is affected.* Every Kármán–Trefftz airfoil except one whose edge angle is 180°, which is a
+circle. Until this question is decided, they are read, written to OpenVSP and read back, but refused
+when the body is built.
 
 *Re-posed 2026-12-21: rewritten to stand alone, with the formula, why the curvature grows without
 limit and how fast, a worked example, terms defined, and a figure. The question, the alternatives and
 the measurements are unchanged.*
 
+*Re-posed 2027-01-01: rewritten in plain sentences, with the question stated first and every term
+defined. The alternative that computed points around the circle and drew a curve through them was
+withdrawn: it samples a section that has an exact formula and fits a curve to the samples, which the
+design does not do. The other alternatives and the measurements are unchanged.*
+
 **Alternatives**
 
-1. **The limits on curvature are dropped next to the edge.** Within a stated part of the chord of the
-   trailing edge only the distance is checked, and that the curve runs on to the edge without
-   turning back. Everywhere else all three limits hold, with the largest curvature taken outside that
-   part. The part is 0.1 % of the chord, or 1 % where a fit does not pass with that.
-   *Benefits.* The published formula, within the distance limit everywhere. Nearly every section of OpenVSP's
-   range is built, most with 9 to 30 poles.
-   *Drawbacks.* What the curvature does in the last thousandth of the chord is not checked.
+1. **The limits on curvature are not applied next to the edge.** Within a stated part of the chord
+   next to the trailing edge, only two things are checked: the distance from the formula, and that the
+   curve runs on to the edge without turning back. Everywhere else all three limits hold, with the
+   largest curvature taken from outside that part. The part is 0.1 % of the chord, or 1 % where a fit
+   does not pass with 0.1 %.
+   *Benefits.* The curve follows the published formula, within the distance limit everywhere. Nearly
+   every section in OpenVSP's range is built, most with 9 to 30 poles.
+   *Drawbacks.* Nothing checks what the curvature does in the last thousandth of the chord.
    *Prerequisites.* None.
-2. **The last part is straight.** Each surface ends in a straight line to the edge, from a stated
-   distance ahead of it, joined with continuous curvature.
-   *Benefits.* A finite curvature everywhere, checked everywhere.
-   *Drawbacks.* Changes the formula, with a distance and a way of joining that nobody has published. The
-   edge's angle becomes the straight parts' and not the one stated.
-   *Prerequisites.* None.
-3. **Points joined by a named curve,** as the 6-series is built: points evenly spaced around the
-   circle, and the section names one of the four curves a table section may name.
-   *Benefits.* Built already for the 6-series. A spline through 51 points has the formula's rises and falls up
-   to the last 0.5 % of the chord, and OpenVSP's curve is OpenVSP's own.
-   *Drawbacks.* The shape has a formula, so its points are a choice that nothing asks for. The section
-   file gains a key with no default, and the curvature next to the edge is no better known.
+2. **The last part of each surface is straight.** From a stated distance ahead of the edge, each
+   surface ends in a straight line to the edge, joined to the rest with continuous curvature.
+   *Benefits.* The curvature is finite everywhere and is checked everywhere.
+   *Drawbacks.* It changes the formula, with a distance and a way of joining that nobody has
+   published. The edge's angle becomes the angle between the two straight parts, not the one stated.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 1. The infinite curvature belongs to the shape, lies in a part of the chord too short to
-make, and is the only thing the limits cannot describe. Excepting that part leaves the published
-formula untouched and every other limit in force.
+Alternative 1. The infinite curvature belongs to the shape itself, lies in a part of the chord too
+short to make, and is the only thing the limits cannot describe. Excepting that part leaves the
+published formula untouched and every other limit in force.
 
 **Evidence**
 
-*2026-12-18.* Alternative 1 on 48 sections, whose circle's center ranges over OpenVSP's, with edge
-angles of 0, 5, 10, 30, 90 and 180° ([oml86_karman_trefftz_tail.csv](../data/oml86_karman_trefftz_tail.csv)).
-Of the 96 surfaces 84 were fitted with 0.1 % excepted and 7 more with 1 %, all within 1.7 × 10⁻⁵ of the
-chord, with 9 to 112 poles. The five that 120 poles did not fit are far from airfoils: one 0.98 of its chord thick, and the lower
-surface of three 2.4 times their chord thick. For alternative 3, a
-curvature-continuous spline lies within 3.1 × 10⁻⁶ of the chord of the formula through 51 points and
-through 201. For alternative 2, on three sections with edges of 5, 10 and 30°, a straight line over the last 1 %
-of the chord lies up to 1.1° from the edge's stated direction on each surface, and 4.0 × 10⁻⁵ of the chord from the formula,
-twice the limit. Over the last 0.1 % it is up to 0.3° and 8.6 × 10⁻⁷.
+*2026-12-18.* Alternative 1 was built on 48 sections, whose circles' centers range over OpenVSP's
+range, with edge angles of 0, 5, 10, 30, 90 and 180°
+([oml86_karman_trefftz_tail.csv](../data/oml86_karman_trefftz_tail.csv)). Of the 96 surfaces, 84
+were fitted with 0.1 % of the chord excepted and 7 more with 1 %, all within 1.7 × 10⁻⁵ of the chord
+of the formula, with 9 to 112 poles. The five surfaces that 120 poles could not fit belong to
+sections far from being airfoils: both surfaces of one section 0.98 of its chord thick, and the lower
+surfaces of three sections 2.4 times as thick as their chord. For alternative 2, on three sections with edge angles of 5, 10 and
+30°, a straight line over the last 1 % of the chord lies up to 1.1° from the edge's stated direction
+on each surface, and 4.0 × 10⁻⁵ of the chord from the formula, twice the distance limit. Over the
+last 0.1 % it is up to 0.3° and 8.6 × 10⁻⁷ of the chord. The data file also holds the withdrawn
+construction's measurements.
 
 ### OQ-DES-OML87 — Where a free-form section's quarters start when no point marks them — OPEN
 
