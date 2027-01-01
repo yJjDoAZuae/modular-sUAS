@@ -15792,78 +15792,104 @@ rule it replaces did
 
 **Problem**
 
+*The question.* When the export writes a section whose highest, lowest, leftmost or rightmost point
+has moved past the joint between a side and a corner, where should it put the section's quarter
+points? The rule decided earlier puts them at those extreme points, and then the numbers around the
+section cannot rise in order, so the export stops.
+
 *Numbers around a section.* When the export adds a station, it writes the section as a closed curve.
-OpenVSP numbers the places around it with a parameter $t$ from 0 to 4, rising from the right side
-down to the bottom, the left and the top (clockwise in the figure), and joins equal numbers on neighboring stations. The numbers 0, 1, 2 and 3 are the
-*quarter points*. OQ-DES-OML27 decided that they go at the section's right side, lowest point, left
-side and highest point. The *joints*, where a straight side meets a rounded corner, also get numbers,
-the same ones on every station of the span, so that the corners of neighboring stations are joined to
-each other. The numbers must rise in order around the section.
+OpenVSP numbers the places around that curve with a parameter $t$ from 0 to 4. It rises from the
+right side down to the bottom, then to the left and the top, which is clockwise in the figure.
+OpenVSP joins places with equal numbers on neighboring stations. The places numbered 0, 1, 2 and 3
+are the *quarter points*. OQ-DES-OML27 decided that they go at the section's rightmost point, lowest
+point, leftmost point and highest point.
 
-*How it fails.* A *slew* turns the direction in which the surface leaves a side, and makes the
-sections along the span twist slightly. Skewed sections and blank controls can do the same. The flat
-top of a rounded rectangle then tilts, and its highest point is no longer near the middle of the top
-but at its higher end, past the joint with the corner (figure). Going clockwise along the top, from
-the left joint (numbered below 3) to the right joint (numbered above 3), the point that is to be
-$t$ = 3 now comes after the right joint. The section then cannot be numbered in order, and the
-export stops with an error naming the span.
+The *joints*, where a straight side meets a rounded corner, also get numbers, the same ones on every
+station of the span, so that the corners of neighboring stations are joined to each other. The
+numbers must rise in order around the section.
 
-*A worked example.* A rounded rectangle 100 mm × 80 mm with corners of 10 mm radius, turned 2°
-counterclockwise. The right end of its top, the joint, moves to (38.58, 41.37) mm. The top-right
-corner's center moves to (38.93, 31.38) mm, so the corner's highest point is 10 mm above it, at
-(38.93, 41.38) mm: 0.006 mm higher than the joint and 0.35 mm along the corner past it. That is
-$r\gamma$, the radius times the angle turned in radians: the highest point of a corner is where its
-tangent is level, and turning the section moves that place along the arc by the same angle. However
-small the distance, the order is broken.
+*How it fails.* Several things the definition allows make the sections along a span turn slightly:
+
+- a *slew*, which turns sideways the direction in which the surface leaves a side of a station;
+- blank controls at a station that is stated smooth, C1 (no kink) or C2 (no jump in curvature
+  either), where the loft chooses the direction itself;
+- a *skewed* section, a rounded rectangle whose top side is shifted sideways against its bottom, or
+  its right side up against its left (§2.5).
+
+The flat top of a rounded rectangle then tilts. Its highest point is no longer near the middle of the
+top, but at the top's higher end, past the joint with the corner (figure). Going clockwise along the
+top, from the left joint (numbered below 3) to the right joint (numbered above 3), the point that is
+to be numbered 3 now comes after the right joint. The section then cannot be numbered in order, and
+the export stops with an error naming the span.
+
+*A worked example.* Take a rounded rectangle 100 mm × 80 mm with corners of 10 mm radius, turned 2°
+counterclockwise; the size is that of the measured bodies below. Before turning, the right end of
+the top, the joint, is at (40, 40) mm, and the top-right corner's center at (40, 30) mm. Turned by
+2°, the joint moves to (38.58, 41.37) mm and the center to (38.93, 31.38) mm. The corner's highest
+point is 10 mm above its center, at (38.93, 41.38) mm. That is 0.006 mm higher than the joint and
+0.35 mm along the corner past it. The distance along the corner is $r\gamma$, the radius times the
+angle turned in radians, $10 \times 0.0349$ = 0.35 mm. The reason is that the highest point of a
+corner is where its tangent is level, and turning the section moves that place along the arc by the
+same angle. However small the distance, the order is broken.
 
 ![a rounded rectangle level and turned, with its joints, its highest and lowest points, and the middles of its sides](img/oml_layout/quarter_points_corner.svg)
 
-*Where it happens.*
-- Between two rounded rectangles with a slew of 5° or more at one end; 2° is written.
-- Between a circle and a rounded rectangle (with or without a keystone or uneven corners) or a spiral
-  one, where the controls are left blank and the body is stated smooth, C1 or C2.
-- Beside every skewed section, next to a circle or a rounded rectangle, even where the surface leaves
-  straight.
+*Where it happens.* The measurements in the evidence found it in three kinds of span:
+
+- between two rounded rectangles with a slew of 5° or more at one end; a slew of 2° is still
+  written;
+- between a circle and a rounded rectangle (with or without a keystone or uneven corners) or a
+  rounded rectangle with spiral corners (§3.6), where the controls are left blank and the body is
+  stated smooth, C1 or C2;
+- beside every skewed section next to a circle or a rounded rectangle, even where the surface leaves
+  the station straight.
 
 It matters wherever a span between rounded rectangles is written as closed curves: beside a span that
-needs them now, and everywhere if OQ-DES-OML88 is decided for alternative 3. Today's nose and tail
-have none of these.
+needs them now, and everywhere if OQ-DES-OML88 is decided for its alternative 3. Today's nose and
+tail have none of these spans.
 
-*Re-posed 2026-12-19: widened from slewed spans to blank controls and skewed sections, which the coverage review found refused for the same reason.*
+*Re-posed 2026-12-19: widened from slewed spans to blank controls and skewed sections, which the
+coverage review found refused for the same reason.*
 
 *Re-posed 2026-12-25: rewritten to stand alone, with the numbering and the joints defined, a worked
 example of how a turned section breaks the order, and a figure. The question, the alternatives and
 the measurements are unchanged.*
 
+*Re-posed 2027-01-01: the alternative that went on refusing such a span was withdrawn, since the
+definition allows slews, blank controls and skewed sections and the export must write every body the
+definition allows. The other two are renumbered 1 and 2. The recommendation, the side middles
+always, is unchanged.*
+
 **Alternatives**
 
-1. **Refuse such a span,** as now.
-   *Benefits.* Nothing changes.
-   *Drawbacks.* Slews, blank controls and skews that the definition allows and FreeCAD builds cannot be exported.
+1. **Put the quarter points at the middles of the four sides, always.** These are the loft's own side
+   middles, where the designer's controls act. Each is always between the same two joints, so the
+   order never changes.
+   *Benefits.* Every section can be numbered, by one rule. On the slewed spans that were refused, 6
+   added stations hold 0.003 mm and 0.1°. Today's tail is unchanged: 9 stations, 0.083 mm and 1.7°.
+   *Drawbacks.* A quarter point is no longer exactly the highest or lowest point of the section, so
+   on a tilted section $t$ = 3 in the OpenVSP file is not the top.
    *Prerequisites.* None.
-2. **Put the quarter points at the middles of the four sides, always.** These are the loft's own side middles, where the designer's controls act.
-   They are always between the same two joints, so the order never changes.
-   *Benefits.* Every section can be numbered, by one rule. On the slewed spans that were refused, 6 stations hold 0.003 mm and 0.1°. Today's tail is
-   unchanged: 9 stations, 0.083 mm and 1.7°.
-   *Drawbacks.* A quarter point is no longer exactly the highest or lowest point of the section, so that $t$ = 3 in the OpenVSP file is not the
-   top on a tilted section.
-   *Prerequisites.* None.
-3. **Put them at the side middles only on a span where an extreme point passes a joint.**
+2. **Put them at the side middles only on a span where an extreme point passes a joint.** Elsewhere
+   they stay at the extreme points, as decided.
    *Benefits.* Files exported today do not change at all.
-   *Drawbacks.* Two rules, and a small change of slew switches a span from one to the other. Two spans that share a station have
-   to agree on one.
+   *Drawbacks.* Two rules, and a small change of slew switches a span from one to the other. Two
+   spans that share a station have to agree on one.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 2. It removes the failure with one simpler rule, and costs nothing on the bodies measured.
+Alternative 1. It removes the failure with one simpler rule, and costs nothing on the bodies
+measured.
 
 **Evidence**
 
-*2026-12-19.* Bodies of one 50 mm span about 100 mm × 80 mm, and today's tail, were exported both ways, built in OpenVSP 3.50.5 and
-measured with the equivalence check ([oml91_quarter_points.csv](../data/oml91_quarter_points.csv)).
+*2026-12-19.* Bodies of one 50 mm span about 100 mm × 80 mm, and today's tail, were exported both
+ways, built in OpenVSP 3.50.5 and measured with the equivalence check
+([oml91_quarter_points.csv](../data/oml91_quarter_points.csv)). The first column of results is the
+rule decided earlier, under which the export refuses these spans.
 
-| Body | Stations added | At the extremes (1) | At the side middles (2, 3) |
+| Body | Stations added | At the extremes, as decided | At the side middles (1, 2) |
 | --- | --- | --- | --- |
 | Rounded rectangles, slew 5° | 6 | refused | 0.002 mm, 0.1° |
 | Rounded rectangles, slew 10° | 6 | refused | 0.003 mm, 0.1° |
@@ -15871,13 +15897,17 @@ measured with the equivalence check ([oml91_quarter_points.csv](../data/oml91_qu
 | Circle to rounded rectangle, slew 10° | 6 | 0.076 mm, 2.5° | 0.076 mm, 2.5° |
 | Today's tail | 9 | 0.083 mm, 1.7° | 0.083 mm, 1.7° |
 
-*2026-12-19.* Which spans are refused was measured on bodies of three stations, a middle one between two equal neighbors, with up to 13 settings of the controls
-([oml91_refused_spans.csv](../data/oml91_refused_spans.csv)). Of 270 such bodies 42 are refused. With alternative 2
-39 of them hold the between-stations tolerances, 0.1 % of the size and 3°, with 12 stations added to each span: 0.061 mm and 1.3° at most, on bodies 115 mm wide. The
-other three failed for other reasons, since corrected, and were measured again the same day. Two set a curvature and leave its direction blank, and were cut from the wrong surface
-(IP-OML-98): with alternative 2 they now hold 0.091 mm and 1.0°. One, between rounded rectangles with a slew, mixes square and round corners, and had two joints at one point (IP-OML-99): it is now
-0.025 mm off with alternative 2, and its direction is over the limit only where a corner narrows to a square one, which is
-OQ-DES-OML99.
+*2026-12-19.* Which spans are refused was measured on bodies of three stations, a middle one between
+two equal neighbors, with up to 13 settings of the controls
+([oml91_refused_spans.csv](../data/oml91_refused_spans.csv)). Of 270 such bodies, 42 are refused.
+With the quarter points at the side middles, 39 of them hold the between-stations tolerances, 0.1 %
+of the size and 3°, with 12 stations added to each span: 0.061 mm and 1.3° at most, on bodies
+115 mm wide. The other three failed for other reasons, since corrected, and were measured again the
+same day. Two set a curvature and leave its direction blank, and were cut from the wrong surface
+(IP-OML-98); with the side middles they now hold 0.091 mm and 1.0°. One, between rounded rectangles
+with a slew, mixes square and round corners, and had two joints at one point (IP-OML-99). It is now
+0.025 mm off with the side middles, and its direction is over the limit only where a corner narrows
+to a square one, which is OQ-DES-OML99.
 
 ### OQ-DES-OML92 — How the export adds stations to a body whose sections do not stand across one axis — OPEN
 
@@ -15942,7 +15972,7 @@ question, the alternatives and the measurements are unchanged.*
    where they are set.
    *Drawbacks.* The file has many stations the designer did not draw. A span that turns sharply enough for neighboring
    planes to meet inside the body cannot be cut, and would have to be refused.
-   *Prerequisites.* OQ-DES-OML91 decided for its alternative 2, the quarter points always at the middles of the sides. With the rule
+   *Prerequisites.* OQ-DES-OML91 decided for its alternative 1, the quarter points always at the middles of the sides. With the rule
    in force, a twisted rounded rectangle is refused, or comes out 15 mm off.
 
 **Recommendation**
