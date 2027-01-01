@@ -16306,21 +16306,31 @@ share is λ = 0.26 on the worked example (figure, panel D, draws 0.257).
 
 **Problem**
 
-*The corner between a square and a round one.* A rounded rectangle's corner radius may be zero, a
-square corner. Where the next station along the body has a round corner in the same place, the
-corner's surface starts from a point and opens out into the round corner. It is bounded by two lines
-along the body, the *joints*, where it meets the sides.
+*The question.* Where a station with a square corner is lofted to one with a round corner in the
+same place, and the two stations' sides do not lean alike, the surface creases along the corner's
+edges. §3.3 requires that the construction add no crease. The crease can be removed by changing the
+corner's surface near its edges. How should that change be formed: with an exact ratio or a fixed
+polynomial, applied everywhere or only where the sides lean, and kept how close to the edge?
 
-*Leaning sides.* A station's sides lean when the section is tapered sideways or sheared. A
-*keystone* $k$ (0.5 for a rectangle) makes the top and bottom widths differ by $2(1 - 2k)\,w$, so a
+*Stations and spans.* The OML is defined by *stations*, cross-sections at places along the body. A
+*span* is the part of the body between two neighboring stations, and the *loft* is the surface
+through the stations.
+
+*The corner between a square and a round one.* A rounded rectangle's corner radius may be zero,
+which makes a square corner. Where the next station along the body has a round corner in the same
+place, the corner's surface starts from a point and opens out into the round corner. It is bounded
+by two lines along the body, the *joints*, where it meets the sides.
+
+*Leaning sides.* A station's sides lean when the section is tapered or sheared. A *keystone* $k$, a
+number that is 0.5 for a rectangle, makes the top and bottom widths differ by $2(1 - 2k)\,w$, so a
 section of width $w$ and height $h$ has sides that lean by
 
 $$
 \beta = \arctan\frac{(1 - 2k)\,w}{h}.
 $$
 
-A *skew* $k_s$ shifts the top side sideways by $k_s w$, so the sides lean by
-$\beta = \arctan(k_s w/h)$.
+A *skew* $k_s$ shifts the top side sideways by $k_s w$, so the sides lean by $\beta = \arctan(k_s
+w/h)$.
 
 *Where the crease comes from.* At the round corner's end the corner and the side are in line, and
 nothing is creased. At the square end the sides genuinely meet at an angle. In between, the surface
@@ -16334,33 +16344,35 @@ The two directions differ by the lean β, so beside the square station the surfa
 β. There is a crease along each joint. It is largest beside the square corner and fades to nothing
 at the round one (figure, panel B).
 
-*A worked example.* The example is a 100 mm × 80 mm rectangle with square corners, 60 mm from a
-110 mm × 88 mm one with 15 mm corners and a keystone of 0.4 (figure, panel A). The rounded station's
-sides lean by $\arctan\bigl((1 - 0.8) \times 110/88\bigr) = \arctan 0.25$ = 14.0°, and the crease
-beside the square corner is 14.0°. At a keystone of 0.3 the crease is $\arctan 0.5$ = 26.6°. At a
-skew of 0.3 on a 100 mm × 80 mm station it is $\arctan(0.3 \times 100/80)$ = 20.6°. All three are what the loft as built
-shows.
+*A worked example.* Take a 100 mm × 80 mm rectangle with square corners, 60 mm from a 110 mm × 88 mm
+one with 15 mm corners and a keystone of 0.4 (figure, panel A). The rounded station's sides lean by
+$\arctan\bigl((1 - 0.8) \times 110/88\bigr) = \arctan 0.25$ = 14.0°, and the crease beside the
+square corner is 14.0°. At a keystone of 0.3 the crease is $\arctan 0.5$ = 26.6°. At a skew of 0.3
+on a 100 mm × 80 mm station it is $\arctan(0.3 \times 100/80)$ = 20.6°. All three are what the loft
+as built shows. These are the first bodies of the evidence.
 
 ![a square-cornered station and a keystoned round-cornered one; the crease along the body as built; and the distance each alternative moves the surface and the tightest cut it leaves, by how far the sides lean](img/oml_layout/square_corner_crease.svg)
 
-*What is affected.* Beside a circle, a spiral corner or a rounded rectangle with parallel sides there
-is no crease. Today's nose and tail have no square corners.
+*What is affected.* The crease forms wherever a square corner is lofted to a round one and the two
+stations' sides there lean differently. Beside a circle, a spiral corner or a rounded rectangle with
+parallel sides there is no crease. Today's nose and tail have no square corners.
 
 *What a correction can be.* At the square station the side's surface is fixed: it leaves in line
 with the station's own side, at the angle set there. So the side cannot be bent to meet the corner,
 and a correction on the side is not offered; only the corner's surface can change. Let $u$ be the
 fraction of the span from the square station and $t \in [0, 1]$ the corner patch's parameter around
-the body from the joint. At the joint the side leaves the corner patch with the rate
-$\mathbf{S}_s(u)$ around the body, and the corner arrives with $\mathbf{S}_c(u)$; the surface is
-creased wherever the two are not parallel. A correction adds to the corner patch near the joint
+the body from the joint. The surface is built in *patches*, one for each side and each corner. At
+the joint the side patch leaves with the rate $\mathbf{S}_s(u)$, the derivative of the surface
+around the body, and the corner patch arrives with $\mathbf{S}_c(u)$; the surface is creased
+wherever the two are not parallel. A correction adds to the corner patch near the joint
 
 $$
 \psi(t)\,\big(\alpha(u)\,\mathbf{S}_s(u) - \mathbf{S}_c(u)\big), \qquad \psi(t) = t\,(1 - t)^k ,
 $$
 
 which is zero at the joint, so that the joint does not move, with the rate 1 there, so that the
-corner's rate at the joint becomes $\alpha\mathbf{S}_s$, parallel to the side's. When $k \ge 2$,
-ψ is also zero with zero slope at the corner's other end, so the rest of the corner and the other
+corner's rate at the joint becomes $\alpha\mathbf{S}_s$, parallel to the side's. When $k \ge 2$, ψ
+is also zero with zero slope at the corner's other end, so the rest of the corner and the other
 joint keep their own rates. α(u) sets how much of the side's rate the corner takes. Its exact value,
 the one that changes the corner only by what it lacks, is the ratio
 
@@ -16368,39 +16380,45 @@ $$
 \alpha(u) = \frac{\mathbf{S}_c(u)\cdot\hat{\mathbf{e}}}{\mathbf{S}_s(u)\cdot\hat{\mathbf{e}}} ,
 $$
 
-with $\hat{\mathbf{e}}$ the side's direction at the square station. Where the sides are parallel
-the bracket is zero and nothing moves. The ratio of two polynomials makes the corner patch rational
+with $\hat{\mathbf{e}}$ the side's direction at the square station. Where the sides are parallel the
+bracket is zero and nothing moves. The ratio of two polynomials makes the corner patch rational
 along the body, its degree there rising from 5 to 10, or 15 where its two joints need different
 ratios; FreeCAD's limit is 25. What is open is whether α is exact or a fixed polynomial, where the
 correction applies, and how close to the joint ψ keeps it.
 
-*Re-posed 2026-12-25: rewritten to stand alone, with keystone and skew defined, why the crease equals
-the lean of the sides, and a worked example that matches the loft as built. The question, the
+*Re-posed 2026-12-25: rewritten to stand alone, with keystone and skew defined, why the crease
+equals the lean of the sides, and a worked example that matches the loft as built. The question, the
 alternatives and the measurements are unchanged.*
 
 *Re-posed 2026-12-29: widened to every alternative. Accepting the crease was removed, since §3.3
-requires that the construction add no crease. The polynomial correction applied only where the
-sides lean and the exact correction kept close to the joint were added, the reason a correction on
-the side is not offered was stated, and every alternative was measured on nine stated bodies,
-including the tightest cut across the body, and built in FreeCAD.*
+requires that the construction add no crease. The polynomial correction applied only where the sides
+lean and the exact correction kept close to the joint were added, the reason a correction on the
+side is not offered was stated, and every alternative was measured on nine stated bodies, including
+the tightest cut across the body, and built in FreeCAD.*
+
+*Re-posed 2027-01-01: alternative 5, refusing a square corner beside a round one where the sides are
+not parallel, was withdrawn. The definition allows such a body, and the construction must build
+every body the definition allows. The other alternatives, their numbers and the recommendation are
+unchanged.*
 
 **Alternatives**
 
-Keeping the crease is not offered, since §3.3 requires that the construction add no crease. Every
-alternative below removes the crease on every body (below 0.00001°), keeps both stations as set
-(their sections, and the direction the surface leaves them, which changed by 0.0000°), is an exact
-field with no sampling, and every body each built is one valid closed solid in FreeCAD.
-"Moved" is the largest distance from the surface as built, and the *tightest cut* is the largest
-curvature of a cut across the body a quarter of the way from the square station; at the station
-itself the corner's cut is a point. The numbers are from the evidence of 2026-12-29.
+Keeping the crease is not offered, since §3.3 requires that the construction add no crease, and
+refusing such a body is not offered, since the definition allows it. Every alternative below removes
+the crease on every body (below 0.00001°), keeps both stations as set (their sections, and the
+direction the surface leaves them, which changed by 0.0000°), is an exact field with no sampling,
+and every body each built is one valid closed solid in FreeCAD. "Moved" is the largest distance from
+the surface as built, and the *tightest cut* is the largest curvature of a cut across the body a
+quarter of the way from the square station; at the station itself the corner's cut is a point. The
+numbers are from the evidence of 2026-12-29.
 
 1. **A polynomial ratio.** α is a fixed quintic along the body: zero at the square station, with
    zero slope and curvature there, rising to the exact ratio's value at the round station.
    *Benefits.* The corner patch stays a polynomial along the body, of degree 10.
-   *Drawbacks.* It moves every such corner, by 0.40 to 1.28 mm, including 0.40 mm (0.95 mm at
-   −10°) where the sides are parallel and there was no crease, since the fixed α differs from the
-   exact one. It bends the cut tightest of all: 2.2 to 6.9 mm⁻¹ (radii of 0.15 to
-   0.46 mm), against 0.51 to 0.97 mm⁻¹ as built.
+   *Drawbacks.* It moves every such corner, by 0.40 to 1.28 mm, including 0.40 mm (0.95 mm at −10°)
+   where the sides are parallel and there was no crease, since the fixed α differs from the exact
+   one. It bends the cut tightest of all: 2.2 to 6.9 mm⁻¹ (radii of 0.15 to 0.46 mm), against 0.51
+   to 0.97 mm⁻¹ as built.
    *Prerequisites.* None.
 2. **The exact ratio.** α is the ratio above, and $k$ = 2.
    *Benefits.* Nothing moves where the sides are parallel (0.0000 mm), and the movement grows with
@@ -16415,22 +16433,17 @@ itself the corner's cut is a point. The numbers are from the evidence of 2026-12
    moves 0.30 to 0.67 mm, less than alternative 1 except where both of a corner's joints lean, where
    it is alternative 1.
    *Drawbacks.* The surface jumps as a side passes through parallel: by 0.19 mm at a lean of 0.06°,
-   where the crease it removes is 0.14°, against nothing at 0°. It needs a tolerance for
-   "parallel". The cut is nearly as tight as under alternative 1, 1.4 to 5.1 mm⁻¹.
+   where the crease it removes is 0.14°, against nothing at 0°. It needs a tolerance for "parallel".
+   The cut is nearly as tight as under alternative 1, 1.4 to 5.1 mm⁻¹.
    *Prerequisites.* A tolerance for "parallel".
 4. **The exact ratio, close to the joint.** As alternative 2 with a power $k$ above 2, so that more
    of the corner keeps the correction near zero. Measured at $k$ = 3, 5 and 8.
    *Benefits.* It moves less than alternative 2: 0.11 to 0.29 mm at $k$ = 3 and 0.04 to 0.10 mm at
    $k$ = 8. Nothing moves where the sides are parallel.
-   *Drawbacks.* The degree around the body rises to $k$ + 1, so to 4, 6 and 9, as well as along it as
-   in alternative 2. The cut is tighter, the more so the larger $k$: up to 2.6 mm⁻¹ at $k$ = 3 and
-   5.5 mm⁻¹ at $k$ = 8, close to alternative 1's.
+   *Drawbacks.* The degree around the body rises to $k$ + 1, so to 4, 6 and 9, as well as along it
+   as in alternative 2. The cut is tighter, the more so the larger $k$: up to 2.6 mm⁻¹ at $k$ = 3
+   and 5.5 mm⁻¹ at $k$ = 8, close to alternative 1's.
    *Prerequisites.* None.
-5. **Refused.** A square corner beside a round one is refused where the sides are not parallel.
-   *Benefits.* No such crease is built.
-   *Drawbacks.* OpenVSP builds such bodies.
-   *Prerequisites.* None.
-
 **Recommendation**
 
 Alternative 2. It removes the crease, moves nothing where there was none, grows smoothly from there
@@ -16455,8 +16468,9 @@ the rational correction, then numbered 3 and now alternative 2:
 | Keystone 0.3 | 26.6° | 0.0001° | 0.35 mm | 10 |
 | Parallel sides | 0° | 0° | 0.0000 mm | 5 |
 
-The 0.0002° that remains is the precision of the measurement. Bodies with square corners, with one station mixing square and round
-corners, and with angles and slews besides, were each built in FreeCAD as one valid closed solid (OQ-DES-OML93's evidence).
+The 0.0002° that remains is the precision of the measurement. Bodies with square corners, with one
+station mixing square and round corners, and with angles and slews besides, were each built in
+FreeCAD as one valid closed solid (OQ-DES-OML93's evidence).
 
 *2026-12-29.* Every alternative was built exactly on a copy of the loft, by adding the correction to
 each corner patch, on nine bodies, and every body was built in FreeCAD from the exact patches
@@ -16466,8 +16480,8 @@ on, 110 mm × 88 mm with 15 mm corners unless stated. The crease is read as in O
 evidence; the cut curvatures a quarter and half of the way along; the distance moved is the largest
 distance from 90 points on each corrected patch to the surface as built, found by projection. The
 exact ratio moved the surface slightly more than the entry above recorded, by the choice of
-$\hat{\mathbf{e}}$. Every alternative reduced the crease to below 0.00001° on every body, and all
-63 bodies were valid closed single solids in FreeCAD.
+$\hat{\mathbf{e}}$. Every alternative reduced the crease to below 0.00001° on every body, and all 63
+bodies were valid closed single solids in FreeCAD.
 
 The first table gives the distance each alternative moved the surface, in mm:
 
@@ -16493,13 +16507,12 @@ and along the body:
 | Parallel sides | 0.644 | 2.165 | 0.644 | 0.644 | 0.644 | 0.644 | 0.644 |
 | Degrees around / along | 3 / 5 | 3 / 10 | 3 / 10 (15) | 3 / 10 | 4 / 10 (15) | 6 / 10 (15) | 9 / 10 (15) |
 
-Degrees in brackets are where the two joints need different ratios, as beside the station skewed both
-ways. Halfway along, the cuts are 0.11 to 0.60 mm⁻¹, and the exact ratio again raises them least of
-the corrections. The ninth body keeps 1.633° under every alternative. Its first station is
-100 mm × 80 mm with square corners on top and 10 mm ones below, and both stations leave at −10°.
-The 1.633° is OQ-DES-OML76's crease at the round corners beside the square ones,
-which OQ-DES-OML76's correction removes when it also cancels the slide the sharp points add along the
-sides (0° then).
+Degrees in brackets are where the two joints need different ratios, as beside the station skewed
+both ways. Halfway along, the cuts are 0.11 to 0.60 mm⁻¹, and the exact ratio again raises them
+least of the corrections. The ninth body keeps 1.633° under every alternative. Its first station is
+100 mm × 80 mm with square corners on top and 10 mm ones below, and both stations leave at −10°. The
+1.633° is OQ-DES-OML76's crease at the round corners beside the square ones, which OQ-DES-OML76's
+correction removes when it also cancels the slide the sharp points add along the sides (0° then).
 
 ### OQ-DES-OML95 — How a station's four different side values are spread around any section — OPEN
 
