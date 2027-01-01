@@ -18693,6 +18693,11 @@ the figure).
 
 **Problem**
 
+*The question.* Where a side of the section turns between two stations, as beside a keystoned
+rectangle, the surface's curvature around the body steps along the line joining the side's middles,
+although neither station's section has a step there. §3.3 does not allow such a step. It comes from
+how fast the loft traces each half side. How should the half sides be traced so that the step goes?
+
 *How the loft traces a station's outline.* The body is lofted through *stations*: cross-sections
 across the body at set places along it. The surface between two neighboring stations is a *span*.
 The loft divides each station's outline into *pieces*. A rounded rectangle has eight: four corner
@@ -18711,26 +18716,27 @@ polynomial is the cubic $[0, \alpha/3, 1 - \beta/3, 1]$ in Bernstein form, α an
 slopes. Matching the speeds this way is what keeps the surface free of creases at the joints. Each
 span sets its own slopes, since they depend on both of its stations.
 
-*What goes wrong between the stations.* Take a 100 mm square with 10 mm corners, and 50 mm along
-the body a rectangle 100 mm wide and 80 mm high whose top is narrowed to 0.6 of its width, which is
-OpenVSP's *keystone* 0.3 (figure, panel A). Every side leaves both stations straight along the body
-(angle 0). The top and bottom sides stay horizontal, but the left and right sides of the keystoned
-rectangle lean 26.6° from the square's: the side *turns* between the stations. Between the
-stations the surface's curvature around the body steps across the lengthwise line that joins the
-middle of the left side at one station to the middle of the left side at the next, and along the
-matching line on the right (panel B, red). The surface's direction is continuous there, so there is no crease and no
-corner in a cut across the body. What jumps is how sharply the surface bends around the body, as
-where a flat plate meets a gently rolled one along a common tangent. The step is zero at each
-station, where the section is straight along the whole side, and largest between them:
-2.07 × 10⁻³ mm⁻¹, 26 mm from the square (panel D). That is a bend of radius 484 mm on one side of
-the line beside a flat surface on the other.
+*What goes wrong between the stations.* Take a 100 mm square with 10 mm corners, and 50 mm along the
+body a rectangle 80 mm high of nominal width 100 mm with OpenVSP's *keystone* 0.3, which makes its
+top 60 mm wide and its bottom 140 mm (§2.5, Figure 17; figure, panel A). This is the first body of
+the evidence. Every side leaves both stations straight along the body (angle 0). The top and bottom
+sides stay horizontal, but the left and right sides of the keystoned rectangle lean 26.6° from the
+square's: the side *turns* between the stations. Between the stations the surface's curvature around
+the body steps across the lengthwise line that joins the middle of the left side at one station to
+the middle of the left side at the next, and along the matching line on the right (panel B, red).
+The surface's direction is continuous there, so there is no crease and no corner in a cut across the
+body. What jumps is how sharply the surface bends around the body, as where a flat plate meets a
+gently rolled one along a common tangent. The step is zero at each station, where the section is
+straight along the whole side, and largest between them: 2.07 × 10⁻³ mm⁻¹, 26 mm from the square
+(panel D). That is a bend of radius 484 mm on one side of the line beside a flat surface on the
+other.
 
 Neither station's section has a step in curvature there; both are straight through the middle. §3.3
-requires that curvature around the section step only where a cross-section's own geometry steps
-it, and that the construction add no curvature the definition does not contain. This step breaks
-that requirement, so it is a defect to be removed, and this question asks only how. It does not
-come from the controls: it is there at angle 0, with every control along the body. It comes from
-the tracing speeds.
+requires that curvature around the section step only where a cross-section's own geometry steps it,
+and that the construction add no curvature the definition does not contain. This step breaks that
+requirement, so it is a defect to be removed, and this question asks only how. It does not come from
+the controls: it is there at angle 0, with every control along the body. It comes from the tracing
+speeds.
 
 ![a square and a keystoned rectangle; the lines along which the span's curvature steps; how fast each station's outline is traced along its left side, by alternative; and the step along the span](img/oml_layout/side_middle_step.svg)
 
@@ -18752,7 +18758,8 @@ where the kink is the change of slope at the middle of each curve). On a straigh
 length $L$ the outline is traced as $\mathbf{P} + L\,r(u)\,\hat{\mathbf{t}}$, so its speed is
 $V = L\,r'$, its rate is $g = r''/r'$, and its acceleration $L\,r''\,\hat{\mathbf{t}}$ lies along
 the side. On a circle's half arc the arc's own speed $s$ in its rational parameter also changes, at
-the rate $s'$ per unit of that parameter, so there $V = s\,r'$ and $g = (s'\,r'^2 + s\,r'')/(s\,r')$.
+the rate $s'$ per unit of that parameter, so there $V = s\,r'$ and
+$g = (s'\,r'^2 + s\,r'')/(s\,r')$.
 
 Between two stations at angle 0, the span's surface near a straight side's middle is
 
@@ -18772,12 +18779,13 @@ $$
 \Delta\mathbf{S}_{uu} = H_0(v)\,V_a k_a\,\hat{\mathbf{t}}_a + H_5(v)\,V_b k_b\,\hat{\mathbf{t}}_b ,
 $$
 
-with $V$ the tracing speed at the middle in the second patch's parameter, while the direction of
-the surface around the body there is $\mathbf{S}_u = H_0 V_a \hat{\mathbf{t}}_a + H_5 V_b
-\hat{\mathbf{t}}_b$. When the side does not turn, $\hat{\mathbf{t}}_a = \hat{\mathbf{t}}_b$, the
-change lies along $\mathbf{S}_u$, in the surface, and nothing steps whatever the kinks are. When the
-side turns, the two directions differ, and the change lies in the surface for every $v$ only if it
-is a multiple of $\mathbf{S}_u$, that is, only if
+with $V$ the tracing speed at the middle in the second patch's parameter, while the direction of the
+surface around the body there is
+$\mathbf{S}_u = H_0 V_a \hat{\mathbf{t}}_a + H_5 V_b \hat{\mathbf{t}}_b$. When the side does not
+turn, $\hat{\mathbf{t}}_a = \hat{\mathbf{t}}_b$, the change lies along $\mathbf{S}_u$, in the
+surface, and nothing steps whatever the kinks are. When the side turns, the two directions differ,
+and the change lies in the surface for every $v$ only if it is a multiple of $\mathbf{S}_u$, that
+is, only if
 
 $$
 k_a = k_b .
@@ -18799,8 +18807,8 @@ part along the outline, and that part turns as the arc does, so the kinks reach 
 second path. There the surface steps even at a middle whose side does not turn, and equal kinks
 still remove it (measured below).
 
-*Worked example.* In the body above, the square's left half sides are each 40 mm long, and the span
-gives them end slopes (0.6722, 0.9342) and (1.0705, 1.0369), so their cubics are
+*A worked example.* In the body above, the square's left half sides are each 40 mm long, and the
+span gives them end slopes (0.6722, 0.9342) and (1.0705, 1.0369), so their cubics are
 $[0, 0.2241, 0.6886, 1]$ and $[0, 0.3568, 0.6544, 1]$, and ρ = (40 × 1.0705)/(40 × 0.9342) = 1.1459.
 At the middle,
 
@@ -18816,30 +18824,30 @@ steps between the stations, by up to 2.07 × 10⁻³ mm⁻¹.
 
 *What is affected.* The step appears in every span in which a side's middle turns between the
 stations, which happens wherever a keystoned, skewed or vertically skewed rounded rectangle stands
-beside an unskewed section of either kind. On the bodies in the evidence the step reaches 1.7 to 2.1 × 10⁻³ mm⁻¹ between rounded rectangles,
-2.7 × 10⁻³ mm⁻¹ from an 85 mm circle to the keystoned rectangle, and 3.4 × 10⁻³ mm⁻¹ (a bend of
-radius 295 mm) where that circle carries a slew of 15°, which also makes the parallel top and
-bottom step, by 2.5 × 10⁻⁴ mm⁻¹. Spans whose sides keep their direction at every middle, such as a
-circle to a square or two rounded rectangles that are not skewed, have no step (3 × 10⁻⁹ mm⁻¹
-measured), and nor do today's nose and tail (below 10⁻⁷ mm⁻¹). Spans that touch a free-form station
-are laid out in OpenVSP's section parameter and reparameterize nothing (§3.3), so the question does
-not arise in them. The step is not the crease of OQ-DES-OML76, which is a jump in the surface's
-direction at the corners' joints; each alternative here leaves that crease as it was, and each of
-OQ-DES-OML76's alternatives leaves this step as it was.
+beside an unskewed section of either kind. On the bodies in the evidence the step reaches 1.7 to 2.1
+× 10⁻³ mm⁻¹ between rounded rectangles, 2.7 × 10⁻³ mm⁻¹ from an 85 mm circle to the keystoned
+rectangle, and 3.4 × 10⁻³ mm⁻¹ (a bend of radius 295 mm) where that circle carries a slew of 15°,
+which also makes the parallel top and bottom step, by 2.5 × 10⁻⁴ mm⁻¹. Spans whose sides keep their
+direction at every middle, such as a circle to a square or two rounded rectangles that are not
+skewed, have no step (3 × 10⁻⁹ mm⁻¹ measured), and nor do today's nose and tail (below 10⁻⁷ mm⁻¹).
+Spans that touch a free-form station are laid out in OpenVSP's section parameter and reparameterize
+nothing (§3.3), so the question does not arise in them. The step is not the crease of OQ-DES-OML76,
+which is a jump in the surface's direction at the corners' joints; each alternative here leaves that
+crease as it was, and each of OQ-DES-OML76's alternatives leaves this step as it was.
 
 *Terms used below.* The *degree around* is the degree of a patch's polynomials in $u$. FreeCAD
-refuses B-spline surfaces above degree 25. A straight half side traced by a cubic has degree 3, and a
-circle's half arc has degree 9, or more where controls are spread over it. Raising $r$ from degree 3
-to 4 raises a half arc's degree by a third. The *distance moved* is the farthest any point of the surface
-moves from where today's loft puts it.
+refuses B-spline surfaces above degree 25. A straight half side traced by a cubic has degree 3, and
+a circle's half arc has degree 9, or more where controls are spread over it. Raising $r$ from degree
+3 to 4 raises a half arc's degree by a third. The *distance moved* is the farthest any point of the
+surface moves from where today's loft puts it.
 
 **Alternatives**
 
-Keeping the step is not offered, since §3.3 requires that the construction add no step in
-curvature. Every alternative keeps the decided layout, the pieces and their end slopes, and so the
-crease-free joints, and changes only the inside of each half side's polynomial: its degree and its
-second derivative at the middle. Each takes the least degree at which the polynomial still rises
-from 0 to 1, its coefficients not otherwise fixed rising evenly, as on a steep half side today.
+Keeping the step is not offered, since §3.3 requires that the construction add no step in curvature.
+Every alternative keeps the decided layout, the pieces and their end slopes, and so the crease-free
+joints, and changes only the inside of each half side's polynomial: its degree and its second
+derivative at the middle. Each takes the least degree at which the polynomial still rises from 0 to
+1, its coefficients not otherwise fixed rising evenly, as on a steep half side today.
 
 1. **Zero at the middle.** Each half side has no tangential acceleration at the middle: $r'' = 0$
    there on a straight half side, which is the quartic $[0, \alpha/4, \alpha/2, 1 - \beta/4, 1]$
@@ -18857,10 +18865,9 @@ from 0 to 1, its coefficients not otherwise fixed rising evenly, as on a steep h
    end of each half side as well: on a straight half side the quintic
    $[0, \alpha/5, 2\alpha/5, 1 - 2\beta/5, 1 - \beta/5, 1]$.
    *Benefits.* Removes the step and moves the surface about half as far as 1: 0.04 to 0.08 mm.
-   *Drawbacks.* Raises the degree around by two on a straight half side and by two thirds on a
-   half arc, so the slewed circle reaches 40 and is refused. The corner end gains nothing: the
-   curvature steps there by the section's own definition. Moves spans with no step, by up to
-   0.016 mm.
+   *Drawbacks.* Raises the degree around by two on a straight half side and by two thirds on a half
+   arc, so the slewed circle reaches 40 and is refused. The corner end gains nothing: the curvature
+   steps there by the section's own definition. Moves spans with no step, by up to 0.016 mm.
    *Prerequisites.* None.
 3. **No kink at either station.** At each station the two half sides take at the middle the mean of
    their two rates as built, so each station's kink is zero.
@@ -18872,8 +18879,8 @@ from 0 to 1, its coefficients not otherwise fixed rising evenly, as on a steep h
 4. **The same kink at both stations, their mean.** Both stations' kinks are set to the mean of the
    two as built, each station's half sides keeping the mean of their own two rates. The kinks need
    not be zero, only equal.
-   *Benefits.* Removes the step and moves the surface the least of 1 to 4 on the rounded
-   rectangles: 0.03 to 0.045 mm.
+   *Benefits.* Removes the step and moves the surface the least of 1 to 4 on the rounded rectangles:
+   0.03 to 0.045 mm.
    *Drawbacks.* Each station's half sides depend on the span's other station, as their slopes
    already do. Raises the degree as 1 does, and the slewed circle is refused. Moves spans with no
    step, by about 0.01 mm.
@@ -18895,29 +18902,29 @@ from 0 to 1, its coefficients not otherwise fixed rising evenly, as on a steep h
    two stations' exact pieces and field, not by sampling the surface.
    *Benefits.* Removes the step, leaves every span without one exactly as it is (the circle to a
    square, today's nose and tail: moved 0, degree unchanged), and raises the degree only where it
-   removes a step. Moves the surface as 5 does where it acts, and on the circle beside the
-   keystoned rectangle less (0.024 mm), since its parallel top and bottom are left alone.
-   *Drawbacks.* The check needs a tolerance below which a part out of the surface counts as none,
-   as the loft's other checks on exact geometry already do.
+   removes a step. Moves the surface as 5 does where it acts, and on the circle beside the keystoned
+   rectangle less (0.024 mm), since its parallel top and bottom are left alone.
+   *Drawbacks.* The check needs a tolerance below which a part out of the surface counts as none, as
+   the loft's other checks on exact geometry already do.
    *Prerequisites.* None.
 
 **Recommendation**
 
 Alternative 6. Only equal kinks at the two stations remove the step, and alternative 6 makes them
-equal with the least movement of the surface. It never raises the degree around by more than one,
-so every span that builds today still builds, and it changes no span that has no step. Alternative
-4 is simpler to state and moves the surface almost as little, but the loft refuses a circle with a
-slew beside a keystoned rectangle under it.
+equal with the least movement of the surface. It never raises the degree around by more than one, so
+every span that builds today still builds, and it changes no span that has no step. Alternative 4 is
+simpler to state and moves the surface almost as little, but the loft refuses a circle with a slew
+beside a keystoned rectangle under it.
 
 **Evidence**
 
 *2026-12-29.* Ten bodies were lofted with the loft's own code, the polynomial of each half side
-replaced for the study by each alternative's, and measured: seven that step and three that do not
-(a circle to a square at −10°, today's nose and today's tail). The step at a middle was read as the
+replaced for the study by each alternative's, and measured: seven that step and three that do not (a
+circle to a square at −10°, today's nose and today's tail). The step at a middle was read as the
 difference between the surface's curvatures at right angles to the middle's line on its two sides,
 from one-sided differences, at four places along each span; the as-built step was also read at 39
-places, for its largest value. The crease of OQ-DES-OML76, the tightest curvature of a cut across the
-body, the degree around and the distance moved were measured with it, and every body and
+places, for its largest value. The crease of OQ-DES-OML76, the tightest curvature of a cut across
+the body, the degree around and the distance moved were measured with it, and every body and
 alternative was built as a solid in FreeCAD 1.1.3.
 
 The table below gives the largest step as built.
@@ -18934,8 +18941,8 @@ The table below gives the largest step as built.
 | Circle to square at −10°; today's nose; today's tail | 3 × 10⁻⁹, 3 × 10⁻⁹, 6 × 10⁻⁸ mm⁻¹ | none |
 
 Under every alternative the step fell to at most 2 × 10⁻⁸ mm⁻¹ on every body, the limit of the
-reading, and the crease and the tightest curvature of a cut were unchanged. The next table gives
-the distance moved, in mm, and the degree around.
+reading, and the crease and the tightest curvature of a cut were unchanged. The next table gives the
+distance moved, in mm, and the degree around.
 
 | Body | 1 | 2 | 3 | 4 | 5 | 6 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -18956,11 +18963,11 @@ the distance moved, in mm, and the degree around.
 
 "Refused" is the loft's own refusal of a patch above FreeCAD's degree 25; measured past it, those
 four moved the surface 0.029 to 0.097 mm. On today's tail every alternative changes the polynomials
-but moves the surface by less than 10⁻⁴ mm. Of the 60 builds, 56 were one valid closed solid each and
-4 were the refusals. With OQ-DES-OML76's correction as then recommended, added on the straight sides,
-alternatives 1 and 4 still removed the step on every body (to at most 2 × 10⁻⁸ mm⁻¹), moved the
-surface about as far as without it, and the crease of that question stayed removed (at most
-1.5 × 10⁻⁶°).
+but moves the surface by less than 10⁻⁴ mm. Of the 60 builds, 56 were one valid closed solid each
+and 4 were the refusals. With OQ-DES-OML76's correction as then recommended, added on the straight
+sides, alternatives 1 and 4 still removed the step on every body (to at most 2 × 10⁻⁸ mm⁻¹), moved
+the surface about as far as without it, and the crease of that question stayed removed (at most 1.5
+× 10⁻⁶°).
 
 Two restrictions were measured and are not offered on their own:
 
@@ -18975,6 +18982,7 @@ Two restrictions were measured and are not offered on their own:
 The data are in [oml108_side_middle.csv](../data/oml108_side_middle.csv) (every body and
 alternative) and [oml108_step_as_built.csv](../data/oml108_step_as_built.csv) (the largest step as
 built, and where).
+
 
 ## Test Strategy
 
