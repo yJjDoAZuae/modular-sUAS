@@ -17104,13 +17104,25 @@ the section; FreeCAD's limit is 25. By length, beside a `polygon`, a `hermite_sp
 
 **Problem**
 
-*A tip and its sides.* A body can close to a point, a *tip*. The tip sets how the surface leaves it on
-each of four sides, right, bottom, left and top: an angle θ to the body's axis and a strength $S$,
-say steeper on top than at the bottom. A point has no outline, so a unit circle
-$\mathbf{p} = (p_y, p_z)$ stands in for it, and the circle is cut into the same pieces as the next
-station's outline: beside a rounded rectangle, a *half side's piece* on each side of each side's
-middle and a *corner's piece* between them. In each quarter of the circle, between the middles of two
-neighboring sides, the surface leaves the tip with the derivative (§3.3 item 10)
+*The question.* Where a body closes to a point and the point's controls differ between opposite
+sides, the surface creases along the body behind the point beside a leaning station, and its
+curvature around the body steps at the sides' middles beside every station. §3.3 allows neither. A
+correction added near each side's middle removes both. Where around the point should that correction
+fall, and how should it be shared between the two quarters that meet at each middle?
+
+*Stations and the loft.* The OML is defined by *stations*, cross-sections at places along the body,
+and the *loft* is the surface through them. At each point of a station the loft gives the surface a
+first derivative $\mathbf{D}$ along the body, which sets the direction and speed with which it
+leaves the station, and a second derivative $\mathbf{E}$, which sets how it bends as it leaves
+(§2.4).
+
+*A tip and its sides.* A body can close to a point, a *tip*. The tip sets how the surface leaves it
+on each of four sides, right, bottom, left and top: an angle θ to the body's axis and a strength
+$S$, say steeper on top than at the bottom. A point has no outline, so a unit circle $\mathbf{p} =
+(p_y, p_z)$ stands in for it, and the circle is cut into the same pieces as the next station's
+outline: beside a rounded rectangle, a *half side's piece* on each side of each side's middle and a
+*corner's piece* between them. In each quarter of the circle, between the middles of two neighboring
+sides, the surface leaves the tip with the derivative (§3.3 item 10)
 
 $$
 \mathbf{D} = \ell\Big[\big(S_y\cos\theta_y\,p_y^2 + S_z\cos\theta_z\,p_z^2\big)\,\hat{\mathbf{a}}
@@ -17118,49 +17130,51 @@ $$
 $$
 
 where the subscripts $y$ and $z$ name the two sides that bound the quarter (right or left, and top
-or bottom), $\hat{\mathbf{e}}_y$ and $\hat{\mathbf{e}}_z$ are the unit vectors across the body toward
-them, $\hat{\mathbf{a}}$ is along the body and ℓ (m) is the length scale. The part across the body
-traces a quarter of an ellipse whose half axes are the two sides' $\ell S\sin\theta$. Close to the
-tip, a cut across the body is this quarter ellipse scaled by the distance from the tip, so the
-ellipse is the shape of the body's nose.
+or bottom), $\hat{\mathbf{e}}_y$ and $\hat{\mathbf{e}}_z$ are the unit vectors across the body
+toward them, $\hat{\mathbf{a}}$ is along the body and ℓ (m) is the tip's *length scale*, its
+distance to the next station counted as §2.4, step 4 sets out. The part across the body traces a
+quarter of an ellipse whose half axes are the two sides' $\ell S\sin\theta$. Close to the tip, a cut
+across the body is this quarter ellipse scaled by the distance from the tip, so the ellipse is the
+shape of the body's nose.
 
 *What goes wrong at a side's middle.* At the right side's middle, $p_z$ = 0, so $\mathbf{D}$ is the
 same from the top quarter and the bottom one, and the surface is continuous there. But going around
 the tip through the middle, the curve passes from the top quarter's ellipse to the bottom quarter's,
 and the two have different heights. Two things change abruptly there:
 
-- *The rate.* With ψ the angle around the tip, $\mathbf{D}$ changes at
-  $\ell S_{\text{top}}\sin\theta_{\text{top}}$ per radian straight up on the top side of the middle
-  and at $\ell S_{\text{bottom}}\sin\theta_{\text{bottom}}$ per radian on the bottom side. Where the
-  next station's outline crosses the middle squarely, as an upright rounded rectangle or a circle
-  does, its side there is vertical, the jump runs along it, and it only slides points along the side
-  within the surface: no crease. Where the station is sheared (*skew*), tapered (*keystone*) or turned
-  about the axis (*rolled*), its side there leans, part of the jump crosses it, and the surfaces on
-  either side of the line along the body from the middle meet at an angle: a *crease*.
+- *The rate.* With ψ the angle around the tip, $\mathbf{D}$ changes at $\ell
+  S_{\text{top}}\sin\theta_{\text{top}}$ per radian straight up on the top side of the middle and at
+  $\ell S_{\text{bottom}}\sin\theta_{\text{bottom}}$ per radian on the bottom side. Where the next
+  station's outline crosses the middle squarely, as an upright rounded rectangle or a circle does,
+  its side there is vertical, the jump runs along it, and it only slides points along the side
+  within the surface: no crease. Where the station is sheared (*skew*), tapered (*keystone*) or
+  turned about the axis (*rolled*), its side there leans, part of the jump crosses it, and the
+  surfaces on either side of the line along the body from the middle meet at an angle: a *crease*.
 - *The curvature.* An ellipse with half axis $a$ across and $b$ up has the curvature $a/b^2$ where
   it crosses the $a$ axis. The two quarters meet there with different $b$, so the cut's curvature
   around the body steps at the middle by the factor $(b_{\text{top}}/b_{\text{bottom}})^2$. This
   happens beside every station, upright or not, and §3.3 allows curvature to step only where a
   cross-section's own geometry steps it.
 
-*A worked example* (figure). A tip leaves at 20° on the right and left, 30° on top and 10° at the
-bottom, with $S$ = 1 and ℓ = 72.1 mm, ahead of an 80 mm square with 10 mm corners 60 mm on. The
-ellipse's half axes are 24.7 mm across, 36.1 mm up and 12.5 mm down. At the right side's middle the
-rate around the tip jumps from 12.5 to 36.1 mm per radian, by 23.5 mm per radian, straight up.
-Beside a station rolled 15°, $23.5 \sin 15°$ = 6.1 mm per radian of it crosses the station's side.
-The curvature of the ellipse at the middle is $24.7/36.1^2$ = 0.0190 mm⁻¹ above and
-$24.7/12.5^2$ = 0.157 mm⁻¹ below: a step by a factor of 8.3, which is $1 - (12.5/36.1)^2$ = 88 %
-of the larger value. The loft as built shows that step in its cuts: 88 % close to the tip, and
-86 % to 87 % a twentieth of the way along.
+*A worked example* (figure). Take a tip that leaves at 20° on the right and left, 30° on top and 10°
+at the bottom, with $S$ = 1 and ℓ = 72.1 mm, ahead of an 80 mm square with 10 mm corners 60 mm on.
+This is the first body of the evidence. The ellipse's half axes are 24.7 mm across, 36.1 mm up and
+12.5 mm down. At the right side's middle the rate around the tip jumps from 12.5 to 36.1 mm per
+radian, by 23.5 mm per radian, straight up. Beside a station rolled 15°, $23.5 \sin 15°$ = 6.1 mm
+per radian of it crosses the station's side. The curvature of the ellipse at the middle is
+$24.7/36.1^2$ = 0.0190 mm⁻¹ above and $24.7/12.5^2$ = 0.157 mm⁻¹ below: a step by a factor of 8.3,
+which is $1 - (12.5/36.1)^2$ = 88 % of the larger value. The loft as built shows that step in its
+cuts: 88 % close to the tip, and 86 % to 87 % a twentieth of the way along.
 
 ![the part of a tip's derivative across the body, two half ellipses of different heights meeting at the side's middles, and the jump in its rate beside an upright and a rolled side](img/oml_layout/tip_rate_jump.svg)
 
-*How large.* On the worked example's tip as built, the crease runs along the body from the tip, is
-largest a fifth to a quarter of the way along and is gone at the station. It is 0° beside an upright
-square or circle, 3.1° beside either rolled 15° and 10.0° rolled 45°, 0.4° to 6.3° beside the
-square skewed 0.3, and 2.4° to 12.9° beside the square with a keystone of 0.4. A blunter tip, at
-60°, 60°, 70° and 50°, has creases of up to 2.3° and a step in curvature of 34 %. Tips whose opposite
-sides agree have neither. Today's nose and tail do not close to a point.
+*How large.* The figures here are from the evidence of 2026-12-29. On the worked example's tip as
+built, the crease runs along the body from the tip, is largest a fifth to a quarter of the way along
+and is gone at the station. It is 0° beside an upright square or circle, 3.1° beside either rolled
+15° and 10.0° rolled 45°, 0.4° to 6.3° beside the square skewed 0.3, and 2.4° to 12.9° beside the
+square with a keystone of 0.4. A blunter tip, at 60°, 60°, 70° and 50°, has creases of up to 2.3°
+and a step in curvature of 34 %. Tips whose opposite sides agree have neither. Today's nose and tail
+do not close to a point.
 
 *What a correction can be.* Take the quarter between the sides $x$ and $y$, and let $y'$ be the side
 opposite $y$. At $x$'s middle, $\mathbf{D}$ changes per radian at $\mathbf{r}_y$ going into this
@@ -17173,15 +17187,15 @@ $$
 \lambda_y\,w\,p_y\,\boldsymbol{\Delta}, \qquad \boldsymbol{\Delta} = \mathbf{r}_{y'} - \mathbf{r}_y ,
 $$
 
-and the same form with $\lambda_{y'}$ and $-\boldsymbol{\Delta}$ to the quarter beside $y'$, with the
-*shares* $\lambda_y + \lambda_{y'} = 1$. Here $w$ is a *weight* around the tip, 1 with zero slope at
-$x$'s middle and falling to 0 before $y$'s middle. At $x$'s middle $p_y$ = 0, so the tip's point and
-direction there do not move, and the rate becomes $\mathbf{r}_y + \lambda_y\boldsymbol{\Delta}$ from
-one side and $\mathbf{r}_{y'} - \lambda_{y'}\boldsymbol{\Delta}$ from the other, which are equal: the
-rate is one value, and with it the curvature of the cut. The second derivative $\mathbf{E}$ is
-corrected the same way. Since $w$ is 0 at $y$'s middle, side $y$ leaves the tip exactly as set.
-Within a piece $w$ is a polynomial in the piece's own parameter, so the field stays exact. What is
-open is where around the tip $w$ falls, and how the shares are set.
+and the same form with $\lambda_{y'}$ and $-\boldsymbol{\Delta}$ to the quarter beside $y'$, with
+the *shares* $\lambda_y + \lambda_{y'} = 1$. Here $w$ is a *weight* around the tip, 1 with zero
+slope at $x$'s middle and falling to 0 before $y$'s middle. At $x$'s middle $p_y$ = 0, so the tip's
+point and direction there do not move, and the rate becomes $\mathbf{r}_y +
+\lambda_y\boldsymbol{\Delta}$ from one side and $\mathbf{r}_{y'} - \lambda_{y'}\boldsymbol{\Delta}$
+from the other, which are equal: the rate is one value, and with it the curvature of the cut. The
+second derivative $\mathbf{E}$ is corrected the same way. Since $w$ is 0 at $y$'s middle, side $y$
+leaves the tip exactly as set. Within a piece $w$ is a polynomial in the piece's own parameter, so
+the field stays exact. What is open is where around the tip $w$ falls, and how the shares are set.
 
 *Re-posed 2026-12-25: rewritten to stand alone, with the tip's derivative written out, why the rate
 jumps at the side's middles and when that creases, a worked example and a figure. The question, the
@@ -17189,24 +17203,29 @@ alternatives and the measurements are unchanged.*
 
 *Re-posed 2026-12-29: widened to every alternative. Accepting the crease was removed, since §3.3
 requires that the construction add no crease. The step in curvature at the side's middles, found
-while measuring, was added to the problem; it is there beside every station and breaks §3.3 too,
-so a correction only where the station's side leans no longer meets the requirements. The
-correction was written out, the worked example was moved to the loft's length scale of 72.1 mm,
-one-quarter shares, the share that moves least and a weight kept close to the middle were added,
-and every alternative was measured on 32 stated bodies, including stations with square corners,
-and built in FreeCAD.*
+while measuring, was added to the problem; it is there beside every station and breaks §3.3 too, so
+a correction only where the station's side leans no longer meets the requirements. The correction
+was written out, the worked example was moved to the loft's length scale of 72.1 mm, one-quarter
+shares, the share that moves least and a weight kept close to the middle were added, and every
+alternative was measured on 32 stated bodies, including stations with square corners, and built in
+FreeCAD.*
+
+*Re-posed 2027-01-01: alternative 5, refusing a tip whose opposite sides differ, was withdrawn. The
+definition allows such a tip, and the construction must build every body the definition allows. The
+other alternatives, their numbers and the recommendation are unchanged.*
 
 **Alternatives**
 
-Keeping the crease is not offered, since §3.3 requires that the construction add no crease.
-Correcting only where the next station's side leans is not offered either: beside an upright
-station the surface as built has no crease but keeps the step in curvature, 88 % on the worked
-example, which §3.3 does not allow. Each alternative below makes the rate one value at every side's
-middle, removes the crease (below 0.00001° on every body built) and the step in curvature the tip
-causes, leaves each side leaving the tip exactly as set, and is an exact field with no sampling.
-Beside a rolled or leaning station a smaller step in curvature remains at the side's middles, zero at
-the tip and growing along the span; it is OQ-DES-OML108's step, the same under every alternative and
-with a tip whose sides agree, and that question removes it.
+Keeping the crease is not offered, since §3.3 requires that the construction add no crease. Refusing
+such a tip is not offered, since the definition allows it, and an off-center nose needs one.
+Correcting only where the next station's side leans is not offered either: beside an upright station
+the surface as built has no crease but keeps the step in curvature, 88 % on the worked example,
+which §3.3 does not allow. Each alternative below makes the rate one value at every side's middle,
+removes the crease (below 0.00001° on every body built) and the step in curvature the tip causes,
+leaves each side leaving the tip exactly as set, and is an exact field with no sampling. Beside a
+rolled or leaning station a smaller step in curvature remains at the side's middles, zero at the tip
+and growing along the span; it is OQ-DES-OML108's step, the same under every alternative and with a
+tip whose sides agree, and that question removes it.
 
 Where the weight falls decides how sharply the rate changes around the tip, and so whether a cut
 near the tip stays convex. The *turn back* of a cut is the largest angle through which its direction
@@ -17217,90 +17236,85 @@ is the largest distance from the surface as built. The numbers are from the evid
 
 ![the rate a tip's derivative rises at around the tip under each alternative, swinging across the corner's piece for those that fall there; how far a cut near the tip turns back on each pointed body, with the bodies the loft refuses marked; and how far each alternative moves the surface](img/oml_layout/tip_blend.svg)
 
-1. **The mean, falling across the corner's piece.** Each quarter takes half the change
-   ($\lambda$ = ½). The weight is 1 on the half side's piece next to $x$'s middle and falls by the
-   quintic smoothstep across the corner's piece to 0, which it keeps beyond.
+1. **The mean, falling across the corner's piece.** Each quarter takes half the change ($\lambda$ =
+   ½). The weight is 1 on the half side's piece next to $x$'s middle and falls by the quintic
+   smoothstep across the corner's piece to 0, which it keeps beyond.
    *Benefits.* The degree around the body stays 15 beside the rounded rectangles; beside the circle
-   it rises from 4 to 9. It moves the surface 0.58 to 0.90 mm on the pointed tip and 0.26 to
-   0.49 mm on the blunter one.
+   it rises from 4 to 9. It moves the surface 0.58 to 0.90 mm on the pointed tip and 0.26 to 0.49 mm
+   on the blunter one.
    *Drawbacks.* The whole change is made across the corner's piece, which beside a 10 mm corner
    spans only 18.7° of the tip's circle, so the rate swings hard there (figure, panel A). On the
    pointed tip a cut near the tip turns back by 116° to 124° beside every rounded rectangle, and the
    loft refuses all nine such bodies as folding; beside the circle, whose corner's piece spans 30°,
    it turns back by 84° to 85° and builds. It tightens the cut a quarter of the way along from 0.21
    to 0.62 mm⁻¹ as built to 1.0 to 20.7 mm⁻¹, a radius as small as 0.05 mm. Beside a station with
-   square corners there is no corner's piece,
-   the weight steps from 1 to 0 at the corner, and the surface opens there by
-   1.64 mm on the pointed tip and 0.87 mm on the blunter one.
+   square corners there is no corner's piece, the weight steps from 1 to 0 at the corner, and the
+   surface opens there by 1.64 mm on the pointed tip and 0.87 mm on the blunter one.
    *Prerequisites.* None.
 2. **The whole change in one quarter.** One quarter takes the whole change ($\lambda$ = 1) and the
    other none, the weight as in alternative 1. Either the quarter beside the steeper side takes it,
-   bringing the steeper side's rate down to the shallower's, or the quarter beside the shallower side
-   takes it, bringing that rate up.
+   bringing the steeper side's rate down to the shallower's, or the quarter beside the shallower
+   side takes it, bringing that rate up.
    *Benefits.* In the steeper quarter it builds on every rounded body measured: a cut near the tip
-   turns back by 34° to 51° on the pointed tip and 4° to 19° on the blunter one, and the loft refuses
-   none. The rule decides on the geometry alone, by which side is steeper.
+   turns back by 34° to 51° on the pointed tip and 4° to 19° on the blunter one, and the loft
+   refuses none. The rule decides on the geometry alone, by which side is steeper.
    *Drawbacks.* It moves the most of the alternatives that build: 0.46 to 1.64 mm on the pointed tip
    and 0.35 to 0.97 mm on the blunter one, and it tightens the cut a quarter of the way along to
-   0.45 to 2.40 mm⁻¹. In the shallower quarter the loft refuses all twelve
-   pointed bodies, whose cuts turn back by 133° to 154°, and it moves 1.27 to 1.78 mm. Either way,
-   beside a station with square corners the surface opens by 3.29 mm on the pointed tip and 1.75 mm
-   on the blunter one.
+   0.45 to 2.40 mm⁻¹. In the shallower quarter the loft refuses all twelve pointed bodies, whose
+   cuts turn back by 133° to 154°, and it moves 1.27 to 1.78 mm. Either way, beside a station with
+   square corners the surface opens by 3.29 mm on the pointed tip and 1.75 mm on the blunter one.
    *Prerequisites.* None.
 3. **The share that moves least.** The quarter beside the steeper side takes the share λ that makes
    the surface move least, found from how far each one-quarter share moves it; the weight as in
    alternative 1.
-   *Benefits.* Of the alternatives that fall across the corner's piece it moves least: 0.38 to
-   0.81 mm on the pointed tip and 0.23 to 0.43 mm on the blunter one. The share came out at 0.47 to
-   0.77 on the pointed tip and 0.40 to 0.65 on the blunter one.
-   *Drawbacks.* The share has no closed form: it needs the two one-quarter shares built and
-   measured first, for every tip. The loft refuses five of the twelve pointed bodies as folding,
-   beside the square rolled 45°, the skew rolled 45°, and the keystone at every roll, and the cut a
-   quarter of the way along tightens to as much as 19.4 mm⁻¹. Beside a station
-   with square corners it opens as alternative 1 does.
+   *Benefits.* Of the alternatives that fall across the corner's piece it moves least: 0.38 to 0.81
+   mm on the pointed tip and 0.23 to 0.43 mm on the blunter one. The share came out at 0.47 to 0.77
+   on the pointed tip and 0.40 to 0.65 on the blunter one.
+   *Drawbacks.* The share has no closed form: it needs the two one-quarter shares built and measured
+   first, for every tip. The loft refuses five of the twelve pointed bodies as folding, beside the
+   square rolled 45°, the skew rolled 45°, and the keystone at every roll, and the cut a quarter of
+   the way along tightens to as much as 19.4 mm⁻¹. Beside a station with square corners it opens as
+   alternative 1 does.
    *Prerequisites.* A rule for finding the share, as a measurement over two builds.
-4. **The mean, close to the middle.** Each quarter takes half the change, and the weight falls across
-   the half side's piece next to $x$'s middle, so the corner's piece and everything beyond keep the
-   tip as built. A quintic smoothstep there raises the patch's degree around the body to 27, above
-   FreeCAD's limit of 25. It is not needed: since $p_y$ = 0 at the middle, the weight's second
-   derivative there does not reach the surface, and the quartic $w = (1 - t)^3(1 + 3t)$, which is 1
-   with zero slope at the middle and 0 with zero slope and curvature at the piece's other end, keeps
-   the rate and the curvature around continuous at degree 24.
-   *Benefits.* It builds on every body measured, beside rounded rectangles, the circle and
-   squares with square corners, and the loft refuses none. It moves the surface least by far: 0.03
-   to 0.14 mm on the pointed tip and 0.02 to 0.08 mm on the blunter one, and 0.03 to 0.17 mm beside
-   square corners. A cut near the tip turns back by only 3° to 9° on the pointed tip and stays convex
-   on the blunter one. Beside the rounded rectangles the tightest cut a quarter of the way along is
-   the one as built, since the corner's piece is untouched; beside the circle it rises from 0.21 to
-   0.33 to 0.45 mm⁻¹. Beside square corners the surface stays closed.
-   *Drawbacks.* The degree around the body rises from 15 to 24 beside the rounded
-   rectangles, one below FreeCAD's limit of 25, and from 4 to 8 beside the circle and 5 to 8 beside
-   square corners. The change is made within the half side's piece, which is short where a station's
-   corners use up most of its sides: 13.4°, 5.6° and 1.4° of the tip's circle beside an 80 mm square
-   with 30, 36 and 39 mm corners, against 35.7° beside the worked example's. The fall is steeper
-   there; the change stays small, since $p_y$ is small across so short a piece, but a cut near the
-   tip rolled 45° turns back by up to 19°, against 12° as built. Every such body built.
+4. **The mean, close to the middle.** Each quarter takes half the change, and the weight falls
+   across the half side's piece next to $x$'s middle, so the corner's piece and everything beyond
+   keep the tip as built. A quintic smoothstep there raises the patch's degree around the body to
+   27, above FreeCAD's limit of 25. It is not needed: since $p_y$ = 0 at the middle, the weight's
+   second derivative there does not reach the surface, and the quartic $w = (1 - t)^3(1 + 3t)$,
+   which is 1 with zero slope at the middle and 0 with zero slope and curvature at the piece's other
+   end, keeps the rate and the curvature around continuous at degree 24.
+   *Benefits.* It builds on every body measured, beside rounded rectangles, the circle and squares
+   with square corners, and the loft refuses none. It moves the surface least by far: 0.03 to 0.14
+   mm on the pointed tip and 0.02 to 0.08 mm on the blunter one, and 0.03 to 0.17 mm beside square
+   corners. A cut near the tip turns back by only 3° to 9° on the pointed tip and stays convex on
+   the blunter one. Beside the rounded rectangles the tightest cut a quarter of the way along is the
+   one as built, since the corner's piece is untouched; beside the circle it rises from 0.21 to 0.33
+   to 0.45 mm⁻¹. Beside square corners the surface stays closed.
+   *Drawbacks.* The degree around the body rises from 15 to 24 beside the rounded rectangles, one
+   below FreeCAD's limit of 25, and from 4 to 8 beside the circle and 5 to 8 beside square corners.
+   The change is made within the half side's piece, which is short where a station's corners use up
+   most of its sides: 13.4°, 5.6° and 1.4° of the tip's circle beside an 80 mm square with 30, 36
+   and 39 mm corners, against 35.7° beside the worked example's. The fall is steeper there; the
+   change stays small, since $p_y$ is small across so short a piece, but a cut near the tip rolled
+   45° turns back by up to 19°, against 12° as built. Every such body built.
    *Prerequisites.* None.
-5. **Refused.** A tip whose opposite sides differ is refused.
-   *Benefits.* No crease and no step is built.
-   *Drawbacks.* OpenVSP builds such tips, and an off-center nose needs one.
-   *Prerequisites.* None.
-
 **Recommendation**
 
 Alternative 4. It is the only alternative that builds on every body measured, including stations
 with square corners, where alternatives 1 to 3 open the surface. It moves the surface by a fifth or
 less of what the others move, keeps the cuts near the tip nearly convex, and leaves the tightest cut
 a quarter of the way along as built beside the rounded rectangles. Its cost is a degree of 24 around
-the body beside rounded rectangles, within FreeCAD's limit. Of the rest, alternative 2 in the steeper
-quarter is the only one the loft builds on every rounded body, but it moves the surface up to
-1.64 mm and opens it beside square corners; alternatives 1 and 3 are refused as folding on most
+the body beside rounded rectangles, within FreeCAD's limit. Of the rest, alternative 2 in the
+steeper quarter is the only one the loft builds on every rounded body, but it moves the surface up
+to 1.64 mm and opens it beside square corners; alternatives 1 and 3 are refused as folding on most
 pointed tips.
 
 **Evidence**
 
-*2026-12-19.* A pointed and a blunt tip were measured, each with four sides of which two opposite ones differ, 60 mm ahead of five sections at rolls of
-0°, 15° and 45° ([oml98_tip_sides.csv](../data/oml98_tip_sides.csv)), with ℓ = 60 mm and the loft as it then stood. The pointed tip's creases were:
+*2026-12-19.* A pointed and a blunt tip were measured, each with four sides of which two opposite
+ones differ, 60 mm ahead of five sections at rolls of 0°, 15° and 45°
+([oml98_tip_sides.csv](../data/oml98_tip_sides.csv)), with ℓ = 60 mm and the loft as it then stood.
+The pointed tip's creases were:
 
 | Next station | Upright: now | Rolled 15°: now | Rolled 45°: now | With the blend of opposite sides' values |
 | --- | --- | --- | --- | --- |
@@ -17309,23 +17323,25 @@ pointed tips.
 | Skewed | 0.57° | 0.25° | 2.18° | 0.0° |
 | Keystone 0.4 | 0.75° | 1.56° | 3.58° | 0.0° |
 
-A pointed tip with differing sides ahead of a keystone at an angle of −10° was built in FreeCAD with that blend, one valid closed solid. The entry of
-2026-12-29 reads larger creases on the same kinds of bodies, on the loft as it now stands; its numbers are the ones the alternatives use.
+A pointed tip with differing sides ahead of a keystone at an angle of −10° was built in FreeCAD with
+that blend, one valid closed solid. The entry of 2026-12-29 reads larger creases on the same kinds
+of bodies, on the loft as it now stands; its numbers are the ones the alternatives use.
 
-*2026-12-29.* Every alternative was built exactly on a copy of the loft, by adding the correction
-to the tip's field, on 32 bodies, and every body was built in FreeCAD from the exact patches
+*2026-12-29.* Every alternative was built exactly on a copy of the loft, by adding the correction to
+the tip's field, on 32 bodies, and every body was built in FreeCAD from the exact patches
 ([oml98_tip_blends.csv](../data/oml98_tip_blends.csv),
 [oml98_tip_blends_square_corners.csv](../data/oml98_tip_blends_square_corners.csv)). The tips are
 the worked example's pointed one, a blunter one at 60°, 60°, 70° and 50°, and one at 20° all round,
-each 60 mm ahead of an 80 mm square with 10 mm corners, an 80 mm circle, that square skewed 0.3, that
-square with a keystone of 0.4, or an 80 mm square with square corners, each rolled 0°, 15° or 45°.
-The crease is the largest angle between neighboring patches' normals along any joint, from exact
-derivatives at 25 places along the span. The step in curvature is read 1/20 of the span from the
-tip, on the two sides of each side's middle. The turn back is read at 1/16, 1/8 and 1/4 of the span,
-and the distance moved is found by projection onto the surface as built. "Refused" is the loft's own fold check.
-FreeCAD built every body beside the rounded rectangles and the circle as one valid closed solid,
-including the 34 the loft refuses; beside square corners it built the bodies as built and under
-alternative 4, and refused every body of alternatives 1 to 3, saying that the faces do not close.
+each 60 mm ahead of an 80 mm square with 10 mm corners, an 80 mm circle, that square skewed 0.3,
+that square with a keystone of 0.4, or an 80 mm square with square corners, each rolled 0°, 15° or
+45°. The crease is the largest angle between neighboring patches' normals along any joint, from
+exact derivatives at 25 places along the span. The step in curvature is read 1/20 of the span from
+the tip, on the two sides of each side's middle. The turn back is read at 1/16, 1/8 and 1/4 of the
+span, and the distance moved is found by projection onto the surface as built. "Refused" is the
+loft's own fold check. FreeCAD built every body beside the rounded rectangles and the circle as one
+valid closed solid, including the 34 the loft refuses; beside square corners it built the bodies as
+built and under alternative 4, and refused every body of alternatives 1 to 3, saying that the faces
+do not close.
 
 The first table gives the pointed tip's crease as built, and the step in the cut's curvature at the
 side's middles.
@@ -17355,8 +17371,8 @@ circle, the skew and the keystone, and gives the blunter tip's distances in its 
 | 3, the share that moves least | 0.38 to 0.81 mm | 45° to 121° | 0.62 to 19.4 mm⁻¹ | 5 of 12 | 15 (9) | 0.23 to 0.43 mm |
 | 4, mean, close to the middle | 0.03 to 0.14 mm | 3° to 9° | 0.33 to 0.62 mm⁻¹ | none | 24 (8) | 0.02 to 0.08 mm |
 
-The third table gives, beside the square with square corners, the gap each alternative opens
-between neighboring patches at the corner's joint, and the distance it moves the surface.
+The third table gives, beside the square with square corners, the gap each alternative opens between
+neighboring patches at the corner's joint, and the distance it moves the surface.
 
 | Alternative | Gap, pointed | Gap, blunter | Moved, pointed | Moved, blunter |
 | --- | --- | --- | --- | --- |
@@ -17366,15 +17382,15 @@ between neighboring patches at the corner's joint, and the distance it moves the
 | 4, mean, close to the middle | 0 | 0 | 0.08 to 0.17 mm | 0.03 to 0.08 mm |
 
 Alternative 3 opens as alternative 1 does there. The quintic weight close to the middle, measured
-first, was refused at degree 27 beside every rounded rectangle; beside the circle it built at
-degree 9 and moved the surface 0.04 to 0.18 mm. The first pass of this entry also measured a
-correction only where the next station's side leans: it is alternative 1 where it applies, and
-beside an upright station it keeps the step in curvature of 86 % to 87 %.
+first, was refused at degree 27 beside every rounded rectangle; beside the circle it built at degree
+9 and moved the surface 0.04 to 0.18 mm. The first pass of this entry also measured a correction
+only where the next station's side leans: it is alternative 1 where it applies, and beside an
+upright station it keeps the step in curvature of 86 % to 87 %.
 
 Alternative 4 was also built beside stations whose corners leave short straight sides: an 80 mm
 square with 30, 36 or 39 mm corners, behind both tips, rolled 0° or 45°
-([oml98_tip_blends_short_sides.csv](../data/oml98_tip_blends_short_sides.csv)). Every body built,
-in the loft and in FreeCAD as one valid closed solid, at degree 24, with no crease. It moved the
+([oml98_tip_blends_short_sides.csv](../data/oml98_tip_blends_short_sides.csv)). Every body built, in
+the loft and in FreeCAD as one valid closed solid, at degree 24, with no crease. It moved the
 surface 0.0001 to 0.045 mm, and a cut near the pointed tip rolled 45° turned back by 11° to 19°,
 against 12° as built.
 
