@@ -16518,6 +16518,12 @@ correction removes when it also cancels the slide the sharp points add along the
 
 **Problem**
 
+*The question.* A station sets each of its loft controls separately on its four sides, but every
+point around the section needs a single value. Between two sides the value has to change from one
+side's to the next. The rule for that change is decided for sections made of straight sides and
+circular arcs. For every other section, and for circles and points whose controls are left blank,
+what should the change be measured in?
+
 *Four sides, one value at each point.* A station sets how the surface leaves it on each of four
 sides, right, bottom, left and top: an angle, a slew, a strength and a curvature. These are the
 *loft controls*. A control may also be left *blank*, and the loft then finds its value from the
@@ -16532,36 +16538,38 @@ $$
 where $q$ counts the quarter the point is in (0 between the right side and the bottom, 1 between the
 bottom and the left, and so on, with $v_4 = v_0$), $g$ is the *quintic smoothstep*, and $x$ runs
 from 0 to 1 across the quarter. $g$ rises from 0 to 1 with zero slope and zero second derivative at
-both ends, so the change leaves no crease where it starts or stops. The question is what $x$ counts.
+both ends, so the change leaves no crease where it starts or stops. In these terms, the question is
+what $x$ counts.
 
 *What is decided.* [OQ-DES-OML11](#open-questions) decided it for sections made of straight sides
 and circular arcs: the value is constant along each straight side, and across a corner, or around a
 circle's quarter, $x$ is the arc's *own parameter* ψ (§3.3, "The controls' field", and item 7).
 FreeCAD holds a circular arc exactly as a *rational quadratic*, a ratio of two second-degree
 polynomials in a parameter that runs from 0 to 1, and ψ is that parameter. On a 90° arc its value at
-a point depends only on the direction the arc faces there. With φ the *facing angle*, the angle the outward normal has turned from the first side's
-direction (0° facing right, 90° facing down),
+a point depends only on the direction the arc faces there. With φ the *facing angle*, the angle the
+outward normal has turned from the first side's direction (0° facing right, 90° facing down),
 
 $$
 \psi(\varphi) = \frac{1}{2}\left(\frac{\tan\big((\varphi - 45°)/2\big)}{\tan 22.5°} + 1\right),
 $$
 
 so ψ = 0.341 at 30°, 0.5 at 45° and 0.659 at 60°. On a corner of another size the same holds with
-the corner's own turn in place of 90°. So on every section OQ11 covers, the decided rule can be
-restated: *each point takes the value its facing direction gives*. A straight side faces one way
+the corner's own turn in place of 90°. So on every section OQ-DES-OML11 covers, the decided rule can
+be restated: *each point takes the value its facing direction gives*. A straight side faces one way
 and so has one value; an arc takes $g(\psi(\varphi))$.
 
 *The two gaps.*
 
 1. *Sections with other curves.* The ellipse, the superellipse, the free-form types
-   (`hermite_spline`, `bezier_spline`, `polygon`), the airfoils and the general fuselage section have
-   curves that are not circular arcs. For them no rule is decided. Today the loft refuses an ellipse,
-   superellipse or free-form station whose four sides differ, set or found, and the airfoils and the
-   general fuselage section are not yet built at stations.
-2. *Blank circles and points.* OQ11 decided a circle's *set* controls. Where a circle's or a point's
-   controls are blank and are found different from side to side, the loft spreads them by the same
-   rule for now (§3.3 items 7 and 10), and that reaches degree 27 to 29 in some bodies, above the
-   limit FreeCAD can build (below).
+   (`hermite_spline`, `bezier_spline`, `polygon`), the airfoils and the general fuselage section
+   have curves that are not circular arcs. For them no rule is decided. Today the loft refuses an
+   ellipse, superellipse or free-form station whose four sides differ, set or found, and the
+   airfoils and the general fuselage section are not yet built at stations.
+2. *Blank circles and points.* A *point* is a station with no section, where the body closes.
+   OQ-DES-OML11 decided a circle's *set* controls. Where a circle's or a point's controls are blank
+   and are found different from side to side, the loft spreads them by the same rule for now (§3.3
+   items 7 and 10), and that reaches degree 27 to 29 in some bodies, above the limit FreeCAD can
+   build (below).
 
 *Degree, and why it limits the choice.* FreeCAD's surfaces are *patches*, each a ratio of two
 polynomials in two parameters, and FreeCAD builds no patch above degree 25 in either one (the
@@ -16570,12 +16578,13 @@ a patch past 25 leaves the designer no body: the loft stops with an error naming
 nothing is fitted in its place, since only airfoils at stations are fitted (§3.1). Spreading by $g$
 multiplies the degree of whatever $x$ is by 5. Where $x$ is a ratio of first-degree polynomials of
 the piece's parameter, as ψ is on a circle cut into pieces beside a rectangle, the denominator comes
-in to the fifth power and multiplies every other term of the patch. That is why a blank circle beside
-a rectangle reaches 27.
+in to the fifth power and multiplies every other term of the patch. That is why a blank circle
+beside a rectangle reaches 27.
 
 *What any answer must keep.* An answer must:
 
-- give OQ11's result wherever OQ11 decided it, or say plainly, with measurements, where it departs;
+- give OQ-DES-OML11's result wherever OQ-DES-OML11 decided it, or say plainly, with measurements,
+  where it departs;
 - add no crease to the surface, either between neighboring patches of a span or across a station;
 - give each station one value at each point, so that the station joins its two spans with the
   continuity its controls set (§3.3 item 6);
@@ -16587,42 +16596,43 @@ the bodies of the 2026-12-30 evidence below.
 
 1. *By position around the section.* OpenVSP spreads the values by its own section parameter $t$,
    which counts quarters (0 at the right side's middle, 1 at the bottom's). This makes the value
-   change along a rounded rectangle's straight sides, contrary to OQ11, and it twists a polygon's
-   flat panels by 14.4° (2026-12-19).
-2. *By the facing direction, exactly.* On curved segments other than circular arcs the outward direction is not a
-   ratio of polynomials in the curve's parameter, because it divides by the curve's speed, a square
-   root. Written with the loft's quintic stand-in for the speed it becomes one, but $g$ of it alone
-   has degree 25, before the surface's other terms multiply it.
-3. *Through the facing direction at each piece's ends and middle.* Each piece of the outline takes
-   ψ of its facing direction at its two ends and its middle, with a ratio of first-degree polynomials
+   change along a rounded rectangle's straight sides, contrary to OQ-DES-OML11, and it twists a
+   polygon's flat panels by 14.4° (2026-12-19).
+2. *By the facing direction, exactly.* On curved segments other than circular arcs the outward
+   direction is not a ratio of polynomials in the curve's parameter, because it divides by the
+   curve's speed, a square root. Written with the loft's quintic stand-in for the speed it becomes
+   one, but $g$ of it alone has degree 25, before the surface's other terms multiply it.
+3. *Through the facing direction at each piece's ends and middle.* Each piece of the outline takes ψ
+   of its facing direction at its two ends and its middle, with a ratio of first-degree polynomials
    between, the form ψ has on an arc. Where two curves meet the surface creases: 4.70° on a
    `hermite_spline` lofted to copies of itself, 2.17° on a superellipse, 0.08° to 0.12° on an
    ellipse. A station between spans that cut it differently opens by 1.1°, and a blank superellipse
    runs backward along the body, which the loft refuses.
-4. *ψ linear in each piece's own parameter.* Creases of 0.47° and 0.55° on circles, 1.05° and
-   1.14° on ellipses, 3.51° on a superellipse and 4.22° on a `hermite_spline`.
+4. *ψ linear in each piece's own parameter.* Creases of 0.47° and 0.55° on circles, 1.05° and 1.14°
+   on ellipses, 3.51° on a superellipse and 4.22° on a `hermite_spline`.
 5. *The facing direction's value at each piece's ends, with $g$ across the piece between them.* No
-   crease inside a span, but the pieces depend on how the span cuts the station, which depends on the
-   neighbor. A station between two spans that cut it differently gets two values at some points, and
-   the surface opens across it: by 3.56° on a circle between a square and a 30 mm × 60 mm rectangle,
-   4.10° on an ellipse between a square and a circle, 3.77° on a `hermite_spline` between a square and
-   an ellipse, and 2.82° on a rounded rectangle beside a spiral corner, where it also bends the
-   section to a radius of 2.1 mm.
-6. *The loft's shared parameter at a station whose controls are all set.* Where a station's
-   controls are all set, each of its two spans is laid out on its own, so the two can cut it
-   differently and give it two values: the surface opens by 0.037° across the circle between a square
-   and a 30 mm × 60 mm rectangle and by 0.116° beside a spiral corner. It also moves a set circle
-   0.054 mm off OQ11's surface, moves a corner beside a spiral corner 0.023 mm, and creases that
-   corner by 0.86°.
+   crease inside a span, but the pieces depend on how the span cuts the station, which depends on
+   the neighbor. A station between two spans that cut it differently gets two values at some points,
+   and the surface opens across it: by 3.56° on a circle between a square and a 30 mm × 60 mm
+   rectangle, 4.10° on an ellipse between a square and a circle, 3.77° on a `hermite_spline` between
+   a square and an ellipse, and 2.82° on a rounded rectangle beside a spiral corner, where it also
+   bends the section to a radius of 2.1 mm.
+6. *The loft's shared parameter at a station whose controls are all set.* Where a station's controls
+   are all set, each of its two spans is laid out on its own, so the two can cut it differently and
+   give it two values: the surface opens by 0.037° across the circle between a square and a 30 mm ×
+   60 mm rectangle and by 0.116° beside a spiral corner. It also moves a set circle 0.054 mm off
+   OQ-DES-OML11's surface, moves a corner beside a spiral corner 0.023 mm, and creases that corner
+   by 0.86°.
 
 *The construction the alternatives use.* In each construction that remains, $x$ is counted along
-each piece of the outline in that piece's own parameter. Call a *facing quarter* the stretch of outline from where it faces exactly
-one side's direction to where it faces exactly the next side's; on a symmetric section these are the
-quarters between the side middles. Its *turning part* is the facing quarter without the straight
-stretches at its ends that face a side exactly, such as a rounded rectangle's half sides. The
-construction then sets $x = \lambda$, where λ runs from 0 to 1 across the turning part:
+each piece of the outline in that piece's own parameter. Call a *facing quarter* the stretch of
+outline from where it faces exactly one side's direction to where it faces exactly the next side's;
+on a symmetric section these are the quarters between the side middles. Its *turning part* is the
+facing quarter without the straight stretches at its ends that face a side exactly, such as a
+rounded rectangle's half sides. The construction then sets $x = \lambda$, where λ runs from 0 to 1
+across the turning part:
 
-- On a circular arc, a circle's quarter or a corner, λ is the arc's own parameter ψ, as OQ11
+- On a circular arc, a circle's quarter or a corner, λ is the arc's own parameter ψ, as OQ-DES-OML11
   decided.
 - On any other curve λ is linear in the curve's own parameter: the parameter of the exact curve the
   loft holds for that segment, the cubic's $t$ for a `bezier_spline` segment, the rational
@@ -16632,10 +16642,10 @@ construction then sets $x = \lambda$, where λ runs from 0 to 1 across the turni
   the stretch keeps the value it is reached with, and its surface stays flat. A turning part made of
   straight stretches alone, a polygon's, takes ψ of each panel's facing direction.
 
-λ linear in a piece's own parameter adds no denominator, so $g(\lambda)$ is a fifth-degree polynomial
-and the patch's degree rises by at most five times the degree of the polynomial that reparameterizes
-the piece (§3.3 item 4). A facing quarter
-does not depend on the neighbors, so a station gets the same value at each point in both its spans.
+λ linear in a piece's own parameter adds no denominator, so $g(\lambda)$ is a fifth-degree
+polynomial and the patch's degree rises by at most five times the degree of the polynomial that
+reparameterizes the piece (§3.3 item 4). A facing quarter does not depend on the neighbors, so a
+station gets the same value at each point in both its spans.
 
 *A worked example* (figure, panels A and B). The superellipse here is 100 mm wide and 80 mm high,
 with exponent 3 on every side, and lies between two rounded rectangles of the same size with 15 mm
@@ -16644,15 +16654,15 @@ point is (37.0, −33.6) mm from the center and faces 58.3°, so the constructio
 there, while by its facing direction the point would take $g(\psi(58.3°)) = 0.750$. Over the quarter
 the construction reaches each value up to 16.9° of facing angle from where the facing direction
 would, and the surface's leaving direction differs by up to 5.1°. That departure is not a breach of
-OQ11, which does not cover this section, and every alternative below shares it; only ruled-out
-constructions 3 to 5 come closer to the facing direction, at the cost of the creases and openings
-listed.
+OQ-DES-OML11, which does not cover this section, and every alternative below shares it; only
+ruled-out constructions 3 to 5 come closer to the facing direction, at the cost of the creases and
+openings listed.
 
-*A second example*, in panel C, puts an 80 mm circle beside a 100 mm square with 10 mm corners. The loft
-cuts the circle's quarter into arcs of 37.6°, 14.8° and 37.6°, matched to the square's half side,
-corner and half side. At 37.6° OQ11's rule has gone $g(\psi) = 0.356$ of the way. If instead λ
-counted the loft's shared parameter, in which each piece's share is the square's length share
-(0.418, 0.164, 0.418), it would be $g(0.418) = 0.349$. The two differ by at most 0.013 in $g$
+*A second example*, in panel C, puts an 80 mm circle beside a 100 mm square with 10 mm corners. The
+loft cuts the circle's quarter into arcs of 37.6°, 14.8° and 37.6°, matched to the square's half
+side, corner and half side. At 37.6° OQ-DES-OML11's rule has gone $g(\psi) = 0.356$ of the way. If
+instead λ counted the loft's shared parameter, in which each piece's share is the square's length
+share (0.418, 0.164, 0.418), it would be $g(0.418) = 0.349$. The two differ by at most 0.013 in $g$
 around the quarter, and that difference is what decides alternatives 1 and 2 on a blank circle.
 
 ![a superellipse's quarter with where each rule puts a quarter, a half and three quarters of the change; the fraction of the change against the facing angle on it; and, on a circle beside a square, the second alternative's fraction less the first's](img/oml_layout/side_spread.svg)
@@ -16667,22 +16677,30 @@ compared on it only with each other.
 *What is affected.* The question affects every station whose four sides differ, set or found, on a
 section that is not made of straight sides and circular arcs alone, and every blank circle or point
 whose found values differ from side to side. A station whose four sides agree has nothing to spread.
-Set circles and rounded rectangles keep OQ11 under every alternative.
+Set circles and rounded rectangles keep OQ-DES-OML11 under every alternative.
 
 *Re-posed 2026-12-25: rewritten to stand alone, with both rules as formulas and a worked example of
 a flat panel. The question, the alternatives and the measurements are unchanged.*
 
 *Re-posed 2026-12-30: widened from sections without corners to every section, and to blank circles
 and points, which OQ-DES-OML77 asked about separately, since a circle has no rule of its own beyond
-OQ11's. Both earlier alternatives, by position and by the facing direction, were found to break a
-settled requirement and are now among the constructions ruled out.*
+OQ-DES-OML11's. Both earlier alternatives, by position and by the facing direction, were found to
+break a settled requirement and are now among the constructions ruled out.*
+
+*Re-posed 2027-01-01: alternative 5, refusing a station whose sides differ unless its section is
+made of straight sides and circular arcs, was withdrawn. Every OpenVSP section type must be
+supported at a station, and a station may leave its controls blank, so the construction must build
+both. The other alternatives, their numbers and the recommendation are unchanged.*
 
 **Alternatives**
 
+Refusing differing sides on a section that is not made of straight sides and circular arcs is not
+offered, since every section type must be supported and its controls may be left blank.
+
 1. **The piece's own parameter everywhere.** Every station, set or blank, spreads its values by λ as
    described above, with ψ on every arc, including blank circles and points.
-   *Benefits.* One rule for every station, and OQ11's result on every arc, set or found. No crease
-   in any body measured away from a rectangle's corner joints, except 0.067° where a
+   *Benefits.* One rule for every station, and OQ-DES-OML11's result on every arc, set or found. No
+   crease in any body measured away from a rectangle's corner joints, except 0.067° where a
    `hermite_spline`'s curvature steps at the joints between its segments. A station's values do not
    depend on its neighbors.
    *Drawbacks.* Three of the bodies measured cannot be built: today's tail with a blank 70 mm circle
@@ -16695,13 +16713,13 @@ settled requirement and are now among the constructions ruled out.*
 2. **The run's shared parameter at a station that leaves a control blank.** A station that sets all
    its controls spreads them as alternative 1 does. A station that leaves any control blank belongs
    to a *run*, the spans joined through it that the loft lays out with one shared parameter around
-   the section (§3.3); there λ counts that shared parameter across the turning part, each piece taking
-   its share of the run's parameter. One layout serves both of the station's spans, so the station
-   still has one value at each point.
+   the section (§3.3); there λ counts that shared parameter across the turning part, each piece
+   taking its share of the run's parameter. One layout serves both of the station's spans, so the
+   station still has one value at each point.
    *Benefits.* Every body measured builds, the highest at degree 24 and every blank station at 22 or
-   below (blank circles 14 to 17, blank free-form stations 10). A set station is untouched, so OQ11
-   holds exactly wherever controls are set. Which rule applies is read from the definition, not from
-   a degree count.
+   below (blank circles 14 to 17, blank free-form stations 10). A set station is untouched, so
+   OQ-DES-OML11 holds exactly wherever controls are set. Which rule applies is read from the
+   definition, not from a degree count.
    *Drawbacks.* A blank station departs from what alternative 1 would give: 0.003 mm to 0.19 mm on
    blank circles, 0.67 mm on the circle whose bottom direction is set, about 0.1 mm on blank
    free-form stations, and 3.5 mm on the point, where it is still the gentler of the two (0.70 mm⁻¹
@@ -16709,53 +16727,45 @@ settled requirement and are now among the constructions ruled out.*
    last one, moves it between the two rules.
    *Prerequisites.* As alternative 1.
 3. **Alternative 1, with alternative 2 only where alternative 1 cannot be built.** Each run is built
-   by alternative 1, and a blank station whose patches would exceed degree 25 is built by alternative 2
-   instead.
-   *Benefits.* OQ11's result at every station where it can be built; every body measured builds.
+   by alternative 1, and a blank station whose patches would exceed degree 25 is built by
+   alternative 2 instead.
+   *Benefits.* OQ-DES-OML11's result at every station where it can be built; every body measured
+   builds.
    *Drawbacks.* Which rule a blank station takes depends on the degree of the result, which an edit
-   elsewhere in the run can change: adding a station, or setting a control two stations away, can move
-   a blank circle by up to 0.67 mm although nothing at the circle itself changed. Blank stations that build keep
-   alternative 1's higher degrees, which leaves less room below 25 for other additions, such as the
-   corner patches of [OQ-DES-OML78](#open-questions)'s alternative 4 (degree 17 at a C2 station).
+   elsewhere in the run can change: adding a station, or setting a control two stations away, can
+   move a blank circle by up to 0.67 mm although nothing at the circle itself changed. Blank
+   stations that build keep alternative 1's higher degrees, which leaves less room below 25 for
+   other additions, such as the corner patches of [OQ-DES-OML78](#open-questions)'s alternative 4
+   (degree 17 at a C2 station).
    *Prerequisites.* As alternative 1.
 4. **At a station that leaves a control blank, only across the run's corners.** As alternative 2,
    except that within a turning part λ advances only along the pieces matched to the run's corners,
-   and a piece matched to a straight half side keeps its side's value.
-   On the blank ellipse, superellipse and free-form stations measured it gives the same surface as
-   alternative 2; it differs on blank circles and points.
+   and a piece matched to a straight half side keeps its side's value. On the blank ellipse,
+   superellipse and free-form stations measured it gives the same surface as alternative 2; it
+   differs on blank circles and points.
    *Benefits.* The lowest degrees: 10 to 13 for blank circles, 17 for the point.
    *Drawbacks.* The whole change happens across the corner's pieces, 14.8° of a circle's quarter
    beside the square above instead of 90°, so the surface turns faster there. It lies 0.19 mm to
    2.23 mm from alternative 1 on blank circles and 4.2 mm on the point, which it bends to 3.3 mm⁻¹
-   against 0.70 mm⁻¹ by alternative 2 (2026-12-18). On the blank circle after a square it deepens the
-   corner joints' crease from 11.6° to 12.7°.
+   against 0.70 mm⁻¹ by alternative 2 (2026-12-18). On the blank circle after a square it deepens
+   the corner joints' crease from 11.6° to 12.7°.
    *Prerequisites.* As alternative 1.
-5. **Refused, except on straight sides and arcs.** A station whose sides differ is refused unless its
-   section is made of straight sides and circular arcs alone, as today. Blank circles and points keep
-   ψ and are refused above degree 25. This refusal can be combined with alternative 2's, 3's or 4's
-   handling of blank circles and points.
-   *Benefits.* Nothing new is built, and nothing departs from OQ11.
-   *Drawbacks.* OpenVSP allows differing sides on every section, and a blank station between neighbors
-   that differ from side to side cannot be built at all on these sections: none of the four blank
-   ellipse, superellipse and free-form bodies measured here builds under it.
-   *Prerequisites.* None.
-
 **Recommendation**
 
-Alternative 2. Every body measured builds with room below the limit, set stations keep OQ11 exactly,
-and the rule a station follows is fixed by which of its controls are blank, not by a degree count that
-an edit elsewhere can change. Its departures fall only on found values, which are themselves a
-construction, and are at most 0.67 mm on circles. If agreement with OQ11's ψ on blank circles
-matters more than that predictability, alternative 3 is the choice.
+Alternative 2. Every body measured builds with room below the limit, set stations keep OQ-DES-OML11
+exactly, and the rule a station follows is fixed by which of its controls are blank, not by a degree
+count that an edit elsewhere can change. Its departures fall only on found values, which are
+themselves a construction, and are at most 0.67 mm on circles. If agreement with OQ-DES-OML11's ψ on
+blank circles matters more than that predictability, alternative 3 is the choice.
 
 This question and [OQ-DES-OML78](#open-questions) should be decided together. OQ-DES-OML78's
-alternative 4 multiplies a partly set station's tangents by a ratio that follows the same spread,
-so its degree depends on the construction chosen here. With alternative 2 it is within FreeCAD's
-limit on every section kind except beside spiral corners at a C2 station (degree 26); with
-alternative 1 it reaches degree 54 on a circle between rounded rectangles (OQ-DES-OML78,
-**Evidence**, 2027-01-01). OQ-DES-OML78's alternative 5, which it recommends, takes the ratio
-through a rational cubic weight instead, and is within the limit on every section kind with this
-question's alternative 2, at most degree 22; with alternative 1 it passes the limit.
+alternative 4 multiplies a partly set station's tangents by a ratio that follows the same spread, so
+its degree depends on the construction chosen here. With alternative 2 it is within FreeCAD's limit
+on every section kind except beside spiral corners at a C2 station (degree 26); with alternative 1
+it reaches degree 54 on a circle between rounded rectangles (OQ-DES-OML78, **Evidence**,
+2027-01-01). OQ-DES-OML78's alternative 5, which it recommends, takes the ratio through a rational
+cubic weight instead, and is within the limit on every section kind with this question's alternative
+2, at most degree 22; with alternative 1 it passes the limit.
 
 Alternative 2 also leaves a crease inside the span beside spiral corners where a station is partly
 set, which alternative 1 does not (**Evidence**, 2027-01-01). Its cause has not yet been found, and
@@ -16764,10 +16774,11 @@ it must be settled before this recommendation can stand.
 **Evidence**
 
 *2026-12-19.* A pentagon, a `hermite_spline` and a `bezier_spline`, 100 mm × 80 mm, with angles of
-5.7°, −5.7°, 11.5° and 2.9° and strengths of 0.9 to 1.2, were each lofted to a smaller copy of itself
-and to a rounded rectangle 60 mm on. Each was built by the question's two earlier alternatives: by
-position (OpenVSP's $t$), and by the facing direction at each piece's ends with $g$ between, which
-the problem above now rules out ([oml95_side_spread.csv](../data/oml95_side_spread.csv)):
+5.7°, −5.7°, 11.5° and 2.9° and strengths of 0.9 to 1.2, were each lofted to a smaller copy of
+itself and to a rounded rectangle 60 mm on. Each was built by the question's two earlier
+alternatives: by position (OpenVSP's $t$), and by the facing direction at each piece's ends with $g$
+between, which the problem above now rules out
+([oml95_side_spread.csv](../data/oml95_side_spread.csv)):
 
 | Body | By position: crease, distance from OpenVSP | By the facing direction: crease, distance from OpenVSP |
 | --- | --- | --- |
@@ -16788,20 +16799,19 @@ body says otherwise. A set station carries angles of 5.7°, −5.7°, 11.5° and
 bottom, left and top, and strengths of 1.1, 0.9, 1.2 and 1.05. A blank station follows a neighbor
 set to −8° on the top and bottom and −3° on the sides, and the blank ellipse, superellipse and
 free-form stations precede one set to −6° and −2°; the tail and nose keep their own settings. Every
-surface of alternatives 1, 2 and 4 within degree 25 is a valid closed solid in FreeCAD 1.1.3, and
-no station opens under any of them (0.0000° across it; under alternative 4 this was not measured on
-the blank bodies, where one layout serves both of a station's spans). Distances are the
-largest over the surface, computed without FreeCAD where alternative 1 is over the limit; the point
-was measured on 2026-12-18 with the same constructions
-([oml77_circle_blend.csv](../data/oml77_circle_blend.csv)).
+surface of alternatives 1, 2 and 4 within degree 25 is a valid closed solid in FreeCAD 1.1.3, and no
+station opens under any of them (0.0000° across it; under alternative 4 this was not measured on the
+blank bodies, where one layout serves both of a station's spans). Distances are the largest over the
+surface, computed without FreeCAD where alternative 1 is over the limit; the point was measured on
+2026-12-18 with the same constructions ([oml77_circle_blend.csv](../data/oml77_circle_blend.csv)).
 
 Alternatives 1, 2 and 3 are the same construction at a station whose controls are all set, and give
 these results:
 
 | Body | Degree | Largest angle between faces along the body | Leaving direction from the facing-direction rule |
 | --- | --- | --- | --- |
-| Circle between rounded rectangles; circle between a square and a 30 mm × 60 mm rectangle | 24 | 0.0000° | 0° (OQ11) |
-| Rounded rectangle between circles; beside a spiral corner | 9; 16 | 2.1° (corner joints); 0.0000° | 0° (OQ11) |
+| Circle between rounded rectangles; circle between a square and a 30 mm × 60 mm rectangle | 24 | 0.0000° | 0° (OQ-DES-OML11) |
+| Rounded rectangle between circles; beside a spiral corner | 9; 16 | 2.1° (corner joints); 0.0000° | 0° (OQ-DES-OML11) |
 | Ellipse between rounded rectangles; between a square and a circle | 14 | 0.0000° | 2.2° |
 | Superellipse between rounded rectangles | 12 | 0.0000° | 5.1° |
 | `hermite_spline` to copies of itself; between rounded rectangles; between a square and an ellipse | 13 to 15 | 0.067°; 4.9° and 3.4° (corner joints) | 4.6° to 4.7° |
@@ -16820,36 +16830,36 @@ At stations that leave their controls blank, the alternatives differ:
 | Blank ellipse; blank superellipse | 10; 12 | 10; 12, the same surface | the same as 2 |
 | Blank `hermite_spline`; blank smooth `bezier_spline` | 17 | 10, 0.096 mm; 0.093 mm | the same as 2 |
 
-Alternative 3 is alternative 1 on every row that alternative 1 builds, and alternative 2 on the three
-rows it does not build.
+Alternative 3 is alternative 1 on every row that alternative 1 builds, and alternative 2 on the
+three rows it does not build.
 
-Apart from the 0.067° at the `hermite_spline`'s joints, the surface creases along the body only at the
-rounded rectangles' corner joints, by 1.9° to 12.7°, and the alternatives differ there by at most 1.1° (alternative 4 on the first blank
-row).
+Apart from the 0.067° at the `hermite_spline`'s joints, the surface creases along the body only at
+the rounded rectangles' corner joints, by 1.9° to 12.7°, and the alternatives differ there by at
+most 1.1° (alternative 4 on the first blank row).
 
 The ruled-out constructions were built on the same bodies, and their numbers in the problem above
-come from the same file. The corner joints' crease is not the spread's: with all four sides given the
-same, smaller values, so that nothing is spread, the same bodies crease there by 0.79° to 9.3°.
+come from the same file. The corner joints' crease is not the spread's: with all four sides given
+the same, smaller values, so that nothing is spread, the same bodies crease there by 0.79° to 9.3°.
 
 *2027-01-01.* The ten bodies of [OQ-DES-OML78](#open-questions)'s 2027-01-01 evidence were built
 under each alternative here, with the middle station partly set (its top and bottom sloping 5°
 toward the axis, its sides blank) and with every control blank, and each declared C2
-([oml95_span_creases.csv](../data/oml95_span_creases.csv)). Each has three stations, with spans
-of 20 mm and 80 mm. The crease was measured as the largest angle between the surface normals on
-either side of each lengthwise joint between patches inside the after-span, a tenth, a quarter,
-half and three quarters of the way along it. Where a station is partly set, alternative 2 creases
-beside spiral corners and alternative 1 does not:
+([oml95_span_creases.csv](../data/oml95_span_creases.csv)). Each has three stations, with spans of
+20 mm and 80 mm. The crease was measured as the largest angle between the surface normals on either
+side of each lengthwise joint between patches inside the after-span, a tenth, a quarter, half and
+three quarters of the way along it. Where a station is partly set, alternative 2 creases beside
+spiral corners and alternative 1 does not:
 
 | Middle section, between | Alt. 1, partly set | Alt. 2, partly set | Either, all blank |
 | --- | --- | --- | --- |
 | Spiral-corner rounded rectangle, rounded rectangles | 0.0000° | 0.80° | 0.0001° |
 | Rounded rectangle, a spiral-corner station and a rounded rectangle | 0.0001° | 1.50° | 0.0001° |
 
-The crease is zero at both stations and greatest near the middle of the span. It is the same
-within 0.04° under OQ-DES-OML78's alternatives 2, 4, 5 and 6. Rounded rectangles, circles,
-ellipses and superellipses crease by no more than 0.0001° under either alternative. Free-form
-splines between rounded rectangles crease by 10° to 14° with every control blank, under either
-alternative here; that is not caused by this question's constructions.
+The crease is zero at both stations and greatest near the middle of the span. It is the same within
+0.04° under OQ-DES-OML78's alternatives 2, 4, 5 and 6. Rounded rectangles, circles, ellipses and
+superellipses crease by no more than 0.0001° under either alternative. Free-form splines between
+rounded rectangles crease by 10° to 14° with every control blank, under either alternative here;
+that is not caused by this question's constructions.
 
 ### OQ-DES-OML96 — How a round, edge or sharp cap is built where the body does not leave straight or the section is not mirrored — OPEN
 
