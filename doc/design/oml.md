@@ -16865,46 +16865,65 @@ that is not caused by this question's constructions.
 
 **Problem**
 
-*Caps.* A body's end can be closed by a *cap*, a surface beyond the last station that joins the top
-of the end section to its bottom. OpenVSP offers a *round* cap, which joins each pair of points by a
-circular arc; a *sharp* cap, curves that leave the body smoothly and close in a ridge; and an *edge*
-cap, straight lines to a ridge. A round or sharp cap is meant to continue the body without a crease.
+*The question.* How should FreeCAD build a round, edge or sharp cap on an end that the body leaves
+at an angle or with a slew, or whose section is not mirrored top to bottom? The construction decided
+earlier creases such caps, and cannot build an unmirrored one at all.
+
+*Stations and caps.* The OML is defined by *stations*, cross-sections at places along the body, and
+the surface through them. A body's end can be closed by a *cap*, a surface beyond the last station
+that joins the top of the end section to its bottom. OpenVSP offers three caps that stand out from
+the end:
+
+- a *round* cap, which joins each pair of points by a circular arc;
+- a *sharp* cap, which joins them by curves that leave the body smoothly and close in a ridge;
+- an *edge* cap, which joins them by straight lines to a ridge.
+
+The body may leave the end station at an *angle* to its axis, or with a *slew*, a sideways turn of
+that direction along the section's outline. A round or sharp cap is meant to continue the body
+without a crease.
 
 *The round cap's profile, written out.* A pair of points a distance $c$ apart, which the body leaves
 at the angle α to the line between them (α = 90° where the body leaves straight), is joined by the
-arc tangent to the body's direction at both. That arc has central angle 2α and radius
-$r = c/(2\sin\alpha)$. It is drawn as two cubic curves, each covering half of it, whose *handles*,
-the lengths along which each leaves its end, are
+arc tangent to the body's direction at both. That arc has central angle 2α and radius $r =
+c/(2\sin\alpha)$. It is drawn as two cubic curves, each covering half of it, whose *handles*, the
+lengths along which each leaves its end, are, by the rule OpenVSP's own cap uses (§3.8, "OpenVSP's
+end caps"),
 
 $$
 h = k\,\tan\frac{\alpha}{4}\,\frac{c}{2\sin\alpha}, \qquad k = 1.332441 .
 $$
 
-On an 80 mm end, $h$ = 22.1 mm (0.276 $c$) where the body leaves straight, and 19.7 mm (0.246 $c$)
-where it leaves at −10° (α = 80°).
+$k$ is the constant that makes the cubic's largest error from the circle least. On an end 80 mm
+tall, the height of the bodies measured below, the handle is 22.1 mm (0.276 $c$) where the body
+leaves straight, and 19.7 mm (0.246 $c$) where it leaves at −10° (α = 80°).
 
 *What was decided, and where it fails.* The construction decided in OQ-DES-OML23 applies this to the
 end section's *control points*, the points that shape its curve, not to the curve itself. It takes
-them in pairs, one of the bottom and the mirrored one of the top, joins each pair by its profile, and
-lets the cap between them follow the control points. It was measured on sections mirrored top to
-bottom, on bodies that leave the end straight along the axis. Outside those it has three faults.
-On the rounded rectangle measured:
+them in pairs, one of the bottom and the mirrored one of the top, joins each pair by its profile,
+and lets the cap between them follow the control points. Each pair makes one *column* of the cap's
+patch, one line of control points from the bottom to the top. It was measured on sections mirrored
+top to bottom, on bodies that leave the end straight along the axis. Outside those it has three
+faults. On the rounded rectangle measured:
 
 - **Where the cap meets the body.** Each control point's profile starts along the body's direction,
-  but the points of the curve between them start along a blend of their neighbors' directions,
-  which is not the body's own once the direction changes around the section. A crease is left: up
-  to 0.4° at an angle of 30°, and 2.3° at a slew of 20°.
+  but the points of the curve between them start along a blend of their neighbors' directions, which
+  is not the body's own once the direction changes around the section. A crease is left: up to 0.4°
+  at an angle of 30°, and 2.3° at a slew of 20°.
 - **Within the cap.** Control points on the two sides of a *joint*, where a side meets a corner, are
   treated separately, while the body's direction there changes its rate abruptly. So the cap has a
   crease along each joint: 1.9° at an angle of 10°, 14.7° at 30°, and 26° at a slew of 20°, and 42°
   there with uneven corners.
 - **On a section not mirrored top to bottom** (a keystone, a skew, uneven corners, most free-form
-  sections, a cambered airfoil), no rule is set for pairing control points of different weight.
-  Such a cap is refused.
+  sections, a cambered airfoil), no rule is set for pairing control points of different *weight*,
+  the factor by which a rational curve's control point pulls the curve toward it. Such a cap is
+  refused today.
+
+*Degree.* FreeCAD's surfaces are patches, each a ratio of polynomials in two parameters, and it
+builds no patch whose polynomials exceed degree 25 in either one (§3.3).
 
 *What alternative 2 changes.* It applies the profile at every point of the curve: the starting
-direction is the body's own there, and the handle is the formula above with that point's own $c$
-and α, so it changes smoothly around the section. Where the body leaves straight and the section is
+direction is the body's own there, and the handle is the formula above with that point's own $c$ and
+α, so it changes smoothly around the section. Where the body leaves straight and the section is
 mirrored, every point has α = 90° and the same factor 0.276, which is the decided cap.
 
 ![lines around a round cap, as decided and with handles that vary smoothly](img/oml_layout/cap_joints.svg)
@@ -16916,34 +16935,54 @@ straight. Today's nose and tail have flat ends.
 handle written out with an example, and why each fault arises. The question, the alternatives and
 the measurements are unchanged.*
 
+*Re-posed 2027-01-01: alternative 3, refusing such caps outside mirrored sections on bodies that
+leave straight, was withdrawn. The definition allows these caps and the construction must build
+every body the definition allows. The other alternatives, their numbers and the recommendation are
+unchanged.*
+
 **Alternatives**
 
-1. **As decided, column by column, with the pair's weights multiplied together** so that unmirrored sections build.
-   *Benefits.* The least change. The degree is low, 1 to 18, except on a circle whose four sides differ: 42, over FreeCAD's limit of 25.
-   *Drawbacks.* All the creases above remain, and an unmirrored section has some of 0.4° to 1.7° even where the body leaves straight.
-   *Prerequisites.* None.
-2. **Handles that vary smoothly around the section.** At every point, not only at control points, the cap starts exactly along the body's
-   direction, and the length of its *handle* (how far it follows that direction) is the distance across the section there times a factor that changes smoothly from
-   joint to joint. The bottom and top halves are matched to each other as the loft matches two stations (§3.3 items 1 and 4).
-   *Benefits.* No crease where the cap meets the body and none along its joints, 0.003° at most, in eight of the nine sections measured. A `bezier_spline` keeps 0.5° to 1.0° (below). One rule for mirrored and unmirrored
-   sections. Where the body leaves straight and the section is mirrored, it is the decided cap to 0.000 mm.
-   *Drawbacks.* Degree 2 to 19 around the body, against a limit of 25. Where the end is angled or slewed the cap moves, by up to 1.3 mm on a 100 mm body. The corrections do not apply to a spiral corner, whose outline has no jump in curvature to correct.
-   *Prerequisites.* The body's own direction must not have creases at the joints: OQ-DES-OML93's correction for a
-   slew, OQ-DES-OML76's for an angle. Without them the cap continues the body's creases.
-3. **Refused** outside mirrored sections on bodies that leave straight.
-   *Benefits.* No creased cap is built.
-   *Drawbacks.* OpenVSP builds them all.
-   *Prerequisites.* None.
+Refusing these caps is not offered, since the definition allows them.
 
+1. **As decided, column by column, with the pair's weights multiplied together** so that unmirrored
+   sections build.
+   *Benefits.* The least change. The degree is low, 1 to 18, except on a circle whose four sides
+   differ: 42, over FreeCAD's limit of 25.
+   *Drawbacks.* All the creases above remain, and an unmirrored section has some of 0.4° to 1.7°
+   even where the body leaves straight.
+   *Prerequisites.* None.
+2. **Handles that vary smoothly around the section.** At every point, not only at control points,
+   the cap starts exactly along the body's direction, and the length of its *handle* (how far it
+   follows that direction) is the distance across the section there times a factor that changes
+   smoothly from joint to joint. The bottom and top halves are matched to each other as the loft
+   matches two stations (§3.3 items 1 and 4).
+   *Benefits.* No crease where the cap meets the body and none along its joints, 0.003° at most, in
+   eight of the nine sections measured. A `bezier_spline` keeps 0.5° to 1.0° (below). One rule for
+   mirrored and unmirrored sections. Where the body leaves straight and the section is mirrored, it
+   is the decided cap to 0.000 mm.
+   *Drawbacks.* Degree 2 to 19 around the body, against a limit of 25. Where the end is angled or
+   slewed the cap moves, by up to 1.3 mm on a 100 mm body. The corrections do not apply to a spiral
+   corner, whose outline has no jump in curvature to correct.
+   *Prerequisites.* The body's own direction must not have creases at the joints: OQ-DES-OML93's
+   correction for a slew, OQ-DES-OML76's for an angle. Without them the cap continues the body's
+   creases.
 **Recommendation**
 
-Alternative 2. A round cap is chosen for having no crease, and only this construction gives that on every kind of section but one, where it leaves 1° at most.
-Its distance from OpenVSP's cap is about the same as alternative 1's.
+Alternative 2. A round cap is chosen for having no crease, and only this construction gives that on
+every kind of section but one, where it leaves 1° at most. Its distance from OpenVSP's cap is about
+the same as alternative 1's.
+
+The 0.5° to 1.0° it leaves along the joints of a `bezier_spline` cap is still a crease, which §3.3
+does not allow. Its cause is that the section's two halves' points do not correspond, as between two
+free-form stations. That must be settled before this recommendation can stand for free-form
+sections.
 
 **Evidence**
 
-*2026-12-19.* Round and sharp caps on nine sections at angles of −10° and −30°, slews of 10° and 20°, and sides that differ, with the body's corrections of OQ-DES-OML76 and OQ-DES-OML93 in alternative 2
-([oml96_cap_construction.csv](../data/oml96_cap_construction.csv)). Round caps on a 100 mm × 80 mm end:
+*2026-12-19.* Round and sharp caps on nine sections at angles of −10° and −30°, slews of 10° and
+20°, and sides that differ, with the body's corrections of OQ-DES-OML76 and OQ-DES-OML93 in
+alternative 2 ([oml96_cap_construction.csv](../data/oml96_cap_construction.csv)). Round caps on a
+100 mm × 80 mm end:
 
 | End section, and how the body leaves | 1: crease at the rim, along joints; OpenVSP | 2: crease at the rim, along joints; OpenVSP |
 | --- | --- | --- |
@@ -16954,9 +16993,11 @@ Its distance from OpenVSP's cap is about the same as alternative 1's.
 | Skew, straight | 0°, 1.7°; 0.73 mm | 0°, 0.000°; 0.77 mm |
 | 80 mm circle, slew 10° | 0.77°, 1.2°; 0.67 mm | 0°, 0.000°; 0.67 mm |
 
-On a `hermite_spline` the joints have 0.001° at most with alternative 2, against up to 2.9° with alternative 1. On the `bezier_spline` measured they keep 0.5° to 1.0°,
-against up to 25°: its two halves' points do not correspond, as between two free-form stations (§3.3). On a `polygon` the only creases are its own vertices.
-Round, sharp and edge caps on five sections, 57 bodies in all, were built in FreeCAD, each one valid closed solid.
+On a `hermite_spline` the joints have 0.001° at most with alternative 2, against up to 2.9° with
+alternative 1. On the `bezier_spline` measured they keep 0.5° to 1.0°, against up to 25°: its two
+halves' points do not correspond, as between two free-form stations (§3.3). On a `polygon` the only
+creases are its own vertices. Round, sharp and edge caps on five sections, 57 bodies in all, were
+built in FreeCAD, each one valid closed solid.
 
 ### OQ-DES-OML97 — How a spiral corner is laid out beside a free-form station — OPEN
 
