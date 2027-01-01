@@ -15580,106 +15580,152 @@ curvature blank.
 
 **Problem**
 
+*The question.* When a body's end is closed by a round, edge or sharp cap, and the export to
+OpenVSP adds stations to the span beside it, how should the export write that span so that
+OpenVSP's cap lies within the limits of FreeCAD's? As written today, OpenVSP starts the cap in a
+slightly wrong direction, and a small error in direction moves the cap by much more than the limit.
+
+*Stations, spans and the two surfaces.* The OML is defined by *stations*, cross-sections at places
+along the body. A *span* is the part of the body between two neighboring stations. FreeCAD builds
+the surface through the stations exactly, and OpenVSP builds its own from the same stations. The
+*equivalence check* (§6) requires the two to agree within 0.1 % of the body's size in distance, which
+is 0.1 mm on today's bodies of about 100 mm, and within 3° in direction. Both limits are in the table
+of §6.
+
 *Caps.* A body's end can be closed by a *cap*, a surface beyond the last station that joins each
 point of the top half of the end section to the matching point of the bottom half. OpenVSP offers
-three that stand out from the end:
-- an *edge* cap, straight lines to a ridge;
-- a *sharp* cap, curves that leave the body smoothly and close in a ridge;
+three caps that stand out from the end:
+
+- an *edge* cap, which joins each pair by straight lines to a ridge;
+- a *sharp* cap, which joins them by curves that leave the body smoothly and close in a ridge;
 - a *round* cap, which joins each pair by a circular arc that leaves both points smoothly.
 
-The definition names the cap, FreeCAD builds it by OpenVSP's own recipe (§3.8, "OpenVSP's end caps"), and the export writes
-its name, so that OpenVSP builds its own. The two must agree within 0.1 % of the body's size (0.1 mm
-on today's bodies) and within 3° in direction.
+The definition names the cap. FreeCAD builds it by OpenVSP's own recipe (§3.8, "OpenVSP's end
+caps"), and the export writes only its name, so that OpenVSP builds its own.
 
-*Why the end's direction matters so much.* Every cap starts off in the direction $\hat{\mathbf{t}}$ in
-which the body's surface leaves the end station. OpenVSP takes that direction from its own surface,
-so any difference there is carried outward along the whole cap. For a round cap the effect can be
-written down. The arc joins two points a chord $c$ apart, leaving each at the angle α to the line
-between them (α = 90° where the body leaves the end straight). An arc tangent at both ends has the
-central angle 2α and the radius $c/(2\sin\alpha)$, so it stands out from the end by
+*Why the end's direction matters so much.* Every cap starts off in the direction
+$\hat{\mathbf{t}}$ in which the body's surface leaves the end station. OpenVSP takes that direction
+from its own surface, so any difference there is carried outward along the whole cap. For a round
+cap the effect can be written down. The arc joins two points a chord $c$ apart, and leaves each at
+the angle α to the line between them; α = 90° where the body leaves the end straight along its axis.
+An arc tangent to those directions at both ends has the central angle 2α and the radius
+$c/(2\sin\alpha)$, so it stands out from the end by
 
 $$
-h = \frac{c}{2}\tan\frac{\alpha}{2}, \qquad \frac{\mathrm{d}h}{\mathrm{d}\alpha} = \frac{c}{4\cos^2(\alpha/2)} .
+h = \frac{c}{2}\tan\frac{\alpha}{2}, \qquad
+\frac{\mathrm{d}h}{\mathrm{d}\alpha} = \frac{c}{4\cos^2(\alpha/2)} .
 $$
 
-*A worked example* (figure). On an end 80 mm tall ($c$ = 80 mm), a straight end has α = 90° and a
-cap 40.0 mm deep. Each degree of error in $\hat{\mathbf{t}}$ moves the cap by
-$80 / (4\cos^2 45°) \times \pi/180$ = 0.70 mm. An end the body leaves at −20° has α = 70°, a cap
-28.0 mm deep, and moves it 0.52 mm per degree. So the cap stays within 0.1 mm only if the direction
-is right to about 0.14° to 0.19°, twenty times tighter than the 3° allowed on the surface.
+*A worked example* (figure). Take an end 80 mm tall, so $c$ = 80 mm; the height is that of the
+measured bodies below. A straight end has α = 90° and a cap $40\tan 45°$ = 40.0 mm deep. Each degree
+of error in $\hat{\mathbf{t}}$ moves the cap by $80 / (4\cos^2 45°) \times \pi/180$ = 0.70 mm. An end
+the body leaves at −20°, leaning inward, has α = 70°, a cap $40\tan 35°$ = 28.0 mm deep, and moves
+it 0.52 mm per degree. So the cap stays within 0.1 mm only if the direction is right to
+0.1/0.70 = 0.14° to 0.1/0.52 = 0.19°, about twenty times tighter than the 3° allowed on the surface.
 
 ![a round cap seen from the side on an end the body leaves straight and one it leaves at −20°, starting in the body's direction; and how far the cap's depth moves for each degree of error in that direction](img/oml_layout/cap_direction.svg)
 
-*Why the export gets the direction wrong.* The export often has to add stations along the last span,
-for the span's own sake. OQ-DES-OML30 decided that a span with added stations is written with no
-*controls* at its two ends (a control sets the angle, slew, strength and curvature with which the
-surface leaves a station). OpenVSP then chooses the end direction itself, so that the surface bends
-smoothly through the added stations. It comes close to the right one only as the stations get closer
-together. With 8 stations added, a round cap on a rounded rectangle is 0.39 mm off where the body
-leaves the end straight, and 1.6 mm where it leaves at 20°.
+*Why the export gets the direction wrong.* The export often has to add stations along the last
+span, for the span's own sake, to keep OpenVSP's surface close to FreeCAD's there. A station can
+carry *controls*, which set the angle, slew, strength and curvature with which the surface leaves
+it. OQ-DES-OML30 decided that a span with added stations is written with no controls at its two
+ends. OpenVSP then chooses the end direction itself, so that the surface bends smoothly through the
+added stations, and it comes close to the right direction only as the stations get closer together.
+With 8 stations added, a round cap on a rounded rectangle is 0.39 mm off where the body leaves the
+end straight, and 1.6 mm off where it leaves at −20° (the second table of the evidence).
 
-*What is affected.* Every round, edge or sharp cap where the span beside it needs added stations. Also
-affected is a cap where the span needs none but the section's top and bottom differ: on a *keystone*
-section (wider at the bottom than the top) or one with uneven corners, OpenVSP joins other points
-than the solid does. There the cap is 0.2 mm to 1.3 mm off, until the span is written as cut sections
-whose labels are alike top and bottom (IP-OML-102). Flat ends are not affected, and today's nose and
-tail have flat ends.
+*What is affected.* The question affects every round, edge or sharp cap where the span beside it
+needs added stations. It also affects a cap where the span needs none but the section's top and
+bottom halves differ, as on a *keystone* section, wider at the bottom than the top, or one with
+uneven corners. Written as it is, with no station added, such a cap is 0.2 mm to 1.3 mm off, because
+OpenVSP joins other points than the solid does. Where the span is written as cut sections, the
+export labels their points alike top and bottom (IP-OML-102, done), and the error that remains is the
+cap's starting direction. Flat ends are not affected, and today's nose and tail have flat ends.
 
-*Re-posed 2026-12-19: widened from ends at an angle to every capped end. Caps on straight ends had been taken to agree, which had been measured only with no
-station added. Alternatives 5 and 6 were added.*
+*Re-posed 2026-12-19: widened from ends at an angle to every capped end. Caps on straight ends had
+been taken to agree, which had been measured only with no station added. Alternatives 5 and 6 were
+added.*
 
 *Re-posed 2026-12-21: rewritten to stand alone, with the caps defined, how an error in the end's
 direction moves a round cap worked out, and a figure. The question, the alternatives and the
 measurements are unchanged.*
 
+*Re-posed 2027-01-01: alternative 6 chose between alternatives 5 and 2 by whether the section is a
+circle, which is a rule by the kind of section. It now chooses by the equivalence check's result. On
+every one of the 30 ends measured it picks the same alternative as before, so its figures are
+unchanged.*
+
 **Alternatives**
 
 1. **Even spacing, more stations.**
    *Benefits.* No new rule.
-   *Drawbacks.* A round cap on a straight end is still 0.10 mm to 0.46 mm off with 16 stations, and one at 20° is not held with 24.
+   *Drawbacks.* A round cap on a straight end is still 0.10 mm to 0.46 mm off with 16 stations, and
+   one at −20° is not held with 24.
    *Prerequisites.* None.
-2. **Stations gently crowded toward the capped end.** The last gap is about a third of the average one.
-   *Benefits.* With 16 stations it holds the caps on a straight end (0.007 mm to 0.093 mm; a round or sharp cap on uneven corners 0.120 mm and 0.102 mm) and
-   on a circle at 10° (at most 0.081 mm). On an angled rounded rectangle it is the closest of those that keep the cap, or within 0.1 mm of it: 0.14 mm to 0.29 mm at 10° and 0.23 mm to 0.38 mm at 20°.
-   *Drawbacks.* It needs about 16 stations where the span may need 4. At 20° it holds no cap. It cannot be crowded much further: OpenVSP
-   spaces stations equally in its own parameter, so a very short last gap makes its surface run past the end and back, and the cap then
-   starts backward, 28 mm off.
+2. **Stations gently crowded toward the capped end.** The last gap is about a third of the average
+   one.
+   *Benefits.* With 16 stations it holds the caps on a straight end, at 0.007 mm to 0.093 mm, except
+   a round and a sharp cap on uneven corners at 0.120 mm and 0.102 mm. It holds them on a circle at
+   10°, at most 0.081 mm. On an angled rounded rectangle it is the closest of the alternatives that
+   keep the cap, or within 0.1 mm of the closest: 0.14 mm to 0.29 mm at 10° and 0.23 mm to 0.38 mm
+   at −20°.
+   *Drawbacks.* It needs about 16 stations where the span may need 4. At −20° it holds no cap. It
+   cannot be crowded much further: OpenVSP spaces stations equally in its own parameter, so a very
+   short last gap makes its surface run past the end and back, and the cap then starts backward,
+   28 mm off.
    *Prerequisites.* None.
-3. **The cap written as stations.** The cap itself is cut by planes and written as one more span, closing to an edge.
-   *Benefits.* The closest on an angled circle's round cap: 0.010 mm and 0.7° with 8 stations in the cap.
-   *Drawbacks.* The file no longer says the body has a cap, so a designer cannot change it and an import reads a longer
-   body. On an angled rounded rectangle it is 0.54 mm off with 16 stations, since the cap's outline changes
-   abruptly where its side walls end.
+3. **The cap written as stations.** The cap itself is cut by planes and written as one more span,
+   closing to an edge.
+   *Benefits.* The closest on an angled circle's round cap: 0.010 mm and 0.7° with 8 stations in
+   the cap.
+   *Drawbacks.* The file no longer says the body has a cap, so a designer cannot change it and an
+   import reads a longer body. On an angled rounded rectangle it is 0.54 mm off with 16 stations,
+   since the cap's outline changes abruptly where its side walls end.
    *Prerequisites.* A way to cut a cap by a plane. The one used for the measurement is approximate.
-4. **Leave the cap as it is, and let the check report it,** as now. The stations are those the span needs without its cap.
+4. **Leave the cap as it is, and let the check report it,** as now. The stations are those the span
+   needs without its cap.
    *Benefits.* No more stations than the body needs.
    *Drawbacks.* Few capped ends whose span needs added stations pass the check.
    *Prerequisites.* None.
-5. **The capped end keeps its direction.** The end station is written with the definition's own angle, slew and strength, and
-   with its curvature left blank. The strength is divided by the number of pieces the added stations cut the span into, since it says how far the surface runs
-   per piece. The added stations still have no controls.
-   *Benefits.* The cap no longer depends on the number or spacing of the stations. It holds every cap measured on a
-   straight end, at most 0.093 mm and 2.3°, and every cap on a circle at 10°, at most 0.080 mm. On a circle at 20° a round cap is within 0.048 mm, and an edge and a sharp cap are just over the limit, at 0.102 mm and 0.107 mm. With a slew of 10° an edge or sharp cap is within 0.077 mm. On all of these the span is
-   as close as with blank ends, or closer.
-   *Drawbacks.* One exception to OQ-DES-OML30's rule. On an angled rounded rectangle it is worse than alternative 2: 0.5 mm to 1.5 mm at 10° and 1.6 mm to 2.0 mm at 20°, since
-   the direction OpenVSP spreads around the corners from the four sides is not the solid's there. The span suffers too, up to 6.6° at 20°.
+5. **The capped end keeps its direction.** The end station is written with the definition's own
+   angle, slew and strength, and with its curvature left blank. The strength is divided by the number
+   of pieces the added stations cut the span into, since it says how far the surface runs per piece.
+   The added stations still have no controls.
+   *Benefits.* The cap no longer depends on the number or spacing of the stations. It holds every cap
+   measured on a straight end, at most 0.093 mm and 2.3° off, and every cap on a circle at 10°, at
+   most 0.080 mm. On a circle at −20° a round cap is within 0.048 mm, and an edge and a sharp cap are
+   just over the limit, at 0.102 mm and 0.107 mm. With a slew of 10° an edge or sharp cap is within
+   0.077 mm. On all of these the span is as close as with blank ends, or closer.
+   *Drawbacks.* One exception to OQ-DES-OML30's rule. On an angled rounded rectangle it is worse than
+   alternative 2: 0.5 mm to 1.5 mm off at 10° and 1.6 mm to 2.0 mm at −20°. There the direction
+   OpenVSP spreads around the corners from the four sides is not the solid's. The span suffers too,
+   up to 6.6° off at −20°.
    *Prerequisites.* None.
-6. **Alternative 5 where the body leaves the end straight or the section is a circle, alternative 2 elsewhere.**
-   *Benefits.* On every end measured it is the closest of those that keep the cap in the file, or within 0.1 mm of it.
-   *Drawbacks.* Two rules. No cap on an angled rounded rectangle is held either way, nor is a round cap on a circle that the body leaves with a slew of 10°, 0.70 mm.
+6. **Alternative 5, and alternative 2 where the check fails it.** The capped end is written as in
+   alternative 5 and checked. Where the check fails, it is written again as in alternative 2 and
+   checked, and the export keeps whichever of the two lies closer to the solid.
+   *Benefits.* On every end measured it is the closest of the alternatives that keep the cap in the
+   file, or within 0.1 mm of the closest. It picks alternative 5 on all the straight ends and on the
+   circles, and alternative 2 on the angled rounded rectangles, by the result rather than by the
+   kind of section.
+   *Drawbacks.* Two rules, and a second export and check wherever the first fails. No cap on an
+   angled rounded rectangle is held either way, nor is a round cap on a circle that the body leaves
+   with a slew of 10° (0.70 mm off).
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 6. Its first half removes the error on straight ends at no cost in stations, and they are the usual case. For the second half the answer is less certain:
-no alternative holds a cap on a rounded rectangle that the body leaves at an angle, and those figures should be measured again
-once OQ-DES-OML96 has decided how such a cap is built. If only one rule is wanted, alternative 5.
+Alternative 6. Its first rule removes the error on straight ends at no cost in stations, and
+straight ends are the usual case. Its fallback is less certain: no alternative holds a cap on a
+rounded rectangle that the body leaves at an angle, and those figures should be measured again once
+OQ-DES-OML96 has decided how such a cap is built. If only one rule is wanted, alternative 5.
 
 **Evidence**
 
-*2026-12-19.* One-span bodies 50 mm long and about 100 mm × 80 mm, capped at an end whose four sides have an angle of
-−20°, were exported each way, built in OpenVSP 3.50.5 and measured with the equivalence check
-([oml90_angled_caps.csv](../data/oml90_angled_caps.csv)). Distance and angle on the cap:
+*2026-12-19.* One-span bodies 50 mm long and about 100 mm × 80 mm, capped at an end whose four sides
+have an angle of −20°, were exported each way, built in OpenVSP 3.50.5 and measured with the
+equivalence check ([oml90_angled_caps.csv](../data/oml90_angled_caps.csv)). The table gives the
+distance and angle on the cap.
 
 | Cap and end section | 1, even, 8 | 2, gently crowded, 16 | 3, as stations, 8 |
 | --- | --- | --- | --- |
@@ -15689,11 +15735,14 @@ once OQ-DES-OML96 has decided how such a cap is built. If only one rule is wante
 | Edge, circle | not measured | 0.142 mm, 65° | not measured |
 | Sharp and edge, rounded rectangle | not measured | 0.726 mm, 71° and 90° | not measured |
 
-Tripling the points on each section left the rounded rectangle's 0.185 mm unchanged, so it does not come
-from how the sections are written.
+Tripling the points on each section left the rounded rectangle's 0.185 mm unchanged, so it does not
+come from how the sections are written.
 
-*2026-12-19.* Every alternative that keeps the cap was then measured on straight ends and, with a body that tapers more, on angled ones
-([oml90_capped_end_direction.csv](../data/oml90_capped_end_direction.csv)). The span is 60 mm long on the straight ends and 50 mm on the angled ones. Largest distance on a round cap, in mm:
+*2026-12-19.* Every alternative that keeps the cap was then measured on straight ends and, with a
+body that tapers more, on angled ones
+([oml90_capped_end_direction.csv](../data/oml90_capped_end_direction.csv)). The span is 60 mm long
+on the straight ends and 50 mm on the angled ones. The table gives the largest distance on a round
+cap, in millimeters.
 
 | End section, direction | None added | 1, even, 8 | 1, even, 16 | 2, gently crowded, 16 | 5, direction kept, 8 and 16 |
 | --- | --- | --- | --- | --- | --- |
@@ -15708,20 +15757,36 @@ from how the sections are written.
 | Rounded rectangle, 10° | 1.001 | 0.365 | 0.207 | 0.142 | 1.469 |
 | Rounded rectangle, −20° | 1.147 | 1.614 | 0.590 | 0.231 | 1.600 |
 
-Edge and sharp caps on straight ends show the same order, at most 0.090 mm and 2.0° with the direction kept.
+Edge and sharp caps on straight ends show the same order, at most 0.090 mm and 2.0° off with the
+direction kept.
 
-The curvature is left blank because writing it gains nothing. The cap is the same to 0.0001 mm in every case, since it starts from the direction alone, and on a rounded
-rectangle at −20° the span beside it becomes 0.25 mm and 7.9° off with 8 stations, against 0.067 mm and 2.7° with the curvature blank.
+The curvature is left blank because writing it gains nothing. The cap is the same to 0.0001 mm in
+every case, since it starts from the direction alone. On a rounded rectangle at −20°, the span beside
+it becomes 0.25 mm and 7.9° off with 8 stations, against 0.067 mm and 2.7° with the curvature blank.
 
-Where the body leaves a circle with a slew of 10°, a round cap is not held either way, and
-even stations with blank ends get worse with their number. It is 0.67 mm off with no station added, so the difference is in the cap itself. Edge and sharp caps are held with the direction
-kept, 0.077 mm and 0.062 mm, against 0.32 mm and 0.34 mm gently crowded. A rounded rectangle with that slew could not be
-measured, since its cut sections are refused by OQ-DES-OML91.
+Where the body leaves a circle with a slew of 10°, a round cap is not held either way, and even
+stations with blank ends get worse as more are added. The cap is 0.67 mm off with no station added,
+so the difference is in the cap itself. Edge and sharp caps are held with the direction kept, at
+0.077 mm and 0.062 mm, against 0.32 mm and 0.34 mm gently crowded. A rounded rectangle with that
+slew could not be measured, since its cut sections are refused until OQ-DES-OML91 is decided.
 
-*2026-12-19.* Two things bear on these figures. The cap on an angled end is measured as now built, with creases of its own along its joints beside the corners, where the largest
-angles in the first table are; OQ-DES-OML96 asks whether it is built without them, and both tables are to be measured again if it is. And a cap on a section whose top corner is square where its bottom
-one is round, or the other way about, is 2.7 mm to 3.6 mm from OpenVSP's even where the body leaves straight, since OpenVSP pairs the two halves at equal $t$ and
-a square corner takes none. No alternative changes that; it stays reported by the check.
+*2026-12-19.* Two things bear on these figures. First, the cap on an angled end is measured as now
+built, with creases of its own along its joints beside the corners, where the largest angles in the
+first table are. OQ-DES-OML96 asks whether it should be built without them, and both tables are to
+be measured again if it is. Second, a cap on a section whose top corner is square where its bottom
+one is round, or the other way about, is 2.7 mm to 3.6 mm from OpenVSP's even where the body leaves
+straight. OpenVSP pairs the two halves at equal values of $t$, its parameter around the section,
+and a square corner takes up no length of $t$ while a round one does. No alternative changes that,
+and the check goes on reporting it.
+
+*2027-01-01.* Alternative 6's choice was worked out from the second measurement above, on all 30
+ends: 10 end sections and directions, each with a round, an edge and a sharp cap. Alternative 5
+fails the check on 9 of them: the six on angled rounded rectangles, the edge and sharp caps on a
+circle at −20°, and the round cap on a circle with a slew. On the six angled rounded rectangles
+alternative 2 is closer, at 0.14 mm to 0.38 mm against 0.49 mm to 2.00 mm, and is kept. On the other
+three alternative 5 is closer and is kept. Alternative 6 therefore writes every end as the circle
+rule it replaces did
+([oml90_capped_end_direction.csv](../data/oml90_capped_end_direction.csv)).
 
 ### OQ-DES-OML91 — Where the export puts a section's quarter points when its highest point passes a corner — OPEN
 
