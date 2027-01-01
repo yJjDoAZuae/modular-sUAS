@@ -7014,7 +7014,7 @@ judged (§6).
 | OQ-DES-OML78 | At a station that sets some sides and leaves others blank, between spans of different lengths, how are the two spans' tangents built around each corner between a set side and a blank side? | Blocking IP-OML-82 |
 | OQ-DES-OML79 | How does the export write a station that sets some sides and leaves others blank, which OpenVSP cannot hold? | Blocking IP-OML-83 |
 | OQ-DES-OML80 | What solid does a revolved cross-section make where its outline ends off the axis or crosses it? | Blocking IP-OML-85 |
-| OQ-DES-OML81 | How are the two published parts of the 6A-series' mean line joined, which are 5.9 × 10⁻⁴ of the chord apart at a lift coefficient of 1? | Blocking IP-OML-86 |
+| OQ-DES-OML81 | The two published parts of the 6A-series' mean line are 5.9 × 10⁻⁴ of the chord apart where they meet, at a lift coefficient of 1. How are they joined? | Blocking IP-OML-86 |
 | OQ-DES-OML82 | Does the definition file hold a table airfoil's coordinates, or name the coordinate file they come from? | Blocking IP-OML-50 |
 | OQ-DES-OML83 | How is a table airfoil built that OpenVSP has made thicker or thinner than its table? | Blocking IP-OML-50 |
 | OQ-DES-OML84 | How is a cambered 16-series airfoil built, whose mean line is infinitely steep at both ends? | Blocking IP-OML-88 |
@@ -14236,89 +14236,102 @@ where it crosses the axis, and each part was one valid solid. The sections are 2
 
 **Problem**
 
-*Mean lines.* A cambered airfoil is its thickness laid either side of a curve, its *mean line*. With
-$x$ the distance behind the nose and $y_c$ the line's height, both over the chord, the line's height
-is proportional to the lift coefficient $c$ the airfoil is designed for. The NACA 6A-series airfoils
-(63A, 64A and 65A) are all cambered with one line, called a = 0.8 (modified), shown in panel A of the
-figure. It is in two parts
+*The question.* The mean line NACA published for its 6A-series airfoils is made of two parts, and
+the two parts do not meet: there is a small step in height where one ends and the other begins. An
+outline cannot be built with a step in it. This question asks how the two parts are joined.
+
+*Mean lines.* A cambered airfoil is built by laying its thickness on either side of a curve called
+its *mean line*. Let $x$ be the distance behind the nose and $y_c$ the height of the mean line, both
+as fractions of the chord. The mean line's height is proportional to the lift coefficient $c$ the
+airfoil is designed for. The NACA 6A-series airfoils (63A, 64A and 65A) all use one mean line,
+called a = 0.8 (modified), shown in panel A of the figure. It has two parts
 ([naca_6series.md §2.2](../algorithms/naca_6series.md#22-the-6a-series-modified-line)):
 
-- from the nose to $x_s$, the earlier NACA line a = 0.8 (the line that carries an even load to 80 %
-  of the chord, [§2.1](../algorithms/naca_6series.md#21-uniform-load-to-x--a)) multiplied by 0.97948;
-- behind $x_s$, a straight line to the trailing edge, $y_c = 0.24521\,c\,(1 - x)$, so that the
-  airfoil's sides, which are straight there, stay straight when cambered.
+- From the nose to a point $x_s$, it is the earlier NACA line a = 0.8 multiplied by 0.97948. The
+  a = 0.8 line is the one that carries an even load over the first 80 % of the chord
+  ([§2.1](../algorithms/naca_6series.md#21-uniform-load-to-x--a)).
+- Behind $x_s$, it is a straight line to the trailing edge, $y_c = 0.24521\,c\,(1 - x)$. It is
+  straight so that the airfoil's sides, which are straight there, stay straight when the airfoil is
+  cambered.
 
-$x_s$ is where the front part's slope falls to the straight part's,
-$0.97948\,y_c'(x_s) = -0.24521\,c$, which gives $x_s$ = 0.8744 whatever $c$ is.
+The point $x_s$ is where the front part's slope has fallen to the straight part's slope,
+$0.97948\,y_c'(x_s) = -0.24521\,c$. That gives $x_s$ = 0.8744 for every value of $c$.
 
 *The defect.* NACA published the line as a table of 24 heights and slopes (Technical Note 1368,
-figure 17), and both parts match that table to its last digit. But they do not meet: at $x_s$ the
-slopes are equal and the straight part is higher by $5.9 \times 10^{-4}\,c$ of the chord (panel B).
-The table hides it, since its stations there are 5 % of the chord apart.
+figure 17), and both parts match that table to its last digit. But the two parts do not meet. At
+$x_s$ their slopes are equal, but the straight part is higher by $5.9 \times 10^{-4}\,c$ of the
+chord (panel B). The table does not show the step, because its points there are 5 % of the chord
+apart.
 
-*A worked example.* At the usual design lift coefficient of 0.2 the step is
-$0.2 \times 5.9 \times 10^{-4}$ = $1.2 \times 10^{-4}$ of the chord: 0.06 mm on a chord of 0.5 m, and
-0.12 mm at a lift coefficient of 0.4.
+*A worked example.* At the usual design lift coefficient of 0.2, the step is
+$0.2 \times 5.9 \times 10^{-4}$ = $1.2 \times 10^{-4}$ of the chord. On a chord of 0.5 m that is
+0.06 mm. At a lift coefficient of 0.4 it is 0.12 mm.
 
 ![the 6A-series' mean line over the chord at a lift coefficient of 1, and near the change-over each alternative's line less the published straight part, showing the published step](img/oml_layout/six_a_mean_line.svg)
 
-*Why it matters.* A section cannot be built with the step: its outline would have a gap on each side.
-If the points are simply joined by a smooth curve, the step becomes a bump in the curvature of both
-surfaces, which the published airfoil was not meant to have. This affects every cambered 6A airfoil.
-An uncambered 6A airfoil, and every airfoil of the 63- to 67-series, is not affected. Until this is
-decided, a cambered 6A airfoil is refused when it is built.
+*Why it matters.* A section cannot be built with the step, because its outline would have a gap on
+each side. If the points are simply joined by a smooth curve, the step becomes a bump in the
+curvature of both surfaces, which the published airfoil was not meant to have. This affects every
+cambered 6A airfoil. An uncambered 6A airfoil is not affected, and neither is any airfoil of the
+63- to 67-series. Until this is decided, building a cambered 6A airfoil is refused.
 
 *Re-posed 2026-12-21: rewritten to stand alone, with the line's two parts as formulas, each
 alternative's construction written out, a worked example and a figure. The question, the
 alternatives and the measurements are unchanged.*
 
+*Re-posed 2027-01-01: the text was rewritten in plain sentences, with the question stated first
+and every term defined. The question, the alternatives and the measurements are unchanged.*
+
 **Alternatives**
 
-All values below are at a lift coefficient of 1 and scale with it.
+All values below are at a lift coefficient of 1, and they scale with it.
 
-1. **As published, smoothed by the section's own curve.** The heights are the table's everywhere, and
-   the curve through the points bridges the step.
-   *Benefits.* Every height is the published one, and it is what NASA's airfoil program (Technical
-   Memorandum 4741) does.
-   *Drawbacks.* A ripple in curvature near 87 % of the chord on both surfaces, whose shape depends
-   on how many points are taken there.
+1. **Keep the published heights, and let the section's curve bridge the step.** The heights are the
+   table's everywhere, and the curve drawn through the points passes smoothly over the step.
+   *Benefits.* Every height is the published one. NASA's airfoil program (Technical Memorandum
+   4741) does the same.
+   *Drawbacks.* Both surfaces get a ripple in curvature near 87 % of the chord, and the shape of the
+   ripple depends on how many points are taken there.
    *Prerequisites.* None.
-2. **The straight part is the tangent from the trailing edge.** The front part $f(x)$ is kept as
-   published, and the straight part is the one line through the trailing edge, $(1, 0)$, that touches
-   it: the point $x_t$ where $f(x_t) + f'(x_t)(1 - x_t) = 0$. It touches at $x_t$ = 0.8627, with a slope
-   of −0.24073, 1.8 % smaller than the published −0.24521.
-   *Benefits.* No step and no ripple, and the sides stay straight to the trailing edge. Unique:
-   nothing is chosen.
-   *Drawbacks.* Two of the 24 published heights change, those at 90 % and 95 % of the chord, by
-   $(0.24521 - 0.24073)(1 - x)$: $4.5 \times 10^{-4}$ and $2.2 \times 10^{-4}$ of the chord.
+2. **Make the straight part the tangent from the trailing edge.** The front part $f(x)$ is kept as
+   published. The straight part is replaced by the one line through the trailing edge, $(1, 0)$,
+   that touches the front part. It touches at the point $x_t$ where
+   $f(x_t) + f'(x_t)(1 - x_t) = 0$, which is $x_t$ = 0.8627. Its slope is −0.24073, 1.8 % less
+   steep than the published −0.24521.
+   *Benefits.* There is no step and no ripple, and the sides stay straight to the trailing edge.
+   The line is unique, so nothing has to be chosen.
+   *Drawbacks.* Two of the 24 published heights change, those at 90 % and 95 % of the chord. Each
+   changes by $(0.24521 - 0.24073)(1 - x)$, which is $4.5 \times 10^{-4}$ and $2.2 \times 10^{-4}$
+   of the chord.
    *Prerequisites.* None.
-3. **The straight part is as published, and the front is raised to meet it.** The height
-   $5.9 \times 10^{-4}\,x/x_s$, growing evenly from 0 at the nose to the step at $x_s$, is added to
-   the front part.
-   *Benefits.* Height is continuous and the straight part is the published one.
-   *Drawbacks.* All but the first two published heights ahead of 87 % change, by up to 5.7 × 10⁻⁴ of
-   the chord, and the slope then steps by $5.9 \times 10^{-4}/x_s$ = 6.8 × 10⁻⁴ instead, which is a
-   small crease.
+3. **Keep the straight part as published, and raise the front part to meet it.** The height
+   $5.9 \times 10^{-4}\,x/x_s$ is added to the front part. It grows evenly from 0 at the nose to the
+   size of the step at $x_s$.
+   *Benefits.* The height is continuous, and the straight part is the published one.
+   *Drawbacks.* Every published height ahead of 87 % except the first two changes, by up to
+   $5.7 \times 10^{-4}$ of the chord. The slope then steps instead, by
+   $5.9 \times 10^{-4}/x_s = 6.8 \times 10^{-4}$, which is a small crease.
    *Prerequisites.* None.
-4. **OpenVSP's line.** The front part is followed to 82 % of the chord, and a straight line,
-   $y_c = 0.2377\,(1 - x)$, runs from there to the trailing edge.
-   *Benefits.* Height is continuous, and an airfoil exported to OpenVSP has the same mean line there.
-   *Drawbacks.* The front part's slope at 82 % is −0.2106, so the slope steps by 0.027 there, a
-   crease of 1.5° on both surfaces (0.3° at a lift coefficient of 0.2). The published heights at 85 %,
-   90 % and 95 % change, by up to 7.5 × 10⁻⁴ of the chord.
+4. **Use OpenVSP's line.** The front part is followed to 82 % of the chord, and from there a
+   straight line, $y_c = 0.2377\,(1 - x)$, runs to the trailing edge.
+   *Benefits.* The height is continuous, and an airfoil exported to OpenVSP has the same mean line
+   there.
+   *Drawbacks.* The front part's slope at 82 % is −0.2106, so the slope steps by 0.027 there. That
+   is a crease of 1.5° on both surfaces, or 0.3° at a lift coefficient of 0.2. The published heights
+   at 85 %, 90 % and 95 % change, by up to $7.5 \times 10^{-4}$ of the chord.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 2. It is the only one whose surfaces have neither a step, a ripple nor a crease, and it
-moves only two published heights, each by less than the step itself. NACA's stated purpose for the line
-was a straight rear part "without causing a sharp break in the mean line", which is what it gives.
-OpenVSP's own line differs from the published one by more than any of the other three, so matching it
-is no reason to choose differently.
+Alternative 2. It is the only alternative whose surfaces have no step, no ripple and no crease, and
+it moves only two published heights, each by less than the step itself. NACA stated that the
+purpose of the line was a straight rear part "without causing a sharp break in the mean line", and
+this alternative gives exactly that. OpenVSP's own line differs from the published line by more than
+any of the other three alternatives do, so matching OpenVSP is no reason to choose differently.
 
 **Evidence**
 
-*2026-12-18.* Each line was evaluated at the 24 published stations, at a lift coefficient of 1:
+*2026-12-18.* Each line was evaluated at the 24 published points, at a lift coefficient of 1:
 
 | Line | Largest departure from the published heights, over the chord | At the change-over |
 | --- | --- | --- |
@@ -14327,10 +14340,11 @@ is no reason to choose differently.
 | Front part raised | 5.7 × 10⁻⁴, at 85 % of the chord | A step of 6.8 × 10⁻⁴ in slope |
 | OpenVSP's | 7.5 × 10⁻⁴, at 90 % of the chord | A step of 0.027 in slope, at 82 % of the chord |
 
-OpenVSP's line was read from OpenVSP 3.50.5: the mean of the two surfaces of a 64A-section 1 % thick at
-a lift coefficient of 1. It is the scaled a = 0.8 line to 82 % of the chord within 1 × 10⁻⁵, and behind
-83 % its height is 0.2377 times the distance to the trailing edge at every point read. Its largest
-distance from the published line is 9.4 × 10⁻⁴ of the chord, where that line steps at 87.4 %.
+OpenVSP's line was read from OpenVSP 3.50.5 as the mean of the two surfaces of a 64A-section 1 %
+thick, at a lift coefficient of 1. Up to 82 % of the chord it is the scaled a = 0.8 line, within
+$1 \times 10^{-5}$. Behind 83 %, its height is 0.2377 times the distance to the trailing edge at
+every point read. Its largest distance from the published line is $9.4 \times 10^{-4}$ of the
+chord, at 87.4 %, where the published line steps.
 
 ### OQ-DES-OML82 — Where a table airfoil's coordinates are held — OPEN
 
