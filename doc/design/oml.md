@@ -17895,6 +17895,11 @@ A blend that reaches exactly 1 at the aft end, where there is no surface beyond,
 
 **Problem**
 
+*The question.* When a station sets an inward angle, the loft moves each point of the section inward
+along its normal. Where the section curves more tightly than that movement has room for, the outline
+runs backward and the surface folds over itself. How should the loft build such a span so that it
+does not fold?
+
 *The angle at a station.* The body is defined by *stations*, cross-sections set at places along it,
 and the *loft* is the surface that blends one station's outline into the next. At a station the
 designer may set the *angle* θ at which the surface leaves, and its *strength* $S$, how far the
@@ -17905,15 +17910,16 @@ To leave at exactly the angle set, the loft moves each point of the section inwa
 *Why a tight curve folds.* Where the outline curves, its normals converge on the *center of
 curvature*, at a distance ρ (m), the *radius of curvature*, from the outline. Move every point of an
 arc of radius ρ inward by the same distance $k$ and it becomes an arc of radius $\rho - k$ about the
-same center: each point moves along the new outline at $1 - k/\rho$ times its old speed. Past
-$k = \rho$ that is negative: the points have passed one another, the outline runs backward for a
-short way, and the surface between the stations folds over itself.
+same center: each point moves along the new outline at $1 - k/\rho$ times its old speed. Past $k =
+\rho$ that is negative: the points have passed one another, the outline runs backward for a short
+way, and the surface between the stations folds over itself.
 
 ![a corner of radius 0.5 mm moved inward by 0.25, 0.5 and 1.0 mm: a smaller corner, a point, and an outline that runs backward](img/oml_layout/offset_past_radius.svg)
 
-*How far the loft moves the points.* Along the span the loft is quintic: with $u$ the fraction of the
-way from this station to the next (0 to 1), ℓ (m) the span's length and $\sigma$ the distance along
-the outline, the section at $u$ moves along its outline at the speed, relative to this station's,
+*How far the loft moves the points.* Along the span the loft is quintic: with $u$ the fraction of
+the way from this station to the next (0 to 1), ℓ (m) the span's length and $\sigma$ the distance
+along the outline, the section at $u$ moves along its outline at the speed, relative to this
+station's,
 
 $$
 H_0(u) + H_1(u)\,s_1 - w(u)\,\frac{\ell\,S\,\sin|\theta|}{\rho},
@@ -17921,18 +17927,18 @@ H_0(u) + H_1(u)\,s_1 - w(u)\,\frac{\ell\,S\,\sin|\theta|}{\rho},
 w(u) = u(1-u)^3(1+3u),
 $$
 
-where $H_1(u) = 10u^3 - 15u^4 + 6u^5$ and $H_0 = 1 - H_1$ blend the two stations' positions, $s_1$ is
-how fast the next station's matching point moves, and $w(u)$, at most 16/81 at a third of the way,
-carries the angle. (A term from the next station's own angle is left out; it is small near this
+where $H_1(u) = 10u^3 - 15u^4 + 6u^5$ and $H_0 = 1 - H_1$ blend the two stations' positions, $s_1$
+is how fast the next station's matching point moves, and $w(u)$, at most 16/81 at a third of the
+way, carries the angle. (A term from the next station's own angle is left out; it is small near this
 station.) The surface folds wherever this speed falls below zero. The inward move grows with the
 span's length, the strength and the sine of the angle, and folds a tight curve first.
 
-*A worked example.* A corner of 0.5 mm radius, 50 mm from the next station, at 20° inward with a
-strength of 1. Then $\ell S \sin\theta$ = 17.1 mm. At 15 % of the way, $w$ = 0.134, so the points have
-moved in 2.3 mm, more than four times the radius; the speed is $0.973 + 0.027\,s_1 - 4.57$, below zero
-unless the next station's corner moves 135 times as fast. The section there folds, as the first
-panel below shows. With a 2 mm corner the angle's term is 1.14, which still passes 0.973 unless the
-next station's corner is about six times as fast.
+*A worked example.* Take a corner of 0.5 mm radius, 50 mm from the next station, at 20° inward with
+a strength of 1. Then $\ell S \sin\theta$ = 17.1 mm. At 15 % of the way, $w$ = 0.134, so the points
+have moved in 2.3 mm, more than four times the radius; the speed is $0.973 + 0.027\,s_1 - 4.57$,
+below zero unless the next station's corner moves 135 times as fast. The section there folds, as the
+first panel below shows. With a 2 mm corner the angle's term is 1.14, which still passes 0.973
+unless the next station's corner is about six times as fast.
 
 ![a corner of 0.5 mm radius with an angle of 20 degrees inward: folded as the angle is set, eased, moved in one direction, and turned evenly as OpenVSP does](img/oml_layout/inward_fold.svg)
 
@@ -17943,61 +17949,83 @@ rounded rectangle with 0.5 mm corners; and at 20° with 2 mm corners, for an ell
 and for a NACA 2412. The outline runs backward over 0.1 to 18 mm. No body of today's folds, and
 neither does an outward angle on a section without hollows.
 
-A pointed tip folds too, where its sides leave at slews and angles so different that their directions
-pass one another. One tip, with slews of 4° to 15° (one of them the other way) and angles from −5° to
-10°, folded over the fifth of the span next to the tip. FreeCAD called it valid, and cutting off its
-front returned nothing.
+A pointed tip folds too, where its sides leave at slews and angles so different that their
+directions pass one another. One tip, with slews of 4° to 15° (one of them the other way) and angles
+from −5° to 10°, folded over the fifth of the span next to the tip. FreeCAD called it valid, and
+cutting off its front returned nothing.
 
 *Why a fold matters.* A folded solid is dangerous because FreeCAD calls it valid. Of eight such
 solids, each cut by seven boxes, six gave 2 to 7 wrong cuts with no message, one stopped FreeCAD
-altogether, and one came out right. The same four bodies without the angle came out right every time.
-The loft therefore refuses a body that folds, naming the two stations, until this is decided. OpenVSP
-does not fold on any of them.
+altogether, and one came out right. The same four bodies without the angle came out right every
+time. The loft therefore refuses a body that folds, naming the two stations, until this is decided.
+OpenVSP does not fold on any of them.
 
 *A true corner is different.* At a corner whose radius is zero, the two sides share one direction
-(§3.3, decided in OQ-DES-OML59), so a rounded rectangle with square corners leaves at any angle where
-one with corners of 0.5 mm does not.
+(§3.3, decided in OQ-DES-OML59), so a rounded rectangle with square corners leaves at any angle
+where one with corners of 0.5 mm does not.
 
 *Re-posed 2026-12-25: rewritten to stand alone, with the angle, strength, normal and radius of
 curvature defined, the speed of the section along the span written out, a worked example, and a
 figure of an outline moved past its radius. The question, the alternatives and the measurements are
 unchanged.*
 
+*Re-posed 2027-01-01: alternative 5, refusing such a body as now, was withdrawn. The definition
+allows these angles on every section, and the construction must build every body the definition
+allows. The other alternatives, their numbers and the recommendation are unchanged.*
+
 **Alternatives**
 
-1. **The inward part eased where the section is tight.** Each point still moves along its normal, by no more than its radius leaves room for, and the reduction fades out along the outline on both sides.
-   *Benefits.* Nothing folds: none of the 24 folding bodies tried did. One rule for every section.
-   *Drawbacks.* The angle set is lost where the section is tightest, by 5° to all of it, over 1.5 % to 35 % of the outline. On a rounded rectangle the corners are left standing out as ears,
-   which neither a larger radius nor a square corner has.
-   *Prerequisites.* The fitted form of the eased part, within FreeCAD's degree limit. It is of the same kind as the normal's own fit (§3.3, item 13), and has not been built.
-2. **One direction over the tight stretch.** All of the stretch moves in the one direction that gives both its ends the angle set, as the two sides of a true corner do, and the part added to do that fades out beyond its ends.
-   *Benefits.* The rule for a true corner, reached without a step as the radius goes to zero. On rounded rectangles nothing folds, the sides keep the angle set, and the corner keeps its shape.
-   *Drawbacks.* The middle of the stretch leaves at up to 16° more than the angle set. On the thin tips of ellipses and airfoils, where the normal turns by more than 90°, it moves up to 2.4 times as fast. In
-   the trial 14 of the 24 bodies still folded, none of them a rounded rectangle: beside the stretch on the other sections, and at an airfoil's blunt trailing edge.
-   *Prerequisites.* Where a tight stretch starts and ends, for a section whose curvature changes gradually.
-3. **The direction turned evenly, as OpenVSP does,** on a side that would fold. The direction turns in proportion to OpenVSP's section parameter $t$, from one side's middle to the next, instead of following the normal.
-   *Benefits.* Nothing folds, and the body is OpenVSP's, so it exports without added stations.
-   *Drawbacks.* The angle set holds only at the sides' middles. Between them it is off by up to 0.6° to 21°, on flat sides as well as at the corners. Two bodies either side of the limit differ all the way around.
-   *Prerequisites.* None.
-4. **Alternative 2 where it does not fold, and alternative 1 elsewhere.** The result decides, not the kind of section.
-   *Benefits.* Rounded corners keep their shape and their sides' angle, and nothing folds.
-   *Drawbacks.* Two rules to build, and a section whose shape is changed a little at a time steps from one to the other.
-   *Prerequisites.* Those of both.
-5. **Refused,** as now, naming the stations.
-   *Benefits.* Nothing to build, and no angle other than the one set.
-   *Drawbacks.* A thin ellipse, a NACA 0012 or a small corner cannot narrow at an ordinary angle, as they can in OpenVSP.
-   *Prerequisites.* None.
+Refusing a body that would fold, as now, is not offered, since the definition allows these angles.
 
+1. **The inward part eased where the section is tight.** Each point still moves along its normal, by
+   no more than its radius leaves room for, and the reduction fades out along the outline on both
+   sides.
+   *Benefits.* Nothing folds: none of the 24 folding bodies tried did. One rule for every section.
+   *Drawbacks.* The angle set is lost where the section is tightest, by 5° to all of it, over 1.5 %
+   to 35 % of the outline. On a rounded rectangle the corners are left standing out as ears, which
+   neither a larger radius nor a square corner has.
+   *Prerequisites.* An exact polynomial form of the eased part, within FreeCAD's degree limit, built
+   as the normal's own stand-in is (§3.3, item 13): a polynomial that matches the value and its
+   derivatives at each piece's ends, not one fitted through sampled points. It has not been built.
+2. **One direction over the tight stretch.** All of the stretch moves in the one direction that
+   gives both its ends the angle set, as the two sides of a true corner do, and the part added to do
+   that fades out beyond its ends.
+   *Benefits.* The rule for a true corner, reached without a step as the radius goes to zero. On
+   rounded rectangles nothing folds, the sides keep the angle set, and the corner keeps its shape.
+   *Drawbacks.* The middle of the stretch leaves at up to 16° more than the angle set. On the thin
+   tips of ellipses and airfoils, where the normal turns by more than 90°, it moves up to 2.4 times
+   as fast. In the trial 14 of the 24 bodies still folded, none of them a rounded rectangle: beside
+   the stretch on the other sections, and at an airfoil's blunt trailing edge.
+   *Prerequisites.* Where a tight stretch starts and ends, for a section whose curvature changes
+   gradually.
+3. **The direction turned evenly, as OpenVSP does,** on a side that would fold. The direction turns
+   in proportion to OpenVSP's section parameter $t$, from one side's middle to the next, instead of
+   following the normal.
+   *Benefits.* Nothing folds, and the body is OpenVSP's, so it exports without added stations.
+   *Drawbacks.* The angle set holds only at the sides' middles. Between them it is off by up to 0.6°
+   to 21°, on flat sides as well as at the corners. Two bodies either side of the limit differ all
+   the way around.
+   *Prerequisites.* None.
+4. **Alternative 2 where it does not fold, and alternative 1 elsewhere.** The result decides, not
+   the kind of section.
+   *Benefits.* Rounded corners keep their shape and their sides' angle, and nothing folds.
+   *Drawbacks.* Two rules to build, and a section whose shape is changed a little at a time steps
+   from one to the other.
+   *Prerequisites.* Those of both.
 **Recommendation**
 
-Alternative 4. Rounded rectangles are this project's usual section, and alternative 2 alone treats their corners as a square corner is already treated. Alternative 1 is the only one that keeps the angle set
-everywhere else on the sections alternative 2 leaves folded.
+Alternative 4. Rounded rectangles are this project's usual section, and alternative 2 alone treats
+their corners as a square corner is already treated. Alternative 1 is the only one that keeps the
+angle set everywhere else on the sections alternative 2 leaves folded.
 
 **Evidence**
 
-*2026-12-20.* Nine sections were each given inward angles of 5°, 10°, 20° and 30° in front of a 100 mm by 60 mm rounded rectangle, and 28 of the 36 bodies folded
-([oml103_folds.csv](../data/oml103_folds.csv)). Alternatives 1 and 2 were tried on the rates at which the stations' points move, in the plane of the section, not as FreeCAD surfaces. That trial leaves out the loft's weights, and
-it does not see the fold on four bodies that only just fold, so it covers 24. Alternative 3 is OpenVSP 3.50.5's own surface of each body. At 20°:
+*2026-12-20.* Nine sections were each given inward angles of 5°, 10°, 20° and 30° in front of a 100
+mm by 60 mm rounded rectangle, and 28 of the 36 bodies folded
+([oml103_folds.csv](../data/oml103_folds.csv)). Alternatives 1 and 2 were tried on the rates at
+which the stations' points move, in the plane of the section, not as FreeCAD surfaces. That trial
+leaves out the loft's weights, and it does not see the fold on four bodies that only just fold, so
+it covers 24. Alternative 3 is OpenVSP 3.50.5's own surface of each body. At 20°:
 
 | Section | Outline run backward, as set | Alternative 1: most angle lost, and outline changed | Alternative 2: outline run backward, and most angle added | Alternative 3: angle off by up to |
 | --- | --- | --- | --- | --- |
@@ -18007,21 +18035,24 @@ it does not see the fold on four bodies that only just fold, so it covers 24. Al
 | Rounded rectangle, 0.5 mm corners | 4.9 mm | 12°, 10 % | none, 7° | 5° |
 | NACA 0012 | 5.3 mm | 26°, 10 % | 4.6 mm, 8° | 14° |
 
-*2026-12-20.* Four of the sections, at 0°, 10° and 20°, were built in FreeCAD 1.1.3 and cut by seven boxes ([oml103_folded_cuts.csv](../data/oml103_folded_cuts.csv)). `isValid` passed all twelve. FreeCAD's fuller check, `check(True)`,
-reported a surface crossing itself on each of the eight that fold and on none of the other four. The alternatives have not been tried on the slewed tip, where the directions and not a radius are the cause.
+*2026-12-20.* Four of the sections, at 0°, 10° and 20°, were built in FreeCAD 1.1.3 and cut by seven
+boxes ([oml103_folded_cuts.csv](../data/oml103_folded_cuts.csv)). `isValid` passed all twelve.
+FreeCAD's fuller check, `check(True)`, reported a surface crossing itself on each of the eight that
+fold and on none of the other four. The alternatives have not been tried on the slewed tip, where
+the directions and not a radius are the cause.
 
-*2026-12-28.* The same fold between two sharp points, found while measuring
-[OQ-DES-OML71](#open-questions) ([oml71_shallow_ridge.csv](../data/oml71_shallow_ridge.csv)). A
-five-sided section whose two roof panels meet at a shallow ridge, the outline turning there by τ.
-When the panels leave at angles Δθ apart, the corner where they meet moves sideways along the span,
-in proportion to the difference in the panels' slopes divided by $\sin\tau$. Where it moves farther than the panel is wide, the panel
-is used up: at τ = 2.5° with Δθ = 25°, and at τ = 1.25° with Δθ = 10° or 25°, on a section 80 mm
-wide over a 50 mm span. Built with one corner curve shared by the two panels, the roof faces turn
-inside out, and the solid passes `isValid`. Built with each panel as set, as §3.3 now builds such
-corners (decided under OQ-DES-OML71), the panel's corners cross, and FreeCAD builds a solid of 9
-faces instead of 7 without a message; the loft refuses such a span before building.
-Here, as on the slewed tip, the directions and not a radius are the cause, so a decision here needs
-to cover a panel between two sharp points as well as a tight curve.
+*2026-12-28.* The same fold was found between two sharp points while measuring
+[OQ-DES-OML71](#open-questions) ([oml71_shallow_ridge.csv](../data/oml71_shallow_ridge.csv)). The
+section is a five-sided one whose two roof panels meet at a shallow ridge, where the outline turns
+by τ. When the panels leave at angles Δθ apart, the corner where they meet moves sideways along the
+span, in proportion to the difference in the panels' slopes divided by $\sin\tau$. Where it moves
+farther than the panel is wide, the panel is used up: at τ = 2.5° with Δθ = 25°, and at τ = 1.25°
+with Δθ = 10° or 25°, on a section 80 mm wide over a 50 mm span. Built with one corner curve shared
+by the two panels, the roof faces turn inside out, and the solid passes `isValid`. Built with each
+panel as set, as §3.3 now builds such corners (decided under OQ-DES-OML71), the panel's corners
+cross, and FreeCAD builds a solid of 9 faces instead of 7 without a message; the loft refuses such a
+span before building. Here, as on the slewed tip, the directions and not a radius are the cause, so
+a decision here needs to cover a panel between two sharp points as well as a tight curve.
 
 ### OQ-DES-OML104 — Where a corner that is square at one station and round at the next becomes smooth — OPEN
 
