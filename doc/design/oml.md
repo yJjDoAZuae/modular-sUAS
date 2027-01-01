@@ -13887,8 +13887,10 @@ IP-OML-34 avoids the crease by giving both spans the same tangent on every side 
 blank sides included. That brings back the fold shown above. A middle station with its top and
 bottom set and its sides blank, between spans of 20 mm and 80 mm, folds and is refused. The
 question affects only a station that sets some sides and leaves others blank, between spans of
-different lengths. A station that is fully set, or fully blank, follows one rule all the way around,
-and today's nose and tail set every control.
+different lengths. It affects such a station whatever its section is: a rounded rectangle, a
+circle, an ellipse, a superellipse, a free-form spline, a polygon or a rounded rectangle with spiral
+corners. A station that is fully set, or fully blank, follows one rule all the way around, and
+today's nose and tail set every control.
 
 *Terms used below.* A *C2 station* is one the designer declares curvature continuous: its two spans
 must meet there with the same curvature along the body. A *C1 station* need only meet in direction.
@@ -13906,6 +13908,10 @@ measurements are unchanged.*
 
 *Re-posed 2027-01-01: the text was rewritten in plain sentences, with the question stated first
 and every term defined. The question, the alternatives and the measurements are unchanged.*
+
+*Re-posed 2027-01-01: widened from square and rounded-rectangle stations to every section kind,
+after alternative 4 was found to exceed FreeCAD's degree limit on some of them. Alternative 4's
+drawbacks and prerequisites, and the recommendation, now rest on those measurements.*
 
 **Alternatives**
 
@@ -13942,18 +13948,44 @@ and every term defined. The question, the alternatives and the measurements are 
    *Benefits.* Both decided rules hold exactly on the sides, and there is no crease. The direction
    matches across the station at every point of the corner, and at a C2 station the curvature
    matches too.
-   *Drawbacks.* The corner patches have a higher degree around: 17 at a C2 station and 12 at a C1
-   station, against 7 under alternatives 1 and 3. That leaves less room below FreeCAD's limit of 25
-   when other features raise the degree further.
-   *Prerequisites.* On a circle, the change around the section must be built as OQ-DES-OML95's
-   alternative 2, 3 or 4 says. Its alternative 1 already exceeds degree 25 on some blank circles
-   before this alternative's rise is added.
+   *Drawbacks.* Multiplying the tangent by $r$ raises the corner patches' degree around. The ratio
+   $r$ follows the quintic weight $g$, so the tangent's degree rises by 5 times the degree of the
+   map that $g$ is taken through, and at a C2 station the second derivative, multiplied by $r^2$,
+   rises by twice that. On rounded rectangles the degree around goes from 7 to 17 at a C2 station
+   and to 12 at a C1 station. On other sections it can pass FreeCAD's limit of 25 (see
+   *Prerequisites*).
+   *Prerequisites.* Whether this alternative can be built at all depends on how
+   [OQ-DES-OML95](#open-questions) spreads the side values around the section, because $g$ is taken
+   through the map that question decides. Measured on every section kind at a C2 station
+   (**Evidence**, 2027-01-01):
+   - with OQ-DES-OML95's alternative 2, every kind is within the limit except a station with spiral
+     corners, or a rounded rectangle beside one, at degree 26. A free-form spline reaches exactly
+     25, which leaves no room for anything else that raises the degree;
+   - with OQ-DES-OML95's alternative 1, a circle between rounded rectangles reaches degree 54, a
+     free-form spline 30, and a station with spiral corners 31.
+
+   At a C1 station every kind is within the limit under OQ-DES-OML95's alternative 2, at most
+   degree 21.
 
 **Recommendation**
 
-Alternative 4. It is the only alternative that keeps both decided rules and the smoothness the
-designer declared. It built every body measured except one. That body, spans of 90 mm and 10 mm,
-folds under every alternative, because the blank sides' own curves fold there.
+No alternative can be recommended yet, because the one that keeps both decided rules and the
+declared smoothness cannot be built everywhere. Alternative 4 is the only alternative that keeps
+both decided rules and has no crease. Together with OQ-DES-OML95's alternative 2 it builds every
+section kind measured at a C1 station. At a C2 station it builds every kind except beside spiral
+corners, where it needs degree 26. It can only be chosen together with OQ-DES-OML95's
+alternative 2, so the two questions should be decided together.
+
+Before a recommendation can be made, one more construction must be measured: alternative 4 with
+$r$ following a lower-degree weight than $g$. With a cubic weight, $3\lambda^2 - 2\lambda^3$ in
+the same map, the degree stays at or below 22 on every section kind, and there is still no crease
+(**Evidence**, 2027-01-01). The cost is that $r$'s second derivative around the section jumps at
+each end of the change. That makes the surface's curvature around the section jump along the
+lengthwise lines leaving those points. How large that jump is has not yet been measured reliably, so
+the cubic weight is not posed as an alternative here.
+
+The body with spans of 90 mm and 10 mm folds under every alternative, because the blank sides' own
+curves fold there.
 
 **Evidence**
 
@@ -13979,6 +14011,41 @@ under each alternative: spans of 30 and 60 mm, 20 and 80 mm, 10 and 90 mm, and 2
 curvature of 0.5. Every one that does not fold is a single valid closed solid, and alternative 4's
 are free of creases to 0.0000015°. In two runs of four stations on today's tail, each with one
 station partly set, alternative 4's largest degree around was again 17.
+
+*2027-01-01.* Alternatives 2 and 4 were measured on every section kind, with each of
+OQ-DES-OML95's alternatives 1 and 2 ([oml78_section_kinds.csv](../data/oml78_section_kinds.csv)).
+Each body has three stations, with spans of 20 mm and 80 mm. The middle station sets its top and
+bottom sloping 5° toward the axis, with strength 1 and curvature 0, and leaves its sides blank. The
+end stations are wholly blank. The middle section is 100 mm by 80 mm (a circle is 80 mm across),
+and its neighbors are 1.1 and 0.9 times its size. The table gives the largest degree around, at a
+C2 middle station; a value above 25 cannot be built in FreeCAD:
+
+| Middle section, between | Alt. 2, with OQ95 alt. 2 | Alt. 4, with OQ95 alt. 1 | Alt. 4, with OQ95 alt. 2 | Alt. 4, cubic $r$, with OQ95 alt. 2 |
+| --- | --- | --- | --- | --- |
+| Rounded rectangle, rounded rectangles | 7 | 17 | 17 | 13 |
+| Circle, circles | 7 | 17 | 17 | 13 |
+| Circle, rounded rectangles | 14 | 54 | 24 | 20 |
+| Ellipse, rounded rectangles | 14 | 24 | 24 | 20 |
+| Superellipse, rounded rectangles | 12 | 22 | 22 | 18 |
+| `hermite_spline`, rounded rectangles | 15 | 30 | 25 | 21 |
+| Smooth `bezier_spline`, rounded rectangles | 15 | 30 | 25 | 21 |
+| Polygon, rounded rectangles | 8 | 11 | 8 | 8 |
+| Spiral-corner rounded rectangle, rounded rectangles | 16 | 31 | 26 | 22 |
+| Rounded rectangle, a spiral-corner station and a rounded rectangle | 16 | 26 | 26 | 22 |
+
+At a C1 middle station, with OQ-DES-OML95's alternative 2, each of alternative 4's degrees is 5
+lower, at most 21; the polygon's stays 8. With OQ-DES-OML95's alternative 1 it is 39 on the circle
+between rounded rectangles and 26 beside spiral corners. Under alternative 4, with either weight, no body creases across the
+station, to 0.0001°. Under alternative 2 the crease is 1.5° between circles, 2.5° between rounded
+rectangles and 5.9° to 12.2° where the middle section differs from its neighbors. Alternatives 1 and
+3 were not rebuilt on these sections. Each changes only the length of the set tangents, not the
+form of the field around the section, so the degrees follow from construction: they are the same as
+alternative 2's.
+
+The measurements used the loft study copy with alternative 4 added as a switch. It reproduces the
+2026-12-18 squares: 17 at a C2 station, no crease, and alternative 2's creases of 1.76° and 4.02°
+with spans of 30 and 60 mm and of 20 and 80 mm. Those match the 1.8° and 4.4° above to within the
+difference between the two crease measures.
 
 ### OQ-DES-OML79 — How a station with some sides blank is written to OpenVSP — OPEN
 
@@ -16277,6 +16344,13 @@ and the rule a station follows is fixed by which of its controls are blank, not 
 an edit elsewhere can change. Its departures fall only on found values, which are themselves a
 construction, and are at most 0.67 mm on circles. If agreement with OQ11's ψ on blank circles
 matters more than that predictability, alternative 3 is the choice.
+
+This question and [OQ-DES-OML78](#open-questions) should be decided together. OQ-DES-OML78's
+alternative 4 multiplies a partly set station's tangents by a ratio that follows the same spread,
+so its degree depends on the construction chosen here. With alternative 2 it is within FreeCAD's
+limit on every section kind except beside spiral corners at a C2 station (degree 26); with
+alternative 1 it reaches degree 54 on a circle between rounded rectangles (OQ-DES-OML78,
+**Evidence**, 2027-01-01).
 
 **Evidence**
 

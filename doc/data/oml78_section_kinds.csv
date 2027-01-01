@@ -1,0 +1,85 @@
+# OQ-DES-OML78 alternatives 2 and 4 on every section kind, measured 2027-01-01. Three stations, spans of 20 mm and 80 mm; the middle one sets its top and bottom at -5 deg, strength 1, curvature 0, and leaves its sides blank; the end stations are wholly blank.
+# Sections scaled as in oml95_spread_rules.csv: the middle 100 mm x 80 mm (a circle 80 mm), the first 1.1 times and the last 0.9 times that size.
+# OQ-DES-OML95 construction: alternative 1, each piece's own parameter; alternative 2, the run's shared parameter at a station with a blank control. FreeCAD builds no patch above degree 25.
+# crease: the largest angle between the two spans' surface normals along the middle station.
+body,middle station continuity,OQ-DES-OML95 construction,OQ-DES-OML78 alternative,degree around,within degree 25,runs backward,"crease across the middle station, deg"
+rounded rectangle between rounded rectangles,C2,alternative 1,2,7,yes,no,2.5431
+rounded rectangle between rounded rectangles,C2,alternative 1,4,17,yes,no,0.0
+rounded rectangle between rounded rectangles,C2,alternative 2,2,7,yes,no,2.5431
+rounded rectangle between rounded rectangles,C2,alternative 2,4,17,yes,no,0.0
+rounded rectangle between rounded rectangles,C1,alternative 1,2,7,yes,no,2.5431
+rounded rectangle between rounded rectangles,C1,alternative 1,4,12,yes,no,0.0
+rounded rectangle between rounded rectangles,C1,alternative 2,2,7,yes,no,2.5431
+rounded rectangle between rounded rectangles,C1,alternative 2,4,12,yes,no,0.0
+circle between rounded rectangles,C2,alternative 1,2,24,yes,no,8.4378
+circle between rounded rectangles,C2,alternative 1,4,54,no,no,0.0
+circle between rounded rectangles,C2,alternative 2,2,14,yes,no,8.4304
+circle between rounded rectangles,C2,alternative 2,4,24,yes,no,0.0
+circle between rounded rectangles,C1,alternative 1,2,24,yes,no,8.4378
+circle between rounded rectangles,C1,alternative 1,4,39,no,no,0.0
+circle between rounded rectangles,C1,alternative 2,2,14,yes,no,8.4304
+circle between rounded rectangles,C1,alternative 2,4,19,yes,no,0.0
+circle between circles,C2,alternative 1,2,7,yes,no,1.5011
+circle between circles,C2,alternative 1,4,17,yes,no,0.0
+circle between circles,C2,alternative 2,2,7,yes,no,1.5041
+circle between circles,C2,alternative 2,4,17,yes,no,0.0
+circle between circles,C1,alternative 1,2,7,yes,no,1.5011
+circle between circles,C1,alternative 1,4,12,yes,no,0.0
+circle between circles,C1,alternative 2,2,7,yes,no,1.5041
+circle between circles,C1,alternative 2,4,12,yes,no,0.0
+ellipse between rounded rectangles,C2,alternative 1,2,14,yes,no,8.8787
+ellipse between rounded rectangles,C2,alternative 1,4,24,yes,no,0.0
+ellipse between rounded rectangles,C2,alternative 2,2,14,yes,no,8.8787
+ellipse between rounded rectangles,C2,alternative 2,4,24,yes,no,0.0
+ellipse between rounded rectangles,C1,alternative 1,2,14,yes,no,8.8787
+ellipse between rounded rectangles,C1,alternative 1,4,19,yes,no,0.0
+ellipse between rounded rectangles,C1,alternative 2,2,14,yes,no,8.8787
+ellipse between rounded rectangles,C1,alternative 2,4,19,yes,no,0.0
+superellipse between rounded rectangles,C2,alternative 1,2,12,yes,no,5.9096
+superellipse between rounded rectangles,C2,alternative 1,4,22,yes,no,0.0
+superellipse between rounded rectangles,C2,alternative 2,2,12,yes,no,5.9096
+superellipse between rounded rectangles,C2,alternative 2,4,22,yes,no,0.0
+superellipse between rounded rectangles,C1,alternative 1,2,12,yes,no,5.9096
+superellipse between rounded rectangles,C1,alternative 1,4,17,yes,no,0.0
+superellipse between rounded rectangles,C1,alternative 2,2,12,yes,no,5.9096
+superellipse between rounded rectangles,C1,alternative 2,4,17,yes,no,0.0
+hermite_spline between rounded rectangles,C2,alternative 1,2,20,yes,no,9.3957
+hermite_spline between rounded rectangles,C2,alternative 1,4,30,no,no,0.0
+hermite_spline between rounded rectangles,C2,alternative 2,2,15,yes,no,9.3957
+hermite_spline between rounded rectangles,C2,alternative 2,4,25,yes,no,0.0
+hermite_spline between rounded rectangles,C1,alternative 1,2,20,yes,no,9.3957
+hermite_spline between rounded rectangles,C1,alternative 1,4,25,yes,no,0.0
+hermite_spline between rounded rectangles,C1,alternative 2,2,15,yes,no,9.3957
+hermite_spline between rounded rectangles,C1,alternative 2,4,20,yes,no,0.0
+smooth bezier_spline between rounded rectangles,C2,alternative 1,2,20,yes,no,10.9002
+smooth bezier_spline between rounded rectangles,C2,alternative 1,4,30,no,no,0.0
+smooth bezier_spline between rounded rectangles,C2,alternative 2,2,15,yes,no,10.9002
+smooth bezier_spline between rounded rectangles,C2,alternative 2,4,25,yes,no,0.0
+smooth bezier_spline between rounded rectangles,C1,alternative 1,2,20,yes,no,10.9002
+smooth bezier_spline between rounded rectangles,C1,alternative 1,4,25,yes,no,0.0
+smooth bezier_spline between rounded rectangles,C1,alternative 2,2,15,yes,no,10.9002
+smooth bezier_spline between rounded rectangles,C1,alternative 2,4,20,yes,no,0.0
+polygon between rounded rectangles,C2,alternative 1,2,9,yes,no,12.2275
+polygon between rounded rectangles,C2,alternative 1,4,11,yes,no,0.0
+polygon between rounded rectangles,C2,alternative 2,2,8,yes,no,12.2275
+polygon between rounded rectangles,C2,alternative 2,4,8,yes,no,0.0
+polygon between rounded rectangles,C1,alternative 1,2,9,yes,no,12.2275
+polygon between rounded rectangles,C1,alternative 1,4,10,yes,no,0.0
+polygon between rounded rectangles,C1,alternative 2,2,8,yes,no,12.2275
+polygon between rounded rectangles,C1,alternative 2,4,8,yes,no,0.0
+spiral-corner station between rounded rectangles,C2,alternative 1,2,21,yes,no,3.3265
+spiral-corner station between rounded rectangles,C2,alternative 1,4,31,no,no,0.0
+spiral-corner station between rounded rectangles,C2,alternative 2,2,16,yes,no,3.3288
+spiral-corner station between rounded rectangles,C2,alternative 2,4,26,no,no,0.0
+spiral-corner station between rounded rectangles,C1,alternative 1,2,21,yes,no,3.3265
+spiral-corner station between rounded rectangles,C1,alternative 1,4,26,no,no,0.0
+spiral-corner station between rounded rectangles,C1,alternative 2,2,16,yes,no,3.3288
+spiral-corner station between rounded rectangles,C1,alternative 2,4,21,yes,no,0.0
+rounded rectangle beside a spiral-corner station,C2,alternative 1,2,21,yes,no,1.8462
+rounded rectangle beside a spiral-corner station,C2,alternative 1,4,26,no,no,0.0
+rounded rectangle beside a spiral-corner station,C2,alternative 2,2,16,yes,no,1.8503
+rounded rectangle beside a spiral-corner station,C2,alternative 2,4,26,no,no,0.0
+rounded rectangle beside a spiral-corner station,C1,alternative 1,2,21,yes,no,1.8462
+rounded rectangle beside a spiral-corner station,C1,alternative 1,4,21,yes,no,0.0
+rounded rectangle beside a spiral-corner station,C1,alternative 2,2,16,yes,no,1.8503
+rounded rectangle beside a spiral-corner station,C1,alternative 2,4,21,yes,no,0.0
