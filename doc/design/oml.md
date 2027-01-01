@@ -15125,38 +15125,44 @@ construction's measurements.
 
 **Problem**
 
-*Labels, and how the loft uses them.* A free-form section is a closed outline through points a
-designer writes, its *knots*. Each knot carries a label $t$ that counts quarters of a turn around the
-section: 0 at the middle of the right side, 1 at the bottom, 2 at the left, 3 at the top, and 4 back
-at the start. Between knots, $t$ runs evenly along each segment. The loft joins two neighboring
-stations at equal $t$: the point labeled 1.5 on one is joined to the point labeled 1.5 on the next.
-So the labels decide which points are joined, and badly chosen labels twist the surface between the
-stations.
+*The question.* The tool that labels a free-form section's points sometimes needs to know where each
+quarter of the section starts. When no point of the section is labeled exactly 1, 2 or 3, nothing
+says where that is. This question asks where the quarters start in that case.
 
-*The labeling tool's two rules.* A tool writes a station's labels so that they mark the neighbor's
-corresponding points.
+*Free-form sections and their labels.* A *free-form section* is a closed outline drawn through
+points the designer writes, called its *knots*. Each knot carries a label $t$ that counts quarters of
+a turn around the section: 0 at the middle of the right side, 1 at the bottom, 2 at the left, 3 at
+the top, and 4 back at the start. Between two knots, $t$ runs evenly along the segment that joins
+them. The loft joins two neighboring stations at equal $t$: the point labeled 1.5 on one station is
+joined to the point labeled 1.5 on the next. The labels therefore decide which points are joined, and
+badly chosen labels twist the surface between the stations.
+
+*The labeling tool's two rules.* A tool writes a station's labels so that each knot is joined to the
+corresponding point of the neighboring station.
+
 - Its first rule gives each knot the $t$ of the neighbor's point whose *outward normal*, the
-  direction straight out of the outline, points the same way.
-- That fails where a whole side has one normal: beside a circle, every knot on a flat side would be
-  sent to the same point of the circle. The tool then uses its second rule, the *rule by length*.
-  Each knot gets the neighbor's $t$ at the same fraction of the same quarter's length. A knot 40 % of
-  the way along the outline's second quarter is joined to the point 40 % of the way along the
-  neighbor's second quarter, which has $t$ = 1.4.
+  direction straight out of the outline, points the same way as the knot's.
+- That rule fails where a whole side has one normal. Beside a circle, for example, every knot on a
+  flat side would be sent to the same point of the circle. The tool then uses its second rule, the
+  *rule by length*: each knot gets the neighbor's $t$ at the same fraction of the same quarter's
+  length. A knot 40 % of the way along the outline's second quarter is joined to the point 40 % of
+  the way along the neighbor's second quarter, whose $t$ is 1.4.
 
-*The gap.* The rule by length needs to know where each quarter of the section starts and ends. Where
-the section has knots labeled exactly 1, 2 and 3, those are the ends. The definition file does not
-require such knots: only the first knot's label is fixed, at 0. An octagon with a knot at the middle
-of its right side and otherwise only its eight corners is a valid section, and so is a pentagon.
-Nothing says where their quarters start. The tool refuses these sections when it needs the rule by
-length, so beside a circle the designer must label them by hand or add knots. Sections the first rule
-labels, such as a polygon beside a rectangle or any smooth curve beside a circle, are not affected,
-and neither is any section with knots at its four quarters.
+*The gap.* The rule by length needs to know where each quarter of the section starts and ends.
+Where the section has knots labeled exactly 1, 2 and 3, those knots are the quarters' ends. The
+definition file does not require such knots: only the first knot's label is fixed, at 0. An octagon
+with a knot at the middle of its right side and otherwise only its eight corners is a valid section,
+and so is a pentagon. Nothing says where their quarters start. Today the tool stops without labeling
+such a section when it needs the rule by length, so beside a circle the designer must label it by
+hand or add knots. Sections that the first rule labels, such as a polygon beside a rectangle or any
+smooth curve beside a circle, are not affected, and neither is any section with knots at its four
+quarter points.
 
 *A worked example* (figure). A pentagon 100 mm wide and 60 mm high has the knots K0 = (50, 0),
-K1 = (50, −30), K2 = (−20, −30), K3 = (−50, 10), K4 = (10, 30) and K5 = (50, 25), in mm, clockwise
-from the middle of its right side. Its sides are 30.0, 70.0, 50.0, 63.2, 40.3 and 25.0 mm long, 278.6 mm
-in all. It is joined to an 80 mm circle, whose quarters are its four quadrants. The alternatives below
-put the starts of quarters 1, 2 and 3 at:
+K1 = (50, −30), K2 = (−20, −30), K3 = (−50, 10), K4 = (10, 30) and K5 = (50, 25), in mm, going
+clockwise from the middle of its right side. Its sides are 30.0, 70.0, 50.0, 63.2, 40.3 and 25.0 mm
+long, 278.6 mm in all. It is joined to an 80 mm circle, whose quarters are its four quadrants. The
+alternatives below put the starts of quarters 1, 2 and 3 at:
 
 | Alternative | Quarter 1 starts | Quarter 2 starts | Quarter 3 starts | Labels of K0 to K5 |
 | --- | --- | --- | --- | --- |
@@ -15165,71 +15171,79 @@ put the starts of quarters 1, 2 and 3 at:
 | 4, farthest points | (15, −30) | (−50, 10) | (10, 30) | 0, 0.462, 1.412, 2, 3, 3.617 |
 | 5, no quarters | — | — | — | 0, 0.431, 1.436, 2.154, 3.062, 3.641 |
 
-For alternative 3, for example, quarter 0 runs from K0 down the right side to K1 (30 mm), then along
-the bottom to (0, −30) (50 mm), 80 mm in all. K1 is 30/80 of the way along it, so it takes
-$t$ = 0.375 and is joined to the circle 0.375 of a quarter, 33.75°, below its right-hand point. The
-labels differ by up to 0.38 of a quarter between alternatives, which is 24 mm around the 80 mm
-circle.
+Take alternative 3. Quarter 0 runs from K0 down the right side to K1, 30 mm, then along the bottom to
+(0, −30), another 50 mm, 80 mm in all. K1 is 30/80 of the way along it, so it is labeled
+$t$ = 0.375, and it is joined to the point of the circle 0.375 of a quarter, 33.75°, below the
+circle's right-hand point. Between alternatives the labels differ by up to 0.38 of a quarter, which
+is 24 mm around the 80 mm circle.
 
 ![the pentagon of the worked example beside an 80 mm circle, under alternatives 2 to 5: where each puts the starts of the quarters, and the point of the circle each knot is joined to](img/oml_layout/free_form_quarters.svg)
 
-*How much it matters.* The choice moves the joined points by up to 32 mm on a 100 mm × 60 mm section,
-a slant of 32° over a 50 mm span.
+*How much it matters.* On a section 100 mm × 60 mm, the choice moves the joined points by up to
+32 mm, which slants the surface by 32° over a 50 mm span.
 
 *Re-posed 2026-12-21: rewritten to stand alone, with the labels and the tool's rules defined, a worked
 example and a figure. The question, the alternatives and the measurements are unchanged.*
 
+*Re-posed 2027-01-01: the text was rewritten in plain sentences, with the question stated first
+and every term defined. The question, the alternatives and the measurements are unchanged.*
+
 **Alternatives**
 
-1. **Refuse.** The designer adds a point at the middle of each side, or labels the section by hand.
-   *Benefits.* Nothing is guessed. Adding a point to a straight side does not move the outline.
-   *Drawbacks.* The tool gives no labels for a plain octagon or pentagon beside a circle, the case in
-   which a designer is least likely to know the right ones. On a curved side a point cannot be added
-   without splitting the curve by hand.
+1. **The tool does not label such a section.** The designer adds a knot at the middle of each side, or
+   labels the section by hand.
+   *Benefits.* Nothing is guessed. Adding a knot to a straight side does not move the outline.
+   *Drawbacks.* The tool gives no labels for a plain octagon or pentagon beside a circle, which is the
+   case in which a designer is least likely to know the right labels. On a curved side, a knot cannot
+   be added without splitting the curve by hand.
    *Prerequisites.* None; this is what the tool does now.
-2. **At the present labels.** A quarter starts at the place on the outline where the labels already
-   there, run evenly along each segment, reach 1, 2 and 3.
-   *Benefits.* Follows the section's own layout, which is what the loft uses today.
-   *Drawbacks.* The result depends on the labels the tool is asked to replace: an octagon labeled in equal
-   steps is joined 8.7 mm off, where every other rule joins it exactly. Running the tool twice can give two
-   answers.
+2. **At the labels already written.** A quarter starts at the place on the outline where the labels
+   the section already has, running evenly along each segment, reach 1, 2 and 3.
+   *Benefits.* It follows the section's own layout, which is what the loft uses today.
+   *Drawbacks.* The result depends on the very labels the tool is asked to replace. An octagon
+   labeled in equal steps is joined 8.7 mm off, where every other rule joins it exactly. Running the
+   tool twice can give two different answers.
    *Prerequisites.* None.
 3. **Where the outline crosses the center lines.** The quarters start where the outline crosses the
-   section's vertical and horizontal center lines: straight below, left of and above the point the
-   section's coordinates are measured from.
-   *Benefits.* Does not depend on the old labels. Exact on every section that is symmetric
-   about both center lines, and within 4.1 mm on the two lopsided sections measured. Agrees with points at
-   the middles of the sides wherever the designer would put them.
-   *Drawbacks.* An outline that does not enclose its center, or crosses a center line more than once, has no
-   one such point and must still be refused.
+   section's vertical and horizontal center lines: straight below, left of and above the point from
+   which the section's coordinates are measured.
+   *Benefits.* It does not depend on the labels already written. It is exact on every section that is
+   symmetric about both center lines, and within 4.1 mm on the two lopsided sections measured. It
+   agrees with knots at the middles of the sides wherever the designer would put them.
+   *Drawbacks.* An outline that does not go around its center, or that crosses a center line more
+   than once, has no single such point, and the tool must still stop without labeling it.
    *Prerequisites.* None.
-4. **Where the outline reaches farthest.** The quarters start at the lowest, leftmost and highest points,
-   a flat side counting by its middle.
-   *Benefits.* Does not depend on the old labels; agrees with matching normals.
-   *Drawbacks.* On a lopsided section the lowest point can be far to one side: 31.5 mm off on the egg, 22.0 mm on
-   the pentagon.
+4. **Where the outline reaches farthest.** The quarters start at the lowest, the leftmost and the
+   highest points of the outline. A flat side counts at its middle.
+   *Benefits.* It does not depend on the labels already written, and it agrees with the rule of
+   matching normals.
+   *Drawbacks.* On a lopsided section the lowest point can be far to one side: it joins points
+   31.5 mm off on the egg measured and 22.0 mm off on the pentagon.
    *Prerequisites.* None.
-5. **No quarters.** Each point takes the neighbor's $t$ at the same fraction of the whole outline's length,
-   counted from the first point.
-   *Benefits.* Always defined, whatever the outline's shape; about as close as alternative 3 on the sections measured.
-   *Drawbacks.* Length missing in one quarter shifts every point after it, so one long side moves the labels of the side
-   opposite. A section with points at its quarters is labeled by a different rule from one without.
+5. **No quarters.** Each knot takes the neighbor's $t$ at the same fraction of the whole outline's
+   length, counted from the first knot.
+   *Benefits.* It is always defined, whatever the outline's shape, and on the sections measured it is
+   about as close as alternative 3.
+   *Drawbacks.* Length missing from one quarter shifts every point after it, so one long side moves
+   the labels of the side opposite. A section with knots at its quarter points is labeled by a
+   different rule from one without them.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 3, refusing only an outline that crosses a center line more than once on one side or does not
-enclose its center. It is exact on symmetric sections whatever their old labels, close on lopsided ones, and is what
-the labels 1, 2 and 3 already mean.
+Alternative 3, with the tool stopping only on an outline that crosses a center line more than once on
+one side, or does not go around its center. It is exact on symmetric sections whatever labels they
+already have, close on lopsided ones, and matches what the labels 1, 2 and 3 already mean.
 
 **Evidence**
 
-*2026-12-18.* Three sections were labeled by each rule against a circle, an octagon 100 mm across its
-flats, and a six-sided egg and a pentagon of no symmetry, each 100 mm × 60 mm. Each was given two sets of starting labels: one
-that roughly follows each point's angle, and one in equal steps. The table gives the largest distance around the body from a point to the point it
-is joined to ([oml87_quarter_points.csv](../data/oml87_quarter_points.csv)).
+*2026-12-18.* Three sections were labeled by each rule against a circle: an octagon 100 mm across its
+flat sides, and a six-sided egg and a pentagon with no symmetry, each 100 mm × 60 mm. Each section
+was given two sets of starting labels: one that roughly follows each knot's angle around the center,
+and one in equal steps. The table gives the largest distance around the body from a knot to the point
+it is joined to ([oml87_quarter_points.csv](../data/oml87_quarter_points.csv)):
 
-| Section, starting labels | 2, present labels | 3, center lines | 4, farthest points | 5, whole length |
+| Section, starting labels | 2, labels already written | 3, center lines | 4, farthest points | 5, whole length |
 | --- | --- | --- | --- | --- |
 | Octagon, by angle | 0.0 mm | 0.0 mm | 0.0 mm | 0.0 mm |
 | Octagon, even | 8.7 mm | 0.0 mm | 0.0 mm | 0.0 mm |
