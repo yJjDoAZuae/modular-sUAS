@@ -18298,21 +18298,27 @@ OQ-DES-OML25's decision to build the wall without a 2-D offset kernel.
 
 **Problem**
 
+*The question.* Where a square corner at one station faces a round corner at the next, the corner's
+surface starts from a single point, and every lengthwise curve of it must leave that point with one
+shared second derivative. When the two sides' second derivatives have different parts along the
+body, no shared one exists, and the loft refuses the span. Which second derivative should the
+corner's curves take at the point?
+
 *The corner patch.* A station is a cross-section of the body at a set place along it, and the
 surface between two stations is lofted from them. A `rounded_rectangle` section with corner radius
-zero has *square* corners: the outline turns through 90° at a point $C$. Where the next station has a
-round corner in the same place, the surface between the top and the side is a *corner patch*. At the
-round station it is the quarter circle; at the square station it shrinks to the point $C$, so every
-one of its *lengthwise curves* (the curves running along the body, one for each place $f$ across the
-patch, $f$ = 0 at the top's edge and 1 at the side's) starts at $C$. Its two edges are the top's and
-the side's own lengthwise curves at the corner, so the top and the side never meet along the span.
+zero has *square* corners: the outline turns through 90° at a point $C$. Where the next station has
+a round corner in the same place, the surface between the top and the side is a *corner patch*. At
+the round station it is the quarter circle; at the square station it shrinks to the point $C$, so
+every one of its *lengthwise curves* (the curves running along the body, one for each place $f$
+across the patch, $f$ = 0 at the top's edge and 1 at the side's) starts at $C$. Its two edges are
+the top's and the side's own lengthwise curves at the corner, so the top and the side never meet
+along the span.
 
 *What the curves take at $C$.* Each lengthwise curve leaves a station with a first derivative
 $\mathbf{D}$ along the body (its direction and speed) and a second derivative $\mathbf{E}$ (how it
-bends), set by the side's angle θ, strength $S$ and curvature $K$ and the span's length ℓ. On a
-side whose outward normal in the station's plane is $\hat{\mathbf{n}}$, with $\hat{\mathbf{x}}$ along
-the body
-([oml_loft.md §4.5](../algorithms/oml_loft.md#45-a-direction-shared-at-a-sharp-point)),
+bends), set by the side's angle θ, strength $S$ and curvature $K$ and the span's length ℓ. On a side
+whose outward normal in the station's plane is $\hat{\mathbf{n}}$, with $\hat{\mathbf{x}}$ along the
+body ([oml_loft.md §4.5](../algorithms/oml_loft.md#45-a-direction-shared-at-a-sharp-point)),
 
 $$
 \mathbf{E} = e\,\hat{\mathbf{x}} + k\,\hat{\mathbf{n}}, \qquad e = -\ell K \sin\theta,
@@ -18328,9 +18334,10 @@ curvatures differ, and the loft refuses the span. OQ-DES-OML71 decided that side
 the span are built as set and meet where they meet; a collapsed patch's sides do not meet, so that
 decision does not reach it.
 
-*Worked example.* A 100 mm square with square corners, 50 mm from an 80 mm square with 10 mm
+*A worked example.* Take a 100 mm square with square corners, 50 mm from an 80 mm square with 10 mm
 corners; the top and bottom leave at θ = −2°, the sides at −5°, every curvature $K$ = 0.5, the
-strengths made equal as decided, ℓ = 50.99 mm:
+strengths made equal as decided, and ℓ = 50.99 mm. This is the first span of the evidence. The two
+sides' parts are:
 
 | | Top | Side |
 | --- | --- | --- |
@@ -18338,7 +18345,7 @@ strengths made equal as decided, ℓ = 50.99 mm:
 | part in the plane, $k$ | 25.48 mm | 25.40 mm |
 
 The parts along the body differ by 1.33 mm, so the span is refused today. Had the angles been equal
-(−5° on all four sides), both would be 2.222 mm and the span is built.
+(−5° on all four sides), both would be 2.222 mm and the span would be built.
 
 *Why the choice shapes the patch near $C$.* A curve at $f$, a short way $s$ along the span, is
 
@@ -18351,37 +18358,44 @@ $$
 since $\mathbf{D}$ is the same for every $f$. Near $C$ the patch's width across is therefore set by
 how $\mathbf{E}$ changes across it. If $\mathbf{E}$'s part in the plane changes with $f$, its
 direction decides which way the patch faces near $C$: with $k > 0$ it runs from the top's normal to
-the side's, outside the corner, the right way round; with $k < 0$ it runs the other way and the patch
-is inside out next to $C$. If the part in the plane is the same for every $f$, as today, the width
-comes from the $O(s^3)$ terms, which the round station's arc sets, and the patch faces the right way
-whatever the sign of $k$.
+the side's, outside the corner, the right way round; with $k < 0$ it runs the other way and the
+patch is inside out next to $C$. If the part in the plane is the same for every $f$, as today, the
+width comes from the $O(s^3)$ terms, which the round station's arc sets, and the patch faces the
+right way whatever the sign of $k$.
 
 ![a corner patch collapsed at a square corner: the span seen along the body, the parts of E across the patch under each alternative, and the patch cut 1 mm from the point under alternatives 1 and 2](img/oml_layout/collapsed_corner.svg)
 
-*What is affected.* Every span from a square corner (a `rounded_rectangle` of radius zero, or a
-sharp point the layout pairs with a round corner) to a round corner at the next station, where the
-two sides' parts of $\mathbf{E}$ along the body differ: set angles that differ with a curvature that
-is not zero, curvatures that differ, or blank controls whose solves find different second
-derivatives. With every curvature zero both parts are zero and the span is built today. Spans whose
-corners are square at both stations are built side by side (OQ-DES-OML71). Today's nose and tail
-have no square corners. Until this is decided such spans are refused, naming the station and the
-sides.
+*What is affected.* The question affects every span from a square corner (a `rounded_rectangle` of
+radius zero, or a sharp point the layout pairs with a round corner) to a round corner at the next
+station, where the two sides' parts of $\mathbf{E}$ along the body differ: set angles that differ
+with a curvature that is not zero, curvatures that differ, or blank controls whose solves find
+different second derivatives. With every curvature zero both parts are zero and the span is built
+today. Spans whose corners are square at both stations are built side by side (OQ-DES-OML71).
+Today's nose and tail have no square corners. Until this is decided such spans are refused, naming
+the station and the sides.
 
 *Posed 2026-12-28, found closing OQ-DES-OML71.*
 
+*Re-posed 2027-01-01: alternative 4, refusing such a span as now, was withdrawn. The definition
+allows a square corner to face a round one with any controls, and the construction must build every
+body the definition allows. The other alternatives, their numbers and the recommendation are
+unchanged.*
+
 **Alternatives**
 
-1. **The whole $\mathbf{E}$ spread across the patch.** Each curve takes
-   $\mathbf{E}(f) = (1-g)\,\mathbf{E}_\mathrm{top} + g\,\mathbf{E}_\mathrm{side}$ with
-   $g = 10f^3 - 15f^4 + 6f^5$, the corner spread's quintic (§3.3), in the patch's own parameter $f$;
-   the edges take each side's own $\mathbf{E}$, so the sides are built exactly as set. In the
-   worked example the part in the plane shrinks from 25.48 mm at the edges to 17.99 mm mid-patch,
-   since the two normals are square to each other.
-   *Benefits.* The sides are exactly as set. Each edge's curvature at $C$ is its own side's, 9.76 m⁻¹
-   in the worked example, against 13.8 m⁻¹ for a shared $\mathbf{E}$. Exact rational patches, as
+Refusing such a span, as now, is not offered, since the definition allows it.
+
+1. **The whole $\mathbf{E}$ spread across the patch.** Each curve takes $\mathbf{E}(f) =
+   (1-g)\,\mathbf{E}_\mathrm{top} + g\,\mathbf{E}_\mathrm{side}$ with $g = 10f^3 - 15f^4 + 6f^5$,
+   the corner spread's quintic (§3.3), in the patch's own parameter $f$; the edges take each side's
+   own $\mathbf{E}$, so the sides are built exactly as set. In the worked example the part in the
+   plane shrinks from 25.48 mm at the edges to 17.99 mm mid-patch, since the two normals are square
+   to each other.
+   *Benefits.* The sides are exactly as set. Each edge's curvature at $C$ is its own side's, 9.76
+   m⁻¹ in the worked example, against 13.8 m⁻¹ for a shared $\mathbf{E}$. Exact rational patches, as
    today.
-   *Drawbacks.* Wherever the patch is not the shared construction it differs from today's: by
-   0.305 mm, and 135 mm³ of volume, on the span with equal angles that today builds. With negative
+   *Drawbacks.* Wherever the patch is not the shared construction it differs from today's: by 0.305
+   mm, and 135 mm³ of volume, on the span with equal angles that today builds. With negative
    curvature the patch is inside out next to $C$ (the loft's fold check fails, cosine −0.996 between
    the patch's normal and the sides' to 3 mm from $C$), and the outline crosses itself, by 23 µm at
    3 mm. The solid checker flags its collapsed faces on five of the seven spans measured.
@@ -18390,12 +18404,12 @@ sides.
    g\,e_\mathrm{side}$ along the body; the part in the plane stays the one shared vector, as today.
    *Benefits.* The sides are exactly as set. Where the parts agree it is today's construction, so
    spans built now do not change. No span folded; the patch faced the right way in every case
-   (cosine at least 0.467), and its section never reaches past the sides near $C$ by more than
-   0.9 µm. The solid checker flags only the reversed span (as it does all three alternatives) and
-   the harshest span's baseline, which today's construction also fails.
+   (cosine at least 0.467), and its section never reaches past the sides near $C$ by more than 0.9
+   µm. The solid checker flags only the reversed span (as it does all three alternatives) and the
+   harshest span's baseline, which today's construction also fails.
    *Drawbacks.* Each curve's curvature at $C$ is the shared vector's, √2 times a side's at a square
-   corner (13.8 m⁻¹ against 9.76 m⁻¹ in the worked example), as today. The patch lies up to
-   1.17 mm from alternative 1's on the harshest span.
+   corner (13.8 m⁻¹ against 9.76 m⁻¹ in the worked example), as today. The patch lies up to 1.17 mm
+   from alternative 1's on the harshest span.
    *Prerequisites.* IP-OML-73.
 3. **The parts along the body made equal, by the mean.** Every side joined at a sharp point takes,
    along its whole length, a curvature that makes its $e$ the mean of the joined sides', as the
@@ -18404,22 +18418,17 @@ sides.
    *Drawbacks.* The sides move from as set: 0.0035 mm in the worked example, 0.026 mm at −3°/−15°,
    0.068 mm at −15°/−40° and 0.112 mm at +10°/−25°, and the loft must report each curvature it
    changed. The solid checker flags it on three of the seven spans.
-   *Prerequisites.* None beyond the curvature scaling and its report; not measured on blank controls.
-4. **Refused, as now.** The span is refused, naming the station and the sides.
-   *Benefits.* Nothing changes.
-   *Drawbacks.* No square corner may face a round one unless every curvature is zero or the
-   sides' angles and curvatures make their parts along the body agree, which a designer cannot see
-   from the definition.
-   *Prerequisites.* None.
-
+   *Prerequisites.* None beyond the curvature scaling and its report; not measured on blank
+   controls.
 **Recommendation**
 
-Alternative 2. It builds the sides exactly as set, is today's construction wherever the parts already
-agree, and is the only alternative that neither folds, nor moves a side, nor reaches past the sides
-near $C$, on any span measured. Two things remain untraced and apply to every alternative. The solid
-checker flags collapsed faces on the reversed span, though no plane section of the patch from
-0.01 mm to 30 mm crosses itself. And where the sides' angles have opposite signs, every alternative's
-patch stands proud of the sides far from $C$ (Evidence), which today's rounded corners also do.
+Alternative 2. It builds the sides exactly as set, is today's construction wherever the parts
+already agree, and is the only alternative that neither folds, nor moves a side, nor reaches past
+the sides near $C$, on any span measured. Two things remain untraced and apply to every alternative.
+The solid checker flags collapsed faces on the reversed span, though no plane section of the patch
+from 0.01 mm to 30 mm crosses itself. And where the sides' angles have opposite signs, every
+alternative's patch stands proud of the sides far from $C$ (Evidence), which today's rounded corners
+also do.
 
 **Evidence**
 
@@ -18429,10 +18438,10 @@ square corners to an 80 mm square with 10 mm corners, 50 mm on, or the reverse. 
 along the body that differ (the worked example; −3°/−15° with $K$ = 1; −15°/−40° with $K$ = 2; the
 worked example reversed; with $K$ = −0.5; and +10°/−25° with $K$ = 1). Three are baselines with
 equal angles, which today builds. Measured: the gaps between patches (at most 2 × 10⁻¹⁷ m
-everywhere); each side's distance from as set; the patch's distance from alternative 1's; the
-loft's fold check and the cosine between the patch's normal and the sides' near $C$; the curvature
-of the patch's curves at $C$; the patch's section, 0.01 to 30 mm from $C$, against the sides' lines;
-and the solid in FreeCAD 1.1.3, its validity and the boolean checker's self-intersection test on the
+everywhere); each side's distance from as set; the patch's distance from alternative 1's; the loft's
+fold check and the cosine between the patch's normal and the sides' near $C$; the curvature of the
+patch's curves at $C$; the patch's section, 0.01 to 30 mm from $C$, against the sides' lines; and
+the solid in FreeCAD 1.1.3, its validity and the boolean checker's self-intersection test on the
 collapsed faces.
 
 | | Alt. 1 | Alt. 2 | Alt. 3 |
@@ -18449,8 +18458,8 @@ construction agree, except alternative 1 by 0.3 to 0.96 mm; the checker flags th
 under today's construction as well, so that flag is a limit of today's collapsed patches, not of
 this choice. Plane sections of every flagged patch, 0.01 to 30 mm from $C$, did not cross
 themselves, so what the checker finds is not traced. On the +10°/−25° span every alternative's
-section rises past the top's line far from $C$, by 0.45 mm (1), 0.70 mm (2) and 0.63 mm (3) at
-30 mm. The patch leaves the top at the top's own slope, so this is a bump, not a crease. It comes from
+section rises past the top's line far from $C$, by 0.45 mm (1), 0.70 mm (2) and 0.63 mm (3) at 30
+mm. The patch leaves the top at the top's own slope, so this is a bump, not a crease. It comes from
 the corner spread: near the top's edge the patch's curves take the top's outward angle along normals
 that lean toward the side, while the side moves inward. Today's construction does the same between
 two round corners, by 1.76 mm at 10 mm on a span from a 2 mm corner to a 10 mm one at the same
@@ -18460,7 +18469,7 @@ for it, are [OQ-DES-OML107](#open-questions).
 
 Not measured: the blank body (a round station, a square one with its top and bottom set at −5°, and
 an 80 mm square, everything else blank), whose solve in the study's build failed on a radius-zero
-arc; alternative 3 on blank controls, which was not built. The data:
+arc; alternative 3 on blank controls, which was not built. The data are in
 [oml106_collapsed_corner.csv](../data/oml106_collapsed_corner.csv) (every span and alternative) and
 [oml106_fold_section.csv](../data/oml106_fold_section.csv) (the 1 mm sections in the figure).
 
