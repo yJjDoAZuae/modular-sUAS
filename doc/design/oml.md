@@ -17530,93 +17530,116 @@ With the body leaving at 0.12 rad the figures are of the same order, and alterna
 
 **Problem**
 
-*Corners, sides and joints.* A rounded rectangle has four corners and four sides. The loft, the
-surface that blends one station's outline into the next along the body, gives each corner and each
-half of a side its own piece of surface. Neighboring pieces meet along a line that runs the length of
-the span, a *joint*.
+*The question.* A rounded rectangle whose corners are half its height has no straight part left on
+its sides. When such a station is lofted to one whose sides do have a straight part, how should the
+side's surface open out between them, so that it builds and leaves no crease where the two stations'
+sides lean differently?
+
+*Stations, corners, sides and joints.* The OML is defined by *stations*, cross-sections at places
+along the body. A rounded rectangle has four corners and four sides. The *loft*, the surface that
+blends one station's outline into the next along the body, gives each corner and each half of a side
+its own piece of surface. Neighboring pieces meet along a line that runs the length of the span, a
+*joint*.
 
 *The capsule.* A corner radius may be as large as half the section's height. The two corners on each
 side then meet at the side's middle, and nothing is left of the straight side between them. The
-result is a capsule-shaped section, a common one for a fuselage. Beside a circle, a free-form section
-or another section without that side, this is built: the side has no length at either station and
-gets no surface. Beside a section that has a straight part there, the side's piece of surface starts
-from a point at the capsule and opens out to the straight part at the next station (figure, drawn to other sizes than
-the example below). No rule is decided for how.
+result is a capsule-shaped section, a common one for a fuselage. Beside a circle, a free-form
+section or another section without that side, this is built: the side has no length at either
+station and gets no surface. Beside a section that has a straight part there, the side's piece of
+surface starts from a point at the capsule and opens out to the straight part at the next station
+(figure, drawn to other sizes than the example below). No rule is decided for how, and the loft
+refuses such a span today, naming the side.
 
 ![a capsule-shaped station and one with straight, leaning sides, and the side opening out between them](img/oml_layout/side_opening.svg)
 
 *How the loft keeps a joint smooth.* Each piece of surface is drawn by two numbers, one along the
 body and one around it. Its *speed* around the body is how far a point moves per unit of the number
-around it. Two pieces meet without a crease where, along their joint, they move in the same direction
-around the body. The loft ensures this by matching their speeds at the joint, so that the two
-directions are blended alike from one station to the next. A side with no length at the capsule has
-no speed there to match.
+around it. Two pieces meet without a crease where, along their joint, they move in the same
+direction around the body. The loft ensures this by matching their speeds at the joint, so that the
+two directions are blended alike from one station to the next. A side with no length at the capsule
+has no speed there to match.
 
-*Leaning sides.* A station's sides lean when it is tapered sideways or sheared. A *keystone* $k$ (0.5
-for a rectangle) makes the top and bottom widths differ by $2(1 - 2k)\,w$, and a *skew* $k_s$ shifts
-the top sideways by $k_s w$, so on a section of width $w$ and height $h$ the sides lean by
+*Leaning sides.* A station's sides lean when it is tapered or sheared. A *keystone* $k$, a number
+that is 0.5 for a rectangle, makes the top and bottom widths differ by $2(1 - 2k)\,w$, and a *skew*
+$k_s$ shifts the top sideways by $k_s w$. So on a section of width $w$ and height $h$ the sides lean
+by
 
 $$
 \beta = \arctan\frac{(1 - 2k)\,w}{h} \qquad\text{or}\qquad \beta = \arctan\frac{k_s\,w}{h}.
 $$
 
-*Where a crease would come from.* At the capsule station the corner reaches the side's middle going
-straight up. At the next station the corner meets the straight side in line with it, leaning by β.
-Between them, the corner's direction at the joint turns from straight up to the lean. Left to itself,
-the side's piece has no direction of its own at the capsule, where it is a point, so it takes the next
-station's direction, the lean, all along the span. Beside the capsule the two directions then differ
-by β, and a crease runs along each joint, largest there and fading to nothing at the next station.
-Where the two stations' sides are parallel, β is zero and nothing creases.
+*The side left unmatched, and the crease it leaves.* The side can be left unmatched at the capsule,
+as a half side beside a square corner is. Every such span then builds, at degree 5 or 6 around the
+body. The *degree* is the highest power in the polynomials that draw a piece of surface, and FreeCAD
+builds none above 25. But a crease forms where the sides lean. At the capsule station the corner
+reaches the side's middle going straight up. At the next station the corner meets the straight side
+in line with it, leaning by β. Between them, the corner's direction at the joint turns from straight
+up to the lean. The unmatched side's piece has no direction of its own at the capsule, where it is a
+point, so it takes the next station's direction, the lean, all along the span. Beside the capsule
+the two directions then differ by β, and a crease runs along each joint, largest there and fading to
+nothing at the next station. Where the two stations' sides are parallel, β is zero and nothing
+creases. §3.3 requires that the construction add no crease, so the unmatched side alone does not
+answer the question.
 
-*A worked example.* A 100 mm × 80 mm capsule (corners of 40 mm), 60 mm from an 80 mm × 64 mm
-rounded rectangle with 12 mm corners and a keystone of 0.4. The rounded station's sides lean by
-$\arctan(0.2 \times 80/64)$ = 14.0°, and the crease beside the capsule, built with the side left
-unmatched, is 14.5°. At a keystone of 0.3 the lean is 26.6° and the crease 28.4°; at a skew of 0.3,
-20.6° and 22.7°. The crease is within 2° of the lean in each case.
+*A worked example.* Take a 100 mm × 80 mm capsule (corners of 40 mm), 60 mm from an 80 mm × 64 mm
+rounded rectangle with 12 mm corners and a keystone of 0.4; this is the body of the evidence below.
+The rounded station's sides lean by $\arctan(0.2 \times 80/64)$ = 14.0°, and the crease beside the
+capsule, with the side left unmatched, is 14.5°. At a keystone of 0.3 the lean is 26.6° and the
+crease 28.4°; at a skew of 0.3, 20.6° and 22.7°. The crease is within 2° of the lean in each case.
 
-*A side that is short but not absent.* Matching its speed then needs a surface of very high degree
-around the body (the degree is the highest power in the polynomial that draws the surface). As the
-straight part shrinks to 5 %, 2 % and 1 % of the height, the degree needed rises to 9, 19 and past
-FreeCAD's limit of 25. Beside a rounded rectangle the limit is passed below about 2 % of the height,
-and beside a section with square corners, below about 5 %. Both cases are refused today, as is the
-capsule. Today's nose and tail have neither.
+*A side that is short but not absent.* Matching the side's speed then needs a surface of very high
+degree around the body. As the straight part shrinks to 5 %, 2 % and 1 % of the height, the degree
+needed rises to 9, 19 and past FreeCAD's limit of 25. Beside a rounded rectangle the limit is passed
+below about 2 % of the height, and beside a section with square corners, below about 5 %. Both cases
+are refused today, as is the capsule. Today's nose and tail have neither.
 
 *Re-posed 2026-12-25: rewritten to stand alone, with the joint, speed, keystone, skew and degree
 defined, why the crease is about the lean of the sides, and a worked example. The question, the
 alternatives and the measurements are unchanged.*
 
+*Re-posed 2027-01-01: two alternatives were withdrawn. Refusing such a span, as now, was withdrawn
+because the definition allows it and the construction must build every body the definition allows.
+Leaving the side unmatched with its crease was withdrawn because §3.3 requires that the construction
+add no crease, as the re-posings of OQ-DES-OML93 and OQ-DES-OML94 of 2026-12-29 already established
+for those creases. The unmatched side's measurements are kept in the problem as the surface before
+correction. The correction, formerly alternative 3, is now alternative 1. Other forms of it, such as
+those OQ-DES-OML94 measured for a square corner, have not been built for this case.*
+
 **Alternatives**
 
-1. **Refused,** as now, naming the span and the side.
-   *Benefits.* Nothing changes.
-   *Drawbacks.* A capsule-shaped section cannot be joined to an ordinary rounded rectangle, which OpenVSP allows. A designer has to use a
-   radius a few percent smaller.
-   *Prerequisites.* None.
-2. **The side keeps its own speed.** A side that has no length at a station, or too little for the degree limit, is not matched there, as a half side beside a square corner
-   is not.
-   *Benefits.* Every such span builds, at degree 5 or 6 around the body. Where the two stations' sides are parallel there is no crease.
-   *Drawbacks.* Where they lean differently, by a keystone or a skew, a crease runs along each joint, largest near the capsule: 14.5° to a keystone
-   of 0.4, 28° to 0.3, 11° to a skew of 0.15. This is the crease OQ-DES-OML94 asks about, with the side and the corner exchanged.
-   *Prerequisites.* None.
-3. **As alternative 2, with the side corrected.** The side's surface is bent near each joint into the corner's direction. With $h$ the loft's
-   blend from one station to the next, 0 to 1, the bend is $h(1 - h)$ times the difference between the two stations' directions at the joint where the body leaves both
-   straight, and follows from the same condition otherwise.
-   *Benefits.* No crease. The bend is a polynomial and vanishes at both stations, so both keep their sections exactly. Where the sides are parallel nothing moves.
-   *Drawbacks.* The surface moves where the sides lean, by 0.11 to 0.35 mm on a 100 mm body. A straight side's sections are slightly curved between the stations. The
-   degree along the body rises from 5 to 10, or more where the corner's derivatives are rational.
+Refusing such a span is not offered, since the definition allows it, and keeping the crease is not
+offered, since §3.3 requires that the construction add no crease.
+
+1. **The side left unmatched, and corrected.** The side's surface is left unmatched at the capsule
+   and then bent near each joint into the corner's direction. With $h$ the loft's blend from one
+   station to the next, 0 to 1, the bend is $h(1 - h)$ times the difference between the two
+   stations' directions at the joint where the body leaves both straight, and follows from the same
+   condition otherwise.
+   *Benefits.* No crease. The bend is a polynomial and vanishes at both stations, so both keep their
+   sections exactly. Where the sides are parallel nothing moves.
+   *Drawbacks.* The surface moves where the sides lean, by 0.11 to 0.35 mm on a 100 mm body. A
+   straight side's sections are slightly curved between the stations. The degree along the body
+   rises from 5 to 10, or more where the corner's derivatives are rational. It was not built in
+   FreeCAD.
    *Prerequisites.* None. OQ-DES-OML93 asks about the further crease a slew leaves.
 
 **Recommendation**
 
-Alternative 3. It builds every such span, changes nothing where the sides are parallel, and gives the same kind of answer as the one recommended in OQ-DES-OML94. The two
-questions are best decided alike: if creases at square corners are accepted there, alternative 2 is the consistent choice here.
+Alternative 1 is the only construction posed that meets the settled requirements, but the question
+is not ready for a decision. For the square corner, OQ-DES-OML94 found that the form of such a
+correction matters: an exact ratio moved nothing where the sides are parallel and tightened the cut
+least; a fixed polynomial moved more and bent the cut tighter; and a bend kept close to the joint
+moved less, at the cost of a tighter cut and a higher degree. The same forms have to be built and
+measured here, with the tightest cut across the body and a build in FreeCAD, before they can be
+posed beside alternative 1. The two questions are best decided alike.
 
 **Evidence**
 
-*2026-12-19.* A 100 mm × 80 mm section with 40 mm corners, 60 mm from an 80 mm × 64 mm one with 12 mm corners
-([oml100_side_opening.csv](../data/oml100_side_opening.csv)), the body leaving both straight:
+*2026-12-19.* A 100 mm × 80 mm section with 40 mm corners, 60 mm from an 80 mm × 64 mm one with 12
+mm corners ([oml100_side_opening.csv](../data/oml100_side_opening.csv)), the body leaving both
+straight:
 
-| The next station | Crease, alternative 2 | Crease, alternative 3 | Moved by alternative 3 |
+| The next station | Crease, side unmatched | Crease, alternative 1 | Moved by alternative 1 |
 | --- | --- | --- | --- |
 | Parallel sides | 0° | 0° | 0.000 mm |
 | Keystone 0.4 | 14.5° | 0° | 0.146 mm |
@@ -17625,13 +17648,16 @@ questions are best decided alike: if creases at square corners are accepted ther
 | Skew 0.3 | 22.7° | 0° | 0.279 mm |
 | Square corners | 0° | not needed | 0.000 mm |
 
-An angle of −7° changes these by at most 0.5°. A slew of 7° adds up to 2.5°, and leaves 4.5° with parallel sides, which is the crease of OQ-DES-OML93.
-With a straight part of 5 %, 2 % and 1 % of the height, left unmatched as in alternative 2, the degree is 5 in place of 9, 19 and over the limit; the
-crease is 0° with parallel sides and 7.8° to 11.7° to a keystone of 0.4.
+An angle of −7° changes these by at most 0.5°. A slew of 7° adds up to 2.5°, and leaves 4.5° with
+parallel sides, which is the crease of OQ-DES-OML93. With a straight part of 5 %, 2 % and 1 % of the
+height, left unmatched, the degree is 5 in place of 9, 19 and over the limit; the crease is 0° with
+parallel sides and 7.8° to 11.7° to a keystone of 0.4.
 
-The spans of alternative 2 were built in FreeCAD: from the capsule-shaped section to an ordinary rounded rectangle, a keystone and one with square
-corners, each leaving straight, at an angle, with a slew and with the controls left blank. All 12 are one valid closed solid. Alternative 3 was not
-built in FreeCAD. Its patches are of the same kind as alternative 2's, with a higher degree along the body.
+The spans with the side left unmatched were built in FreeCAD: from the capsule-shaped section to an
+ordinary rounded rectangle, a keystone and one with square corners, each leaving straight, at an
+angle, with a slew and with the controls left blank. All 12 are one valid closed solid. Alternative
+1 was not built in FreeCAD. Its patches are of the same kind as the unmatched side's, with a higher
+degree along the body.
 
 ### OQ-DES-OML101 — How a Cobra is built where its section exponent passes from 2 to above it — OPEN
 
