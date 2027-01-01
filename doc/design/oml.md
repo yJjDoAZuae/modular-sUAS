@@ -13984,86 +13984,103 @@ station partly set, alternative 4's largest degree around was again 17.
 
 **Problem**
 
-*Set and blank sides.* The body is lofted through *stations*, cross-sections across it at set
-positions. Each station has four sides: right, bottom, left and top. On each, toward each of its two
-neighbors, the designer may set the *loft controls* (the angle, strength and slew of the direction
-the surface leaves in, and its curvature along the body), or leave them blank, and the loft then
-finds them from the neighboring stations. The definition takes any mix, so a station may set its top
-and bottom and leave its right and left blank.
+*The question.* Our definition lets a station set its loft controls on some sides and leave them
+blank on others. OpenVSP cannot hold that mix: it forces all four sides of a station to be set, or
+all four blank. This question asks what the export writes to OpenVSP for such a station.
 
-*What OpenVSP does with that.* OpenVSP holds the same controls per side and per neighbor
+*Set and blank sides.* The body is lofted through *stations*, which are cross-sections at set
+positions along it. Each station has four sides: right, bottom, left and top. On each side, and
+separately toward each of the two neighboring stations, the designer may set the *loft controls*:
+the angle, strength and slew of the direction in which the surface leaves the station, and its
+curvature along the body. Or the designer may leave them blank, and the loft then works them out
+from the neighboring stations. The definition accepts any mix, so a station may set its top and
+bottom and leave its right and left blank.
+
+*What OpenVSP does with that.* OpenVSP holds the same controls for each side and each neighbor
 (`TopLAngle`, `TopRAngle`, `RightLAngle` and so on), each with a flag saying whether it is set
-(`TopLAngleSet` and so on). But each time it rebuilds the body it copies the top side's flags onto
-the other three, whatever they held (measured 2026-12-18, in version 3.50.5). So in OpenVSP a
-station's four sides are all set or all blank:
+(`TopLAngleSet` and so on). But each time OpenVSP rebuilds the body, it copies the top side's flags
+onto the other three sides, whatever they held. We measured this on 2026-12-18 in OpenVSP 3.50.5.
+So in OpenVSP a station's four sides are always all set or all blank:
 
-- with the top set, the blank sides become set, to whatever numbers were stored for them, numbers
-  nobody chose;
-- with the top blank, the sides the designer set become blank and their values are dropped.
+- If the top is set, the blank sides become set, to whatever numbers happen to be stored for them.
+  Nobody chose those numbers.
+- If the top is blank, the sides the designer set become blank, and their values are dropped.
 
-The export reads back every value it wrote, finds these changed, and stops with a list of them. So a
-body with such a station cannot be exported today, and the message does not say why.
+The export reads back every value it wrote. It finds these changed values and stops with a list of
+them. So a body with such a station cannot be exported today, and the message does not say why.
 
-*A worked example* (figure). Squares of 100, 90 and 60 mm with 10 mm corners, 50 mm apart. The
-middle station sets its top and bottom at −5° and leaves its sides blank; it allows a kink along the
-body (continuity 0). The loft finds the right side's direction at its middle by the neighboring
-stations: toward the 100 mm square it leaves at −5.71° with strength 1, the straight taper from a
-45 mm half-width to 50 mm over 50 mm, $\arctan(5/50)$; toward the 60 mm square at −16.70° with
-strength 1.039, $\arctan(15/50)$. Written as today, with the top set, OpenVSP sets the sides to
-stored numbers, and its surface is 7.7 mm from the FreeCAD loft's at the farthest. With the whole
-station blank (alternative 2) it is 3.6 mm off; with the sides written as found (alternative 3),
-1.4 mm.
+*A worked example* (figure). Three square stations of 100, 90 and 60 mm, each with 10 mm corner
+radii, stand 50 mm apart. The middle station sets its top and bottom at an angle of −5° and leaves
+its sides blank. It allows a kink along the body (continuity 0). The loft works out the right side's
+direction at the middle of that side from the neighboring stations:
+
+- toward the 100 mm square, an angle of −5.71° with strength 1. This is $\arctan(5/50)$, the slope
+  of a straight line from the middle station's 45 mm half width to the 100 mm square's 50 mm half
+  width, 50 mm away;
+- toward the 60 mm square, an angle of −16.70° with strength 1.039. This is $\arctan(15/50)$, the
+  slope from 45 mm down to 30 mm over 50 mm.
+
+If the station is written as the export writes it today, with the top set, OpenVSP sets the sides to
+its stored numbers. Its surface is then up to 7.7 mm from the FreeCAD loft's surface. If the whole
+station is written blank (alternative 2), the largest distance is 3.6 mm. If the sides are written
+with the values the loft works out (alternative 3), it is 1.4 mm.
 
 ![the middle station's four sides as defined, and what OpenVSP holds after it rebuilds the body under the present export and alternatives 2 and 3; and the right side's half-width along the body with the directions the loft finds toward each neighbor](img/oml_layout/partly_set_export.svg)
 
-*What is affected.* Only stations that set some sides and leave others blank. Today's nose and tail
-set every side. An import never meets one, since no OpenVSP file can hold it. A station that sets
-only a curvature on a side is already written with the direction the loft finds there
-(OQ-DES-OML33); that stays as decided, and a station that does so on some sides and leaves others
-wholly blank is part of this question.
+*What is affected.* The question affects only stations that set some sides and leave others blank.
+Today's nose and tail set every side. An import never meets such a station, because no OpenVSP file
+can hold one. OQ-DES-OML33 already decided one related case: a side that sets only a curvature is
+written with the direction the loft works out there. That decision stands. A station that sets only
+a curvature on some sides and leaves its other sides wholly blank still falls under this question.
 
 *How it relates to added stations.* Where the two programs' surfaces differ by more than the
-equivalence check allows, the export is also to add stations inside a span (IP-OML-13). It then
-leaves the span's end stations blank toward the span, and the added stations carry the shape. This
-question is about the station when a span beside it gets none.
+equivalence check allows, the export also adds stations inside a span (IP-OML-13). It then leaves
+the span's end stations blank toward that span, and the added stations carry the shape. This
+question is about a partly set station whose neighboring spans get no added stations.
 
 *Re-posed 2026-12-21: rewritten to stand alone, with OpenVSP's parameters and flags named, a worked
 example with the found values, and a figure. The question, the alternatives and the measurements are
 unchanged.*
 
+*Re-posed 2027-01-01: the text was rewritten in plain sentences, with the question stated first
+and every term defined. The question, the alternatives and the measurements are unchanged.*
+
 **Alternatives**
 
-1. **Refused,** naming the station, its blank sides and the reason.
-   *Benefits.* The file never holds a value the designer did not give, nor loses one.
+1. **Refuse the export,** naming the station, its blank sides and the reason.
+   *Benefits.* The file never holds a value the designer did not give, and never loses one.
    *Drawbacks.* A body that FreeCAD builds cannot be taken to OpenVSP for analysis.
    *Prerequisites.* None.
-2. **The whole station written blank.** OpenVSP finds all four sides.
+2. **Write the whole station blank,** so that OpenVSP works out all four sides.
    *Benefits.* The sides the designer left blank stay blank in OpenVSP.
-   *Drawbacks.* The values the designer set are not in the file. OpenVSP's surface is 1.5 mm to 4.0 mm
-   from the loft's in the bodies measured.
+   *Drawbacks.* The values the designer set are not in the file. In the bodies measured, OpenVSP's
+   surface is 1.5 mm to 4.0 mm from the loft's.
    *Prerequisites.* None.
-3. **The blank sides written with the values the loft finds at their middles,** toward each neighbor:
-   the angle, the slew, the strength and the curvature, set. In the example the right side is written
-   −5.71° with strength 1 toward the 100 mm square and −16.70° with strength 1.039 toward the 60 mm
-   one.
-   *Benefits.* Every value the designer set is in the file, and the surface is the closest of the
-   three: 0.8 mm to 1.9 mm. It is what OQ-DES-OML33 decided for a side that sets only a curvature.
-   *Drawbacks.* The sides left blank come back from OpenVSP set. One value per side does not follow
-   how the found direction varies around a corner, which is what is left of the difference.
+3. **Write each blank side with the values the loft works out at the middle of that side,** toward
+   each neighbor: the angle, the slew, the strength and the curvature, all marked set. In the
+   example, the right side is written at −5.71° with strength 1 toward the 100 mm square, and at
+   −16.70° with strength 1.039 toward the 60 mm square.
+   *Benefits.* Every value the designer set is in the file. OpenVSP's surface is the closest to the
+   loft's of the three alternatives: 0.8 mm to 1.9 mm. It applies the rule OQ-DES-OML33 decided for
+   a side that sets only a curvature.
+   *Drawbacks.* The sides the designer left blank come back from OpenVSP marked set. The loft's
+   direction varies around each corner, but the file holds only one value for each side, so the
+   surface still differs at the corners. That accounts for the difference that remains.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 3. It loses nothing the designer wrote, gives OpenVSP the closest surface, and extends a
-rule already decided. The difference left is of the size of the one at a wholly blank station, 0.1 mm
-to 1.9 mm, which the export's added stations are there to remove.
+Alternative 3. It loses nothing the designer wrote, gives OpenVSP the closest surface, and applies a
+rule already decided to a wider case. The difference that remains, 0.8 mm to 1.9 mm, is about the
+same as at a wholly blank station, 0.1 mm to 1.9 mm, and the export's added stations exist to remove
+differences of that kind.
 
 **Evidence**
 
-*2026-12-18.* Three squares of 100, 90 and 60 mm with 10 mm corners, the middle one partly set, exported
-each way and compared with the FreeCAD loft
-([oml79_partly_set_export.csv](../data/oml79_partly_set_export.csv)). Each figure is the largest
-distance from the loft's surface to OpenVSP's:
+*2026-12-18.* Each body has three square stations of 100, 90 and 60 mm with 10 mm corner radii,
+and its middle station is partly set. Each body was exported in each way and compared with the
+FreeCAD loft ([oml79_partly_set_export.csv](../data/oml79_partly_set_export.csv)). Each figure in
+the table is the largest distance from the loft's surface to OpenVSP's:
 
 | Middle station sets | Written as now | Alternative 2 | Alternative 3 |
 | --- | --- | --- | --- |
@@ -14077,10 +14094,11 @@ distance from the loft's surface to OpenVSP's:
 | top and bottom at −5°, spans of 30 mm and 60 mm | 5.0 mm | 2.3 mm | 1.2 mm |
 | top and bottom at −5°, on an 85 mm circle | 8.4 mm | 3.3 mm | 1.3 mm |
 
-For scale, with the middle station wholly blank in both programs the surfaces are 0.1 mm to 1.9 mm
-apart, and with every side set 0.2 mm to 1.1 mm, all of it at the corners' joints. Writing the found
-values separately toward each neighbor, with the station's continuity given up, changes nothing:
-every body is the same to 0.0001 mm.
+For comparison, when the middle station is wholly blank in both programs the surfaces are 0.1 mm to
+1.9 mm apart, and when every side is set they are 0.2 mm to 1.1 mm apart. In both cases the whole
+difference is at the joints of the corners. Writing the worked-out values separately toward each
+neighbor, and giving up the station's continuity, changes nothing: every body is the same to
+0.0001 mm.
 
 ### OQ-DES-OML80 — What body a revolved cross-section makes where it does not keep to one side of the axis — OPEN
 
