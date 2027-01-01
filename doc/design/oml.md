@@ -7011,7 +7011,7 @@ judged (§6).
 
 | ID | Summary | Blocking |
 | --- | --- | --- |
-| OQ-DES-OML78 | At a station that sets some sides and leaves others blank, between spans of unequal length, how is the speed along the body shared between the spans around the corner from a set side to a blank one? | Blocking IP-OML-82 |
+| OQ-DES-OML78 | At a station that sets some sides and leaves others blank, between spans of different lengths, how are the two spans' tangents built around each corner between a set side and a blank side? | Blocking IP-OML-82 |
 | OQ-DES-OML79 | How does the export write a station that sets some sides and leaves others blank, which OpenVSP cannot hold? | Blocking IP-OML-83 |
 | OQ-DES-OML80 | What solid does a revolved cross-section make where its outline ends off the axis or crosses it? | Blocking IP-OML-85 |
 | OQ-DES-OML81 | How are the two published parts of the 6A-series' mean line joined, which are 5.9 × 10⁻⁴ of the chord apart at a lift coefficient of 1? | Blocking IP-OML-86 |
@@ -13794,148 +13794,191 @@ question's alternatives 1, 2 and 4.
 
 **Problem**
 
-*Lengthwise curves and their speed.* The body is lofted through *stations*, cross-sections across it
-at set positions. Between two stations a *span*'s surface is drawn along *lengthwise curves*, each a
-cubic in a parameter $u$ that runs from 0 at one station to 1 at the next. At a station each curve
-has a *first derivative* $\mathbf{D}$, a vector whose part along the body is how fast the curve
-moves along the body per unit of $u$. For a span of length $L$, a curve that moves along the body at
-a steady pace has that part equal to $L$. So a curve that crosses a station between spans of lengths
-$L_1$ and $L_2$ at a steady pace needs
+*The question.* A station can have its loft controls set on some sides and left blank on others.
+When the spans before and after such a station have different lengths, the two rules already
+decided for set and blank sides give the surface different tangents at the corners between them,
+and the surface creases there. This question asks how the surface should be built at those corners.
+
+*Stations, spans and tangents.* The body is lofted through *stations*, which are cross-sections at
+set positions along it. The stretch of body between two neighboring stations is a *span*. Inside a
+span the surface is made of *lengthwise curves*. Each one runs from a point on one station to the
+matching point on the next, and is written in a parameter $u$ that goes from 0 at the first station
+to 1 at the second. The curve's *tangent* $\mathbf{D}$ at a station is its first derivative with
+respect to $u$ there. Its direction is the direction in which the surface leaves the station. Its
+length says how far the curve travels per unit of $u$, so it is measured in millimeters.
+
+*Why the tangent should grow with the span's length.* A curve travels the whole length $L$ of its
+span while $u$ goes from 0 to 1. If it travels at an even rate, its tangent's component along the
+body equals $L$. Now take a curve that passes through a station, with a span of length $L_1$ before
+it and a span of length $L_2$ after it. For it to pass through at an even rate, its tangent in the
+second span must be longer than in the first in proportion to the spans' lengths:
 
 $$
-\mathbf{D}_2 = \frac{L_2}{L_1}\,\mathbf{D}_1 ,
+\mathbf{D}_2 = \frac{L_2}{L_1}\,\mathbf{D}_1 .
 $$
 
-the larger derivative in the longer span, in proportion to its length.
-
-*Why counting the spans alike fails.* Along the body a span's curve is a quintic Hermite curve. With
-$L$ the span's length, $a$ and $b$ its derivatives' parts along the body at its two ends, and no
-second derivative at either end, its distance along the body is
-$x(u) = L(10u^3 - 15u^4 + 6u^5) + a(u - 6u^3 + 8u^4 - 3u^5) + b(-4u^3 + 7u^4 - 3u^5)$. Take a 20 mm
-span next to an 80 mm one, its far end at its own pace ($a$ = 20 mm) and the shared station at the
-long span's pace ($b$ = 80 mm). Then
+*What goes wrong if both spans share one tangent.* Along the body, the loft builds each span's
+curve as a quintic Hermite curve. Call its tangent's component along the body $a$ at the span's
+start and $b$ at its end, and take the second derivative as zero at both ends. The curve's distance
+along the body is then
 
 $$
-x'(u) = 20 - 720u^2 + 1680u^3 - 900u^4 ,
+x(u) = L\,(10u^3 - 15u^4 + 6u^5) + a\,(u - 6u^3 + 8u^4 - 3u^5) + b\,(-4u^3 + 7u^4 - 3u^5) .
 $$
 
-which is −10.7 mm at $u$ = 0.4: at 4 to 1 the surface runs backward over itself. With $b = rL$,
-$x'(0.4) = L(1.512 - 0.512r)$, so the surface stops along the body already at a ratio of 2.95 to 1.
-This is the defect OQ-DES-OML32 removed.
+Take a 20 mm span followed by an 80 mm span, and make both spans use the same tangent at the
+station they share, sized for the long span: 80 mm. In the short span that gives $L$ = 20 mm,
+$a$ = 20 mm and $b$ = 80 mm, and the rate of travel along the body is
 
-*Two rules that meet at a corner.* A station's *controls* (the angle, strength and curvature with
-which the surface leaves it) are set or left blank on each of its four sides. Two decided rules give
-$\mathbf{D}$:
+$$
+x'(u) = 20 - 720u^2 + 1680u^3 - 900u^4 .
+$$
 
-- a side the designer sets uses its controls as written: the same derivative toward both
-  neighbors, whatever the spans' lengths;
-- a side left blank is solved by the loft with each span counted by its length (OQ-DES-OML32).
+At $u$ = 0.4 this is −10.7 mm: the curve is moving backward. The surface folds back over itself,
+and the loft refuses it. In general, with $a = L$ and $b = rL$, the rate at $u$ = 0.4 is
+$L\,(1.512 - 0.512\,r)$. It falls to zero when $r$ reaches 2.95, so any pair of spans longer than
+2.95 to 1 folds. OQ-DES-OML32 decided that blank sides avoid this: the loft gives each span a
+tangent in proportion to its own length, as in the equation above.
 
-A station may set some sides and leave others blank (figure, panel A). Around the corner between a
-set side and a blank one, $\mathbf{D}$ changes gradually from one side's to the other's by the
-quintic $g = 10\psi^3 - 15\psi^4 + 6\psi^5$, ψ running from 0 to 1 across the corner. The set side's
-ratio between the spans is 1 and the blank side's is $L_2/L_1$, so the blend points different ways
-in the two spans, and the surface has a *crease* across the station at the corner: a line across
-which it changes direction.
+*The two decided rules.* A station's *loft controls* are the angle, strength and curvature with
+which the surface leaves it. The designer sets them or leaves them blank on each of the station's
+four sides: top, bottom, left and right.
 
-*A worked example* (panel B). The middle of three squares, 20 mm after the first and 80 mm before the
-last, sets its top at −5° and leaves its sides blank. Take the blank side's found direction as −10°
-in both spans. At the corner's middle, $g$ = 0.5:
+- On a side the designer sets, the tangent is used as written, and it is the same toward both
+  neighboring stations, whatever the spans' lengths. Its length is the strength times the distance
+  to the nearer neighboring station (§2.4, step 4).
+- On a side left blank, the loft solves for the tangent itself, giving each span a tangent in
+  proportion to the span's length (OQ-DES-OML32).
+
+*Where the rules meet.* A station may set some sides and leave others blank (figure, panel A).
+Around each corner between a set side and a blank side, the tangent changes from the set side's to
+the blank side's. It changes by the weight $g = 10\psi^3 - 15\psi^4 + 6\psi^5$, where ψ runs from
+0 at one side to 1 at the other. On the set side, the tangent in the second span is the same as in
+the first, a ratio of 1. On the blank side the ratio is $L_2/L_1$. Because the ratios differ, the
+weighted tangent points in a different direction in each span. The two spans then meet at an angle
+along the station at the corner. That line is the *crease*.
+
+*A worked example* (figure, panel B). Three square stations follow one another: a 20 mm span, then
+an 80 mm span. The middle station sets its top sloping 5° toward the body's axis, with a strength of
+1, and leaves its sides blank. Its top's tangent is then 20 mm long in both spans, because the
+nearer neighbor is 20 mm away. Suppose the loft's solution for the blank side slopes 10° toward the
+axis in both spans. The blank side's tangent is then 20 mm long in the first span and 80 mm long in
+the second. Halfway around the corner $g$ = 0.5, so each span's tangent is half of each side's. The
+tangents are written as (component along the body, component toward the axis):
 
 $$
 \mathbf{D}_1 = 0.5 \cdot 20\,(\cos 5°, -\sin 5°) + 0.5 \cdot 20\,(\cos 10°, -\sin 10°)
-\quad\text{points at } -7.50°,
+\quad\text{slopes } 7.50° \text{ toward the axis,}
 $$
 
 $$
 \mathbf{D}_2 = 0.5 \cdot 20\,(\cos 5°, -\sin 5°) + 0.5 \cdot 80\,(\cos 10°, -\sin 10°)
-\quad\text{points at } -9.00°,
+\quad\text{slopes } 9.00° \text{ toward the axis.}
 $$
 
-1.50° apart: that is the crease, in this illustration in the plane of the corner's normal. The
-measured creases on real bodies are in the table below.
+The two spans leave the station 1.50° apart, and that is the crease. This example draws both
+tangents in one plane to keep the arithmetic short. The creases measured on real bodies, in the
+table under **Evidence**, are the angles between the two spans' surface normals.
 
 ![the middle station with its top and bottom set and its sides blank; the direction leaving it at the corner's middle in the two spans, apart under alternative 2 and together under alternative 4; and alternative 4's ratio between the spans around the corner](img/oml_layout/partly_set_spans.svg)
 
-*What the loft does today, and what is affected.* Nothing decides it. The loft built by IP-OML-34
-avoids the crease by counting the two spans alike on every side of such a station, its blank sides
-included, which brings back the defect above: with a middle station's top and bottom set and its
-sides blank, a body with spans of 20 mm and 80 mm runs backward and is refused. Only a station that
-sets some sides and leaves others blank, between spans of unequal length, is affected. Today's nose
-and tail set everything. A fully set and a fully blank station each have one rule all around.
+*What the loft does today, and what is affected.* No rule has been decided. The loft built by
+IP-OML-34 avoids the crease by giving both spans the same tangent on every side of such a station,
+blank sides included. That brings back the fold shown above. A middle station with its top and
+bottom set and its sides blank, between spans of 20 mm and 80 mm, folds and is refused. The
+question affects only a station that sets some sides and leaves others blank, between spans of
+different lengths. A station that is fully set, or fully blank, follows one rule all the way around,
+and today's nose and tail set every control.
 
-*Terms used below.* A *C2 station* is one stated curvature continuous, whose two spans must meet with
-the same curvature along the body; a *C1 station* need only meet in direction. FreeCAD's surfaces are
-patches, each a ratio of polynomials; a patch's *degree* is that of its polynomials, and FreeCAD
-builds none above 25.
+*Terms used below.* A *C2 station* is one the designer declares curvature continuous: its two spans
+must meet there with the same curvature along the body. A *C1 station* need only meet in direction.
+FreeCAD builds surfaces from *patches*, each a ratio of two polynomials. A patch's *degree* is the
+highest power in those polynomials. *Degree around* is the degree in the direction around the
+section. FreeCAD builds no patch above degree 25.
 
-*Re-posed 2026-12-21: rewritten to stand alone, with the steady-pace rule, why counting the spans
-alike runs backward, a worked example of the crease and a figure. The question, the alternatives
-and the measurements are unchanged.*
+*Re-posed 2026-12-21: rewritten to stand alone, with the even-rate rule, why one shared tangent
+folds, a worked example of the crease and a figure. The question, the alternatives and the
+measurements are unchanged.*
 
-*Re-posed 2026-12-25: the example of spans counted alike corrected from a cubic to the quintic the loft builds, which
-runs backward from 2.95 to 1, not 4 to 1. The question, the alternatives and the measurements are unchanged.*
+*Re-posed 2026-12-25: the example of one shared tangent was corrected from a cubic to the quintic
+the loft builds, which folds from 2.95 to 1, not 4 to 1. The question, the alternatives and the
+measurements are unchanged.*
+
+*Re-posed 2027-01-01: the text was rewritten in plain sentences, with the question stated first
+and every term defined. The question, the alternatives and the measurements are unchanged.*
 
 **Alternatives**
 
-1. **The spans counted alike on every side of such a station,** as built now.
-   *Benefits.* No crease, and the lowest degree, 7 in the bodies measured.
-   *Drawbacks.* Departs from OQ-DES-OML32 on the blank sides: 7 of the 11 bodies measured run backward
-   and are refused, every one at 4 to 1 or more that is curvature continuous.
+1. **The same tangent in both spans on every side,** which is what the loft builds now.
+   *Benefits.* There is no crease, and the patches have the lowest degree: 7 around, in the bodies
+   measured.
+   *Drawbacks.* It breaks the rule OQ-DES-OML32 decided for blank sides. Of the 11 bodies measured,
+   7 fold and are refused: every C2 station with spans 4 to 1 or more apart.
    *Prerequisites.* None.
-2. **Each side by its own rule,** the difference left in the corner.
+2. **Each side by its own rule,** leaving the difference at the corners.
    *Benefits.* Both decided rules hold exactly on the sides.
-   *Drawbacks.* A crease across the station at the corners: 1.8° with spans of 30 mm and 60 mm, 4.4°
-   with 20 mm and 80 mm, 13° with 10 mm and 90 mm. The station is stated smooth.
+   *Drawbacks.* The surface creases across the station at each corner between a set side and a
+   blank side: 1.8° with spans of 30 mm and 60 mm, 4.4° with 20 mm and 80 mm, and 13° with 10 mm
+   and 90 mm. The designer declared the station smooth, but under this alternative the surface is
+   not smooth at those corners.
    *Prerequisites.* None.
-3. **The set values scaled by the span's length** at such a station: as written toward the shorter
-   span, and the direction times the length ratio, the curvature times its square, toward the longer.
-   In the example the top's derivative toward the 80 mm span becomes 4 × 20 = 80 mm long, and both
-   spans then point at −7.50° at the corner's middle.
-   *Benefits.* No crease, at degree 7. The angle set is kept.
-   *Drawbacks.* A set strength and curvature are no longer used as written, and they change when a
-   neighboring side is set or cleared. The set top moves by up to 3.6 mm with no curvature set, and
-   by 9.4 mm with a curvature of 0.5.
+3. **The set sides' tangents rescaled by span length** at such a station. Toward the shorter span
+   the set values are used as written. Toward the longer span the tangent is multiplied by the
+   ratio of the lengths, and the curvature by the square of that ratio. In the example, the top's
+   tangent toward the 80 mm span becomes 4 × 20 = 80 mm long, and both spans then slope 7.50°
+   halfway around the corner.
+   *Benefits.* There is no crease, the degree stays 7 around, and the angle the designer set is
+   kept.
+   *Drawbacks.* A set strength and curvature are no longer used as written. The rescaling applies
+   only while some side is blank, so the surface on a set side changes when the designer sets or
+   clears a different side. The set top moves by up to 3.6 mm with no curvature set, and by 9.4 mm
+   with a curvature of 0.5.
    *Prerequisites.* None.
-4. **Each side by its own rule, and the ratio between the two spans changed gradually around the
-   corner.** At each point of the corner $\mathbf{D}_2 = r\,\mathbf{D}_1$, with the ratio
-   $r = 1 + g\,(L_2/L_1 - 1)$ going from 1 at the set side to the lengths' ratio at the blank one by
-   the same quintic $g$ (panel C). In the example $r$ = 2.5 at the corner's middle, and both spans
-   point at −7.50°.
-   *Benefits.* Both decided rules hold exactly on the sides, and there is no crease: the direction,
-   and at a C2 station the curvature, match across the station at every point of the corner.
-   *Drawbacks.* The corner patches have a higher degree, 17 instead of 7 at a C2 station and 12 at a C1
-   one, which leaves less room below FreeCAD's limit of 25 in longer runs.
-   *Prerequisites.* On a circle, the change must be spread as OQ-DES-OML95's alternative 2, 3 or 4
-   says; its alternative 1 is already at the limit there.
+4. **Each side by its own rule, with the ratio between the spans' tangents changed gradually around
+   the corner.** At each point of the corner the second span's tangent is $\mathbf{D}_2 =
+   r\,\mathbf{D}_1$, where the ratio $r = 1 + g\,(L_2/L_1 - 1)$ goes from 1 at the set side to
+   $L_2/L_1$ at the blank side, by the same weight $g$ (figure, panel C). In the example $r$ = 2.5
+   halfway around the corner, and both spans slope 7.50°.
+   *Benefits.* Both decided rules hold exactly on the sides, and there is no crease. The direction
+   matches across the station at every point of the corner, and at a C2 station the curvature
+   matches too.
+   *Drawbacks.* The corner patches have a higher degree around: 17 at a C2 station and 12 at a C1
+   station, against 7 under alternatives 1 and 3. That leaves less room below FreeCAD's limit of 25
+   when other features raise the degree further.
+   *Prerequisites.* On a circle, the change around the section must be built as OQ-DES-OML95's
+   alternative 2, 3 or 4 says. Its alternative 1 already exceeds degree 25 on some blank circles
+   before this alternative's rise is added.
 
 **Recommendation**
 
-Alternative 4. It is the only one that keeps both decided rules and the stated continuity. It built
-every body measured except the one where the blank sides' own curve runs backward, which alternatives 2
-and 3 refuse too.
+Alternative 4. It is the only alternative that keeps both decided rules and the smoothness the
+designer declared. It built every body measured except one. That body, spans of 90 mm and 10 mm,
+folds under every alternative, because the blank sides' own curves fold there.
 
 **Evidence**
 
-*2026-12-18.* Three squares of 100, 90 and 60 mm with 10 mm corners, the middle one's top and bottom
-set at −5° with curvature 0 and everything else blank, the middle station stated curvature continuous
+*2026-12-18.* Each body has three square stations of 100, 90 and 60 mm, with 10 mm corner radii.
+The middle station sets its top and bottom sloping 5° toward the axis with curvature 0, leaves
+everything else blank, and is declared C2
 ([oml78_unequal_spans.csv](../data/oml78_unequal_spans.csv)). The crease is the largest angle
-between the two spans' normals along the middle station:
+between the two spans' surface normals along the middle station:
 
-| Spans | Alternative 1 | Alternative 2: crease | Alternative 3: the set top moves | Alternative 4: crease |
+| Spans | Alternative 1 | Alternative 2: crease | Alternative 3: how far the set top moves | Alternative 4: crease |
 | --- | --- | --- | --- | --- |
 | 50 mm, 50 mm | builds | 0.10° | 0.18 mm | 0.000001° |
 | 30 mm, 60 mm | builds | 1.8° | 1.9 mm | 0.000001° |
 | 60 mm, 30 mm | builds | 3.0° | 0.04 mm | 0.000001° |
-| 20 mm, 80 mm | runs backward | 4.4° | 2.2 mm | 0.000001° |
-| 80 mm, 20 mm | runs backward | 9.6° | 0.51 mm | 0.000001° |
-| 10 mm, 90 mm | runs backward | 13° | 2.2 mm | 0.000001° |
-| 90 mm, 10 mm | runs backward | runs backward | runs backward | runs backward |
+| 20 mm, 80 mm | folds | 4.4° | 2.2 mm | 0.000001° |
+| 80 mm, 20 mm | folds | 9.6° | 0.51 mm | 0.000001° |
+| 10 mm, 90 mm | folds | 13° | 2.2 mm | 0.000001° |
+| 90 mm, 10 mm | folds | folds | folds | folds |
 
-Four of the bodies were built in FreeCAD under each alternative (30 and 60 mm, 20 and 80 mm, 10 and
-90 mm, and 20 and 80 mm with a curvature of 0.5 set). Every one not refused above is one valid
-closed solid, and alternative 4's are free of creases to 0.0000015°. In two runs of four stations on
-today's tail with one station partly set, alternative 4's largest degree was again 17.
+The data file also holds four variants of the 20 mm and 80 mm body: a curvature of 0.5 set, a C1
+station, the top sloping 20°, and stations of 100, 80 and 80 mm. Four bodies were built in FreeCAD
+under each alternative: spans of 30 and 60 mm, 20 and 80 mm, 10 and 90 mm, and 20 and 80 mm with a
+curvature of 0.5. Every one that does not fold is a single valid closed solid, and alternative 4's
+are free of creases to 0.0000015°. In two runs of four stations on today's tail, each with one
+station partly set, alternative 4's largest degree around was again 17.
 
 ### OQ-DES-OML79 — How a station with some sides blank is written to OpenVSP — OPEN
 
