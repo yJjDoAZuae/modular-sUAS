@@ -15913,41 +15913,52 @@ to a square one, which is OQ-DES-OML99.
 
 **Problem**
 
-*Why the export adds stations.* OpenVSP and this tool draw slightly different surfaces between the
-same cross-sections. The export therefore adds cross-sections (*stations*) inside a span, cut from
-the FreeCAD solid, until OpenVSP's surface is within the tolerances: 0.1 % of the body's width or
-height, whichever is larger, and 3° between the surfaces' directions. It cuts them with planes
-square to the body's one straight axis.
+*The question.* When a body's sections do not all stand square to one straight axis, as in a bent
+duct, how should the export to OpenVSP add stations to it? The export cuts added stations with
+planes square to one fixed axis, and on such a body those planes cut the wrong shape, so today it
+adds none, and OpenVSP's surface misses the limits on every such body measured.
+
+*Stations, spans and why the export adds stations.* The OML is defined by *stations*,
+cross-sections at places along the body. A *span* is the part of the body between two neighboring
+stations. OpenVSP and FreeCAD draw slightly different surfaces between the same stations. The export
+therefore adds stations inside a span, each the section of the FreeCAD solid cut by a plane, until
+the *equivalence check* (§6) finds OpenVSP's surface within its limits. These are 0.1 % of the
+body's width or height, whichever is larger, in distance, and 3° between the two surfaces'
+directions. The export cuts them with planes square to the body's one straight axis.
 
 *Bodies with no such axis.* Two kinds of body have none. A *stack* places and turns each section
-from the one before, so a duct can bend. A fuselage can also have a station turned about its center,
-for example to meet a sloping bulkhead. A plane square to a fixed axis then cuts such a body askew,
-crosses the neighboring stations, or misses it.
+relative to the one before it, so that a duct can bend. A fuselage can also have a station turned
+about its center, for example to meet a sloping bulkhead. A plane square to a fixed axis then cuts
+such a body askew, crosses the neighboring stations, or misses the body.
 
 *A worked example* (figure, panel A). A duct 0.4 m wide bends through 90° on a centerline of 1 m
-radius, with the designer's stations every 30°. In the last span, the middle of the centerline is at
-75°, at $x = \sin 75° \times 1$ m = 0.966 m. A plane square to the first station's axis there, the
-line $x$ = 0.966 m seen from above, passes outside the inner wall, whose radius is 0.8 m. It enters
-through the outer wall at 0.288 m and runs along the duct for 0.71 m, through the stations at 60°
-and 90°. In place of a cross-section 0.4 m across it cuts a long sliver that no station can be made
-of.
+radius, with the designer's stations every 30°. These dimensions were chosen to make the effect
+plain. Seen from above, put the center of the bend at (0, 1) m and the duct's start at the origin,
+so that the centerline at the angle θ is at $x = \sin\theta$ m. In the last span, from 60° to 90°,
+the middle of the centerline is at 75°, at $x = \sin 75°$ = 0.966 m. A plane square to the first
+station's axis there is the line $x$ = 0.966 m. It passes outside the inner wall, whose radius is
+0.8 m. It enters through the outer wall, of radius 1.2 m, at $y = 1 - \sqrt{1.2^2 - 0.966^2}$ =
+0.288 m, and runs along the duct for 0.71 m, through the stations at 60° and 90°. In place of a
+cross-section 0.4 m across, it cuts a long sliver from which no station can be made.
 
 ![a duct bent through 90°, seen from above, cut by planes square to one fixed axis, and by planes that turn with each span](img/oml_layout/turned_station_planes.svg)
 
 *What is done now.* The export writes these bodies with the definition's own stations and no others.
-On five bent or twisted ducts 2.8 m long and 0.3 to 0.5 m wide, whose distance tolerances are 0.4 and
-0.5 mm, OpenVSP's surface is then 0.7 to 27 mm and 2.8° to 26° off. The check reports it, but nothing
-brings the file within tolerance. Bodies whose stations are all unturned are not affected, and
-today's nose and tail are among them.
+Five bent or twisted ducts were measured, 2.8 m long and 0.3 to 0.5 m wide, so that their distance
+limits are 0.4 and 0.5 mm. On them OpenVSP's surface is 0.7 to 27 mm and 2.8° to 26° off (the first
+column of the evidence table). The check reports it, but nothing brings the file within the limits.
+Bodies whose stations are all unturned are not affected, and today's nose and tail are among them.
 
 *Turning planes* (panel B, alternative 3). A plane a fraction $f$ of the way along a span stands
-through the middle of the surface there, and is turned from the first station's orientation toward
+through the middle of the surface there. It is turned from the first station's orientation toward
 the second's by the fraction $f$ of the turn between them. At $f$ = 0 and 1 it is the stations' own
-plane. Two such planes a distance $\Delta s$ apart along the centerline and turned by Δψ (rad)
-relative to each other meet on a line about $\Delta s/\Delta\psi$ from the centerline, on the inside
-of the bend: the centerline's radius of curvature. They meet inside the body, and the span cannot be
-cut, only where that radius is less than the body's half-width. In the example it is 1 m against a
-half-width of 0.2 m.
+plane. Take two such planes a distance $\Delta s$ apart along the centerline and turned by Δψ (rad)
+relative to each other. They meet on a line about $\Delta s/\Delta\psi$ from the centerline, on the
+inside of the bend, which is the centerline's radius of curvature. The planes meet inside the body,
+so that the span cannot be cut, only where that radius is less than the body's half-width. In the
+example it is 1 m, against a half-width of 0.2 m. In a bend of constant radius $R$, that is also
+where the inner wall's radius $R - w/2$, with $w$ the width, falls below zero and the wall crosses
+itself.
 
 *Re-posed 2026-12-25: rewritten to stand alone, with a worked example of a plane square to a fixed
 axis cutting a bent duct, the turning planes and where they meet worked out, and a figure. The
@@ -15957,33 +15968,42 @@ question, the alternatives and the measurements are unchanged.*
 
 1. **Write the body's own stations and let the check report,** as now.
    *Benefits.* Nothing changes, and the file has only the stations the designer drew.
-   *Drawbacks.* None of the bodies measured is within its tolerances.
+   *Drawbacks.* None of the bodies measured is within its limits.
    *Prerequisites.* None.
-2. **Write the loft's own controls as values, where the definition leaves them blank.** A blank control means "find a smooth
-   value", and the two tools find different ones.
-   *Benefits.* No station is added. On blank bent ducts the distance falls from 9.4 to 2.1 mm and from 27 to 5.1 mm.
-   *Drawbacks.* It still misses the distance tolerance, and it does nothing where the controls are already set. Blank controls no longer come back blank on import.
+2. **Write the loft's own controls as values, where the definition leaves them blank.** A blank
+   control means "find a smooth value", and the two tools find different ones. Here the export writes
+   the values FreeCAD found.
+   *Benefits.* No station is added. On the bent ducts with blank controls, the distance falls from
+   9.4 to 2.1 mm and from 27 to 5.1 mm.
+   *Drawbacks.* It still misses the distance limit, and it does nothing where the controls are
+   already set. Blank controls no longer come back blank on import.
    *Prerequisites.* None.
-3. **Cut the added stations with planes that turn gradually along the span.** A plane part way along the span stands through the middle of the surface
-   there, and its frame is turned from the first station's to the second's in the same proportion. The planes at the span's two ends are then the
-   stations' own. Each section, the two ends included, is written as a closed curve, and placed in OpenVSP by its
-   own offset and turns, which both kinds of body already hold. Stations are added until the check passes, as on other bodies.
-   *Benefits.* Every body measured comes within its tolerances: with 1 to 2 stations added to each span where the controls are blank, 8 to 12
-   where they are set.
-   *Drawbacks.* The file has many stations the designer did not draw. A span that turns sharply enough for neighboring
-   planes to meet inside the body cannot be cut, and would have to be refused.
-   *Prerequisites.* OQ-DES-OML91 decided for its alternative 1, the quarter points always at the middles of the sides. With the rule
-   in force, a twisted rounded rectangle is refused, or comes out 15 mm off.
+3. **Cut the added stations with planes that turn gradually along the span.** A plane part way along
+   the span stands through the middle of the surface there, and its frame is turned from the first
+   station's to the second's in the same proportion. The planes at the span's two ends are then the
+   stations' own. Each section, the two ends included, is written as a closed curve, and placed in
+   OpenVSP by its own offset and turns, which both kinds of body already hold. Stations are added
+   until the check passes, as on other bodies.
+   *Benefits.* Every body measured comes within its limits: with 1 to 2 stations added to each span
+   where the controls are blank, and 8 to 12 where they are set.
+   *Drawbacks.* The file has many stations the designer did not draw. A span that turns sharply
+   enough for neighboring planes to meet inside the body cannot be cut, and would have to be
+   refused.
+   *Prerequisites.* OQ-DES-OML91 decided for its alternative 1, the quarter points always at the
+   middles of the sides. With the rule now in force, a twisted rounded rectangle is refused, or comes
+   out 15 mm off.
 
 **Recommendation**
 
-Alternative 3. It is the only one that brings these bodies within tolerance, and it extends the method other bodies already use.
+Alternative 3. It is the only one that brings these bodies within the limits, and it extends the
+method other bodies already use.
 
 **Evidence**
 
-*2026-12-19.* Five ducts of four sections each were exported as stacks, built in OpenVSP 3.50.5 and measured
-against the FreeCAD solid with the equivalence check ([oml92_stack_stations.csv](../data/oml92_stack_stations.csv)). Alternative 3 has the
-quarter points at the side middles. Stations are the number added to each span.
+*2026-12-19.* Five ducts of four sections each were exported as stacks, built in OpenVSP 3.50.5 and
+measured against the FreeCAD solid with the equivalence check
+([oml92_stack_stations.csv](../data/oml92_stack_stations.csv)). Alternative 3 was measured with the
+quarter points at the side middles. The stations given are the number added to each span.
 
 | Body | Controls | Own stations (1) | Controls written (2) | Turning planes (3) |
 | --- | --- | --- | --- | --- |
@@ -15993,8 +16013,8 @@ quarter points at the side middles. Stations are the number added to each span.
 | Rounded rectangles, bent | at an angle | 4.08 mm, 10.8° | the same | 8 stations: 0.72 mm, 0.8°; 12: 0.28 mm, 0.4° |
 | Circle to rounded rectangles to circle, bent | square to the section | 6.81 mm, 9.6° | the same | 8 stations: 0.43 mm, 0.5° |
 
-On the twisted duct 4 stations are worse than 2, 0.82 mm against 0.61 mm, so the count has to be found by
-measuring and not by halving an estimate.
+On the twisted duct 4 stations are worse than 2, 0.82 mm against 0.61 mm, so the count has to be
+found by measuring and not by halving an estimate.
 
 ### OQ-DES-OML93 — How the crease a slew leaves beside a corner is removed — OPEN
 
