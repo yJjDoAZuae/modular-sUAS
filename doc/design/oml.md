@@ -18058,6 +18058,11 @@ a decision here needs to cover a panel between two sharp points as well as a tig
 
 **Problem**
 
+*The question.* Where a corner is square at one station and round at the next, the loft today rounds
+it at once: just past the square station the corner is already a small round. Should the designer be
+able to keep the corner sharp further along the span, and if so, how should that be asked for and
+built?
+
 *Square and round corners.* A station is a cross-section of the body at a set place along it. A
 `rounded_rectangle` section has a corner radius $r$ (m). With $r = 0$ its corners are *square*: the
 outline turns through 90° at a point, the corner point $C$. With $r > 0$ each corner is a quarter
@@ -18100,9 +18105,9 @@ A designer can get something like the third today by adding a station with squar
 place. But a station fixes the whole section there, not only the corner, so its sides and controls
 must be set to match what the span would have built. Nothing reaches the second.
 
-*Worked example.* A 100 mm square with square corners, 60 mm from the same square with 15 mm
-corners, every control along the body, so that the sides stay flat and parallel. The corner's
-radius as the loft builds it now:
+*A worked example.* Take a 100 mm square with square corners, 60 mm from the same square with 15 mm
+corners, every control along the body, so that the sides stay flat and parallel. This is the body of
+the evidence below. The table gives the corner's radius as the loft builds it now.
 
 | Distance from the square station | 15 mm ($s$ = 0.25) | 30 mm ($s$ = 0.5) | 45 mm ($s$ = 0.75) |
 | --- | --- | --- | --- |
@@ -18113,10 +18118,10 @@ By 15 mm along, a quarter of the way, the corner is already a 1.55 mm round.
 
 ![a square corner becoming round along a span: the corner of the section at five places under each alternative, the corner radius, and the turn at the corner](img/oml_layout/sharp_to_round.svg)
 
-*What is affected.* Every span between a station with square corners (a `rounded_rectangle` of
-radius 0, or a polygon vertex) and one whose corner there is round. Spans whose corners are square
-at both stations, or round at both, are not affected. Neither are today's nose and tail, which have
-no square corners. Where the round station's sides lean, the crease of
+*What is affected.* The question affects every span between a station with square corners (a
+`rounded_rectangle` of radius 0, or a polygon vertex) and one whose corner there is round. Spans
+whose corners are square at both stations, or round at both, are not affected. Neither are today's
+nose and tail, which have no square corners. Where the round station's sides lean, the crease of
 [OQ-DES-OML94](#open-questions) comes on top of this question. Both are measured here with parallel
 sides.
 
@@ -18129,9 +18134,9 @@ sides.
    *Drawbacks.* A designer cannot keep the corner sharp beyond the square station except by adding
    stations, which fix more than the corner.
    *Prerequisites.* None.
-2. **A crease fading to the round station.** At the square station the corner piece is the last
-   $r$ of each side, two straight pieces meeting at $C$. At the round station it is the two halves
-   of the arc, meeting at its middle $M$. Each half is blended with the loft's spread, as in the
+2. **A crease fading to the round station.** At the square station the corner piece is the last $r$
+   of each side, two straight pieces meeting at $C$. At the round station it is the two halves of
+   the arc, meeting at its middle $M$. Each half is blended with the loft's spread, as in the
    equation above, so the two halves meet along a crease from $C$ to $M$. In the section, the crease
    turns through 90° at the square station and through nothing at the round one:
 
@@ -18143,28 +18148,30 @@ sides.
    spread of the two stations' tangents there, $(1 - g)\,\mathbf{a} + g\,\mathbf{b}$, with
    $\mathbf{a}$ along the side and $\mathbf{b}$ along the arc at $M$.
    *Benefits.* The edge stays sharp the whole way and softens steadily. Each half is an exact
-   rational surface of degree 2 around the corner and 5 along the span. The sides are not moved:
-   in the example they are the same flat faces at every place.
+   rational surface of degree 2 around the corner and 5 along the span. The sides are not moved: in
+   the example they are the same flat faces at every place.
    *Drawbacks.* The corner moves from today's by up to 0.88 mm in the example, at mid-span. OpenVSP
    cannot hold a crease that fades, so the export could only approximate it with added free-form
    stations, and that error has not been measured.
-   *Prerequisites.* A definition field to ask for it. The export's added free-form stations able to
-   carry a sharp point.
+   *Prerequisites.* A definition field to ask for it, and added free-form stations in the export
+   that can carry a sharp point.
 3. **Square to a set place, then round.** A new field on the span gives, for each corner, the
-   fraction $f$ of the span over which the corner stays square. The corner's blend uses
-   $g\bigl((s - f)/(1 - f)\bigr)$ for $s > f$, and is square for $s \le f$. So the corner rounds over
-   the rest of the span as alternative 1 rounds over the whole. With $f$ = 0.5 in the example, the
-   corner is square for 30 mm and 7.50 mm round at 45 mm.
+   fraction $f$ of the span over which the corner stays square. The corner's blend uses $g\bigl((s -
+   f)/(1 - f)\bigr)$ for $s > f$, and is square for $s \le f$. So the corner rounds over the rest of
+   the span as alternative 1 rounds over the whole. With $f$ = 0.5 in the example, the corner is
+   square for 30 mm and 7.50 mm round at 45 mm.
    *Benefits.* The place is the designer's to set. With $f$ = 0 it is alternative 1. The blend's
    first and second derivatives are zero where it starts, so the surface is curvature continuous
    across that place. It is exact: a knot at $f$ in the corner's lengthwise B-spline, or a separate
-   face. In the example it is the same surface as adding a square station at $f$ (alternative 4),
-   so it can be written to OpenVSP that way.
+   face. In the example it is the same surface as adding a square station at $f$ (alternative 4), so
+   it can be written to OpenVSP that way.
    *Drawbacks.* The corner moves from today's by up to 3.1 mm in the example, at the place the
-   rounding starts. A field that OpenVSP does not have, held in the export as an added station. That
-   the added station reproduces it exactly where the sides taper has not been measured.
-   *Prerequisites.* The definition field (the schema, [oml_definition.md](../schemas/oml_definition.md)).
-   The export writing it as an added square-cornered station.
+   rounding starts. It is a field that OpenVSP does not have, which the export holds as an added
+   station. That the added station reproduces it exactly where the sides taper has not been
+   measured.
+   *Prerequisites.* The definition field (the schema,
+   [oml_definition.md](../schemas/oml_definition.md)), and the export writing it as an added
+   square-cornered station.
 4. **Stations added by hand.** No new field. A designer who wants the corner square to a place adds
    a station with square corners there.
    *Benefits.* Nothing new to build. OpenVSP holds it as it is.
@@ -18177,8 +18184,8 @@ sides.
    corner of a span whose corner is square at one end and round at the other, with 1 as the default.
    *Benefits.* Each of the three places named above is available where it is wanted. An unchanged
    definition, or one read from OpenVSP, builds exactly as now.
-   *Drawbacks.* Everything alternatives 2 and 3 need, and the export's approximation of
-   alternative 2.
+   *Drawbacks.* Everything alternatives 2 and 3 need, and the export's approximation of alternative
+   2.
    *Prerequisites.* Those of alternatives 2 and 3.
 
 **Recommendation**
