@@ -107,8 +107,8 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <text class="lbl" x="20.0" y="250.0" text-anchor="start">Purple: each pair of points at one fraction s of their surfaces' lengths. Each point moves toward</text>
 <text class="lbl" x="20.0" y="265.0" text-anchor="start">their middle (green dot) by the ratio of the thicknesses, 0.5, along the chord as well as</text>
 <text class="lbl" x="20.0" y="280.0" text-anchor="start">across it. Drawn through the table's straight segments.</text>
-<text class="klbl" x="20.0" y="316.0" text-anchor="start">B. Where the rule is applied, in alternatives 2 and 3</text>
-<text class="nclbl" x="20.0" y="354.0" text-anchor="start">Alternative 2</text>
+<text class="klbl" x="20.0" y="316.0" text-anchor="start">B. Where the rule is applied, in alternatives 1 and 2</text>
+<text class="nclbl" x="20.0" y="354.0" text-anchor="start">Alternative 1</text>
 <rect class="box" x="160.0" y="336.0" width="122.0" height="26.0" rx="4"/>
 <text class="klbl" x="221.0" y="353.6" text-anchor="middle">table's points</text>
 <line class="ink" x1="284.00" y1="350.00" x2="302.50" y2="350.00"/>
@@ -119,7 +119,7 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <path class="hink" d="M495.00,350.00 L489.00,352.52 L489.00,347.48 Z"/>
 <rect class="box" x="499.0" y="336.0" width="122.0" height="26.0" rx="4"/>
 <text class="klbl" x="560.0" y="353.6" text-anchor="middle">OpenVSP's rule</text>
-<text class="xlbl" x="20.0" y="404.0" text-anchor="start">Alternative 3</text>
+<text class="xlbl" x="20.0" y="404.0" text-anchor="start">Alternative 2</text>
 <rect class="box" x="160.0" y="386.0" width="122.0" height="26.0" rx="4"/>
 <text class="klbl" x="221.0" y="403.6" text-anchor="middle">table's points</text>
 <line class="ink" x1="284.00" y1="400.00" x2="302.50" y2="400.00"/>
@@ -130,6 +130,6 @@ text.ttl   { font-family:monospace; font-size:12px; fill:#5d6f79; font-weight:60
 <path class="hink" d="M460.00,400.00 L454.00,402.52 L454.00,397.48 Z"/>
 <rect class="box" x="464.0" y="386.0" width="157.0" height="26.0" rx="4"/>
 <text class="klbl" x="542.5" y="403.6" text-anchor="middle">the section's curve</text>
-<text class="lbl" x="20.0" y="444.0" text-anchor="start">Alternative 3 applies the rule to the points for the spline, the smoothed curve and the CST fit, so</text>
-<text class="lbl" x="20.0" y="459.0" text-anchor="start">each is then built as chosen; for OpenVSP's own curve it applies the rule to the curve, as alternative 2 does.</text>
+<text class="lbl" x="20.0" y="444.0" text-anchor="start">Alternative 2 applies the rule to the points for the spline, the smoothed curve and the CST fit, so</text>
+<text class="lbl" x="20.0" y="459.0" text-anchor="start">each is then built as chosen; for OpenVSP's own curve it applies the rule to the curve, as alternative 1 does.</text>
 </svg>

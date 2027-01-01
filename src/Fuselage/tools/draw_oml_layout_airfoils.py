@@ -276,11 +276,11 @@ def fig_table_thickness(out: Path) -> Path:
          "across it. Drawn through the table's straight segments."),
         step=15,
     )  # fmt: skip
-    svg.text((20, 316), "B. Where the rule is applied, in alternatives 2 and 3", "klbl")
+    svg.text((20, 316), "B. Where the rule is applied, in alternatives 1 and 2", "klbl")
     for y, label, steps, cls, text in (
-        (350, "Alternative 2", ("table's points", "the section's curve", "OpenVSP's rule"), "box",
+        (350, "Alternative 1", ("table's points", "the section's curve", "OpenVSP's rule"), "box",
          "nclbl"),
-        (400, "Alternative 3", ("table's points", "OpenVSP's rule", "the section's curve"), "box",
+        (400, "Alternative 2", ("table's points", "OpenVSP's rule", "the section's curve"), "box",
          "xlbl"),
     ):  # fmt: skip
         svg.text((20, y + 4), label, text)
@@ -293,10 +293,10 @@ def fig_table_thickness(out: Path) -> Path:
             x += w + 30
     svg.notes(
         (20, 444),
-        ("Alternative 3 applies the rule to the points for the spline, the smoothed curve and the "
+        ("Alternative 2 applies the rule to the points for the spline, the smoothed curve and the "
          "CST fit, so",
          "each is then built as chosen; for OpenVSP's own curve it applies the rule to the curve, "
-         "as alternative 2 does."),
+         "as alternative 1 does."),
         step=15,
     )  # fmt: skip
     return svg.save(out, "table_thickness.svg")
