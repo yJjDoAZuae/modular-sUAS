@@ -14508,71 +14508,88 @@ chord, at 87.4 %, where the published line steps.
 
 **Problem**
 
-*Table airfoils.* An airfoil may be given as a *table*: a list of points on its two surfaces, as
-fractions of the chord, published by airfoil databases as a small text file, a *coordinate file*.
-Such files hold 60 to 130 points; the Clark Y that OpenVSP 3.50.5 ships has 61 on each surface
-(figure, panel A), crowded toward the nose, where the curvature is largest. The section's outline is
-then a curve drawn through those points. The other airfoils are given by a few numbers instead, such
-as a NACA 2412's camber, its position and its thickness.
+*The question.* An airfoil can be given as a table of points. This question asks whether the
+definition file holds those points itself, or holds only the name of the separate file they come
+from.
 
-*The question.* The *definition file* is the designer's own text file that describes the whole body.
-Nothing decided says whether it holds a table's points itself or names the coordinate file they are
-in (panel B).
+*Table airfoils and coordinate files.* Most airfoils in the definition are given by a few numbers.
+A NACA 2412, for example, is given by its camber, the position of its highest camber and its
+thickness, and the outline is computed from them. A *table airfoil* is given instead by a list of
+points on its upper and lower surfaces, each written as fractions of the chord. Airfoil databases
+publish these lists as small text files, called *coordinate files*, of 60 to 130 points each. The
+Clark Y that ships with OpenVSP 3.50.5 has 61 points on each surface (figure, panel A). The points
+are closer together near the nose, where the surface curves most. The section's outline is a curve
+drawn through the points.
 
-*Why it matters, in both directions.* A designer starts from a downloaded file. But a body read from
-an OpenVSP model has no such file: OpenVSP copies the points into its model and keeps only the
-airfoil's name. Later, a file that is named can be moved or edited, and the body then changes, or can
-no longer be built, with no change to its definition.
+*The definition file.* The *definition file* is the text file in which the designer describes the
+whole body: its stations, their sections and their loft controls. No decision yet says how a table
+airfoil appears in it (panel B).
 
-*A worked example.* Holding the Clark Y in the definition adds its 122 points, one line each, about
-122 lines. Naming the file adds one line, `clarky_Lednicer.dat`, and makes the body two files that
-must be kept together. Neither changes the shape: OpenVSP reads a coordinate file in single
-precision, which keeps 24 binary digits, so a coordinate below 1 moves by less than
-$2^{-24} \approx 6 \times 10^{-8}$ of the chord (0.013735 is held as 0.013735000044); points set
-through OpenVSP's programming interface keep every digit, so a definition's points round-trip
-exactly under any alternative.
+*Why the choice matters.* The two ways of starting a body pull in opposite directions:
+
+- A designer usually starts from a downloaded coordinate file, so naming that file is the shortest
+  way to use it.
+- A body imported from an OpenVSP model has no coordinate file to name. OpenVSP copies the points
+  into its model when the airfoil is read, and keeps only the airfoil's name.
+
+Naming a file also has a lasting cost. If the named file is later moved, the body can no longer be
+built. If it is edited, the body's shape changes, although nothing in its definition has changed.
+
+*A worked example.* Writing the Clark Y's points into the definition adds 122 lines, one for each
+point. Naming the file adds one line, `clarky_Lednicer.dat`, and makes the body two files that must
+be kept together. Neither choice changes the shape. OpenVSP reads a coordinate file in single
+precision, which keeps 24 binary digits, so a coordinate less than 1 moves by less than
+$2^{-24} \approx 6 \times 10^{-8}$ of the chord: 0.013735, for example, is held as 0.013735000044.
+Points passed to OpenVSP through its programming interface keep every digit. Under every
+alternative, therefore, points written from the definition to OpenVSP and read back are unchanged.
 
 ![the Clark Y airfoil's 61 upper and 61 lower points, and the same section held in the definition as a list of points or as the name of a coordinate file](img/oml_layout/table_airfoil.svg)
 
-*What is affected.* Only airfoils given as tables. Until this is decided they are not read.
+*What is affected.* Only airfoils given as tables. Until this question is decided, the definition
+cannot describe one.
 
 *Re-posed 2026-12-21: rewritten to stand alone, with a table airfoil drawn, a worked example of each
 form and why the points round-trip, and a figure. The question, the alternatives and the measurements
 are unchanged.*
 
+*Re-posed 2027-01-01: the text was rewritten in plain sentences, with the question stated first
+and every term defined. The question, the alternatives and the measurements are unchanged.*
+
 **Alternatives**
 
-1. **The definition holds the points** (panel B, left). The section has a list for each surface and
-   the airfoil's name. A command reads a coordinate file and prints the section to paste in.
-   *Benefits.* A definition is complete in itself, as it is for a free-form section, whose points it
-   holds now. An OpenVSP model's table is imported like any other section.
-   *Drawbacks.* A definition grows by a line for each point, about 122 for the Clark Y, and using a
-   downloaded file takes a step.
+1. **The definition holds the points** (panel B, left). The section lists the points of each surface
+   and gives the airfoil's name. A command reads a coordinate file and prints the section, ready to
+   paste into the definition.
+   *Benefits.* The definition is complete in itself, as it already is for a free-form section,
+   whose points it holds. A table in an OpenVSP model is imported like any other section.
+   *Drawbacks.* The definition grows by one line for each point, 122 lines for the Clark Y. Using a
+   downloaded file takes one extra step, the command.
    *Prerequisites.* None.
-2. **The definition names a coordinate file** (panel B, right), found from the definition's own
-   folder.
+2. **The definition names a coordinate file** (panel B, right). The file is looked for in the folder
+   that holds the definition file.
    *Benefits.* A downloaded file is used as it is, and the definition stays short.
-   *Drawbacks.* A body is then several files that must be kept together, and changing one changes the
-   body without any change to its definition. The import must write a coordinate file beside the
-   definition for each table it finds.
+   *Drawbacks.* A body becomes several files that must be kept together, and editing one of them
+   changes the body while its definition stays the same. The import must write a coordinate file
+   beside the definition for every table airfoil it finds in an OpenVSP model.
    *Prerequisites.* None.
-3. **Either,** one or the other in each section. The import writes the points.
-   *Benefits.* Both starting points work directly.
-   *Drawbacks.* Two ways to say one thing, and alternative 2's loose files wherever a file is named.
+3. **Either form,** chosen section by section. The import writes the points into the definition.
+   *Benefits.* Both ways of starting a body work directly.
+   *Drawbacks.* There are two ways to write the same thing, and wherever a file is named, alternative
+   2's separate files come back.
    *Prerequisites.* None.
 
 **Recommendation**
 
-Alternative 1. The definition is the one record of a shape, and a free-form section already holds its
-points this way. The added step for a downloaded file is one command.
+Alternative 1. The definition should be the single record of a body's shape, and it already holds a
+free-form section's points in the same way. The extra step for a downloaded file is one command.
 
 **Evidence**
 
 *2026-12-18.* OpenVSP 3.50.5's example tables have 62 points (E205), 122 (Clark Y) and 132 (NACA
-0012), so at one point a line alternative 1 adds that many lines to a definition. OpenVSP reads a
-coordinate file in single precision, which moves a point by up to 6 × 10⁻⁸ of the chord; points set
-through its interface keep every digit, so a definition's points round-trip exactly under any
-alternative.
+0012). At one point to a line, alternative 1 adds that many lines to a definition. OpenVSP reads a
+coordinate file in single precision, which moves a point by up to 6 × 10⁻⁸ of the chord. Points set
+through its programming interface keep every digit, so under every alternative a definition's points
+are unchanged when written to OpenVSP and read back.
 
 ### OQ-DES-OML83 — How a table airfoil made thicker or thinner than its table is built — OPEN
 
